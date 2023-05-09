@@ -1,0 +1,590 @@
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@android:color/white"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layoutDirection="locale"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:layout_height="match_parent">
+
+    <include
+        android:id="@+id/toolBar"
+        layout="@layout/topbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20sp" />
+
+    <RelativeLayout
+        android:id="@+id/rr_main"
+        android:layout_below="@id/toolBar"
+        android:visibility="visible"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/txt_secureInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_14sdp"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:drawableStart="@drawable/ic_lock"
+            android:drawablePadding="@dimen/_10sdp"
+            android:fontFamily="@font/ubermovetextregular"
+            android:text="Your payment info is stored securely"
+            android:textColor="@color/icon_tint"
+            android:textSize="16dp"
+            android:visibility="visible" />
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/media_card_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/txt_secureInfo"
+            android:layout_marginStart="@dimen/_14sdp"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            card_view:cardBackgroundColor="#F9FAFB"
+            card_view:cardElevation="2dp"
+            card_view:cardUseCompatPadding="true">
+
+            <RelativeLayout
+
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_14sdp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginEnd="@dimen/_10sdp">
+
+                <TextView
+                    android:id="@+id/txt_holderName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:text="Card holder"
+                    android:visibility="visible"
+                    android:textColor="@color/icon_tint"
+                    android:textSize="16dp" />
+
+                <EditText
+                    android:id="@+id/et_cardHolder"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:layout_below="@+id/txt_holderName"
+                    android:background="@null"
+                    android:maxLength="20"
+                    android:inputType="text"
+                    android:singleLine="true"
+                    android:visibility="visible"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textColor="@color/black"
+                    android:textCursorDrawable="@drawable/cursor_black" />
+
+
+                <View
+                    android:id="@+id/view1"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:visibility="visible"
+                    android:background="@color/pink_new"
+                    android:layout_below="@+id/et_cardHolder" />
+
+
+                <TextView
+                    android:id="@+id/txt_cardNumber"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/view1"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:text="Card number"
+                    android:textColor="@color/icon_tint"
+                    android:textSize="16dp" />
+
+                <EditText
+                    android:id="@+id/et_cardNumber"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:layout_below="@+id/txt_cardNumber"
+                    android:background="@null"
+                    android:drawableEnd="@drawable/ic_debitcard"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:inputType="number"
+                    android:maxLength="16"
+                    android:singleLine="true"
+                    android:textColor="@color/black"
+                    android:textCursorDrawable="@drawable/cursor_black" />
+
+
+                <View
+                    android:id="@+id/view3"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/pink_new"
+                    android:layout_below="@+id/et_cardNumber" />
+
+                <RelativeLayout
+                    android:id="@+id/txt_cardDate"
+                    android:layout_width="120dp"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/view3"
+                    android:layout_marginTop="@dimen/_10sdp">
+
+                    <RelativeLayout
+                        android:id="@+id/et_rr_cardNumber"
+                        android:layout_width="match_parent"
+                        android:layout_height="20dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_centerVertical="true"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:text="Expiry date"
+                            android:textColor="@color/icon_tint"
+                            android:textSize="16dp" />
+
+                        <ImageView
+                            android:id="@+id/img_expInfo"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:gravity="center"
+                            android:padding="5dp"
+                            android:src="@drawable/ic_info_icon" />
+
+                    </RelativeLayout>
+
+                    <LinearLayout
+                        android:id="@+id/ll_dates"
+                        android:layout_below="@+id/et_rr_cardNumber"
+                        android:layout_width="match_parent"
+                        android:layout_height="45dp"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/et_expMonth"
+                            android:layout_width="match_parent"
+                            android:layout_height="45dp"
+                            android:background="@null"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:inputType="number"
+                            android:gravity="center"
+                            android:maxLength="2"
+                            android:singleLine="true"
+                            android:textColor="@color/black"
+                            android:textCursorDrawable="@drawable/cursor_black" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="45dp"
+                            android:text="/"
+                            android:gravity="center"
+                            android:layout_weight="1.5"
+                            android:textColor="@color/icon_tint"
+                            />
+
+                        <EditText
+                            android:id="@+id/et_expYear"
+                            android:layout_width="match_parent"
+                            android:layout_height="45dp"
+                            android:background="@null"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:inputType="number"
+                            android:gravity="center"
+                            android:maxLength="2"
+                            android:singleLine="true"
+                            android:textColor="@color/black"
+                            android:textCursorDrawable="@drawable/cursor_black" />
+                    </LinearLayout>
+
+
+                    <View
+                        android:id="@+id/view4"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/pink_new"
+                        android:layout_below="@+id/ll_dates" />
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rrCVV"
+                    android:layout_toEndOf="@+id/txt_cardDate"
+                    android:layout_marginStart="40dp"
+                    android:layout_width="120dp"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/view3"
+
+                    android:layout_marginTop="@dimen/_10sdp">
+
+                    <RelativeLayout
+                        android:id="@+id/et_rr_cvv"
+                        android:layout_width="match_parent"
+                        android:layout_height="20dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="match_parent"
+                            android:layout_centerVertical="true"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:text="CVV"
+                            android:textColor="@color/icon_tint"
+                            android:textSize="16dp" />
+
+                        <ImageView
+                            android:id="@+id/img_cvv"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:gravity="center"
+                            android:padding="5dp"
+                            android:src="@drawable/ic_info_icon" />
+
+                    </RelativeLayout>
+
+
+                    <EditText
+                        android:id="@+id/et_cvv"
+                        android:layout_width="match_parent"
+                        android:layout_height="45dp"
+                        android:layout_below="@+id/et_rr_cvv"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:maxLength="3"
+                        android:singleLine="true"
+                        android:textColor="@color/black"
+                        android:textCursorDrawable="@drawable/cursor_black" />
+
+
+                    <View
+                        android:id="@+id/view5"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/pink_new"
+                        android:layout_below="@+id/et_cvv" />
+                </RelativeLayout>
+
+            </RelativeLayout>
+
+
+        </androidx.cardview.widget.CardView>
+
+        <RelativeLayout
+            android:id="@+id/rr_card_imgView"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_below="@id/media_card_view"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_centerInParent="true"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="35dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_margin="@dimen/_14sdp"
+                    android:src="@drawable/ic_visa" />
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="35dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_margin="@dimen/_14sdp"
+                    android:src="@drawable/ic_master" />
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="35dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_margin="@dimen/_14sdp"
+                    android:src="@drawable/ic_mada" />
+            </LinearLayout>
+
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/txt_verifyOredr"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/rr_card_imgView"
+            android:layout_marginStart="@dimen/_14sdp"
+            android:layout_marginTop="40dp"
+            android:gravity="center"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:fontFamily="@font/ubermovetextregular"
+            android:text="In order to verify your account we may charge your account with small amount that will be refunded."
+            android:textColor="@color/icon_tint"
+            android:textSize="16dp" />
+
+        <TextView
+            android:id="@+id/buttonPay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+
+            android:layout_below="@id/txt_verifyOredr"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="@dimen/_25sdp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/button_capsule"
+            android:clickable="true"
+            android:fontFamily="@font/ubermovetextmedium"
+            android:gravity="center"
+            android:layoutDirection="locale"
+            android:paddingTop="@dimen/_11sdp"
+            android:paddingBottom="@dimen/_11sdp"
+            android:text="Add Card"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_16sdp"
+            android:visibility="visible" />
+
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/toolBar"
+        android:background="@drawable/ic_card_rectangle"
+        android:layout_marginStart="@dimen/_14sdp"
+        android:layout_marginEnd="@dimen/_10sdp"
+        android:visibility="gone">
+
+        <RelativeLayout
+            android:id="@+id/rr_nameView"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="20sp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_menu_item_color_f7_r"
+            >
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/holder_text_input_layout"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="12dp"
+                android:textColorHint="@color/grey_dark"
+                app:boxBackgroundMode="none"
+                app:placeholderTextColor="@color/blackupdated">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/holder_edit_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:paddingTop="5dp"
+                    android:hint="@string/card_holder_hint"
+                    android:textSize="@dimen/_14sdp"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:inputType="text|textNoSuggestions"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textColor="@color/black" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:id="@+id/rr_nameViewNumber"
+            android:layout_below="@id/rr_nameView"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="20sp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_menu_item_color_f7_r">
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/number_text_input_layout"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="12dp"
+                android:textColorHint="@color/grey_dark"
+                app:boxBackgroundMode="none"
+                app:placeholderTextColor="@color/blackupdated">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/number_edit_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@null"
+                    android:paddingTop="5dp"
+                    android:hint="@string/card_number_hint"
+                    android:textSize="@dimen/_14sdp"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:inputType="number"
+                    android:maxLength="16"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textColor="@color/black" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <ImageView
+                android:id="@+id/payment_method_icon"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="@dimen/_12sdp"
+                android:src="@drawable/visa" />
+
+
+        </RelativeLayout>
+
+
+        <LinearLayout
+            android:id="@+id/ll_cardDetail"
+            android:layout_below="@id/rr_nameViewNumber"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <RelativeLayout
+                android:id="@+id/rr_nameViewMonth"
+                android:layout_below="@id/rr_nameViewNumber"
+                android:layout_width="100dp"
+                android:layout_height="65dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="20sp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_menu_item_color_f7_r">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/expiry_month_text_input_layout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="12dp"
+                    android:textColorHint="@color/grey_dark"
+                    app:boxBackgroundMode="none"
+                    app:placeholderTextColor="@color/blackupdated">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/expiry_month_edit_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:paddingTop="5dp"
+                        android:hint="@string/card_expiry_month_hint"
+                        android:textSize="@dimen/_14sdp"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:textColor="@color/black" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+            </RelativeLayout>
+            <RelativeLayout
+                android:id="@+id/rr_nameViewYear"
+                android:layout_width="100dp"
+                android:layout_height="65dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="20sp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_menu_item_color_f7_r">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/expiry_year_text_input_layout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="12dp"
+                    android:textColorHint="@color/grey_dark"
+                    app:boxBackgroundMode="none"
+                    app:placeholderTextColor="@color/blackupdated">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/expiry_year_edit_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:paddingTop="5dp"
+                        android:hint="@string/card_expiry_year_hint"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:textSize="@dimen/_14sdp"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:textColor="@color/black" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+            </RelativeLayout>
+            <RelativeLayout
+                android:id="@+id/rr_nameViewCvv"
+                android:layout_width="100dp"
+                android:layout_height="65dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="20sp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_menu_item_color_f7_r">
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/cvv_text_input_layout"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="12dp"
+                    android:textColorHint="@color/grey_dark"
+                    app:boxBackgroundMode="none"
+                    app:placeholderTextColor="@color/blackupdated">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cvv_edit_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:paddingTop="5dp"
+                        android:hint="@string/card_cvv_hint"
+                        android:textSize="@dimen/_14sdp"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:inputType="number"
+                        android:maxLength="4"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:textColor="@color/black" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+
+            </RelativeLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/button_pay_now"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/ll_cardDetail"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="@dimen/_25sdp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/button_capsule"
+            android:clickable="true"
+            android:fontFamily="@font/ubermovetextmedium"
+            android:gravity="center"
+            android:layoutDirection="locale"
+            android:paddingTop="@dimen/_11sdp"
+            android:paddingBottom="@dimen/_11sdp"
+            android:text="Pay"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_16sdp"
+            android:visibility="visible" />
+
+    </RelativeLayout>
+
+
+
+</RelativeLayout>

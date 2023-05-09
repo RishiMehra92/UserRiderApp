@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:orientation="vertical"
+    android:layout_height="wrap_content"
+    android:layoutDirection="locale"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    >
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:padding="10dp">
+
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+        android:layoutDirection="locale"
+                android:id="@+id/tv_date"
+                style="@style/TextNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:fontFamily="@font/ubermovetextbold"
+                tools:text="17 Oct 2018" />
+
+            <ImageView
+                android:id="@+id/iv_delete"
+                style="@style/TextNormal"
+                android:layout_width="wrap_content"
+                android:padding="10dp"
+                android:layout_centerVertical="true"
+                android:layout_alignParentEnd="true"
+                android:visibility="gone"
+                android:layout_height="wrap_content"
+                android:src="@drawable/ic_delete_feed"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="17 Oct 2018" />
+
+        </RelativeLayout>
+
+
+
+        <View
+            android:id="@+id/divider_date"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/greyview"
+            app:layout_constraintTop_toBottomOf="@id/iv_delete" />
+
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tv_pickup_address"
+            style="@style/TextNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:drawableStart="@drawable/icv_circle_pickup"
+            android:drawablePadding="10dp"
+            android:textColor="@color/editprofile"
+            android:fontFamily="@font/ubermovetextmedium"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/divider_date"
+            tools:text="Chandigarh" />
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tv_drop_address"
+            style="@style/TextNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="10dp"
+            android:fontFamily="@font/ubermovetextmedium"
+            android:textColor="@color/editprofile"
+            android:drawableStart="@drawable/icv_circle_destination"
+            android:layout_marginTop="10dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tv_pickup_address"
+            tools:text="Patiala"
+            />
+
+        <View
+            android:id="@+id/divider_address"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="@color/greyview"
+            app:layout_constraintTop_toBottomOf="@id/tv_drop_address" />
+
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tv_vehicle_type"
+            style="@style/TextNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="15dp"
+            android:textColor="@color/editprofile"
+            android:fontFamily="@font/ubermovetextmedium"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/divider_address"
+            tools:text="Vehicle Type: Regular" />
+
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tv_ride_status"
+            style="@style/TextNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="@font/ubermovetextmedium"
+            android:textColor="@color/editprofile"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tv_vehicle_type"
+            tools:text="Ride Status: Cancelled" />
+
+
+    </LinearLayout>
+
+
+        <RelativeLayout
+            android:id="@+id/relative"
+            android:visibility="visible"
+            android:background="@drawable/ripple"
+            android:clickable="true"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/_13sdp"
+            android:paddingStart="@dimen/_20sdp"
+            android:paddingEnd="@dimen/_20sdp"
+            android:paddingBottom="@dimen/_13sdp">
+
+            <LinearLayout
+                android:id="@+id/llMainView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RelativeLayout
+                    android:layout_width="35dp"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/imageViewProductType"
+                        android:layout_width="@dimen/_30sdp"
+                        android:layout_height="@dimen/_30sdp"
+                        android:layout_centerVertical="true"
+                        android:src="@drawable/ic_schedule_new"
+                        android:tag="mwar" />
+                </RelativeLayout>
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:layout_height="match_parent">
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerInParent="true">
+
+                        <TextView
+        android:layoutDirection="locale"
+                            android:id="@+id/textViewFromValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="20px"
+                            android:layout_marginEnd="5dp"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:text="@string/sample_address"
+                            android:textColor="@color/text_color"
+                            android:textSize="@dimen/_14sdp" />
+
+                        <TextView
+        android:layoutDirection="locale"
+                            android:id="@+id/textViewDetailsValue"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_below="@+id/textViewFromValue"
+                            android:layout_marginStart="20px"
+                            android:layout_marginTop="10px"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:text="@string/_15_aug_2016_05_30pm_8_5_km"
+                            android:textColor="@color/editprofile"
+                            android:textSize="@dimen/_11sdp" />
+                    </RelativeLayout>
+
+                </RelativeLayout>
+                <RelativeLayout
+                    android:layout_weight="1.8"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <RelativeLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerInParent="true">
+
+                        <TextView
+        android:layoutDirection="locale"
+                            android:id="@+id/textViewAmount"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_marginStart="20px"
+                            android:layout_marginEnd="20px"
+                            android:gravity="end|top"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:visibility="visible"
+                            android:textColor="@color/text_color"
+                            android:textSize="14dp"
+                            android:fontFamily="@font/ubermovetextbold" />
+
+                        <TextView
+        android:layoutDirection="locale"
+                            android:id="@+id/textViewStatusValue"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_below="@+id/textViewAmount"
+                            android:layout_alignParentEnd="true"
+                            android:layout_marginTop="10px"
+                            android:layout_marginEnd="20px"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:text="@string/or"
+                            android:textSize="12sp"
+                            android:fontFamily="@font/ubermovetextbold" />
+
+                    </RelativeLayout>
+                </RelativeLayout>
+            </LinearLayout>
+
+
+        </RelativeLayout>
+
+        <View
+            android:id="@+id/viewExtraLine"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/greyview"
+            android:layout_below="@+id/llMainView"/>
+
+</LinearLayout>

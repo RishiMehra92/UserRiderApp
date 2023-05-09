@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/ripple"
+    android:layoutDirection="locale"
+    android:clickable="true"
+    android:id="@+id/profile_headerView"
+    android:paddingTop="@dimen/_20sdp"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    >
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="@dimen/_25sdp"
+        android:paddingStart="@dimen/_20sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:paddingBottom="@dimen/_30sdp"
+        >
+
+        <com.makeramen.roundedimageview.RoundedImageView
+            android:id="@+id/nav_imageProfile"
+            android:layout_width="@dimen/_45sdp"
+            android:layout_height="@dimen/_45sdp"
+            android:src="@drawable/nav_profile_img"
+            android:scaleType="centerCrop"
+            app:riv_oval="true"/>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:layout_marginStart="@dimen/_10sdp">
+
+            <TextView
+        android:layoutDirection="locale"
+                android:id="@+id/txt_TextUserName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="User Name"
+                android:textColor="@color/black"
+                android:fontFamily="@font/ubermovetextbold"
+                android:textSize="@dimen/_16sdp"/>
+
+            <TextView
+        android:layoutDirection="locale"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Edit Profile"
+                android:textSize="@dimen/_12sdp"
+                android:layout_marginTop="@dimen/_3sdp"
+                android:fontFamily="@font/ubermovetextmedium"
+                android:textColor="@color/pink_new"/>
+        </LinearLayout>
+
+    </LinearLayout>
+
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_7sdp"
+        android:background="@color/greyviewwhere"
+        app:layout_constraintBottom_toBottomOf="parent"
+        >
+
+    </View>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/relative"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/_10sdp"
+    android:layoutDirection="locale"
+    android:background="@color/white"
+    android:splitMotionEvents="false" >
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        >
+
+        <TextView
+            android:id="@+id/textViewCancelOption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginEnd="@dimen/_40sdp"
+            android:fontFamily="@font/ubermovetextsemibold"
+            android:gravity="center_vertical"
+            android:layoutDirection="locale"
+            android:text="@string/driver_is_late"
+            android:textColor="@color/text_color"
+            android:textSize="15dp" />
+
+        <ImageView
+            android:id="@+id/imageViewCancelOptionCheck"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_alignParentRight="true"
+             android:layout_centerVertical="true"
+            android:layout_marginEnd="@dimen/_10sdp"
+             android:src="@drawable/ic_radio_button"
+            android:tag="mwar"
+             />
+    </RelativeLayout>
+
+</LinearLayout>

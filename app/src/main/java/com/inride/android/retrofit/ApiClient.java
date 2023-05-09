@@ -1,0 +1,137 @@
+package com.inride.android.retrofit;
+
+import android.app.Application;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.os.Build;
+
+
+import androidx.annotation.RequiresApi;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import okhttp3.OkHttpClient;
+import okhttp3.logging.HttpLoggingInterceptor;
+import com.inride.android.BuildConfig;
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+
+public class ApiClient extends Application {
+
+    private static Retrofit retrofit = null;
+    private static Retrofit retrofit2 = null;
+    private static Retrofit retrofitOpenStreet = null;
+    private static Retrofit retrofitOpenStreetPolyline = null;
+    private static Retrofit retrofitGoogleMap = null;
+    private static ApiClient instance;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            createChannels();
+        }
+    }
+    public static synchronized ApiClient getInstance() {
+        return instance;
+    }
+
+    public static Retrofit getClient() {
+        HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor();
+        if (BuildConfig.DEBUG) {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+        } else {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
+        }
+
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).build();
+
+        retrofit = new Retrofit.Builder()
+                .baseUrl(Constants.BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .client(client)
+                .build();
+        return retrofit;
+    }
+
+    public static Retrofit getOpenStreetClient() {
+        HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor();
+        if (BuildConfig.DEBUG) {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+        } else {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
+        }
+
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).build();
+
+        retrofitOpenStreet = new Retrofit.Builder()
+                .baseUrl(Constants.OPEN_STREET_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .client(client)
+                .build();
+        return retrofitOpenStreet;
+    }
+
+    public static Retrofit getOpenStreetPolylineClient() {
+        HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor();
+        if (BuildConfig.DEBUG) {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+        } else {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
+        }
+
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).build();
+
+        retrofitOpenStreetPolyline = new Retrofit.Builder()
+                .baseUrl(Constants.OPEN_STREET_POLYLINE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .client(client)
+                .build();
+        return retrofitOpenStreetPolyline;
+    }
+
+    public static Retrofit getGoogleMapClient() {
+        HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor();
+        if (BuildConfig.DEBUG) {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+        } else {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
+        }
+
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).build();
+
+        retrofitGoogleMap = new Retrofit.Builder()
+                .baseUrl(Constants.GOOGLE_MAP_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .client(client)
+                .build();
+        return retrofitGoogleMap;
+    }
+    public static Retrofit getRetrofit2() {
+        HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor();
+        if (BuildConfig.DEBUG) {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+        } else {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
+        }
+
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).build();
+
+        retrofit2 = new Retrofit.Builder()
+                .baseUrl(Constants.DEVSMP_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .client(client)
+                .build();
+        return retrofit2;
+    }
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    private List<NotificationChannel> createChannels() {
+
+        List<NotificationChannel> channels = new ArrayList<>();
+        NotificationChannel generalChannel = new NotificationChannel(Constants.GENERAL_NOTIFICATION_ID, Constants.GENERAL_NOTIFICATION_NAME, NotificationManager.IMPORTANCE_DEFAULT);
+        channels.add(generalChannel);
+        return channels;
+    }
+
+}

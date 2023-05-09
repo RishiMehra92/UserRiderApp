@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:id="@+id/relMaster"
+    android:layoutDirection="locale"
+    android:fitsSystemWindows="true"
+    android:background="@color/white"
+    tools:context=".Account.EditAccountActivity">
+
+
+    <include
+        android:id="@+id/toolBar"
+        layout="@layout/topbar"></include>
+
+    <RelativeLayout
+        android:background="@color/white"
+        android:layout_width="match_parent"
+        android:paddingTop="@dimen/_20sdp"
+        android:paddingBottom="@dimen/_30sdp"
+        android:layout_below="@+id/toolBar"
+        android:layout_height="wrap_content">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:animateLayoutChanges="true"
+                android:orientation="vertical"
+                android:splitMotionEvents="false">
+
+
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/white"
+                    android:tag="@string/dont_touch_me">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="60dp"
+                        android:orientation="horizontal"
+                        android:elevation="@dimen/_11sdp">
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1">
+
+                        </View>
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="21dp"
+                            android:layout_gravity="bottom"
+                            android:layout_marginStart="-5dp"
+                            android:layout_marginTop="4dp"
+                            android:background="@drawable/editpencil"
+                            android:tag="mwar" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1.3">
+
+                        </View>
+
+                    </LinearLayout>
+
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/cardImg"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        app:cardCornerRadius="250dp"
+                        android:layout_gravity="center"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginTop="5dp"
+                        android:tag="mwar">
+
+
+                        <ImageView
+                            android:id="@+id/img_ViewProfileImage"
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:src="@drawable/ic_profile"
+                            android:tag="mwar" />
+                    </androidx.cardview.widget.CardView>
+
+
+
+
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rr_nameView"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginStart="@dimen/_12sdp"
+                    android:layout_marginTop="20sp"
+                    android:layout_marginEnd="@dimen/_12sdp"
+                    android:background="@drawable/bg_menu_item_color_f7_r"
+                    >
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginEnd="12dp"
+                        android:hint="@string/name"
+
+                        android:textColorHint="@color/grey_dark"
+                        app:boxBackgroundMode="none"
+                        app:placeholderTextColor="@color/blackupdated">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/it_userName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:paddingTop="5dp"
+                            android:textSize="@dimen/_14sdp"
+                            android:textCursorDrawable="@drawable/cursor_black"
+                            android:inputType="text|textNoSuggestions"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:textColor="@color/black" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <ImageView
+                        android:id="@+id/imgCross"
+                        android:layout_width="@dimen/_18sdp"
+                        android:layout_height="@dimen/_18sdp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:layout_marginEnd="@dimen/_20sdp"
+                        android:background="@drawable/ic_cross_internal">
+
+                    </ImageView>
+                </RelativeLayout>
+
+                <RelativeLayout
+
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginStart="@dimen/_12sdp"
+                    android:layout_marginTop="20sp"
+                    android:layout_marginEnd="@dimen/_12sdp"
+                    android:background="@drawable/bg_menu_item_color_f7_r"
+                    >
+
+
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/tvGender"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_20sdp"
+                        android:layout_marginTop="@dimen/_6sdp"
+                        android:text="@string/gender"
+                        android:textColor="@color/grey_dark">
+
+                    </TextView>
+
+                    <Spinner
+                        android:id="@+id/spinnerGender"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/tvGender"
+                        android:layout_marginStart="@dimen/_15sdp"
+                        android:layout_marginEnd="@dimen/_18sdp"
+
+                        />
+
+                </RelativeLayout>
+
+                <RelativeLayout
+
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginStart="@dimen/_12sdp"
+                    android:layout_marginTop="20sp"
+                    android:layout_marginEnd="@dimen/_12sdp"
+                    android:background="@drawable/bg_menu_item_color_f7_r"
+                    >
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginEnd="12dp"
+                        android:hint="Phone number"
+                        android:textColorHint="@color/grey_light"
+                        app:boxBackgroundMode="none"
+                        app:placeholderTextColor="@color/black">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/it_mobile"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@null"
+                            android:clickable="false"
+                            android:focusable="false"
+                            android:paddingTop="5dp"
+                            android:textSize="@dimen/_14sdp"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:textColor="@color/black" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </RelativeLayout>
+
+
+                <TextView
+                    android:layoutDirection="locale"
+                    android:id="@+id/tvMsg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="@dimen/_20sdp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="@dimen/_12sdp"
+                    android:layout_marginBottom="10dp"
+                    android:textColor="@color/grey_light"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:text="Your phone number can't be changed. if you want to link your account to another phone number ,please contact customer support."/>
+
+                <ProgressBar
+                    android:id="@+id/pdLoadingDone"
+                    android:visibility="gone"
+                    android:layout_gravity="center"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_marginEnd="@dimen/_10sdp">
+
+                </ProgressBar>
+
+
+
+            </LinearLayout>
+        </ScrollView>
+
+
+
+        <TextView
+            android:layoutDirection="locale"
+            android:id="@+id/btnDone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:layout_marginTop="@dimen/_1sdp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:background="@drawable/button_capsule"
+            android:fontFamily="@font/ubermovetextbold"
+            android:gravity="center"
+            android:paddingTop="@dimen/_13sdp"
+            android:paddingBottom="@dimen/_13sdp"
+            android:text="@string/done"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_16sdp"
+            android:visibility="gone" />
+
+
+    </RelativeLayout>
+
+    <ProgressBar
+        android:id="@+id/pdLoading"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_centerInParent="true"
+        android:tag="@string/dont_touch_me"
+        android:visibility="gone"
+        android:layout_gravity="center"
+        android:theme="@style/progressBarBlue"
+        />
+
+
+</RelativeLayout>

@@ -1,0 +1,121 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/relMaster"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    android:background="@color/white">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+
+        <include layout="@layout/topbar"></include>
+
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/white"
+            android:paddingTop="@dimen/_20sdp"
+            android:orientation="vertical"
+            android:splitMotionEvents="false">
+
+
+            <ProgressBar
+                android:id="@+id/pdLoading"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_centerHorizontal="true"
+                android:tag="@string/dont_touch_me"
+                android:visibility="visible"
+                android:theme="@style/progressBarBlue"
+                />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvLanguages"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="visible" />
+
+            <RelativeLayout
+                android:id="@+id/rlRestartTimer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+
+                <LinearLayout
+                    android:id="@+id/linearLayoutWaiting"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentBottom="true"
+                    android:background="@color/white"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:visibility="visible">
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/textViewWaiting"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:gravity="center"
+                        android:text="@string/restarting_your_app"
+                        android:textColor="@color/text_color"
+                        android:textSize="@dimen/_20sdp"
+                        android:fontFamily="@font/ubermovetextregular"
+                        />
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/tvOtpPhoneNumber"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text=""
+                        android:textColor="@color/text_color"
+                        android:textSize="@dimen/_20sdp" />
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="20dp"
+                        android:background="@drawable/grey_loading_bar"
+                        android:tag="mwar">
+
+                        <ImageView
+                            android:id="@+id/imageViewYellowLoadingBar"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:src="@drawable/theme_color_loading_bar"
+                            android:tag="mwar" />
+
+                    </RelativeLayout>
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/textViewCounter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="25px"
+                        android:gravity="center"
+                        android:text="0:30"
+                        android:textColor="@color/text_color"
+                        android:textSize="@dimen/_20sdp"></TextView>
+
+                </LinearLayout>
+
+            </RelativeLayout>
+
+        </RelativeLayout>
+    </LinearLayout>
+
+
+</RelativeLayout>

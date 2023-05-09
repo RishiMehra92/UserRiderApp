@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    android:id="@+id/relative"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/background_white_rounded"
+    android:layout_gravity="center_vertical"
+    android:layout_margin="@dimen/_5sdp"
+    android:layoutDirection="locale"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <LinearLayout
+        android:id="@+id/linearLayoutInner"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_centerInParent="true"
+        android:background="@drawable/background_white_rounded"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/_10sdp"
+        android:paddingEnd="@dimen/_10sdp"
+        android:splitMotionEvents="false">
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tvDone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+             android:layout_gravity="end"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="10dp"
+            android:padding="7dp"
+            android:text="@string/done"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_11sdp" />
+
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tvLblPayment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:gravity="center_horizontal"
+            android:text="@string/Payment"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_14sdp" />
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:background="@drawable/background_grey_payment_dialog"
+            android:orientation="vertical"
+            android:padding="@dimen/_10sdp">
+
+            <TextView
+        android:layoutDirection="locale"
+                android:id="@+id/lblPaywallet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/bee_pay_wallet"
+                android:textColor="@color/grey_dark"
+                android:textSize="@dimen/_10sdp">
+
+            </TextView>
+
+            <TextView
+        android:layoutDirection="locale"
+                android:id="@+id/tvPaywalletValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0.00"
+                android:textColor="@color/black"
+                android:textSize="@dimen/_14sdp">
+
+            </TextView>
+
+        </LinearLayout>
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tvWhatIsBeePay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="15dp"
+            android:gravity="center_horizontal"
+            android:text="@string/what_is_bee_wallet"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_12sdp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@color/fatafat_divider_color">
+
+        </View>
+
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tvSeeTransaction"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="15dp"
+            android:gravity="center_horizontal"
+            android:text="@string/see_transaction"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_12sdp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="8dp"
+            android:background="@color/dull_background">
+
+        </View>
+
+
+        <LinearLayout
+            android:id="@+id/dialog_fare_details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="@dimen/_12sdp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="10dp"
+            android:orientation="vertical">
+
+            <TextView
+        android:layoutDirection="locale"
+                android:id="@+id/tvPaymentMethod"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:text="@string/payment_method"
+                android:textColor="@color/black"
+                android:textSize="@dimen/_14sdp" />
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginBottom="10dp"
+                android:background="@color/white"
+                android:orientation="vertical"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp">
+
+                <RelativeLayout
+                    android:id="@+id/relBeePay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/imgBeePay"
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_15sdp"
+                        android:layout_weight="1"
+                        android:gravity="start"
+                        android:src="@drawable/bee_pay"
+
+                        />
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/tvBeePayWallet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_15sdp"
+                        android:layout_toEndOf="@+id/imgBeePay"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:text="@string/bee_pay_wallet"
+                        android:textColor="#2F313E"
+                        android:textSize="13sp" />
+
+
+                    <ImageView
+                        android:id="@+id/imgBeePayRadio"
+                        android:layout_width="@dimen/_10sdp"
+                        android:layout_height="@dimen/_10sdp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:gravity="end"
+                        android:src="@drawable/holo_circle" />
+
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12sp"
+                    android:layout_toStartOf="@+id/tvPerWaitMinValue"
+                    android:layout_toEndOf="@+id/tvPerWait"
+                    android:background="@color/divider_color" />
+
+
+                <RelativeLayout
+                    android:id="@+id/relCash"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/imgCash"
+                        android:layout_width="@dimen/_18sdp"
+                        android:layout_height="@dimen/_15sdp"
+                        android:layout_weight="1"
+                        android:gravity="start"
+                        android:src="@drawable/cash"
+
+                        />
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/tvCash"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_15sdp"
+                        android:layout_toEndOf="@+id/imgCash"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:text="@string/cash"
+                        android:textColor="#2F313E"
+                        android:textSize="13sp" />
+
+
+                    <ImageView
+                        android:id="@+id/imgCashRadio"
+                        android:layout_width="@dimen/_10sdp"
+                        android:layout_height="@dimen/_10sdp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:gravity="end"
+                        android:src="@drawable/holo_circle" />
+
+                </RelativeLayout>
+
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12sp"
+                    android:layout_toStartOf="@+id/tvPerWaitMinValue"
+                    android:layout_toEndOf="@+id/tvPerWait"
+                    android:background="@color/divider_color" />
+
+                <RelativeLayout
+                    android:id="@+id/relCredit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/ImgCreditCard"
+                        android:layout_width="@dimen/_20sdp"
+                        android:layout_height="@dimen/_15sdp"
+                        android:layout_weight="1"
+                        android:gravity="start"
+                        android:src="@drawable/credit_card"
+
+                        />
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/tvCreditCard"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_15sdp"
+                        android:layout_toEndOf="@+id/ImgCreditCard"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:text="@string/add_debit_card"
+                        android:textColor="#2F313E"
+                        android:textSize="13sp" />
+
+
+                    <ImageView
+                        android:id="@+id/imgCreditCardRadio"
+                        android:layout_width="@dimen/_10sdp"
+                        android:layout_height="@dimen/_10sdp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:gravity="end"
+                        android:rotation="270"
+                        android:src="@drawable/ic_arrow_down_vector_otp" />
+
+                </RelativeLayout>
+
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="@dimen/_10sdp"
+                    android:background="@color/dull_background">
+
+                </View>
+
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+
+    </LinearLayout>
+
+
+
+
+
+
+
+</RelativeLayout>

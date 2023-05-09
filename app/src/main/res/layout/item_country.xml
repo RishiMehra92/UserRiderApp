@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootView"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:layoutDirection="locale"
+    android:orientation="horizontal"
+    android:background="@color/white"
+    >
+
+  <ImageView
+      android:id="@+id/country_flag"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+      android:layout_marginStart="16dp"
+      android:padding="10dp"
+      />
+
+  <TextView
+        android:layoutDirection="locale"
+      android:id="@+id/country_title"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:padding="16dp"
+      android:fontFamily="@font/ubermovetextregular"
+      android:layout_toStartOf="@+id/country_code"
+      android:layout_toEndOf="@+id/country_flag"
+      android:textColor="@color/black"
+      />
+
+  <TextView
+        android:layoutDirection="locale"
+      android:id="@+id/country_code"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:padding="16dp"
+      android:fontFamily="@font/ubermovetextregular"
+      android:textColor="@color/grey_icon_color"
+      android:layout_alignParentEnd="true"
+      />
+
+</RelativeLayout>

@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rlSignupOnboarding"
+    android:layout_width="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+    <include
+        android:id="@+id/toolBar"
+        layout="@layout/topbar"></include>
+
+
+    <ScrollView
+        android:id="@+id/svSignupOnboarding"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/toolBar"
+        android:layout_marginTop="@dimen/_20sdp"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/llSignupOnboarding"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="90px"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="90px"
+                    android:layout_weight="1">
+
+                    <EditText
+                        android:id="@+id/etOnboardingName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/_8sdp"
+                        android:layout_centerVertical="true"
+                        android:layout_toStartOf="@+id/textViewSNameRequired1"
+                        android:background="@drawable/shape_ed_grey_rounded"
+
+                        android:gravity="center_vertical"
+                        android:hint="@string/name"
+                        android:inputType="textNoSuggestions|textCapWords|textPersonName"
+                        android:maxLength="50"
+                        android:paddingStart="20px"
+                        android:paddingEnd="20px"
+                        android:singleLine="true"
+                        android:textColor="@color/grey_icon_color"
+                        android:textColorHint="@color/text_color_hint"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:textSize="@dimen/_14sdp"
+                        android:fontFamily="@font/ubermovetextregular"
+                        />
+
+
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/textViewSNameRequired1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:text="@string/nl_splash_optional"
+                        android:textColor="@color/text_color_hint"
+                        android:textSize="@dimen/_12sdp"
+                        android:visibility="gone" />
+
+                </RelativeLayout>
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="2px"
+                    android:layout_marginStart="90px"
+                    android:layout_marginEnd="90px"
+                    android:src="@color/grey_light"
+                    android:visibility="gone" />
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="90px"
+                    android:layout_marginTop="10dp"
+                    android:visibility="gone"
+                    android:layout_marginEnd="90px"
+                    android:layout_weight="1">
+
+
+                    <EditText
+                        android:id="@+id/etOnboardingLastName"
+                        android:layout_width="match_parent"
+                        android:layout_height="82px"
+                        android:layout_centerVertical="true"
+                        android:layout_toStartOf="@+id/textViewSLastNameRequired1"
+                        android:background="@drawable/shape_ed_grey_rounded"
+                        android:gravity="center_vertical"
+                        android:hint="@string/last_name"
+                        android:inputType="textNoSuggestions|textCapWords|textPersonName"
+                        android:maxLength="50"
+                        android:paddingStart="20px"
+                        android:paddingEnd="20px"
+                        android:singleLine="true"
+                        android:textColor="@color/grey_icon_color"
+                        android:textColorHint="@color/text_color_hint"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:textSize="@dimen/_16sdp"
+                       android:fontFamily="@font/ubermovetextregular" />
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/textViewSLastNameRequired1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:text="@string/nl_splash_optional"
+                        android:textColor="@color/text_color_hint"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                </RelativeLayout>
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="2px"
+                    android:layout_marginStart="90px"
+                    android:layout_marginEnd="90px"
+                    android:src="@color/grey_light"
+                    android:visibility="gone" />
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="90px"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="90px"
+                    android:layout_weight="1">
+
+
+                    <EditText
+                        android:id="@+id/etOnboardingEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/_8sdp"
+                        android:layout_centerVertical="true"
+                        android:layout_toStartOf="@+id/textViewSEmailRequired1"
+                        android:background="@drawable/shape_ed_grey_rounded"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:gravity="center_vertical"
+                        android:hint="@string/email_address"
+                        android:inputType="textEmailAddress"
+                        android:paddingStart="20px"
+                        android:paddingEnd="20px"
+                        android:singleLine="true"
+                        android:textColor="@color/grey_icon_color"
+                        android:textColorHint="@color/text_color_hint"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:textSize="@dimen/_14sdp" />
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/textViewSEmailRequired1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:text="@string/nl_splash_optional"
+                        android:textColor="@color/text_color_hint"
+                        android:textSize="@dimen/_12sdp"
+                        android:visibility="gone" />
+
+                </RelativeLayout>
+
+
+                <RelativeLayout
+                    android:id="@+id/rlGender"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="90px"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="90px"
+                    android:background="@drawable/shape_ed_grey_rounded">
+
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="2px"
+                        android:src="@color/grey_light"
+                        android:visibility="gone" />
+
+
+                    <androidx.appcompat.widget.AppCompatSpinner
+                        android:id="@+id/spinnerGender"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:popupBackground="@drawable/background_white_rounded_bordered"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rlDOB"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="90px"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="90px">
+
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="2px"
+                        android:src="@color/grey_light"
+                        android:visibility="gone" />
+
+
+                    <EditText
+                        android:id="@+id/etDOB"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/shape_ed_grey_rounded"
+                        android:focusable="false"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:hint="@string/date_of_birth"
+                        android:imeOptions="actionDone"
+                        android:inputType="textPersonName|textCapCharacters"
+                        android:longClickable="false"
+                        android:padding="@dimen/_8sdp"
+                        android:paddingStart="20px"
+                        android:paddingEnd="20px"
+                        android:textColor="@color/text_color"
+                        android:textColorHint="@color/grey_icon_color"
+                        android:textDirection="locale"
+                        android:textSize="@dimen/_14sdp" />
+
+                </RelativeLayout>
+
+                <EditText
+                    android:id="@+id/etReferralCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/_8sdp"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginStart="90px"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="90px"
+                    android:background="@drawable/shape_ed_grey_rounded"
+                    android:capitalize="characters"
+                    android:digits="@string/digits_characters_caps_numbers"
+                    android:gravity="start|center_vertical"
+                    android:hint="@string/referral_code_optional"
+                    android:inputType="textCapCharacters"
+                    android:maxWidth="200dp"
+                    android:paddingStart="20px"
+                    android:paddingEnd="20px"
+                    android:singleLine="true"
+                    android:textAlignment="viewStart"
+                    android:textAllCaps="true"
+                    android:textColor="@color/grey_icon_color"
+                    android:textColorHint="@color/text_color_hint"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:textSize="@dimen/_14sdp"
+                   android:fontFamily="@font/ubermovetextregular"/>
+
+                <ProgressBar
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="50px"
+                    android:visibility="gone"
+                    android:id="@+id/pdLoading">
+
+                </ProgressBar>
+
+                <Button
+                    android:id="@+id/bPromoSubmit"
+                    android:layout_width="550px"
+                    android:layout_height="45dp"
+                    android:layout_marginTop="50px"
+                    android:layout_marginBottom="10px"
+                   android:fontFamily="@font/ubermovetextbold"
+                    android:gravity="center"
+                    android:text="@string/continueeee"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:clickable="true"
+                    android:background="@drawable/button_capsule"
+                    android:textSize="@dimen/_14sdp" />
+
+                <TextView
+        android:layoutDirection="locale"
+                    android:id="@+id/tvSkip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22px"
+                    android:text="@string/skip_this_step"
+                    android:textColor="@color/grey_icon_color"
+                    android:textSize="@dimen/_14sdp"
+                    android:visibility="gone"
+                    android:fontFamily="@font/ubermovetextregular" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</RelativeLayout>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layoutDirection="locale"
+    android:layout_height="wrap_content"
+    tools:context=".Promotion.PromotionActivity">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@color/white">
+
+        <RelativeLayout
+            android:id="@+id/relInternet"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_50sdp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:background="@color/red">
+
+            <TextView
+                android:layoutDirection="locale"
+                android:id="@+id/tvInternetMessagr"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Back Online"
+                android:fontFamily="@font/ubermovetextbold"
+                android:textSize="@dimen/_16sdp"
+                android:textColor="@color/white"
+                android:layout_marginBottom="@dimen/_5sdp"
+                android:layout_marginStart="@dimen/_20sdp"
+                android:layout_alignParentBottom="true">
+
+            </TextView>
+
+
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:id="@+id/topRl"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_40sdp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_gravity="center_vertical"
+            android:gravity="center_vertical"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:background="@color/transparent"
+            android:splitMotionEvents="false">
+
+            <RelativeLayout
+                android:id="@+id/rr_backView"
+                android:layout_width="@dimen/_40sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_centerVertical="true"
+                android:background="@drawable/ripple_circler"
+                android:clickable="true"
+                android:gravity="center_vertical"
+                android:padding="@dimen/_2sdp">
+
+                <ImageView
+                    android:id="@+id/imageViewBack"
+                    android:layout_width="@dimen/_17sdp"
+                    android:layout_height="@dimen/_15sdp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/ic_back_black_new" />
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/tvToolbarTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_toEndOf="@+id/rr_backView"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layoutDirection="locale"
+                android:text="@string/title_my_profile"
+                android:textColor="@color/black"
+                android:textSize="20dp"
+                android:visibility="visible" />
+
+            <TextView
+                android:layoutDirection="locale"
+                android:id="@+id/imgEdit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:fontFamily="@font/ubermovetextbold"
+                android:text="@string/edit"
+                android:layout_alignParentEnd="true"
+                android:textColor="@color/pink_new"
+                android:textSize="20dp"
+                android:padding="@dimen/_8sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/imgEdits"
+                android:visibility="gone"
+                android:layout_width="@dimen/_35sdp"
+                android:layout_height="@dimen/_35sdp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_gravity="center"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:background="@drawable/ripple_circler"
+                android:clickable="true"
+                android:gravity="center"
+                android:rotation="10"
+                android:padding="@dimen/_8sdp"
+                android:src="@drawable/ic_pencil_black"
+
+                />
+
+            <RelativeLayout
+                android:id="@+id/rr_menu"
+                android:visibility="gone"
+                android:layout_width="@dimen/_40sdp"
+                android:layout_height="@dimen/_40sdp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/ripple_circler"
+                android:clickable="true"
+                android:gravity="center_vertical"
+                android:padding="@dimen/_2sdp">
+
+                <ImageView
+                    android:id="@+id/imageMenu"
+                    android:layout_width="@dimen/_15sdp"
+                    android:layout_height="@dimen/_15sdp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/menu_dot_ic" />
+            </RelativeLayout>
+
+        </RelativeLayout>
+
+
+
+        <TextView
+            android:layoutDirection="locale"
+            android:id="@+id/tvToolbarTitle_Name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/topRl"
+            android:layout_marginStart="@dimen/_20sdp"
+            android:fontFamily="@font/ubermovetextbold"
+            android:text="@string/title_my_profile"
+            android:visibility="gone"
+            android:textColor="@color/black"
+            android:textSize="26dp" />
+
+
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

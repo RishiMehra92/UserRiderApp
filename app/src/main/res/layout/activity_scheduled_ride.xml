@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="locale"
+    android:orientation="vertical"
+    android:background="@color/white">
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:background="@color/white"
+        android:padding="@dimen/_10sdp"
+        android:orientation="vertical"
+        android:layout_height="wrap_content">
+
+
+        <ImageView
+            android:id="@+id/imageViewBack"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:background="@drawable/back_image_new_new"
+            android:layout_marginStart="@dimen/_4sdp"
+            />
+
+        <TextView
+        android:layoutDirection="locale"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/scheduled_rides"
+            android:textColor="@color/black"
+            android:textSize="22dp"
+            android:fontFamily="@font/ubermovetextbold"
+            android:layout_marginStart="@dimen/_10sdp"
+            />
+
+    </LinearLayout>
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_scheduleRide"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/shimmer_view_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            app:duration="2000"
+            >
+
+            <!-- Adding 7 rows of placeholders -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+            </LinearLayout>
+
+        </com.facebook.shimmer.ShimmerFrameLayout>
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:gravity="center"
+            android:visibility="gone"
+            android:id="@+id/lay_no_data"
+            android:orientation="vertical">
+        <ImageView
+            android:layout_width="250dp"
+            android:layout_height="200dp"
+            android:src="@drawable/ic_no_items"/>
+        <TextView
+        android:layoutDirection="locale"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/grey_icon_color"
+            android:textSize="@dimen/_12sdp"
+            android:fontFamily="@font/ubermovetextregular"
+            android:text="@string/no_scheduled_rides"
+
+            />
+        </LinearLayout>
+
+
+
+    </RelativeLayout>
+
+
+
+</LinearLayout>

@@ -1,0 +1,237 @@
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/relMaster"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include layout="@layout/topbar"></include>
+
+
+
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/white"
+            android:paddingTop="@dimen/_20sdp">
+
+
+            <LinearLayout
+                android:id="@+id/llEnterAmount"
+                android:layout_width="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:layout_height="wrap_content">
+
+
+                <RelativeLayout
+                    android:id="@+id/rr_etAmount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center">
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/tvEnterAmount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginStart="10dp"
+                        android:gravity="center"
+                        android:text="@string/enter_amount"
+                        android:textColor="#000000"
+                        android:textSize="@dimen/_14sdp"
+                        android:textStyle="bold"
+                       android:fontFamily="@font/ubermovetextbold" />
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/txt_currency"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/tvEnterAmount"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="@dimen/_5sdp"
+                        android:text="SAR"
+                        android:textColor="#000000"
+                        android:textSize="@dimen/_16sdp"
+                       android:fontFamily="@font/ubermovetextbold"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/et_AmountAdd"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/txt_currency"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginTop="@dimen/_5sdp"
+                        android:background="@null"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:gravity="center"
+                        android:hint="50.00"
+                        android:inputType="number"
+                        android:maxLength="5"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:textColor="#000000"
+                        android:textColorHint="@color/grey_light"
+                        android:textSize="28dp"
+                        android:textStyle="bold" />
+
+
+
+
+
+                </RelativeLayout>
+
+                <ImageView
+                    android:layout_below="@+id/et_AmountAdd"
+                    android:layout_width="100dp"
+                    android:layout_height="1px"
+                    android:visibility="visible"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
+                    android:layout_marginTop="2dp"
+                    android:background="#000000" />
+
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_20sdp"
+                    android:layout_gravity="center"
+                    android:layout_marginStart="@dimen/_45sdp"
+                    android:layout_marginEnd="@dimen/_45sdp"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:layout_weight="1"
+                        android:layout_gravity="center"
+                        android:background="@color/grey_dark">
+
+                    </View>
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/or"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:layout_marginStart="@dimen/_5sdp"
+                        android:layout_gravity="center"
+                        android:textColor="@color/grey_dark">
+
+                    </TextView>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:layout_weight="1"
+                        android:layout_gravity="center"
+                        android:background="@color/grey_dark">
+
+                    </View>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerViewImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@+id/llEnterAmount"
+                android:layout_marginStart="@dimen/_15sdp"
+                android:layout_marginEnd="@dimen/_15sdp"
+                android:layout_above="@+id/llButtons"
+
+                android:layout_marginBottom="@dimen/_20sdp"
+                android:layout_marginTop="@dimen/_10sdp">
+
+
+            </androidx.recyclerview.widget.RecyclerView>
+
+            <LinearLayout
+                android:id="@+id/llButtons"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentBottom="true"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:layout_marginBottom="15dp"
+
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/llAdd_fundNext"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/capsule_white_next_green"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/tvNext"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/add"
+                        android:textColor="#ffffff"
+                        android:textSize="18dp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/llAdd_STCNext"
+                    android:layout_width="match_parent"
+                    android:layout_height="45dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:background="@drawable/capsule_white_next_green"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/tvPaySTCNext"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="STC Pay"
+                        android:textColor="#ffffff"
+                        android:textSize="18dp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+    </LinearLayout>
+
+
+    <ProgressBar
+        android:id="@+id/pdLoading"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_centerInParent="true"
+        android:tag="@string/dont_touch_me"
+        android:visibility="gone"
+        android:theme="@style/progressBarBlue"
+        />
+
+</RelativeLayout>

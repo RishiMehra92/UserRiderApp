@@ -1,0 +1,546 @@
+package com.inride.android.activity.Login;
+
+import android.app.Activity;
+import android.app.ProgressDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.util.Log;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+
+import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.gson.Gson;
+
+import org.json.JSONObject;
+
+import java.util.HashMap;
+
+import com.inride.android.HomeUtil;
+import com.inride.android.Models.EngagementStatus;
+import com.inride.android.Models.LoginResponse;
+import com.inride.android.Models.verifyOTP.LastEngagementInfo;
+import com.inride.android.Models.verifyOTP.LastRide;
+import com.inride.android.Models.verifyOTP.VerifyOTPResponse;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.Utils.UniqueIMEIID;
+import com.inride.android.Utils.Utils;
+import com.inride.android.activity.ArrvingDriverActivity;
+import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.ChooseLoginActivity;
+import com.inride.android.activity.HomeActivity;
+import com.inride.android.activity.RatingScreenActivity;
+import com.inride.android.activity.Signup.SignupNameActivity;
+import com.inride.android.activity.SplashScreenActivity;
+import com.inride.android.common.Preferences;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
+import com.inride.android.retrofit.Constants;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class OTPConfirmScreen extends BaseActivity {
+    private PinEditTextLayout pinEditTextLayout;
+    private LinearLayout llEditText;
+    private ProgressDialog missedCallDialog;
+    LottieAnimationView pdLoading;
+    private String signupBy = "", email = "", password = "", countryCode = "";
+    RelativeLayout   rlOTPTimer;
+    private ApiInterface apiInterface;
+    RelativeLayout rr_backView;
+    private Handler handler = new Handler();
+    private TextView tvResendCode, tvCallMe;
+    TextView textViewOtpNumber, tvOtpPhoneNumber;
+    TextView textViewCounter;
+    Context mContext =  this;
+    TextView tvError,tvEditPhoneNumber;
+    TextView tvToolbarTitle;
+
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        retrieveOTPFromSMS(intent);
+        super.onNewIntent(intent);
+    }
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_otpconfirm_screen);
+        MyApplication.getInstance().setmActivity(this);
+        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+
+        email = getIntent().getStringExtra("email");
+        if (getIntent().hasExtra(Constants.KEY_COUNTRY_CODE)) {
+            countryCode = getIntent().getStringExtra(Constants.KEY_COUNTRY_CODE);
+        }
+
+        init();
+        clickView();
+
+        try {
+            Uri data = getIntent().getData();
+            String host = "app";
+            Gson gson = new Gson();
+
+            if (data != null && data.getHost().equalsIgnoreCase(host)) {
+                String otp = data.getQueryParameter("otp");
+                textViewOtpNumber.setText(email);
+                tvOtpPhoneNumber.setText(email);
+                if (otp != null && !"".equalsIgnoreCase(otp)) {
+                    pinEditTextLayout.setOTPDirectly(otp);
+                }
+            } else {
+                textViewOtpNumber.setText(email);
+                tvOtpPhoneNumber.setText(email);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        final String[] token = {""};
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
+            @Override
+            public void onComplete(@NonNull Task<String> task) {
+                if (task.isComplete()) {
+                    token[0] = task.getResult();
+                    Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
+                    Preferences.save(mContext, Preferences.KEY_DEVICE_TOKEN, token[0]);
+                }
+            }
+        });
+
+        textViewCounter.setText("0:60");
+        startOTPTimer();
+
+    }
+
+    private void init(){
+        tvError = (TextView) findViewById(R.id.tvError);
+        tvEditPhoneNumber = (TextView) findViewById(R.id.tvEditPhoneNumber);
+        textViewCounter = (TextView) findViewById(R.id.textViewCounter);
+        rr_backView = (RelativeLayout) findViewById(R.id.rr_backView);
+        rlOTPTimer = (RelativeLayout) findViewById(R.id.rlOTPTimer);
+        pdLoading =  findViewById(R.id.pdLoading);
+        llEditText = (LinearLayout) findViewById(R.id.llEditText);
+        tvResendCode = (TextView) findViewById(R.id.tvResendCode);
+        tvCallMe = (TextView) findViewById(R.id.tvCallMe);
+        textViewOtpNumber = (TextView) findViewById(R.id.textViewOtpNumber);
+        tvOtpPhoneNumber = (TextView) findViewById(R.id.tvOtpPhoneNumber);
+        tvToolbarTitle =  findViewById(R.id.tvToolbarTitle);
+        tvToolbarTitle.setText(mContext.getString(R.string.enter_code));
+
+    }
+
+    private void clickView(){
+        pinEditTextLayout = new PinEditTextLayout(llEditText, new PinEditTextLayout.Callback() {
+            @Override
+            public void onOTPComplete(String otp, EditText editText) {
+
+                verifyClick(otp, editText);
+            }
+        });
+
+        tvEditPhoneNumber.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finish();
+            }
+        });
+
+        rr_backView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finish();
+            }
+        });
+
+
+        tvResendCode.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    if (missedCallDialog != null) {
+                        missedCallDialog.dismiss();
+                    }
+                    apiGenerateLoginOtp(OTPConfirmScreen.this, email,countryCode);
+                    startTimerForRetry();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+
+
+    }
+    private void apiGenerateLoginOtp(OTPConfirmScreen loginMobileActivity, String phoneNumber, String countryCodeSelected) {
+        if(MyApplication.getInstance().isOnline()){
+
+            try {
+                // DialogPopup.showLoadingDialog(loginMobileActivity, getString(R.string.loading));
+                HashMap<String, String> params = new HashMap<>();
+                pdLoading.setVisibility(View.VISIBLE);
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+
+                params.put("phone_no", phoneNumber);
+                params.put(Constants.KEY_COUNTRY_CODE, countryCodeSelected);
+                params.put("device_name", MyApplication.getInstance().deviceName());
+                params.put("os_version", MyApplication.getInstance().osVersion());
+                params.put("country", MyApplication.getInstance().country());
+                params.put("latitude", "" +lat);
+                params.put("longitude", "" +longt);
+                params.put("login_type", "0");
+                new HomeUtil().putDefaultParams(params);
+
+
+                Log.i("SplashNewActivity", "generateLoginOtp param=" + new JSONObject(params));
+                Call<LoginResponse> resultCall = apiInterface.generateLoginOtp(params);
+                resultCall.enqueue(new Callback<LoginResponse>() {
+                    @Override
+                    public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+                        pdLoading.setVisibility(View.GONE);
+                        if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == response.body().getFlag()) {
+                            startOTPTimer();
+                        }else{
+                            Toast.makeText(loginMobileActivity,
+                                    "Something went wrong", Toast.LENGTH_SHORT).show();
+
+                        }
+
+                    }
+                    @Override
+                    public void onFailure(Call<LoginResponse> call, Throwable t) {
+                        t.printStackTrace();
+                        pdLoading.setVisibility(View.GONE);
+                        Toast.makeText(loginMobileActivity,  loginMobileActivity.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+    private Runnable runnableRetryBlock;
+    private int secondsLeftForRetry = 60;
+
+    private void startTimerForRetry() {
+        if (runnableRetryBlock == null) {
+            runnableRetryBlock = new Runnable() {
+                @Override
+                public void run() {
+                    if (secondsLeftForRetry > 0) {
+                        tvResendCode.setText(getString(R.string.resend_code_in, (secondsLeftForRetry > 9 ? "0:" : "0:0") + secondsLeftForRetry));
+                        tvCallMe.setText(getString(R.string.call_me_in, (secondsLeftForRetry > 9 ? "0:" : "0:0") + secondsLeftForRetry));
+                        tvResendCode.setEnabled(false);
+                        tvCallMe.setEnabled(false);
+                        secondsLeftForRetry--;
+                        handler.postDelayed(runnableRetryBlock, 1000);
+                    } else {
+                        tvResendCode.setText(R.string.resend_code);
+                        tvCallMe.setText(R.string.call_me);
+                        tvResendCode.setEnabled(true);
+                        tvCallMe.setEnabled(true);
+                        handler.removeCallbacks(runnableRetryBlock);
+                    }
+                }
+            };
+        }
+        secondsLeftForRetry = 60;
+        handler.post(runnableRetryBlock);
+    }
+
+
+    private void verifyClick(String otpCode, EditText editTextOTP) {
+        if (otpCode.length() > 0) {
+            if (missedCallDialog != null) {
+                missedCallDialog.dismiss();
+            }
+            //Utils.hideKeyboard(this);
+            apiLoginUsingOtp(OTPConfirmScreen.this, otpCode, email);
+
+        } else {
+            editTextOTP.requestFocus();
+            editTextOTP.setError(getString(R.string.otp_cant_be_empty));
+        }
+    }
+
+    private void retrieveOTPFromSMS(Intent intent) {
+        try {
+            String otp = "";
+            if (intent.hasExtra("message")) {
+                String message = intent.getStringExtra("message");
+                otp = Utils.retrieveOTPFromSMS(message);
+            } else if (intent.hasExtra(Constants.KEY_OTP)) {
+                otp = intent.getStringExtra(Constants.KEY_OTP);
+            }
+
+            setOTPToEditText(otp);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void setOTPToEditText(String otp) {
+        if (Utils.checkIfOnlyDigits(otp)) {
+            if (!"".equalsIgnoreCase(otp)) {
+                pinEditTextLayout.setOTPDirectly(otp);
+            }
+        }
+    }
+    private void apiLoginUsingOtp(final Activity activity, String otp, final String phoneNumber) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                pdLoading.setVisibility(View.VISIBLE);
+
+                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                HashMap<String, String> params = new HashMap<>();
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                params.put("phone_no", phoneNumber);
+                params.put(Constants.KEY_COUNTRY_CODE, countryCode);
+                params.put("device_token", Preferences.get(this,Preferences.KEY_DEVICE_TOKEN));
+                params.put("device_name", MyApplication.getInstance().deviceName());
+                params.put("os_version", MyApplication.getInstance().osVersion());
+                params.put("country", MyApplication.getInstance().country());
+                params.put("unique_device_id", UniqueIMEIID.getUniqueIMEIId(mContext));
+                params.put("latitude", "" + lat);
+                params.put("longitude", "" + longt);
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("login_otp", otp);
+                params.put("login_type", "0");
+                //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("OTPparams", "" + new JSONObject(params));
+
+                Call<VerifyOTPResponse> resultCall = apiInterface.verifyOtp(params);
+                resultCall.enqueue(new Callback<VerifyOTPResponse>() {
+                    @Override
+                    public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
+                        pdLoading.setVisibility(View.GONE);
+
+                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
+                                Gson gson = new Gson();
+                                String successResponse = gson.toJson(response.body());
+                                Log.i("ResponseLogin - ", successResponse);
+                                Utils.hideKeyboard(OTPConfirmScreen.this);
+
+                                if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
+                                    Intent intent = new Intent(mContext, SignupNameActivity.class);
+                                    intent.putExtra("phoneNumber",response.body().getData().getPhoneNo());
+                                    intent.putExtra("countryCode",response.body().getData().getCountryCode()+"");
+                                    mContext.startActivity(intent);
+                                    finish();
+                                }else{
+                                    String emailVerify = String.valueOf(response.body().getData().getEmailVerificationStatus());
+                                    String userImage = "";
+                                    if (response.body().getData().getUserImage() != null) {
+                                        userImage = response.body().getData().getUserImage();
+                                    }
+                                    String usreName = response.body().getData().getUserName();
+                                    String usreEmail = response.body().getData().getUserEmail();
+
+                                    String accessToken = response.body().getData().getAccessToken();
+
+                                    String userPhone = response.body().getData().getPhoneNo();
+
+                                    //Preferences.save(mContext, Constants.Map_Key, google_key);
+                                    //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));
+                                    Preferences.save(mContext, Constants.Is_login, "1");
+                                    //Preferences.saveInt(mContext, Preferences.KEY_GENDER,response.body().getAutos().getGender());
+                                    Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
+                                    Preferences.save(mContext, Preferences.USER_NAME, usreName);
+                                    Preferences.save(mContext, Preferences.USER_EMAIL, usreEmail);
+                                    Preferences.save(mContext, Preferences.ACCESS_TOKEN, accessToken);
+                                    Preferences.save(mContext, Preferences.USER_PHONE, userPhone);
+                                    Preferences.save(mContext, Preferences.EmailVerify, emailVerify);
+                                    // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
+                                    Preferences.save(OTPConfirmScreen.this, Preferences.USER_IMAGE, userImage);
+
+
+                                    Gson gzson = new Gson();
+                                    String json = gzson.toJson(response.body());
+                                    Preferences.save(OTPConfirmScreen.this, Preferences.LOGIN_RESPONSE, json);
+
+                                    if(response.body().getData().getPopupData()!= null){
+                                        Preferences.save(mContext, Preferences.POPUP_URL,response.body().getData().getPopupData().getPopupUrl());
+                                        if(response.body().getData().getPopupData().getGotoUrl()!= null){
+                                            Preferences.save(mContext, Preferences.GOTO_URL,response.body().getData().getPopupData().getGotoUrl());
+                                        }else{
+                                            Preferences.save(mContext, Preferences.GOTO_URL,"");
+                                        }
+                                    }else{
+                                        Preferences.save(mContext, Preferences.GOTO_URL,"");
+                                        Preferences.save(mContext, Preferences.POPUP_URL,"");
+                                    }
+
+                                    Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
+                                    if(response.body().getData().getUserCurrentStatus()!= null &&
+                                            response.body().getData().getUserCurrentStatus().getFlag() == 132){
+                                        LastEngagementInfo lastEngagementInfo = response.body().getData().getUserCurrentStatus().getLastEngagementInfo().get(0);
+                                        String mLastEngagmentData = gson.toJson(lastEngagementInfo);
+
+                                        if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                                EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                                EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+                                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
+                                            Intent i  = new Intent(mContext, ArrvingDriverActivity.class);
+                                            startActivity(i);
+                                            finishAffinity();
+                                        }else{
+                                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                            new Handler().postDelayed(() -> {
+                                                Intent intent = new Intent(mContext, HomeActivity.class);
+                                                 startActivity(intent);
+                                                finishAffinity();
+                                                overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                                            },1000);
+                                        }
+                                    }else if(response.body().getData().getUserCurrentStatus()!= null &&
+                                            response.body().getData().getUserCurrentStatus().getFlag() == 134){
+
+                                        Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                        LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
+                                        String mLastRideData = gson.toJson(lastRide);
+                                        Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+
+                                        Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                         startActivity(intent);
+                                        finishAffinity();
+
+                                    }else{
+                                        Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                        new Handler().postDelayed(() -> {
+                                            Intent intent = new Intent(mContext, HomeActivity.class);
+                                             startActivity(intent);
+                                            finishAffinity();
+                                            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                                        },1000);
+                                    }
+                                }
+
+
+                            }
+                        /*if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
+                            Gson gsonz = new Gson();
+                            String successResponse = gsonz.toJson(response.body());
+                            Utils.hideKeyboard(OTPConfirmScreen.this);
+
+                            if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user() ) {
+                                Intent intent = new Intent(OTPConfirmScreen.this, SignupNameActivity.class);
+                                intent.putExtra("phoneNumber",phoneNumber);
+                                intent.putExtra("countryCode",countryCode);
+                                startActivity(intent);
+                            }else{
+                                String emailVerify = String.valueOf(response.body().getData().getEmailVerificationStatus());
+                                String userImage = "";
+                                if(response.body().getData().getUserImage() != null){
+                                    userImage = response.body().getData().getUserImage();
+                                }
+                                String usreName = response.body().getData().getUserName();
+                                String usreEmail = response.body().getData().getUserEmail();
+                                String accessToken = response.body().getData().getAccessToken();
+
+                                String userPhone = response.body().getData().getPhoneNo();
+
+                                //Preferences.save(mContext, Constants.Map_Key, google_key);
+                                //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));
+                                Preferences.save(mContext, Constants.Is_login, "1");
+                                //Preferences.saveInt(mContext, Preferences.KEY_GENDER,response.body().getAutos().getGender());
+                                Preferences.save(mContext, Preferences.USER_IMAGE,userImage);
+                                Preferences.save(mContext, Preferences.USER_NAME,usreName);
+                                Preferences.save(mContext, Preferences.USER_EMAIL,usreEmail);
+                                Preferences.save(mContext, Preferences.ACCESS_TOKEN,accessToken);
+                                Preferences.save(mContext, Preferences.USER_PHONE,userPhone);
+                                Preferences.save(mContext, Preferences.EmailVerify,emailVerify);
+                                // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
+                                Preferences.save(OTPConfirmScreen.this, Preferences.USER_IMAGE,userImage);
+
+                                Gson gson = new Gson();
+                                String json = gson.toJson(response.body());
+                                Preferences.save(OTPConfirmScreen.this, Preferences.LOGIN_RESPONSE,json);
+                                Log.i("accessToken::::", "" +accessToken);
+                                Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
+
+                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
+
+                                Intent intent = new Intent(OTPConfirmScreen.this, HomeActivity.class);
+                                startActivity(intent);
+                                finishAffinity();
+                            }
+                        }*/
+                        else if (ApiResponseFlags.DELETE_ACCOUNT.getOrdinal() == response.body().getFlag()){
+                            tvError.setText(response.body().getMessage());
+                            tvError.setVisibility(View.VISIBLE);
+                            pinEditTextLayout.setError();
+                        }
+                        else {
+                            tvError.setText(response.body().getMessage());
+                            tvError.setVisibility(View.VISIBLE);
+                            pinEditTextLayout.setError();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
+                        t.printStackTrace();
+                        pdLoading.setVisibility(View.GONE);
+                        Toast.makeText(OTPConfirmScreen.this,  OTPConfirmScreen.this.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void startOTPTimer() {
+        //TODO bhavin commented to remove OTP auto fill dialog
+//        try {
+//            long timerDuration = 60000;
+//            if (getIntent().getIntExtra("show_timer", 0) == 1) {
+//                setRlOTPTimerVisibility(View.VISIBLE);
+//                CustomCountDownTimer customCountDownTimer = new CustomCountDownTimer(timerDuration, 5);
+//                customCountDownTimer.start();
+//                Utils.hideKeyboard(this);
+//            } else {
+//                throw new Exception();
+//            }
+//        } catch (Exception e) {
+        setRlOTPTimerVisibility(View.GONE);
+//        }
+    }
+    private void setRlOTPTimerVisibility(int visibility) {
+        if (visibility == View.GONE) {
+            pinEditTextLayout.tapOnEditText();
+            rlOTPTimer.setVisibility(View.GONE);
+        } else {
+            rlOTPTimer.setVisibility(View.VISIBLE);
+        }
+    }
+
+    public void setErrorRemove() {
+        tvError.setVisibility(View.GONE);
+    }
+}

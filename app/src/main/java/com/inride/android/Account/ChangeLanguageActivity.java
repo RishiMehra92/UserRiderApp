@@ -1,0 +1,183 @@
+package com.inride.android.Account;
+
+import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.ConnectivityManager;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.view.View.OnClickListener;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import com.inride.android.HomeUtil;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.SplashScreenActivity;
+import com.inride.android.adapters.LanguagesAdapter;
+import com.inride.android.common.Preferences;
+import com.inride.android.receiver.MyReceiver;
+import com.inride.android.responseModel.changelangugage.ChangeLanguageModel;
+import com.inride.android.responseModel.changelangugage.LocaleSet;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+
+public class ChangeLanguageActivity extends BaseActivity {
+
+    RelativeLayout rr_backView;
+    RecyclerView rvLanguages;
+    LanguagesAdapter adapter;
+    Context mContext = this;
+    ProgressBar pdLoading;
+    TextView tvToolbarTitle;
+    private BroadcastReceiver mReciever = null;
+    public void broadcastIntent() {
+        registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        callFetchActiveLanguage();
+    }
+
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_change_language);
+        mReciever = new MyReceiver(this);
+        broadcastIntent();
+        tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
+        tvToolbarTitle.setText(mContext.getString(R.string.change_language));
+        pdLoading =  findViewById(R.id.pdLoading);
+        rr_backView =  findViewById(R.id.rr_backView);
+        rr_backView.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finish();
+
+            }
+        });
+
+        rvLanguages = (RecyclerView) findViewById(R.id.rvLanguages);
+        rvLanguages.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
+
+
+    }
+
+
+
+
+    public void callFetchActiveLanguage( ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                pdLoading.setVisibility(View.VISIBLE);
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                new HomeUtil().putDefaultParams(params);
+                Log.i("fetch_active_locales-params", "" + new JSONObject(params));
+
+                Call<ChangeLanguageModel> resultCall = apiInterface.getLanguageList(params);
+                resultCall.enqueue(new Callback<ChangeLanguageModel>() {
+                    @Override
+                    public void onResponse(Call<ChangeLanguageModel> call, Response<ChangeLanguageModel> response) {
+                        pdLoading.setVisibility(View.GONE);
+                        try{
+                            if(response.body().getFlag() == 143){
+
+                                if(response.body().getLocaleSet().size()>0){
+                                    adapter = new LanguagesAdapter(mContext, (ArrayList<LocaleSet>) response.body().getLocaleSet());
+                                    rvLanguages.setAdapter(adapter);
+                                }else{
+                                    Toast.makeText(mContext,   getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
+                                }
+                            }else if(response.body().getFlag()==101){
+                                logoutUser();
+                            }
+                        }catch (Exception e){
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<ChangeLanguageModel> call, Throwable t) {
+                        pdLoading.setVisibility(View.GONE);
+                        t.printStackTrace();
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public  void logoutUser() {
+        try {
+            Preferences.clearPreference(mContext);
+
+            runOnUiThread(new Runnable() {
+
+                @Override
+                public void run() {
+
+                    AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                    builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
+                    builder.setCancelable(false);
+                    builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            try {
+                                dialog.dismiss();
+                                Intent intent = new Intent(mContext, SplashScreenActivity.class);
+                                intent.putExtra("no_anim", "yes");
+                                mContext.startActivity(intent);
+                                finish();
+                                overridePendingTransition(
+                                        R.anim.left_in,
+                                        R.anim.left_out);
+                            } catch (Exception e) {
+                                Log.i("excption logout",
+                                        e.toString());
+                            }
+                        }
+                    });
+
+                    AlertDialog alertDialog = builder.create();
+                    alertDialog.show();
+                }
+            });
+
+            //TODO commented branch.io
+//            Branch.getInstance(cont).logout();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+}

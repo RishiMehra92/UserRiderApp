@@ -1,0 +1,418 @@
+package com.inride.android.RideHistory.RideDetail;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Log;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.google.android.gms.maps.CameraUpdate;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptor;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.Gson;
+import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+import com.inride.android.activity.SplashScreenActivity;
+import com.makeramen.roundedimageview.RoundedImageView;
+import com.squareup.picasso.Picasso;
+
+import org.json.JSONObject;
+
+import java.text.DecimalFormat;
+import java.util.HashMap;
+
+import com.inride.android.HomeUtil;
+import com.inride.android.Models.ridedetails.RideHistoryDetails;
+import com.inride.android.R;
+import com.inride.android.RideIssueSupport.SupportRideIssuesActivity;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.activity.BaseActivity;
+import com.inride.android.common.Preferences;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.Constants;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class RideDetailActivity extends BaseActivity {
+    GoogleMap mapLite;
+    RoundedImageView img_ViewProfileImage;
+    TextView  textViewEndRideDriverName;
+    TextView  textViewPayAmount;
+    TextView   textViewDetailsValue;
+    TextView buttonneedHelp;
+    TextView tvPickup2,textPickupTime,tvDropLoc,textDropTime;
+    ProgressBar pdLoading;
+    private ApiInterface apiInterface;
+    String engagementID;
+    LinearLayout ll_PaymentModeView;
+    SupportMapFragment mMap;
+    RelativeLayout rr_main;
+    RelativeLayout rr_backView;
+    RelativeLayout rr_menu;
+    Context mContext = this;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        setContentView(R.layout.activity_ride_detail);
+        img_ViewProfileImage =  findViewById(R.id.img_ViewProfileImage);
+        textViewEndRideDriverName = (TextView) findViewById(R.id.textViewEndRideDriverName);
+        textViewDetailsValue = (TextView)  findViewById(R.id.textViewDetailsValue);
+        textViewPayAmount = findViewById(R.id.textViewPayAmount);
+        buttonneedHelp =  findViewById(R.id.buttonneedHelp);
+        tvPickup2 = (TextView) findViewById(R.id.tvPickup2);
+        textPickupTime = (TextView) findViewById(R.id.textPickupTime);
+        tvDropLoc = (TextView) findViewById(R.id.tvDropLoc);
+        textDropTime = (TextView) findViewById(R.id.textDropTime);
+        ll_PaymentModeView = (LinearLayout) findViewById(R.id.ll_PaymentModeView);
+        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        pdLoading = (ProgressBar)  findViewById(R.id.pdLoading);
+        rr_main = (RelativeLayout)  findViewById(R.id.rr_main);
+        rr_backView =   findViewById(R.id.rr_backView);
+        rr_menu =   findViewById(R.id.rr_menu);
+        rr_menu.setVisibility(View.VISIBLE);
+
+        Intent in = getIntent();
+        engagementID = String.valueOf(in.getIntExtra("E_id",0));
+
+        mMap = (SupportMapFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.mapLite);
+
+        mMap.getMapAsync(new OnMapReadyCallback() {
+            @Override
+            public void onMapReady(GoogleMap googleMap) {
+                mapLite = googleMap;
+                if (mapLite != null) {
+                    mapLite.getUiSettings().setAllGesturesEnabled(false);
+                    mapLite.getUiSettings().setZoomControlsEnabled(false);
+                    mapLite.getUiSettings().setTiltGesturesEnabled(false);
+                    mapLite.getUiSettings().setMyLocationButtonEnabled(false);
+                    mapLite.setMapType(GoogleMap.MAP_TYPE_NORMAL);
+
+                    mapLite.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
+                        @Override
+                        public boolean onMarkerClick(Marker marker) {
+                            return true;
+                        }
+                    });
+
+						/*if (Utils.compareDouble(Data.latitude, 0) == 0 && Utils.compareDouble(Data.longitude, 0) == 0) {
+
+							mapLite.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(30.7500, 76.7800), 15));
+						} else {
+							mapLite.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(Data.latitude, Data.longitude), 15));
+						}*/
+                }
+            }
+        });
+
+        getRideSummaryAPI();
+
+        rr_backView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finish();
+            }
+        });
+
+        buttonneedHelp.setClickable(false);
+        buttonneedHelp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent in = new Intent(RideDetailActivity.this, SupportRideIssuesActivity.class);
+                in.putExtra("E_id",engagementID);
+                startActivity(in);
+            }
+        });
+
+        rr_menu.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                // create an instance of the snackbar
+                final Snackbar snackbar = Snackbar.make(view, "", Snackbar.LENGTH_LONG);
+                // inflate the custom_snackbar_view created previously
+                View customSnackView = getLayoutInflater().inflate(R.layout.snackbar_layout_send_recet, null);
+                // set the background of the default snackbar as transparent
+                snackbar.getView().setBackgroundColor(Color.TRANSPARENT);
+                // now change the layout of the snackbar
+                Snackbar.SnackbarLayout snackbarLayout = (Snackbar.SnackbarLayout) snackbar.getView();
+                // set padding of the all corners as 0
+                snackbarLayout.setPadding(0, 0, 0, 0);
+                // register the button from the custom_snackbar_view layout file
+                RelativeLayout sendRecet = customSnackView.findViewById(R.id.buttonSnackBar);
+
+                // now handle the same button with onClickListener
+                sendRecet.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+
+                        snackbar.dismiss();
+
+                         secontSnackbar(v);
+                    }
+                });
+
+                // add the custom snack bar layout to snackbar layout
+                snackbarLayout.addView(customSnackView, 0);
+
+                snackbar.show();
+            }
+        });
+    }
+    private void secontSnackbar(View v){
+        final Snackbar snackbar = Snackbar.make(v, "", Snackbar.LENGTH_LONG);
+        View customSnackView = getLayoutInflater().inflate(R.layout.confirm_snackbar, null);
+        snackbar.getView().setBackgroundColor(Color.TRANSPARENT);
+        Snackbar.SnackbarLayout snackbarLayout = (Snackbar.SnackbarLayout) snackbar.getView();
+        snackbarLayout.setPadding(0, 0, 0, 0);
+        //  RelativeLayout sendRecet = customSnackView.findViewById(R.id.buttonSnackBar);
+                      /*  sendRecet.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                sendEmailInvoice(v);
+                                snackbar.dismiss();
+                            }
+                        });*/
+        snackbarLayout.addView(customSnackView, 0);
+        snackbar.show();
+    }
+
+    public void getRideSummaryAPI() {
+        if (MyApplication.getInstance().isOnline()) {
+            String access_token =    Preferences.get(this, Preferences.ACCESS_TOKEN);
+            pdLoading.setVisibility(View.VISIBLE);
+            HashMap<String, String> params = new HashMap<>();
+            params.put(Constants.KEY_ACCESS_TOKEN, access_token);
+            params.put("ride_id", String.valueOf(engagementID));
+            params.put("product_type", String.valueOf(1));
+            params.put("show_ride_menu", "1");
+
+            RequestTransactionHistoryModel requestTransactionHistoryModel = new RequestTransactionHistoryModel();
+            requestTransactionHistoryModel.setAccessToken(access_token);
+            requestTransactionHistoryModel.setAppVersion(String.valueOf(MyApplication.getInstance().appVersion()));
+            requestTransactionHistoryModel.setClientId("EEBUOvQq7RRJBxJm");
+            requestTransactionHistoryModel.setOperatorToken("249469694e7e17f335cf23e203dd64ba");
+            requestTransactionHistoryModel.setLoginType("1");
+            requestTransactionHistoryModel.setDeviceType("1");
+            requestTransactionHistoryModel.setParPageLimit(10);
+            requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
+            requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
+            requestTransactionHistoryModel.setParPageLimit(10);
+            requestTransactionHistoryModel.setRide_id(engagementID);
+
+
+            new HomeUtil().putDefaultParams(params);
+
+            Log.e("ride_summary_params", new JSONObject(params)+"");
+            Call<RideHistoryDetails> resultCall = apiInterface.getRideDetails(requestTransactionHistoryModel);
+            resultCall.enqueue(new  Callback<RideHistoryDetails>() {
+                @Override
+                public void onResponse(Call<RideHistoryDetails> call, Response<RideHistoryDetails> response) {
+                    pdLoading.setVisibility(View.GONE);
+                    buttonneedHelp.setClickable(true);
+                    Gson gson = new Gson();
+                    String successResponse = gson.toJson(response.body());
+                    Log.i("OTPparams", "" + new JSONObject(params));
+                    try {
+                        //  JSONObject jObj = new JSONObject(successResponse);
+                        int flag =  response.body().getFlag();
+
+                        if (response.code()==200){
+
+                            rr_main.setVisibility(View.VISIBLE);
+
+                            Gson gzson = new Gson();
+                            String json = gzson.toJson(response.body().getData());
+                            Preferences.save(RideDetailActivity.this, Preferences.RIDE_DETAIL_RESPONSE, json);
+
+                            String d_image = response.body().getData().getDriver_image();
+                            String driverName = response.body().getData().getDriver_name();
+                            String ride_amount = String.valueOf(response.body().getData().getAmount());
+                            String pickupAdd =  response.body().getData().getPickupAddress();
+                            String pickupTime =  response.body().getData().getPickup_time()+"";
+                            String pickuplat = String.valueOf(response.body().getData().getPickupLatitude());
+                            String pickuplong = String.valueOf(response.body().getData().getPickupLongitude());
+                            String dropAdd =  response.body().getData().getDropAddress();
+                            String dropTime =  response.body().getData().getDrop_time()+"";
+
+                            double droplat =  response.body().getData().getDropLatitude() ;
+                            double droplong =  response.body().getData().getDropLongitude() ;
+                            boolean rideCancelled = false;
+                            if (droplat==0 && droplong==0) {
+                                rideCancelled = true;
+                            }
+                            else {
+                                rideCancelled = false;
+                            }
+                            if (d_image!=null){
+                                Picasso.get()
+                                        .load(d_image)
+                                        .into(img_ViewProfileImage);
+                            }
+                            tvPickup2.setText(pickupAdd);
+                            tvDropLoc.setText(dropAdd);
+                            textViewDetailsValue = (TextView)  findViewById(R.id.textViewDetailsValue);
+                            //buttonneedHelp =  findViewById(R.id.buttonneedHelp);
+                            textPickupTime = (TextView) findViewById(R.id.textPickupTime);
+                            textDropTime = (TextView) findViewById(R.id.textDropTime);
+                            DecimalFormat decimalFormat = new DecimalFormat("#.##");
+                            DecimalFormat decimalFormatNoDecimal = new DecimalFormat("#");
+                            if (rideCancelled){
+                                textViewDetailsValue.setVisibility(View.VISIBLE);
+                                ll_PaymentModeView.setVisibility(View.GONE);
+                                textViewEndRideDriverName.setText("Ride cancelled");
+                                textViewDetailsValue.setText(response.body().getData().getDateV2());
+
+                                textPickupTime.setVisibility(View.INVISIBLE);
+                                textDropTime.setVisibility(View.GONE);
+                            }
+                            else {
+                                textViewEndRideDriverName.setText(getString(R.string.ride_with)+" "+driverName );
+                                textViewDetailsValue.setVisibility(View.VISIBLE);
+                                ll_PaymentModeView.setVisibility(View.VISIBLE);
+                                textViewDetailsValue.setText(response.body().getData().getDateV2());
+                                tvDropLoc.setVisibility(View.VISIBLE);
+                                textPickupTime.setText(pickupTime);
+                                textDropTime.setText(dropTime);
+                                textViewPayAmount.setText(response.body().getData().getCurrency()+""+ride_amount);
+
+
+
+                            }
+                            LatLng PickupLatLOng = new LatLng(response.body().getData().getPickupLatitude(), response.body().getData().getPickupLongitude());
+                            LatLng DropLatLOng = new LatLng(response.body().getData().getDropLatitude(), response.body().getData().getDropLongitude());
+                            mapLite.addMarker(
+                                    new MarkerOptions()
+                                            .position(PickupLatLOng)
+                                            .icon(getBitmapFromVector(getApplicationContext(), R.drawable.ic_ride_complete_source)));
+                            // mapLite.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(PickupLatLOng.latitude, PickupLatLOng.longitude), 20f));
+                            LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                            builder.include(PickupLatLOng);
+                            if (response.body().getData().getDropLatitude()>0){
+                                mapLite.addMarker(
+                                        new MarkerOptions()
+                                                .position(DropLatLOng)
+                                                .icon(getBitmapFromVector(getApplicationContext(), R.drawable.ic_ride_complete_destination)));
+                                //  mapLite.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(DropLatLOng.latitude, DropLatLOng.longitude), 20f));
+                                builder.include(DropLatLOng);
+                            }
+                            LatLngBounds bounds = builder.build();
+                            CameraUpdate cu = CameraUpdateFactory.newLatLngBounds(bounds, 100, 100, 5 );
+                            //  mapLite.animateCamera(cu);
+                            mapLite.moveCamera(cu);
+                        }else if(response.code() == 401){
+                            logoutUser();
+                        }
+                        else {
+                            rr_main.setVisibility(View.GONE);
+                            Toast.makeText(RideDetailActivity.this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();                        }
+
+                    } catch (Exception exception) {
+                        exception.printStackTrace();
+                        rr_main.setVisibility(View.GONE);
+
+                    }
+
+                }
+                @Override
+                public void onFailure(Call<RideHistoryDetails> call, Throwable t) {
+                    buttonneedHelp.setClickable(true);
+                    pdLoading.setVisibility(View.GONE);
+                    Toast.makeText(RideDetailActivity.this,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    rr_main.setVisibility(View.GONE);
+                }
+            });
+
+        }
+    }
+
+    public   String getDistanceUnit(String distanceUnit){
+        if(TextUtils.isEmpty(distanceUnit)){
+            return  RideDetailActivity.this.getString(R.string.km);
+        } else {
+            return distanceUnit;
+        }
+    }
+    public static BitmapDescriptor getBitmapFromVector(@NonNull Context context, @DrawableRes int vectorResourceId) {
+
+        Drawable vectorDrawable = ContextCompat.getDrawable(context, vectorResourceId);
+        Bitmap bitmap = Bitmap.createBitmap(100,
+                100, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        vectorDrawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+        vectorDrawable.draw(canvas);
+
+        return BitmapDescriptorFactory.fromBitmap(bitmap);
+    }
+
+    public  void logoutUser() {
+        try {
+            Preferences.clearPreference(mContext);
+
+            runOnUiThread(new Runnable() {
+
+                @Override
+                public void run() {
+
+                    AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                    builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
+                    builder.setCancelable(false);
+                    builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            try {
+                                dialog.dismiss();
+                                Intent intent = new Intent(mContext, SplashScreenActivity.class);
+                                intent.putExtra("no_anim", "yes");
+                                mContext.startActivity(intent);
+                                finish();
+                                overridePendingTransition(
+                                        R.anim.left_in,
+                                        R.anim.left_out);
+                            } catch (Exception e) {
+                                Log.i("excption logout",
+                                        e.toString());
+                            }
+                        }
+                    });
+
+                    AlertDialog alertDialog = builder.create();
+                    alertDialog.show();
+                }
+            });
+
+            //TODO commented branch.io
+//            Branch.getInstance(cont).logout();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+}

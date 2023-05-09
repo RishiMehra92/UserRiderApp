@@ -1,0 +1,445 @@
+package com.inride.android.Wallet;
+
+import android.content.BroadcastReceiver;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.ConnectivityManager;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.view.View.OnClickListener;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+import com.inride.android.HomeUtil;
+import com.inride.android.Hyper.activity.BasePaymentActivity;
+import com.inride.android.Hyper.activity.CustomUIActivity;
+import com.inride.android.Hyper.common.Constants;
+import com.inride.android.Hyper.receiver.CheckoutBroadcastReceiver;
+import com.inride.android.Hyper.task.CheckoutIdRequestAsyncTask;
+import com.inride.android.Hyper.task.PaymentStatusRequestListener;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.Wallet.Fund.AddFundsActivity;
+import com.inride.android.Wallet.model.StripeCardResponse;
+import com.inride.android.activity.BaseActivity;
+import com.inride.android.common.Preferences;
+import com.inride.android.receiver.MyReceiver;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
+import com.oppwa.mobile.connect.checkout.dialog.CheckoutActivity;
+import com.oppwa.mobile.connect.checkout.meta.CheckoutSettings;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+
+public class WalletBalanceActivity extends BasePaymentActivity implements PaymentStatusRequestListener {
+ConstraintLayout slidingLayoutAssigning;
+    RelativeLayout rr_backView;
+    LinearLayout ll_recharge,llAddFund,buttonAddLocationFev,ll_NoCardview,llAddCard,ll_cash,ll_addCard;
+    RecyclerView recyclerView;
+    TextView txtWalletBalance,txtCurrency,tvAddMore;
+    Context mContext = this;
+    private ApiInterface apiInterface;
+    ProgressBar pdLoading;
+    TextView tvToolbarTitle;
+    TextView txt_ViewTransaction;
+    private BroadcastReceiver mReciever = null;
+
+    ArrayList<TestCardSaveModel> testCards= new ArrayList<>();
+    public void broadcastIntent() {
+        registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        slidingLayoutAssigning.setVisibility(View.GONE);
+        // HomeActivity.checkForAccessTokenChange(this);
+        getBalance(true);
+       // getCardList();
+
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        setContentView(R.layout.activity_wallet_balance);
+        mReciever = new MyReceiver(this);
+        broadcastIntent();
+        tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
+        slidingLayoutAssigning =   findViewById(R.id.slidingLayoutAssigning);
+        txt_ViewTransaction =   findViewById(R.id.txt_ViewTransaction);
+        tvToolbarTitle.setVisibility(View.VISIBLE);
+        tvToolbarTitle.setText(mContext.getString(R.string.wallet));
+
+        rr_backView = findViewById(R.id.rr_backView);
+        llAddFund = findViewById(R.id.llAddFund);
+        recyclerView = findViewById(R.id.cardRecycler);
+        buttonAddLocationFev = findViewById(R.id.buttonAddLocationFev);
+        ll_NoCardview = findViewById(R.id.ll_NoCardview);
+        txtWalletBalance = findViewById(R.id.txtWalletBalance);
+        llAddCard = findViewById(R.id.llAddCard);
+        ll_addCard = findViewById(R.id.ll_addCard);
+        txtCurrency = findViewById(R.id.txtCurrency);
+        tvAddMore = findViewById(R.id.tvAddMore);
+        ll_recharge = findViewById(R.id.ll_recharge);
+        pdLoading = (ProgressBar) findViewById(R.id.pdLoading);
+        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        rr_backView.setOnClickListener(new OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                performBackPressed();
+            }
+        });
+
+        tvAddMore.setOnClickListener(new OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                addCards();
+            }
+        }); ll_addCard.setOnClickListener(new OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                Intent in = new Intent(WalletBalanceActivity.this,AddCardsActivity.class);
+                startActivity(in);
+            }
+        });
+
+        txt_ViewTransaction.setOnClickListener(new OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+             Intent in = new Intent(WalletBalanceActivity.this,WalletTransactionActivity.class);
+                 startActivity(in);
+            }
+        });
+        ll_recharge.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+//                 Intent in = new Intent(WalletBalanceActivity.this, AddFundsActivity.class);
+//                startActivity(in);
+
+                //navigateToHyperPay("123456789");
+                slidingLayoutAssigning.setVisibility(View.VISIBLE);
+                ShowAddCards();
+            }
+        });
+        llAddCard.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                addCards();
+            }
+        });
+
+        getBalance(true);
+        //getCardList();
+        txtCurrency.setText(Preferences.get(mContext,Preferences.CURRENCY));
+
+
+    }
+
+    private void ShowAddCards(){
+        testCards.clear();
+        testCards.add(new TestCardSaveModel("4200000000000000","VISA","1"));
+        testCards.add(new TestCardSaveModel("5200000000000000","MASTER","0"));
+        testCards.add(new TestCardSaveModel("4560000000000000","MADA","0"));
+
+        SaveCardListAdapter adapter = new SaveCardListAdapter(testCards,WalletBalanceActivity.this);
+        recyclerView.setHasFixedSize(true);
+        recyclerView.setLayoutManager(new LinearLayoutManager(WalletBalanceActivity.this));
+        recyclerView.setAdapter(adapter);
+    }
+    private void navigateToHyperPay(String orderId) {
+
+        startActivity(new Intent(this, RechargeWalletActivity.class));
+
+       // requestCheckoutId(getString(R.string.checkout_ui_callback_scheme),orderId,"100","INR");
+    }
+
+    @Override
+    public void onCheckoutIdReceived(String checkoutId) {
+        super.onCheckoutIdReceived(checkoutId);
+        if (checkoutId != null) {
+            openCheckoutUI(checkoutId);
+        }
+    }
+
+    private void openCheckoutUI(String checkoutId) {
+        CheckoutSettings checkoutSettings = createCheckoutSettings(checkoutId, getString(R.string.checkout_ui_callback_scheme));
+        /* Set componentName if you want to receive callbacks from the checkout */
+        ComponentName componentName = new ComponentName(
+                getPackageName(), CheckoutBroadcastReceiver.class.getName());
+        /* Set up the Intent and start the checkout activity. */
+        Intent intent = checkoutSettings.createCheckoutActivityIntent(this, componentName);
+        startActivityForResult(intent, CheckoutActivity.REQUEST_CODE_CHECKOUT);
+    }
+
+    public void getCardList(){
+        if(MyApplication.getInstance().isOnline()) {
+          //  pdLoading.setVisibility(View.VISIBLE);
+
+            String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+
+            HashMap<String, String> params = new HashMap<>();
+            params.put("access_token", access_token);
+            new HomeUtil().putDefaultParams(params);
+            Log.i("ScheduledRide","deleteUpcomingRide : params :"+params);
+            Call<CardList> resultCall = apiInterface.getCardList(params);
+            resultCall.enqueue(new Callback<CardList>() {
+                @Override
+                public void onResponse(Call<CardList> call, Response<CardList> response) {
+                    try {
+                       // pdLoading.setVisibility(View.GONE);
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
+                        Log.i("OTPparams", "" +successResponse);
+                        JSONObject jObj = new JSONObject(successResponse);
+                        if (jObj != null) {
+                            int flag = jObj.optInt("flag", ApiResponseFlags.ACTION_COMPLETE.getOrdinal());
+
+                            if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
+                                String error = jObj.getString("error");
+                                Toast.makeText(mContext, ""+error, Toast.LENGTH_SHORT).show();
+
+                                //  updateMenuBar = true;
+                            } else if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == flag) {
+                                if (response.body().getData().size()!=0){
+
+                                    ll_NoCardview.setVisibility(View.GONE);
+                                    recyclerView.setVisibility(View.VISIBLE);
+                                    List<Datum> arrayListCard= new ArrayList<>();
+                                    arrayListCard = response.body().getData();
+                                  /*  SaveCardListAdapter adapter = new SaveCardListAdapter(arrayListCard,WalletBalanceActivity.this);
+                                    recyclerView.setHasFixedSize(true);
+                                    recyclerView.setLayoutManager(new LinearLayoutManager(WalletBalanceActivity.this));
+                                    recyclerView.setAdapter(adapter);*/
+                                }else{
+                                    ll_NoCardview.setVisibility(View.VISIBLE);
+                                    recyclerView.setVisibility(View.GONE);
+                                }
+
+                            }
+                        }
+
+                    } catch (Exception exception) {
+                        exception.printStackTrace();
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<CardList> call, Throwable t) {
+                  //  pdLoading.setVisibility(View.GONE);
+                    Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+
+    }
+
+    public void getBalance(final boolean showDialog){
+        if(MyApplication.getInstance().isOnline()) {
+            pdLoading.setVisibility(View.VISIBLE);
+
+            String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+
+            HashMap<String, String> params = new HashMap<>();
+            params.put("access_token", access_token);
+            params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+            params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+            new HomeUtil().putDefaultParams(params);
+            Log.i("ScheduledRide","deleteUpcomingRide : params :"+params);
+            Call<JsonObject> resultCall = apiInterface.fetchWalletBalance(params);
+            resultCall.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    try {
+                        pdLoading.setVisibility(View.GONE);
+                       /* Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());*/
+                        Log.i("OTPparams", "" +response.body().toString());
+                        JSONObject jObj = new JSONObject(response.body().toString());
+                        if (jObj != null) {
+                            int flag = jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal());
+
+                            if(flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()){
+                                JSONObject jObjData = jObj.getJSONObject("data");
+                                double walletBalance = jObjData.getDouble("wallet_balace");
+                                txtWalletBalance.setText(String.valueOf(walletBalance));
+                                txtCurrency.setText(Preferences.get(mContext,Preferences.CURRENCY));
+                            }
+                        }
+
+                    } catch (Exception exception) {
+                        exception.printStackTrace();
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    pdLoading.setVisibility(View.GONE);
+                    Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+
+    }
+
+
+
+    public void addCards(){
+        if(MyApplication.getInstance().isOnline()) {
+            pdLoading.setVisibility(View.VISIBLE);
+            String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+            CardItem cardItem = new CardItem();
+            cardItem.setAccess_token(access_token);
+            cardItem.setBrand("NOMADA");
+            cardItem.setCurrency("SAR");
+
+            Call<AddCardModel> resultCall = apiInterface.addCards(cardItem);
+            resultCall.enqueue(new Callback<AddCardModel>() {
+                @Override
+                public void onResponse(Call<AddCardModel> call, Response<AddCardModel> response) {
+                    try {
+                        pdLoading.setVisibility(View.GONE);
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
+                        Log.i("OTPparams", "" +successResponse);
+                        JSONObject jObj = new JSONObject(successResponse);
+                        if (jObj != null) {
+                            int flag = jObj.optInt("flag", ApiResponseFlags.ACTION_COMPLETE.getOrdinal());
+
+                            if(flag == ApiResponseFlags.ACTION_COMPLETE.getOrdinal()){
+                                Intent in = new Intent(WalletBalanceActivity.this,WebViewAddCArdActivity.class);
+                                in.putExtra("URL",response.body().getHtmlLink());
+                                in.putExtra("title",getString(R.string.add_card));
+                                startActivity(in);
+
+                            } else if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
+                                String error = jObj.getString("error");
+                                Toast.makeText(mContext, ""+error, Toast.LENGTH_SHORT).show();
+                                //  updateMenuBar = true;
+                            }
+                        }
+
+                    } catch (Exception exception) {
+                        exception.printStackTrace();
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<AddCardModel> call, Throwable t) {
+                    pdLoading.setVisibility(View.GONE);
+                    Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+
+    }
+
+
+    public void performBackPressed() {
+        finish();
+        overridePendingTransition(R.anim.left_in, R.anim.left_out);
+    }
+
+    @Override
+    public void onBackPressed() {
+        performBackPressed();
+    }
+
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+    }
+
+
+    public void deleteCards(Datum datum){
+        if(MyApplication.getInstance().isOnline()) {
+            pdLoading.setVisibility(View.VISIBLE);
+            String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+            pdLoading.setVisibility(View.VISIBLE);
+            CardItemDelete cardItem = new CardItemDelete();
+            cardItem.setAccess_token(access_token);
+            cardItem.setCard_id(datum.getCardId());
+            cardItem.setClient_id("EEBUOvQq7RRJBxJm");
+            cardItem.setClient_secret("gJJi0mlw2iVU5Syu58ImglbNYm0tJKyB");
+            Call<StripeCardResponse> resultCall = apiInterface.deleteCardHyperpayNew(cardItem);
+            resultCall.enqueue(new Callback<StripeCardResponse>() {
+                @Override
+                public void onResponse(Call<StripeCardResponse> call, Response<StripeCardResponse> response) {
+                    try {
+                        pdLoading.setVisibility(View.GONE);
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
+                        Log.i("OTPparams", "" +successResponse);
+                        JSONObject jObj = new JSONObject(successResponse);
+                        if (jObj != null) {
+                            int flag = jObj.optInt("flag", ApiResponseFlags.ACTION_COMPLETE.getOrdinal());
+
+                            if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
+                                String error = jObj.getString("message");
+                                Toast.makeText(mContext, ""+error, Toast.LENGTH_SHORT).show();
+                                //  updateMenuBar = true;
+                            } else if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == flag) {
+                                getCardList();
+                            } else if (flag == 302) {
+                                String error = jObj.getString("message");
+                                Toast.makeText(mContext, ""+error, Toast.LENGTH_SHORT).show();
+                                //  updateMenuBar = true;
+                            }
+                        }
+
+                    } catch (Exception exception) {
+                        exception.printStackTrace();
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<StripeCardResponse> call, Throwable t) {
+                    pdLoading.setVisibility(View.GONE);
+                    Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+
+    }
+
+}

@@ -1,0 +1,409 @@
+package com.inride.android.Account;
+import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.core.content.ContextCompat;
+
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.gson.Gson;
+import com.squareup.picasso.Picasso;
+import com.theartofdev.edmodo.cropper.CropImage;
+import com.theartofdev.edmodo.cropper.CropImageView;
+
+
+import org.json.JSONObject;
+
+import java.io.IOException;
+import java.util.HashMap;
+
+import com.inride.android.HomeUtil;
+import com.inride.android.Models.LogouResponse;
+import com.inride.android.Models.verifyOTP.VerifyOTPResponse;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.Utils.Utils;
+import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.SplashScreenActivity;
+import com.inride.android.common.Preferences;
+import com.inride.android.receiver.MyReceiver;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.Constants;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class EditAccountActivity extends BaseActivity  {
+    TextView tvMsg,btnDone;
+    ImageView img_ViewProfileImage;
+    public static boolean updateMenuBar ;
+    RelativeLayout rr_nameView;
+    TextInputEditText it_userName,it_mobile;
+    Context mContext = this;
+    private ApiInterface apiInterface;
+    ProgressBar pdLoading,pdLoadingDone;
+    int selectedGenderValue = 0;
+    ImageView imgCross;
+    RelativeLayout rr_backView;
+    Spinner spinnerGender;
+    TextView tvToolbarTitle;
+    private BroadcastReceiver mReciever = null;
+    public void broadcastIntent() {
+        registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        setContentView(R.layout.activity_edit_account);
+        mReciever = new MyReceiver(this);
+        broadcastIntent();
+        tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
+        tvToolbarTitle.setText(mContext.getString(R.string.edit_profile));
+        btnDone = findViewById(R.id.btnDone);
+        imgCross = findViewById(R.id.imgCross);
+        rr_backView = findViewById(R.id.rr_backView);
+        rr_nameView = findViewById(R.id.rr_nameView);
+        tvMsg = findViewById(R.id.tvMsg);
+        pdLoading = (ProgressBar) findViewById(R.id.pdLoading);
+        pdLoadingDone = (ProgressBar) findViewById(R.id.pdLoadingDone);
+        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        it_userName = (TextInputEditText) findViewById(R.id.it_userName);
+        it_mobile = (TextInputEditText) findViewById(R.id.it_mobile);
+        it_mobile.setText(Preferences.get(mContext,Preferences.USER_PHONE));
+        spinnerGender =   findViewById(R.id.spinnerGender);
+        img_ViewProfileImage = (ImageView) findViewById(R.id.img_ViewProfileImage);
+
+        String[] genderAvailble = { getString(R.string.male),getString(R.string.female), getString(R.string.prefer_not_say)};
+        ArrayAdapter ad  = new ArrayAdapter( mContext, android.R.layout.simple_spinner_item, genderAvailble);
+        ad.setDropDownViewResource( android.R.layout.simple_spinner_dropdown_item);
+        spinnerGender.setAdapter(ad);
+
+        selectedGenderValue  =    Preferences.getInt(mContext, Preferences.KEY_GENDER);
+        spinnerGender.setSelection(selectedGenderValue-1,true);
+
+
+
+        spinnerGender.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+                selectedGenderValue = i+1;
+                ((TextView) view).setTextColor(Color.BLACK);
+                ((TextView) view).setText(genderAvailble[i]);
+                btnDone.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {
+
+            }
+        });
+
+
+
+        imgCross.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                it_userName.setText("");
+                imgCross.setVisibility(View.GONE);
+            }
+        });
+
+
+//        it_gender.setOnClickListener(new View.OnClickListener() {
+//            @Override
+//            public void onClick(View view) {
+//                BottomSheetGenderDialog bottomSheetGenderDialog = BottomSheetGenderDialog.newInstance(EditAccountActivity.this,mContext, EditAccountActivity.this);
+//                bottomSheetGenderDialog.setCancelable(true);
+//                bottomSheetGenderDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
+//            }
+//        });
+
+        String userName =    Preferences.get(mContext, Preferences.USER_NAME);
+        String userImage =    Preferences.get(mContext, Preferences.USER_IMAGE);
+        String userEmail =    Preferences.get(mContext, Preferences.USER_EMAIL);
+
+
+        if (!userName.equalsIgnoreCase("")){
+            it_userName.setText(userName);
+        }
+        else{
+            it_userName.setText("");
+        }
+        if (!userImage.equalsIgnoreCase("")){
+            Picasso.get()
+                    .load(userImage)
+                    .error(R.drawable.ic_driver)
+                    .placeholder(R.drawable.ic_driver)
+                    .into(img_ViewProfileImage);
+        }
+
+        it_userName.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int i, int i1, int i2) {
+                if(userName.equals(String.valueOf(s))) {
+                    btnDone.setVisibility(View.GONE);
+                }else{
+                    btnDone.setVisibility(View.VISIBLE);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if(s.toString().equals("")){
+                    imgCross.setVisibility(View.GONE);
+                }else{
+                    imgCross.setVisibility(View.VISIBLE);
+                }
+            }
+        });
+
+        it_userName.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                if (hasFocus) {
+                    imgCross.setVisibility(View.VISIBLE);
+                    // code to execute when EditText loses focus
+                    rr_nameView.setBackgroundDrawable(ContextCompat.getDrawable(EditAccountActivity.this, R.drawable.bg_edittext_border_color) );
+                }else {
+                    imgCross.setVisibility(View.GONE);
+                    rr_nameView.setBackgroundDrawable(ContextCompat.getDrawable(EditAccountActivity.this, R.drawable.bg_menu_item_color_f7_r) );
+
+                }
+            }
+        });
+
+        btnDone.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(it_userName.getText().toString().equals("")){
+                    it_userName.setError(getString(R.string.please_enter_name));
+                }else{
+                    callApiUpdateUserInfo();
+                }
+            }
+        });
+
+
+
+
+
+        rr_backView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Utils.hideKeyboard(EditAccountActivity.this);
+                onBackPressed();
+            }
+        });
+        img_ViewProfileImage.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                CropImage.activity()
+                        .setGuidelines(CropImageView.Guidelines.ON)
+                        .start(EditAccountActivity.this);
+
+            }
+        });
+
+    }
+
+    private void callApiUpdateUserInfo() {
+        Utils.hideKeyboard(this);
+        pdLoadingDone.setVisibility(View.VISIBLE);
+        btnDone.setVisibility(View.GONE);
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("user_name", it_userName.getText().toString().trim());
+                params.put("gender", selectedGenderValue+"");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("UddateUser-Prams", "" + new JSONObject(params));
+
+                Call<VerifyOTPResponse> resultCall = apiInterface.callSignUpApi(params);
+                resultCall.enqueue(new Callback<VerifyOTPResponse>() {
+                    @Override
+                    public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
+
+                        pdLoadingDone.setVisibility(View.GONE);
+                        btnDone.setVisibility(View.VISIBLE);
+
+                        try {
+                            if (response.body().getFlag() == 200) {
+                                Preferences.save(mContext,Preferences.USER_NAME,it_userName.getText().toString().trim());
+                                Preferences.saveInt(mContext,Preferences.KEY_GENDER, selectedGenderValue);
+                                finish();
+
+                            } else if (response.body().getFlag() == 401) {
+                                logoutUser();
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
+                        pdLoadingDone.setVisibility(View.GONE);
+                        btnDone.setVisibility(View.VISIBLE);
+                        t.printStackTrace();
+                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == CropImage.CROP_IMAGE_ACTIVITY_REQUEST_CODE) {
+            CropImage.ActivityResult result = CropImage.getActivityResult(data);
+            if (resultCode == RESULT_OK) {
+                if (result != null){
+                    Uri resultUri = result.getUri();
+                    img_ViewProfileImage.setImageURI(resultUri);
+                    Bitmap bitmap = null;
+                    try {
+                        bitmap = MediaStore.Images.Media.getBitmap(this.getContentResolver(), resultUri);
+                        HashMap<String, String> params = new HashMap<>();
+                        params.put("updated_user_image", ImageUtil.convert(bitmap));
+                        updateUserProfileImage(params);
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+
+                }
+            } else if (resultCode == CropImage.CROP_IMAGE_ACTIVITY_RESULT_ERROR_CODE) {
+                Exception error = result.getError();
+            }
+        }
+    }
+
+    private void updateUserProfileImage(final  HashMap<String, String> params){
+        params.put(Constants.KEY_CLIENT_ID,Constants.AUTOS_CLIENT_ID);
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+                pdLoading.setVisibility(View.VISIBLE);
+                Utils.hideKeyboard(EditAccountActivity.this);
+                params.put("access_token", access_token);
+                params.put(Constants.KEY_CLIENT_ID, Constants.AUTOS_CLIENT_ID);
+
+                //   Log.i("OTPparams", "" + new JSONObject(params));
+                Call<LogouResponse> resultCall = apiInterface.updateUserProfile(params);
+                resultCall.enqueue(new Callback<LogouResponse>() {
+                    @Override
+                    public void onResponse(Call<LogouResponse> call, Response<LogouResponse> response) {
+                        pdLoading.setVisibility(View.GONE);
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
+                        Log.i("OTPparams", "" + successResponse);
+                        Toast.makeText(mContext, "Done", Toast.LENGTH_SHORT).show();
+                        finish();
+                    }
+                    @Override
+                    public void onFailure(Call<LogouResponse> call, Throwable t) {
+                        pdLoading.setVisibility(View.GONE);
+                        Toast.makeText(mContext, EditAccountActivity.this.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+                Toast.makeText(mContext, "Exception", Toast.LENGTH_SHORT).show();
+
+            }
+        }
+
+
+    }
+
+
+    public  void logoutUser() {
+        try {
+            Preferences.clearPreference(mContext);
+
+            runOnUiThread(new Runnable() {
+
+                @Override
+                public void run() {
+
+                    AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                    builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
+                    builder.setCancelable(false);
+                    builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            try {
+                                dialog.dismiss();
+                                Intent intent = new Intent(mContext, SplashScreenActivity.class);
+                                intent.putExtra("no_anim", "yes");
+                                mContext.startActivity(intent);
+                                finish();
+                                overridePendingTransition(
+                                        R.anim.left_in,
+                                        R.anim.left_out);
+                            } catch (Exception e) {
+                                Log.i("excption logout",
+                                        e.toString());
+                            }
+                        }
+                    });
+
+                    AlertDialog alertDialog = builder.create();
+                    alertDialog.show();
+                }
+            });
+
+            //TODO commented branch.io
+//            Branch.getInstance(cont).logout();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

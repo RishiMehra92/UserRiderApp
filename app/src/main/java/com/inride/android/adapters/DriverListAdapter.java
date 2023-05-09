@@ -1,0 +1,170 @@
+package com.inride.android.adapters;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.graphics.drawable.ColorDrawable;
+import android.os.CountDownTimer;
+import android.os.Handler;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.gson.JsonObject;
+import com.inride.android.Account.AccountActivity;
+import com.inride.android.Models.hometab.List;
+import com.inride.android.Models.startbid.RideRequestDriverList;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.activity.StartBidActivity;
+import com.inride.android.common.Preferences;
+import com.inride.android.requestModel.RequestDeleteAddress;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.makeramen.roundedimageview.RoundedImageView;
+import com.squareup.picasso.Picasso;
+
+import java.util.ArrayList;
+
+import de.hdodenhof.circleimageview.CircleImageView;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+
+public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.HomePlaceHolder>{
+
+    private Context context;
+    private ArrayList<RideRequestDriverList> rideRequestDriverLists;
+
+    public void addAll(ArrayList<RideRequestDriverList> rideRequestDriverListsUpdate){
+        this.rideRequestDriverLists = rideRequestDriverListsUpdate;
+        notifyDataSetChanged();
+
+    }
+
+    public DriverListAdapter(Context context,ArrayList<RideRequestDriverList> rideRequestDriverLists)  throws IllegalStateException{
+        this.context = context;
+        this.rideRequestDriverLists = rideRequestDriverLists;
+
+    }
+
+    public static class HomePlaceHolder extends RecyclerView.ViewHolder {
+
+        TextView tvBrandName, tvDriverName,tvRating,tvPriceName,tvTime,tvDistance;
+        CircleImageView imageViewTab;
+        TextView btnDeclined,btnAccept,btnLoading;
+        ProgressBar progressLine;
+
+
+        public HomePlaceHolder(View v) {
+            super(v);
+            tvBrandName = v.findViewById(R.id.tvBrandName);
+            tvDriverName = v.findViewById(R.id.tvDriverName);
+            imageViewTab = v.findViewById(R.id.imageViewTab);
+            tvRating = v.findViewById(R.id.tvRating);
+            tvPriceName = v.findViewById(R.id.tvPriceName);
+            tvTime = v.findViewById(R.id.tvTime);
+            tvDistance = v.findViewById(R.id.tvDistance);
+            btnDeclined = v.findViewById(R.id.btnDeclined);
+            btnAccept = v.findViewById(R.id.btnAccept);
+            progressLine = v.findViewById(R.id.progressLine);
+            btnLoading = v.findViewById(R.id.btnLoading);
+
+        }
+
+    }
+
+
+    @Override
+    public HomePlaceHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_driver_request, parent, false);
+        HomePlaceHolder vh = new HomePlaceHolder(v);
+        return vh;
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
+
+        holder.tvBrandName.setText(rideRequestDriverLists.get(position).getModel());
+        holder.tvDriverName.setText(rideRequestDriverLists.get(position).getDriverName());
+        holder.tvRating.setText(rideRequestDriverLists.get(position).getRating()+"");
+        holder.tvPriceName.setText(rideRequestDriverLists.get(position).getDriverFare()+"");
+        holder.tvTime.setText(rideRequestDriverLists.get(position).getPickupTime());
+        holder.tvDistance.setText(rideRequestDriverLists.get(position).getPickupDistance());
+        holder.progressLine.setMax(rideRequestDriverLists.get(position).getDriverTimer());
+
+        if(rideRequestDriverLists.get(position).getDriverImage() != null && !rideRequestDriverLists.get(position).getDriverImage().equals("")){
+            Picasso.get()
+                    .load(rideRequestDriverLists.get(position).getDriverImage())
+                    .error(R.drawable.ic_driver)
+                    .placeholder(R.drawable.ic_driver)
+                    .into(holder.imageViewTab);
+        }else{
+            Picasso.get()
+                    .load(R.drawable.ic_driver)
+                    .error(R.drawable.ic_driver)
+                    .placeholder(R.drawable.ic_driver)
+                    .into(holder.imageViewTab);
+        }
+
+        if(rideRequestDriverLists.get(position).isAcceptclick()){
+            holder.btnAccept.setVisibility(View.GONE);
+            holder.btnLoading.setVisibility(View.VISIBLE);
+        }else{
+            holder.btnLoading.setVisibility(View.GONE);
+            holder.btnAccept.setVisibility(View.VISIBLE);
+        }
+
+        holder.tvBrandName.setText(rideRequestDriverLists.get(position).getBrand()+"-"+rideRequestDriverLists.get(position).getModel());
+
+        holder.progressLine.setMax(rideRequestDriverLists.get(position).getDriverActualTimer());
+        holder.progressLine.setProgress(rideRequestDriverLists.get(position).getDriverTimer());
+
+
+        holder.btnDeclined.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                rideRequestDriverLists.get(position).setDriverTimer(0);
+                ((StartBidActivity)context).callDeclinedApi(rideRequestDriverLists.get(position).getDriverID());
+            }
+        });
+
+        holder.btnAccept.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                ((StartBidActivity)context).callAcceptRide(rideRequestDriverLists.get(position).getDriverID());
+                rideRequestDriverLists.get(position).setAcceptclick(true);
+                notifyDataSetChanged();
+            }
+        });
+
+
+    }
+
+    @Override
+    public int getItemCount() {
+        if(rideRequestDriverLists!= null){
+            return rideRequestDriverLists.size();
+        }
+        return 0;
+
+    }
+
+    public ArrayList<RideRequestDriverList> getUpdatedDriverList(){
+        return rideRequestDriverLists;
+    }
+
+
+}

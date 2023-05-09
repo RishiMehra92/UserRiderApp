@@ -1,0 +1,158 @@
+package com.inride.android.Promotion;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.IntentFilter;
+import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.facebook.shimmer.ShimmerFrameLayout;
+import com.squareup.picasso.Picasso;
+
+import org.json.JSONObject;
+
+import java.util.HashMap;
+
+import com.inride.android.HomeUtil;
+import com.inride.android.Promotion.Pmodel.PromotionModel;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.activity.BaseActivity;
+import com.inride.android.common.Preferences;
+import com.inride.android.receiver.MyReceiver;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.Constants;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+
+public class PromotionDetailActivity extends BaseActivity {
+    TextView tvCouponCode,tvInviteFriend,tvTitle,tvDescription;
+    ImageView imgCoupon;
+    RelativeLayout rr_backView;
+    ProgressBar pdLoading;
+    private ApiInterface apiInterface;
+    Context mContext = this;
+    RelativeLayout relDynamicColor;
+    ShimmerFrameLayout shimmerImage;
+    TextView tvToolbarTitle;
+    private BroadcastReceiver mReciever = null;
+    public void broadcastIntent() {
+        registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+    }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        getCouponsAndPromotions();
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        setContentView(R.layout.activity_promotion_detail);
+        mReciever = new MyReceiver(this);
+        broadcastIntent();
+        tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
+        tvToolbarTitle.setText(getIntent().getStringExtra("title"));
+        rr_backView = (RelativeLayout) findViewById(R.id.rr_backView);
+        tvCouponCode =  findViewById(R.id.tvCouponCode);
+        tvInviteFriend =   findViewById(R.id.tvInviteFriend);
+        tvTitle =   findViewById(R.id.tvTitle);
+        tvDescription =   findViewById(R.id.tvDescription);
+        pdLoading =   findViewById(R.id.pdLoading);
+        imgCoupon =   findViewById(R.id.imgCoupon);
+        relDynamicColor =   findViewById(R.id.relDynamicColor);
+        shimmerImage =   findViewById(R.id.shimmerImage);
+        shimmerImage.startShimmer();
+
+        rr_backView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                performBackPressed();
+            }
+        });
+        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+    }
+
+    private void getCouponsAndPromotions() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                pdLoading.setVisibility(View.VISIBLE);
+                String access_token =    Preferences.get(this, Preferences.ACCESS_TOKEN);
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                HashMap<String, String> params = new HashMap<>();
+                params.put(Constants.KEY_ACCESS_TOKEN, access_token);
+                params.put("latitude",lat);
+                params.put("longitude",longt);
+
+                new HomeUtil().putDefaultParams(params);
+                Log.d("Params::::",new JSONObject(params)+"");
+
+                Call<PromotionModel> resultCall = apiInterface.getCouponsAndPromotions(params);
+                resultCall.enqueue(new Callback<PromotionModel>() {
+                    @Override
+                    public void onResponse(Call<PromotionModel> call, Response<PromotionModel> response) {
+                        pdLoading.setVisibility(View.GONE);
+                        if(response.body().getFlag() == 140){
+
+                            if(response.body().getGetFreeRides() != null
+                                    && !response.body().getGetFreeRides().getBgImage().equals("")){
+
+
+                                shimmerImage.setVisibility(View.GONE);
+                                imgCoupon.setVisibility(View.VISIBLE);
+
+                                Picasso.get()
+                                        .load(response.body().getGetFreeRides().getBgImage())
+                                        .error(R.color.shimmer_placeholder)
+                                        .placeholder(R.color.shimmer_placeholder)
+                                        .into(imgCoupon);
+                            }
+
+                            if(response.body().getGetFreeRides() != null){
+                                tvCouponCode.setText(response.body().getGetFreeRides().getReferralCode());
+                                tvTitle.setText(response.body().getGetFreeRides().getTitle());
+                                tvDescription.setText(response.body().getGetFreeRides().getDescription());
+                                relDynamicColor.setBackgroundColor(Color.parseColor(response.body().getGetFreeRides().getBgColor()));
+                            }
+                        }else{
+                            Toast.makeText(mContext,   getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<PromotionModel> call, Throwable t) {
+                        pdLoading.setVisibility(View.GONE);
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                pdLoading.setVisibility(View.GONE);
+                Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+    public void performBackPressed(){
+        finish();
+        overridePendingTransition(R.anim.left_in, R.anim.left_out);
+    }
+
+
+}

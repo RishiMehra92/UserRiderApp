@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "450645797222",
+    "project_id": "in-ride",
+    "storage_bucket": "in-ride.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:450645797222:android:ba3b789dada95b4b8840a7",
+        "android_client_info": {
+          "package_name": "com.inride.android"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1gHgqHXoJldqesIXpW5NV57ij4bQw-F8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

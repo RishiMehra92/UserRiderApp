@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layoutDirection="locale"
+    android:padding="30dp"
+    android:background="@drawable/cancel_ride_radious">
+
+    <TextView
+        android:layoutDirection="locale"
+        android:id="@+id/lblCancelRequest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16dp"
+        android:visibility="visible"
+        android:textColor="@color/black"
+        android:textStyle="bold"
+        android:gravity="center"
+       android:fontFamily="@font/ubermovetextbold"
+        android:text="Are you sure you want to cancel?"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:orientation="vertical">
+
+
+        <TextView
+        android:layoutDirection="locale"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:text="Yes, cancel"
+            android:layout_marginBottom="5dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_cacnel"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textSize="16dp"
+            android:textColor="@color/white"
+            android:fontFamily="@font/ubermovetextmedium"
+            android:id="@+id/brnCancel"/>
+
+        <TextView
+        android:layoutDirection="locale"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:text="No, keep ride"
+            android:layout_marginBottom="5dp"
+            android:layout_weight="1"
+            android:background="@drawable/capsule_white"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:fontFamily="@font/ubermovetextmedium"
+            android:textColor="@color/black"
+            android:textSize="16dp"
+            android:id="@+id/btnBack"/>
+
+
+    </LinearLayout>
+
+
+</LinearLayout>

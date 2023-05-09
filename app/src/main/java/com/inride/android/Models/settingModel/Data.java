@@ -1,0 +1,66 @@
+package com.inride.android.Models.settingModel;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
+
+import java.util.List;
+
+public class Data {
+
+    @SerializedName("side_menus")
+    @Expose
+    private List<SideMenu> sideMenus;
+    @SerializedName("cancellation")
+    @Expose
+    private Cancellation cancellation;
+    @SerializedName("mapKey")
+    @Expose
+    private String mapKey;
+    @SerializedName("cityData")
+    @Expose
+    private CityData cityData;
+    @SerializedName("biddingText")
+    @Expose
+    private BiddingText biddingText;
+
+    public List<SideMenu> getSideMenus() {
+        return sideMenus;
+    }
+
+    public void setSideMenus(List<SideMenu> sideMenus) {
+        this.sideMenus = sideMenus;
+    }
+
+    public Cancellation getCancellation() {
+        return cancellation;
+    }
+
+    public void setCancellation(Cancellation cancellation) {
+        this.cancellation = cancellation;
+    }
+
+    public String getMapKey() {
+        return mapKey;
+    }
+
+    public void setMapKey(String mapKey) {
+        this.mapKey = mapKey;
+    }
+
+    public CityData getCityData() {
+        return cityData;
+    }
+
+    public void setCityData(CityData cityData) {
+        this.cityData = cityData;
+    }
+
+    public BiddingText getBiddingText() {
+        return biddingText;
+    }
+
+    public void setBiddingText(BiddingText biddingText) {
+        this.biddingText = biddingText;
+    }
+
+}

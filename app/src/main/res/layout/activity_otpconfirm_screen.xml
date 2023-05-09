@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    android:background="@color/white"
+    tools:context=".activity.Login.OTPConfirmScreen">
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/white">
+
+
+
+        <include
+            android:id="@+id/toolBar"
+            layout="@layout/topbar"></include>
+
+
+        <include
+            layout="@layout/layout_otp_screen"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@+id/toolBar" />
+
+
+
+        <RelativeLayout
+            android:id="@+id/rlOTPTimer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/black_60"
+            android:visibility="gone">
+
+
+            <LinearLayout
+                android:id="@+id/linearLayoutWaiting"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="13sp"
+                android:background="@color/white"
+                android:layout_alignParentBottom="true"
+                android:orientation="vertical"
+                android:visibility="visible">
+
+                <androidx.appcompat.widget.AppCompatTextView
+                    android:id="@+id/textViewWaiting"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:gravity="center"
+                    android:text="@string/autodetecting_otp_sent_to"
+                    android:textColor="@color/text_color"
+                    android:textSize="16sp"
+                   android:fontFamily="@font/ubermovetextregular"/>
+
+                <TextView
+        android:layoutDirection="locale"
+                    android:id="@+id/tvOtpPhoneNumber"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text=""
+                    android:textColor="@color/text_color"
+                    android:textSize="@dimen/_16sdp" />
+
+                <RelativeLayout
+                    android:layout_width="600px"
+                    android:layout_height="12px"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="30px"
+                    android:background="@drawable/grey_loading_bar"
+                    android:tag="mwar"
+                    >
+
+                    <ImageView
+                        android:id="@+id/imageViewYellowLoadingBar"
+                        android:layout_width="600px"
+                        android:layout_height="12px"
+                        android:src="@drawable/theme_color_loading_bar"
+                        android:tag="mwar" />
+
+                </RelativeLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_marginTop="25px"
+                    android:orientation="horizontal"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:gravity="center"
+                        android:text="Receive Code in "
+                      android:fontFamily="@font/ubermovetextmedium"
+                        android:visibility="visible"
+                        android:textColor="@color/text_color"
+                        android:textSize="@dimen/_16sdp" />
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/textViewCounter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:gravity="center"
+                        android:text="0:30"
+                        android:fontFamily="@font/ubermovetextmedium"
+                        android:visibility="visible"
+                        android:textColor="@color/text_color"
+                        android:textSize="@dimen/_16sdp" />
+
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnEnterManually"
+                    android:layout_width="550px"
+                    android:layout_height="45sp"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:layout_gravity="center_horizontal"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:clickable="true"
+                    android:text="Enter Manually"
+                    android:background="@drawable/button_capsule"
+                   android:fontFamily="@font/ubermovetextbold"
+                    />
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+    </RelativeLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

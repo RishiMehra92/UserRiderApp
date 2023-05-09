@@ -1,0 +1,242 @@
+package com.inride.android.Utils;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.os.Build;
+import android.util.Log;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.multidex.MultiDex;
+import androidx.multidex.MultiDexApplication;
+import com.google.android.gms.common.GooglePlayServicesNotAvailableException;
+import com.google.android.gms.common.GooglePlayServicesRepairableException;
+import com.google.android.gms.security.ProviderInstaller;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.messaging.FirebaseMessaging;
+import com.google.gson.JsonObject;
+
+import org.json.JSONObject;
+
+import java.util.HashMap;
+import java.util.Locale;
+
+import com.inride.android.HomeUtil;
+import com.inride.android.R;
+import com.inride.android.common.Preferences;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/**
+ * Created by socomo20 on 8/22/15.
+ */
+public class MyApplication extends MultiDexApplication {
+
+    public static final String TAG = MyApplication.class
+            .getSimpleName();
+
+    private static MyApplication mInstance;
+    public Activity mActivity;
+
+    private Activity mCurrentActivity;
+
+
+    public Activity getmCurrentActivity() {
+        return this.mCurrentActivity;
+    }
+
+    public void setmCurrentActivity(final Activity mCurrentActivity) {
+        this.mCurrentActivity = mCurrentActivity;
+    }
+
+    @Override
+    public void onCreate() {
+        /**
+         Edited by Parminder Singh on 1/30/17 at 3:47 PM
+         **/
+      //  Mint.initAndStartSession(this, "14115934");
+        super.onCreate();
+        Foreground.init(this);
+//        if (getApplicationContext() != null) {
+//            getTokenFromFCM(getApplicationContext());
+//        }
+        try {
+            mInstance = this;
+
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+
+        try {
+            ProviderInstaller.installIfNeeded (getApplicationContext());
+        } catch (GooglePlayServicesRepairableException e) {
+            e.printStackTrace();
+        } catch (GooglePlayServicesNotAvailableException e) {
+            e.printStackTrace();
+        }
+
+
+        final String[] token = {""};
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
+            @Override
+            public void onComplete(@NonNull Task<String> task) {
+                if (task.isComplete()) {
+                    token[0] = task.getResult();
+                    Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
+                    Preferences.save(mInstance, Preferences.KEY_DEVICE_TOKEN, token[0]);
+                    if(!Preferences.get(mInstance,Preferences.ACCESS_TOKEN).equals("")){
+                        refreshDeviceToken();
+                    }
+                }
+            }
+        });
+    }
+
+    public void refreshDeviceToken() {
+        try {
+            if (MyApplication.getInstance().isOnline()) {
+                    try {
+                        ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                        final HashMap<String, String> params = new HashMap<>();
+                        params.put("access_token", Preferences.get(this,Preferences.ACCESS_TOKEN));
+                        params.put("device_token", Preferences.get(this,Preferences.KEY_DEVICE_TOKEN));
+                        new HomeUtil().putDefaultParams(params);
+                        Log.i("callAddAddress-Prams", "" + new JSONObject(params));
+
+                        Call<JsonObject> resultCall = apiInterface.refreshDeviceToken(params);
+                        resultCall.enqueue(new Callback<JsonObject>() {
+                            @Override
+                            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+
+                            }
+                            @Override
+                            public void onFailure(Call<JsonObject> call, Throwable t) {
+                                t.printStackTrace();
+                                Toast.makeText(MyApplication.getInstance(),   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+                    catch (Exception e) {
+                        e.printStackTrace();
+                    }
+
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(base);
+//        super.attachBaseContext(LocaleHelper.onAttach(base, "ar"));
+        MultiDex.install(this);
+    }
+
+
+
+    public static synchronized MyApplication getInstance() {
+        return mInstance;
+    }
+
+
+
+    public Activity getmActivity() {
+        return mActivity;
+    }
+
+    public void setmActivity(Activity mActivity) {
+        this.mActivity = mActivity;
+    }
+
+
+
+    public int appVersion() {
+        try {
+            PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+            return pInfo.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
+    public String osVersion() {
+        return Build.VERSION.RELEASE;
+    }
+
+    public String country() {
+        return getResources().getConfiguration().locale.getDisplayCountry(Locale.getDefault());
+    }
+
+    public String deviceName() {
+        return Build.MANUFACTURER + Build.MODEL;
+    }
+
+
+
+
+    private Toast toast;
+
+    public Toast getToast() {
+        return toast;
+    }
+
+    public void setToast(Toast toast) {
+        this.toast = toast;
+    }
+
+
+
+
+    public boolean isOnline() {
+        try {
+            ConnectivityManager connectManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            NetworkInfo activeNetwork = connectManager.getActiveNetworkInfo();
+            if (activeNetwork != null) { // connected to the internet
+                if (activeNetwork.getType() == ConnectivityManager.TYPE_WIFI) {
+                    return true;
+                } else if (activeNetwork.getType() == ConnectivityManager.TYPE_MOBILE) {
+                    return true;
+                }
+            } else {
+                return false;
+            }
+            return false;
+        } catch (Exception e) {
+            System.out.println("CheckConnectivity Exception: " + e.getMessage());
+        }
+        return false;
+    }
+
+   // private AppEventsLogger appEventsLogger;
+
+   /* public AppEventsLogger getAppEventsLogger() {
+        if (appEventsLogger == null) {
+            appEventsLogger = AppEventsLogger.newLogger(this);
+        }
+        return appEventsLogger;
+    }*/
+
+
+
+
+    public Locale getCurrentLocale() {
+        return getResources().getConfiguration().locale;
+    }
+
+
+
+}

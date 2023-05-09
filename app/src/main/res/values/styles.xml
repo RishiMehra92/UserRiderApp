@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme"
+        parent="Theme.MaterialComponents.NoActionBar">
+    <item name="colorPrimary">@color/design_default_color_primary</item>
+    <item name="colorPrimaryDark">@color/design_default_color_primary_dark</item>
+    <item name="colorAccent">@color/design_default_color_background</item>
+
+
+    </style>
+
+    <style name="progressBarBlue" parent="@style/Theme.AppCompat">
+        <item name="colorAccent">@color/black</item>
+    </style>
+
+    <style name="EditTextThemeOverlay" parent="ThemeOverlay.AppCompat">
+        <item name="colorAccent">@color/pink_new</item>
+        <item name="colorControlNormal">@color/pink_new</item>
+        <item name="colorOnSurface">@color/pink_new</item>
+    </style>
+
+    <style name="MyAlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/pink_new</item>
+        <item name="android:colorBackground">@color/pink_new</item>
+        <item name="android:windowBackground">@color/pink_new</item>
+    </style>
+
+
+
+    <style name="AppCompatAlertDialogStyle" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="colorAccent">@color/pink_new</item>
+        <item name="android:textColorPrimary">@color/pink_new</item>
+        <item name="android:background">@color/feed_grey_background_light</item>
+    </style>
+
+
+    <style name="TextNormal">
+        <item name="android:tag">@string/dont_touch_me</item>
+        <item name="android:textColor">@color/text_color</item>
+        <item name="android:textColorHint">@color/text_color_light</item>
+        <item name="android:textSize">@dimen/_14sdp</item>
+        <item name="android:fontFamily">@font/ubermovetextregular</item>
+        <item name="colorControlHighlight">@color/grey_light_more</item>
+    </style>
+
+    <style name="pin_edittext_style">
+        <item name="android:gravity">center</item>
+        <item name="android:cursorVisible">false</item>
+        <item name="android:maxLength">1</item>
+        <item name="android:minEms">2</item>
+        <item name="android:inputType">number</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:textSize">@dimen/_18sdp</item>
+        <item name="android:textColor">@color/text_color</item>
+        <item name="android:padding">@dimen/_10sdp</item>
+        <item name="android:layout_marginStart">@dimen/_10sdp</item>
+        <item name="android:layout_marginTop">@dimen/_4sdp</item>
+        <item name="android:background">@drawable/bg_grey_corner</item>
+
+
+
+    </style>
+
+    <style name="DatePickerDialogTheme" parent="Theme.AppCompat.Light.Dialog">
+        <item name="colorAccent">@color/blackupdated</item>
+    </style>
+    <style name="ButtonVerify" parent="@android:style/Widget.Button">
+
+        <item name="android:background">
+            @drawable/capsule_verify
+        </item>
+        <item name="android:textColor">
+            @color/white
+        </item>
+
+        <item name="android:textAllCaps">
+            true
+        </item>
+        <item name="android:fontFamily">
+            @font/ubermovetextbold
+        </item>
+    </style>
+
+    <style name="DialogTheme" parent="Theme.AppCompat.Light.Dialog">
+        <!-- Customize your theme here. -->
+        <item name="android:windowBackground">@null</item>
+        <item name="android:windowNoTitle">false</item>
+        <item name="android:layout_gravity">bottom</item>
+
+        <item name="android:windowIsFloating">false</item>
+    </style>
+
+
+    <style name="RatingBarPink" parent="@android:style/Widget.RatingBar">
+        <item name="android:minHeight">36dp</item>
+        <item name="android:maxHeight">36dp</item>
+        <item name="android:progressDrawable">@drawable/driver_ratting_star_orange_selector</item>
+    </style>
+
+    <style name="RatingBar" parent="Theme.AppCompat">
+        <item name="colorControlNormal">#AAA3A3</item>
+        <item name="colorControlActivated">#FD15B3</item>
+    </style>
+
+    <style name="NavigationItemNoRipple">
+        <item name="android:colorControlHighlight">@android:color/transparent</item>
+        <item name="android:fontFamily">@font/ubermovetextmedium</item>
+        <item name="android:paddingStart">5dp</item>
+
+
+    </style>
+
+
+
+
+</resources>

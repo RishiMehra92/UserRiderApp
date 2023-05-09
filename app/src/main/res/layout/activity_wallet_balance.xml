@@ -1,0 +1,645 @@
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/relMaster"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:background="@color/white" >
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <include layout="@layout/topbar"></include>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/white"
+            android:paddingStart="@dimen/_20sdp"
+
+            android:paddingTop="@dimen/_20sdp"
+            android:paddingEnd="@dimen/_20sdp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/ll_topview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical">
+
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+
+                    <TextView
+                        android:id="@+id/txtWalletBalance_"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:gravity="center"
+                        android:layoutDirection="locale"
+                        android:text="0"
+                        android:textColor="@color/black"
+                        android:textSize="36dp" />
+
+                    <TextView
+                        android:id="@+id/txtCurrency_"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:layout_marginTop="5dp"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:layoutDirection="locale"
+                        android:text="SAR"
+                        android:textColor="@color/black"
+                        android:textSize="20dp" />
+
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/llAddFund"
+                    android:layout_width="150dp"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/capsule_white_l"
+                    android:clickable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:textDirection="locale">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:background="@drawable/plus_em_ic"
+                        android:backgroundTint="#5D758E"
+                        android:textDirection="locale" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:layoutDirection="locale"
+                        android:text="@string/addbalance"
+                        android:textColor="@color/black"
+                        android:textDirection="locale"
+                        android:textSize="18dp"
+
+                        />
+                </LinearLayout>
+
+
+            </LinearLayout>
+
+
+            <LinearLayout
+                android:id="@+id/ll_myPay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/ll_topview"
+
+                android:layout_marginTop="25dp"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/buttonAddLocationFev"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:background="@drawable/ripple"
+                    android:clickable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingTop="@dimen/_7sdp"
+                    android:paddingBottom="@dimen/_7sdp"
+                    android:visibility="visible">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_weight="0"
+                        android:background="@drawable/upload_ic"
+                        android:backgroundTint="#5D758E">
+
+                    </ImageView>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_weight="2"
+                        android:orientation="vertical"
+                        android:textDirection="locale">
+
+                        <TextView
+                            android:layout_width="match_parent"
+
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_6sdp"
+                            android:fontFamily="@font/ubermovetextbold"
+                            android:layoutDirection="locale"
+                            android:text="@string/tranactions"
+                            android:textColor="@color/black"
+                            android:textDirection="locale"
+                            android:textSize="18dp" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_6sdp"
+                            android:layout_marginTop="5dp"
+                            android:fontFamily="@font/ubermovetextmedium"
+                            android:layoutDirection="locale"
+                            android:text="@string/view_tranactions"
+                            android:textColor="@color/grey_dark"
+                            android:textDirection="locale"
+                            android:textSize="14dp" />
+
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="25dp"
+                        android:layout_height="20dp"
+                        android:layout_weight="0"
+                        android:background="@drawable/ic_baseline_arrow_forward_24"
+                        android:backgroundTint="#5D758E"
+                        android:textDirection="locale">
+
+                    </ImageView>
+
+
+                </LinearLayout>
+
+
+            </LinearLayout>
+
+
+            <TextView
+                android:id="@+id/txt_Cards"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/ll_myPay"
+                android:layout_alignParentStart="true"
+                android:layout_marginTop="20dp"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layoutDirection="locale"
+                android:padding="@dimen/_6sdp"
+                android:text="@string/card"
+                android:textColor="@color/black"
+                android:textDirection="locale"
+                android:textSize="18dp" />
+
+            <TextView
+                android:id="@+id/tvAddMore"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/ll_myPay"
+                android:layout_alignParentEnd="true"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/ripple_circler"
+                android:clickable="true"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layoutDirection="locale"
+                android:padding="@dimen/_6sdp"
+                android:text="@string/add_more_option"
+                android:textColor="@color/blue_new"
+                android:textSize="18dp" />
+
+            <LinearLayout
+                android:id="@+id/ll_NoCardview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/txt_Cards"
+                android:layout_marginTop="35dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageView
+
+                    android:layout_width="35dp"
+                    android:layout_height="35dp"
+                    android:layout_centerVertical="true"
+                    android:layout_marginStart="5dp"
+                    android:layout_marginTop="15dp"
+                    android:background="@drawable/circle_schedule_new"
+                    android:padding="12px"
+                    android:src="@drawable/wallet_icon"
+                    android:tag="mwar" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:fontFamily="@font/ubermovetextbold"
+                    android:layoutDirection="locale"
+                    android:text="@string/no_card_added"
+                    android:textColor="#5D758E"
+                    android:textSize="16dp" />
+
+
+                <LinearLayout
+                    android:id="@+id/llAddCard"
+                    android:layout_width="150dp"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="20dp"
+                    android:background="@drawable/capsule_white_l"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:background="@drawable/plus_em_ic"
+                        android:backgroundTint="#5D758E" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:layoutDirection="locale"
+                        android:text="@string/add_card_payments"
+                        android:textColor="@color/black"
+                        android:textSize="16dp" />
+                </LinearLayout>
+
+
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/cardRecycler_"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/txt_Cards"
+                android:layout_marginTop="10dp" />
+
+
+            <ProgressBar
+                android:id="@+id/pdLoading"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_centerInParent="true"
+                android:tag="@string/dont_touch_me"
+                android:theme="@style/progressBarBlue"
+                android:visibility="gone" />
+
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/white"
+            android:paddingStart="@dimen/_20sdp"
+            android:paddingTop="@dimen/_20sdp"
+            android:paddingEnd="@dimen/_20sdp">
+
+
+            <androidx.cardview.widget.CardView
+                android:id="@+id/card_balanceView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                card_view:cardBackgroundColor="#F9FAFB"
+                card_view:cardElevation="3dp"
+                card_view:cardUseCompatPadding="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:layoutDirection="locale"
+                        android:text="Wallet balance"
+                        android:textColor="@color/black"
+                        android:textDirection="locale"
+                        android:textSize="18dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginTop="5dp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="horizontal">
+
+
+                        <TextView
+                            android:id="@+id/txtWalletBalance"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ubermovetextbold"
+                            android:gravity="center"
+                            android:layoutDirection="locale"
+                            android:textColor="@color/black"
+                            android:textSize="20dp" />
+
+                        <TextView
+                            android:id="@+id/txtCurrency"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:fontFamily="@font/ubermovetextbold"
+                            android:layoutDirection="locale"
+                            android:textColor="@color/black"
+                            android:textSize="20dp" />
+
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <TextView
+                android:id="@+id/txt_ViewTransaction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/card_balanceView"
+                android:layout_marginStart="@dimen/_10sdp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="@dimen/_10sdp"
+                android:fontFamily="@font/ubermovetextmedium"
+                android:layoutDirection="locale"
+                android:padding="2dp"
+                android:text="See Transactions"
+                android:textColor="@color/pink_new"
+                android:textDirection="locale"
+                android:textSize="18dp" />
+
+            <TextView
+                android:id="@+id/txt_PaymentMethod"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/txt_ViewTransaction"
+                android:layout_marginTop="50dp"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layoutDirection="locale"
+                android:padding="2dp"
+                android:text="Payment methods"
+                android:textColor="@color/black"
+                android:textDirection="locale"
+                android:textSize="18dp" />
+
+            <LinearLayout
+                android:id="@+id/ll_recharge"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_below="@+id/txt_PaymentMethod"
+                android:layout_marginTop="@dimen/_30sdp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center_vertical"
+                    android:background="@drawable/icon_cash"
+                    android:scaleType="centerInside" />
+
+                <TextView
+                    android:id="@+id/text_PayType"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="10dp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:layoutDirection="locale"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="Recharge wallet"
+                    android:textColor="@color/black"
+                    android:textSize="18dp" />
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/ic_pay_methodselect"
+                        android:scaleType="centerInside" />
+
+
+                </RelativeLayout>
+
+
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/imageViewSep"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_below="@+id/ll_recharge"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:background="@color/greyview" />
+
+
+            <LinearLayout
+                android:id="@+id/ll_cash"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_below="@+id/imageViewSep"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center_vertical"
+                    android:background="@drawable/icon_cash"
+                    android:scaleType="centerInside" />
+
+                <TextView
+                    android:id="@+id/text_Cash"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="10dp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:layoutDirection="locale"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="Cash"
+                    android:textColor="@color/black"
+                    android:textSize="18dp" />
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/ic_pay_methodselect"
+                        android:scaleType="centerInside" />
+
+
+                </RelativeLayout>
+
+
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/imageViewSep1"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_below="@+id/ll_cash"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:background="@color/greyview" />
+
+
+            <LinearLayout
+                android:id="@+id/ll_addCard"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_below="@+id/imageViewSep1"
+                android:layout_marginTop="@dimen/_12sdp"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center_vertical"
+                    android:background="@drawable/ic_debit_card"
+                    android:scaleType="centerInside" />
+
+                <TextView
+                    android:id="@+id/text_addCard"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="10dp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:layoutDirection="locale"
+                    android:maxLines="1"
+                    android:singleLine="true"
+                    android:text="Add debit/credit card"
+                    android:textColor="@color/black"
+                    android:textSize="18dp" />
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:layout_width="15dp"
+                        android:layout_height="20dp"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/ic_right_arrow"
+                        android:scaleType="centerInside" />
+
+
+                </RelativeLayout>
+
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/slidingLayoutAssigning"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:behavior_hideable="false"
+            app:layout_behavior="@string/bottom_sheet_behavior">
+
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/contraLayoutAssigning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="bottom"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent">
+
+
+                <LinearLayout
+                    android:id="@+id/linearLayoutInRideDriverInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:orientation="vertical"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/rounded_dialog"
+                        android:elevation="10dp">
+
+
+                        <View
+                            android:id="@+id/vvLineinitial12"
+                            android:layout_width="@dimen/_40sdp"
+                            android:layout_height="6dp"
+                            android:layout_centerHorizontal="true"
+                            android:background="@drawable/bg_grey_shape"></View>
+
+
+                        <TextView
+                            android:id="@+id/txt_PaymentMethod"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:fontFamily="@font/ubermovetextbold"
+                            android:layoutDirection="locale"
+                            android:padding="2dp"
+                            android:paddingStart="@dimen/_20sdp"
+                            android:paddingTop="@dimen/_20sdp"
+                            android:text="Add Funds From"
+                            android:textColor="@color/black"
+                            android:textDirection="locale"
+                            android:textSize="20dp" />
+
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/cardRecycler"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_below="@id/txt_PaymentMethod"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginStart="@dimen/_20sdp"
+                            android:layout_marginEnd="@dimen/_20sdp" />
+
+                    </RelativeLayout>
+
+                </LinearLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+    </LinearLayout>
+
+</RelativeLayout>

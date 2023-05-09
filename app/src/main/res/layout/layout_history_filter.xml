@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    android:id="@+id/rlRoot"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:visibility="gone"
+    android:layoutDirection="locale"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+    <RelativeLayout
+        android:id="@+id/rlTopBar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/white"
+        android:tag="@string/dont_touch_me"
+        >
+
+        <ImageView
+            android:id="@+id/ivBack"
+            android:layout_width="@dimen/_25sdp"
+            android:layout_height="@dimen/_20sdp"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="5dp"
+            android:contentDescription="@string/back_button"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/back_icon"
+            />
+
+        <TextView
+        android:layoutDirection="locale"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:layout_toEndOf="@+id/ivBack"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/filters"
+            android:textAllCaps="true"
+            android:textColor="@color/text_color"
+            android:textSize="@dimen/_14sdp"
+            android:fontFamily="@font/ubermovetextregular"
+            />
+
+        <TextView
+        android:layoutDirection="locale"
+            android:id="@+id/tvReset"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:background="@drawable/capsule_text_color_selector"
+            android:gravity="center"
+            android:paddingBottom="5dp"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp"
+            android:paddingTop="5dp"
+            android:text="@string/reset"
+            android:textColor="@color/white"
+            android:textSize="14dp"
+          android:fontFamily="@font/ubermovetextregular"
+
+            />
+
+    </RelativeLayout>
+
+    <ScrollView
+        android:id="@+id/scrollViewRoot"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@+id/rlTopBar"
+        android:layout_marginTop="4dp"
+        android:background="@color/menu_item_selector_color_F7"
+        >
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            >
+
+
+            <TextView
+        android:layoutDirection="locale"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:gravity="center_vertical"
+                android:text="@string/select_offerings"
+                android:textAllCaps="true"
+                android:textColor="@color/text_color_hint"
+                android:textSize="@dimen/_12sdp"
+                android:visibility="visible"
+                android:fontFamily="@font/ubermovetextregular"
+                />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/_10sdp"
+                android:layout_marginEnd="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:background="@drawable/bg_white_r_b_new"
+                android:orientation="vertical"
+                >
+
+                <RelativeLayout
+                    android:id="@+id/rlRides"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground">
+
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_toEndOf="@+id/ivRidesRadio"
+                        android:gravity="center_vertical"
+                        android:text="@string/rides"
+                        android:textColor="@color/text_color_selector"
+                        android:textSize="@dimen/_12sdp"
+                        android:visibility="visible"
+                        android:fontFamily="@font/ubermovetextregular"
+                        />
+
+
+                    <ImageView
+                        android:id="@+id/ivRidesRadio"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:src="@drawable/check_box_unchecked"
+                        />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/stroke_light_grey_alpha"
+                        android:visibility="gone"
+                        />
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rlMeals"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground">
+
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_toEndOf="@+id/ivMealsRadio"
+                        android:gravity="center_vertical"
+                        android:text="@string/meals"
+                        android:textColor="@color/text_color_selector"
+                        android:textSize="@dimen/_12sdp"
+                        android:visibility="visible"
+                        android:fontFamily="@font/ubermovetextregular"
+                        />
+
+
+                    <ImageView
+                        android:id="@+id/ivMealsRadio"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:src="@drawable/check_box_unchecked"
+                        />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/stroke_light_grey_alpha"
+                        />
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rlFresh"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground">
+
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_toEndOf="@+id/ivFreshRadio"
+                        android:gravity="center_vertical"
+                        android:text="@string/grocery"
+                        android:textColor="@color/text_color_selector"
+                        android:textSize="@dimen/_12sdp"
+                        android:visibility="visible"
+                        android:fontFamily="@font/ubermovetextregular"
+                        />
+
+
+                    <ImageView
+                        android:id="@+id/ivFreshRadio"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:src="@drawable/check_box_unchecked"
+                        />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/stroke_light_grey_alpha"
+                        />
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rlMenus"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground">
+
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_toEndOf="@+id/ivMenusRadio"
+                        android:gravity="center_vertical"
+                        android:text="@string/menus"
+                        android:textColor="@color/text_color_selector"
+                        android:textSize="@dimen/_12sdp"
+                        android:visibility="visible"
+                        android:fontFamily="@font/ubermovetextregular"
+                        />
+
+
+                    <ImageView
+                        android:id="@+id/ivMenusRadio"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:src="@drawable/check_box_unchecked"
+                        />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/stroke_light_grey_alpha"
+                        />
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rlDeliveryCustomer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground">
+
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:layout_toEndOf="@+id/ivDeliveryCustomerRadio"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:gravity="center_vertical"
+                        android:text="New"
+                        android:textColor="@color/text_color_selector"
+                        android:textSize="@dimen/_12sdp"
+
+                        android:visibility="visible" />
+
+
+                    <ImageView
+                        android:id="@+id/ivDeliveryCustomerRadio"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:src="@drawable/check_box_unchecked"
+                        />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/stroke_light_grey_alpha"
+                        />
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rlPros"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    >
+
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_toEndOf="@+id/ivProsRadio"
+                        android:gravity="center_vertical"
+                        android:text="@string/pros"
+                        android:textColor="@color/text_color_selector"
+                        android:textSize="@dimen/_12sdp"
+                        android:visibility="visible"
+                        android:fontFamily="@font/ubermovetextregular"
+                        />
+
+
+                    <ImageView
+                        android:id="@+id/ivProsRadio"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:src="@drawable/check_box_unchecked"
+                        />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/stroke_light_grey_alpha"
+                        />
+
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rlFeed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    >
+
+
+                    <TextView
+        android:layoutDirection="locale"
+                        android:id="@+id/tvFeed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginBottom="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_toEndOf="@+id/ivFeedRadio"
+                        android:gravity="center_vertical"
+                        android:text="@string/fatafat"
+                        android:textColor="@color/text_color_selector"
+                        android:textSize="@dimen/_12sdp"
+                        android:visibility="visible"
+                        android:fontFamily="@font/ubermovetextregular"
+                        />
+
+
+                    <ImageView
+                        android:id="@+id/ivFeedRadio"
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:src="@drawable/check_box_unchecked"
+                        />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/stroke_light_grey_alpha"
+                        />
+
+                </RelativeLayout>
+
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="14px"
+        android:layout_below="@+id/rlTopBar"
+        android:background="@drawable/shadow_down_new"
+        />
+
+</RelativeLayout>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    android:id="@+id/root"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="65dp"
+    android:background="@color/white"
+    android:layoutDirection="locale"
+    android:orientation="vertical"
+
+    >
+
+    <TextView
+        android:layoutDirection="locale"
+        android:id="@+id/textViewFaqItemName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:layout_marginEnd="@dimen/_10sdp"
+        android:maxLines="2"
+        android:padding="@dimen/_8sdp"
+        android:text="@string/account"
+        android:layout_centerVertical="true"
+        android:fontFamily="@font/ubermovetextmedium"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_14sdp"
+
+        />
+
+    <ImageView
+        android:id="@+id/imageViewSep"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_alignParentBottom="true"
+        android:background="@color/greyview"
+        />
+
+</RelativeLayout>

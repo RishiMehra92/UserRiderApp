@@ -1,0 +1,689 @@
+package com.inride.android.activity;
+
+import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
+import static android.Manifest.permission.ACCESS_FINE_LOCATION;
+
+import android.Manifest;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.IntentSender;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.location.Criteria;
+import android.location.LocationManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.app.ActivityCompat;
+
+import com.google.android.gms.common.api.GoogleApiClient;
+import com.google.android.gms.common.api.PendingResult;
+import com.google.android.gms.common.api.ResultCallback;
+import com.google.android.gms.common.api.Status;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.LocationSettingsRequest;
+import com.google.android.gms.location.LocationSettingsResult;
+import com.google.android.gms.location.LocationSettingsStatusCodes;
+import com.google.gson.Gson;
+
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Locale;
+
+import com.inride.android.HomeUtil;
+import com.inride.android.Models.EngagementStatus;
+import com.inride.android.Models.verifyOTP.LastEngagementInfo;
+import com.inride.android.Models.verifyOTP.LastRide;
+import com.inride.android.Models.verifyOTP.UserCurrentStatus;
+import com.inride.android.Models.verifyOTP.VerifyOTPResponse;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.Utils.Utils;
+import com.inride.android.activity.Signup.SignupNameActivity;
+import com.inride.android.common.Preferences;
+import com.inride.android.location.IBaseLocationListener;
+import com.inride.android.location.SingleShotLocationProvider;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
+import com.inride.android.retrofit.Constants;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+
+public class SplashScreenActivity extends AppCompatActivity implements IBaseLocationListener {
+
+    protected LocationManager locationManager;
+    private ArrayList permissionsToRequest;
+    private ArrayList permissionsRejected = new ArrayList();
+    private ArrayList permissions = new ArrayList();
+    private final static int ALL_PERMISSIONS_RESULT = 101;
+    Context mContext = this;
+    ConstraintLayout imgSplash;
+    private FusedLocationProviderClient fusedLocationClient;
+
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            Window window = getWindow();
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            window.setStatusBarColor(Color.BLACK);
+            window.setNavigationBarColor(Color.BLACK);
+        }
+        String myLangguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
+        if (myLangguage.equals("")){
+            Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
+        }
+        ChangeLang();
+        setContentView(R.layout.activity_splash_screen);
+
+        Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false);
+        Preferences.save(mContext, Preferences.POPUP_URL, "");
+
+
+       // Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
+
+        Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, "AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs");
+
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+
+
+        imgSplash = findViewById(R.id.imgSplash);
+        imgSplash.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                showLocation();
+            }
+        });
+
+        permissions.add(ACCESS_FINE_LOCATION);
+        permissions.add(ACCESS_COARSE_LOCATION);
+        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        permissionsToRequest = findUnAskedPermissions(permissions);
+        //get the permissions we have asked for before but are not granted..
+        //we will store this in a global list to access later.
+
+        if (!MyApplication.getInstance().isOnline()) {
+            new Handler().postDelayed(() -> {
+                Intent i = new Intent(mContext, NoInternetActivity.class);
+                startActivity(i);
+            }, 1500);
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (permissionsToRequest.size() > 0) {
+                requestPermissions((String[]) permissionsToRequest.toArray(new String[permissionsToRequest.size()]), ALL_PERMISSIONS_RESULT);
+            } else {
+                showLocation();
+            }
+        } else {
+            showLocation();
+        }
+
+//        runOnUiThread(new Runnable() {
+//            public void run() {
+//                fetchCurrentLatLong();
+//            }
+//        });
+
+
+    }
+    private void ChangeLang(){
+        String languageToLoad  = Preferences.get(mContext,Preferences.KEY_LANGUAGE);
+        Locale locale = new Locale(languageToLoad);
+        Locale.setDefault(locale);
+        Configuration config = new Configuration();
+        config.locale = locale;
+        getBaseContext().getResources().updateConfiguration(config,
+                getBaseContext().getResources().getDisplayMetrics());
+    }
+
+    private ArrayList findUnAskedPermissions(ArrayList wanted) {
+        ArrayList result = new ArrayList();
+
+        for (Object perm : wanted) {
+            if (!hasPermission((String) perm)) {
+                result.add(perm);
+            }
+        }
+
+        return result;
+    }
+
+    private boolean hasPermission(String permission) {
+        if (canMakeSmores()) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                return (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED);
+            }
+        }
+        return true;
+    }
+
+    private boolean canMakeSmores() {
+        return (Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        switch (requestCode) {
+            case ALL_PERMISSIONS_RESULT:
+                for (Object perms : permissionsToRequest) {
+                    if (!hasPermission((String) perms)) {
+                        permissionsRejected.add(perms);
+                    }
+                }
+
+                if (permissionsRejected.size() > 0) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        if (shouldShowRequestPermissionRationale((String) permissionsRejected.get(0))) {
+                            showMessageOKCancel("These permissions are mandatory for the application. Please allow access.",
+                                    new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                                requestPermissions((String[]) permissionsRejected.toArray(new String[permissionsRejected.size()]), ALL_PERMISSIONS_RESULT);
+                                            }
+                                        }
+                                    });
+                            return;
+                        }
+                    }
+                } else {
+
+                    showLocation();
+                    //fetchCurrentLatLong();
+                }
+
+                break;
+        }
+    }
+
+    private void showMessageOKCancel(String message, DialogInterface.OnClickListener okListener) {
+        new AlertDialog.Builder(mContext)
+                .setMessage(message)
+                .setPositiveButton("OK", okListener)
+                .setNegativeButton("Cancel", null)
+                .create()
+                .show();
+    }
+
+    public void fetchCurrentLatLong() {
+
+        if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            displayLocationSettingsRequest(this);
+        }
+
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+
+                SingleShotLocationProvider.requestSingleUpdate(mContext,
+                        new SingleShotLocationProvider.LocationCallback() {
+                            @Override
+                            public void onNewLocationAvailable(SingleShotLocationProvider.GPSCoordinates location) {
+                                Log.d("Location", "my location is " + location.toString());
+                                handleLocation(location);
+                            }
+                        });
+            }
+            // execute when Gps_provider is enable
+            else if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+
+                SingleShotLocationProvider.requestSingleUpdate(mContext,
+                        new SingleShotLocationProvider.LocationCallback() {
+                            @Override
+                            public void onNewLocationAvailable(SingleShotLocationProvider.GPSCoordinates location) {
+                                Log.d("Location", "my location is " + location.toString());
+                                handleLocation(location);
+                            }
+                        });
+
+            } else {
+                Toast.makeText(this, "Please enable GPS for better result", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void displayLocationSettingsRequest(Context context) {
+        GoogleApiClient googleApiClient = new GoogleApiClient.Builder(context)
+                .addApi(LocationServices.API).build();
+        googleApiClient.connect();
+        LocationRequest locationRequest = LocationRequest.create();
+        locationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
+        locationRequest.setInterval(10000);
+        locationRequest.setFastestInterval(10000 / 2);
+        LocationSettingsRequest.Builder builder = new LocationSettingsRequest.Builder().addLocationRequest(locationRequest);
+        builder.setAlwaysShow(true);
+        PendingResult<LocationSettingsResult> result = LocationServices.SettingsApi.checkLocationSettings(googleApiClient, builder.build());
+        result.setResultCallback(new ResultCallback<LocationSettingsResult>() {
+            @Override
+            public void onResult(LocationSettingsResult result) {
+                final Status status = result.getStatus();
+                switch (status.getStatusCode()) {
+                    case LocationSettingsStatusCodes.SUCCESS:
+                        Log.i("SHUBHAM", "All location settings are satisfied.");
+                        break;
+                    case LocationSettingsStatusCodes.RESOLUTION_REQUIRED:
+                        Log.i("SHUBHAM", "Location settings are not satisfied. Show the user a dialog to upgrade location settings ");
+                        try {
+                            // Show the dialog by calling startResolutionForResult(), and check the result
+                            // in onActivityResult().
+                            status.startResolutionForResult(SplashScreenActivity.this, 101);
+                        } catch (IntentSender.SendIntentException e) {
+                            Log.i("SHUBHAM", "PendingIntent unable to execute request.");
+                        }
+                        break;
+                    case LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE:
+                        Log.i("SHUBHAM", "Location settings are inadequate, and cannot be fixed here. Dialog not created.");
+                        break;
+                }
+            }
+        });
+    }
+
+    private void handleLocation(SingleShotLocationProvider.GPSCoordinates location) {
+        Log.e("--", "lll" + location.latitude);
+        if (location != null) {
+            Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.latitude));
+            Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.longitude));
+
+            if (Preferences.get(mContext, Preferences.ACCESS_TOKEN).equals("")) {
+                if (location.longitude != 0.0) {
+                    new Handler().postDelayed(() -> {
+                        Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                        startActivity(i);
+                        finish();
+                        overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                    }, 100);
+
+                } else {
+                    Toast.makeText(mContext, "Unable to fetch your location", Toast.LENGTH_SHORT).show();
+                }
+            } else {
+                callApiLoginAccessToken();
+            }
+
+        } else {
+            fetchCurrentLatLong();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 101) {
+            showLocation();
+            //fetchCurrentLatLong();
+        }
+        if (requestCode == 155) {
+            fetchCurrentLatLong();
+        }
+    }
+
+    private void callApiLoginAccessToken() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                Utils.hideKeyboard(this);
+                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                HashMap<String, String> params = new HashMap<>();
+                String lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("device_name", MyApplication.getInstance().deviceName());
+                params.put("os_version", MyApplication.getInstance().osVersion());
+                params.put("country", MyApplication.getInstance().country());
+                params.put("latitude", "" + lat);
+                params.put("longitude", "" + longt);
+                // params.put("client_id", Config.getAutosClientId());
+                params.put("login_type", "0");
+                //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("OTPparams", "" + new JSONObject(params));
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<VerifyOTPResponse> resultCall = apiInterface.loginUsingAccessToken(params);
+                resultCall.enqueue(new Callback<VerifyOTPResponse>() {
+                    @Override
+                    public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
+                        if (response.code() == 401) {
+                            logoutUser();
+                        } else {
+                            if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
+                                Gson gson = new Gson();
+                                String successResponse = gson.toJson(response.body());
+                                Log.i("ResponseLogin - ", successResponse);
+                                Utils.hideKeyboard(SplashScreenActivity.this);
+
+                                if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
+                                    Intent intent = new Intent(mContext, SignupNameActivity.class);
+                                    intent.putExtra("phoneNumber",response.body().getData().getPhoneNo());
+                                    mContext.startActivity(intent);
+                                    finish();
+                                }else{
+                                    String emailVerify = String.valueOf(response.body().getData().getEmailVerificationStatus());
+                                    String userImage = "";
+                                    if (response.body().getData().getUserImage() != null) {
+                                        userImage = response.body().getData().getUserImage();
+                                    }
+                                    String usreName = response.body().getData().getUserName();
+                                    String usreEmail = response.body().getData().getUserEmail();
+
+                                    String accessToken = response.body().getData().getAccessToken();
+
+                                    String userPhone = response.body().getData().getPhoneNo();
+
+                                    //Preferences.save(mContext, Constants.Map_Key, google_key);
+                                    //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));
+                                    Preferences.save(mContext, Constants.Is_login, "1");
+                                    //Preferences.saveInt(mContext, Preferences.KEY_GENDER,response.body().getAutos().getGender());
+                                    Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
+                                    Preferences.save(mContext, Preferences.USER_NAME, usreName);
+                                    Preferences.save(mContext, Preferences.USER_EMAIL, usreEmail);
+                                    Preferences.save(mContext, Preferences.ACCESS_TOKEN, accessToken);
+                                    Preferences.save(mContext, Preferences.USER_PHONE, userPhone);
+                                    Preferences.save(mContext, Preferences.EmailVerify, emailVerify);
+                                    // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
+                                    Preferences.save(SplashScreenActivity.this, Preferences.USER_IMAGE, userImage);
+
+
+                                    Gson gzson = new Gson();
+                                    String json = gzson.toJson(response.body());
+                                    Preferences.save(SplashScreenActivity.this, Preferences.LOGIN_RESPONSE, json);
+
+
+                                    if(response.body().getData().getPopupData()!= null){
+                                        Preferences.save(mContext, Preferences.POPUP_URL,response.body().getData().getPopupData().getPopupUrl());
+                                        if(response.body().getData().getPopupData().getGotoUrl()!= null){
+                                            Preferences.save(mContext, Preferences.GOTO_URL,response.body().getData().getPopupData().getGotoUrl());
+                                        }else{
+                                            Preferences.save(mContext, Preferences.GOTO_URL,"");
+                                        }
+                                    }else{
+                                        Preferences.save(mContext, Preferences.GOTO_URL,"");
+                                        Preferences.save(mContext, Preferences.POPUP_URL,"");
+                                    }
+
+
+
+                                     Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
+                                    Preferences.save(mContext,Preferences.LAST_SESSION_DATA, "");
+
+                                    if(response.body().getData().getUserCurrentStatus()!= null &&
+                                            response.body().getData().getUserCurrentStatus().getFlag() == 132){
+                                        LastEngagementInfo lastEngagementInfo = response.body().getData().getUserCurrentStatus().getLastEngagementInfo().get(0);
+                                        String mLastEngagmentData = gson.toJson(lastEngagementInfo);
+
+                                        if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                                EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                                EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+                                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
+                                            Intent i  = new Intent(mContext,ArrvingDriverActivity.class);
+                                            startActivity(i);
+                                            finishAffinity();
+                                        }else{
+                                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                            new Handler().postDelayed(() -> {
+                                                Intent intent = new Intent(mContext, HomeActivity.class);
+                                                startActivity(intent);
+                                                finishAffinity();
+                                                overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                                            },1000);
+                                        }
+                                    }else  if(response.body().getData().getUserCurrentStatus()!= null &&
+                                            (response.body().getData().getUserCurrentStatus().getFlag() == 402 ||
+                                                    response.body().getData().getUserCurrentStatus().getFlag() == 105) ){
+
+
+                                        UserCurrentStatus userCurrentStatus = response.body().getData().getUserCurrentStatus();
+                                        String mUserSessionData = gson.toJson(userCurrentStatus);
+
+                                        Preferences.save(mContext,Preferences.LAST_SESSION_DATA, mUserSessionData);
+                                        Intent i  = new Intent(mContext,HomeActivity.class);
+                                        startActivity(i);
+                                        finishAffinity();
+
+                                    }else if(response.body().getData().getUserCurrentStatus()!= null &&
+                                            response.body().getData().getUserCurrentStatus().getFlag() == 134){
+
+                                        Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                      LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
+                                         String mLastRideData = gson.toJson(lastRide);
+                                        Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+                                        ArrvingDriverActivity.cancelETATime();
+                                        Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                        startActivity(intent);
+                                        finishAffinity();
+
+                                    }else{
+                                        Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                        new Handler().postDelayed(() -> {
+                                            Intent intent = new Intent(mContext, HomeActivity.class);
+                                            startActivity(intent);
+                                            finishAffinity();
+                                            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                                        },1000);
+                                    }
+                                }
+
+
+                            } else if (response.body().getFlag() == 401) {
+                                logoutUser();
+                            } else {
+                                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                                intent.putExtra("no_anim", "yes");
+                                mContext.startActivity(intent);
+                                finish();
+                            }
+                        }
+
+                    }
+
+                    @Override
+                    public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
+                        t.printStackTrace();
+                        Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                        intent.putExtra("no_anim", "yes");
+                        mContext.startActivity(intent);
+                        finish();
+                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Exception e) {
+                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                intent.putExtra("no_anim", "yes");
+                mContext.startActivity(intent);
+                finish();
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public void logoutUser() {
+        try {
+            Preferences.clearPreference(mContext);
+
+            runOnUiThread(new Runnable() {
+
+                @Override
+                public void run() {
+
+                    AlertDialog.Builder builder = new AlertDialog.Builder(mContext, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                    builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
+                    builder.setCancelable(false);
+                    builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            try {
+                                dialog.dismiss();
+                                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                                intent.putExtra("no_anim", "yes");
+                                mContext.startActivity(intent);
+                                finish();
+                                overridePendingTransition(
+                                        R.anim.left_in,
+                                        R.anim.left_out);
+                            } catch (Exception e) {
+                                Log.i("excption logout",
+                                        e.toString());
+                            }
+                        }
+                    });
+
+                    AlertDialog alertDialog = builder.create();
+                    alertDialog.show();
+                }
+            });
+
+            //TODO commented branch.io
+//            Branch.getInstance(cont).logout();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
+    public void showLocation() {
+
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return;
+        }
+        fusedLocationClient.getLastLocation().addOnSuccessListener(this, location -> {
+            if (location != null) {
+
+                Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
+                Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
+
+                if (Preferences.get(mContext, Preferences.ACCESS_TOKEN).equals("")) {
+                    if (location.getLongitude() != 0.0) {
+                        new Handler().postDelayed(() -> {
+                            Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                            startActivity(i);
+                            finish();
+                            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                        }, 100);
+
+                    } else {
+                        Toast.makeText(mContext, "Unable to fetch your location", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    callApiLoginAccessToken();
+                }
+
+            } else {
+                locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                    Criteria criteria = new Criteria();
+                    criteria.setAccuracy(Criteria.ACCURACY_COARSE);
+                    if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                        return;
+                    }
+                    locationManager.requestSingleUpdate(criteria, this, null);
+                } else if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                    Criteria criteria = new Criteria();
+                    criteria.setAccuracy(Criteria.ACCURACY_COARSE);
+                    locationManager.requestSingleUpdate(criteria, this, null);
+                } else {
+                    Toast.makeText(this, "Please enable GPS", Toast.LENGTH_SHORT).show();
+                    startActivityForResult(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS), 155);
+                }
+            }
+        });
+
+
+    }
+
+
+
+    @Override
+    public void onProviderDisabled() {
+        Log.e("shubhamjain","onProviderDisabled");
+
+    }
+
+    @Override
+    public void onProviderEnabled() {
+        Log.e("shubhamjain","onProviderEnabled");
+    }
+
+    @Override
+    public void onStatusChanged(String provider, int status, Bundle extras) {
+        Log.e("shubhamjain","onStatusChanged");
+    }
+
+    @Override
+    public void onGpsStatusChanged(int event) {
+        Log.e("shubhamjain","onGpsStatusChanged");
+    }
+
+    @Override
+    public void onLocationChanged(@NonNull android.location.Location location) {
+
+        Log.e("--","shubhamjain"+location.getLatitude());
+        if (location != null) {
+
+            Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
+            Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
+
+            if(Preferences.get(mContext,Preferences.ACCESS_TOKEN).equals("")){
+                if (location.getLongitude() != 0.0) {
+                    new Handler().postDelayed(() -> {
+                        Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                        startActivity(i);
+                        finish();
+                        overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                    },100);
+
+                } else {
+                    Toast.makeText(mContext, "Unable to fetch your location", Toast.LENGTH_SHORT).show();
+                }
+            }else{
+                callApiLoginAccessToken();
+            }
+
+
+        }else{
+//            try {
+//                Thread.sleep(2000);
+//            } catch (InterruptedException e) {
+//                e.printStackTrace();
+//            }
+//            fetchCurrentLatLong();
+        }
+
+
+        //Toast.makeText(mContext, ""+location.getLatitude(), Toast.LENGTH_SHORT).show();
+
+    }
+}

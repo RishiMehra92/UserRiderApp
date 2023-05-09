@@ -1,0 +1,144 @@
+package com.inride.android.activity;
+
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Paint;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.facebook.shimmer.ShimmerFrameLayout;
+import com.google.gson.JsonObject;
+import com.squareup.picasso.Picasso;
+
+import org.json.JSONObject;
+
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.activity.Login.LoginMobileActivity;
+import com.inride.android.common.Preferences;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+
+public class ChooseLoginActivity extends BaseActivity {
+
+    private TextView btnMobileNumber;
+    TextView termsofUse;
+    String url = "http://www.bee-ride.com/";
+    Context mContext = this;
+    ImageView image_setup;
+    ShimmerFrameLayout shimmerImage;
+    TextView tvComfort;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        setContentView(R.layout.activity_choose_login);
+
+        tvComfort = findViewById(R.id.tvComfort);
+        btnMobileNumber = findViewById(R.id.btnMobileNumber);
+        shimmerImage =   findViewById(R.id.shimmerImage);
+        shimmerImage.startShimmer();
+        termsofUse=findViewById(R.id.terms_of_use);
+        image_setup=findViewById(R.id.image_setup);
+        termsofUse.setPaintFlags(termsofUse.getPaintFlags() |   Paint.UNDERLINE_TEXT_FLAG);
+        btnMobileNumber.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(ChooseLoginActivity.this, LoginMobileActivity.class);
+                startActivity(i);
+            }
+        });
+        termsofUse.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent i = new Intent(Intent.ACTION_VIEW);
+                i.setData(Uri.parse(url));
+                startActivity(i);
+            }
+        });
+
+        callDynamicImage();
+    }
+
+    public void callDynamicImage( ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<JsonObject> resultCall = apiInterface.getOperatingSetting();
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        shimmerImage.setVisibility(View.GONE);
+                        try{
+                            JSONObject jObj = new JSONObject(response.body().toString());
+                            if(jObj.getInt("flag") == 143){
+                                JSONObject mData = jObj.getJSONObject("data");
+                                if(mData.has("operatorData")) {
+                                    JSONObject mDataoperatorData = mData.getJSONObject("operatorData");
+                                     Preferences.save(mContext, Preferences.CusetomerSupportNumber,mDataoperatorData.getString("customer_support_number"));
+                                }
+                                if(mData.has("operatorParam")) {
+                                    JSONObject mDataOperatorParam = mData.getJSONObject("operatorParam");
+                                    Picasso.get()
+                                            .load(mDataOperatorParam.getString("param_value"))
+                                            .error(R.color.background)
+                                            .placeholder(R.color.background)
+                                            .into(image_setup);
+                                    tvComfort.setText(mDataOperatorParam.getString("comments"));
+                                }else{
+                                    Picasso.get()
+                                            .load(R.color.background)
+                                            .error(R.color.background)
+                                            .into(image_setup);
+                                }
+                            }
+                        }catch (Exception e){
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        shimmerImage.setVisibility(View.GONE);
+                        Picasso.get()
+                                .load(R.color.background)
+                                .error(R.color.background)
+                                .into(image_setup);
+                        t.printStackTrace();
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+            catch (Exception e) {
+                Picasso.get()
+                        .load(R.color.background)
+                        .error(R.color.background)
+                        .into(image_setup);
+                shimmerImage.setVisibility(View.GONE);
+                e.printStackTrace();
+            }
+        } else
+        {
+            Picasso.get()
+                    .load(R.color.background)
+                    .error(R.color.background)
+                    .into(image_setup);
+            shimmerImage.setVisibility(View.GONE);
+        }
+    }
+
+
+
+
+
+}

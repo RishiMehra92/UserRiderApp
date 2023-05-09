@@ -1,0 +1,174 @@
+
+package com.inride.android.Models.verifyOTP;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
+
+public class Datum {
+
+
+
+
+    @SerializedName("user_name")
+    @Expose
+    private String userName;
+    @SerializedName("country_code")
+    @Expose
+    private Integer countryCode;
+    @SerializedName("phone_no")
+    @Expose
+    private String phoneNo;
+    @SerializedName("user_email")
+    @Expose
+    private String userEmail;
+    @SerializedName("user_image")
+    @Expose
+    private String userImage;
+
+    @SerializedName("email_verification_status")
+    @Expose
+    private String emailVerificationStatus;
+
+    @SerializedName("access_token")
+    @Expose
+    private String accessToken;
+
+    @SerializedName("user_id")
+    @Expose
+    private String userId;
+
+    @SerializedName("country")
+    @Expose
+    private String country;
+
+
+    @SerializedName("userCurrentStatus")
+    @Expose
+    private UserCurrentStatus userCurrentStatus;
+    @SerializedName("is_new_user")
+    @Expose
+    private Boolean is_new_user;
+
+    @SerializedName("user_gender")
+    @Expose
+    private String gender;
+
+    @SerializedName("popup_data")
+    @Expose
+    private PopupData popupData;
+
+    public Boolean getIs_new_user() {
+        return is_new_user;
+    }
+
+
+    public void setIs_new_user(Boolean is_new_user) {
+        this.is_new_user = is_new_user;
+    }
+
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public Integer getCountryCode() {
+        return countryCode;
+    }
+
+    public void setCountryCode(Integer countryCode) {
+        this.countryCode = countryCode;
+    }
+
+    public String getPhoneNo() {
+        return phoneNo;
+    }
+
+    public void setPhoneNo(String phoneNo) {
+        this.phoneNo = phoneNo;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
+
+    public String getUserImage() {
+        return userImage;
+    }
+
+    public void setUserImage(String userImage) {
+        this.userImage = userImage;
+    }
+
+
+
+    public String getEmailVerificationStatus() {
+        return emailVerificationStatus;
+    }
+
+    public void setEmailVerificationStatus(String emailVerificationStatus) {
+        this.emailVerificationStatus = emailVerificationStatus;
+    }
+
+
+    public String getAccessToken() {
+        return accessToken;
+    }
+
+    public void setAccessToken(String accessToken) {
+        this.accessToken = accessToken;
+    }
+
+
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
+    }
+
+
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+
+
+    public UserCurrentStatus getUserCurrentStatus() {
+        return userCurrentStatus;
+    }
+
+    public void setUserCurrentStatus(UserCurrentStatus userCurrentStatus) {
+        this.userCurrentStatus = userCurrentStatus;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public PopupData getPopupData() {
+        return popupData;
+    }
+
+    public void setPopupData(PopupData popupData) {
+        this.popupData = popupData;
+    }
+}
