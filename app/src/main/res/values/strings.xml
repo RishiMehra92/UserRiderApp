@@ -1433,5 +1433,6 @@
     <string name="total_ride_fare">Total Ride Fare</string>
     <string name="whatwecanimprove">What we can improved?</string>
     <string name="select_one_issue">Select one or more issue</string>
+    <string name="search_for_country">Seach for a country</string>
 
 </resources>

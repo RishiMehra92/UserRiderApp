@@ -484,8 +484,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                             Intent intent = new Intent(mContext, HomeActivity.class);
                                             startActivity(intent);
                                             finishAffinity();
-                                            overridePendingTransition(R.anim.left_in, R.anim.left_out);
-                                        },1000);
+                                         },1000);
                                     }
                                 }
 

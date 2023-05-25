@@ -1,17 +1,26 @@
 package com.inride.android.activity;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.gson.JsonObject;
+import com.inride.android.NewSchedule.ScheduleConfirmRequestActivity;
+import com.inride.android.mydialog.BottomSheetCountryDialog;
+import com.inride.android.mydialog.BottomSheetNoRegionDialog;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONObject;
@@ -42,6 +51,7 @@ public class ChooseLoginActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_choose_login);
+        MyApplication.getInstance().setmActivity(ChooseLoginActivity.this);
 
         tvComfort = findViewById(R.id.tvComfort);
         btnMobileNumber = findViewById(R.id.btnMobileNumber);
@@ -60,21 +70,32 @@ public class ChooseLoginActivity extends BaseActivity {
         termsofUse.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(Intent.ACTION_VIEW);
+                /*Intent i = new Intent(Intent.ACTION_VIEW);
                 i.setData(Uri.parse(url));
-                startActivity(i);
+                startActivity(i);*/
+                BottomSheetCountryDialog bottomSheetCountryDialog = new BottomSheetCountryDialog(mContext, ChooseLoginActivity.this);
+                bottomSheetCountryDialog.setCancelable(false);
+                bottomSheetCountryDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
             }
         });
 
         callDynamicImage();
     }
 
+    private int getWindowHeight() {
+        // Calculate window height for fullscreen use
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        ((Activity) getApplicationContext()).getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
+        return displayMetrics.heightPixels;
+    }
+
+
+
     public void callDynamicImage( ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
 
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-
                 Call<JsonObject> resultCall = apiInterface.getOperatingSetting();
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override

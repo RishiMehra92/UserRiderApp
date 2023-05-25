@@ -11,13 +11,10 @@
         android:layout_height="match_parent">
 
 
-
-
         <fragment
             android:id="@+id/googleMap"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginBottom="@dimen/_20sdp"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -28,6 +25,7 @@
         <RelativeLayout
             android:id="@+id/relInternet"
             android:visibility="gone"
+            android:elevation="5555dp"
             android:layout_width="match_parent"
             android:layout_height="@dimen/_60sdp"
             app:layout_constraintTop_toTopOf="parent"
@@ -35,7 +33,7 @@
             android:background="@color/red">
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/tvInternetMessagr"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -80,9 +78,14 @@
             android:layout_marginStart="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_32sdp"/>
 
-        <include layout="@layout/layout_home_activity_initial">
-
-        </include>
+        <include layout="@layout/layout_home_activity_initial"/>
+        <include layout="@layout/layout_find_driver" />
+        <include layout="@layout/layout_place_picker"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/relInternet"
+            android:layout_width="match_parent"
+            />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

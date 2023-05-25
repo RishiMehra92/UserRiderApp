@@ -105,7 +105,7 @@
                                 android:layout_height="match_parent"
                                 android:layout_toEndOf="@+id/imgSearchFindDriver"
                                 android:layout_weight="1"
-                                 android:fontFamily="@font/ubermovetextmedium"
+                                android:fontFamily="@font/ubermovetextmedium"
                                 android:gravity="center|center_vertical"
                                 android:hint="@string/text_where_to_go"
                                 android:layoutDirection="locale"
@@ -222,7 +222,7 @@
                 android:orientation="vertical">
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:id="@+id/tvNoRegionTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

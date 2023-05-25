@@ -2,7 +2,7 @@
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/initialLayout"
+    android:id="@+id/whereToLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="locale"
@@ -396,7 +396,6 @@
                                     </ImageView>
 
                                     <TextView
-        android:layoutDirection="locale"
                                         android:id="@+id/tvWhereTo"
                                         android:layout_width="wrap_content"
                                         android:layout_height="match_parent"
@@ -405,6 +404,7 @@
                                         android:drawablePadding="@dimen/_11sdp"
                                         android:fontFamily="@font/ubermovetextbold"
                                         android:gravity="center_vertical"
+                                        android:layoutDirection="locale"
                                         android:paddingEnd="20dp"
                                         android:singleLine="true"
                                         android:text="@string/text_where_to_go"

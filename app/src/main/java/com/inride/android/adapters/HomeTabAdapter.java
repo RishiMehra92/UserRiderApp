@@ -28,7 +28,6 @@ import com.inride.android.NewSchedule.ScheduleSearchPickupPlaceActivity;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.AddPlaceActivity;
-import com.inride.android.activity.FindADriverActivity;
 import com.inride.android.activity.HomeActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.common.Utils;
@@ -105,69 +104,76 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
     public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
 
         List recentSearchModel = searchResults.get(position);
-        if(recentSearchModel.getAddressName().equals("Current Location") && listType.equals("1")){
-            holder.relative.setVisibility(View.GONE);
-            holder.imageViewSep.setVisibility(View.GONE);
-        }else if(recentSearchModel.getAddressName().equals("Set On Map") && listType.equals("1")){
+        if(recentSearchModel != null && recentSearchModel.getLatitude() == 0.0){
             holder.relative.setVisibility(View.GONE);
             holder.imageViewSep.setVisibility(View.GONE);
         }else{
-
-            if( !((HomeActivity)context).getCurrentEditFocus() && recentSearchModel.getAddressName().equals("Current Location")){
+            holder.relative.setVisibility(View.VISIBLE);
+            if(recentSearchModel.getAddressName().equals("Current Location") && listType.equals("1")){
+                holder.relative.setVisibility(View.GONE);
+                holder.imageViewSep.setVisibility(View.GONE);
+            }else if(recentSearchModel.getAddressName().equals("Set On Map") && listType.equals("1")){
                 holder.relative.setVisibility(View.GONE);
                 holder.imageViewSep.setVisibility(View.GONE);
             }else{
-                holder.relative.setVisibility(View.VISIBLE);
-                holder.imageViewSep.setVisibility(View.VISIBLE);
+
+                if( !((HomeActivity)context).getCurrentEditFocus() && recentSearchModel.getAddressName().equals("Current Location")){
+                    holder.relative.setVisibility(View.GONE);
+                    holder.imageViewSep.setVisibility(View.GONE);
+                }else{
+                    holder.relative.setVisibility(View.VISIBLE);
+                    holder.imageViewSep.setVisibility(View.VISIBLE);
+                }
             }
-        }
-        if(recentSearchModel.getAddressDes() != null ){
-            holder.textViewSearchAddress.setText(recentSearchModel.getAddressDes());
-        }else{
-            holder.textViewSearchAddress.setText("");
-        }
+            if(recentSearchModel.getAddressDes() != null ){
+                holder.textViewSearchAddress.setText(recentSearchModel.getAddressDes());
+            }else{
+                holder.textViewSearchAddress.setText("");
+            }
 
-        if(searchResults.get(position).getFavorite()){
-            holder.imgSaveLocation.setImageResource(R.drawable.new_saved_selected_location);
-        }else{
-            holder.imgSaveLocation.setImageResource(R.drawable.new_saved_location);
-        }
+            if(searchResults.get(position).getFavorite()){
+                holder.imgSaveLocation.setImageResource(R.drawable.new_saved_selected_location);
+            }else{
+                holder.imgSaveLocation.setImageResource(R.drawable.new_saved_location);
+            }
 
-        if(recentSearchModel.getAddressName().equals("Current Location")){
-            holder.llDeleteAdd.setVisibility(View.GONE);
-            holder.imgRecentIcon.setVisibility(View.GONE);
-            holder.imageViewType.setVisibility(View.GONE);
-            holder.imgCurrentLocation.setVisibility(View.VISIBLE);
-            holder.imgSaved.setVisibility(View.GONE);
-        } else if(recentSearchModel.getAddressName().equals("Set On Map")){
-            holder.llDeleteAdd.setVisibility(View.GONE);
-            holder.imgRecentIcon.setVisibility(View.GONE);
-            holder.imageViewType.setVisibility(View.VISIBLE);
-            holder.imgCurrentLocation.setVisibility(View.GONE);
-            holder.imgSaved.setVisibility(View.GONE);
-        }else{
-            if(tabName.equals("Recent")){
-                holder.imgRecentIcon.setVisibility(View.VISIBLE);
-                holder.imageViewType.setVisibility(View.GONE);
-                holder.llDeleteAdd.setVisibility(View.VISIBLE);
-                holder.imgCurrentLocation.setVisibility(View.GONE);
-                holder.imgSaved.setVisibility(View.GONE);
-            }else if(tabName.equals("Saved")){
+            if(recentSearchModel.getAddressName().equals("Current Location")){
+                holder.llDeleteAdd.setVisibility(View.GONE);
                 holder.imgRecentIcon.setVisibility(View.GONE);
-                holder.imgSaved.setVisibility(View.VISIBLE);
                 holder.imageViewType.setVisibility(View.GONE);
-                holder.llDeleteAdd.setVisibility(View.VISIBLE);
-                holder.imgCurrentLocation.setVisibility(View.GONE);
-            }else {
+                holder.imgCurrentLocation.setVisibility(View.VISIBLE);
+                holder.imgSaved.setVisibility(View.GONE);
+            } else if(recentSearchModel.getAddressName().equals("Set On Map")){
+                holder.llDeleteAdd.setVisibility(View.GONE);
                 holder.imgRecentIcon.setVisibility(View.GONE);
                 holder.imageViewType.setVisibility(View.VISIBLE);
-                holder.llDeleteAdd.setVisibility(View.VISIBLE);
                 holder.imgCurrentLocation.setVisibility(View.GONE);
                 holder.imgSaved.setVisibility(View.GONE);
+            }else{
+                if(tabName.equals("Recent")){
+                    holder.imgRecentIcon.setVisibility(View.VISIBLE);
+                    holder.imageViewType.setVisibility(View.GONE);
+                    holder.llDeleteAdd.setVisibility(View.VISIBLE);
+                    holder.imgCurrentLocation.setVisibility(View.GONE);
+                    holder.imgSaved.setVisibility(View.GONE);
+                }else if(tabName.equals("Saved")){
+                    holder.imgRecentIcon.setVisibility(View.GONE);
+                    holder.imgSaved.setVisibility(View.VISIBLE);
+                    holder.imageViewType.setVisibility(View.GONE);
+                    holder.llDeleteAdd.setVisibility(View.VISIBLE);
+                    holder.imgCurrentLocation.setVisibility(View.GONE);
+                }else {
+                    holder.imgRecentIcon.setVisibility(View.GONE);
+                    holder.imageViewType.setVisibility(View.VISIBLE);
+                    holder.llDeleteAdd.setVisibility(View.VISIBLE);
+                    holder.imgCurrentLocation.setVisibility(View.GONE);
+                    holder.imgSaved.setVisibility(View.GONE);
+                }
             }
+
+            holder.textViewSearchName.setText(recentSearchModel.getAddressName());
         }
 
-        holder.textViewSearchName.setText(recentSearchModel.getAddressName());
 
         holder.llDeleteAdd.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -188,7 +194,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
             @Override
             public void onClick(View view) {
                 if(searchResults.get(position).getAddressName().equals("Current Location")){
-                    ((HomeActivity)context).showLocation();
+                    ((HomeActivity)context).showLocation(true);
                 }else if(searchResults.get(position).getAddressName().equals("Set On Map")){
                     ((HomeActivity)context).setOnMapDestinationClick();
                 }else{
@@ -204,9 +210,10 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                         Preferences.save(context,Preferences.KEY_DESTINATION_LAT,recentSearchModel.getLatitude()+"");
                         Preferences.save(context,Preferences.KEY_DESTINATION_LONG,recentSearchModel.getLongitude()+"");
                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,recentSearchModel.getAddressName());
-                        Intent i = new Intent(context, FindADriverActivity.class);
+                        /*Intent i = new Intent(context, FindADriverActivity.class);
                         context.startActivity(i);
-                        ((HomeActivity)context).openWhereTo();
+                        ((HomeActivity)context).openWhereTo();*/
+                        ((HomeActivity)context).openFindADriverScreen();
                     }else{
                         Preferences.save(context, Preferences.KEY_SOURCE_LAT,recentSearchModel.getLatitude()+"");
                         Preferences.save(context, Preferences.KEY_SOURCE_LONG,recentSearchModel.getLongitude()+"");

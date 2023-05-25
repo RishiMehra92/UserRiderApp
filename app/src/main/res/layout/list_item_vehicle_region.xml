@@ -12,7 +12,6 @@
     android:layout_marginEnd="@dimen/_10sdp"
     app:cardCornerRadius="@dimen/_6sdp">
     <RelativeLayout
-        xmlns:app="http://schemas.android.com/apk/res-auto"
         android:id="@+id/relative"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -29,12 +28,12 @@
             <ImageView
                 android:id="@+id/imageViewTab_new"
                 android:layout_width="100dp"
-                android:visibility="visible"
                 android:layout_height="80dp"
-                android:layout_marginTop="5dp"
                 android:layout_centerHorizontal="true"
+                android:layout_marginTop="5dp"
                 android:src="@drawable/ic_car_white"
-                android:tag="mwar" />
+                android:tag="mwar"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/linearLayoutContainer"

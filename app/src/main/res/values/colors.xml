@@ -70,6 +70,7 @@
     <color name="feed_grey_background_light">#f7f7f7</color>
     <color name="grey_alpha_66">#44666666</color>
     <color name="blue_new">#523BE4</color>
+    <color name="blue_new_disable">#6D5BDD</color>
 
     <color name="grey_text_driver">#7f7f7f</color>
     <color name="text_color_blue">#2BC9EC</color>

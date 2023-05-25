@@ -774,7 +774,6 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
     ivLocationMarker.clearAnimation()
     val anim = AnimationUtils.loadAnimation(this, R.anim.bounce_view)
     ivLocationMarker.startAnimation(anim)
-
   }
 
 

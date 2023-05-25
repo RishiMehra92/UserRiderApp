@@ -53,7 +53,15 @@ private Integer rideTime;
 private Integer nearestDriverEta;
 
 private boolean isSelected = false;
+private boolean busy = false;
 
+    public boolean getBusy() {
+        return busy;
+    }
+
+    public void setBusy(boolean busy) {
+        this.busy = busy;
+    }
 
     public Integer getNearestDriverEta() {
         return nearestDriverEta;

@@ -11,7 +11,7 @@ public class Eta {
     private Double rideDistance;
     @SerializedName("ride_time")
     @Expose
-    private Integer rideTime;
+    private Double rideTime;
     @SerializedName("fare")
     @Expose
     private Integer fare;
@@ -24,11 +24,11 @@ public class Eta {
         this.rideDistance = rideDistance;
     }
 
-    public Integer getRideTime() {
+    public Double getRideTime() {
         return rideTime;
     }
 
-    public void setRideTime(Integer rideTime) {
+    public void setRideTime(Double rideTime) {
         this.rideTime = rideTime;
     }
 

@@ -30,8 +30,7 @@ import com.inride.android.NewSchedule.ScheduleSearchPickupPlaceActivity;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.AddPlaceActivity;
-import com.inride.android.activity.FindADriverActivity;
-import com.inride.android.activity.HomeActivity;
+ import com.inride.android.activity.HomeActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.common.Utils;
 import com.inride.android.requestModel.RequestDeleteAddress;
@@ -174,9 +173,10 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                 Preferences.save(context,Preferences.KEY_DESTINATION_LAT,recentSearchModel.getLat()+"");
                 Preferences.save(context,Preferences.KEY_DESTINATION_LONG,recentSearchModel.getLng()+"");
                 Preferences.save(context,Preferences.KEY_DESTINATION_NAME,recentSearchModel.getAddr());
-                Intent i = new Intent(context, FindADriverActivity.class);
+                /*Intent i = new Intent(context, FindADriverActivity.class);
                 context.startActivity(i);
-                ((HomeActivity)context).openWhereTo();
+                ((HomeActivity)context).openWhereTo();*/
+                ((HomeActivity)context).openFindADriverScreen();
             }
         });
 

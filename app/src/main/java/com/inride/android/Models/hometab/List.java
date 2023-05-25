@@ -10,7 +10,7 @@ public class List {
 private String addressName;
 @SerializedName("latitude")
 @Expose
-private Double latitude;
+private Double latitude = 0.0;
 @SerializedName("longitude")
 @Expose
 private Double longitude;

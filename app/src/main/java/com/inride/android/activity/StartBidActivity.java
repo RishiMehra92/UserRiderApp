@@ -735,7 +735,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         cancelDriverETATime();
                         if(tpye == 1){
                             btnCancelRequest.setText(getString(R.string.cancel_request));
-                            finish();
                         }else{
                             if(driverListDialog != null && driverListDialog.isShowing()){
                                 driverListDialog.dismiss();
@@ -744,7 +743,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 getMoreOfferDialog.dismiss();
                             }
                         }
-
+                        Preferences.save(mContext,Preferences.LAST_SESSION_DATA,"");
+                        finish();
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {

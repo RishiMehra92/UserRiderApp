@@ -30,7 +30,6 @@ import com.inride.android.Utils.MyApplication;
 import com.inride.android.Utils.Utils;
 import com.inride.android.activity.AddPlaceActivity;
 import com.inride.android.activity.AddSavedPlaceActivity;
-import com.inride.android.activity.FindADriverActivity;
 import com.inride.android.activity.HomeActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.responseModel.autocompleteResponse.Prediction;
@@ -201,8 +200,9 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LAT,placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"");
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getDescription());
-                                        Intent i = new Intent(context, FindADriverActivity.class);
-                                        context.startActivity(i);
+                                        /*Intent i = new Intent(context, FindADriverActivity.class);
+                                        context.startActivity(i);*/
+                                        ((HomeActivity)context).openFindADriverScreen();
 
 
                                         HashMap<String, String> params = new HashMap<>();

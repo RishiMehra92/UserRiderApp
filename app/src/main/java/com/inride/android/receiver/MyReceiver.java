@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.media.Image;
 import android.os.Handler;
 import android.util.Log;
 import android.view.View;
@@ -12,6 +13,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+
+import androidx.constraintlayout.widget.ConstraintLayout;
 
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
@@ -26,6 +29,8 @@ public class MyReceiver extends BroadcastReceiver {
     ImageView btnBackWhenNoInternet,btnBack;
     TextView tvInternetMessageWhereTo;
     RelativeLayout relInternetWhereTo;
+    RelativeLayout relativeFindDriver;
+    ConstraintLayout llPlacePickerMain;
 
     public MyReceiver(Activity myActivity){
         this.mActivity = myActivity;
@@ -36,17 +41,19 @@ public class MyReceiver extends BroadcastReceiver {
     public void onReceive(final Context context, final Intent intent) {
 
         if(mActivity != null){
+            llPlacePickerMain = mActivity.findViewById(R.id.llPlacePickerMain);
             relInternet = mActivity.findViewById(R.id.relInternet);
             relMaster = mActivity.findViewById(R.id.relMaster);
             llMaster = mActivity.findViewById(R.id.llMaster);
             tvInternetMessagr = mActivity.findViewById(R.id.tvInternetMessagr);
             menuImgViewForNoInternet = mActivity.findViewById(R.id.menuImgViewForNoInternet);
+            relativeFindDriver = mActivity.findViewById(R.id.relativeFindDriver);
             menuImgView = mActivity.findViewById(R.id.menuImgView);
             btnBackWhenNoInternet = mActivity.findViewById(R.id.btnBackWhenNoInternet);
             btnBack = mActivity.findViewById(R.id.btnBack);
             relInternetWhereTo = mActivity.findViewById(R.id.relInternetWhereTo);
             tvInternetMessageWhereTo = mActivity.findViewById(R.id.tvInternetMessageWhereTo);
-        }
+         }
         boolean status = MyApplication.getInstance().isOnline();
 
         Log.e("SHUBHAMJAINNN--",status+"");
@@ -87,10 +94,19 @@ public class MyReceiver extends BroadcastReceiver {
                          if(relInternetWhereTo != null){
                              relInternetWhereTo.setVisibility(View.GONE);
                          }
-                         if(menuImgViewForNoInternet != null && menuImgView != null){
-                             menuImgView.setVisibility(View.VISIBLE);
+                         if(relativeFindDriver != null && relativeFindDriver.getVisibility() == View.VISIBLE){
+                             menuImgView.setVisibility(View.GONE);
                              menuImgViewForNoInternet.setVisibility(View.GONE);
+                          }else if(llPlacePickerMain != null && llPlacePickerMain.getVisibility() == View.VISIBLE){
+                             menuImgView.setVisibility(View.GONE);
+                             menuImgViewForNoInternet.setVisibility(View.GONE);
+                          }else{
+                             if(menuImgViewForNoInternet != null && menuImgView != null){
+                                 menuImgView.setVisibility(View.VISIBLE);
+                                 menuImgViewForNoInternet.setVisibility(View.GONE);
+                             }
                          }
+
                          if(relMaster != null){
                              relMaster.setBackgroundColor(Color.WHITE);
                          }
@@ -128,10 +144,19 @@ public class MyReceiver extends BroadcastReceiver {
 
              tvInternetMessagr.setText("No connection");
 
-             if(menuImgViewForNoInternet != null && menuImgView != null){
+             if(relativeFindDriver != null && relativeFindDriver.getVisibility() == View.VISIBLE){
                  menuImgView.setVisibility(View.GONE);
-                 menuImgViewForNoInternet.setVisibility(View.VISIBLE);
+                 menuImgViewForNoInternet.setVisibility(View.GONE);
+              }else if(llPlacePickerMain != null && llPlacePickerMain.getVisibility() == View.VISIBLE){
+                 menuImgView.setVisibility(View.GONE);
+                 menuImgViewForNoInternet.setVisibility(View.GONE);
+              }else{
+                 if(menuImgViewForNoInternet != null && menuImgView != null){
+                     menuImgView.setVisibility(View.GONE);
+                     menuImgViewForNoInternet.setVisibility(View.VISIBLE);
+                 }
              }
+
             if(relMaster != null){
                 relMaster.setBackgroundColor(context.getColor(R.color.red));
             }

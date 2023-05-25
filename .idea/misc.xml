@@ -5,7 +5,10 @@
       <map>
         <entry key="app/src/main/res/drawable-v24/button_capsule.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/avatar_backgroung.xml" value="0.186" />
+        <entry key="app/src/main/res/drawable/background_border.xml" value="0.193" />
+        <entry key="app/src/main/res/drawable/background_cornered_grey_stroke_white_theme.xml" value="0.16" />
         <entry key="app/src/main/res/drawable/background_grey_white_bordered.xml" value="0.16" />
+        <entry key="app/src/main/res/drawable/background_shimmer.xml" value="0.193" />
         <entry key="app/src/main/res/drawable/background_white_bordered.xml" value="0.16" />
         <entry key="app/src/main/res/drawable/bg_border_shimmer.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/bg_edittext_border_color.xml" value="0.16" />
@@ -16,10 +19,18 @@
         <entry key="app/src/main/res/drawable/drawable_pink_button.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/driver_ratting_star_orange_selector.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/ic_arrow_down_vector_otp.xml" value="0.186" />
+        <entry key="app/src/main/res/drawable/ic_current_location.xml" value="0.193" />
+        <entry key="app/src/main/res/drawable/ic_current_location_black.xml" value="0.16" />
         <entry key="app/src/main/res/drawable/ic_right_arrow.xml" value="0.16" />
+        <entry key="app/src/main/res/drawable/ic_setmap_destination.xml" value="0.193" />
+        <entry key="app/src/main/res/drawable/ic_setmap_source.xml" value="0.16" />
+        <entry key="app/src/main/res/drawable/ic_source_no_driver.xml" value="0.193" />
         <entry key="app/src/main/res/drawable/ic_source_pin.xml" value="0.186" />
+        <entry key="app/src/main/res/drawable/ic_source_svg.xml" value="0.1045" />
         <entry key="app/src/main/res/drawable/ratingbar_empty.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/ratingbar_filled.xml" value="0.186" />
+        <entry key="app/src/main/res/drawable/rounded_blue_filled.xml" value="0.186" />
+        <entry key="app/src/main/res/drawable/rounded_blue_grey_filled.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/rounded_dialog.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/rounded_dialog_black.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/rounded_dialog_for_confirm_request.xml" value="0.186" />
@@ -33,15 +44,19 @@
         <entry key="app/src/main/res/drawable/vehicle_list_bg_selected.xml" value="0.186" />
         <entry key="app/src/main/res/drawable/vehicle_list_unselected.xml" value="0.186" />
         <entry key="app/src/main/res/layout/activity_account.xml" value="0.25" />
+        <entry key="app/src/main/res/layout/activity_add_place.xml" value="0.26927083333333335" />
         <entry key="app/src/main/res/layout/activity_cancel_ride.xml" value="0.26458333333333334" />
+        <entry key="app/src/main/res/layout/activity_change_language.xml" value="0.26927083333333335" />
         <entry key="app/src/main/res/layout/activity_choose_login.xml" value="0.2677083333333333" />
         <entry key="app/src/main/res/layout/activity_edit_location_search_pickup.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_enter_code.xml" value="0.2677083333333333" />
         <entry key="app/src/main/res/layout/activity_find_driver.xml" value="0.165" />
-        <entry key="app/src/main/res/layout/activity_home.xml" value="0.26614583333333336" />
+        <entry key="app/src/main/res/layout/activity_home.xml" value="0.335" />
         <entry key="app/src/main/res/layout/activity_location_list.xml" value="0.26614583333333336" />
+        <entry key="app/src/main/res/layout/activity_login2.xml" value="0.26927083333333335" />
         <entry key="app/src/main/res/layout/activity_no_internet.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_otpconfirm_screen.xml" value="0.26458333333333334" />
+        <entry key="app/src/main/res/layout/activity_place_picker.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_promotion.xml" value="0.26458333333333334" />
         <entry key="app/src/main/res/layout/activity_rating.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_request_final.xml" value="0.2677083333333333" />
@@ -53,16 +68,23 @@
         <entry key="app/src/main/res/layout/activity_start_bid.xml" value="0.26458333333333334" />
         <entry key="app/src/main/res/layout/activity_verify_email.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_wallet_balance.xml" value="0.26614583333333336" />
+        <entry key="app/src/main/res/layout/adapter_country.xml" value="0.26927083333333335" />
         <entry key="app/src/main/res/layout/adapter_feedback_reason.xml" value="0.335" />
+        <entry key="app/src/main/res/layout/adapter_item_saved_place.xml" value="0.26614583333333336" />
+        <entry key="app/src/main/res/layout/adapter_language.xml" value="0.26927083333333335" />
+        <entry key="app/src/main/res/layout/bottom_dialog_shimmer.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/bottomsheet_issue_detail.xml" value="0.335" />
-        <entry key="app/src/main/res/layout/bottomsheet_no_region.xml" value="0.26458333333333334" />
+        <entry key="app/src/main/res/layout/bottomsheet_no_region.xml" value="0.335" />
         <entry key="app/src/main/res/layout/bottomsheet_promocode.xml" value="0.26458333333333334" />
         <entry key="app/src/main/res/layout/dialog_driver_list.xml" value="0.26458333333333334" />
         <entry key="app/src/main/res/layout/dialog_fare_request.xml" value="0.2677083333333333" />
         <entry key="app/src/main/res/layout/fragment_home_list.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/fragment_ride_transactions.xml" value="0.26458333333333334" />
         <entry key="app/src/main/res/layout/fragment_wallet_transactions.xml" value="0.26458333333333334" />
+        <entry key="app/src/main/res/layout/layout_find_driver.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/layout_home_activity_initial.xml" value="0.25" />
+        <entry key="app/src/main/res/layout/layout_place_picker.xml" value="0.26614583333333336" />
+        <entry key="app/src/main/res/layout/layout_select_country.xml" value="0.2682291666666667" />
         <entry key="app/src/main/res/layout/layout_shimmer_categroy.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/layout_shimmer_categroy_head.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/layout_shimmer_image.xml" value="0.2677083333333333" />

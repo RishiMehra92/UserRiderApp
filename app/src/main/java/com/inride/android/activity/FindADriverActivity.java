@@ -121,9 +121,12 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
     int screenHeight = 0;
     String destinationName = "";
     String sourceName = "";
+    ApiInterface apiInterface;
+    int sessionId = 0;
+
+
     PolylineOptions pathToDropLocationPolylineOptions;
     Polyline pathToDropLocationPolyline;
-    int sessionId = 0;
     String selected_date,mCurrency;
     TextView selectedDateTxtv;
     RecyclerView recyclerViewVehicle;
@@ -132,10 +135,9 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
     TextView tvNoRegionTitle, tvNoRegionSubTitle;
     VehiclesRegionAdapter vehiclesRegionAdapter;
     ConstraintLayout slidingLayoutConfirm;
-    BottomSheetBehavior behaviorConfirm, paymentBSbehaviour;
+    BottomSheetBehavior behaviorConfirm;
     TextView textViewDestSearchNew;
     RelativeLayout imgDestinationBack,imgDestinationRight;
-    ApiInterface apiInterface;
     LinearLayout llPaymentDialog;
     LinearLayout llamount;
     View vvCouponCodeConfirm;
@@ -144,9 +146,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
     SupportMapFragment mapFragment;
     ArrayList<Driver> mDriverList = new ArrayList<>();
     Dialog dialogOffer;
-    Dialog dialogRequestError;
     ImageView imgDimmer;
-
     ShimmerFrameLayout shimmerLayout;
 
     @Override
@@ -158,12 +158,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
         screenHeight = displayMetrics.heightPixels;
         setContentView(R.layout.activity_find_driver);
 
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
 
-            }
-        },1000);
 
         fetcurrentLocation();
         imgDimmer = findViewById(R.id.imgDimmer);
@@ -218,12 +213,14 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
         sourceName = Preferences.get(this, Preferences.KEY_SOURCE_NAME);
 
         textViewDestSearchNew.setText(destinationName);
+
         imgDestinationBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 finish();
             }
         });
+
         buttonConfirmRequest.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -449,7 +446,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
         return Bitmap.createScaledBitmap(imageBitmap, width, height, false);
     }
 
-    public static Bitmap getTextBitmap(final Context context, String text, final int fontSize) {
+    public Bitmap getTextBitmap(final Context context, String text, final int fontSize) {
 // ic_centre_pin_big
         float scale = Math.min(ASSL.Xscale(), ASSL.Yscale());
         final TextView textView = new TextView(context);
@@ -495,7 +492,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
         return bmpText;
     }
 
-    public static Bitmap getArriveTextBitmap(final Context context, String text, final int fontSize) {
+    public Bitmap getArriveTextBitmap(final Context context, String text, final int fontSize) {
 // ic_centre_pin_big
         final TextView textView = new TextView(context);
         String textToWrite = text==null?"--":text;
