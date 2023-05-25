@@ -55,7 +55,7 @@
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layoutDirection="ltr"
                 android:text="@string/edit_phone_number"
-                android:textColor="@color/green"
+                android:textColor="@color/blue_new"
                 android:textSize="@dimen/_14sdp"
                 android:fontFamily="@font/ubermovetextbold" />
 

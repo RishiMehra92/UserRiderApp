@@ -45,6 +45,8 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.LoginResponse;
 import com.inride.android.R;
@@ -66,9 +68,9 @@ import retrofit2.Response;
 
 public class LoginMobileActivity extends BaseActivity implements OnCountryPickerListener {
     TextView  btnPhoneLogin;
-    private EditText editTextPhoneNumber;
+    private TextInputEditText editTextPhoneNumber;
     private TextView tvCountryCode;
-    private ImageView ivFlag;
+    private ImageView ivFlag,iv_cancel;
     LinearLayout rlCountryCode;
     private CountryPicker countryPicker;
     private ApiInterface apiInterface;
@@ -131,6 +133,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         tvCountryCode = (TextView) findViewById(R.id.tvCountryCode);
         rlCountryCode = (LinearLayout) findViewById(R.id.rlCountryCode);
         ivFlag = (ImageView) findViewById(R.id.iv_flag);
+        iv_cancel = (ImageView) findViewById(R.id.iv_cancel);
         pdLoading =   findViewById(R.id.pdLoading);
         imageViewBack = findViewById(R.id.rr_backView);
 
@@ -159,6 +162,15 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                     tvError.setVisibility(View.GONE);
                     rlPhone.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color) );
                 }
+
+
+                if (s.length()>0){
+                    iv_cancel.setVisibility(View.VISIBLE);
+                }else{
+                    iv_cancel.setVisibility(View.GONE);
+                }
+
+
             }
         });
 

@@ -35,7 +35,7 @@
             >
 
             <EditText
-                android:id="@+id/etEmail"
+                android:id="@+id/etEmails"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_marginEnd="@dimen/_33sdp"
@@ -45,15 +45,44 @@
                 android:inputType="text|textNoSuggestions"
                 android:maxLines="1"
                 android:paddingStart="@dimen/_15sdp"
-
+                android:visibility="gone"
                 android:singleLine="true"
                 android:textColor="@color/black"
                 android:textColorHint="@color/greyText"
                 android:textSize="@dimen/_14sdp" />
 
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="12dp"
+                android:hint="Enter your email"
+                android:layout_toStartOf="@+id/imgCross"
+                android:textColorHint="@color/icon_tint"
+                app:boxBackgroundMode="none"
+                android:maxLines="1"
+                android:singleLine="true"
+                app:placeholderTextColor="@color/icon_tint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etEmail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:paddingTop="5dp"
+                    android:maxLines="1"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:singleLine="true"
+                    android:maxLength="20"
+                    android:textSize="@dimen/_14sdp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textColor="@color/black" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <ImageView
                 android:id="@+id/imgCross"
-                android:visibility="gone"
+                android:visibility="visible"
                 android:layout_width="@dimen/_20sdp"
                 android:layout_height="@dimen/_20sdp"
                 android:layout_alignParentEnd="true"
@@ -68,7 +97,7 @@
 
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tvWeSent"
             android:visibility="gone"
             android:layout_marginStart="@dimen/_15sdp"
@@ -93,7 +122,7 @@
         </View>
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tvReferreal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -101,8 +130,8 @@
             android:layout_marginStart="@dimen/_15sdp"
             android:layout_marginEnd="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_20sdp"
-            android:textSize="26dp"
-            android:fontFamily="@font/ubermovetextbold"
+            android:textSize="22dp"
+            android:fontFamily="@font/ubermovetextmedium"
             android:textColor="@color/black">
 
         </TextView>
@@ -119,11 +148,12 @@
 
 
             <EditText
-                android:id="@+id/etReferralCode"
+                android:id="@+id/etReferralCodes"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_gravity="center_horizontal"
                 android:background="@null"
+                android:visibility="gone"
                 android:digits="@string/digits_characters_caps_numbers"
                 android:fontFamily="@font/ubermovetextbold"
                 android:gravity="start|center_vertical"
@@ -138,6 +168,39 @@
                 android:textColor="@color/black"
                 android:textColorHint="@color/text_color_hint"
                 android:textSize="@dimen/_14sdp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="12dp"
+                android:hint="@string/referral_code_optional"
+                android:layout_toStartOf="@+id/imgCrossReferral"
+                android:textColorHint="@color/icon_tint"
+                app:boxBackgroundMode="none"
+                android:maxLines="1"
+                android:singleLine="true"
+                app:placeholderTextColor="@color/icon_tint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etReferralCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:paddingTop="5dp"
+                    android:maxLines="1"
+                    android:textAllCaps="true"
+                    android:inputType="textCapCharacters"
+                    android:digits="@string/digits_characters_caps_numbers"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:singleLine="true"
+                    android:maxLength="20"
+                    android:textSize="@dimen/_14sdp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textColor="@color/black" />
+            </com.google.android.material.textfield.TextInputLayout>
+
 
             <ImageView
                 android:id="@+id/imgCrossReferral"
@@ -157,7 +220,7 @@
         </RelativeLayout>
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tvReferrealError"
             android:layout_below="@+id/etReferralCode"
             android:visibility="gone"

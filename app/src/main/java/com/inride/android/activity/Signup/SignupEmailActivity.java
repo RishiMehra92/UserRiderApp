@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat;
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.gson.Gson;
 
@@ -47,7 +48,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class SignupEmailActivity extends BaseActivity {
-    EditText etEmail;
+    TextInputEditText etEmail;
     RelativeLayout rr_backView;
     Context mContext = this;
     TextView tvToolbarTitle;
@@ -61,7 +62,7 @@ public class SignupEmailActivity extends BaseActivity {
     private ApiInterface apiInterface;
     String gender = "";
     String name = "";
-    EditText etReferralCode;
+    TextInputEditText etReferralCode;
     RelativeLayout relReferral;
     ImageView imgCrossReferral;
     TextView tvReferrealError;

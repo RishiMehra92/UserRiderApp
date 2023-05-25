@@ -19,12 +19,13 @@ import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
 
+import com.google.android.material.textfield.TextInputEditText;
 import com.inride.android.R;
 import com.inride.android.Utils.Utils;
 import com.inride.android.activity.BaseActivity;
 
 public class SignupNameActivity extends BaseActivity {
-    EditText etName;
+    TextInputEditText etName;
     RelativeLayout rr_backView;
     Context mContext = this;
     TextView tvToolbarTitle;

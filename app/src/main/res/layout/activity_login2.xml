@@ -57,7 +57,7 @@
 
 
                 <EditText
-                    android:id="@+id/editTextPhoneNumberNew"
+                    android:id="@+id/editTextPhoneNumberNewa"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_centerVertical="true"
@@ -66,6 +66,7 @@
                     android:background="@null"
                     android:completionThreshold="1"
                     android:ellipsize="end"
+                    android:visibility="gone"
                     android:fontFamily="@font/ubermovetextbold"
                     android:gravity="center_vertical"
                     android:inputType="phone"
@@ -79,6 +80,51 @@
                     android:textDirection="ltr"
                     android:textSize="@dimen/_16sdp"
                     tools:text="9893888812" />
+
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_toStartOf="@+id/textViewPhoneNumberRequired"
+                    android:layout_toEndOf="@+id/rlCountryCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="15dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginEnd="12dp"
+                    android:hint="@string/phone_num"
+                    android:textColorHint="@color/icon_tint"
+                    app:boxBackgroundMode="none"
+                    app:placeholderTextColor="@color/icon_tint">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editTextPhoneNumberNew"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:inputType="number"
+                        android:paddingTop="5dp"
+                        android:maxLength="12"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:textSize="@dimen/_16sdp"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:textColor="@color/black" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <ImageView
+                    android:id="@+id/iv_cancel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="12dp"
+                    android:scaleType="fitXY"
+                    android:visibility="gone"
+                    android:padding="10dp"
+                    android:layout_alignParentRight="true"
+                    android:background="@drawable/ic_cross_internal" />
+
+
+
+
+
+
 
                 <LinearLayout
                     android:id="@+id/rlCountryCode"
@@ -100,19 +146,19 @@
                         android:src="@drawable/flag_sa_new" />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/tvCountryCode"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:drawableStart="@drawable/ic_arrow_down_countrycode"
                         android:drawablePadding="@dimen/_8sdp"
-                        android:fontFamily="@font/ubermovetextbold"
+                        android:textSize="@dimen/_16sdp"
+                        android:fontFamily="@font/ubermovetextregular"
                         android:gravity="center"
                         android:paddingStart="@dimen/_8sdp"
                         android:paddingEnd="@dimen/_10sdp"
                         android:text="+966"
-                        android:textColor="@color/black"
-                        android:textSize="@dimen/_16sdp" />
+                        android:textColor="@color/black" />
 
                 </LinearLayout>
 
@@ -174,7 +220,7 @@
                 android:visibility="gone" />
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/btnPhoneLogin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
