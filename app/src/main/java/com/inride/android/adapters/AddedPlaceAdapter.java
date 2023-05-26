@@ -104,7 +104,7 @@ public class AddedPlaceAdapter extends RecyclerView.Adapter<AddedPlaceAdapter.Ho
         });
 
         if(searchResults.size() == 1 || position == 1){
-         //   holder.imageViewSep.setVisibility(View.GONE);
+             holder.imageViewSep.setVisibility(View.GONE);
         }else{
              holder.imageViewSep.setVisibility(View.VISIBLE);
         }

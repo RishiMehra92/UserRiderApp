@@ -87,11 +87,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/ubermovetextregular"
                 android:text="@string/edit"
                 android:layout_alignParentEnd="true"
                 android:textColor="@color/pink_new"
-                android:textSize="20dp"
+                android:textSize="16dp"
                 android:padding="@dimen/_8sdp"
                 android:layout_marginEnd="@dimen/_20sdp"
                 android:visibility="gone" />

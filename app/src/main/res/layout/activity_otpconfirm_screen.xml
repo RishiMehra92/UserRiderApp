@@ -57,10 +57,10 @@
                     android:text="@string/autodetecting_otp_sent_to"
                     android:textColor="@color/text_color"
                     android:textSize="16sp"
-                   android:fontFamily="@font/ubermovetextregular"/>
+                    android:fontFamily="@font/ubermovetextregular"/>
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:id="@+id/tvOtpPhoneNumber"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -94,19 +94,19 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_horizontal"
                         android:gravity="center"
                         android:text="Receive Code in "
-                      android:fontFamily="@font/ubermovetextmedium"
+                        android:fontFamily="@font/ubermovetextmedium"
                         android:visibility="visible"
                         android:textColor="@color/text_color"
                         android:textSize="@dimen/_16sdp" />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/textViewCounter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -132,7 +132,7 @@
                     android:clickable="true"
                     android:text="Enter Manually"
                     android:background="@drawable/button_capsule"
-                   android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/ubermovetextbold"
                     />
 
             </LinearLayout>

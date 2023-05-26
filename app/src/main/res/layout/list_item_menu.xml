@@ -28,7 +28,7 @@
 
         </ImageView>
         <TextView
-        android:layoutDirection="locale"
+
             android:id="@+id/tvMenuTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

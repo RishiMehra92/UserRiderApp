@@ -14,83 +14,79 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
-
-
     <application
-        android:name="com.inride.android.Utils.MyApplication"
+        android:name=".Utils.MyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:largeHeap="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:requestLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Bee"
-        android:largeHeap="true"
         tools:targetApi="31">
+        <activity
+            android:name=".activity.SelectCountryActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"/>
+
         <receiver
             android:name=".Hyper.receiver.CheckoutBroadcastReceiver"
             android:exported="false" />
 
-
         <activity
             android:name=".Hyper.activity.CustomUIActivity"
-            android:screenOrientation="portrait"
             android:exported="true"
-            android:launchMode="singleTask">
-
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait">
             <intent-filter>
-                <data android:scheme="@string/custom_ui_callback_scheme"/>
+                <data android:scheme="@string/custom_ui_callback_scheme" />
 
-                <action android:name="android.intent.action.VIEW"/>
+                <action android:name="android.intent.action.VIEW" />
 
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
-
         </activity>
-
-
-
         <activity
-            android:name="com.inride.android.TicketActivity"
+            android:name=".TicketActivity"
             android:exported="false">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
         <activity
-            android:name="com.inride.android.Account.AccountActivity"
+            android:name=".Account.AccountActivity"
             android:exported="true"
-            android:windowSoftInputMode="stateHidden"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden" />
 
         <activity
-            android:name="com.inride.android.activity.Login.OTPConfirmScreen"
-            android:exported="true"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.activity.Login.LoginMobileActivity"
-            android:exported="true"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name="com.inride.android.activity.Signup.SignupActivity"
+            android:name=".activity.Login.OTPConfirmScreen"
             android:exported="true"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name="com.inride.android.activity.SplashScreenActivity"
+            android:name=".activity.Login.LoginMobileActivity"
             android:exported="true"
-            android:windowSoftInputMode="stateHidden"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity
+            android:name=".activity.Signup.SignupActivity"
+            android:exported="true"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.SplashScreenActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -98,16 +94,16 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.inride.android.activity.ChooseLoginActivity"
+            android:name=".activity.ChooseLoginActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.android.activity.HomeActivity"
+            android:name=".activity.HomeActivity"
             android:exported="false"
-            android:windowSoftInputMode="stateHidden"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.android.activity.LoginActivity"
+            android:name=".activity.LoginActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
@@ -116,114 +112,111 @@
             android:value="@string/google_maps_api_key" />
 
         <activity
-            android:name="com.inride.android.Account.EditAccountActivity"
+            android:name=".Account.EditAccountActivity"
             android:exported="false"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.android.Account.VerifyEmailActivity"
+            android:name=".Account.VerifyEmailActivity"
             android:exported="false"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name="com.theartofdev.edmodo.cropper.CropImageActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Base.Theme.AppCompat" />
         <activity
-            android:name="com.inride.android.Promotion.PromotionActivity"
+            android:name=".Promotion.PromotionActivity"
             android:exported="false"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.Promotion.PromotionDescriptionActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.RideHistory.RideTransactionsActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.activity.placepicker.PlacePickerActivity"
-            android:exported="false"
-            android:windowSoftInputMode="stateHidden"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.activity.placepicker.ConfirmPickupPickerActivity"
-            android:exported="false"
-            android:windowSoftInputMode="stateHidden"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.activity.FindADriverActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustPan"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.activity.LookingForDriverActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.activity.AddPlaceActivity"
-            android:exported="false"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.RideHistory.Detail.ScheduleRideDetailsActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.Wallet.WalletBalanceActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.Wallet.WebViewAddCArdActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.Wallet.Fund.AddFundsActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.Wallet.WalletTransactionActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.Wallet.AddCardsActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.Wallet.RechargeWalletActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.activity.ArrvingDriverActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name="com.inride.android.RideHistory.RideDetail.RideDetailActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.RideIssueSupport.SupportRideIssuesActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.android.RideIssueSupport.RideSuccessIssueSupportActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name="com.inride.android.RideIssueSupport.RideCancelIssue.RideCancelIssueActivity"
             android:screenOrientation="portrait"
-            android:exported="false" />
-
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.android.activity.RatingScreenActivity"
+            android:name=".Promotion.PromotionDescriptionActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".RideHistory.RideTransactionsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.placepicker.PlacePickerActivity"
+            android:exported="false"
             android:screenOrientation="portrait"
-            android:exported="false" />
+            android:windowSoftInputMode="stateHidden" />
+        <activity
+            android:name=".activity.placepicker.ConfirmPickupPickerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden" />
+        <activity
+            android:name=".activity.FindADriverActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustPan" />
+        <activity
+            android:name=".activity.LookingForDriverActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.AddPlaceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity
+            android:name=".RideHistory.Detail.ScheduleRideDetailsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".Wallet.WalletBalanceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".Wallet.WebViewAddCArdActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".Wallet.Fund.AddFundsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".Wallet.WalletTransactionActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".Wallet.AddCardsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".Wallet.RechargeWalletActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.ArrvingDriverActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".RideHistory.RideDetail.RideDetailActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".RideIssueSupport.SupportRideIssuesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".RideIssueSupport.RideSuccessIssueSupportActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".RideIssueSupport.RideCancelIssue.RideCancelIssueActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.RatingScreenActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <service
-            android:name="com.inride.android.fcm.GCMIntentService"
+            android:name=".fcm.GCMIntentService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
@@ -235,89 +228,77 @@
             android:value="default_007" />
 
         <activity
-            android:name="com.inride.android.RdieCancel.RideCancellationActivity"
+            android:name=".RdieCancel.RideCancellationActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.android.NewSchedule.ScheduleSearchPickupPlaceActivity"
+            android:name=".NewSchedule.ScheduleSearchPickupPlaceActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustPan|stateVisible"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustPan|stateVisible" />
+        <activity
+            android:name=".NewSchedule.SchedulePlacePickerActivity"
+            android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.android.NewSchedule.SchedulePlacePickerActivity"
+            android:name=".NewSchedule.ScheduleConfirmRequestActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.AddSavedPlaceActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name="com.inride.android.NewSchedule.ScheduleConfirmRequestActivity"
-            android:exported="false" />
-
-        <activity
-            android:name="com.inride.android.activity.AddSavedPlaceActivity"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:exported="false" />
-
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.android.Account.SavedLocationActivity"
+            android:name=".Account.SavedLocationActivity"
+            android:exported="false"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden"
-            android:exported="false" />
-
+            android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.android.Account.ChangeLanguageActivity"
+            android:name=".Account.ChangeLanguageActivity"
+            android:exported="false"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden"
-            android:exported="false" />
+            android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.android.ChangeLocation.EditLocationSearchPickupPlaceActivity"
+            android:name=".ChangeLocation.EditLocationSearchPickupPlaceActivity"
+            android:exported="false"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden"
-            android:exported="false" />
-
+            android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.android.Promotion.PromotionDetailActivity"
+            android:name=".Promotion.PromotionDetailActivity"
+            android:exported="false"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden"
-            android:exported="false" />
-
+            android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.android.Account.EnterPromocodeActivity"
+            android:name=".Account.EnterPromocodeActivity"
+            android:exported="false"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:exported="false" />
-
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.android.activity.Signup.SignupNameActivity"
+            android:name=".activity.Signup.SignupNameActivity"
+            android:exported="true"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:exported="true" />
-
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.android.activity.Signup.SignupEmailActivity"
+            android:name=".activity.Signup.SignupEmailActivity"
+            android:exported="true"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize"
-            android:exported="true" />
-
+            android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".activity.StartBidActivity"
+            android:exported="true"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden"
-            android:exported="true" />
-
+            android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.android.activity.NoInternetActivity"
-            android:screenOrientation="portrait"
-            android:exported="true" />
-
+            android:name=".activity.NoInternetActivity"
+            android:exported="true"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".database.AndroidDatabaseManager"
-            android:screenOrientation="landscape"
-            android:exported="true" />
-
+            android:exported="true"
+            android:screenOrientation="landscape" />
 
         <receiver
-            android:name="com.inride.android.receiver.MyReceiver"
+            android:name=".receiver.MyReceiver"
             android:exported="true"
             tools:ignore="Instantiatable">
             <intent-filter>
@@ -328,15 +309,11 @@
             </intent-filter>
         </receiver>
 
-
         <service
             android:name=".locationservuce.ForegroundLocationService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="location" />
-
-
-
     </application>
 
 </manifest>

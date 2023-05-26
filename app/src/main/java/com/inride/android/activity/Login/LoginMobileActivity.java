@@ -53,6 +53,7 @@ import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Utils.Utils;
 import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.SelectCountryActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.location.SingleShotLocationProvider;
 import com.inride.android.picker.Country;
@@ -68,7 +69,7 @@ import retrofit2.Response;
 
 public class LoginMobileActivity extends BaseActivity implements OnCountryPickerListener {
     TextView  btnPhoneLogin;
-    private TextInputEditText editTextPhoneNumber;
+    private EditText editTextPhoneNumber;
     private TextView tvCountryCode;
     private ImageView ivFlag,iv_cancel;
     LinearLayout rlCountryCode;
@@ -145,6 +146,16 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
             }
         });
 
+
+        iv_cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                editTextPhoneNumber.getText().clear();
+                iv_cancel.setVisibility(View.GONE);
+
+            }
+        });
+
         editTextPhoneNumber.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -180,7 +191,10 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         rlCountryCode.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                countryPicker.showDialog(getSupportFragmentManager());
+               // countryPicker.showDialog(getSupportFragmentManager());
+
+                Intent intent = new Intent(LoginMobileActivity.this, SelectCountryActivity.class);
+                startActivityForResult(intent,100);
             }
         });
 
@@ -205,16 +219,24 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                     editTextPhoneNumber.requestFocus();
                     tvError.setVisibility(View.VISIBLE);
                     rlPhone.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
-                }else{
+                }
+                else if (phoneNumber.length()<10) {
+                    editTextPhoneNumber.requestFocus();
+                    tvError.setVisibility(View.VISIBLE);
+                    rlPhone.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
+                }
+                else{
                     boolean onlyDigits = Utils.checkIfOnlyDigits(phoneNumber);
                     if (onlyDigits) {
                         phoneNumber = Utils.retrievePhoneNumberTenChars(phoneNumber, getCountryCodeSelected());
                         if (!Utils.validPhoneNumber(phoneNumber)) {
                             editTextPhoneNumber.requestFocus();
-                            editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));
+                           // editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));
                         } else {
+                            String  phoneNumberOnly = phoneNumber;
                             phoneNumber = getCountryCodeSelected() + phoneNumber;
-                            apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected());
+
+                            apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected(),phoneNumberOnly);
                         }
                     }
                 }
@@ -227,7 +249,8 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         return tvCountryCode.getText().toString();
     }
 
-    private void apiGenerateLoginOtp(LoginMobileActivity loginMobileActivity, String phoneNumber, String countryCodeSelected) {
+
+    private void apiGenerateLoginOtp(LoginMobileActivity loginMobileActivity, String phoneNumber, String countryCodeSelected,String phoneNumberOnly) {
         if(MyApplication.getInstance().isOnline()){
 
             try {
@@ -258,6 +281,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             Intent intent = new Intent(LoginMobileActivity.this, OTPConfirmScreen.class);
                             intent.putExtra("signup_by", "email");
                             intent.putExtra("email", phoneNumber);
+                            intent.putExtra("phoneOnly", phoneNumberOnly);
                             intent.putExtra(Constants.KEY_COUNTRY_CODE, countryCodeSelected);
                             intent.putExtra("show_timer", 1);
                             intent.putExtra("otp_length", String.valueOf(4));
@@ -436,8 +460,6 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
             Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.latitude));
             Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.longitude));
 
-
-
         }else{
             try {
                 Thread.sleep(2000);
@@ -454,7 +476,15 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         if(requestCode == 101){
             fetchCurrentLatLong();
         }
+
+        if(requestCode == 100){
+            if (data!=null){
+                String returnValue = data.getStringExtra("countryCode");
+                int  flag = data.getIntExtra("flag",0);
+                ivFlag.setImageResource(flag);
+                tvCountryCode.setText(returnValue);
+                getCountryCodeSelected();
+            }
+        }
     }
-
-
 }

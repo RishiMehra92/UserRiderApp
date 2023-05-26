@@ -181,7 +181,10 @@ public class EditAccountActivity extends BaseActivity  {
             public void afterTextChanged(Editable s) {
                 if(s.toString().equals("")){
                     imgCross.setVisibility(View.GONE);
+                    rr_nameView.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
+
                 }else{
+                    rr_nameView.setBackgroundDrawable(ContextCompat.getDrawable(EditAccountActivity.this, R.drawable.bg_edittext_border_color) );
                     imgCross.setVisibility(View.VISIBLE);
                 }
             }
@@ -206,7 +209,8 @@ public class EditAccountActivity extends BaseActivity  {
             @Override
             public void onClick(View view) {
                 if(it_userName.getText().toString().equals("")){
-                    it_userName.setError(getString(R.string.please_enter_name));
+
+                    rr_nameView.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
                 }else{
                     callApiUpdateUserInfo();
                 }

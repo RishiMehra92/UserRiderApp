@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE resources [<!ENTITY currency "\u20B9">]>
 <resources>
 
-    <string name="app_name">Bee</string>
+    <string name="app_name">أن را يد</string>
 
     <string name="looking_for_driver">جاري البحث عن سائق</string>
     <string name="vehicle_plate">رقم اللوحة</string>

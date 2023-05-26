@@ -57,7 +57,7 @@
 
 
                 <EditText
-                    android:id="@+id/editTextPhoneNumberNewa"
+                    android:id="@+id/editTextPhoneNumberNew"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_centerVertical="true"
@@ -66,11 +66,11 @@
                     android:background="@null"
                     android:completionThreshold="1"
                     android:ellipsize="end"
-                    android:visibility="gone"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:visibility="visible"
+                    android:fontFamily="@font/ubermovetextregular"
                     android:gravity="center_vertical"
                     android:inputType="phone"
-                    android:maxLength="14"
+                    android:maxLength="10"
                     android:maxLines="1"
                     android:paddingStart="35dp"
                     android:paddingEnd="10dp"
@@ -78,7 +78,7 @@
                     android:textColorHint="@color/grey_black_light"
                     android:textCursorDrawable="@drawable/cursor_black"
                     android:textDirection="ltr"
-                    android:textSize="@dimen/_16sdp"
+                    android:textSize="@dimen/_18sdp"
                     tools:text="9893888812" />
 
 
@@ -91,21 +91,23 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="12dp"
                     android:hint="@string/phone_num"
+                    android:visibility="gone"
                     android:textColorHint="@color/icon_tint"
                     app:boxBackgroundMode="none"
                     app:placeholderTextColor="@color/icon_tint">
+
                     <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editTextPhoneNumberNew"
+                        android:id="@+id/editTextPhoneNumberNewa"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@null"
-                        android:inputType="number"
-                        android:paddingTop="5dp"
-                        android:maxLength="12"
-                        android:textCursorDrawable="@drawable/cursor_black"
-                        android:textSize="@dimen/_16sdp"
                         android:fontFamily="@font/ubermovetextregular"
-                        android:textColor="@color/black" />
+                        android:inputType="number"
+                        android:maxLength="10"
+                        android:paddingTop="5dp"
+                        android:textColor="@color/black"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:textSize="@dimen/_16sdp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <ImageView
@@ -152,7 +154,7 @@
                         android:layout_height="match_parent"
                         android:drawableStart="@drawable/ic_arrow_down_countrycode"
                         android:drawablePadding="@dimen/_8sdp"
-                        android:textSize="@dimen/_16sdp"
+                        android:textSize="@dimen/_18sdp"
                         android:fontFamily="@font/ubermovetextregular"
                         android:gravity="center"
                         android:paddingStart="@dimen/_8sdp"
@@ -189,10 +191,10 @@
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginTop="@dimen/_10sdp"
                 android:layout_marginEnd="@dimen/_80sdp"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/ubermovetextregular"
                 android:text="Incorrect number"
                 android:textColor="@color/red_status"
-                android:textSize="@dimen/_12sdp"
+                android:textSize="@dimen/_14sdp"
                 android:visibility="gone" />
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -204,10 +206,10 @@
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginTop="@dimen/_10sdp"
                 android:layout_marginEnd="@dimen/_80sdp"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/ubermovetextregular"
                 android:text="We will send an SMS code to verify your number."
                 android:textColor="@color/editprofile"
-                android:textSize="@dimen/_12sdp" />
+                android:textSize="@dimen/_14sdp" />
 
 
             <ImageView

@@ -1317,8 +1317,6 @@
     <string name="another_location">Please select another location.</string>
 
 
-
-
     <string name="top_sheet_behavior" translatable="false">com.inride.android.common.TopSheetBehavior</string>
     <string name="no_address">Not a valid Address</string>
 
@@ -1395,9 +1393,7 @@
     <string name="your_promotion">Your promotions</string>
 
 
-
-
-<!--//hyper-->
+    <!--//hyper-->
     <string name="custom_ui_callback_scheme">customui</string>
 
     <string name="payment_button_title">Payment Button</string>

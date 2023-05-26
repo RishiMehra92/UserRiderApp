@@ -74,7 +74,7 @@
                     android:maxLines="1"
                     android:textCursorDrawable="@drawable/cursor_black"
                     android:singleLine="true"
-                    android:maxLength="20"
+                    android:maxLength="50"
                     android:textSize="@dimen/_14sdp"
                     android:fontFamily="@font/ubermovetextregular"
                     android:textColor="@color/black" />
@@ -195,7 +195,7 @@
                     android:digits="@string/digits_characters_caps_numbers"
                     android:textCursorDrawable="@drawable/cursor_black"
                     android:singleLine="true"
-                    android:maxLength="20"
+                    android:maxLength="50"
                     android:textSize="@dimen/_14sdp"
                     android:fontFamily="@font/ubermovetextregular"
                     android:textColor="@color/black" />

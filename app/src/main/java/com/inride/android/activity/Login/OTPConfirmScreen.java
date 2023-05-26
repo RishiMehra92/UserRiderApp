@@ -58,7 +58,7 @@ public class OTPConfirmScreen extends BaseActivity {
     private LinearLayout llEditText;
     private ProgressDialog missedCallDialog;
     LottieAnimationView pdLoading;
-    private String signupBy = "", email = "", password = "", countryCode = "";
+    private String signupBy = "", email = "", password = "", countryCode = "",phoneOnly = "";
     RelativeLayout   rlOTPTimer;
     private ApiInterface apiInterface;
     RelativeLayout rr_backView;
@@ -85,6 +85,7 @@ public class OTPConfirmScreen extends BaseActivity {
 
 
         email = getIntent().getStringExtra("email");
+        phoneOnly = getIntent().getStringExtra("phoneOnly");
         if (getIntent().hasExtra(Constants.KEY_COUNTRY_CODE)) {
             countryCode = getIntent().getStringExtra(Constants.KEY_COUNTRY_CODE);
         }
@@ -99,14 +100,14 @@ public class OTPConfirmScreen extends BaseActivity {
 
             if (data != null && data.getHost().equalsIgnoreCase(host)) {
                 String otp = data.getQueryParameter("otp");
-                textViewOtpNumber.setText(email);
-                tvOtpPhoneNumber.setText(email);
+                textViewOtpNumber.setText(countryCode+"  "+phoneOnly);
+              //  tvOtpPhoneNumber.setText(email);
                 if (otp != null && !"".equalsIgnoreCase(otp)) {
                     pinEditTextLayout.setOTPDirectly(otp);
                 }
             } else {
-                textViewOtpNumber.setText(email);
-                tvOtpPhoneNumber.setText(email);
+                textViewOtpNumber.setText(countryCode+"  "+phoneOnly);
+                //tvOtpPhoneNumber.setText(email);
             }
         } catch (Exception e) {
             e.printStackTrace();

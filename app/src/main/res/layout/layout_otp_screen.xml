@@ -29,20 +29,22 @@
                 android:layout_marginTop="@dimen/_18sdp"
                 android:text="A code was sent to"
                 android:textColor="@color/black"
+
+
                 android:textSize="@dimen/_16sdp"
                 android:layout_marginStart="@dimen/_20sdp"
-               android:fontFamily="@font/ubermovetextmedium" />
+                android:fontFamily="@font/ubermovetextregular" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/textViewOtpNumber"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_8sdp"
                 android:gravity="center"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layoutDirection="ltr"
                 tools:text="9893888812"
-                android:textColor="@color/black"
+                android:textColor="@color/icon_tint"
                 android:textSize="@dimen/_16sdp"
                 android:fontFamily="@font/ubermovetextmedium" />
 
@@ -50,14 +52,14 @@
                 android:id="@+id/tvEditPhoneNumber"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginTop="@dimen/_8sdp"
                 android:gravity="center"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layoutDirection="ltr"
                 android:text="@string/edit_phone_number"
                 android:textColor="@color/blue_new"
-                android:textSize="@dimen/_14sdp"
-                android:fontFamily="@font/ubermovetextbold" />
+                android:textSize="@dimen/_16sdp"
+                android:fontFamily="@font/ubermovetextregular" />
 
             <LinearLayout
                 android:id="@+id/llEditText"
@@ -69,14 +71,17 @@
                 android:orientation="vertical" />
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/tvError"
                 android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Incorrect code"
+                android:fontFamily="@font/ubermovetextregular"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:layout_marginStart="@dimen/_24sdp"
+                android:textSize="@dimen/_14sdp"
+                android:layout_marginEnd="@dimen/_24sdp"
                 android:textColor="@color/red_status">
 
             </TextView>

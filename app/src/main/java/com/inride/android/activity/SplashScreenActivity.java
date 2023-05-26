@@ -93,12 +93,24 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             window.setNavigationBarColor(Color.BLACK);
         }
         String myLangguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
-        if (myLangguage.equals("")){
-            Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
+        String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
+        String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+
+        if (current_deviceLanguage.equals(past_Language_of)){
+            Preferences.save(this, Preferences.KEY_LANGUAGE, myLangguage);
         }
+        else {
+            Preferences.save(this, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+            Preferences.save(this, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
+        }
+
+//        if (myLangguage.equals("")){
+//            Preferences.save(this, Preferences.KEY_LANGUAGE, currentLanguage);
+//        }
+
+
         ChangeLang();
         setContentView(R.layout.activity_splash_screen);
-
         Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false);
         Preferences.save(mContext, Preferences.POPUP_URL, "");
 

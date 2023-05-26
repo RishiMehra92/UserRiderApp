@@ -52,7 +52,8 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
 
     private void ChangeLang(){
 
-        String languageToLoad  = Preferences.get(context,Preferences.KEY_LANGUAGE); // your language
+        String languageToLoad  = Preferences.get(context,Preferences.KEY_LANGUAGE);
+        // your language
         Locale locale = new Locale(languageToLoad);
         Locale.setDefault(locale);
         Configuration config = new Configuration();
