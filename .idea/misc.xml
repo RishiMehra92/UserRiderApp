@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DesignSurface">
     <option name="filePathToZoomLevelMap">
@@ -62,6 +63,7 @@
         <entry key="app/src/main/res/layout/activity_rides_schedule_detail.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_save_location.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_schedule_search_pickup.xml" value="0.26614583333333336" />
+        <entry key="app/src/main/res/layout/activity_select_country.xml" value="0.26927083333333335" />
         <entry key="app/src/main/res/layout/activity_signup.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_splash_screen.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/activity_start_bid.xml" value="0.26458333333333334" />

@@ -345,8 +345,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
 
                         clearCurrentLocationMarker();
-                        addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
-
+                        if(mMap != null){
+                            addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
+                        }
                     }
                 }
             }
