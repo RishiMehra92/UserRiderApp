@@ -54,7 +54,7 @@
                     android:layout_centerInParent="true">
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/textViewFromValue"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -66,10 +66,10 @@
                         android:text="@string/sample_address"
                         android:textColor="@color/black"
                         android:textDirection="locale"
-                        android:textSize="@dimen/_14sdp" />
+                        android:textSize="@dimen/_15sdp" />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/textViewAmount"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -82,7 +82,7 @@
                         android:singleLine="true"
                         android:text="@string/rupee_0"
                         android:textColor="@color/black"
-                        android:textSize="@dimen/_14sdp" />
+                        android:textSize="@dimen/_15sdp" />
 
 
                 </LinearLayout>
@@ -96,7 +96,7 @@
 
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/textViewDetailsValue"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -107,10 +107,10 @@
                         android:singleLine="true"
                         android:text="@string/_15_aug_2016_05_30pm_8_5_km"
                         android:textColor="@color/editprofile"
-                        android:textSize="@dimen/_11sdp" />
+                        android:textSize="@dimen/_13sdp" />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/textViewStatusValue"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -123,7 +123,7 @@
                         android:text="@string/_15_aug_2016_05_30pm_8_5_km"
                         android:gravity="end"
                         android:textColor="@color/editprofile"
-                        android:textSize="@dimen/_11sdp" />
+                        android:textSize="@dimen/_13sdp" />
 
                 </LinearLayout>
 

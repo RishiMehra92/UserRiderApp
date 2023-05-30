@@ -7,6 +7,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
@@ -85,7 +86,7 @@ public class LanguagesAdapter extends RecyclerView.Adapter<LanguagesAdapter.MyVi
 
         private TextView textView;
         ImageView imgTick,imgFlag;
-        LinearLayout llMaster;
+        RelativeLayout llMaster;
 
         public MyViewHolder(final View itemView) {
             super(itemView);

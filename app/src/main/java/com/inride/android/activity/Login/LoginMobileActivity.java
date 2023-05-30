@@ -25,6 +25,7 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -68,9 +69,10 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class LoginMobileActivity extends BaseActivity implements OnCountryPickerListener {
-    TextView  btnPhoneLogin;
+    RelativeLayout  btnPhoneLogin;
     private EditText editTextPhoneNumber;
-    private TextView tvCountryCode;
+    private TextView tvCountryCode,txt_continue;
+    ProgressBar pdLoading_view;
     private ImageView ivFlag,iv_cancel;
     LinearLayout rlCountryCode;
     private CountryPicker countryPicker;
@@ -129,6 +131,8 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         tvError =  findViewById(R.id.tvError);
         rlPhone =  findViewById(R.id.rlPhone);
         btnPhoneLogin =  findViewById(R.id.btnPhoneLogin);
+        txt_continue =  findViewById(R.id.txt_continue);
+        pdLoading_view =  findViewById(R.id.pdLoading_view);
         editTextPhoneNumber =   findViewById(R.id.editTextPhoneNumberNew);
         editTextPhoneNumber.requestFocus();
         tvCountryCode = (TextView) findViewById(R.id.tvCountryCode);
@@ -220,7 +224,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                     tvError.setVisibility(View.VISIBLE);
                     rlPhone.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
                 }
-                else if (phoneNumber.length()<10) {
+                else if (phoneNumber.length()<9) {
                     editTextPhoneNumber.requestFocus();
                     tvError.setVisibility(View.VISIBLE);
                     rlPhone.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
@@ -256,7 +260,14 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
             try {
                 // DialogPopup.showLoadingDialog(loginMobileActivity, getString(R.string.loading));
                 HashMap<String, String> params = new HashMap<>();
-                pdLoading.setVisibility(View.VISIBLE);
+              //  pdLoading.setVisibility(View.VISIBLE);
+
+                pdLoading_view.setVisibility(View.VISIBLE);
+                txt_continue.setVisibility(View.GONE);
+                 btnPhoneLogin.setClickable(false);
+
+
+
                 String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
                 String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
 
@@ -276,7 +287,12 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                 resultCall.enqueue(new Callback<LoginResponse>() {
                     @Override
                     public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
-                        pdLoading.setVisibility(View.GONE);
+                        //pdLoading.setVisibility(View.GONE);
+
+
+
+
+
                         if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == response.body().getFlag()) {
                             Intent intent = new Intent(LoginMobileActivity.this, OTPConfirmScreen.class);
                             intent.putExtra("signup_by", "email");
@@ -286,10 +302,17 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             intent.putExtra("show_timer", 1);
                             intent.putExtra("otp_length", String.valueOf(4));
                             startActivity(intent);
+
+
                         }
                         else{
                             editTextPhoneNumber.requestFocus();
                             editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));
+
+                            pdLoading_view.setVisibility(View.GONE);
+                            txt_continue.setVisibility(View.VISIBLE);
+                            btnPhoneLogin.setClickable(true);
+
                         }
 
                     }
@@ -299,11 +322,18 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                         pdLoading.setVisibility(View.GONE);
                         Toast.makeText(loginMobileActivity,  loginMobileActivity.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
+
+                        pdLoading_view.setVisibility(View.GONE);
+                        txt_continue.setVisibility(View.VISIBLE);
+                        btnPhoneLogin.setClickable(true);
                     }
                 });
             }
             catch (Exception e) {
                 e.printStackTrace();
+                pdLoading_view.setVisibility(View.GONE);
+                txt_continue.setVisibility(View.VISIBLE);
+                btnPhoneLogin.setClickable(true);
             }
         }
     }
@@ -486,5 +516,13 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                 getCountryCodeSelected();
             }
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        pdLoading_view.setVisibility(View.GONE);
+        txt_continue.setVisibility(View.VISIBLE);
+        btnPhoneLogin.setClickable(true);
     }
 }

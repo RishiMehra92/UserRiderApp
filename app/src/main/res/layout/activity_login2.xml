@@ -221,28 +221,46 @@
                 android:src="@color/grey_light_more_alpha"
                 android:visibility="gone" />
 
-            <TextView
-                android:layoutDirection="locale"
+
+            <RelativeLayout
                 android:id="@+id/btnPhoneLogin"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="60dp"
                 android:layout_alignParentBottom="true"
                 android:layout_centerHorizontal="true"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginTop="@dimen/_40sdp"
                 android:layout_marginEnd="@dimen/_20sdp"
                 android:layout_marginBottom="@dimen/_25sdp"
-                android:layout_weight="1"
                 android:background="@drawable/button_capsule"
-                android:fontFamily="@font/ubermovetextbold"
-                android:gravity="center"
-                android:clickable="true"
-                android:paddingTop="@dimen/_13sdp"
-                android:paddingBottom="@dimen/_13sdp"
-                android:text="@string/continueeee"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_16sdp"
-                android:visibility="visible" />
+
+               >
+
+                <TextView
+                    android:id="@+id/txt_continue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:fontFamily="@font/ubermovetextbold"
+                    android:layoutDirection="locale"
+                    android:text="@string/continueeee"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_16sdp"
+                    android:visibility="visible" />
+
+                <ProgressBar
+                    android:id="@+id/pdLoading_view"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:foregroundGravity="center"
+                    android:visibility="gone"
+                    android:theme="@style/progressBarWhite"
+                    android:layout_centerInParent="true"/>
+
+
+            </RelativeLayout>
+
+
 
 
         </RelativeLayout>

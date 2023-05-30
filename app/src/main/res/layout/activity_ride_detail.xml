@@ -148,12 +148,12 @@
                                         android:layout_height="wrap_content"
                                         android:layout_below="@+id/textViewEndRideDriverName"
                                         android:layout_marginTop="5dp"
-                                        android:fontFamily="@font/ubermovetextmedium"
+                                        android:fontFamily="@font/ubermovetextregular"
                                         android:maxLines="1"
                                         android:singleLine="true"
                                         android:text="@string/_15_aug_2016_05_30pm_8_5_km"
                                         android:textColor="@color/editprofile"
-                                        android:textSize="@dimen/_14sdp" />
+                                        android:textSize="@dimen/_15sdp" />
                                 </RelativeLayout>
 
                                 <RelativeLayout
@@ -244,14 +244,14 @@
 
                                     <ImageView
                                         android:layout_width="4px"
-                                        android:layout_height="@dimen/_20sdp"
+                                        android:layout_height="@dimen/_21sdp"
                                         android:backgroundTint="@color/pink_new"
                                         android:background="@drawable/ic_start_end_line"
                                         android:tag="mwar" />
 
                                     <ImageView
                                         android:layout_width="4px"
-                                        android:layout_height="@dimen/_20sdp"
+                                        android:layout_height="@dimen/_21sdp"
                                         android:backgroundTint="@color/blue_new"
                                         android:background="@drawable/ic_start_end_line"
                                         android:tag="mwar" />
@@ -279,11 +279,11 @@
                                         android:id="@+id/tvPickup2"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:fontFamily="@font/ubermovetextmedium"
+                                        android:fontFamily="@font/ubermovetextregular"
                                         android:maxLines="1"
                                         android:text="2644"
                                         android:textColor="@color/text_color"
-                                        android:textSize="14dp" />
+                                        android:textSize="16dp" />
 
                                     <TextView
                                         android:layoutDirection="locale"
@@ -297,7 +297,7 @@
                                         android:singleLine="true"
                                         android:text="18:30"
                                         android:textColor="@color/grey_dark"
-                                        android:textSize="12dp" />
+                                        android:textSize="14dp" />
 
                                     <TextView
                                         android:layoutDirection="locale"
@@ -306,11 +306,11 @@
                                         android:layout_height="wrap_content"
                                         android:layout_below="@+id/textPickupTime"
                                         android:layout_marginTop="35dp"
-                                        android:fontFamily="@font/ubermovetextmedium"
+                                        android:fontFamily="@font/ubermovetextregular"
                                         android:maxLines="1"
                                         android:text="2644"
                                         android:textColor="@color/text_color"
-                                        android:textSize="14dp" />
+                                        android:textSize="16dp" />
 
                                     <TextView
                                         android:layoutDirection="locale"
@@ -324,7 +324,7 @@
                                         android:singleLine="true"
                                         android:text="18:30"
                                         android:textColor="@color/grey_dark"
-                                        android:textSize="12dp" />
+                                        android:textSize="14dp" />
 
 
                                 </LinearLayout>
@@ -335,12 +335,12 @@
                                     android:layout_height="wrap_content"
                                     android:layout_below="@+id/ll_"
                                     android:layout_marginTop="@dimen/_20sdp"
-                                    android:fontFamily="@font/ubermovetextmedium"
+                                    android:fontFamily="@font/ubermovetextregular"
                                     android:layoutDirection="locale"
                                     android:maxLines="2"
                                     android:text="@string/aditionalnote"
                                     android:textColor="@color/grey_dark"
-                                    android:textSize="16dp" />
+                                    android:textSize="@dimen/_15sdp" />
 
 
                             </RelativeLayout>
@@ -409,7 +409,7 @@
                                     android:singleLine="true"
                                     android:text="@string/Payment"
                                     android:textColor="@color/text_color"
-                                    android:textSize="18dp" />
+                                    android:textSize="20dp" />
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
@@ -456,7 +456,7 @@
                                 <LinearLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginTop="@dimen/_15sdp"
+                                    android:layout_marginTop="42dp"
                                     android:orientation="horizontal">
 
                                     <ImageView
@@ -473,13 +473,13 @@
                                         android:layout_height="match_parent"
                                         android:layout_gravity="center_vertical"
                                         android:layout_marginStart="5dp"
-                                        android:fontFamily="@font/ubermovetextmedium"
+                                        android:fontFamily="@font/ubermovetextregular"
                                         android:layoutDirection="locale"
                                         android:maxLines="1"
                                         android:singleLine="true"
                                         android:text="@string/cash"
                                         android:textColor="@color/black"
-                                        android:textSize="16dp" />
+                                        android:textSize="18dp" />
 
                                     <TextView
                                         android:layoutDirection="locale"
@@ -489,13 +489,13 @@
                                         android:layout_alignParentEnd="true"
                                         android:layout_marginStart="20px"
                                         android:layout_marginEnd="20px"
-                                        android:fontFamily="@font/ubermovetextbold"
+                                        android:fontFamily="@font/ubermovetextregular"
                                         android:gravity="end|top"
                                         android:maxLines="1"
                                         android:singleLine="true"
                                         android:text="@string/rupee_0"
                                         android:textColor="@color/text_color"
-                                        android:textSize="16dp" />
+                                        android:textSize="18dp" />
 
                                 </LinearLayout>
                             </LinearLayout>

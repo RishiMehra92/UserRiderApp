@@ -345,8 +345,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
 
                         clearCurrentLocationMarker();
-                        addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
-
+                        if(mMap != null){
+                            addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
+                        }
                     }
                 }
             }
@@ -2775,7 +2776,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 mCurrency = response.body().getCurrency();
                                 recyclerViewVehicle.setVisibility(View.VISIBLE);
                                 vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
-                                        (ArrayList<com.inride.android.Models.regionfare.Region>) response.body().getRegions(),
+                                        (ArrayList<Region>) response.body().getRegions(),
                                         response.body().getCurrency());
                                 recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
 
@@ -2878,7 +2879,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void updateDriverMarker(){
         if(vehiclesRegionAdapter != null){
-            com.inride.android.Models.regionfare.Region selectedRegion = vehiclesRegionAdapter.getSelectedRegion();
+            Region selectedRegion = vehiclesRegionAdapter.getSelectedRegion();
             Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
                     R.drawable.ic_car_marker);
 

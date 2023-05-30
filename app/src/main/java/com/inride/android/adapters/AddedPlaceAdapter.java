@@ -103,10 +103,29 @@ public class AddedPlaceAdapter extends RecyclerView.Adapter<AddedPlaceAdapter.Ho
             }
         });
 
-        if(searchResults.size() == 1 || position == 1){
+       /* if(searchResults.size() == 1){
              holder.imageViewSep.setVisibility(View.GONE);
-        }else{
-             holder.imageViewSep.setVisibility(View.VISIBLE);
+        }*//*else{
+            // holder.imageViewSep.setVisibility(View.VISIBLE);
+        }*/
+
+
+        if (searchResults.size()==1){
+            holder.imageViewSep.setVisibility(View.GONE);
+        }
+
+        if(searchResults.size() == 2){
+            if (position==0){
+                holder.imageViewSep.setVisibility(View.VISIBLE);
+            }else {
+                holder.imageViewSep.setVisibility(View.GONE);
+            }
+        }
+
+        if(searchResults.size()>2){
+
+                holder.imageViewSep.setVisibility(View.VISIBLE);
+
         }
 
     }

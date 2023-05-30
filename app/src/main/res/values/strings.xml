@@ -1386,11 +1386,12 @@
     <string name="looking_for_drivers">Looking for Driver...</string>
 
 
-    <string name="delete_account_ask">Delete your Bee account permanently?</string>
+    <string name="delete_account_ask">Delete your InRide account permanently?</string>
     <string name="bee_not_available">Bee is not available in this region</string>
     <string name="bee_select_another_resion">Please select another region.</string>
     <string name="get_free_ride">Get free rides</string>
     <string name="your_promotion">Your promotions</string>
+    <string name="ride_issue">Ride issues</string>
 
 
     <!--//hyper-->
@@ -1426,7 +1427,7 @@
     <string name="update_fare">Update Fare</string>
 
     <string name="issue_journey">Journey issues</string>
-    <string name="issue_info">Browse common trip-related issues and get in touch with our Support team below</string>
+    <string name="issue_info">Browse common ride-related issues and get in touch with our Support team below</string>
     <string name="total_ride_fare">Total Ride Fare</string>
     <string name="whatwecanimprove">What we can improved?</string>
     <string name="select_one_issue">Select one or more issue</string>

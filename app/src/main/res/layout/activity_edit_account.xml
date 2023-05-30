@@ -116,7 +116,8 @@
                         android:layout_marginTop="10dp"
                         android:layout_marginEnd="12dp"
                         android:hint="@string/name"
-
+                        android:id="@+id/txt_name"
+                        android:layout_toStartOf="@+id/imgCross"
                         android:textColorHint="@color/grey_dark"
                         app:boxBackgroundMode="none"
                         app:placeholderTextColor="@color/blackupdated">
@@ -147,11 +148,35 @@
                 </RelativeLayout>
 
                 <RelativeLayout
+                    android:id="@+id/rlGender"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginStart="@dimen/_12sdp"
+                    android:layout_marginTop="20sp"
+                    android:layout_marginEnd="@dimen/_12sdp"
+                    android:background="@drawable/bg_menu_item_color_f7_r">
+
+
+                    <androidx.appcompat.widget.AppCompatSpinner
+                        android:id="@+id/spinnerGender"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:dropDownVerticalOffset="75dp"
+                        android:layout_marginStart="12dp"
+                        android:popupBackground="@drawable/background_white_rounded_bordered"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+
+                </RelativeLayout>
+
+                <RelativeLayout
 
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
                     android:layout_marginStart="@dimen/_12sdp"
                     android:layout_marginTop="20sp"
+                    android:visibility="gone"
                     android:layout_marginEnd="@dimen/_12sdp"
                     android:background="@drawable/bg_menu_item_color_f7_r"
                     >
@@ -170,7 +195,7 @@
                     </TextView>
 
                     <Spinner
-                        android:id="@+id/spinnerGender"
+                        android:id="@+id/spinnerGenders"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_below="@+id/tvGender"

@@ -22,6 +22,7 @@ import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.Gson;
 
 import java.util.HashMap;
@@ -42,7 +43,7 @@ import retrofit2.Response;
 
 public class VerifyEmailActivity extends BaseActivity {
     RelativeLayout imageViewBack;
-    EditText et_Email;
+    TextInputEditText et_Email;
     TextView tvWeSent;
     LinearLayout ll_verifiedMail_View;
     TextView btn_verify;

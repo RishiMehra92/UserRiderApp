@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.fragment.app.Fragment;
@@ -30,6 +31,8 @@ import com.google.gson.reflect.TypeToken;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.w3c.dom.Text;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -60,7 +63,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 	private RelativeLayout relativeLayoutRoot;
 	private RecyclerView recyclerViewRideTransactions;
 	private LinearLayout linearLayoutNoRides;
-	private Button buttonGetRide;
+	private TextView buttonGetRide;
 	private SwipeRefreshLayout swipeRefreshLayout;
 	ShimmerFrameLayout shimmer_view_container;
 	Handler mHandler = new Handler();
@@ -103,7 +106,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 		recyclerViewRideTransactions.setLayoutManager(new LinearLayoutManager(activity));
 
 		linearLayoutNoRides = (LinearLayout)rootView.findViewById(R.id.linearLayoutNoRides);
-		buttonGetRide = (Button) rootView.findViewById(R.id.buttonGetRide);
+		buttonGetRide = (TextView) rootView.findViewById(R.id.buttonGetRide);
 		buttonGetRide.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(View view) {

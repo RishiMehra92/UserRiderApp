@@ -72,7 +72,7 @@ public class TicketActivity extends BaseActivity {
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
 
         tvToolbarTitle.setText(mContext.getString(R.string.issue_box));
-        apiFunction();
+       // apiFunction();
 
         rr_backView.setOnClickListener(new View.OnClickListener() {
             @Override

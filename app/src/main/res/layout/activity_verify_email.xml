@@ -34,7 +34,7 @@
             android:background="@drawable/bg_edittext_border_color">
 
             <EditText
-                android:id="@+id/et_Email"
+                android:id="@+id/et_Emails"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_marginEnd="@dimen/_33sdp"
@@ -44,12 +44,42 @@
                 android:inputType="text|textNoSuggestions"
                 android:maxLines="1"
                 android:paddingStart="@dimen/_15sdp"
-
+android:visibility="gone"
                 android:singleLine="true"
                 android:textColor="@color/black"
                 android:textColorHint="@color/greyText"
                 android:textCursorDrawable="@drawable/cursor_black"
                 android:textSize="@dimen/_14sdp" />
+
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="12dp"
+                android:hint="Enter your email"
+                android:layout_toStartOf="@+id/imgCross"
+                android:textColorHint="@color/icon_tint"
+                app:boxBackgroundMode="none"
+                android:maxLines="1"
+                android:singleLine="true"
+                app:placeholderTextColor="@color/icon_tint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/et_Email"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:paddingTop="5dp"
+                    android:maxLines="1"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:singleLine="true"
+                    android:maxLength="50"
+                    android:textSize="@dimen/_14sdp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textColor="@color/black" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <ImageView
                 android:id="@+id/imgCross"

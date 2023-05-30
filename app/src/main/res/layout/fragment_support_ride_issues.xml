@@ -52,13 +52,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/ubermovetextbold"
                 android:layoutDirection="locale"
                 android:maxLines="1"
                 android:singleLine="true"
-                android:text="@string/issue_journey"
+                android:text="@string/ride_issue"
                 android:textColor="@color/text_color"
-                android:textSize="20dp" />
+                android:textSize="22dp" />
 
             <TextView
                 android:layoutDirection="locale"
@@ -70,7 +70,7 @@
                 android:fontFamily="@font/ubermovetextregular"
                 android:text="@string/issue_info"
                 android:textColor="@color/editprofile"
-                android:textSize="@dimen/_12sdp" />
+                android:textSize="@dimen/_15sdp" />
         </RelativeLayout>
 
 
@@ -80,7 +80,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fadeScrollbars="true"
-                android:layout_marginTop="50dp"
+                android:layout_marginTop="25dp"
                 android:scrollbars="vertical" />
 
 

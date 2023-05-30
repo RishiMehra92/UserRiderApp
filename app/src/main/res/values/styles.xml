@@ -10,7 +10,10 @@
     </style>
 
     <style name="progressBarBlue" parent="@style/Theme.AppCompat">
-        <item name="colorAccent">@color/black</item>
+        <item name="colorAccent">@color/pink_new</item>
+    </style> <style name="progressBarWhite" parent="@style/Theme.AppCompat">
+        <item name="colorAccent">@color/white</item>
+
     </style>
 
     <style name="EditTextThemeOverlay" parent="ThemeOverlay.AppCompat">

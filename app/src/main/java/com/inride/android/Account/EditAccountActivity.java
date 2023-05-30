@@ -1,4 +1,5 @@
 package com.inride.android.Account;
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -7,6 +8,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,9 +16,12 @@ import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
@@ -28,6 +33,8 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.Gson;
+import com.inride.android.activity.Signup.Gender;
+import com.inride.android.activity.Signup.GenderDropdownAdapter;
 import com.squareup.picasso.Picasso;
 import com.theartofdev.edmodo.cropper.CropImage;
 import com.theartofdev.edmodo.cropper.CropImageView;
@@ -36,6 +43,7 @@ import com.theartofdev.edmodo.cropper.CropImageView;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import com.inride.android.HomeUtil;
@@ -75,6 +83,9 @@ public class EditAccountActivity extends BaseActivity  {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
 
+    RelativeLayout rlGender;
+    private int selectedGenderPosition = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -89,6 +100,7 @@ public class EditAccountActivity extends BaseActivity  {
         rr_backView = findViewById(R.id.rr_backView);
         rr_nameView = findViewById(R.id.rr_nameView);
         tvMsg = findViewById(R.id.tvMsg);
+        rlGender =   findViewById(R.id.rlGender);
         pdLoading = (ProgressBar) findViewById(R.id.pdLoading);
         pdLoadingDone = (ProgressBar) findViewById(R.id.pdLoadingDone);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -98,17 +110,60 @@ public class EditAccountActivity extends BaseActivity  {
         spinnerGender =   findViewById(R.id.spinnerGender);
         img_ViewProfileImage = (ImageView) findViewById(R.id.img_ViewProfileImage);
 
-        String[] genderAvailble = { getString(R.string.male),getString(R.string.female), getString(R.string.prefer_not_say)};
+
+       /* String[] genderAvailble = { getString(R.string.male),getString(R.string.female), getString(R.string.prefer_not_say)};
         ArrayAdapter ad  = new ArrayAdapter( mContext, android.R.layout.simple_spinner_item, genderAvailble);
         ad.setDropDownViewResource( android.R.layout.simple_spinner_dropdown_item);
-        spinnerGender.setAdapter(ad);
-
-        selectedGenderValue  =    Preferences.getInt(mContext, Preferences.KEY_GENDER);
-        spinnerGender.setSelection(selectedGenderValue-1,true);
+        spinnerGender.setAdapter(ad);*/
 
 
 
+
+        ArrayList<Gender> genders = new ArrayList<>();
+        genders.add(new Gender(0, getString(R.string.select_gender)));
+        genders.add(new Gender(1, getString(R.string.male)));
+        genders.add(new Gender(2, getString(R.string.female)));
+        genders.add(new Gender(3, getString(R.string.prefer_not_say)));
+        ArrayAdapter<Gender> adapter = new GenderDropdownAdapter(this, R.layout.simple_spinner, genders, selectedGenderPosition);
+        spinnerGender.setAdapter(adapter);
+
+        selectedGenderPosition  =    Preferences.getInt(mContext, Preferences.KEY_GENDER);
+        spinnerGender.setSelection(selectedGenderPosition,true);
+        adapter.notifyDataSetChanged();
+
+
+        spinnerGender.setOnTouchListener(new View.OnTouchListener(){
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                rlGender.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color) );
+
+                return false;
+            }
+
+        });
         spinnerGender.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+
+
+            @Override
+            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+                selectedGenderPosition = i;
+                rlGender.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color) );
+                btnDone.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> adapterView) {}
+        });
+
+
+
+
+
+
+
+
+        /*spinnerGender.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
                 selectedGenderValue = i+1;
@@ -121,7 +176,7 @@ public class EditAccountActivity extends BaseActivity  {
             public void onNothingSelected(AdapterView<?> adapterView) {
 
             }
-        });
+        });*/
 
 
 
@@ -211,7 +266,13 @@ public class EditAccountActivity extends BaseActivity  {
                 if(it_userName.getText().toString().equals("")){
 
                     rr_nameView.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
-                }else{
+                }
+                if( spinnerGender.getSelectedItemPosition() == 0){
+                    rlGender.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
+                    return;
+                }
+
+                else{
                     callApiUpdateUserInfo();
                 }
             }
@@ -241,6 +302,29 @@ public class EditAccountActivity extends BaseActivity  {
 
     }
 
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View view = getCurrentFocus();
+            if (view != null && view instanceof EditText) {
+                Rect r = new Rect();
+                view.getGlobalVisibleRect(r);
+                int rawX = (int)ev.getRawX();
+                int rawY = (int)ev.getRawY();
+                if (!r.contains(rawX, rawY)) {
+                    view.clearFocus();
+                    hideKeyboard(view);
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    public void hideKeyboard(View view) {
+        InputMethodManager inputMethodManager =(InputMethodManager)getSystemService(Activity.INPUT_METHOD_SERVICE);
+        inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
+    }
+
     private void callApiUpdateUserInfo() {
         Utils.hideKeyboard(this);
         pdLoadingDone.setVisibility(View.VISIBLE);
@@ -254,7 +338,7 @@ public class EditAccountActivity extends BaseActivity  {
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
                 params.put("user_name", it_userName.getText().toString().trim());
-                params.put("gender", selectedGenderValue+"");
+                params.put("gender", selectedGenderPosition+"");
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("UddateUser-Prams", "" + new JSONObject(params));
@@ -270,7 +354,7 @@ public class EditAccountActivity extends BaseActivity  {
                         try {
                             if (response.body().getFlag() == 200) {
                                 Preferences.save(mContext,Preferences.USER_NAME,it_userName.getText().toString().trim());
-                                Preferences.saveInt(mContext,Preferences.KEY_GENDER, selectedGenderValue);
+                                Preferences.saveInt(mContext,Preferences.KEY_GENDER, selectedGenderPosition);
                                 finish();
 
                             } else if (response.body().getFlag() == 401) {

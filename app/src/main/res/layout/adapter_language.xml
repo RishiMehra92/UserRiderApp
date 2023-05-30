@@ -1,52 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+<RelativeLayout android:layout_width="match_parent"
+    android:layout_height="75dp"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:id="@+id/llMaster"
     android:background="@drawable/ripple"
     android:clickable="true"
     android:layoutDirection="locale"
     xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <ImageView
-        android:id="@+id/imgFlag"
-        android:layout_width="@dimen/_20sdp"
-        android:layout_height="@dimen/_20sdp"
-        android:layout_gravity="center"
-        android:layout_marginStart="@dimen/_20sdp"
-        android:background="@drawable/flag_english">
-
-    </ImageView>
-
-    <TextView
-        android:layoutDirection="locale"
-        android:id="@+id/textView"
+    <LinearLayout
+        android:id="@+id/ll_top"
+        android:layout_above="@+id/imageViewSep"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="dasdas"
-        android:textColor="@color/text_color"
-        android:textSize="16sp"
-        android:padding="15dp"
-        android:layout_weight="1"
-        android:fontFamily="@font/ubermovetextmedium"
-        android:layout_marginEnd="@dimen/_10sdp"
-        android:textDirection="locale"
-        />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_height="match_parent">
+        <ImageView
+            android:id="@+id/imgFlag"
+            android:layout_width="@dimen/_20sdp"
+            android:layout_height="@dimen/_20sdp"
+            android:layout_gravity="center"
+            android:layout_marginStart="@dimen/_20sdp"
+            android:background="@drawable/flag_english">
+
+        </ImageView>
+        <TextView
+            android:layoutDirection="locale"
+            android:id="@+id/textView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="dasdas"
+            android:textColor="@color/text_color"
+            android:textSize="16sp"
+            android:padding="15dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/ubermovetextmedium"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:textDirection="locale"
+            />
+        <ImageView
+
+            android:layout_width="@dimen/_17sdp"
+            android:layout_height="@dimen/_17sdp"
+            android:background="@drawable/tick"
+            android:layout_gravity="center"
+            android:layout_marginEnd="@dimen/_20sdp"
+            android:id="@+id/imgTick">
+
+        </ImageView>
+    </LinearLayout>
+
+
+
+
 
     <ImageView
-
-        android:layout_width="@dimen/_17sdp"
-        android:layout_height="@dimen/_17sdp"
-        android:background="@drawable/tick"
-        android:layout_gravity="center"
+        android:id="@+id/imageViewSep"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_alignParentBottom="true"
         android:layout_marginEnd="@dimen/_20sdp"
-        android:id="@+id/imgTick">
+        android:layout_marginStart="@dimen/_20sdp"
+        android:background="@color/greyview" />
 
-    </ImageView>
-
-</LinearLayout>
+</RelativeLayout>
 
 
 
