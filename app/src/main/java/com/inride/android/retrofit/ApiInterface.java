@@ -333,7 +333,7 @@ public interface ApiInterface {
     Call<JsonObject> acceptUpdatedFare(@FieldMap HashMap<String, String> params);
 
     @FormUrlEncoded
-    @POST("/v8/customer/rides/accept_updated_fare")
+    @POST("/v8/customer/rides/decline_updated_fare")
     Call<JsonObject> declinedUpdatedFare(@FieldMap HashMap<String, String> params);
 
     @FormUrlEncoded

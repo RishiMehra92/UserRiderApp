@@ -362,8 +362,8 @@ public class RideDetailActivity extends BaseActivity {
     public static BitmapDescriptor getBitmapFromVector(@NonNull Context context, @DrawableRes int vectorResourceId) {
 
         Drawable vectorDrawable = ContextCompat.getDrawable(context, vectorResourceId);
-        Bitmap bitmap = Bitmap.createBitmap(100,
-                100, Bitmap.Config.ARGB_8888);
+        Bitmap bitmap = Bitmap.createBitmap(50,
+                50, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         vectorDrawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
         vectorDrawable.draw(canvas);
