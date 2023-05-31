@@ -36,6 +36,7 @@
                     android:id="@+id/rr_mainview"
                     android:layout_below="@+id/toolBar"
                     android:layout_width="match_parent"
+                    android:visibility="gone"
                     android:layout_height="match_parent">
 
                     <LinearLayout
@@ -168,7 +169,7 @@
                         </RelativeLayout>
 
                         <TextView
-                            android:id="@+id/textViewSubtitle"
+                            android:id="@+id/textViewSubtitles"
                             android:layoutDirection="locale"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -424,7 +425,7 @@
 
                 </RelativeLayout>
                 <LinearLayout
-                    android:visibility="gone"
+                    android:visibility="visible"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:orientation="vertical">
@@ -441,21 +442,21 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/ubermovetextbold"
-                        android:text="@string/account"
                         android:textColor="@color/text_color"
-                        android:textSize="@dimen/_12sdp" />
+                        android:textSize="20dp"  />
+
                     <TextView
-                        android:layoutDirection="locale"
                         android:id="@+id/textViewDescription"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_10sdp"
                         android:autoLink="web"
-                        android:fontFamily="@font/ubermovetextmedium"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:layoutDirection="locale"
                         android:lineSpacingExtra="6px"
                         android:text="@string/answer"
-                        android:layout_marginTop="@dimen/_10sdp"
                         android:textColor="@color/editprofile"
-                        android:textSize="@dimen/_12sdp" />
+                        android:textSize="@dimen/_15sdp" />
                     <EditText
                         android:id="@+id/editTextMessage"
                         android:layout_width="match_parent"
@@ -467,10 +468,11 @@
                         android:hint="@string/leave_a_comment"
                         android:padding="25px"
                         android:scrollbars="vertical"
+                        android:fontFamily="@font/ubermovetextregular"
                         android:textColor="@color/text_color"
                         android:textColorHint="@color/text_color_hint"
                         android:textCursorDrawable="@drawable/cursor_black"
-                        android:textSize="16dp" />
+                        android:textSize="18dp" />
                     <TextView
                         android:layoutDirection="locale"
                         android:id="@+id/textViewRSOtherError"
@@ -478,8 +480,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="20px"
                         android:text="@string/star_required"
+                        android:fontFamily="@font/ubermovetextregular"
                         android:textColor="@color/theme_red_color"
-                        android:textSize="14dp" />
+                        android:textSize="16dp" />
                     <TextView
                         android:layoutDirection="locale"
                         android:id="@+id/buttonSubmit"

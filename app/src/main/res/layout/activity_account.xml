@@ -280,10 +280,11 @@
                                 android:background="@drawable/ripple"
                                 android:clickable="true"
                                 android:paddingStart="@dimen/_17sdp"
-                                android:paddingTop="@dimen/_20sdp"
+                                android:paddingTop="@dimen/_21sdp"
                                 android:paddingBottom="@dimen/_20sdp"
                                 android:splitMotionEvents="false"
                                 android:tag="@string/dont_touch_me">
+
 
 
                                 <LinearLayout

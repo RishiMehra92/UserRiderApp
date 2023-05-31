@@ -8,6 +8,19 @@
     android:layoutDirection="locale"
     android:background="@drawable/logout_radious">
 
+    <TextView
+        android:layoutDirection="locale"
+        android:id="@+id/lblCancelRequest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/_15sdp"
+        android:visibility="visible"
+        android:textColor="@color/black"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:fontFamily="@font/ubermovetextbold"
+        android:text="@string/delete_address"/>
+
 
     <TextView
         android:layoutDirection="locale"

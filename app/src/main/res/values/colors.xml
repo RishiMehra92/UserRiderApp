@@ -24,9 +24,9 @@
     <color name="transparent">#0000</color>
     <color name="otp_text_color">@color/text_color</color>
     <color name="stroke_light_grey_alpha">#33979797</color>
-    <color name="text_color">#232323</color>
+    <color name="text_color">#2F313E</color>
     <color name="grey_alpha_50">#80bcbcbc</color>
-    <color name="blackupdated">#000000</color>
+    <color name="blackupdated">#2F313E</color>
     <color name="editprofile">#91929F</color>
     <color name="menu_item_selector_color_F7">#F9FAFB</color>
     <color name="mylocationcolor">#595969</color>
