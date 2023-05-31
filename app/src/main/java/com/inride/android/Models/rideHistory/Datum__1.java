@@ -100,7 +100,7 @@ private String driverName;
 private String driverImage;
 @SerializedName("amount")
 @Expose
-private Integer amount;
+private Double amount;
 @SerializedName("pickup_time")
 @Expose
 private String pickupTime;
@@ -368,11 +368,11 @@ public void setDriverImage(String driverImage) {
 this.driverImage = driverImage;
 }
 
-public Integer getAmount() {
+public Double getAmount() {
 return amount;
 }
 
-public void setAmount(Integer amount) {
+public void setAmount(Double amount) {
 this.amount = amount;
 }
 

@@ -1,15 +1,26 @@
 package com.inride.android.Wallet;
 
+import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Rect;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
@@ -21,6 +32,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 
 import org.json.JSONObject;
@@ -29,6 +41,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import com.google.gson.reflect.TypeToken;
 import com.inride.android.HomeUtil;
 import com.inride.android.Hyper.activity.BasePaymentActivity;
 import com.inride.android.Hyper.activity.CustomUIActivity;
@@ -36,11 +49,14 @@ import com.inride.android.Hyper.common.Constants;
 import com.inride.android.Hyper.receiver.CheckoutBroadcastReceiver;
 import com.inride.android.Hyper.task.CheckoutIdRequestAsyncTask;
 import com.inride.android.Hyper.task.PaymentStatusRequestListener;
+import com.inride.android.Models.regionfare.Region;
+import com.inride.android.Models.settingModel.BiddingText;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Wallet.Fund.AddFundsActivity;
 import com.inride.android.Wallet.model.StripeCardResponse;
 import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.HomeActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.receiver.MyReceiver;
 import com.inride.android.retrofit.ApiClient;
@@ -66,6 +82,7 @@ ConstraintLayout slidingLayoutAssigning;
     TextView tvToolbarTitle;
     TextView txt_ViewTransaction;
     private BroadcastReceiver mReciever = null;
+    Dialog dialogOffer;
 
     ArrayList<TestCardSaveModel> testCards= new ArrayList<>();
     public void broadcastIntent() {
@@ -145,8 +162,10 @@ ConstraintLayout slidingLayoutAssigning;
 //                startActivity(in);
 
                 //navigateToHyperPay("123456789");
-                slidingLayoutAssigning.setVisibility(View.VISIBLE);
-                ShowAddCards();
+               // slidingLayoutAssigning.setVisibility(View.VISIBLE);
+              //  ShowAddCards();
+                openCardDialog();
+
             }
         });
         llAddCard.setOnClickListener(new OnClickListener() {
@@ -441,5 +460,55 @@ ConstraintLayout slidingLayoutAssigning;
 
 
     }
+
+
+    public void openCardDialog(){
+        //dialogOffer = new Dialog(mContext, R.style.Theme_Dialog_close);
+        dialogOffer = new Dialog(mContext, R.style.Theme_Dialog) {
+            @Override
+            public boolean onTouchEvent(MotionEvent event) {
+                // Tap anywhere to close dialog.
+                Rect dialogBounds = new Rect();
+                getWindow().getDecorView().getHitRect(dialogBounds);
+                if (!dialogBounds.contains((int) event.getX(),
+                        (int) event.getY())) {
+                    // You have clicked the grey area
+                  /*  InputMethodManager inputMethodManager = (InputMethodManager) mContext
+                            .getSystemService(mContext.INPUT_METHOD_SERVICE);
+                    inputMethodManager.hideSoftInputFromWindow(dialogOffer
+                            .getCurrentFocus().getWindowToken(), 0);*/
+                    dialogOffer.dismiss();
+                    // stop activity closing
+                } else {
+                   /* InputMethodManager inputMethodManager = (InputMethodManager) mContext
+                            .getSystemService(mContext.INPUT_METHOD_SERVICE);
+                    inputMethodManager.hideSoftInputFromWindow(dialogOffer
+                            .getCurrentFocus().getWindowToken(), 0);*/
+                    dialogOffer.dismiss();
+                }
+                return true;
+            }
+        };
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        params.width = WindowManager.LayoutParams.MATCH_PARENT;
+        params.height = WindowManager.LayoutParams.MATCH_PARENT;
+        params.gravity = Gravity.CENTER;
+        getWindow().setAttributes(params);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE );
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
+        dialogOffer.setCancelable(true);
+        dialogOffer.setCanceledOnTouchOutside(true);
+        dialogOffer.setContentView(R.layout.add_card_dialog_layout);
+        TextView buttonConfirmRequest=dialogOffer.findViewById(R.id.buttonConfirmRequest);
+        buttonConfirmRequest.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+            }
+        });
+        dialogOffer.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dialogOffer.show();
+    }
+
 
 }

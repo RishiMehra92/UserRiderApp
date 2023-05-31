@@ -28,7 +28,7 @@
             android:splitMotionEvents="false">
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/tvStatusPay"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -43,19 +43,19 @@
                 android:layout_height="wrap_content">
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:id="@+id/textViewTransactionDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
                     android:layout_gravity="center_vertical"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/ubermovetextmedium"
                     android:text="27 Feb, 2015"
                     android:textColor="@color/text_color"
                     android:textSize="@dimen/_14sdp" />
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:id="@+id/textViewTransactionAmount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -73,7 +73,7 @@
                 android:layout_marginTop="@dimen/_10sdp">
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:id="@+id/textViewTransactionTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -81,12 +81,12 @@
                     android:layout_gravity="center_vertical"
                     android:fontFamily="@font/ubermovetextmedium"
                     android:text="12:00 PM"
-                    android:textColor="@color/text_color_light"
+                    android:textColor="@color/icon_tint"
                     android:textSize="@dimen/_12sdp" />
 
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:id="@+id/textViewTransactionMode"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -99,7 +99,7 @@
                     android:visibility="gone" />
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:id="@+id/textViewTransactionType"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -107,7 +107,7 @@
                     android:layout_centerVertical="true"
                     android:fontFamily="@font/ubermovetextmedium"
                     android:text="@string/cash_added"
-                    android:textColor="@color/text_color_light"
+                    android:textColor="@color/icon_tint"
                     android:textSize="@dimen/_12sdp" />
             </RelativeLayout>
 
