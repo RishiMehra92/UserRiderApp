@@ -147,6 +147,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     LatLng moveCarInitialSource =  null;
     LatLng moveCarCurrentSource = null;
     LatLng moveCarDestination = null;
+    LinearLayout ll_Chat;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -185,6 +186,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llPaymentMethod = findViewById(R.id.llPaymentMethod);
         llDropLocationFinal = findViewById(R.id.llDropLocationFinal);
         rrUpdateFare = findViewById(R.id.rrUpdateFare);
+        ll_Chat = findViewById(R.id.ll_Chat);
 
 
         rrUpdateFare.setOnClickListener(new View.OnClickListener() {
@@ -280,6 +282,19 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 e.printStackTrace();
             }
         }
+
+
+        ll_Chat.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
+                in.putExtra("engagementId",engagementID+"");
+                in.putExtra("customerID",lastEngagementInfo.getUserId()+"");
+                in.putExtra("DriverID",lastEngagementInfo.getDriverId()+"");
+                in.putExtra("customerName",lastEngagementInfo.getUserName()+"");
+                startActivity(in);
+            }
+        });
     }
 
 

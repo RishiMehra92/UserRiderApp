@@ -1,0 +1,269 @@
+package com.inride.android.socketcode;
+
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.net.URISyntaxException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import io.socket.client.Ack;
+import io.socket.client.IO;
+import io.socket.client.Socket;
+import io.socket.emitter.Emitter;
+import okhttp3.OkHttpClient;
+import okhttp3.logging.HttpLoggingInterceptor;
+
+public class SocketManager {
+    private Socket mSocket;
+
+    private EmitSuccessCallback_SendMessage emitSuccessCallback_SendMessage;
+    private EmitSuccessCallback_ChatList emitSuccessCallback_ChatList;
+    private EmitSuccessCallback_ReceiveMessage emitSuccessCallback_ReceiveMessage;
+    private EmitSuccessCallback_ListOfMessages emitSuccessCallback_ListOfMessages;
+
+    public Emitter.Listener onConnected = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            Log.w("SocketManager", "onConnected");
+        }
+    };
+    public Emitter.Listener onPing = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            Log.w("SocketManager", "onPing");
+        }
+    };
+    public Emitter.Listener onConnecting = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            Log.w("SocketManager", "onConnecting");
+        }
+    };
+    public Emitter.Listener onDisconnect = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            Log.w("SocketManager", "onDisconnect");
+        }
+    };
+    public Emitter.Listener onConnectError = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            Log.w("SocketManager", "onConnectError: " + args.toString());
+        }
+    };
+    public Emitter.Listener onRoomListner = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            try {
+                Log.w("Socket UserChat", "onRoomListner: " + args.toString());
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    };
+
+
+    public Emitter.Listener onChatListListener = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            try {
+                emitSuccessCallback_ReceiveMessage.onEmitSuccessCallback_ReceiveMessage(new JSONObject(args[0].toString()));
+                Log.e("KamleshJi", "onChatListListener: " + new JSONObject(args[0].toString()));
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    };
+
+
+    public Socket connectSocket() {
+
+        Log.w("SocketManager", "connectSocket");
+        if (mSocket != null) return mSocket;
+        try {
+            HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
+            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+            Log.w("SocketManager okhttp3", httpLoggingInterceptor.toString());
+
+            OkHttpClient okHttpClient = new OkHttpClient.Builder()
+                    .addInterceptor(httpLoggingInterceptor)
+                    .build();
+
+            IO.Options options = new IO.Options();
+
+            Logger.getLogger(getClass().getName()).setLevel(Level.ALL);
+
+            options.callFactory = okHttpClient;
+            options.webSocketFactory = okHttpClient;
+            options.reconnection = true;
+
+            mSocket = IO.socket(
+                    SocketConstant.SERVER_URL,
+                    //getSocketURL(), // new api
+                    options
+            );
+
+            mSocket.on("onConnected", onConnected);
+            mSocket.on(Socket.EVENT_PING, onPing);
+            mSocket.on(Socket.EVENT_CONNECTING, onConnecting);
+            mSocket.on(Socket.EVENT_DISCONNECT, onDisconnect);
+            mSocket.on(Socket.EVENT_CONNECT_ERROR, onConnectError);
+            mSocket.on(Socket.EVENT_CONNECT_TIMEOUT, onConnectError);
+            mSocket.on("room_listener", onRoomListner);
+
+            mSocket.connect();
+
+        } catch (Exception e) {
+
+        }
+        Log.i("asdasdas", "connectSocket: mSocket" + mSocket.id());
+        return mSocket;
+    }
+
+    public boolean isSocketConnected() {
+        if (mSocket != null) {
+            if (mSocket.connected()) {
+                Log.i("adsdsa", "connectSocket: mSocket" + mSocket.id());
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+    public  void emitSocketEvent_UpdateLocation(final String emitEvent, JSONObject jsonObject,
+                                                final int ordinal) {
+        mSocket.emit(emitEvent, jsonObject, new Ack() {
+            @Override
+            public void call(final Object... args) {
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    public void run() {
+                        try {
+                            Log.w("SocketManager", "emitSocketEvent " + emitEvent + ": " +
+                                    new JSONObject(args[0].toString()));
+                            JSONObject object = new JSONObject(args[0].toString());
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+
+    public  void emitSocketEvent_SendMessage(final String emitEvent, JSONObject jsonObject,
+                                             final int ordinal) {
+        mSocket.emit(emitEvent, jsonObject, new Ack() {
+            @Override
+            public void call(final Object... args) {
+
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    public void run() {
+                        try {
+                            Log.w("SocketManager", "emitSocketEvent " + emitEvent + ": " +
+                                    new JSONObject(args[0].toString()));
+                            JSONObject object = new JSONObject(args[0].toString());
+
+                            emitSuccessCallback_SendMessage.onEmitSuccessCallback_SendMessage(object);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    public void setEmitSuccessCallback_SendMessage(EmitSuccessCallback_SendMessage emitSuccessCallback20) {
+        this.emitSuccessCallback_SendMessage = emitSuccessCallback20;
+    }
+
+    public interface EmitSuccessCallback_SendMessage {
+        void onEmitSuccessCallback_SendMessage(JSONObject object) throws JSONException;
+    }
+
+
+
+    public  void emitSocketEvent_ChatList(final String emitEvent, JSONObject jsonObject,
+                                          final int ordinal) {
+        mSocket.emit(emitEvent, jsonObject, new Ack() {
+            @Override
+            public void call(final Object... args) {
+
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    public void run() {
+                        try {
+                            Log.w("SocketManager", "emitSocketEvent_ChatList " + emitEvent + ": " +
+                                    new JSONObject(args[0].toString()));
+                            JSONObject object = new JSONObject(args[0].toString());
+
+                            emitSuccessCallback_ChatList.onEmitSuccessCallback_ChatList(object);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+
+    public interface EmitSuccessCallback_ChatList {
+        void onEmitSuccessCallback_ChatList(JSONObject object) throws JSONException;
+    }
+
+
+    public void setEmitSuccessCallback_ChatList(EmitSuccessCallback_ChatList emitSuccessCallback20) {
+        this.emitSuccessCallback_ChatList = emitSuccessCallback20;
+    }
+    // List of messages
+    public  void emitSocketEvent_ListOfMessages(final String emitEvent, JSONObject jsonObject,
+                                                final int ordinal) {
+        mSocket.emit(emitEvent, jsonObject, new Ack() {
+            @Override
+            public void call(final Object... args) {
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    public void run() {
+                        try {
+                            Log.w("SocketManager", "emitSocketEvent_ListOfMessages " + emitEvent + ": " +
+                                    new JSONObject(args[0].toString()));
+                            JSONObject object = new JSONObject(args[0].toString());
+                            emitSuccessCallback_ListOfMessages.onEmitSuccessCallback_ListOfMessages(object);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    public interface EmitSuccessCallback_ListOfMessages {
+        void onEmitSuccessCallback_ListOfMessages(JSONObject object) throws JSONException;
+    }
+
+    public void setEmitSuccessCallback_ListOfMessages(EmitSuccessCallback_ListOfMessages emitSuccessCallback20) {
+        this.emitSuccessCallback_ListOfMessages = emitSuccessCallback20;
+    }
+
+    public interface EmitSuccessCallback_ReceiveMessage {
+        void onEmitSuccessCallback_ReceiveMessage(JSONObject object) throws JSONException;
+    }
+
+    public void setEmitSuccessCallback_ReceiveMessage(String engagementID, String  customerID,EmitSuccessCallback_ReceiveMessage emitSuccessCallback20) {
+        mSocket.off("msg_receiver_listener_"+engagementID+"_"+customerID);
+        mSocket.on("msg_receiver_listener_"+engagementID+"_"+customerID, onChatListListener);
+        this.emitSuccessCallback_ReceiveMessage = emitSuccessCallback20;
+    }
+
+}

@@ -31,6 +31,9 @@ import com.inride.android.R;
 import com.inride.android.common.Preferences;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.socketcode.SocketManager;
+import io.socket.client.Socket;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -48,6 +51,9 @@ public class MyApplication extends MultiDexApplication {
 
     private Activity mCurrentActivity;
 
+    public static SocketManager mSocketManager;
+    public static Socket mSocket;
+    public static MyApplication REF_SMART_APPLICATION;
 
     public Activity getmCurrentActivity() {
         return this.mCurrentActivity;
@@ -75,6 +81,17 @@ public class MyApplication extends MultiDexApplication {
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+
+        // init socket
+        REF_SMART_APPLICATION = this;
+        if (mSocketManager == null) {
+            mSocketManager = new SocketManager();
+        }
+        if (!mSocketManager.isSocketConnected()) {
+            mSocket = mSocketManager.connectSocket();
+        }
+
 
 
         try {
@@ -161,7 +178,10 @@ public class MyApplication extends MultiDexApplication {
         this.mActivity = mActivity;
     }
 
-
+    public SocketManager getSocketManager() {
+        Log.i(TAG, "getSocketManager_CONNECT: "+ mSocketManager.isSocketConnected());
+        return mSocketManager;
+    }
 
     public int appVersion() {
         try {

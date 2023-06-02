@@ -21,6 +21,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import android.Manifest;
 import android.animation.ValueAnimator;
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.BroadcastReceiver;
@@ -55,6 +56,8 @@ import android.text.TextUtils;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
@@ -205,6 +208,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ConstraintLayout slidingLayoutInital, topBarAnimation;
     BottomSheetBehavior behaviorInitial;
     TopSheetBehavior topBehaviour;
+    RelativeLayout rr_whereTOBackground;
     CoordinatorLayout whereToLayout;
     TextView cancelTxtView;
     LinearLayout llSearchView, ll_schedule;
@@ -216,6 +220,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     List<com.inride.android.Models.driveNearby.Datum> mMarkerList = new ArrayList<>();
 
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
+    TextView textScheduleTimeDate;
     EditText editTextSearchDestInitial, editTextSearchInitial;
     int screenHeight = 0;
     double bottomSheetOffset = 0.0;
@@ -290,6 +295,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
     int sessionId = 0;
+    LinearLayout llWhereSourceForBottom,   llWhereDestinationForBottom ;
+    ImageView imgCollepseSheet;
 
     // Place Picker Layout
     ConstraintLayout llPlacePickerMain;
@@ -306,7 +313,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     Double selectedLongSetOnMap = 0.0;
     String selectedPlaceSetOnMap = "";
     ApiResponseFlags manageState = ApiResponseFlags.HOME_INITIAL;
-
+    public int getStatusBarHeight() {
+        int result = 0;
+        int resourceId = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        if (resourceId > 0) {
+            result = getResources().getDimensionPixelSize(resourceId);
+        }
+        return result;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -316,9 +330,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             Intent i = new Intent(mContext, StartBidActivity.class);
             startActivity(i);
         }
-        DisplayMetrics displayMetrics = new DisplayMetrics();
+        /*DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        screenHeight = displayMetrics.heightPixels;
+        screenHeight = displayMetrics.heightPixels;*/
+
+
+
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        //getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().setNavigationBarColor(Color.WHITE);
+
+
         setContentView(R.layout.activity_home);
 
         StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
@@ -439,6 +463,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             }
         });
+
 
         // Stop Service if start
         Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
@@ -588,6 +613,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         editTextSearchDestInitial = findViewById(R.id.editTextSearchDestInitial);
         editTextSearchInitial = findViewById(R.id.editTextSearchInitial);
         llWhereTo = findViewById(R.id.llWhereTo);
+        textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
         bottomDatePicker = findViewById(R.id.BottomDatePicker);
 
         ll_schedule = findViewById(R.id.ll_schedule);
@@ -612,7 +638,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         behaviorInitial = BottomSheetBehavior.from(slidingLayoutInital);
         inner = findViewById(R.id.ggg);
         whereToLayout = findViewById(R.id.whereToLayout);
+        llWhereSourceForBottom = findViewById(R.id.llWhereSourceForBottoms);
+        llWhereDestinationForBottom = findViewById(R.id.llWhereDestinationForBottoms);
+        imgCollepseSheet = findViewById(R.id.imgCollepseSheet);
+        rr_whereTOBackground = findViewById(R.id.rr_whereTOBackground);
         topBehaviour = TopSheetBehavior.from(topBarAnimation);
+
 
 
         //****** Find a driver ********//
@@ -702,7 +733,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             @Override
             public void onPlaceSelected(@NonNull Place place) {
-               double latitude = place.getLatLng().latitude;
+                double latitude = place.getLatLng().latitude;
                 double longitude = place.getLatLng().longitude;
                 mMap.clear();
                 mMap.setOnMapLoadedCallback(new GoogleMap.OnMapLoadedCallback() {
@@ -958,15 +989,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     } else {
                         imgCloseDestination.setVisibility(View.GONE);
                         llSearchView.setVisibility(View.GONE);
-                        linearRecentView.setVisibility(View.VISIBLE);
-                        setvisibilityRecentList();
+                        //   linearRecentView.setVisibility(View.VISIBLE);
+                        //  setvisibilityRecentList();
                     }
                 } else {
                     imgCloseDestination.setVisibility(View.GONE);
                     imgCloseDestination.setVisibility(View.GONE);
                     llSearchView.setVisibility(View.GONE);
-                    linearRecentView.setVisibility(View.VISIBLE);
-                    setvisibilityRecentList();
+                    //  linearRecentView.setVisibility(View.VISIBLE);
+                    // setvisibilityRecentList();
                 }
             }
         });
@@ -989,7 +1020,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     imgSetOnMapDestination.setVisibility(View.VISIBLE);
                     imgSetOnMapSource.setVisibility(View.GONE);
                     llSearchView.setVisibility(View.GONE);
-                    linearRecentView.setVisibility(View.VISIBLE);
+                    // linearRecentView.setVisibility(View.VISIBLE);
                     imageViewSearchGPSIcon.setImageResource(R.drawable.ic_source_front);
                     imageViewSearchInital.setImageResource(R.drawable.ic_search_black);
 
@@ -1035,14 +1066,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     } else {
                         imgCloseSource.setVisibility(View.GONE);
                         llSearchView.setVisibility(View.GONE);
-                        linearRecentView.setVisibility(View.VISIBLE);
-                        setvisibilityRecentList();
+                        //  linearRecentView.setVisibility(View.VISIBLE);
+                        //   setvisibilityRecentList();
                     }
                 } else {
                     imgCloseSource.setVisibility(View.GONE);
                     llSearchView.setVisibility(View.GONE);
-                    linearRecentView.setVisibility(View.VISIBLE);
-                    setvisibilityRecentList();
+                    // linearRecentView.setVisibility(View.VISIBLE);
+                    // setvisibilityRecentList();
                 }
             }
         });
@@ -1090,14 +1121,26 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
         llWhereTo.setOnClickListener(v -> {
+
+
+
+
             if (!isScheduleON) {
                 manageState = ApiResponseFlags.OPEN_WHERE_TO;
-                openWhereToBotoomSheet();
+                // openWhereToBotoomSheet();
+                behaviorInitial.setState(BottomSheetBehavior.STATE_EXPANDED);
             } else {
                 Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
                 i.putExtra("ScheduleTime", txt_scheduleTimeView.getText().toString());
                 startActivity(i);
                 overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
+            }
+        });
+
+        imgCollepseSheet.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
             }
         });
 
@@ -1136,177 +1179,311 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
 
+
+
+
+
         behaviorInitial.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {
 
-                Log.d("SHUBHAMNEWS", newState + "");
+
+
+
+
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-                    behaviorInitial.setDraggable(true);
-                    //behaviorInitial.setAllowUserDragging(true);
-                    isBottomSheetSlide = true;
-                    slidingLayoutInital.animate().alpha(1f).setDuration(100);
-                    linearRecentView.setVisibility(View.GONE);
-                    llSearchView.setVisibility(View.GONE);
-                    if (topBehaviour.getState() == TopSheetBehavior.STATE_EXPANDED) {
-                        topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
-                    }
-                    topBarAnimation.setAlpha(1);
-                    Utils.hideSoftKeyboard(HomeActivity.this, editTextSearchDestInitial);
-                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    behaviorInitial.setDraggable(false);
-                    // linearRecentView.setVisibility(View.VISIBLE);
-                    isBottomSheetSlide = false;
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            if(relativeFindDriver.getVisibility() == View.GONE){
-                                Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
-                            }
-                        }
-                    }, 300);
+                    TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
+                    llWhereTo.animate().alpha(1.0f).start();
+                    llWhereDestinationForBottom.animate().alpha(0.0f).start();
+                    llWhereSourceForBottom.animate().alpha(0.0f).start();
+                    imgCollepseSheet.animate().alpha(0.0f).start();
+                    textScheduleTimeDate.animate().alpha(0.0f).start();
+                    Utils.hideKeyboard(HomeActivity.this);
+                    llWhereTo.setVisibility(View.VISIBLE);
+                  //  imgCurrentLocation.setVisibility(View.VISIBLE);
+                    llWhereSourceForBottom.setVisibility(View.GONE);
+                    llWhereDestinationForBottom.setVisibility(View.GONE);
+                    editTextSearchDestInitial.clearFocus();
+                    editTextSearchDestInitial.setText("");
+
+                    TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
+                    TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
                 }
+                else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                    TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
+                    TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
+                    TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
+
+                    llWhereTo.animate().alpha(0.0f).start();
+                    llWhereDestinationForBottom.animate().alpha(1.0f).start();
+                    llWhereSourceForBottom.animate().alpha(1.0f).start();
+                    imgCollepseSheet.animate().alpha(1.0f).start();
+                    textScheduleTimeDate.animate().alpha(1.0f).start();
+
+                    llWhereTo.setVisibility(View.GONE);
+                 //   imgCurrentLocation.setVisibility(View.GONE);
+                    llWhereSourceForBottom.setVisibility(View.VISIBLE);
+                    llWhereDestinationForBottom.setVisibility(View.VISIBLE);
+                    editTextSearchDestInitial.requestFocus();
+                    Utils.showKeyboard(HomeActivity.this,editTextSearchDestInitial);
+
+
+                } else if (newState == BottomSheetBehavior.STATE_HALF_EXPANDED) {
+                    llWhereTo.animate().alpha(0.0f).start();
+                    llWhereDestinationForBottom.animate().alpha(1.0f).start();
+                    llWhereSourceForBottom.animate().alpha(1.0f).start();
+
+
+
+
+
+
+                }
+
+
+
             }
 
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
-                int[] locationOnScreen = new int[2];
-                bottomSheet.getLocationOnScreen(locationOnScreen);
-                double newvalueWHere = 1.0 - (slideOffset);
-                double newvalue = 1.0 - (slideOffset + 0.2);
-                double newvalueForWhere = 1.0 - (slideOffset + 0.7);
 
-                bottomSheetOffset = slideOffset;
-                Log.d(
-                        "slideOffset",
-                        slideOffset + "-" + isBottomSheetSlide
-                );
+
 
                 if (slideOffset > 0.8) {
-                    if (isBottomSheetSlide) {
-                        Log.e("setLocation", "2-" + editTextSearchInitial.getText().toString());
-
-                        if (editTextSearchInitial.getText().toString().equals("")) {
-                            editTextSearchInitial.setText("Current Location");
-                        } else {
-                            if (editTextSearchInitial.getText().toString().equals(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION))) {
-                                editTextSearchInitial.setText("Current Location");
-                            } else if (editTextSearchInitial.getText().toString().equals("Current Location")) {
-                                editTextSearchInitial.setText("Current Location");
-                            } else {
-                                Log.e("setLocation", "2");
-                                editTextSearchInitial.setText(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION));
-                            }
-                        }
-
-                        Log.d("PRAAAA", "22222");
-                        //behaviorInitial.setDraggable(false);
-                        linearRecentView.setVisibility(View.VISIBLE);
-                        llSearchView.setVisibility(View.GONE);
-                        setvisibilityRecentList();
-                        editTextSearchDestInitial.requestFocus();
-                        //behaviorInitial.setState(BottomSheetBehavior.STATE_EXPANDED);
-                        //textViewRecentAddresses.setTextColor(getResources().getColor(R.color.greennew));
-                        behaviorInitial.setDraggable(false);
-                        //llWhereTo.setAlpha(0.f);
-                    }
-                } else if (slideOffset > 0.7) {
-                    //llWhereTo.setAlpha(0f);
-                } else if (slideOffset > 0.6) {
-                    //llWhereTo.setAlpha(0.1f);
-                } else if (slideOffset > 0.5) {
-                    //llWhereTo.setAlpha(0.3f);
-                } else if (slideOffset > 0.4) {
-                   // llWhereTo.setAlpha(0.5f);
-                    Log.d("SHUBHAMM0002 0.4", "0.4");
-                    llSearchView.setAlpha(0);
-                    linearRecentView.setAlpha(0);
-                    isBottomSheetSlide = true;
-                    //llTabs.animate().alpha(0f).setDuration(700);
-                } else if (slideOffset > 0.2) {
-
-                    Log.d("SHUBHAMM0002", "0.2");
-
-                    llSearchView.setAlpha(0);
-                    linearRecentView.setAlpha(0);
-                    //llTabs.animate().alpha(0f).setDuration(700);
-                } else if (slideOffset == 0.0) {
-                    Log.d("SHUBHAMM0002", "0.0");
-                    //slidingLayoutInital.animate().alpha(1f).setDuration(100);
-                    //llWhereTo.animate().alpha(1f).setDuration(700);
-                    linearRecentView.setVisibility(View.GONE);
-                    llSearchView.setVisibility(View.GONE);
-                    editTextSearchDestInitial.clearFocus();
-                    //llTabs.animate().alpha(1f).setDuration(700);
-
-                    Utils.hideKeyboard(HomeActivity.this);
-                    Log.d("AMANA", topBehaviour.getState() + "");
-
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (bottomSheetOffset == 0.0 && topBehaviour.getPeekHeight() > 0) {
-                                Log.e("AmanRajhans", "bottomSheetOffset");
-                                Log.e("Aman new fnction ", String.valueOf(topBehaviour.getPeekHeight()));
-                                topBehaviour.setPeekHeight((int) 0);
-                                topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
-                            }
-                        }
-                    }, 500);
-                } else {
-                    // llTabs.animate().alpha((float) newvalue).setDuration(700);
-                    // recyclerRecentHome.animate().alpha((float) newvalue).setDuration(700);
-                    //rlAddressDest.animate().alpha((float) newvalueWHere ).setDuration(700);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
                 }
+                else if (slideOffset > 0.7) {
+                    llWhereTo.setAlpha(0f);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
+                    //  imgCurrentLocation.setAlpha(0f);
+                    llWhereDestinationForBottom.animate().alpha(1f).start();
+                    llWhereSourceForBottom.animate().alpha(1f).start();
+                    imgCollepseSheet.animate().alpha(1f).start();
+                    textScheduleTimeDate.animate().alpha(1f).start();
 
-                if (isBottomSheetSlide) {
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            int mVal = topBarAnimation.getMeasuredHeight() - (locationOnScreen[1]);
-                            double calcualtePerce = (screenHeight / 100.0f) * 22;
-                            double mValWithPlus = mVal + calcualtePerce;
+                } else if (slideOffset > 0.6) {
+                    llWhereTo.setVisibility(View.GONE);
+                    llWhereDestinationForBottom.setVisibility(View.VISIBLE);
+                    llWhereSourceForBottom.setVisibility(View.VISIBLE);
+                    imgCollepseSheet.setVisibility(View.VISIBLE);
+                    textScheduleTimeDate.setVisibility(View.VISIBLE);
 
-//                            Log.e("Amanann FINAL+cl_pickup_drop", String.valueOf(topBehaviour.getPeekHeight()));
-//                            Log.e("HomeBehaviour FINAL+locationOnScreen", String.valueOf(locationOnScreen[1]));
-//                            Log.e("HomeBehaviour FINAL+mVal", String.valueOf(mVal));
-//                            Log.e("HomeBehaviour FINAL+calcualtePerce", String.valueOf(calcualtePerce));
-//                            Log.e("HomeBehaviour FINALPEEK+mValWithPlus", String.valueOf(mValWithPlus));
-//                            Log.e("HomeBehaviour FINALPEEK+slidingLayoutInital", String.valueOf(slidingLayoutInital.getMeasuredHeight()));
+                 //   imgCurrentLocation.setVisibility(View.GONE);
+                    llWhereTo.setAlpha(0.3f);
+                  //  imgCurrentLocation.setAlpha(0.1f);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                    llWhereDestinationForBottom.animate().alpha(0.5f).start();
+                    llWhereSourceForBottom.animate().alpha(0.5f).start();
+                    imgCollepseSheet.animate().alpha(0.5f).start();
+                    textScheduleTimeDate.animate().alpha(0.5f).start();
+                } else if (slideOffset > 0.5) {
+                    llWhereTo.setAlpha(0.5f);
+                  //  imgCurrentLocation.setAlpha(0.3f);
+                    llWhereDestinationForBottom.animate().alpha(0.5f).start();
+                    llWhereSourceForBottom.animate().alpha(0.5f).start();
+                    imgCollepseSheet.animate().alpha(0.5f).start();
+                    textScheduleTimeDate.animate().alpha(0.5f).start();
+                } else if (slideOffset > 0.4) {
+                    llWhereTo.setAlpha(0.7f);
+                  //  imgCurrentLocation.setAlpha(0.5f);
+                    llWhereDestinationForBottom.animate().alpha(0.4f).start();
+                    llWhereSourceForBottom.animate().alpha(0.4f).start();
+                    imgCollepseSheet.animate().alpha(0.4f).start();
+                    textScheduleTimeDate.animate().alpha(0.4f).start();
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
 
-
-                            //Log.e("Aman HomeBehaviour mValWithPlus", String.valueOf(mValWithPlus));
-                            if (mValWithPlus > topBarAnimation.getMeasuredHeight()) {
-                                Log.e("Aman-IN", String.valueOf(mVal));
-                                //Log.e("AmanRajhans","IF");
-                                topBehaviour.setPeekHeight((int) topBarAnimation.getMeasuredHeight());
-                            } else {
-                                Log.e("Aman-OUT", String.valueOf(mValWithPlus));
-                                // Log.e("AmanRajhans","ELse");
-                                // Log.e("AmanCC HomeBehaviour bottomSheetOffset", String.valueOf(bottomSheetOffset));
-                                topBehaviour.setPeekHeight((int) mValWithPlus);
-
-                                new Handler().postDelayed(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        if (bottomSheetOffset == 0.0 && topBehaviour.getPeekHeight() > 0) {
-                                            //  Log.e("AmanRajhans","postDelayed");
-                                            //  Log.e("Aman new fnction ", String.valueOf(topBehaviour.getPeekHeight() ));
-                                            topBehaviour.setPeekHeight((int) 0);
-                                            topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
-                                        }
-                                    }
-                                }, 500);
-                            }
-
-                            topBarAnimation.requestLayout();
-                            bottomSheet.requestLayout();
-                        }
-                    });
-
+                } else if (slideOffset > 0.2) {
+                    llWhereTo.setAlpha(1f);
+                  //  imgCurrentLocation.setAlpha(0.7f);
+                    llWhereDestinationForBottom.animate().alpha(0.2f).start();
+                    llWhereSourceForBottom.animate().alpha(0.2f).start();
+                    imgCollepseSheet.animate().alpha(0.2f).start();
+                    textScheduleTimeDate.animate().alpha(0.2f).start();
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                }
+                else if (slideOffset == 0.0) {
+                    llWhereTo.animate().alpha(1f);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                  //  imgCurrentLocation.animate().alpha(1f);
+                    llWhereDestinationForBottom.animate().alpha(0f).start();
+                    llWhereSourceForBottom.animate().alpha(0f).start();
+                    imgCollepseSheet.animate().alpha(0f).start();
+                    textScheduleTimeDate.animate().alpha(0f).start();
                 }
             }
         });
+
+//        behaviorInitial.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+//            @Override
+//            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+//
+//                Log.d("SHUBHAMNEWS", newState + "");
+//                if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+//                    behaviorInitial.setDraggable(true);
+//                    //behaviorInitial.setAllowUserDragging(true);
+//                    isBottomSheetSlide = true;
+//                 //   slidingLayoutInital.animate().alpha(1f).setDuration(100);
+//                    linearRecentView.setVisibility(View.GONE);
+//                    llSearchView.setVisibility(View.GONE);
+//                    if (topBehaviour.getState() == TopSheetBehavior.STATE_EXPANDED) {
+//                        topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
+//                    }
+//                    topBarAnimation.setAlpha(1);
+//                    Utils.hideSoftKeyboard(HomeActivity.this, editTextSearchDestInitial);
+//                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+//                  //  behaviorInitial.setDraggable(false);
+//                    // linearRecentView.setVisibility(View.VISIBLE);
+//                  //  isBottomSheetSlide = false;
+//                    new Handler().postDelayed(new Runnable() {
+//                        @Override
+//                        public void run() {
+//                            if(relativeFindDriver.getVisibility() == View.GONE){
+//                          //      Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
+//                            }
+//                        }
+//                    }, 300);
+//                }
+//            }
+//
+//            @Override
+//            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+//                int[] locationOnScreen = new int[2];
+//                bottomSheet.getLocationOnScreen(locationOnScreen);
+//                double newvalueWHere = 1.0 - (slideOffset);
+//                double newvalue = 1.0 - (slideOffset + 0.2);
+//                double newvalueForWhere = 1.0 - (slideOffset + 0.7);
+//
+//                bottomSheetOffset = slideOffset;
+//                Log.d(
+//                        "slideOffset",
+//                        slideOffset + "-" + isBottomSheetSlide
+//                );
+//
+//                if (slideOffset > 0.8) {
+//                    if (isBottomSheetSlide) {
+//                        Log.e("setLocation", "2-" + editTextSearchInitial.getText().toString());
+//
+//                        if (editTextSearchInitial.getText().toString().equals("")) {
+//                            editTextSearchInitial.setText("Current Location");
+//                        } else {
+//                            if (editTextSearchInitial.getText().toString().equals(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION))) {
+//                                editTextSearchInitial.setText("Current Location");
+//                            } else if (editTextSearchInitial.getText().toString().equals("Current Location")) {
+//                                editTextSearchInitial.setText("Current Location");
+//                            } else {
+//                                Log.e("setLocation", "2");
+//                                editTextSearchInitial.setText(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION));
+//                            }
+//                        }
+//
+//                        Log.d("PRAAAA", "22222");
+//                        //behaviorInitial.setDraggable(false);
+//                        linearRecentView.setVisibility(View.VISIBLE);
+//                        llSearchView.setVisibility(View.GONE);
+//                        setvisibilityRecentList();
+//                        editTextSearchDestInitial.requestFocus();
+//                        //behaviorInitial.setState(BottomSheetBehavior.STATE_EXPANDED);
+//                        //textViewRecentAddresses.setTextColor(getResources().getColor(R.color.greennew));
+//                        behaviorInitial.setDraggable(false);
+//                        //llWhereTo.setAlpha(0.f);
+//                    }
+//                } else if (slideOffset > 0.7) {
+//                    //llWhereTo.setAlpha(0f);
+//                } else if (slideOffset > 0.6) {
+//                    //llWhereTo.setAlpha(0.1f);
+//                } else if (slideOffset > 0.5) {
+//                    //llWhereTo.setAlpha(0.3f);
+//                } else if (slideOffset > 0.4) {
+//                   // llWhereTo.setAlpha(0.5f);
+//                    Log.d("SHUBHAMM0002 0.4", "0.4");
+//                    llSearchView.setAlpha(0);
+//                    linearRecentView.setAlpha(0);
+//                    isBottomSheetSlide = true;
+//                    //llTabs.animate().alpha(0f).setDuration(700);
+//                } else if (slideOffset > 0.2) {
+//
+//                    Log.d("SHUBHAMM0002", "0.2");
+//
+//                    llSearchView.setAlpha(0);
+//                    linearRecentView.setAlpha(0);
+//                    //llTabs.animate().alpha(0f).setDuration(700);
+//                } else if (slideOffset == 0.0) {
+//                    Log.d("SHUBHAMM0002", "0.0");
+//                    //slidingLayoutInital.animate().alpha(1f).setDuration(100);
+//                    //llWhereTo.animate().alpha(1f).setDuration(700);
+//                    linearRecentView.setVisibility(View.GONE);
+//                    llSearchView.setVisibility(View.GONE);
+//                    editTextSearchDestInitial.clearFocus();
+//                    //llTabs.animate().alpha(1f).setDuration(700);
+//
+//                    Utils.hideKeyboard(HomeActivity.this);
+//                    Log.d("AMANA", topBehaviour.getState() + "");
+//
+//                    new Handler().postDelayed(new Runnable() {
+//                        @Override
+//                        public void run() {
+//                            if (bottomSheetOffset == 0.0 && topBehaviour.getPeekHeight() > 0) {
+//                                Log.e("AmanRajhans", "bottomSheetOffset");
+//                                Log.e("Aman new fnction ", String.valueOf(topBehaviour.getPeekHeight()));
+//                                topBehaviour.setPeekHeight((int) 0);
+//                                topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
+//                            }
+//                        }
+//                    }, 500);
+//                } else {
+//                    // llTabs.animate().alpha((float) newvalue).setDuration(700);
+//                    // recyclerRecentHome.animate().alpha((float) newvalue).setDuration(700);
+//                    //rlAddressDest.animate().alpha((float) newvalueWHere ).setDuration(700);
+//                }
+//
+//                if (isBottomSheetSlide) {
+//                    runOnUiThread(new Runnable() {
+//                        @Override
+//                        public void run() {
+//                            int mVal = topBarAnimation.getMeasuredHeight() - (locationOnScreen[1]);
+//                            double calcualtePerce = (screenHeight / 100.0f) * 22;
+//                            double mValWithPlus = mVal + calcualtePerce;
+//
+////                            Log.e("Amanann FINAL+cl_pickup_drop", String.valueOf(topBehaviour.getPeekHeight()));
+////                            Log.e("HomeBehaviour FINAL+locationOnScreen", String.valueOf(locationOnScreen[1]));
+////                            Log.e("HomeBehaviour FINAL+mVal", String.valueOf(mVal));
+////                            Log.e("HomeBehaviour FINAL+calcualtePerce", String.valueOf(calcualtePerce));
+////                            Log.e("HomeBehaviour FINALPEEK+mValWithPlus", String.valueOf(mValWithPlus));
+////                            Log.e("HomeBehaviour FINALPEEK+slidingLayoutInital", String.valueOf(slidingLayoutInital.getMeasuredHeight()));
+//
+//
+//                            //Log.e("Aman HomeBehaviour mValWithPlus", String.valueOf(mValWithPlus));
+//                            if (mValWithPlus > topBarAnimation.getMeasuredHeight()) {
+//                                Log.e("Aman-IN", String.valueOf(mVal));
+//                                //Log.e("AmanRajhans","IF");
+//                                topBehaviour.setPeekHeight((int) topBarAnimation.getMeasuredHeight());
+//                            } else {
+//                                Log.e("Aman-OUT", String.valueOf(mValWithPlus));
+//                                // Log.e("AmanRajhans","ELse");
+//                                // Log.e("AmanCC HomeBehaviour bottomSheetOffset", String.valueOf(bottomSheetOffset));
+//                                topBehaviour.setPeekHeight((int) mValWithPlus);
+//
+//                                new Handler().postDelayed(new Runnable() {
+//                                    @Override
+//                                    public void run() {
+//                                        if (bottomSheetOffset == 0.0 && topBehaviour.getPeekHeight() > 0) {
+//                                            //  Log.e("AmanRajhans","postDelayed");
+//                                            //  Log.e("Aman new fnction ", String.valueOf(topBehaviour.getPeekHeight() ));
+//                                            topBehaviour.setPeekHeight((int) 0);
+//                                            topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
+//                                        }
+//                                    }
+//                                }, 500);
+//                            }
+//
+//                            topBarAnimation.requestLayout();
+//                            bottomSheet.requestLayout();
+//                        }
+//                    });
+//
+//                }
+//            }
+//        });
 
         imageViewBackSearch.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1366,6 +1543,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         callHandler();
 
+    }
+
+    //aman
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View view = getCurrentFocus();
+            if (view != null && view instanceof EditText) {
+                Rect r = new Rect();
+                view.getGlobalVisibleRect(r);
+                int rawX = (int)ev.getRawX();
+                int rawY = (int)ev.getRawY();
+                if (!r.contains(rawX, rawY)) {
+                    view.clearFocus();
+                    hideKeyboard(view);
+                }
+            }
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    public void hideKeyboard(View view) {
+        InputMethodManager inputMethodManager =(InputMethodManager)getSystemService(Activity.INPUT_METHOD_SERVICE);
+        inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
     }
 
     private void callHandler( ) {
@@ -1483,7 +1684,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     private void openWhereToBotoomSheet(){
         try {
-             isPickUp = false;
+            isPickUp = false;
             isBottomSheetSlide = true;
             behaviorInitial.setState(BottomSheetBehavior.STATE_EXPANDED);
             editTextSearchDestInitial.setText("");
@@ -1954,6 +2155,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
+
+
 
     public void setupRecentLocationOnHome(List<SavedAddress> mSavedAddress,List<Recent> mRecentUsed){
         ArrayList<Datum> mHomeRecentArray = new ArrayList<>();
@@ -2964,7 +3167,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 addCustomerMarker(addCustomerPointNoneB(mMap,destLoc));
 
             }else{
-                 addCustomerMarker(addCustomerPointA(mMap,currentLocationz,""+timeToReachCustomer));
+                addCustomerMarker(addCustomerPointA(mMap,currentLocationz,""+timeToReachCustomer));
 
                 Calendar currentTimeNow = Calendar.getInstance();
                 System.out.println("Current time now : " + currentTimeNow.getTime());
@@ -3164,7 +3367,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llPaymentDialog.setVisibility(View.VISIBLE);
         llamount.setVisibility(View.VISIBLE);
         updateDriverMarker();
-     }
+    }
 
     public void openOfferFareDialog(Region mRegionObj,String currency){
         //dialogOffer = new Dialog(mContext, R.style.Theme_Dialog_close);
@@ -3473,7 +3676,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onFailure(Call<GetCurrenCityModel> call, Throwable t) {
                         shimmerCOntrainstViewLayout.setVisibility(View.GONE);
-                         t.printStackTrace();
+                        t.printStackTrace();
                         Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                     }
@@ -3522,7 +3725,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         },1000);
 
-         btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_location));
+        btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_location));
     }
 
     public void openDestinationPickerFroFindDriverScreen() {

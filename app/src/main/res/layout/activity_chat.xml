@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:fitsSystemWindows="true"
+    android:windowSoftInputMode="adjustResize"
+    tools:context=".activity.ChatActivity">
+    <RelativeLayout
+        android:id="@+id/rr_tolbar"
+        android:layout_width="match_parent"
+        android:layout_height="60dp">
+
+        <RelativeLayout
+            android:id="@+id/rr_back"
+            android:layout_width="50dp"
+            android:layout_height="match_parent"
+            >
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_centerInParent="true"
+                android:background="@drawable/back_icon"/>
+        </RelativeLayout>
+        <LinearLayout
+            android:layout_toEndOf="@+id/rr_back"
+            android:layout_width="match_parent"
+            android:layout_marginEnd="10dp"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="50dp"
+                android:gravity="center"
+                android:layout_height="match_parent">
+
+                <de.hdodenhof.circleimageview.CircleImageView
+                    xmlns:app="http://schemas.android.com/apk/res-auto"
+                    android:id="@+id/profile_image"
+                    android:layout_width="45dp"
+                    android:layout_height="45dp"
+                    android:src="@drawable/default_user"
+                    />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txt_userName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="18dp"
+                    android:singleLine="true"
+                    android:maxLines="1"
+                    android:fontFamily="@font/ubermovetextmedium"
+                    android:textColor="@color/black"
+                    android:text="Aman Rai"/>
+
+                <TextView
+                    android:id="@+id/txt_userDetail"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="14dp"
+                    android:singleLine="true"
+                    android:maxLines="1"
+                    android:layout_marginTop="3dp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textColor="@color/icon_tint"
+                    android:text="Hyundai Accent.3070 VCD"/>
+
+
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+
+    </RelativeLayout>
+
+    <View
+        android:id="@+id/toolbar_shedow"
+        android:layout_width="match_parent"
+        android:layout_below="@+id/rr_tolbar"
+        android:layout_height="3dp"
+        android:visibility="visible"
+        android:background="@drawable/toolbar_dropshadow"/>
+
+    <RelativeLayout
+        android:layout_below="@+id/toolbar_shedow"
+        android:layout_above="@+id/rr_editview"
+        android:layout_width="match_parent"
+        android:background="@color/white_dark1"
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerChatList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:layout_above="@+id/relBottomFixMessage" />
+
+
+
+        <RelativeLayout
+            android:id="@+id/relBottomFixMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:padding="10dp"
+            android:background="@color/white"
+            android:layout_alignParentBottom="true">
+
+            <TextView
+                android:id="@+id/txt_chatInstruction"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:fontFamily="@font/ubermovetextbold"
+                android:text="Start your conversation with Aman Rai"
+                android:textColor="@color/icon_tint"
+                android:textSize="16dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerview_shortMessage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/txt_chatInstruction"
+                android:layout_marginTop="10dp" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+    <RelativeLayout
+        android:id="@+id/rr_editview"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_alignParentBottom="true">
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/chat_box_corner">
+
+            <EditText
+                android:id="@+id/etMessage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="5dp"
+                android:layout_marginTop="5dp"
+                android:layout_marginEnd="5dp"
+                android:layout_marginBottom="5dp"
+                android:layout_toStartOf="@+id/rr_sendMsg"
+                android:background="@null"
+                android:ellipsize="end"
+                android:fontFamily="@font/ubermovetextregular"
+                android:gravity="center_vertical"
+                android:hint="Type your message"
+                android:paddingStart="15dp"
+                android:paddingEnd="10dp"
+                android:textColor="@color/black"
+                android:textColorHint="@color/icon_tint"
+                android:textCursorDrawable="@drawable/cursor_lightdrawable"
+                android:textDirection="ltr"
+                android:textSize="18dp" />
+
+            <RelativeLayout
+                android:id="@+id/rr_sendMsg"
+                android:layout_width="50dp"
+                android:layout_height="match_parent"
+                android:layout_alignParentRight="true">
+
+                <ImageView
+                    android:layout_width="35dp"
+                    android:layout_height="30dp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/ic_send_icon" />
+
+            </RelativeLayout>
+        </RelativeLayout>
+    </RelativeLayout>
+
+
+
+</RelativeLayout>

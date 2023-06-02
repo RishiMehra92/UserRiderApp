@@ -420,7 +420,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                     Preferences.save(mContext, Preferences.EmailVerify, emailVerify);
                                     // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
                                     Preferences.save(SplashScreenActivity.this, Preferences.USER_IMAGE, userImage);
-
+                                    Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
 
                                     Gson gzson = new Gson();
                                     String json = gzson.toJson(response.body());
