@@ -102,7 +102,7 @@
                                 android:paddingStart="@dimen/_7sdp"
                                 android:paddingEnd="@dimen/_7sdp"
                                 android:singleLine="true"
-                                android:textColor="@color/editprofile"
+                                android:textColor="@color/black"
                                 android:textColorHint="@color/greyText"
                                 android:textSize="@dimen/_13sdp" />
 

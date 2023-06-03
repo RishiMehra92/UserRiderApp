@@ -83,6 +83,7 @@
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="@dimen/_10sdp" />
             <TextView
+                android:id="@+id/txt_main_heading"
                 android:textSize="26dp"
                 android:fontFamily="@font/ubermovetextbold"
                 android:layout_width="wrap_content"

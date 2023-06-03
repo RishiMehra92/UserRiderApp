@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public class ChatActivity extends BaseActivity {
+public class ChatActivity extends BaseActivity implements SocketManager.EmitSuccessCallback_SendMessage {
     ArrayList<String> message;
     RelativeLayout rr_back;
     RecyclerView recyclerview_shortMessage,recyclerChatList;
@@ -58,6 +58,7 @@ public class ChatActivity extends BaseActivity {
         customerID = getIntent().getStringExtra("customerID");
         customerName = getIntent().getStringExtra("customerName");
         reciverIDName = getIntent().getStringExtra("DriverID");
+
         MyApplication.REF_SMART_APPLICATION.getSocketManager().setEmitSuccessCallback_ReceiveMessage(engagementId, customerID, new SocketManager.EmitSuccessCallback_ReceiveMessage() {
             @Override
             public void onEmitSuccessCallback_ReceiveMessage(JSONObject object) throws JSONException {
@@ -111,6 +112,12 @@ public class ChatActivity extends BaseActivity {
 
         MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_ChatList(
                 SocketConstant.CHANNEL_NAME_CHATLIST, new JSONObject(params), 11);
+
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
 
     }
 
@@ -168,15 +175,35 @@ public class ChatActivity extends BaseActivity {
                     MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_SendMessage(
                             SocketConstant.CHANNEL_NAME_SEND_MESSAGE, new JSONObject(params), 11);
                     etMessage.setText("");
+
                 }
             }
         });
 
-        MyApplication.REF_SMART_APPLICATION.getSocketManager()
+            MyApplication.REF_SMART_APPLICATION.getSocketManager()
                 .setEmitSuccessCallback_SendMessage(new SocketManager.EmitSuccessCallback_SendMessage() {
                     @Override
                     public void onEmitSuccessCallback_SendMessage(JSONObject object) throws JSONException {
                         Log.w("setEmitSuccessCallback_SendMessage",  object.toString());
+                        try{
+                            JSONObject jsonObject1 = object.getJSONObject("send_message");
+                            ChatListModel chatListModel = new ChatListModel();
+                            chatListModel.setMessage(jsonObject1.getString("message"));
+                            chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
+                            chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
+                            chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
+                            mMessageList.add(0,chatListModel);
+                            chatAdapter.notifyDataSetChanged();
+                            new Handler().postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    recyclerChatList.smoothScrollToPosition(0);
+                                }
+                            },500);
+                            // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
+                        }catch (Exception e){
+                            e.printStackTrace();
+                        }
                     }
                 });
 
@@ -254,6 +281,11 @@ public class ChatActivity extends BaseActivity {
 
         MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_SendMessage(
                 SocketConstant.CHANNEL_NAME_SEND_MESSAGE, new JSONObject(params), 11);
+
+    }
+
+    @Override
+    public void onEmitSuccessCallback_SendMessage(JSONObject object) throws JSONException {
 
     }
 }

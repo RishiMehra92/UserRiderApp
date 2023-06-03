@@ -220,7 +220,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     List<com.inride.android.Models.driveNearby.Datum> mMarkerList = new ArrayList<>();
 
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
-    TextView textScheduleTimeDate;
+    TextView textScheduleTimeDate,txt_main_heading;
     EditText editTextSearchDestInitial, editTextSearchInitial;
     int screenHeight = 0;
     double bottomSheetOffset = 0.0;
@@ -613,6 +613,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         editTextSearchDestInitial = findViewById(R.id.editTextSearchDestInitial);
         editTextSearchInitial = findViewById(R.id.editTextSearchInitial);
         llWhereTo = findViewById(R.id.llWhereTo);
+        txt_main_heading = findViewById(R.id.txt_main_heading);
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
         bottomDatePicker = findViewById(R.id.BottomDatePicker);
 
@@ -775,6 +776,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
                     menuImgView.setVisibility(View.GONE);
+                    txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
                     clearCustomerMarkers();
                     if(pathToDropLocationPolyline!= null){
@@ -792,6 +794,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
                     menuImgView.setVisibility(View.GONE);
+                    txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
                     clearCustomerMarkers();
                     if(pathToDropLocationPolyline!= null){
@@ -813,14 +816,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llPlacePickerMain.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.VISIBLE);
                     menuImgView.setVisibility(View.VISIBLE);
+                    txt_main_heading.setVisibility(View.VISIBLE);
                 }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST){
                     llPlacePickerMain.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.VISIBLE);
                     menuImgView.setVisibility(View.VISIBLE);
+                    txt_main_heading.setVisibility(View.VISIBLE);
                 }else if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER){
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
                     menuImgView.setVisibility(View.GONE);
+                    txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
                     if(markersCustomers != null && markersCustomers.size()>0){
                         markersCustomers.get(0).setVisible(true);
@@ -857,6 +863,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
                     menuImgView.setVisibility(View.GONE);
+                    txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
                     if(markersCustomers != null && markersCustomers.size()>0){
                         markersCustomers.get(0).setVisible(true);
@@ -1226,16 +1233,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);
                     editTextSearchDestInitial.requestFocus();
                     Utils.showKeyboard(HomeActivity.this,editTextSearchDestInitial);
-
-
-                } else if (newState == BottomSheetBehavior.STATE_HALF_EXPANDED) {
-                    llWhereTo.animate().alpha(0.0f).start();
-                    llWhereDestinationForBottom.animate().alpha(1.0f).start();
-                    llWhereSourceForBottom.animate().alpha(1.0f).start();
-
-
-
-
 
 
                 }
@@ -1663,6 +1660,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         whereToLayout.setVisibility(View.GONE);
         menuImgView.setVisibility(View.GONE);
+        txt_main_heading.setVisibility(View.GONE);
         menuImgViewForNoInternet.setVisibility(View.GONE);
         relativeFindDriver.setVisibility(View.VISIBLE);
 
@@ -1705,6 +1703,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void whereToInitialScreen() {
         whereToLayout.setVisibility(View.VISIBLE);
         menuImgView.setVisibility(View.VISIBLE);
+        txt_main_heading.setVisibility(View.VISIBLE);
         relativeFindDriver.setVisibility(View.GONE);
         if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline.remove();
@@ -1725,6 +1724,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         showLocation(false);
         whereToLayout.setVisibility(View.GONE);
         menuImgView.setVisibility(View.GONE);
+        txt_main_heading.setVisibility(View.GONE);
         llPlacePickerMain.setVisibility(View.VISIBLE);
 
         if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
@@ -3714,6 +3714,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         mMap.setPadding(0, 0, 0, 0);
         whereToLayout.setVisibility(View.GONE);
         menuImgView.setVisibility(View.GONE);
+        txt_main_heading.setVisibility(View.GONE);
         relativeFindDriver.setVisibility(View.GONE);
         llPlacePickerMain.setVisibility(View.VISIBLE);
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
@@ -3746,6 +3747,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         Log.e("longtitude",destinationLatitude+"");
         whereToLayout.setVisibility(View.GONE);
         menuImgView.setVisibility(View.GONE);
+        txt_main_heading.setVisibility(View.GONE);
         relativeFindDriver.setVisibility(View.GONE);
         llPlacePickerMain.setVisibility(View.VISIBLE);
         LatLng currentLocation = new LatLng(destinationLatitude, destinationLongitude);
