@@ -308,7 +308,7 @@ public class RideCancellationActivity extends BaseActivity {
 				params.put("reasons", reasons);
 				params.put("addn_reason", addtionalReason);
 				new HomeUtil().putDefaultParams(params);
-				//   Log.i("OTPparams", "" + new JSONObject(params));
+			  Log.i("OTPparams", "" + new JSONObject(params));
 				Call<SettleUserDebt> resultCall = apiInterface.cancelRideByCustomer(params);
 				resultCall.enqueue(new Callback<SettleUserDebt>() {
 					@Override
