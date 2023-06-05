@@ -138,11 +138,15 @@ public class MyReceiver extends BroadcastReceiver {
                  tvInternetMessageWhereTo.setText("No connection");
              }
 
-             relInternet.setVisibility(View.VISIBLE);
-             relInternet.setBackgroundColor(context.getColor(R.color.red));
-             relInternet.setVisibility(View.VISIBLE);
+             if(relInternet != null){
+                 relInternet.setVisibility(View.VISIBLE);
+                 relInternet.setBackgroundColor(context.getColor(R.color.red));
+                 relInternet.setVisibility(View.VISIBLE);
+             }
 
-             tvInternetMessagr.setText("No connection");
+             if(tvInternetMessagr != null) {
+                 tvInternetMessagr.setText("No connection");
+             }
 
              if(relativeFindDriver != null && relativeFindDriver.getVisibility() == View.VISIBLE){
                  menuImgView.setVisibility(View.GONE);
@@ -170,7 +174,6 @@ public class MyReceiver extends BroadcastReceiver {
              if(btnBack != null){
                  btnBack.setVisibility(View.GONE);
              }
-
          }
 
     }
