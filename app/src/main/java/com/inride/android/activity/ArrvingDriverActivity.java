@@ -10,6 +10,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Typeface;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
@@ -17,11 +18,14 @@ import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewTreeObserver;
+import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -30,8 +34,10 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.gms.maps.CameraUpdateFactory;
@@ -48,6 +54,7 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -118,7 +125,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     TextView textViewInRidePromoName, tvTest,textViewInRideState;
     TextView textViewInRideDriverCarNumber, textViewInRideDriverName,textViewFinalDropLocationClick;
     LinearLayout buttonCallDriver,llDriverImage;
-    RelativeLayout llCancelRide;
+    RelativeLayout llCancelRide,backgroundTransparent;
     TextView lblVehiclePlate,tvPickup2,tvDropLoc,textViewPayAmount;
 
     CircleImageView imageViewInRideDriver;
@@ -164,6 +171,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
         textViewPayAmount = findViewById(R.id.textViewPayAmount);
         tvDropLoc = findViewById(R.id.tvDropLoc);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextregular);
+        tvDropLoc.setTypeface(typeface);
         tvPickup2 = findViewById(R.id.tvPickup2);
         lblVehiclePlate = findViewById(R.id.lblVehiclePlate);
 
@@ -181,6 +190,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         buttonCallDriver = findViewById(R.id.buttonCallDriver);
         llDriverImage = findViewById(R.id.llDriverImage);
          llCancelRide = findViewById(R.id.llCancelRide);
+        backgroundTransparent = findViewById(R.id.backgroundTransparent);
         vvBaseLine4 = findViewById(R.id.vvBaseLine4);
         imageViewInRideDriver = findViewById(R.id.imageViewInRideDriver);
         llPaymentMethod = findViewById(R.id.llPaymentMethod);
@@ -295,6 +305,47 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 startActivity(in);
             }
         });
+
+
+        if(bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED){
+            backgroundTransparent.setAlpha(1f);
+        } else if (bottomSheetBehavior.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
+            backgroundTransparent.animate().alpha(0f);
+        }
+
+        bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+
+            }
+
+            @Override
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+                if (slideOffset > 0.8) {
+                } else if (slideOffset > 0.7) {
+                    backgroundTransparent.setAlpha(1f);
+
+                } else if (slideOffset > 0.6) {
+                    backgroundTransparent.setAlpha(1f);
+                   // backgroundTransparent.setAlpha(0.7f);
+
+                } else if (slideOffset > 0.5) {
+                   // backgroundTransparent.setAlpha(0.5f);
+
+                } else if (slideOffset > 0.4) {
+                  //  backgroundTransparent.setAlpha(0.3f);
+
+                } else if (slideOffset > 0.2) {
+                  //  backgroundTransparent.setAlpha(0.2f);
+
+                } else if (slideOffset == 0.0) {
+                    backgroundTransparent.animate().alpha(0f);
+
+                }
+            }
+        });
+
+
     }
 
 
@@ -313,7 +364,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     llPaymentLayoutHgt =  llPaymentMethod.getMeasuredHeight() +  llCancelRide.getMeasuredHeight() + (vvBaseLine2.getMeasuredHeight()*14);
                 }
                 Log.d("HomeBehaviour FINAL",String.valueOf(totalSlidinghgt));
-                bottomSheetBehavior.setPeekHeight(totalSlidinghgt - llPaymentLayoutHgt);
+              //  bottomSheetBehavior.setPeekHeight(totalSlidinghgt - llPaymentLayoutHgt);
 
             }
         },1000);
@@ -485,7 +536,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 startShowingETA();
             }
         }
-        setPeekHeight();
+      //  setPeekHeight();
         getArrivingETA();
         //callApiFindDriver();
     }
@@ -1065,7 +1116,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions.snippet("");
         markerOptions.position(latLng);
         markerOptions.anchor(0.5f, 0.5f);
-        markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker_marker));
+        markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker));
         return map.addMarker(markerOptions);
     }
 
