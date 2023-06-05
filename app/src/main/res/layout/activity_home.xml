@@ -5,7 +5,12 @@
     android:layoutDirection="locale"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     tools:context=".activity.HomeActivity">
+
+
+
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -21,6 +26,7 @@
             app:layout_behavior="@string/appbar_scrolling_view_behavior"
             android:name="com.inride.android.common.TouchableMapFragment"
             app:defaultNavHost="true"/>
+
 
         <RelativeLayout
             android:id="@+id/relInternet"
@@ -49,7 +55,6 @@
 
 
         </RelativeLayout>
-
         <ImageView
             android:id="@+id/menuImgViewForNoInternet"
             android:layout_width="@dimen/_53sdp"
@@ -63,22 +68,38 @@
             android:layout_gravity="center_vertical"
             android:layout_marginStart="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_10sdp"/>
-
-
-        <ImageView
-            android:id="@+id/menuImgView"
-            android:layout_width="@dimen/_53sdp"
-            android:layout_height="@dimen/_53sdp"
+        <RelativeLayout
+            android:background="@drawable/white_transparent_drawable"
             app:layout_constraintTop_toBottomOf="@id/relInternet"
-            app:layout_constraintStart_toStartOf="parent"
-            android:padding="@dimen/_8sdp"
-            android:background="@drawable/shadow_circle"
-            android:src="@drawable/new_side_menu"
-            android:layout_gravity="center_vertical"
-            android:layout_marginStart="@dimen/_15sdp"
-            android:layout_marginTop="@dimen/_32sdp"/>
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_53sdp">
+            <ImageView
+                android:id="@+id/menuImgView"
+                android:layout_width="@dimen/_50sdp"
+                android:layout_height="@dimen/_50sdp"
+                android:padding="@dimen/_8sdp"
+                android:background="@drawable/shadow_circle"
+                android:src="@drawable/new_side_menu"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="@dimen/_10sdp" />
+            <TextView
+                android:id="@+id/txt_main_heading"
+                android:textSize="26dp"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="InRide"
+                android:layout_centerVertical="true"
+                android:layout_centerHorizontal="true"
+                android:textColor="@color/pink_new"/>
+        </RelativeLayout>
 
-        <include layout="@layout/layout_home_activity_initial"/>
+        <include layout="@layout/map_icon_show" />
+
+        <include
+
+            layout="@layout/layout_home_activity_initial"
+            />
         <include layout="@layout/layout_find_driver" />
         <include layout="@layout/layout_place_picker"
             android:layout_height="0dp"
@@ -87,11 +108,10 @@
             android:layout_width="match_parent"
             />
 
-
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-<!--    android:layout_gravity="start"-->
+    <!--    android:layout_gravity="start"-->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigationView"
         android:layout_width="wrap_content"
@@ -158,7 +178,7 @@
 
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="40px"
@@ -169,7 +189,7 @@
                         android:textSize="@dimen/_14sdp" />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="40px"

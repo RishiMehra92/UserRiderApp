@@ -18,7 +18,7 @@
         android:id="@+id/relativeLayoutConfirmBottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_40sdp"
+        android:layout_marginTop="@dimen/_10sdp"
         android:clickable="true"
         android:focusable="true">
 
@@ -102,7 +102,7 @@
                                 android:paddingStart="@dimen/_7sdp"
                                 android:paddingEnd="@dimen/_7sdp"
                                 android:singleLine="true"
-                                android:textColor="@color/editprofile"
+                                android:textColor="@color/black"
                                 android:textColorHint="@color/greyText"
                                 android:textSize="@dimen/_13sdp" />
 

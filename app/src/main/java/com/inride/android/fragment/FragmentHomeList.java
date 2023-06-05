@@ -45,6 +45,7 @@ public class FragmentHomeList extends Fragment {
         View rootView = inflater.inflate(R.layout.fragment_home_list, container, false);
         recyclerHomeList = rootView.findViewById(R.id.recyclerHomeList);
         RecyclerView.LayoutManager lm = new LinearLayoutManager(getContext());
+        recyclerHomeList.setNestedScrollingEnabled(false);
         recyclerHomeList.setLayoutManager(lm);
 
 

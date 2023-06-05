@@ -147,6 +147,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     LatLng moveCarInitialSource =  null;
     LatLng moveCarCurrentSource = null;
     LatLng moveCarDestination = null;
+    LinearLayout ll_Chat;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -185,6 +186,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llPaymentMethod = findViewById(R.id.llPaymentMethod);
         llDropLocationFinal = findViewById(R.id.llDropLocationFinal);
         rrUpdateFare = findViewById(R.id.rrUpdateFare);
+        ll_Chat = findViewById(R.id.ll_Chat);
 
 
         rrUpdateFare.setOnClickListener(new View.OnClickListener() {
@@ -280,6 +282,19 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 e.printStackTrace();
             }
         }
+
+
+        ll_Chat.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
+                in.putExtra("engagementId",engagementID+"");
+                in.putExtra("customerID",lastEngagementInfo.getUserId()+"");
+                in.putExtra("DriverID",lastEngagementInfo.getDriverId()+"");
+                in.putExtra("customerName",lastEngagementInfo.getUserName()+"");
+                startActivity(in);
+            }
+        });
     }
 
 
@@ -663,9 +678,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                     if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
                                                         callApiOpenStreetPolyline(moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
                                                     }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-                                                        callApiOpenStreetPolyline(moveCarCurrentSource,moveCarDestination,moveCarDestination,false);
+                                                        callApiOpenStreetPolyline(moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
                                                     }else{
-                                                        callApiOpenStreetPolyline(moveCarCurrentSource,moveCarDestination,moveCarDestination,false);
+                                                        callApiOpenStreetPolyline(moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
                                                     }
                                                 }
                                             },5000);
@@ -1074,10 +1089,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 Location prevLoc = new Location("service Provider");
                 prevLoc.setLatitude(destination.latitude);
                 prevLoc.setLongitude(destination.longitude);
-
+                Log.i("newDest", "" + prevLoc.toString());
                 Location newLoc = new Location("service Provider");
                 newLoc.setLatitude(source.latitude);
                 newLoc.setLongitude(source.longitude);
+                Log.i("newSource", "" + newLoc.toString());
 
                 float rotation = prevLoc.bearingTo(newLoc);
                 driverLocationMarker.setRotation(rotation);
@@ -1098,7 +1114,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     polyDestinationLatitude = destination.latitude+"";
                     polyDestinationLongitude = destination.longitude+"";
                  }
-
+                Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
+                Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
 
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
 
@@ -1123,6 +1140,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 JSONObject routes = mArray.getJSONObject(0);
 
                                 List<LatLng> mLatLongListForPolyline = Utils.getLatLngListFromOSM(response.body().toString());
+
+
                                 if (mLatLongListForPolyline.size() > 0) {
                                     runOnUiThread(new Runnable() {
 
@@ -1157,8 +1176,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                                                 if(isZoomPerform) {
                                                     LatLngBounds.Builder builder = new LatLngBounds.Builder();
-                                                    builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-
+                                                    //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+                                                    Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
                                                     int bottom = 650;
                                                     mMap.setPadding(150, 150, 150, bottom);
                                                     Log.e("Google-Animater", "11");

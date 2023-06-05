@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/whereToLayout"
@@ -7,12 +8,8 @@
     android:layout_height="match_parent"
     android:layoutDirection="locale"
     android:layout_alignParentBottom="true"
-    android:elevation="2dp"
     android:visibility="visible">
-
-
     <!--app:layout_behavior="@string/top_sheet_behavior"-->
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/topBarAnimation"
         android:layout_width="match_parent"
@@ -20,6 +17,7 @@
         android:layout_gravity="top"
         android:clickable="false"
         android:elevation="2dp"
+        android:visibility="gone"
         android:orientation="vertical"
         app:layout_behavior="@string/top_sheet_behavior"
         >
@@ -47,7 +45,7 @@
                 app:layout_constraintTop_toTopOf="parent">
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:id="@+id/tvInternetMessageWhereTo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -120,7 +118,7 @@
 
 
                 <RelativeLayout
-                    android:id="@+id/relSourceWhereTo"
+                    android:id="@+id/relSourceWhereTos"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center_horizontal"
@@ -129,7 +127,7 @@
                     android:splitMotionEvents="false">
 
                     <ImageView
-                        android:id="@+id/imageViewSearchGPSIcon"
+                        android:id="@+id/imageViewSearchGPSIcons"
                         android:layout_width="17dp"
                         android:layout_height="17dp"
                         android:layout_centerVertical="true"
@@ -140,13 +138,13 @@
 
 
                     <EditText
-                        android:id="@+id/editTextSearchInitial"
+                        android:id="@+id/editTextSearchInitials"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_centerVertical="true"
                         android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_toStartOf="@+id/imgSetOnMapSource"
-                        android:layout_toEndOf="@+id/imageViewSearchGPSIcon"
+                        android:layout_toStartOf="@+id/imgSetOnMapSources"
+                        android:layout_toEndOf="@+id/imageViewSearchGPSIcons"
                         android:background="@color/transparent"
                         android:fontFamily="@font/ubermovetextregular"
                         android:gravity="center_vertical"
@@ -161,7 +159,7 @@
                         android:textSize="@dimen/_14sdp" />
 
                     <LinearLayout
-                        android:id="@+id/imgSetOnMapSource"
+                        android:id="@+id/imgSetOnMapSources"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:layout_alignParentEnd="true"
@@ -170,7 +168,7 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:id="@+id/imgCloseSource"
+                            android:id="@+id/imgCloseSources"
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:layout_alignParentEnd="true"
@@ -206,7 +204,7 @@
                 app:layout_constraintTop_toBottomOf="@+id/ll_pickup">
 
                 <RelativeLayout
-                    android:id="@+id/relDestinationWhereTo"
+                    android:id="@+id/relDestinationWhereTos"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center_horizontal"
@@ -215,7 +213,7 @@
                     android:splitMotionEvents="false">
 
                     <ImageView
-                        android:id="@+id/imageViewSearchInital"
+                        android:id="@+id/imageViewSearchInitals"
                         android:layout_width="17dp"
                         android:layout_height="17dp"
                         android:layout_centerVertical="true"
@@ -226,12 +224,12 @@
 
 
                     <EditText
-                        android:id="@+id/editTextSearchDestInitial"
+                        android:id="@+id/editTextSearchDestInitials"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_toStartOf="@+id/imgSetOnMapDestination"
-                        android:layout_toEndOf="@+id/imageViewSearchInital"
+                        android:layout_toStartOf="@+id/imgSetOnMapDestinations"
+                        android:layout_toEndOf="@+id/imageViewSearchInitals"
                         android:background="@color/transparent"
                         android:fontFamily="@font/ubermovetextregular"
                         android:gravity="center_vertical"
@@ -247,7 +245,7 @@
                         android:textSize="@dimen/_14sdp" />
 
                     <LinearLayout
-                        android:id="@+id/imgSetOnMapDestination"
+                        android:id="@+id/imgSetOnMapDestinations"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:layout_alignParentEnd="true"
@@ -256,7 +254,7 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:id="@+id/imgCloseDestination"
+                            android:id="@+id/imgCloseDestinations"
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:layout_alignParentEnd="true"
@@ -291,7 +289,6 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/slidingLayoutInital"
         android:layout_width="match_parent"
@@ -301,14 +298,14 @@
         app:layout_behavior="@string/bottom_sheet_behavior">
 
         <ImageView
-            android:id="@+id/imgCurrentLocation"
+            android:id="@+id/imgCurrentLocationss"
             android:layout_width="@dimen/_40sdp"
             android:layout_height="@dimen/_40sdp"
             android:layout_marginEnd="@dimen/_10sdp"
             android:background="@drawable/ripple_circler_current"
             android:elevation="2dp"
             android:foreground="?android:attr/selectableItemBackground"
-            android:visibility="invisible"
+            android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
@@ -319,11 +316,10 @@
             android:id="@+id/ggg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_5sdp"
             android:orientation="vertical"
             android:visibility="visible"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/imgCurrentLocation">
+          >
 
 
             <RelativeLayout
@@ -341,10 +337,11 @@
                     app:layout_constraintStart_toStartOf="parent">
 
                     <RelativeLayout
+                        android:id="@+id/rr_whereTOBackground"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="@drawable/rounded_dialog"
-                        android:elevation="10dp">
+                        >
 
 
                         <View
@@ -364,11 +361,15 @@
                             android:orientation="vertical">
 
 
+
+
                             <RelativeLayout
                                 android:id="@+id/llWhereTo"
+                                android:animateLayoutChanges="true"
                                 android:layout_width="match_parent"
                                 android:layout_height="@dimen/_46sdp"
                                 android:layout_marginTop="6dp"
+                                android:visibility="visible"
                                 android:orientation="horizontal"
                                 android:splitMotionEvents="false">
 
@@ -433,7 +434,7 @@
                                             android:scaleType="centerInside" />
 
                                         <TextView
-        android:layoutDirection="locale"
+                                            android:layoutDirection="locale"
                                             android:id="@+id/txt_newScheduleView"
                                             android:layout_width="match_parent"
                                             android:layout_height="match_parent"
@@ -450,7 +451,7 @@
                                             android:visibility="visible" />
 
                                         <TextView
-        android:layoutDirection="locale"
+                                            android:layoutDirection="locale"
                                             android:id="@+id/txt_scheduleTimeView"
                                             android:layout_width="match_parent"
                                             android:layout_height="wrap_content"
@@ -470,6 +471,216 @@
 
 
                             </RelativeLayout>
+
+                            <TextView
+                                android:id="@+id/textScheduleTimeDate"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_centerHorizontal="true"
+                                android:fontFamily="@font/ubermovetextbold"
+                                android:gravity="center_vertical"
+                                android:layoutDirection="locale"
+                                android:text="@string/assigning_state_edit_text_hint"
+                                android:textAllCaps="false"
+                                android:layout_marginTop="6dp"
+                                android:visibility="gone"
+                                android:textColor="@color/black"
+                                android:textSize="22dp" />
+
+
+                            <ImageView
+                                android:id="@+id/imgCollepseSheet"
+                                android:layout_width="@dimen/_25sdp"
+                                android:layout_height="@dimen/_25sdp"
+                                android:layout_marginStart="@dimen/_10sdp"
+                                android:layout_alignParentStart="true"
+                                android:layout_marginTop="6dp"
+                                android:background="@drawable/ripple_arrow_current"
+                                android:elevation="2dp"
+                                android:scaleType="centerInside"
+                                android:foreground="?android:attr/selectableItemBackground"
+                                android:visibility="gone"
+                               />
+
+
+                            <LinearLayout
+                                android:id="@+id/llWhereSourceForBottoms"
+                                android:animateLayoutChanges="true"
+                                android:layout_below="@+id/imgCollepseSheet"
+                                android:layout_width="match_parent"
+                                android:layout_height="50dp"
+                                android:layout_marginStart="@dimen/_5sdp"
+                                android:layout_marginTop="10dp"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:visibility="gone"
+                                android:orientation="horizontal"
+                                app:layout_constraintTop_toTopOf="parent">
+
+
+                                <RelativeLayout
+                                    android:id="@+id/relSourceWhereTo"
+
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:layout_gravity="center_horizontal"
+                                    android:layout_marginStart="@dimen/_5sdp"
+                                    android:background="@drawable/bg_grey_corner"
+                                    android:splitMotionEvents="false">
+
+                                    <ImageView
+                                        android:id="@+id/imageViewSearchGPSIcon"
+                                        android:layout_width="17dp"
+                                        android:layout_height="17dp"
+                                        android:layout_centerVertical="true"
+                                        android:layout_gravity="center_vertical"
+                                        android:layout_marginStart="@dimen/_12sdp"
+                                        android:src="@drawable/ic_source_front"
+                                        android:tag="mwar" />
+
+
+                                    <EditText
+                                        android:id="@+id/editTextSearchInitial"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:layout_centerVertical="true"
+                                        android:layout_marginStart="@dimen/_10sdp"
+                                        android:layout_toStartOf="@+id/imgSetOnMapSource"
+                                        android:layout_toEndOf="@+id/imageViewSearchGPSIcon"
+                                        android:background="@color/transparent"
+                                        android:fontFamily="@font/ubermovetextregular"
+                                        android:gravity="center_vertical"
+                                        android:hint="@string/set_pickup_location"
+                                        android:inputType="text|textNoSuggestions"
+                                        android:paddingEnd="20dp"
+                                        android:singleLine="true"
+                                        android:textColor="@color/black"
+                                        android:textColorHint="@color/text_color_hint"
+                                        android:textCursorDrawable="@drawable/cursor_black"
+                                        android:textDirection="locale"
+                                        android:textSize="@dimen/_14sdp" />
+
+                                    <LinearLayout
+                                        android:id="@+id/imgSetOnMapSource"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="match_parent"
+                                        android:layout_alignParentEnd="true"
+                                        android:layout_centerVertical="true"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+
+                                        <ImageView
+                                            android:id="@+id/imgCloseSource"
+                                            android:layout_width="24dp"
+                                            android:layout_height="24dp"
+                                            android:layout_alignParentEnd="true"
+                                            android:layout_centerVertical="true"
+                                            android:layout_marginEnd="@dimen/_5sdp"
+                                            android:padding="@dimen/_2sdp"
+                                            android:src="@drawable/ic_cross_internal"
+                                            android:tag="mwar"
+                                            android:visibility="gone" />
+
+                                        <ImageView
+                                            android:layout_width="30dp"
+                                            android:layout_height="30dp"
+                                            android:layout_marginEnd="@dimen/_6sdp"
+                                            android:padding="@dimen/_2sdp"
+                                            android:src="@drawable/ic_source_front"
+                                            android:tag="mwar" />
+                                    </LinearLayout>
+
+
+                                </RelativeLayout>
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:animateLayoutChanges="true"
+                                android:id="@+id/llWhereDestinationForBottoms"
+                                android:layout_width="match_parent"
+                                android:layout_below="@+id/llWhereSourceForBottoms"
+                                android:layout_height="50dp"
+                                android:layout_marginStart="@dimen/_5sdp"
+                                android:layout_marginEnd="@dimen/_5sdp"
+                                android:visibility="gone"
+                                android:layout_marginBottom="5dp"
+                                android:orientation="horizontal"
+                                android:splitMotionEvents="false"
+                                >
+
+                                <RelativeLayout
+                                    android:id="@+id/relDestinationWhereTo"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="match_parent"
+                                    android:layout_gravity="center_horizontal"
+                                    android:layout_marginStart="@dimen/_5sdp"
+                                    android:background="@drawable/bg_grey_corner"
+                                    android:splitMotionEvents="false">
+
+                                    <ImageView
+                                        android:id="@+id/imageViewSearchInital"
+                                        android:layout_width="17dp"
+                                        android:layout_height="17dp"
+                                        android:layout_centerVertical="true"
+                                        android:layout_gravity="center_vertical"
+                                        android:layout_marginStart="@dimen/_12sdp"
+                                        android:src="@drawable/ic_destination_front"
+                                        android:tag="mwar" />
+
+
+                                    <EditText
+                                        android:id="@+id/editTextSearchDestInitial"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:layout_marginStart="@dimen/_10sdp"
+                                        android:layout_toStartOf="@+id/imgSetOnMapDestination"
+                                        android:layout_toEndOf="@+id/imageViewSearchInital"
+                                        android:background="@color/transparent"
+                                        android:fontFamily="@font/ubermovetextregular"
+                                        android:gravity="center_vertical"
+                                        android:hint="@string/assigning_state_edit_text_hint"
+                                        android:imeOptions="actionDone"
+                                        android:inputType="text|textNoSuggestions"
+                                        android:paddingEnd="20dp"
+                                        android:singleLine="true"
+                                        android:textColor="@color/black"
+                                        android:textColorHint="@color/text_color_hint"
+                                        android:textCursorDrawable="@drawable/cursor_black"
+                                        android:textDirection="locale"
+                                        android:textSize="@dimen/_14sdp" />
+
+                                    <LinearLayout
+                                        android:id="@+id/imgSetOnMapDestination"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="match_parent"
+                                        android:layout_alignParentEnd="true"
+                                        android:layout_centerVertical="true"
+                                        android:gravity="center_vertical"
+                                        android:orientation="horizontal">
+
+                                        <ImageView
+                                            android:id="@+id/imgCloseDestination"
+                                            android:layout_width="24dp"
+                                            android:layout_height="24dp"
+                                            android:layout_alignParentEnd="true"
+                                            android:layout_centerVertical="true"
+                                            android:layout_marginEnd="@dimen/_5sdp"
+                                            android:padding="@dimen/_2sdp"
+                                            android:src="@drawable/ic_cross_internal"
+                                            android:tag="mwar"
+                                            android:visibility="gone" />
+
+                                        <ImageView
+                                            android:layout_width="30dp"
+                                            android:layout_height="30dp"
+                                            android:layout_marginEnd="@dimen/_6sdp"
+                                            android:padding="@dimen/_2sdp"
+                                            android:src="@drawable/ic_destination_front"
+                                            android:tag="mwar" />
+
+                                    </LinearLayout>
+
+                                </RelativeLayout>
+                            </LinearLayout>
 
 
                         </RelativeLayout>
@@ -518,12 +729,71 @@
 
                 </LinearLayout>
 
+                <LinearLayout
+                    android:id="@+id/llSearchView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/white"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/llSearchResult"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginStart="@dimen/_40sdp"
+                        android:layout_marginTop="@dimen/_5sdp"
+                        android:layout_marginEnd="@dimen/_40sdp"
+                        android:background="@drawable/bg_grey_corner"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:padding="3dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_centerVertical="true"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_white_corner"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layoutDirection="locale"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:fontFamily="@font/ubermovetextbold"
+                                android:gravity="center"
+                                android:paddingTop="@dimen/_5sdp"
+                                android:paddingBottom="@dimen/_5sdp"
+                                android:singleLine="true"
+                                android:text="@string/search_results"
+                                android:textColor="@color/black"
+                                android:textSize="@dimen/_14sdp"
+                                android:visibility="visible" />
+                        </LinearLayout>
+
+
+                    </LinearLayout>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recyclerAutoCompleteSearch"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="@dimen/_5sdp" />
+
+                </LinearLayout>
+
             </RelativeLayout>
 
 
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+
+
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/BottomDatePicker"
@@ -546,7 +816,7 @@
                 android:orientation="horizontal">
 
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
@@ -597,7 +867,7 @@
 
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/buttonScheduleTime"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -616,7 +886,7 @@
                 android:textSize="@dimen/_12sdp" />
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/cancelTxtView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -689,60 +959,7 @@
     </LinearLayout>
 
 
-    <LinearLayout
-        android:id="@+id/llSearchView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/white"
-        android:orientation="vertical"
-        android:visibility="gone">
 
-        <LinearLayout
-            android:id="@+id/llSearchResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginStart="@dimen/_40sdp"
-            android:layout_marginTop="@dimen/_5sdp"
-            android:layout_marginEnd="@dimen/_40sdp"
-            android:background="@drawable/bg_grey_corner"
-            android:gravity="center"
-            android:orientation="horizontal"
-            android:padding="3dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_centerVertical="true"
-                android:layout_weight="1"
-                android:background="@drawable/bg_white_corner"
-                android:orientation="horizontal">
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:fontFamily="@font/ubermovetextbold"
-                    android:gravity="center"
-                    android:paddingTop="@dimen/_5sdp"
-                    android:paddingBottom="@dimen/_5sdp"
-                    android:singleLine="true"
-                    android:text="@string/search_results"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_14sdp"
-                    android:visibility="visible" />
-            </LinearLayout>
-
-
-        </LinearLayout>
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerAutoCompleteSearch"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="@dimen/_5sdp" />
-
-    </LinearLayout>
 
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

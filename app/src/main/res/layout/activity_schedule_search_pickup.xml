@@ -60,15 +60,14 @@
 
 
                 <TextView
-        android:layoutDirection="locale"
                     android:id="@+id/textScheduleTimeDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
                     android:layout_centerInParent="true"
                     android:layout_marginEnd="10dp"
                     android:fontFamily="@font/ubermovetextbold"
                     android:gravity="center_vertical"
+                    android:layoutDirection="locale"
                     android:text="@string/assigning_state_edit_text_hint"
                     android:textAllCaps="false"
                     android:textColor="@color/black"

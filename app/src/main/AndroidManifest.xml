@@ -33,9 +33,20 @@
         android:theme="@style/Theme.Bee"
         tools:targetApi="31">
         <activity
+            android:name=".activity.ChatActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+            <!--<intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>-->
+        </activity>
+        <activity
             android:name=".activity.SelectCountryActivity"
             android:exported="false"
-            android:screenOrientation="portrait"/>
+            android:screenOrientation="portrait" />
 
         <receiver
             android:name=".Hyper.receiver.CheckoutBroadcastReceiver"
@@ -67,12 +78,10 @@
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
-
         <activity
             android:name=".activity.Login.OTPConfirmScreen"
             android:exported="true"
             android:screenOrientation="portrait" />
-
         <activity
             android:name=".activity.Login.LoginMobileActivity"
             android:exported="true"
@@ -87,7 +96,7 @@
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
-            <intent-filter>
+             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />

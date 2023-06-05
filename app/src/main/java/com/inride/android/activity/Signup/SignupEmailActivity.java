@@ -303,7 +303,7 @@ public class SignupEmailActivity extends BaseActivity {
                                 Preferences.save(mContext, Preferences.EmailVerify, emailVerify);
                                 // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
                                 Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
-
+                                Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
 
                                 Gson gson = new Gson();
                                 String json = gson.toJson(response.body());
@@ -415,6 +415,7 @@ public class SignupEmailActivity extends BaseActivity {
                             Preferences.save(mContext, Preferences.EmailVerify,emailVerify);
                             // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
                             Preferences.save(mContext, Preferences.USER_IMAGE,userImage);
+                            Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
 
 
                             Gson gson = new Gson();
