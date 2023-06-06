@@ -756,6 +756,8 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
                     public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
                         try {
                             if (response.body().getFlag() == 200) {
+                                Gson gson = new Gson();
+                                String successResponse = gson.toJson(response.body());
                                 mCurrency = response.body().getCurrency();
                                 recyclerViewVehicle.setVisibility(View.VISIBLE);
                                 vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,

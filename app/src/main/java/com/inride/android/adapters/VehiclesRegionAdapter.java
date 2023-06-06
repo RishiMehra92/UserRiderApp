@@ -124,7 +124,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.black));
             holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.black));
             holder.imgTime.setVisibility(View.VISIBLE);
-            holder.tvETA.setText(region.getRideTime() + " " + mContext.getResources().getString(R.string.min));
+            holder.tvETA.setText(region.getNearestDriverEta() + " " + mContext.getResources().getString(R.string.min));
             holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
             if (region.isSelected()) {
                 holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));

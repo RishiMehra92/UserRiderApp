@@ -10,7 +10,12 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
@@ -22,6 +27,7 @@ import android.transition.AutoTransition;
 import android.transition.TransitionManager;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -88,6 +94,7 @@ import com.inride.android.Models.settingModel.BiddingText;
 import com.inride.android.Models.startbid.RideRequestDriverList;
 import com.inride.android.R;
 import com.inride.android.RdieCancel.RideCancellationActivity;
+import com.inride.android.Utils.ASSL;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Utils.Utils;
 import com.inride.android.adapters.VehiclesRegionAdapter;
@@ -149,6 +156,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     int totalSlidinghgt = 0;
     int llPaymentLayoutHgt = 0;
 
+    String Time_toReac="0";
+
     RelativeLayout llDropLocationFinal;
     RelativeLayout rrUpdateFare;
     LatLng moveCarInitialSource =  null;
@@ -191,7 +200,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llDriverImage = findViewById(R.id.llDriverImage);
          llCancelRide = findViewById(R.id.llCancelRide);
         backgroundTransparent = findViewById(R.id.backgroundTransparent);
-        vvBaseLine4 = findViewById(R.id.vvBaseLine4);
+       // vvBaseLine4 = findViewById(R.id.vvBaseLine4);
         imageViewInRideDriver = findViewById(R.id.imageViewInRideDriver);
         llPaymentMethod = findViewById(R.id.llPaymentMethod);
         llDropLocationFinal = findViewById(R.id.llDropLocationFinal);
@@ -465,8 +474,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
             if (currentStatus == 2) {
                 rrUpdateFare.setVisibility(View.VISIBLE);
+                llCancelRide.setVisibility(View.GONE);
             }else{
                 rrUpdateFare.setVisibility(View.GONE);
+                llCancelRide.setVisibility(View.VISIBLE);
             }
 
 
@@ -503,7 +514,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
             if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 llCancelRide.setVisibility(View.VISIBLE);
-                vvBaseLine4.setVisibility(View.VISIBLE);
+              //  vvBaseLine4.setVisibility(View.VISIBLE);
                 startShowingETA();
                 Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Arriving");
@@ -512,7 +523,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 startService(i);
             }else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 llCancelRide.setVisibility(View.VISIBLE);
-                vvBaseLine4.setVisibility(View.VISIBLE);
+             //   vvBaseLine4.setVisibility(View.VISIBLE);
                 textViewInRideState.setText(getResources().getString(R.string.arrived_at_pickup));
 
                 LocationModel locationModel = new LocationModel(mContext);
@@ -532,7 +543,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
             }else{
                 llCancelRide.setVisibility(View.GONE);
-                vvBaseLine4.setVisibility(View.GONE);
+              //  vvBaseLine4.setVisibility(View.GONE);
                 startShowingETA();
             }
         }
@@ -678,6 +689,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 try {
                                     JSONObject mDataObj = jObj.getJSONObject("data");
                                     int total = (int) Math.ceil(mDataObj.getDouble("ride_time"));
+                                    Time_toReac = String.valueOf(total);
                                     if (currentStatus == 1) {
 
                                         textViewInRideState.setText(getResources().getString(R.string.arriving_in, String.valueOf(total)));
@@ -1107,8 +1119,46 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions.snippet("");
         markerOptions.position(latLng);
         markerOptions.anchor(0.5f, 0.5f);
-        markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_destination_marler));
+        markerOptions.zIndex(2.0f);
+        markerOptions.icon(BitmapDescriptorFactory.fromBitmap(
+                getArriveTextBitmap(mContext, "Arrived by "+Time_toReac+" min", 15)));
+       // markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_destination_marler));
         return map.addMarker(markerOptions);
+    }
+    public Bitmap getArriveTextBitmap(final Context context, String text, final int fontSize) {
+// ic_centre_pin_big
+        final TextView textView = new TextView(context);
+        String textToWrite = text==null?"--":text;
+        textView.setText(textToWrite);
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        //textView.setGravity(Gravity.CENTER | Gravity.CENTER);
+        textView.setTypeface(typeface);
+        final Rect boundsText = new Rect();
+        int width = (int)(220.0f * 0.85 * 2);
+        int height = (int)(100.0f * 0.85 * 2);
+
+        final Bitmap.Config conf = Bitmap.Config.ARGB_8888;
+        final Bitmap bmpText = Bitmap.createBitmap(width, height, conf);
+
+        final Paint paint = textView.getPaint();
+        paint.getTextBounds(textToWrite, 0, textView.length(), boundsText);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setColor(Color.WHITE);
+        paint.setStyle(Paint.Style.FILL);
+
+
+        final Canvas canvasText = new Canvas(bmpText);
+        Drawable shape = context.getResources().getDrawable(R.drawable.arrived_marker_ic);
+        shape.setBounds(0, 0, bmpText.getWidth(), bmpText.getHeight());
+        shape.draw(canvasText);
+        if(text!=null){
+            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (25f*2), paint);
+        }else{
+            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (25f*2), paint);
+
+        }
+        return bmpText;
     }
 
     public Marker addCustomerPointA(GoogleMap map, LatLng latLng) {
@@ -1116,19 +1166,72 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions.snippet("");
         markerOptions.position(latLng);
         markerOptions.anchor(0.5f, 0.5f);
-        markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker));
+        markerOptions.zIndex(2.0f);
+        markerOptions.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, Time_toReac, 16)));
+      //  markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker));
         return map.addMarker(markerOptions);
+    }
+
+    public Bitmap getTextBitmap(final Context context, String text, final int fontSize) {
+// ic_centre_pin_big
+        float scale = Math.min(ASSL.Xscale(), ASSL.Yscale());
+        final TextView textView = new TextView(context);
+        String textToWrite = text==null?"--":text;
+        textView.setText(textToWrite);
+
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        textView.setTypeface(typeface);
+        textView.setPadding(0,5,0,0);
+        final Rect boundsText = new Rect();
+        int width = (int)(57.0f * 0.85 * 2);
+        int height = (int)(95.0f * 0.85 * 2);
+
+        final Bitmap.Config conf = Bitmap.Config.ARGB_8888;
+        final Bitmap bmpText = Bitmap.createBitmap(width, height, conf);
+
+        final Paint paint = textView.getPaint();
+        paint.getTextBounds(textToWrite, 0, textView.length(), boundsText);
+        paint.setTextAlign(Paint.Align.CENTER);
+        paint.setColor(Color.WHITE);
+
+        final Canvas canvasText = new Canvas(bmpText);
+
+        Drawable shape = context.getResources().getDrawable(R.drawable.marker_pink);
+        shape.setBounds(0, 5, bmpText.getWidth(), bmpText.getHeight());
+        shape.draw(canvasText);
+        if(text!=null){
+            String minsText = context.getString(R.string.min).toUpperCase();
+            try{
+                minsText = Math.round(Double.parseDouble(text)) > 1 ? context.getString(R.string.mins).toUpperCase() : context.getString(R.string.min).toUpperCase();
+            } catch (Exception e){
+                e.printStackTrace();
+            }
+            int extraMargin = text.equalsIgnoreCase("-") ? (int)(50f*2):0;
+            canvasText.drawText(minsText, canvasText.getWidth() / 2, (int)(23f*2) + boundsText.height() + extraMargin, paint);
+            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (20f*2), paint);
+
+        }else{
+            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (23f*2), paint);
+
+        }
+        return bmpText;
     }
 
 
     private void callApiOpenStreetPolyline(LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-
                 clearCustomerMarkers();
-                addCustomerMarker(addCustomerPointA(mMap,source));
-                addCustomerMarker(addCustomerPointB(mMap,destination));
-
+                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                    addCustomerMarker(addCustomerPointA(mMap,source));
+                }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
+                   // addCustomerMarker(addCustomerPointA(mMap,source));
+                    //addCustomerMarker(addCustomerPointB(mMap,destination));
+                }else{
+                   // addCustomerMarker(addCustomerPointA(mMap,source));
+                    addCustomerMarker(addCustomerPointB(mMap,destination));
+                }
                 if(!isZoomPerform){
                     driverLocationMarker  = getAssignedDriverCarMarkerOptions(moveCarCurrentSource);
                     addCustomerMarker(driverLocationMarker);
@@ -1136,7 +1239,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     driverLocationMarker  = getAssignedDriverCarMarkerOptions(driverLatLng);
                     addCustomerMarker(driverLocationMarker);
                 }
-
                 Location prevLoc = new Location("service Provider");
                 prevLoc.setLatitude(destination.latitude);
                 prevLoc.setLongitude(destination.longitude);
@@ -1192,6 +1294,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                                 List<LatLng> mLatLongListForPolyline = Utils.getLatLngListFromOSM(response.body().toString());
 
+                                if(currentStatus != EngagementStatus.ARRIVED.getOrdinal()){
 
                                 if (mLatLongListForPolyline.size() > 0) {
                                     runOnUiThread(new Runnable() {
@@ -1240,6 +1343,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                         }
                                     });
                                 }
+
+                                }
+
                             }
                         }catch (Exception e){
                             e.printStackTrace();

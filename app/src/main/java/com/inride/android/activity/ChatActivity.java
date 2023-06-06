@@ -253,7 +253,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                             if(jsonArray != null && jsonArray.length() > 0){
                                 for (int i=0;i<jsonArray.length();i++){
                                     JSONObject jsonObject1 = jsonArray.getJSONObject(i);
-                                    threadId = jsonObject1.getInt("thread")+"";
+                                   threadId = jsonObject1.getInt("thread")+"";
                                     HashMap<String, String> params = new HashMap<String, String>();
                                     params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
                                     params.put("thread", threadId);
