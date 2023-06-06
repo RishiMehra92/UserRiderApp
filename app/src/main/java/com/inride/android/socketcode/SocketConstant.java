@@ -6,7 +6,6 @@ public class SocketConstant {
     public static final String CHANNEL_NAME_WHILE_RIDE = "update_customer_ride_location";
     public static final String CHANNEL_NAME = "update_driver_location";
     public static final String CHANNEL_NAME_SEND_MESSAGE  = "send_message";
-    public static final String CHANNEL_NAME_CHATLIST  = "chatlist";
-    public static final String CHANNEL_NAME_LIST_MESSAGE = "list_of_message";
+     public static final String CHANNEL_NAME_LIST_MESSAGE = "list_of_message";
 
 }

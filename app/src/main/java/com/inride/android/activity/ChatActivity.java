@@ -110,8 +110,6 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
         Log.i("Akter--", "ChatList param=" + new JSONObject(params)+"");
 
-        MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_ChatList(
-                SocketConstant.CHANNEL_NAME_CHATLIST, new JSONObject(params), 11);
 
     }
 
@@ -141,13 +139,6 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         recyclerChatList.setAdapter(chatAdapter);
         rr_back = findViewById(R.id.rr_back);
         txt_userName.setText(customerName);
-
-
-
-
-
-
-
 
 
         rr_back.setOnClickListener(new View.OnClickListener() {
@@ -243,29 +234,11 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                 });
 
 
-        MyApplication.REF_SMART_APPLICATION.getSocketManager()
-                .setEmitSuccessCallback_ChatList(new SocketManager.EmitSuccessCallback_ChatList() {
-                    @Override
-                    public void onEmitSuccessCallback_ChatList(JSONObject object) throws JSONException {
-                        Log.w("setEmitSuccessCallback_ChatList",  object.toString());
-                        try{
-                            JSONArray jsonArray = object.getJSONArray("thread");
-                            if(jsonArray != null && jsonArray.length() > 0){
-                                for (int i=0;i<jsonArray.length();i++){
-                                    JSONObject jsonObject1 = jsonArray.getJSONObject(i);
-                                    threadId = jsonObject1.getInt("thread")+"";
-                                    HashMap<String, String> params = new HashMap<String, String>();
-                                    params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
-                                    params.put("thread", threadId);
-                                    MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_ListOfMessages(
-                                            SocketConstant.CHANNEL_NAME_LIST_MESSAGE, new JSONObject(params), 11);
-                                }
-                            }
-                        }catch (Exception e){
-                            e.printStackTrace();
-                        }
-                    }
-                });
+        HashMap<String, String> params = new HashMap<String, String>();
+        params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
+        params.put("thread", engagementId);
+        MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_ListOfMessages(
+                SocketConstant.CHANNEL_NAME_LIST_MESSAGE, new JSONObject(params), 11);
     }
 
     public void sendDirectMessage(String directMsg){
