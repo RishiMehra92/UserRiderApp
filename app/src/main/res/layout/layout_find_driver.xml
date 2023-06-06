@@ -444,9 +444,8 @@
             android:id="@+id/slidingLayoutConfirm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_30sdp"
+            app:behavior_peekHeight="@dimen/_308sdp"
             app:behavior_hideable="false"
-            app:behavior_peekHeight="450dp"
             app:layout_behavior="@string/bottom_sheet_behavior">
 
 

@@ -194,7 +194,7 @@ import retrofit2.Response;
 
 public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         DrawerLayout.DrawerListener, IBaseLocationListener, GoogleMap.OnMarkerClickListener {
-
+    ShimmerFrameLayout shimmer_view_home;
     protected LocationManager locationManager;
     private ArrayList permissionsToRequest;
     private ArrayList permissions = new ArrayList();
@@ -645,7 +645,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         rr_whereTOBackground = findViewById(R.id.rr_whereTOBackground);
         topBehaviour = TopSheetBehavior.from(topBarAnimation);
 
-
+        shimmer_view_home = findViewById(R.id.shimmer_view_home);
+        shimmer_view_home.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
 
         //****** Find a driver ********//
         relativeFindDriver = findViewById(R.id.relativeFindDriver);
@@ -675,7 +676,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         selectedDateTxtv = findViewById(R.id.selected_date);
         shimmerLayout = findViewById(R.id.shimmer_view_container);
         shimmerLayout.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
-        behaviorConfirm.setPeekHeight(400 * 3);
+       // behaviorConfirm.setPeekHeight(400 * 3);
+        behaviorConfirm.setMaxHeight(600*3);
 
 
         //****** Place Picker ********//
@@ -1190,117 +1192,117 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
 
-                behaviorInitial.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
-                    @Override
-                    public void onStateChanged(@NonNull View bottomSheet, int newState) {
+        behaviorInitial.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
 
 
-                        if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-                            TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
-                            llWhereTo.animate().alpha(1.0f).start();
-                            llWhereDestinationForBottom.animate().alpha(0.0f).start();
-                            llWhereSourceForBottom.animate().alpha(0.0f).start();
-                            imgCollepseSheet.animate().alpha(0.0f).start();
-                            textScheduleTimeDate.animate().alpha(0.0f).start();
-                            Utils.hideKeyboard(HomeActivity.this);
-                            llWhereTo.setVisibility(View.VISIBLE);
-                            //  imgCurrentLocation.setVisibility(View.VISIBLE);
-                            llWhereSourceForBottom.setVisibility(View.GONE);
-                            llWhereDestinationForBottom.setVisibility(View.GONE);
-                            editTextSearchDestInitial.clearFocus();
-                            editTextSearchDestInitial.setText("");
+                if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+                    TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
+                    llWhereTo.animate().alpha(1.0f).start();
+                    llWhereDestinationForBottom.animate().alpha(0.0f).start();
+                    llWhereSourceForBottom.animate().alpha(0.0f).start();
+                    imgCollepseSheet.animate().alpha(0.0f).start();
+                    textScheduleTimeDate.animate().alpha(0.0f).start();
+                    Utils.hideKeyboard(HomeActivity.this);
+                    llWhereTo.setVisibility(View.VISIBLE);
+                    //  imgCurrentLocation.setVisibility(View.VISIBLE);
+                    llWhereSourceForBottom.setVisibility(View.GONE);
+                    llWhereDestinationForBottom.setVisibility(View.GONE);
+                    editTextSearchDestInitial.clearFocus();
+                    editTextSearchDestInitial.setText("");
 
-                            TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
-                            TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
-                        } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                            TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
-                            TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
-                            TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
+                    TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
+                    TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
+                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                    TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
+                    TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
+                    TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
 
-                            llWhereTo.animate().alpha(0.0f).start();
-                            llWhereDestinationForBottom.animate().alpha(1.0f).start();
-                            llWhereSourceForBottom.animate().alpha(1.0f).start();
-                            imgCollepseSheet.animate().alpha(1.0f).start();
-                            textScheduleTimeDate.animate().alpha(1.0f).start();
+                    llWhereTo.animate().alpha(0.0f).start();
+                    llWhereDestinationForBottom.animate().alpha(1.0f).start();
+                    llWhereSourceForBottom.animate().alpha(1.0f).start();
+                    imgCollepseSheet.animate().alpha(1.0f).start();
+                    textScheduleTimeDate.animate().alpha(1.0f).start();
 
-                            llWhereTo.setVisibility(View.GONE);
-                            //   imgCurrentLocation.setVisibility(View.GONE);
-                            llWhereSourceForBottom.setVisibility(View.VISIBLE);
-                            llWhereDestinationForBottom.setVisibility(View.VISIBLE);
-                            editTextSearchDestInitial.requestFocus();
-                            Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
-
-
-                        }
+                    llWhereTo.setVisibility(View.GONE);
+                    //   imgCurrentLocation.setVisibility(View.GONE);
+                    llWhereSourceForBottom.setVisibility(View.VISIBLE);
+                    llWhereDestinationForBottom.setVisibility(View.VISIBLE);
+                    editTextSearchDestInitial.requestFocus();
+                    Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
 
 
-                    }
-
-                    @Override
-                    public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+                }
 
 
-                        if (slideOffset > 0.8) {
-                            rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
-                        } else if (slideOffset > 0.7) {
-                            llWhereTo.setAlpha(0f);
-                            rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
-                            //  imgCurrentLocation.setAlpha(0f);
-                            llWhereDestinationForBottom.animate().alpha(1f).start();
-                            llWhereSourceForBottom.animate().alpha(1f).start();
-                            imgCollepseSheet.animate().alpha(1f).start();
-                            textScheduleTimeDate.animate().alpha(1f).start();
+            }
 
-                        } else if (slideOffset > 0.6) {
-                            llWhereTo.setVisibility(View.GONE);
-                            llWhereDestinationForBottom.setVisibility(View.VISIBLE);
-                            llWhereSourceForBottom.setVisibility(View.VISIBLE);
-                            imgCollepseSheet.setVisibility(View.VISIBLE);
-                            textScheduleTimeDate.setVisibility(View.VISIBLE);
+            @Override
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
 
-                            //   imgCurrentLocation.setVisibility(View.GONE);
-                            llWhereTo.setAlpha(0.3f);
-                            //  imgCurrentLocation.setAlpha(0.1f);
-                            rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
-                            llWhereDestinationForBottom.animate().alpha(0.5f).start();
-                            llWhereSourceForBottom.animate().alpha(0.5f).start();
-                            imgCollepseSheet.animate().alpha(0.5f).start();
-                            textScheduleTimeDate.animate().alpha(0.5f).start();
-                        } else if (slideOffset > 0.5) {
-                            llWhereTo.setAlpha(0.5f);
-                            //  imgCurrentLocation.setAlpha(0.3f);
-                            llWhereDestinationForBottom.animate().alpha(0.5f).start();
-                            llWhereSourceForBottom.animate().alpha(0.5f).start();
-                            imgCollepseSheet.animate().alpha(0.5f).start();
-                            textScheduleTimeDate.animate().alpha(0.5f).start();
-                        } else if (slideOffset > 0.4) {
-                            llWhereTo.setAlpha(0.7f);
-                            //  imgCurrentLocation.setAlpha(0.5f);
-                            llWhereDestinationForBottom.animate().alpha(0.4f).start();
-                            llWhereSourceForBottom.animate().alpha(0.4f).start();
-                            imgCollepseSheet.animate().alpha(0.4f).start();
-                            textScheduleTimeDate.animate().alpha(0.4f).start();
-                            rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
 
-                        } else if (slideOffset > 0.2) {
-                            llWhereTo.setAlpha(1f);
-                            //  imgCurrentLocation.setAlpha(0.7f);
-                            llWhereDestinationForBottom.animate().alpha(0.2f).start();
-                            llWhereSourceForBottom.animate().alpha(0.2f).start();
-                            imgCollepseSheet.animate().alpha(0.2f).start();
-                            textScheduleTimeDate.animate().alpha(0.2f).start();
-                            rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
-                        } else if (slideOffset == 0.0) {
-                            llWhereTo.animate().alpha(1f);
-                            rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
-                            //  imgCurrentLocation.animate().alpha(1f);
-                            llWhereDestinationForBottom.animate().alpha(0f).start();
-                            llWhereSourceForBottom.animate().alpha(0f).start();
-                            imgCollepseSheet.animate().alpha(0f).start();
-                            textScheduleTimeDate.animate().alpha(0f).start();
-                        }
-                    }
-                });
+                if (slideOffset > 0.8) {
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
+                } else if (slideOffset > 0.7) {
+                    llWhereTo.setAlpha(0f);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
+                    //  imgCurrentLocation.setAlpha(0f);
+                    llWhereDestinationForBottom.animate().alpha(1f).start();
+                    llWhereSourceForBottom.animate().alpha(1f).start();
+                    imgCollepseSheet.animate().alpha(1f).start();
+                    textScheduleTimeDate.animate().alpha(1f).start();
+
+                } else if (slideOffset > 0.6) {
+                    llWhereTo.setVisibility(View.GONE);
+                    llWhereDestinationForBottom.setVisibility(View.VISIBLE);
+                    llWhereSourceForBottom.setVisibility(View.VISIBLE);
+                    imgCollepseSheet.setVisibility(View.VISIBLE);
+                    textScheduleTimeDate.setVisibility(View.VISIBLE);
+
+                    //   imgCurrentLocation.setVisibility(View.GONE);
+                    llWhereTo.setAlpha(0.3f);
+                    //  imgCurrentLocation.setAlpha(0.1f);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                    llWhereDestinationForBottom.animate().alpha(0.5f).start();
+                    llWhereSourceForBottom.animate().alpha(0.5f).start();
+                    imgCollepseSheet.animate().alpha(0.5f).start();
+                    textScheduleTimeDate.animate().alpha(0.5f).start();
+                } else if (slideOffset > 0.5) {
+                    llWhereTo.setAlpha(0.5f);
+                    //  imgCurrentLocation.setAlpha(0.3f);
+                    llWhereDestinationForBottom.animate().alpha(0.5f).start();
+                    llWhereSourceForBottom.animate().alpha(0.5f).start();
+                    imgCollepseSheet.animate().alpha(0.5f).start();
+                    textScheduleTimeDate.animate().alpha(0.5f).start();
+                } else if (slideOffset > 0.4) {
+                    llWhereTo.setAlpha(0.7f);
+                    //  imgCurrentLocation.setAlpha(0.5f);
+                    llWhereDestinationForBottom.animate().alpha(0.4f).start();
+                    llWhereSourceForBottom.animate().alpha(0.4f).start();
+                    imgCollepseSheet.animate().alpha(0.4f).start();
+                    textScheduleTimeDate.animate().alpha(0.4f).start();
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+
+                } else if (slideOffset > 0.2) {
+                    llWhereTo.setAlpha(1f);
+                    //  imgCurrentLocation.setAlpha(0.7f);
+                    llWhereDestinationForBottom.animate().alpha(0.2f).start();
+                    llWhereSourceForBottom.animate().alpha(0.2f).start();
+                    imgCollepseSheet.animate().alpha(0.2f).start();
+                    textScheduleTimeDate.animate().alpha(0.2f).start();
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                } else if (slideOffset == 0.0) {
+                    llWhereTo.animate().alpha(1f);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                    //  imgCurrentLocation.animate().alpha(1f);
+                    llWhereDestinationForBottom.animate().alpha(0f).start();
+                    llWhereSourceForBottom.animate().alpha(0f).start();
+                    imgCollepseSheet.animate().alpha(0f).start();
+                    textScheduleTimeDate.animate().alpha(0f).start();
+                }
+            }
+        });
 
         behaviorInitial.removeBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
@@ -2315,8 +2317,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void callHomeTabList( ) {
+        shimmer_view_home.startShimmer();
+        shimmer_view_home.setVisibility(View.VISIBLE);
         if (MyApplication.getInstance().isOnline()) {
             try {
+
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
@@ -2336,6 +2341,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             }else{
                                 if(response.body().getFlag() == 200){
                                     // Add home tab list
+                                    shimmer_view_home.stopShimmer();
+                                    shimmer_view_home.setVisibility(View.GONE);
                                     homeTabListModel.addAll(response.body().getData());
 
                                     if(homeTabListModel != null && homeTabListModel.size()>0){
@@ -2881,6 +2888,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             Gson gson = new GsonBuilder().create();
             homeTabListModel = gson.fromJson(Preferences.get(mContext, Preferences.KEY_HOME_TAB_LIST), new TypeToken<List<Datum>>() {
             }.getType());
+            shimmer_view_home.setVisibility(View.GONE);
 
             if(viewPagerAdapter == null){
                 viewPagerAdapter = new ViewPagerAdapter(mContext,getSupportFragmentManager(),
@@ -3080,6 +3088,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         shimmerLayout.setVisibility(View.GONE);
                         try {
                             if (response.body().getFlag() == 200) {
+                                Gson gson = new Gson();
+                                String successResponse = gson.toJson(response.body());
                                 mCurrency = response.body().getCurrency();
                                 recyclerViewVehicle.setVisibility(View.VISIBLE);
                                 vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
