@@ -110,8 +110,6 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
         Log.i("Akter--", "ChatList param=" + new JSONObject(params)+"");
 
-        MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_ChatList(
-                SocketConstant.CHANNEL_NAME_CHATLIST, new JSONObject(params), 11);
 
     }
 
