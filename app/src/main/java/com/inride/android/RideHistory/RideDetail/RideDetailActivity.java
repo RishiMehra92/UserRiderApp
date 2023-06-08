@@ -36,6 +36,7 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.SplashScreenActivity;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
@@ -380,7 +381,15 @@ public class RideDetailActivity extends BaseActivity {
                 @Override
                 public void run() {
 
-                    AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                    Intent intent = new Intent(mContext, SessionExpiredActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    mContext.startActivity(intent);
+                    finish();
+                    overridePendingTransition(
+                            R.anim.left_in,
+                            R.anim.left_out);
+
+                   /* AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
                     builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
                     builder.setCancelable(false);
                     builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
@@ -403,7 +412,7 @@ public class RideDetailActivity extends BaseActivity {
                     });
 
                     AlertDialog alertDialog = builder.create();
-                    alertDialog.show();
+                    alertDialog.show();*/
                 }
             });
 

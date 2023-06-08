@@ -41,6 +41,7 @@ import com.inride.android.Models.FetchAddressModel;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.SplashScreenActivity;
 import com.inride.android.adapters.HomePlaceAdapter;
 import com.inride.android.adapters.SavedPlaceAdapter;
@@ -634,8 +635,15 @@ public class ScheduleSearchPickupPlaceActivity extends BaseActivity {
 
                 @Override
                 public void run() {
+                    Intent intent = new Intent(mContext, SessionExpiredActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    mContext.startActivity(intent);
+                    finish();
+                    overridePendingTransition(
+                            R.anim.left_in,
+                            R.anim.left_out);
 
-                    AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                    /*AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
                     builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
                     builder.setCancelable(false);
                     builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
@@ -658,7 +666,7 @@ public class ScheduleSearchPickupPlaceActivity extends BaseActivity {
                     });
 
                     AlertDialog alertDialog = builder.create();
-                    alertDialog.show();
+                    alertDialog.show();*/
                 }
             });
 

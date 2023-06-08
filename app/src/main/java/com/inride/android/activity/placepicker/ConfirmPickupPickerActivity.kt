@@ -24,7 +24,6 @@ import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener
 import com.google.gson.JsonObject
-import org.json.JSONObject
 import com.inride.android.HomeUtil
 import com.inride.android.Models.RequestRideModel
 import com.inride.android.R
@@ -33,11 +32,12 @@ import com.inride.android.Utils.Utils
 import com.inride.android.activity.BaseActivity
 import com.inride.android.activity.HomeActivity
 import com.inride.android.activity.LookingForDriverActivity
-import com.inride.android.activity.SplashScreenActivity
+import com.inride.android.activity.SessionExpiredActivity
 import com.inride.android.common.Preferences
 import com.inride.android.home.placepicker.MapType
 import com.inride.android.retrofit.ApiClient
 import com.inride.android.retrofit.ApiInterface
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -513,7 +513,12 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
     try {
       Preferences.clearPreference(this)
       runOnUiThread {
-        val builder = AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT)
+
+        val intent = Intent(this, SessionExpiredActivity::class.java)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
+       /* val builder = AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT)
         builder.setMessage(this.getResources().getString(R.string.your_login_session_expired))
           .setTitle(this.getResources().getString(R.string.alert))
         builder.setCancelable(false)
@@ -538,7 +543,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
           }
         }
         val alertDialog = builder.create()
-        alertDialog.show()
+        alertDialog.show()*/
       }
 
       //TODO commented branch.io

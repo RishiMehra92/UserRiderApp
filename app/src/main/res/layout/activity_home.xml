@@ -69,6 +69,7 @@
             android:layout_marginStart="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_10sdp"/>
         <RelativeLayout
+            android:id="@+id/rr_blur_toolbar"
             android:background="@drawable/white_transparent_drawable"
             app:layout_constraintTop_toBottomOf="@id/relInternet"
             android:layout_width="match_parent"

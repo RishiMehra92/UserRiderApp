@@ -67,7 +67,9 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.view.animation.BounceInterpolator;
 import android.view.animation.Interpolator;
 import android.view.inputmethod.InputMethodManager;
@@ -305,7 +307,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView tvPlaceNameOnSetOnMap, tvPlaceAddressOnSetOnMap;
     TextView btnConfirmDestinationOnSetOnMap;
     TextView btnConfirmNoRegionOnSetOnMap;
-    LinearLayout llDataFounOnSetOnMap, llNoLocationOnSetOnMap;
+    RelativeLayout llDataFounOnSetOnMap, llNoLocationOnSetOnMap;
+    RelativeLayout rr_blur_toolbar;
     ImageView btnMyLocationOnSetOnMap, btnBackOnSetOnMap;
     TextView tvNoPlaceFoundTitle, tvNoPlaceFoundSubTitle;
     ImageView markerSadowImageView, markerImage;
@@ -691,6 +694,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llDataFounOnSetOnMap = findViewById(R.id.llDataFounOnSetOnMap);
         llNoLocationOnSetOnMap = findViewById(R.id.llNoLocationOnSetOnMap);
         btnMyLocationOnSetOnMap = findViewById(R.id.btnMyLocationOnSetOnMap);
+        rr_blur_toolbar = findViewById(R.id.rr_blur_toolbar);
         btnBackOnSetOnMap = findViewById(R.id.btnBackSetOnMap);
         tvNoPlaceFoundTitle = findViewById(R.id.tvNoPlaceFoundTitle);
         tvNoPlaceFoundSubTitle = findViewById(R.id.tvNoPlaceFoundSubTitle);
@@ -728,6 +732,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         Place.Field.ADDRESS_COMPONENTS
                 )
         );
+
+
         placeAutocomplete.setOnPlaceSelectedListener(new PlaceSelectionListener() {
             @Override
             public void onError(@NonNull Status status) {
@@ -814,6 +820,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         btnBackOnSetOnMap.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+
+
+
+                drawerLayout.setFitsSystemWindows(true);
+
+                imgCurrentLocation.setVisibility(View.VISIBLE);
+                rr_blur_toolbar.setVisibility(View.VISIBLE);
                 if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE){
                     llPlacePickerMain.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.VISIBLE);
@@ -1843,16 +1856,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 800, null);
             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
             btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_location));
+            btnConfirmNoRegionOnSetOnMap.setText(getString(R.string.confirm_location));
         }else{
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 18));
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 15.0f), 800, null);
 
             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
             btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_destination));
+            btnConfirmNoRegionOnSetOnMap.setText(getString(R.string.confirm_destination));
         }
     }
 
     public void setOnMapSourceClick(){
+        imgCurrentLocation.setVisibility(View.GONE);
+        rr_blur_toolbar.setVisibility(View.GONE);
         manageState = ApiResponseFlags.OPEN_PLACE_SOURCE;; // Open Set on Map click on source
         Utils.hideKeyboard(HomeActivity.this);
         isPickUp = true;
@@ -1860,6 +1877,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void setOnMapDestinationClick(){
+
+        //drawerLayout.setFitsSystemWindows(false);
+        imgCurrentLocation.setVisibility(View.GONE);
+        rr_blur_toolbar.setVisibility(View.GONE);
         manageState = ApiResponseFlags.OPEN_PLACE_DEST; // Open Set on Map click on destination
         Utils.hideKeyboard(HomeActivity.this);
         /*isPickUp = false;
@@ -1945,9 +1966,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 float dis = Utils.distanceFrom_in_Km(currentLatitude,currentLongitude,mMap.getCameraPosition().target.latitude,mMap.getCameraPosition().target.longitude);
                 Log.e("cameramoveeee","testset"+dis);
                 if(dis > 200){
-                    imgCurrentLocation.setVisibility(View.VISIBLE);
+                   // imgCurrentLocation.setVisibility(View.VISIBLE);
                 }else{
-                    imgCurrentLocation.setVisibility(View.INVISIBLE);
+                  //  imgCurrentLocation.setVisibility(View.INVISIBLE);
                 }
             }
         };
@@ -2537,7 +2558,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 @Override
                 public void run() {
 
-                    AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                    Intent intent = new Intent(mContext, SessionExpiredActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    mContext.startActivity(intent);
+                    finish();
+                    overridePendingTransition(
+                            R.anim.left_in,
+                            R.anim.left_out);
+
+                    /*AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
                     builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
                     builder.setCancelable(false);
                     builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
@@ -2560,7 +2589,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     });
 
                     AlertDialog alertDialog = builder.create();
-                    alertDialog.show();
+                    alertDialog.show();*/
                 }
             });
 
@@ -3762,24 +3791,41 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onResponse(Call<GetCurrenCityModel> call, Response<GetCurrenCityModel> response) {
                         shimmerCOntrainstViewLayout.setVisibility(View.GONE);
+
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
                         if(response.body().getFlag() == 143){
                             selectedPlaceSetOnMap = response.body().getToAddressName();
                             llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
                             llNoLocationOnSetOnMap.setVisibility(View.GONE);
                             if(isPickUp){
+                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
                                 String[] addressTitle = response.body().getToAddressName().split(",");
                                 tvPlaceNameOnSetOnMap.setText(addressTitle[0]);
                                 tvPlaceAddressOnSetOnMap.setText(response.body().getToAddressName());
                             }else{
+                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
                                 tvPlaceNameOnSetOnMap.setText(response.body().getFromAddressName());
                                 tvPlaceAddressOnSetOnMap.setText(response.body().getFromAddressName());
                             }
                         }else if(response.body().getFlag() == 151){
+                            if(isPickUp) {
+                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_source_notavailable));
+                            }
+                            else{
+                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
+                            }
                             llDataFounOnSetOnMap.setVisibility(View.GONE);
                             llNoLocationOnSetOnMap.setVisibility(View.VISIBLE);
                             tvNoPlaceFoundTitle.setText(getString(R.string.bee_not_available));
                             tvNoPlaceFoundSubTitle.setText(getString(R.string.bee_select_another_resion));
                         }else if(response.body().getFlag() == 152){
+                            if(isPickUp) {
+                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_source_notavailable));
+                            }else{
+                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_destination_notavailable));
+
+                            }
                             llDataFounOnSetOnMap.setVisibility(View.GONE);
                             llNoLocationOnSetOnMap.setVisibility(View.VISIBLE);
                             tvNoPlaceFoundTitle.setText(response.body().getMsg());

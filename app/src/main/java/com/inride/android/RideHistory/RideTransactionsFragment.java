@@ -46,6 +46,7 @@ import com.inride.android.RideHistory.RideDetail.RideDetailActivity;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.android.activity.HomeActivity;
+import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.SplashScreenActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.retrofit.ApiClient;
@@ -239,7 +240,13 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 				@Override
 				public void run() {
 
-					AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+
+					Intent intent = new Intent(mContext, SessionExpiredActivity.class);
+					intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+					mContext.startActivity(intent);
+					activity.finish();
+
+					/*AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
 					builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
 					builder.setCancelable(false);
 					builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
@@ -262,7 +269,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 					});
 
 					AlertDialog alertDialog = builder.create();
-					alertDialog.show();
+					alertDialog.show();*/
 				}
 			});
 

@@ -1387,7 +1387,7 @@
 
 
     <string name="delete_account_ask">Delete your InRide account permanently?</string>
-    <string name="bee_not_available">Bee is not available in this region</string>
+    <string name="bee_not_available">InRide is not available in this region</string>
     <string name="bee_select_another_resion">Please select another region.</string>
     <string name="get_free_ride">Get free rides</string>
     <string name="your_promotion">Your promotions</string>
