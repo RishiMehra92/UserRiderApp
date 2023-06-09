@@ -73,7 +73,7 @@ public class RideCancellationActivity extends BaseActivity {
 
 
 	ScrollView scrollView;
-	LinearLayout linearLayoutMain;
+	RelativeLayout linearLayoutMain;
 
 	private ApiInterface apiInterface;
 	Context mContext = this;
@@ -111,7 +111,7 @@ public class RideCancellationActivity extends BaseActivity {
 
 		buttonCancelRide = (TextView) findViewById(R.id.buttonCancelRide);
 		scrollView = (ScrollView) findViewById(R.id.scrollView);
-		linearLayoutMain = (LinearLayout) findViewById(R.id.linearLayoutMain);
+		linearLayoutMain = (RelativeLayout) findViewById(R.id.linearLayoutMain);
 
 		apiInterface = ApiClient.getClient().create(ApiInterface.class);
 

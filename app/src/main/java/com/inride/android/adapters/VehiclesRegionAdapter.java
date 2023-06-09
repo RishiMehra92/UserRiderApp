@@ -132,7 +132,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                 holder.imgSeat.setImageResource(R.drawable.ic_people_new);
 
                 Animation move = AnimationUtils.loadAnimation(mContext,R.anim.slide_in_left);
-                move.setAnimationListener(new Animation.AnimationListener() {
+               /* move.setAnimationListener(new Animation.AnimationListener() {
                     @Override
                     public void onAnimationStart(Animation animation) {
                         holder.imageViewTab_new.setVisibility(View.VISIBLE);
@@ -148,8 +148,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                     public void onAnimationRepeat(Animation animation) {
 
                     }
-                });
-                holder.imageViewTab.startAnimation(move);
+                });*/
+              //  holder.imageViewTab.startAnimation(move);
 
             }
             else {
@@ -201,7 +201,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
 
 
-            @Override
+    @Override
     public int getItemCount() {
         return  regions.size();
     }

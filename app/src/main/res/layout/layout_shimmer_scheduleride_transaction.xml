@@ -6,8 +6,6 @@
     android:layoutDirection="locale"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical">
-
-
     <RelativeLayout
         android:paddingTop="@dimen/_12sdp"
         android:paddingStart="@dimen/_20sdp"
@@ -18,21 +16,20 @@
         android:clickable="true"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content">
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
 
-                <View
-                    android:id="@+id/imageViewType"
-                    android:layout_width="@dimen/_30sdp"
-                    android:layout_height="@dimen/_30sdp"
-                    android:background="@drawable/shimmer_rounded"
-                    android:visibility="visible">
+            <View
+                android:id="@+id/imageViewType"
+                android:layout_width="@dimen/_30sdp"
+                android:layout_height="@dimen/_30sdp"
+                android:background="@drawable/shimmer_rounded"
+                android:visibility="visible">
 
-                </View>
+            </View>
             <RelativeLayout
                 android:layout_weight="1"
                 android:layout_width="match_parent"
@@ -79,13 +76,9 @@
                     android:layout_width="@dimen/_50sdp"
                     android:layout_height="@dimen/_10sdp"
                     android:layout_marginTop="@dimen/_5sdp"
-                   />
+                    />
 
             </LinearLayout>
         </LinearLayout>
-
     </RelativeLayout>
-
-
-
 </LinearLayout>

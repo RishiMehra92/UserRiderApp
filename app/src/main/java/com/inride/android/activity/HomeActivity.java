@@ -283,8 +283,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RelativeLayout llNoRegionFound, relBottomConfirm, relativeLayoutSearchContainerNew;
     TextView tvNoRegionTitle;
     VehiclesRegionAdapter vehiclesRegionAdapter;
-    ConstraintLayout slidingLayoutConfirm;
+    ConstraintLayout slidingLayoutConfirm,slidingLayoutBottomConfirm;
     BottomSheetBehavior behaviorConfirm;
+    BottomSheetBehavior behaviorConfirmButton;
     TextView textViewDestSearchNew;
     RelativeLayout imgDestinationBack, imgDestinationRight;
     LinearLayout llPaymentDialog;
@@ -303,7 +304,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     // Place Picker Layout
     ConstraintLayout llPlacePickerMain;
     AutocompleteSupportFragment placeAutocomplete;
-    ConstraintLayout shimmerCOntrainstViewLayout;
+    ConstraintLayout shimmerCOntrainstViewLayout,shimmer_view_dialogFindDriverConfirm;
     TextView tvPlaceNameOnSetOnMap, tvPlaceAddressOnSetOnMap;
     TextView btnConfirmDestinationOnSetOnMap;
     TextView btnConfirmNoRegionOnSetOnMap;
@@ -661,6 +662,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         imgDestinationBack = findViewById(R.id.imgDestinationBack);
         imgDestinationRight = findViewById(R.id.imgDestinationRight);
         slidingLayoutConfirm = findViewById(R.id.slidingLayoutConfirm);
+        slidingLayoutBottomConfirm = findViewById(R.id.slidingLayoutBottomConfirm);
         llNoRegionFound = findViewById(R.id.llNoRegionFound);
         tvNoRegionTitle = findViewById(R.id.tvNoRegionTitle);
         relBottomConfirm = findViewById(R.id.relBottomConfirm);
@@ -672,6 +674,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         recyclerViewVehicle.setLayoutManager(mLayoutManager);
         behaviorConfirm = BottomSheetBehavior.from(slidingLayoutConfirm);
+        behaviorConfirmButton = BottomSheetBehavior.from(slidingLayoutBottomConfirm);
         tvBeePayment = findViewById(R.id.tvBeePayment);
         textViewOffersConfirm = findViewById(R.id.textViewOffersConfirm);
         llPaymentDialog = findViewById(R.id.llPaymentDialog);
@@ -681,12 +684,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         shimmerLayout.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
        // behaviorConfirm.setPeekHeight(400 * 3);
         behaviorConfirm.setMaxHeight(600*3);
+        behaviorConfirmButton.setMaxHeight(300*3);
 
 
         //****** Place Picker ********//
 
         llPlacePickerMain = findViewById(R.id.llPlacePickerMain);
         shimmerCOntrainstViewLayout = findViewById(R.id.shimmer_view_dialog);
+        shimmer_view_dialogFindDriverConfirm = findViewById(R.id.shimmer_view_dialogFindDriverConfirm);
         tvPlaceNameOnSetOnMap = findViewById(R.id.tvPlaceNameOnSetOnMap);
         tvPlaceAddressOnSetOnMap = findViewById(R.id.tvPlaceAddressOnSetOnMap);
         btnConfirmDestinationOnSetOnMap = findViewById(R.id.btnConfirmDestinationOnSetOnMap);
@@ -962,12 +967,35 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         behaviorConfirm.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {
+                if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                    behaviorConfirmButton.setHideable(true);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
 
+                }
+                else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+                    behaviorConfirmButton.setHideable(false);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
+                }
             }
 
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
                 imgDimmer.setAlpha(slideOffset);
+            }
+        }); behaviorConfirmButton.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+
+
+
+
+
+
+            }
+
+            @Override
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+
             }
         });
 
@@ -3088,6 +3116,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         if (MyApplication.getInstance().isOnline()) {
             shimmerLayout.setVisibility(View.VISIBLE);
+            shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
             recyclerViewVehicle.setVisibility(View.GONE);
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -3115,6 +3144,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
                         shimmerLayout.stopShimmer();
                         shimmerLayout.setVisibility(View.GONE);
+                        shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
                         try {
                             if (response.body().getFlag() == 200) {
                                 Gson gson = new Gson();
@@ -3160,6 +3190,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onFailure(Call<RegionFareModel> call, Throwable t) {
                         shimmerLayout.stopShimmer();
                         shimmerLayout.setVisibility(View.GONE);
+                        shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
                         t.printStackTrace();
                         Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
