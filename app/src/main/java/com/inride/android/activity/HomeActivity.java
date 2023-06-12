@@ -74,6 +74,7 @@ import android.view.animation.BounceInterpolator;
 import android.view.animation.Interpolator;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -297,6 +298,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     Dialog dialogOffer;
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
+    RelativeLayout rr_paymentView;
     int sessionId = 0;
     LinearLayout llWhereSourceForBottom,   llWhereDestinationForBottom ;
     ImageView imgCollepseSheet;
@@ -305,6 +307,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ConstraintLayout llPlacePickerMain;
     AutocompleteSupportFragment placeAutocomplete;
     ConstraintLayout shimmerCOntrainstViewLayout,shimmer_view_dialogFindDriverConfirm;
+    FrameLayout no_regionDriver_info_layout;
+    TextView tvNodriver_Title;
+    TextView btnChangeRegion;
     TextView tvPlaceNameOnSetOnMap, tvPlaceAddressOnSetOnMap;
     TextView btnConfirmDestinationOnSetOnMap;
     TextView btnConfirmNoRegionOnSetOnMap;
@@ -681,6 +686,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llamount = findViewById(R.id.llamount);
         selectedDateTxtv = findViewById(R.id.selected_date);
         shimmerLayout = findViewById(R.id.shimmer_view_container);
+        rr_paymentView = findViewById(R.id.rr_paymentView);
         shimmerLayout.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
        // behaviorConfirm.setPeekHeight(400 * 3);
         behaviorConfirm.setMaxHeight(600*3);
@@ -690,7 +696,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         //****** Place Picker ********//
 
         llPlacePickerMain = findViewById(R.id.llPlacePickerMain);
-        shimmerCOntrainstViewLayout = findViewById(R.id.shimmer_view_dialog);
+        no_regionDriver_info_layout = findViewById(R.id.no_regionDriver_info_layout);
+        tvNodriver_Title = findViewById(R.id.tvNodriver_Title);
+        btnChangeRegion = findViewById(R.id.btnChangeRegion);
         shimmer_view_dialogFindDriverConfirm = findViewById(R.id.shimmer_view_dialogFindDriverConfirm);
         tvPlaceNameOnSetOnMap = findViewById(R.id.tvPlaceNameOnSetOnMap);
         tvPlaceAddressOnSetOnMap = findViewById(R.id.tvPlaceAddressOnSetOnMap);
@@ -925,6 +933,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onClick(View view) {
                 whereToInitialScreen();
             }
+        }); btnChangeRegion.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                whereToInitialScreen();
+            }
         });
 
         imgDestinationRight.setOnClickListener(new View.OnClickListener() {
@@ -981,6 +994,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
                 imgDimmer.setAlpha(slideOffset);
+
+                behaviorConfirmButton.setDraggable(true);
             }
         }); behaviorConfirmButton.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
@@ -1829,6 +1844,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     private void openWhereToBotoomSheet(){
         try {
+            no_regionDriver_info_layout.setVisibility(View.GONE);
             isPickUp = false;
             isBottomSheetSlide = true;
             behaviorInitial.setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -1852,6 +1868,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         menuImgView.setVisibility(View.VISIBLE);
         txt_main_heading.setVisibility(View.VISIBLE);
         relativeFindDriver.setVisibility(View.GONE);
+        no_regionDriver_info_layout.setVisibility(View.GONE);
         if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline.remove();
         }
@@ -3145,12 +3162,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         shimmerLayout.stopShimmer();
                         shimmerLayout.setVisibility(View.GONE);
                         shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
+                        Gson gsons = new Gson();
+                        String successResponses = gsons.toJson(response.body());
+                        //AmanShimmer
                         try {
                             if (response.body().getFlag() == 200) {
                                 Gson gson = new Gson();
                                 String successResponse = gson.toJson(response.body());
                                 mCurrency = response.body().getCurrency();
                                 recyclerViewVehicle.setVisibility(View.VISIBLE);
+                                rr_paymentView.setVisibility(View.VISIBLE);
                                 vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                         (ArrayList<Region>) response.body().getRegions(),
                                         response.body().getCurrency());
@@ -3180,6 +3201,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 }
                             } else if (response.body().getFlag() == 401) {
                                 logoutUser();
+                            }else if (response.body().getFlag() == 204 || response.body().getFlag() == 205 || response.body().getFlag() == 206) {
+                                no_regionDriver_info_layout.setVisibility(View.VISIBLE);
+                                tvNodriver_Title.setText(response.body().getMessage());
                             }
                         } catch (Exception e) {
                             e.printStackTrace();

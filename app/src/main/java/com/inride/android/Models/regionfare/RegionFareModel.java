@@ -16,6 +16,10 @@ private List<Driver> drivers;
 @SerializedName("currency")
 @Expose
 private String currency;
+
+@SerializedName("message")
+@Expose
+private String message;
 @SerializedName("distance_unit")
 @Expose
 private String distanceUnit;
@@ -70,7 +74,15 @@ public DropLocationInfo getDropLocationInfo() {
 return dropLocationInfo;
 }
 
-public void setDropLocationInfo(DropLocationInfo dropLocationInfo) {
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public void setDropLocationInfo(DropLocationInfo dropLocationInfo) {
 this.dropLocationInfo = dropLocationInfo;
 }
 
