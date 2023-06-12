@@ -634,13 +634,13 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical">
-                            <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                            <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                            <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                            <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                            <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                            <include layout="@layout/layout_shimmer_scheduleride_transaction" />
-                            <include layout="@layout/layout_shimmer_scheduleride_transaction" />
+                            <include layout="@layout/layout_shimmer_carlist" />
+                            <include layout="@layout/layout_shimmer_carlist" />
+                            <include layout="@layout/layout_shimmer_carlist" />
+                            <include layout="@layout/layout_shimmer_carlist" />
+                            <include layout="@layout/layout_shimmer_carlist" />
+                            <include layout="@layout/layout_shimmer_carlist" />
+                            <include layout="@layout/layout_shimmer_carlist" />
                         </LinearLayout>
                     </com.facebook.shimmer.ShimmerFrameLayout>
 
