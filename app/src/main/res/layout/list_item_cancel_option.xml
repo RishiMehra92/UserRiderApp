@@ -4,34 +4,32 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="@dimen/_10sdp"
     android:layoutDirection="locale"
     android:background="@color/white"
     android:splitMotionEvents="false" >
 
     <RelativeLayout
+        android:id="@+id/relative1"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        >
+        android:layout_height="match_parent">
 
         <TextView
             android:id="@+id/textViewCancelOption"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_centerVertical="true"
-            android:layout_marginStart="@dimen/_10sdp"
             android:layout_marginEnd="@dimen/_40sdp"
-            android:fontFamily="@font/ubermovetextsemibold"
+            android:layout_toStartOf="@+id/imageViewCancelOptionCheck"
+            android:fontFamily="@font/ubermovetextregular"
             android:gravity="center_vertical"
-            android:layoutDirection="locale"
+            android:padding="16dp"
             android:text="@string/driver_is_late"
-            android:textColor="@color/text_color"
-            android:textSize="15dp" />
+            android:textColor="@color/black"
+            android:textSize="18dp" />
 
         <ImageView
             android:id="@+id/imageViewCancelOptionCheck"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
             android:layout_alignParentRight="true"
              android:layout_centerVertical="true"
             android:layout_marginEnd="@dimen/_10sdp"
@@ -39,5 +37,13 @@
             android:tag="mwar"
              />
     </RelativeLayout>
+
+    <View
+        android:layout_below="@+id/relative1"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="15dp"
+        android:layout_marginEnd="20dp"
+        android:background="@color/grey_light" />
 
 </LinearLayout>

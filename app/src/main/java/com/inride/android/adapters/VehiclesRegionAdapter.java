@@ -102,12 +102,12 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             }else{
                 holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
             }
-            holder.relOfferFare.setVisibility(View.VISIBLE);
+          //  holder.relOfferFare.setVisibility(View.VISIBLE);
         } else {
-            holder.tvSeatsValue.setVisibility(View.GONE);
-            holder.imgSeat.setVisibility(View.GONE);
+           // holder.tvSeatsValue.setVisibility(View.GONE);
+          //  holder.imgSeat.setVisibility(View.GONE);
             holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
-            holder.relOfferFare.setVisibility(View.GONE);
+         //   holder.relOfferFare.setVisibility(View.GONE);
         }
 
 
@@ -115,9 +115,12 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
             holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
             holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
-            holder.imgTime.setVisibility(View.GONE);
+          //  holder.imgTime.setVisibility(View.GONE);
             holder.tvETA.setText("Busy");
-            holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
+            holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
+            holder.relative_Shedow.setVisibility(View.VISIBLE);
+            holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
+          //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
         } else {
 
             holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.black));
@@ -125,14 +128,15 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.black));
             holder.imgTime.setVisibility(View.VISIBLE);
             holder.tvETA.setText(region.getNearestDriverEta() + " " + mContext.getResources().getString(R.string.min));
-            holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
+            holder.relative_Shedow.setVisibility(View.GONE);
+           // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
             if (region.isSelected()) {
                 holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
                 holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
                 holder.imgSeat.setImageResource(R.drawable.ic_people_new);
 
                 Animation move = AnimationUtils.loadAnimation(mContext,R.anim.slide_in_left);
-                move.setAnimationListener(new Animation.AnimationListener() {
+               /* move.setAnimationListener(new Animation.AnimationListener() {
                     @Override
                     public void onAnimationStart(Animation animation) {
                         holder.imageViewTab_new.setVisibility(View.VISIBLE);
@@ -148,8 +152,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                     public void onAnimationRepeat(Animation animation) {
 
                     }
-                });
-                holder.imageViewTab.startAnimation(move);
+                });*/
+              //  holder.imageViewTab.startAnimation(move);
 
             }
             else {
@@ -201,7 +205,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
 
 
-            @Override
+    @Override
     public int getItemCount() {
         return  regions.size();
     }
@@ -223,7 +227,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     static class ViewHolder extends RecyclerView.ViewHolder {
         public RelativeLayout relative;
         public ImageView imageViewTab;
-        RelativeLayout relOfferFare;
+        RelativeLayout relOfferFare,relative_Shedow;
         public ImageView imageViewTab_new;
         public ImageView imageViewSelected;
         public TextView tvETA, textViewVehicleName, tvVehicleFare, tvOfferTag;
@@ -239,6 +243,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             tvSeatsValue =  itemView.findViewById(R.id.tvSeatsValue);
             relOfferFare =  itemView.findViewById(R.id.relOfferFare);
             relative = (RelativeLayout) itemView.findViewById(R.id.relative);
+            relative_Shedow = (RelativeLayout) itemView.findViewById(R.id.relative_Shedow);
             imageViewTab = (ImageView) itemView.findViewById(R.id.imageViewTab);
             imageViewTab_new = (ImageView) itemView.findViewById(R.id.imageViewTab_new);
             imageViewSelected = (ImageView) itemView.findViewById(R.id.imageViewSelected);

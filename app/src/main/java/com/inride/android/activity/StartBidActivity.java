@@ -816,7 +816,15 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 @Override
                 public void run() {
 
-                    AlertDialog.Builder builder = new AlertDialog.Builder(mContext, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                    Intent intent = new Intent(mContext, SessionExpiredActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    mContext.startActivity(intent);
+                    finish();
+                    overridePendingTransition(
+                            R.anim.left_in,
+                            R.anim.left_out);
+
+                   /* AlertDialog.Builder builder = new AlertDialog.Builder(mContext, AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
                     builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
                     builder.setCancelable(false);
                     builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
@@ -839,7 +847,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     });
 
                     AlertDialog alertDialog = builder.create();
-                    alertDialog.show();
+                    alertDialog.show();*/
                 }
             });
 

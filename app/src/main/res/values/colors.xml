@@ -11,6 +11,7 @@
     <color name="nl_white_dark">#E0E0E0</color>
     <color name="white">#FFFFFF</color>
     <color name="greyview">#d3d4dc</color>
+    <color name="greyview_transparent">#60D3D4DC</color>
     <color name="greyviewwhere">#F9FAFB</color>
     <color name="grey_light">#CCC3C3</color>
     <color name="icon_tint">#818391</color>

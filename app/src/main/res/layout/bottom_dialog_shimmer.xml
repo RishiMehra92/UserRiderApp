@@ -6,13 +6,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/white"
     android:layoutDirection="locale"
-    android:layout_height="match_parent">
+    android:layout_gravity="center"
+    android:layout_height="250dp">
 
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/shimmer_view_container"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
+        android:layout_height="match_parent"
         android:orientation="vertical"
         app:duration="2000"
         tools:ignore="MissingConstraints">
@@ -20,10 +20,11 @@
         <FrameLayout
             android:id="@+id/info_layout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:visibility="visible"
             android:background="@drawable/rounded_dialog"
             app:layout_constraintBottom_toBottomOf="parent">
+
             <LinearLayout
                 android:id="@+id/ll_showLocationRegion"
                 android:layout_width="match_parent"
@@ -81,18 +82,19 @@
                     tools:text="@string/confirm_destination"
                     />
             </LinearLayout>
-            <LinearLayout
+
+            <RelativeLayout
                 android:id="@+id/ll_Success"
                 android:visibility="visible"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_gravity="center"
-                android:orientation="vertical"
                 android:layout_marginEnd="16dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginBottom="15dp"
                 android:layout_marginTop="15dp"
                 >
+
                 <TextView
                     android:layoutDirection="locale"
                     android:id="@+id/text_view_place_name"
@@ -106,7 +108,9 @@
                     android:layout_marginBottom="10dp"
                     />
                 <RelativeLayout
+                    android:layout_below="@+id/text_view_place_name"
                     android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/_10sdp"
                     android:layout_height="wrap_content">
                     <TextView
                         android:layoutDirection="locale"
@@ -145,7 +149,7 @@
                         android:visibility="gone"
                         android:singleLine="true"
                         android:layout_marginTop="5dp"
-                        android:textColor="@color/grey_dark"
+                        android:textColor="@color/icon_tint"
                         android:layout_marginStart="10dp"
                         android:textSize="@dimen/_14sdp"
                         android:fontFamily="@font/ubermovetextmedium"
@@ -156,25 +160,25 @@
 
 
 
+
                 <TextView
                     android:layoutDirection="locale"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:paddingTop="@dimen/_13sdp"
-                    android:paddingBottom="@dimen/_13sdp"
-                    android:layout_marginTop="@dimen/_30sdp"
+                    android:layout_weight="1"
                     android:background="@drawable/button_capsule_gray"
-                    android:textColor="@color/background"
-                    android:textSize="14sp"
-                    android:textStyle="normal"
                     android:clickable="true"
-                    android:text="@string/confirm_destination"
-                    />
-            </LinearLayout>
+                    android:layout_marginTop="@dimen/_30sdp"
+                    android:fontFamily="@font/ubermovetextbold"
+                    android:gravity="center"
+                    android:layout_gravity="bottom"
+                    android:paddingTop="@dimen/_12sdp"
+                    android:paddingBottom="@dimen/_12sdp"
+                    android:layout_alignParentBottom="true"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_16sdp"
+                    android:visibility="visible" />
+            </RelativeLayout>
 
 
 
@@ -190,4 +194,5 @@
 
         </FrameLayout>
     </com.facebook.shimmer.ShimmerFrameLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>
