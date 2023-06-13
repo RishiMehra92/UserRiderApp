@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DesignSurface">
     <option name="filePathToZoomLevelMap">
@@ -71,6 +72,7 @@
         <entry key="app/src/main/res/layout/activity_wallet_balance.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/adapter_country.xml" value="0.26927083333333335" />
         <entry key="app/src/main/res/layout/adapter_feedback_reason.xml" value="0.335" />
+        <entry key="app/src/main/res/layout/adapter_item_google_search.xml" value="0.27447916666666666" />
         <entry key="app/src/main/res/layout/adapter_item_saved_place.xml" value="0.26614583333333336" />
         <entry key="app/src/main/res/layout/adapter_language.xml" value="0.26927083333333335" />
         <entry key="app/src/main/res/layout/bottom_dialog_shimmer.xml" value="0.26614583333333336" />

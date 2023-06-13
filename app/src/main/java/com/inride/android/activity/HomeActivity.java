@@ -2082,7 +2082,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 }
             };
-            findDriverETATimer.scheduleAtFixedRate(findDriverETATimerTaskETA, 10000, 10000);
+            findDriverETATimer.scheduleAtFixedRate(findDriverETATimerTaskETA, 30000, 30000);
         } catch (Exception e) {
             e.printStackTrace();
         }

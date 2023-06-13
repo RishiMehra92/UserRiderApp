@@ -1,8 +1,6 @@
 package com.inride.android.NewSchedule;
 
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.location.Address;
@@ -42,8 +40,6 @@ import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.BaseActivity;
 import com.inride.android.activity.SessionExpiredActivity;
-import com.inride.android.activity.SplashScreenActivity;
-import com.inride.android.adapters.HomePlaceAdapter;
 import com.inride.android.adapters.SavedPlaceAdapter;
 import com.inride.android.common.Preferences;
 import com.inride.android.common.Utils;
@@ -62,7 +58,6 @@ import retrofit2.Response;
 public class ScheduleSearchPickupPlaceActivity extends BaseActivity {
 
 
-    HomePlaceAdapter recentPlaceScreenAdapter;
     RecyclerView  recyclerRecentPlace,recyclerSavedPlace,recyclerAutoCompleteSearch;
 
     Context mContext = this;

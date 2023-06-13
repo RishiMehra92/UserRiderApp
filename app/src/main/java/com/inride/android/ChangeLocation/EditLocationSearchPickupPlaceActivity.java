@@ -1,9 +1,7 @@
 package com.inride.android.ChangeLocation;
 
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Address;
 import android.location.Geocoder;
@@ -50,8 +48,6 @@ import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.ArrvingDriverActivity;
 import com.inride.android.activity.SessionExpiredActivity;
-import com.inride.android.activity.SplashScreenActivity;
-import com.inride.android.adapters.HomePlaceAdapter;
 import com.inride.android.adapters.SavedPlaceAdapter;
 import com.inride.android.common.Preferences;
 import com.inride.android.common.Utils;
@@ -71,7 +67,6 @@ import retrofit2.Response;
 public class EditLocationSearchPickupPlaceActivity extends AppCompatActivity  {
 
 
-    HomePlaceAdapter recentPlaceScreenAdapter;
     RecyclerView  recyclerRecentPlace,recyclerSavedPlace,recyclerAutoCompleteSearch;
 
     Context mContext = this;

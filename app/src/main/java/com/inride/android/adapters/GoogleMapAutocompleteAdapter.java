@@ -41,7 +41,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 
-public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMapAutocompleteAdapter.HomePlaceHolder>{
+public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMapAutocompleteAdapter.GoggleAutoHolder>{
 
     private Context context;
 
@@ -60,7 +60,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
         }
     }
 
-    public static class HomePlaceHolder extends RecyclerView.ViewHolder {
+    public static class GoggleAutoHolder extends RecyclerView.ViewHolder {
 
         TextView textViewSearchName, textViewSearchAddress;
         ImageView imageViewType, imgSaveLocation,imgSaved;
@@ -68,7 +68,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
 
         int id;
 
-        public HomePlaceHolder(View v) {
+        public GoggleAutoHolder(View v) {
             super(v);
             textViewSearchName = v.findViewById(R.id.textViewSearchName);
             textViewSearchAddress = v.findViewById(R.id.textViewSearchAddress);
@@ -88,15 +88,15 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
 
 
     @Override
-    public HomePlaceHolder onCreateViewHolder(ViewGroup parent,
+    public GoggleAutoHolder onCreateViewHolder(ViewGroup parent,
                                               int viewType) {
         View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_item_google_search, parent, false);
-        HomePlaceHolder vh = new HomePlaceHolder(v);
+        GoggleAutoHolder vh = new GoggleAutoHolder(v);
         return vh;
     }
 
     @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
+    public void onBindViewHolder(@NonNull GoggleAutoHolder holder, int position) {
 
         if(searchResults.get(position).getDescription().contains(",")){
             String[] splitAddress = searchResults.get(position).getDescription().split(",");
@@ -122,6 +122,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
         holder.relative.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                Log.e("GoogleCLick","Click");
                if(sourceType.equals("source")){
 
                    Preferences.save(context, Preferences.KEY_SOURCE_LAT,searchResults.get(position).getLat()+"");
