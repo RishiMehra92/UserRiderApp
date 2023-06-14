@@ -1329,6 +1329,8 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
                                 i.putExtra("region_id", mRegionObj.getRegionId());
                                 startActivity(i);
                                 Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
+                            }else  if(jObj.getInt("flag") == 603){
+                                logoutUser();
                             }
                         } catch (Exception e) {
                             e.printStackTrace();

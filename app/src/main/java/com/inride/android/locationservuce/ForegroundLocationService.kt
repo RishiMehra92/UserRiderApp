@@ -11,10 +11,14 @@ import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import com.inride.android.Models.EventCurrentLocation
 import com.inride.android.R
 import com.inride.android.common.Preferences
 import com.inride.android.database.LocationModel
 import kotlinx.coroutines.*
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.NoSubscriberEvent
+import org.greenrobot.eventbus.Subscribe
 import java.util.*
 
 class ForegroundLocationService : Service() {
@@ -47,7 +51,7 @@ class ForegroundLocationService : Service() {
         builder.setSmallIcon(R.mipmap.ic_launcher)
         builder.setContentTitle("InRide")
         if(rideType.equals("Arriving")){
-            builder.setContentText("Your InRide will arrive in "+ driverETA+"minutes");
+            builder.setContentText("Your InRide will arrive in "+ driverETA+" minutes");
         }else if(rideType.equals("Arrived")){
             builder.setContentText(driverName+" arrived ("+driverCarPlate+") ");
         }else if(rideType.equals("Started")){
@@ -104,12 +108,31 @@ class ForegroundLocationService : Service() {
                             locationModel.longitude = it.longitude.toString()
                             locationModel.phone = Preferences.get(this@ForegroundLocationService,Preferences.USER_PHONE)
                             locationModel.insert(locationModel)
+
+                            val eventCurrentLocation = EventCurrentLocation()
+                            eventCurrentLocation.setCurrentLatitude(it.latitude)
+                            eventCurrentLocation.setCurrentLongitude(it.longitude)
+                            // Post the notification for an activity
+                            EventBus.getDefault().post(eventCurrentLocation)
+
+
                         }
                     }
                 })
         }
         return START_STICKY
 
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        EventBus.getDefault().register(this)
+    }
+
+    @Subscribe
+    fun onMessageEvent(deadEvent: NoSubscriberEvent?) {
+        // We're all done here
+        //EventBus.getDefault().unregister(this);
     }
 
     private fun notifyFragment(latitude:String,longitude:String){

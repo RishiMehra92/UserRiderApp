@@ -306,7 +306,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     // Place Picker Layout
     ConstraintLayout llPlacePickerMain;
     AutocompleteSupportFragment placeAutocomplete;
-    ConstraintLayout shimmerCOntrainstViewLayout,shimmer_view_dialogFindDriverConfirm;
+    ConstraintLayout shimmer_view_dialogFindDriverConfirm;
     FrameLayout no_regionDriver_info_layout;
     TextView tvNodriver_Title;
     TextView btnChangeRegion;
@@ -1084,9 +1084,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     imgSetOnMapDestination.setVisibility(View.VISIBLE);
                     imgSetOnMapSource.setVisibility(View.GONE);
-                    llSearchView.setVisibility(View.GONE);
-                    // linearRecentView.setVisibility(View.VISIBLE);
-                    imageViewSearchGPSIcon.setImageResource(R.drawable.ic_source_front);
+                     imageViewSearchGPSIcon.setImageResource(R.drawable.ic_source_front);
                     imageViewSearchInital.setImageResource(R.drawable.ic_search_black);
 
                     Log.e("setLocation", "1-" + editTextSearchInitial.getText().toString());
@@ -1130,13 +1128,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         }
                     } else {
                         imgCloseSource.setVisibility(View.GONE);
-                        llSearchView.setVisibility(View.GONE);
+                        //llSearchView.setVisibility(View.GONE);
                         //  linearRecentView.setVisibility(View.VISIBLE);
                         //   setvisibilityRecentList();
                     }
                 } else {
                     imgCloseSource.setVisibility(View.GONE);
-                    llSearchView.setVisibility(View.GONE);
+                    //llSearchView.setVisibility(View.GONE);
                     // linearRecentView.setVisibility(View.VISIBLE);
                     // setvisibilityRecentList();
                 }
@@ -3809,7 +3807,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private void callGetCityApiOnSetOnMap(Double selectedLat,Double selectLong) {
         selectedLatSetOnMap = selectedLat;
         selectedLongSetOnMap = selectLong;
-        shimmerCOntrainstViewLayout.setVisibility(View.VISIBLE);
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -3845,7 +3842,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<GetCurrenCityModel>() {
                     @Override
                     public void onResponse(Call<GetCurrenCityModel> call, Response<GetCurrenCityModel> response) {
-                        shimmerCOntrainstViewLayout.setVisibility(View.GONE);
 
                         Gson gson = new Gson();
                         String successResponse = gson.toJson(response.body());
@@ -3890,14 +3886,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<GetCurrenCityModel> call, Throwable t) {
-                        shimmerCOntrainstViewLayout.setVisibility(View.GONE);
                         t.printStackTrace();
                         Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                     }
                 });
             } catch (Exception e) {
-                shimmerCOntrainstViewLayout.setVisibility(View.GONE);
                 e.printStackTrace();
             }
         }

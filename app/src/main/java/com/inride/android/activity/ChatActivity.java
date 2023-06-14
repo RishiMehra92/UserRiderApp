@@ -16,6 +16,7 @@ import android.widget.TextView;
 import com.google.android.flexbox.FlexDirection;
 import com.google.android.flexbox.FlexboxLayoutManager;
 import com.google.android.flexbox.JustifyContent;
+import com.inride.android.Hyper.common.Constants;
 import com.inride.android.Models.chatscreen.ChatListModel;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
@@ -25,6 +26,9 @@ import com.inride.android.common.Preferences;
 import com.inride.android.socketcode.SocketConstant;
 import com.inride.android.socketcode.SocketManager;
 
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -32,6 +36,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ChatActivity extends BaseActivity implements SocketManager.EmitSuccessCallback_SendMessage {
     ArrayList<String> message;
@@ -59,36 +64,42 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         customerName = getIntent().getStringExtra("customerName");
         reciverIDName = getIntent().getStringExtra("DriverID");
 
-        MyApplication.REF_SMART_APPLICATION.getSocketManager().setEmitSuccessCallback_ReceiveMessage(engagementId, customerID, new SocketManager.EmitSuccessCallback_ReceiveMessage() {
-            @Override
-            public void onEmitSuccessCallback_ReceiveMessage(JSONObject object) throws JSONException {
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        try{
-                            JSONObject jsonObject1 = object.getJSONObject("msg");
-                            ChatListModel chatListModel = new ChatListModel();
-                            chatListModel.setMessage(jsonObject1.getString("message"));
-                            chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
-                            chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
-                            chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
-                            mMessageList.add(0,chatListModel);
-                            chatAdapter.notifyDataSetChanged();
-                            new Handler().postDelayed(new Runnable() {
-                                @Override
-                                public void run() {
-                                    recyclerChatList.smoothScrollToPosition(0);
-                                }
-                            },500);
-                           // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
-                        }catch (Exception e){
-                            e.printStackTrace();
-                        }
 
-                    }
-                });
+        HashMap<String, String> params = new HashMap<String, String>();
+        params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
+        params.put("thread", engagementId);
+        MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_ListOfMessages(
+                SocketConstant.CHANNEL_NAME_LIST_MESSAGE, new JSONObject(params), 11);
+
+
+        MyApplication.REF_SMART_APPLICATION.getSocketManager().setEmitSuccessCallback_ReceiveMessage(engagementId, customerID, object -> runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try{
+                    JSONObject jsonObject1 = object.getJSONObject("msg");
+                    ChatListModel chatListModel = new ChatListModel();
+                    chatListModel.setMessage(jsonObject1.getString("message"));
+                    chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
+                    chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
+                    chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
+                    mMessageList.add(0,chatListModel);
+                    chatAdapter.notifyDataSetChanged();
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            recyclerChatList.smoothScrollToPosition(0);
+                        }
+                    },500);
+
+                    Log.w("AKterCLient-Socket",  mMessageList.size()+"");
+
+                    // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
+                }catch (Exception e){
+                    e.printStackTrace();
+                }
+
             }
-        });
+        }));
 
         init();
         message = new ArrayList<>();
@@ -105,17 +116,6 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         shortMessageAdapter = new ShortMessageAdapter(message,this);
         recyclerview_shortMessage.setAdapter(shortMessageAdapter);
 
-
-        HashMap<String, String> params = new HashMap<String, String>();
-        params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
-        Log.i("Akter--", "ChatList param=" + new JSONObject(params)+"");
-
-
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
 
     }
 
@@ -139,14 +139,6 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         recyclerChatList.setAdapter(chatAdapter);
         rr_back = findViewById(R.id.rr_back);
         txt_userName.setText(customerName);
-
-
-
-
-
-
-
-
 
         rr_back.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -241,29 +233,6 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                 });
 
 
-        MyApplication.REF_SMART_APPLICATION.getSocketManager()
-                .setEmitSuccessCallback_ChatList(new SocketManager.EmitSuccessCallback_ChatList() {
-                    @Override
-                    public void onEmitSuccessCallback_ChatList(JSONObject object) throws JSONException {
-                        Log.w("setEmitSuccessCallback_ChatList",  object.toString());
-                        try{
-                            JSONArray jsonArray = object.getJSONArray("thread");
-                            if(jsonArray != null && jsonArray.length() > 0){
-                                for (int i=0;i<jsonArray.length();i++){
-                                    JSONObject jsonObject1 = jsonArray.getJSONObject(i);
-                                    threadId = jsonObject1.getInt("thread")+"";
-                                    HashMap<String, String> params = new HashMap<String, String>();
-                                    params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
-                                    params.put("thread", threadId);
-                                    MyApplication.REF_SMART_APPLICATION.getSocketManager().emitSocketEvent_ListOfMessages(
-                                            SocketConstant.CHANNEL_NAME_LIST_MESSAGE, new JSONObject(params), 11);
-                                }
-                            }
-                        }catch (Exception e){
-                            e.printStackTrace();
-                        }
-                    }
-                });
     }
 
     public void sendDirectMessage(String directMsg){
@@ -285,5 +254,60 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
     @Override
     public void onEmitSuccessCallback_SendMessage(JSONObject object) throws JSONException {
 
+    }
+
+    @Override
+    protected void onStart() {
+        try {
+            super.onStart();
+            if (!EventBus.getDefault().isRegistered(this)) {
+                EventBus.getDefault().register(this);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (EventBus.getDefault().isRegistered(this)) {
+            EventBus.getDefault().unregister(this);
+        }
+        super.onDestroy();
+    }
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(Map data) {
+
+        android.util.Log.e("DheerajJi", "" + data);
+        if (data != null) {
+            String message = String.valueOf(data.get("message"));
+            try {
+                JSONObject jsonObject1 = new JSONObject(message);
+                try{
+                    ChatListModel chatListModel = new ChatListModel();
+                    chatListModel.setMessage(jsonObject1.getString("message"));
+                    chatListModel.setReceiverId(Integer.parseInt(Preferences.get(mContext,Preferences.KEY_USER_ID)));
+                    chatListModel.setSenderId(jsonObject1.getInt("senderId"));
+                    chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
+                    mMessageList.add(0,chatListModel);
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            recyclerChatList.smoothScrollToPosition(0);
+                        }
+                    },500);
+
+                    Log.w("AKterCLient-Notification",  mMessageList.size()+"");
+
+                    chatAdapter.notifyDataSetChanged();
+                }catch (Exception e){
+                    e.printStackTrace();
+                }
+
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+        }
     }
 }

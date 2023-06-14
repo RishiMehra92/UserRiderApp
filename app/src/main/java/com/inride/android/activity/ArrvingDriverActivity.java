@@ -37,6 +37,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -76,9 +77,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -87,6 +91,7 @@ import com.google.maps.android.PolyUtil;
 import com.inride.android.ChangeLocation.EditLocationSearchPickupPlaceActivity;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.EngagementStatus;
+import com.inride.android.Models.EventCurrentLocation;
 import com.inride.android.Models.LoginOtp.LastEngagementInfo;
 import com.inride.android.Models.RequestETAModel;
 import com.inride.android.Models.regionfare.Region;
@@ -164,6 +169,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     LatLng moveCarCurrentSource = null;
     LatLng moveCarDestination = null;
     LinearLayout ll_Chat;
+    ScrollView scView;
+    TextView tvLogs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -178,6 +185,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 .findFragmentById(R.id.googleMap);
 
 
+        scView = findViewById(R.id.scView);
+        tvLogs = findViewById(R.id.tvLogs);
         textViewPayAmount = findViewById(R.id.textViewPayAmount);
         tvDropLoc = findViewById(R.id.tvDropLoc);
         Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextregular);
@@ -356,8 +365,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
 
     }
-
-
 
     public  void setPeekHeight(){
 
@@ -683,6 +690,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             try {
                 RequestETAModel mRequestETAModel = new RequestETAModel();
                 mRequestETAModel.setEngagementId(engagementID);
+
+
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
                 Call<JsonObject> resultCall = apiInterface.getDriverETA(mRequestETAModel);
@@ -774,6 +783,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
+                        addTextToTextView("API Failure GetDriverETA: "+t.getMessage());
                         Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                     }
@@ -802,6 +812,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 new HomeUtil().putDefaultParams(params);
                 Log.i("UpdatePolyline-Prams", "" + new JSONObject(params));
 
+
+                addTextToTextView("API PARAMS PolylineUpdate -"+new JSONObject(params));
                 Call<JsonObject> resultCall = apiInterface.updatePolyLine(params);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
@@ -819,6 +831,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
+                        addTextToTextView("API FAIL PolylineUpdate -"+t.getMessage());
                         Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                     }
                 });
@@ -864,7 +877,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         // homeTabAdapter.notifyDataSetChanged();
     }
 
-    Dialog dialogOffer;
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(EventCurrentLocation eventCurrentLocation) {
+        addTextToTextView("Current location: "+eventCurrentLocation.currentLatitude+","+eventCurrentLocation.currentLongitude);
+    }
+
+
+        Dialog dialogOffer;
     public void openUpdateFareDialog(String msg,int ride_id,String fare){
         dialogOffer = new Dialog(mContext, R.style.Theme_DialogKeyboard);
         WindowManager.LayoutParams params = getWindow().getAttributes();
@@ -1099,6 +1118,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
+                        addTextToTextView("API PARAMS UpdateCustomer -"+t.getMessage());
                         Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                     }
@@ -1361,6 +1381,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
+                        addTextToTextView("API Failure Polyline: "+t.getMessage());
+
                         if(t.getMessage().contains("Failed to connect")){
                             Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
                         }
@@ -1380,5 +1402,29 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
          startMain.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
          startActivity(startMain);
          finishAffinity();
+    }
+
+
+    public void addTextToTextView(String strTemp)
+    {
+
+        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        String currentDateandTime = sdf.format(new Date());
+
+        //append the new text to the bottom of the TextView
+        tvLogs.append(currentDateandTime+" ~ "+strTemp+"\n**********************\n");
+
+        //scroll chat all the way to the bottom of the text
+        //HOWEVER, this won't scroll all the way down !!!
+        //chat_ScrollView.fullScroll(View.FOCUS_DOWN);
+
+        //INSTEAD, scroll all the way down with:
+        scView.post(new Runnable()
+        {
+            public void run()
+            {
+                scView.fullScroll(View.FOCUS_DOWN);
+            }
+        });
     }
 }
