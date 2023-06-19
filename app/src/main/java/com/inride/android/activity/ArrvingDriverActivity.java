@@ -425,13 +425,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions1.position(driverInfo);
         markerOptions1.anchor(0.5f, 0.5f);
         markerOptions1.zIndex(HOME_MARKER_ZINDEX);
-        if(carImageIcon != null){
-            Log.e("markerCreate","101");
-            markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(carImageIcon));
-        }else{
-            Log.e("markerCreate","401");
+//        if(carImageIcon != null){
+//            Log.e("markerCreateNew","101");
+//            markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(carImageIcon));
+//        }else{
+            Log.e("markerCreateNew","401");
             markerOptions1.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker));
-        }
+//        }
         return mMap.addMarker(markerOptions1);
         // return driverInfo.addMarkerToMap(driverInfo.getMarkerUrl(), this, map, markerOptions1);
     }

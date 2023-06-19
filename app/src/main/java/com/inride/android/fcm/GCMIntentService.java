@@ -11,12 +11,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.PowerManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
@@ -77,6 +79,9 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 	String TO_PAY = "to_pay";
 	String KEY_TITLE = "title";
 	String KEY_ERROR = "error";
+	public static final int NOTIFICATION_BIG_ICON = R.mipmap.ic_launcher;
+	public static final int NOTIFICATON_SMALL_ICON = R.mipmap.ic_launcher;
+	private static final long WAKELOCK_TIMEOUT = 5000;
 
 	public GCMIntentService() {
 	}
@@ -426,6 +431,78 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		notificationManager.cancel(notifId);
 	}
 
+	public static void notificationManagerResumeAction(Context context, String message, boolean ring) {
+
+		try {
+			long when = System.currentTimeMillis();
+
+			NotificationManager notificationManager = GCMIntentService.getNotificationManager(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+
+			Log.v("message", "," + message);
+
+			JSONObject jObj = new JSONObject(message);
+			Log.i("push_notification", String.valueOf(jObj));
+			String title = jObj.optString(NotificationConstant.KEY_TITLE, "InRide");
+
+
+			Intent notificationIntent = new Intent(context, ArrvingDriverActivity.class);
+			//notificationIntent.setClass(context, HomeActivity.class);
+			notificationIntent.putExtra("messageJson",message);
+			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+			//notificationIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+			PendingIntent intent;
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+				intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+			} else {
+				intent =  PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+			}
+
+			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			builder.setAutoCancel(true);
+			builder.setContentTitle(context.getResources().getString(R.string.app_name));
+			builder.setStyle(new NotificationCompat.BigTextStyle().bigText(title));
+			builder.setContentText(title);
+			builder.setPriority(NotificationCompat.PRIORITY_LOW);
+			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+//			builder.setVisibility(Notification.VISIBILITY_PUBLIC);
+
+			if (ring) {
+				builder.setLights(Color.GREEN, 500, 500);
+			} else {
+
+			}
+
+			builder.setWhen(when);
+			builder.setLargeIcon(BitmapFactory.decodeResource(context.getResources(),NOTIFICATION_BIG_ICON));
+			if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+				builder.setSmallIcon(GCMIntentService.NOTIFICATON_SMALL_ICON);
+				builder.setColor(context.getResources().getColor(R.color.blue_light_new));
+			} else {
+				builder.setSmallIcon(GCMIntentService.NOTIFICATON_SMALL_ICON);
+			}
+			builder.setContentIntent(intent);
+
+			Notification notification = builder.build();
+
+			if (notificationManager != null) {
+				notificationManager.notify(1818, notification);
+			}
+
+			PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+			PowerManager.WakeLock wl;
+			if (pm != null) {
+				wl = pm.newWakeLock(PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "TAG");
+				wl.acquire(WAKELOCK_TIMEOUT);
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+
 
 	@Override
 	public void onMessageReceived(RemoteMessage remoteMessage) {
@@ -538,7 +615,12 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 						}
 
-					} else if (PushFlags.PAYMENT_RECEIVED.getOrdinal() == flag) {
+					} else if (PushFlags.CHAT_MSG.getOrdinal() == flag) {
+						String chatMessage = String.valueOf(data.get(KEY_MESSAGE));
+						Log.i("GCMIntentServices","PAYMENT_RECEIVED :");
+						notificationManagerResumeAction(this, chatMessage, false);
+
+					}else if (PushFlags.PAYMENT_RECEIVED.getOrdinal() == flag) {
 						double balance = jObj.getDouble("balance");
 						Log.i("GCMIntentServices","PAYMENT_RECEIVED :");
 						notificationManager(this, title, message1, playSound);

@@ -82,16 +82,29 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                     chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
                     chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
                     chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
-                    mMessageList.add(0,chatListModel);
-                    chatAdapter.notifyDataSetChanged();
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            recyclerChatList.smoothScrollToPosition(0);
-                        }
-                    },500);
+                    chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
 
-                    Log.w("AKterCLient-Socket",  mMessageList.size()+"");
+                    boolean isMsgInserted = true;
+                    if(mMessageList != null && mMessageList.size()>0){
+                        for (int i=0;i<mMessageList.size();i++){
+                            if(mMessageList.get(i).getChatMessageId() == jsonObject1.getInt("chat_message_id")){
+                                isMsgInserted = false;
+                                break;
+                            }
+                        }
+                    }
+
+                    if(isMsgInserted){
+                        mMessageList.add(0,chatListModel);
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                recyclerChatList.smoothScrollToPosition(0);
+                            }
+                        },500);
+                    }
+
+                    chatAdapter.notifyDataSetChanged();
 
                     // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
                 }catch (Exception e){
@@ -290,15 +303,27 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                     chatListModel.setReceiverId(Integer.parseInt(Preferences.get(mContext,Preferences.KEY_USER_ID)));
                     chatListModel.setSenderId(jsonObject1.getInt("senderId"));
                     chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
-                    mMessageList.add(0,chatListModel);
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            recyclerChatList.smoothScrollToPosition(0);
-                        }
-                    },500);
+                    chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
 
-                    Log.w("AKterCLient-Notification",  mMessageList.size()+"");
+                    boolean isMsgInserted = true;
+                    if(mMessageList != null && mMessageList.size()>0){
+                        for (int i=0;i<mMessageList.size();i++){
+                            if(mMessageList.get(i).getChatMessageId() == jsonObject1.getInt("chat_message_id")){
+                                isMsgInserted = false;
+                                break;
+                            }
+                        }
+                    }
+
+                    if(isMsgInserted){
+                        mMessageList.add(0,chatListModel);
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                recyclerChatList.smoothScrollToPosition(0);
+                            }
+                        },500);
+                    }
 
                     chatAdapter.notifyDataSetChanged();
                 }catch (Exception e){
