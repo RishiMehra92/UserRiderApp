@@ -22,7 +22,7 @@
         android:paddingTop="@dimen/_20sdp"
         android:paddingBottom="@dimen/_30sdp"
         android:layout_below="@+id/toolBar"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent">
 
         <ScrollView
             android:layout_width="match_parent"

@@ -273,6 +273,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     double destinationLatitude = 0.0;
     double sourceLongitude = 0.0;
     double destinationLongitude = 0.0;
+    String rideTime = "";
+    String rideDistance = "";
 
     RelativeLayout relativeFindDriver;
     PolylineOptions pathToDropLocationPolylineOptions;
@@ -931,11 +933,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         imgDestinationBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                rideTime = "";
+                rideDistance = "";
                 whereToInitialScreen();
             }
-        }); btnChangeRegion.setOnClickListener(new View.OnClickListener() {
+        });
+        btnChangeRegion.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                rideTime = "";
+                rideDistance = "";
                 whereToInitialScreen();
             }
         });
@@ -943,6 +950,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         imgDestinationRight.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                rideTime = "";
+                rideDistance = "";
                 whereToInitialScreen();
                 openWhereToBotoomSheet();
             }
@@ -2074,13 +2083,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 @Override
                 public void run() {
                     try {
-                        callApiFindDriverNearMe();
+                        if(rideTime.equals("")){
+                            callApiFindDriverNearMe();
+                        }else{
+                            callGetRegionFareLoop();
+                        }
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
                 }
             };
-            findDriverETATimer.scheduleAtFixedRate(findDriverETATimerTaskETA, 30000, 30000);
+            findDriverETATimer.scheduleAtFixedRate(findDriverETATimerTaskETA, 20000, 20000);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -2677,6 +2690,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     @Override
     public void onBackPressed() {
         if(relativeFindDriver.getVisibility() == View.VISIBLE){
+            rideTime = "";
+            rideDistance = "";
             whereToInitialScreen();
         }else{
             // isBackButtonPress for manage keyboard on desctination onfocus
@@ -3147,6 +3162,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
                 params.put("promo_to_apply", "-1");
                 params.put("ride_time", "0");
+                params.put("requestType", "SEARCH");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
 
@@ -3167,6 +3183,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             if (response.body().getFlag() == 200) {
                                 Gson gson = new Gson();
                                 String successResponse = gson.toJson(response.body());
+                                rideTime = response.body().getCustomerrideTime()+"";
+                                rideDistance = response.body().getCustomerRideDistance()+"";
                                 mCurrency = response.body().getCurrency();
                                 recyclerViewVehicle.setVisibility(View.VISIBLE);
                                 rr_paymentView.setVisibility(View.VISIBLE);
@@ -3216,6 +3234,80 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         t.printStackTrace();
                         Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void callGetRegionFareLoop()  {
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", rideDistance);
+                params.put("latitude", sourceLatitude + "");
+                params.put("op_drop_latitude", destinationLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("promo_to_apply", "-1");
+                params.put("ride_time", rideTime);
+                params.put("requestType", "LOOP");
+                params.put("op_drop_longitude", destinationLongitude + "");
+                params.put("longitude", sourceLongitude + "");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+
+                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
+                resultCall.enqueue(new Callback<RegionFareModel>() {
+                    @Override
+                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
+                        try {
+                            if (response.body().getFlag() == 200) {
+                                vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
+                                        (ArrayList<Region>) response.body().getRegions(),
+                                        response.body().getCurrency());
+                                recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
+
+                                btnConfirmRequestDisabled.setVisibility(View.GONE);
+                                buttonConfirmRequest.setVisibility(View.VISIBLE);
+
+                                changeTimeInMarkerRegion(response.body().getRegions(),0);
+
+                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                        R.drawable.ic_car_marker);
+
+                                if (mDriverList!= null && mDriverList.size() == 0) {
+                                    mDriverList = (ArrayList<Driver>) response.body().getDrivers();
+                                    for (int i = 0; i < mDriverList.size(); i++) {
+                                        try {
+                                            URL url = new URL(mDriverList.get(i).getHistoryIcon());
+                                            bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                        }
+                                        mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
+                                                response.body().getDrivers().get(i).getLongitude())));
+                                        mDriverList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                                    }
+                                }
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<RegionFareModel> call, Throwable t) {
+                        t.printStackTrace();
                     }
                 });
             } catch (Exception e) {

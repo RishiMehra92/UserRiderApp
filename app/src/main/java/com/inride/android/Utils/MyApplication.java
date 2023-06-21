@@ -103,20 +103,22 @@ public class MyApplication extends MultiDexApplication {
         }
 
 
-        final String[] token = {""};
-        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
-            @Override
-            public void onComplete(@NonNull Task<String> task) {
-                if (task.isComplete()) {
-                    token[0] = task.getResult();
-                    Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
-                    Preferences.save(mInstance, Preferences.KEY_DEVICE_TOKEN, token[0]);
-                    if(!Preferences.get(mInstance,Preferences.ACCESS_TOKEN).equals("")){
-                        refreshDeviceToken();
+        if(MyApplication.getInstance().isOnline()){
+            final String[] token = {""};
+            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
+                @Override
+                public void onComplete(@NonNull Task<String> task) {
+                    if (task.isComplete()) {
+                        token[0] = task.getResult();
+                        Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
+                        Preferences.save(mInstance, Preferences.KEY_DEVICE_TOKEN, token[0]);
+                        if(!Preferences.get(mInstance,Preferences.ACCESS_TOKEN).equals("")){
+                            refreshDeviceToken();
+                        }
                     }
                 }
-            }
-        });
+            });
+        }
     }
 
     public void refreshDeviceToken() {

@@ -30,7 +30,31 @@ private List<Region> regions;
 @Expose
 private DropLocationInfo dropLocationInfo;
 
-public Integer getFlag() {
+@SerializedName("customerrideTime")
+@Expose
+private int customerrideTime;
+
+    @SerializedName("customerRideDistance")
+    @Expose
+    private double customerRideDistance;
+
+    public int getCustomerrideTime() {
+        return customerrideTime;
+    }
+
+    public void setCustomerrideTime(int customerrideTime) {
+        this.customerrideTime = customerrideTime;
+    }
+
+    public double getCustomerRideDistance() {
+        return customerRideDistance;
+    }
+
+    public void setCustomerRideDistance(double customerRideDistance) {
+        this.customerRideDistance = customerRideDistance;
+    }
+
+    public Integer getFlag() {
 return flag;
 }
 
