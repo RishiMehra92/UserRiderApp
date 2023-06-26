@@ -1,5 +1,7 @@
 package com.inride.android.adapters;
 
+import static com.inride.android.activity.HomeActivity.whereToKeyboardMode;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -124,7 +126,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
             public void onClick(View view) {
                 Log.e("GoogleCLick","Click");
                if(sourceType.equals("source")){
-
+                   Preferences.saveInt(context,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_INITIAL.getOrdinal());
                    Preferences.save(context, Preferences.KEY_SOURCE_LAT,searchResults.get(position).getLat()+"");
                    Preferences.save(context, Preferences.KEY_SOURCE_LONG,searchResults.get(position).getLng()+"");
 
@@ -198,6 +200,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
                                         Preferences.save(context,Preferences.KEY_SOURCE_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
                                         Preferences.save(context,Preferences.KEY_SOURCE_NAME,prediction.getDescription());
                                     }else{
+                                        Log.e("sourceTypeShubham--",sourceType);
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LAT,placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"");
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getDescription());
@@ -282,8 +285,6 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
             }
         }
     }
-
-
 
 }
 

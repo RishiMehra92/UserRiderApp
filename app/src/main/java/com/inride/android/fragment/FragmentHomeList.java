@@ -65,7 +65,7 @@ public class FragmentHomeList extends Fragment {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(MessageEvent event) {
-        Log.e("ANSHULLL",event.getMessage());
+        //Log.e("ANSHULLL",event.getMessage());
         homeTabAdapter.setSelectedCursor(event.getMessage());
         homeTabAdapter.notifyDataSetChanged();
     }

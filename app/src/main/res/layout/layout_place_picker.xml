@@ -45,7 +45,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/markerImage"
         app:srcCompat="@drawable/ic_shadow_dot"
         />
 
@@ -54,13 +53,13 @@
         android:layout_width="wrap_content"
         android:layout_height="55dp"
         android:adjustViewBounds="true"
-        android:layout_marginBottom="47dp"
         android:elevation="2dp"
+        android:layout_marginBottom="@dimen/_8sdp"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/markerSadowImageView"
         app:srcCompat="@drawable/ic_setmap_source"
         />
 
@@ -249,7 +248,7 @@
                     android:layout_marginTop="@dimen/_5sdp"
                     android:ellipsize="end"
                     android:fontFamily="@font/ubermovetextbold"
-                    android:maxLines="2"
+                    android:maxLines="1"
                     android:lineSpacingExtra="@dimen/_5sdp"
                     tools:text="Normal House"
                     />
@@ -268,7 +267,7 @@
                         android:ellipsize="end"
                         android:fontFamily="@font/ubermovetextregular"
                         android:layoutDirection="locale"
-                        android:maxLines="1"
+                        android:maxLines="2"
                         android:textColor="@color/black"
                         android:textSize="@dimen/_14sdp"
                         android:textStyle="normal"

@@ -1,5 +1,7 @@
 package com.inride.android.adapters;
 
+import static com.inride.android.activity.HomeActivity.whereToKeyboardMode;
+
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -210,11 +212,9 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                         Preferences.save(context,Preferences.KEY_DESTINATION_LAT,recentSearchModel.getLatitude()+"");
                         Preferences.save(context,Preferences.KEY_DESTINATION_LONG,recentSearchModel.getLongitude()+"");
                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,recentSearchModel.getAddressDes());
-                        /*Intent i = new Intent(context, FindADriverActivity.class);
-                        context.startActivity(i);
-                        ((HomeActivity)context).openWhereTo();*/
                         ((HomeActivity)context).openFindADriverScreen();
                     }else{
+                        Preferences.saveInt(context,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_INITIAL.getOrdinal());
                         Preferences.save(context, Preferences.KEY_SOURCE_LAT,recentSearchModel.getLatitude()+"");
                         Preferences.save(context, Preferences.KEY_SOURCE_LONG,recentSearchModel.getLongitude()+"");
                         ((HomeActivity)context).setSourceTextFromAdapter(recentSearchModel.getAddressName(),"source");

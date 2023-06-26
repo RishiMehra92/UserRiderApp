@@ -431,7 +431,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		notificationManager.cancel(notifId);
 	}
 
-	public static void notificationManagerResumeAction(Context context, String message, boolean ring) {
+	public static void notificationManagerResumeAction( Context context, String message, boolean ring) {
 
 		try {
 			long when = System.currentTimeMillis();
@@ -443,6 +443,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			JSONObject jObj = new JSONObject(message);
 			Log.i("push_notification", String.valueOf(jObj));
 			String title = jObj.optString(NotificationConstant.KEY_TITLE, "InRide");
+			String titleMessage = jObj.optString(NotificationConstant.KEY_MESSAGE, "InRide");
 
 
 			Intent notificationIntent = new Intent(context, ArrvingDriverActivity.class);
@@ -460,9 +461,9 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
 			builder.setAutoCancel(true);
-			builder.setContentTitle(context.getResources().getString(R.string.app_name));
-			builder.setStyle(new NotificationCompat.BigTextStyle().bigText(title));
-			builder.setContentText(title);
+			builder.setContentTitle(title);
+			builder.setStyle(new NotificationCompat.BigTextStyle().bigText(titleMessage));
+			builder.setContentText(titleMessage);
 			builder.setPriority(NotificationCompat.PRIORITY_LOW);
 			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
 //			builder.setVisibility(Notification.VISIBILITY_PUBLIC);
@@ -486,7 +487,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			Notification notification = builder.build();
 
 			if (notificationManager != null) {
-				notificationManager.notify(1818, notification);
+				notificationManager.notify(2090, notification);
 			}
 
 			PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);

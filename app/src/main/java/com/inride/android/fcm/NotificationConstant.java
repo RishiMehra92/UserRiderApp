@@ -15,7 +15,7 @@ public interface NotificationConstant {
     String KEY_TITLE = "title";
     String KEY_ERROR = "error";
 
-    String NOTIF_CHANNEL_DEFAULT = "default_007";
+    String NOTIF_CHANNEL_DEFAULT = "default_010";
     String KEY_ETA = "eta";
     String KEY_LATITUDE = "latitude";
     String KEY_LONGITUDE = "longitude";

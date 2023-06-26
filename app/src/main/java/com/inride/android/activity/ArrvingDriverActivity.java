@@ -306,6 +306,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 304) {
                     openUpdateFareDialog(jObj.getString("message"),jObj.getInt("ride_id"),jObj.getString("fare"));
                 }
+                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 600) {
+                    Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
+                    in.putExtra("engagementId",jObj.getString("thread")+"");
+                    in.putExtra("customerID",jObj.getString("receiverId")+"");
+                    in.putExtra("DriverID",jObj.getString("senderId")+"");
+                    in.putExtra("customerName",Preferences.get(mContext,Preferences.KEY_NAME)+"");
+                    startActivity(in);
+                }
             }catch (Exception e){
                 e.printStackTrace();
             }
@@ -691,6 +699,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 RequestETAModel mRequestETAModel = new RequestETAModel();
                 mRequestETAModel.setEngagementId(engagementID);
 
+                addTextToTextView("API Call EngagementID: "+engagementID);
 
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
@@ -716,6 +725,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     }
                                     double lat = mDataObj.getDouble("start_latitude");
                                     double lngg = mDataObj.getDouble("start_longitude");
+
+                                    addTextToTextView("API Response GetDriverETA: "+lat+"-"+lngg+"- Time "+total+"min");
+
 
                                     //tvTest.setText(mDataObj.toString());
 

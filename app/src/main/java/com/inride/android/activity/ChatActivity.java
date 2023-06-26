@@ -195,6 +195,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                             chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
                             chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
                             chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
+                            chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
                             mMessageList.add(0,chatListModel);
                             chatAdapter.notifyDataSetChanged();
                             new Handler().postDelayed(new Runnable() {
@@ -226,6 +227,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                                     chatListModel.setReceiverId(jsonObject1.getInt("receiver_id"));
                                     chatListModel.setSenderId(jsonObject1.getInt("sender_id"));
                                     chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
+                                    chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
                                     HashMap<String, String> params = new HashMap<String, String>();
                                     params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
                                     mMessageList.add(chatListModel);
