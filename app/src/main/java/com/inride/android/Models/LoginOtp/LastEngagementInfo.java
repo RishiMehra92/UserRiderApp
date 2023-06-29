@@ -13,6 +13,9 @@ public class LastEngagementInfo {
     @SerializedName("session_id")
     @Expose
     private Integer sessionId;
+    @SerializedName("total_messages")
+    @Expose
+    private Integer total_messages;
     @SerializedName("user_id")
     @Expose
     private Integer userId;
@@ -749,4 +752,12 @@ public class LastEngagementInfo {
         this.reverseBid = reverseBid;
     }
 
+
+    public Integer getTotal_messages() {
+        return total_messages;
+    }
+
+    public void setTotal_messages(Integer total_messages) {
+        this.total_messages = total_messages;
+    }
 }

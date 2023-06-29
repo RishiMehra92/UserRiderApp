@@ -214,9 +214,12 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,recentSearchModel.getAddressDes());
                         ((HomeActivity)context).openFindADriverScreen();
                     }else{
-                        Preferences.saveInt(context,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_INITIAL.getOrdinal());
-                        Preferences.save(context, Preferences.KEY_SOURCE_LAT,recentSearchModel.getLatitude()+"");
+                         Preferences.save(context, Preferences.KEY_SOURCE_LAT,recentSearchModel.getLatitude()+"");
                         Preferences.save(context, Preferences.KEY_SOURCE_LONG,recentSearchModel.getLongitude()+"");
+
+                        Preferences.save(context, Preferences.SELECTED_PLACE,"PLACE_CLICK");
+                        Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,recentSearchModel.getAddressName().length());
+
                         ((HomeActivity)context).setSourceTextFromAdapter(recentSearchModel.getAddressName(),"source");
                     }
                 }

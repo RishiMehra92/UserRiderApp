@@ -60,14 +60,14 @@ class ForegroundLocationService : Service() {
 
         builder.setContentIntent(pendingIntent)
         builder.setAutoCancel(false)
-        builder.priority = NotificationCompat.PRIORITY_MAX
+        builder.priority = NotificationCompat.PRIORITY_LOW
         builder.setDefaults(NotificationCompat.DEFAULT_ALL)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (notificationManager != null && notificationManager.getNotificationChannel(channelID) == null) {
                 val notificationChannel = NotificationChannel(
                     channelID,
                     "Notification Channel",
-                    NotificationManager.IMPORTANCE_HIGH
+                    NotificationManager.IMPORTANCE_LOW
                 )
                 notificationChannel.description = "This channel is used for location"
                 notificationManager.createNotificationChannel(notificationChannel)

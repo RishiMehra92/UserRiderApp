@@ -351,7 +351,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
         screenHeight = displayMetrics.heightPixels;
 
-        Preferences.saveInt(mContext,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_INITIAL.getOrdinal());
 
 
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
@@ -791,10 +790,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,selectedLatSetOnMap+"");
                     Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,selectedLongSetOnMap+"");
                     Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,selectedPlaceSetOnMap+"");
-                    Preferences.saveInt(mContext,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_SETONMAP.getOrdinal());
 
                     if(!isFromMarkerClick){
+                        Preferences.save(context, Preferences.SELECTED_PLACE,"PLACE_CLICK");
+                        Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,selectedPlaceSetOnMap.length());
                         editTextSearchInitial.setText(selectedPlaceSetOnMap);
+
                         editTextSearchDestInitial.requestFocus();
                     }
                 }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST){
@@ -821,7 +822,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,selectedLatSetOnMap+"");
                     Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,selectedLongSetOnMap+"");
                     Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,selectedPlaceSetOnMap+"");
-                    Preferences.saveInt(mContext,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_SETONMAP.getOrdinal());
 
                     if(!isFromMarkerClick) {
                         editTextSearchInitial.setText(selectedPlaceSetOnMap);
@@ -849,7 +849,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 drawerLayout.setFitsSystemWindows(true);
-                Preferences.saveInt(mContext,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_INITIAL.getOrdinal());
 
                 imgCurrentLocation.setVisibility(View.VISIBLE);
                 rr_blur_toolbar.setVisibility(View.VISIBLE);
@@ -1095,31 +1094,43 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void afterTextChanged(Editable s) {
                 if (!s.toString().equals("")) {
                     //topBehaviour.setState(TopSheetBehavior.STATE_EXPANDED);
-                    if (!s.toString().equals("") && !s.toString().equals("Current Location")) {
-                        if(Preferences.getInt(mContext,Preferences.KEY_SOURCE_STATE) == whereToKeyboardMode.K_SETONMAP.getOrdinal()){
-                            Preferences.saveInt(mContext,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_INITIAL.getOrdinal());
-                        }else{
-                            Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-                            Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
-                            Preferences.saveInt(mContext,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_ENTER.getOrdinal());
-                            if (s.toString().length() > 3) {
-                                Log.e("SearchView","Visibile2");
-                                llSearchView.setVisibility(View.VISIBLE);
-                                linearRecentView.setVisibility(View.GONE);
 
-                                if (s.toString().length() % 2 == 0) {
-                                    callGoogleMapAutoCompleteApi(s.toString(), "source");
-                                }
-                            }
-                        }
+                     if (!s.toString().equals("") && !s.toString().equals("Current Location")) {
+
+                         Log.e("SELECTED_PLACE_editTextSearchInitial",editTextSearchInitial.getText().length()+"");
+                         Log.e("SELECTED_PLACE",Preferences.get(context, Preferences.SELECTED_PLACE)+"");
+                         Log.e("SELECTED_PLACE_LEN",Preferences.getInt(context, Preferences.SELECTED_PLACE_LENGTH)+"");
+                         if(!Preferences.get(context, Preferences.SELECTED_PLACE).equals("") ||
+                                 Preferences.get(context, Preferences.SELECTED_PLACE).equals("PLACE_CLICK")){
+
+                             if(editTextSearchInitial.getText().length() != Preferences.getInt(mContext,Preferences.SELECTED_PLACE_LENGTH)){
+                                 Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
+                                 Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
+                                 Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+                             }
+                         }else{
+                             Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
+                             Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
+                             Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+                         }
+
+
+                         if (s.toString().length() > 3) {
+                             Log.e("SearchView","Visibile2");
+                             if(editTextSearchInitial.getText().length() != Preferences.getInt(mContext,Preferences.SELECTED_PLACE_LENGTH)){
+                                 llSearchView.setVisibility(View.VISIBLE);
+                                 linearRecentView.setVisibility(View.GONE);
+
+                                 if (s.toString().length() % 2 == 0) {
+                                     callGoogleMapAutoCompleteApi(s.toString(), "source");
+                                 }
+                             }
+                         }
 
                         Preferences.saveBool(mContext,Preferences.KEY_IS_SOURCE_LOCATION_EDIT,true);
                         imgCloseSource.setVisibility(View.VISIBLE);
                     } else {
                         imgCloseSource.setVisibility(View.GONE);
-                        //llSearchView.setVisibility(View.GONE);
-                        //  linearRecentView.setVisibility(View.VISIBLE);
-                        //   setvisibilityRecentList();
                     }
                 } else {
                     imgCloseSource.setVisibility(View.GONE);
@@ -1143,7 +1154,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         relSourceWhereTo.setBackground(getDrawable(R.drawable.bg_grey_corner));
                         relDestinationWhereTo.setBackground(getDrawable(R.drawable.bg_menu_item_color_black));
 
-                        Log.d("setLocation", "D-1");
+                        Log.e("setLocation", "D-1"+Preferences.get(mContext,Preferences.SELECTED_PLACE));
 
                         EventBus.getDefault().post(new MessageEvent("DESTINATION"));
 
@@ -1164,13 +1175,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 new Handler().postDelayed(new Runnable() {
                                     @Override
                                     public void run() {
-                                        if(Preferences.get(context, Preferences.KEY_SOURCE_LAT).equals(currentLatitude+"")){
+                                        if(Preferences.get(mContext,Preferences.SELECTED_PLACE).equals("SEARCHING")){
                                             editTextSearchInitial.setText("Current Location");
                                         }
-                                        Log.e("setLocation", "1"+currentLatitude+"-"+currentLongitude+"/"+Preferences.get(context, Preferences.KEY_SOURCE_LAT)+"-"+Preferences.get(context, Preferences.KEY_SOURCE_LAT));
-
                                     }
-                                },800);
+                                },500);
                             }
                         }
                     }
@@ -1199,14 +1208,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                        @Override
                        public void run() {
                            editTextSearchDestInitial.setText("");
-                           Log.e("setLocationsss-5-", Preferences.getInt(mContext,Preferences.KEY_SOURCE_STATE)+"");
-                           if(Preferences.getInt(mContext,Preferences.KEY_SOURCE_STATE) == whereToKeyboardMode.K_ENTER.getOrdinal()){
-                               llSearchView.setVisibility(View.GONE);
-                               Preferences.saveInt(mContext,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_INITIAL.getOrdinal());
-                           }
-
+                           //editTextSearchDestInitial.clearFocus();
+                           llSearchView.setVisibility(View.GONE);
                        }
-                   },800);
+                   },500);
 
                     //llSearchView.setVisibility(View.GONE);
                 if (editTextSearchInitial.getText().toString().equals("")) {
@@ -1251,7 +1256,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         imgCollepseSheet.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+
+                Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
+                Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
+                Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+
+                 behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
             }
         });
 
@@ -1312,6 +1322,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereSourceForBottom.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.GONE);
                     editTextSearchDestInitial.clearFocus();
+                    Log.e("editTextSearchDestInitial KeyboardFocus", "clear");
                     editTextSearchDestInitial.setText("");
 
                     TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
@@ -1424,6 +1435,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereSourceForBottom.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.GONE);
                     editTextSearchDestInitial.clearFocus();
+                    Log.e("editTextSearchDestInitial2 KeyboardFocus", "clear");
                     editTextSearchDestInitial.setText("");
 
                     TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
@@ -1761,8 +1773,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 int rawX = (int)ev.getRawX();
                 int rawY = (int)ev.getRawY();
                 if (!r.contains(rawX, rawY)) {
-                    view.clearFocus();
-                    hideKeyboard(view);
+                    //view.clearFocus();
+                    Log.e("view KeyboardFocus", "clear");
+                    //hideKeyboard(view);
                 }
             }
         }
@@ -1958,10 +1971,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
             btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_destination));
             btnConfirmNoRegionOnSetOnMap.setText(getString(R.string.confirm_destination));
+
         }
     }
 
     public void setOnMapSourceClick(){
+        mMap.setPadding(0, 0, 0, 0);
         if(pathToDropLocationPolyline != null){
             pathToDropLocationPolyline.remove();
         }
@@ -1976,6 +1991,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void setOnMapDestinationClick(){
+        mMap.setPadding(0, 0, 0, 0);
         if(pathToDropLocationPolyline != null){
             pathToDropLocationPolyline.remove();
         }
@@ -2716,6 +2732,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             //Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,source);
             Log.e("setLocation","3");
             editTextSearchInitial.setText(source);
+
+             Log.e("","3");
             editTextSearchDestInitial.requestFocus();
         }else{
             editTextSearchDestInitial.setText(source);
@@ -2759,8 +2777,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             },300);
             Utils.hideKeyboard(HomeActivity.this);
             editTextSearchDestInitial.clearFocus();
+            Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear");
             if(behaviorInitial.getState() == BottomSheetBehavior.STATE_EXPANDED||topBehaviour.getState() == TopSheetBehavior.STATE_EXPANDED){
-                backFromSearchToInitial();
+                 backFromSearchToInitial();
             }
             else{
                 super.onBackPressed();
@@ -3009,7 +3028,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void onStart() {
         super.onStart();
         EventBus.getDefault().register(this);
-        findDriverETATimerStart();
+        //findDriverETATimerStart();
     }
 
     @Override
@@ -3822,6 +3841,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             Log.e("1","1");
                             com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
                             etOfferPrice.clearFocus();
+
 
                             callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
                             //openFareErrorAndRequest(mRegionObj,currency);

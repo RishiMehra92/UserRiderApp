@@ -126,14 +126,17 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
             public void onClick(View view) {
                 Log.e("GoogleCLick","Click");
                if(sourceType.equals("source")){
-                   Preferences.saveInt(context,Preferences.KEY_SOURCE_STATE,whereToKeyboardMode.K_INITIAL.getOrdinal());
-                   Preferences.save(context, Preferences.KEY_SOURCE_LAT,searchResults.get(position).getLat()+"");
-                   Preferences.save(context, Preferences.KEY_SOURCE_LONG,searchResults.get(position).getLng()+"");
+
+                    Preferences.save(context, Preferences.SELECTED_PLACE,"PLACE_CLICK");
+                    Preferences.save(context, Preferences.KEY_SOURCE_LAT,searchResults.get(position).getLat()+"");
+                    Preferences.save(context, Preferences.KEY_SOURCE_LONG,searchResults.get(position).getLng()+"");
 
                     if(searchResults.get(position).getDescription().contains(",")){
                         String[] splitAddress = searchResults.get(position).getDescription().split(",");
+                        Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,splitAddress[0].length());
                         ((HomeActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
+                        Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,searchResults.get(position).getDescription().length());
                         ((HomeActivity)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
                     }
                 }else if(sourceType.equals("destination")){

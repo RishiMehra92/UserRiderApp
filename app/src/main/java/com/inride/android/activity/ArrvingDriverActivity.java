@@ -3,6 +3,7 @@ package com.inride.android.activity;
 import static com.inride.android.fcm.NotificationConstant.KEY_FLAG;
 import static com.inride.android.fcm.NotificationConstant.KEY_MESSAGE;
 
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
@@ -47,6 +48,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -171,6 +173,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     LinearLayout ll_Chat;
     ScrollView scView;
     TextView tvLogs;
+    LottieAnimationView lottiChat;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -183,8 +186,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
+        Log.e("BEEANIIIII","dsdsds");
 
 
+        lottiChat = findViewById(R.id.lottiChat);
         scView = findViewById(R.id.scView);
         tvLogs = findViewById(R.id.tvLogs);
         textViewPayAmount = findViewById(R.id.textViewPayAmount);
@@ -306,16 +311,29 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 304) {
                     openUpdateFareDialog(jObj.getString("message"),jObj.getInt("ride_id"),jObj.getString("fare"));
                 }
-                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 600) {
-                    Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
-                    in.putExtra("engagementId",jObj.getString("thread")+"");
-                    in.putExtra("customerID",jObj.getString("receiverId")+"");
-                    in.putExtra("DriverID",jObj.getString("senderId")+"");
-                    in.putExtra("customerName",Preferences.get(mContext,Preferences.KEY_NAME)+"");
-                    startActivity(in);
-                }
             }catch (Exception e){
                 e.printStackTrace();
+            }
+        }else{
+            try {
+                if(getIntent().getStringExtra("messageJson") != null) {
+                    JSONObject jObj = new JSONObject(getIntent().getStringExtra("messageJson"));
+                    if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 600) {
+                        lottiChat.setVisibility(View.VISIBLE);
+                        Log.e("NIKHIL223", ": " + jObj.getString("rideId"));
+                        Log.e("NIKHIL224", ": " + jObj.getString("receiverId"));
+                        Log.e("NIKHIL225", ": " + jObj.getString("senderId"));
+
+                        Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
+                        in.putExtra("engagementId", jObj.getString("rideId") + "");
+                        in.putExtra("customerID", jObj.getString("receiverId") + "");
+                        in.putExtra("DriverID", jObj.getString("senderId") + "");
+                        in.putExtra("customerName", jObj.getString("sender_user_name") + "");
+                        startActivity(in);
+                    }
+                }
+            }catch (Exception e){
+                    e.printStackTrace();
             }
         }
 
@@ -437,8 +455,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 //            Log.e("markerCreateNew","101");
 //            markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(carImageIcon));
 //        }else{
-            Log.e("markerCreateNew","401");
-            markerOptions1.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker));
+             markerOptions1.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker));
 //        }
         return mMap.addMarker(markerOptions1);
         // return driverInfo.addMarkerToMap(driverInfo.getMarkerUrl(), this, map, markerOptions1);
@@ -455,17 +472,27 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         Log.e("onMapReadyonMapReady",currentStatus+"");
 
         if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
-            callApiOpenStreetPolyline(driverLatLng,moveCarInitialSource,moveCarDestination,true);
+            callApiOpenStreetPolyline("1",driverLatLng,moveCarInitialSource,moveCarDestination,true);
         }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-            callApiOpenStreetPolyline(driverLatLng,moveCarInitialSource,moveCarDestination,true);
+            callApiOpenStreetPolyline("2",driverLatLng,moveCarInitialSource,moveCarDestination,true);
         }else{
-            callApiOpenStreetPolyline(driverLatLng,moveCarInitialSource,moveCarDestination,true);
+            callApiOpenStreetPolyline("3",driverLatLng,moveCarInitialSource,moveCarDestination,true);
         }
 
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(moveCarInitialSource,14));
 
     }
 
+
+    private boolean isMyServiceRunning(Class<?> serviceClass) {
+        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        for (ActivityManager.RunningServiceInfo service : manager.getRunningServices(Integer.MAX_VALUE)) {
+            if (serviceClass.getName().equals(service.service.getClassName())) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     @Override
     protected void onResume() {
@@ -483,6 +510,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }else{
                 relativeLayoutInRideCoupon.setVisibility(View.GONE);
                 vvCouponCode.setVisibility(View.INVISIBLE);
+            }
+            if(lastEngagementInfo.getTotal_messages() != 0){
+                lottiChat.setVisibility(View.VISIBLE);
+            }else{
+                lottiChat.setVisibility(View.GONE);
             }
             currentStatus = lastEngagementInfo.getStatus();
             Log.e("onMessageReceivedStatus",currentStatus+"");
@@ -535,7 +567,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 i.putExtra("type","Arriving");
                 i.putExtra("driverName",driverName);
                 i.putExtra("driverETA",driverETA);
-                startService(i);
+                if(isMyServiceRunning(ForegroundLocationService.class)) {
+                    Log.e("SERVICESTART","ALREADY RUNNING");
+                }else{
+                    Log.e("SERVICESTART","START2");
+                    startService(i);
+                }
+
+
+
             }else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 llCancelRide.setVisibility(View.VISIBLE);
              //   vvBaseLine4.setVisibility(View.VISIBLE);
@@ -550,11 +590,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
             }else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 Intent i = new Intent(mContext, ForegroundLocationService.class);
-                stopService(i);
                 i.putExtra("type","Started");
                 i.putExtra("driverName",driverName);
                 i.putExtra("driverETA",driverETA);
-                startService(i);
+                if(isMyServiceRunning(ForegroundLocationService.class)) {
+                    Log.e("SERVICESTART","ALREADY RUNNING3");
+                }else{
+                    Log.e("SERVICESTART","START3");
+                    startService(i);
+                }
 
             }else{
                 llCancelRide.setVisibility(View.GONE);
@@ -562,6 +606,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 startShowingETA();
             }
         }
+
+
+
       //  setPeekHeight();
         getArrivingETA();
         //callApiFindDriver();
@@ -768,11 +815,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                     moveCarCurrentSource = updateLatLng;
 
                                                     if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
-                                                        callApiOpenStreetPolyline(moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
+                                                        callApiOpenStreetPolyline("4",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
                                                     }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-                                                        callApiOpenStreetPolyline(moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
+                                                        callApiOpenStreetPolyline("5",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
                                                     }else{
-                                                        callApiOpenStreetPolyline(moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
+                                                        callApiOpenStreetPolyline("6",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
                                                     }
                                                 }
                                             },5000);
@@ -830,14 +877,19 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        LocationModel locationModel = new LocationModel(mContext);
+                         LocationModel locationModel = new LocationModel(mContext);
                         locationModel.deleteLocationData();
-                        stopService(new Intent(mContext, ForegroundLocationService.class));
                         Intent i = new Intent(mContext, ForegroundLocationService.class);
                         i.putExtra("type","Arrived");
                         i.putExtra("driverName",driverName);
                         i.putExtra("driverCarPlate",driverCarPlate);
-                        ContextCompat.startForegroundService(mContext,i);
+
+                        if(isMyServiceRunning(ForegroundLocationService.class)) {
+                            Log.e("SERVICESTART","ALREADY RUNNING4");
+                        }else{
+                            Log.e("SERVICESTART","START4");
+                            ContextCompat.startForegroundService(mContext,i);
+                        }
                     }
 
                     @Override
@@ -881,6 +933,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 JSONObject jObj = new JSONObject(message);
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 304) {
                     openUpdateFareDialog(jObj.getString("message"),jObj.getInt("ride_id"),jObj.getString("fare"));
+                }
+                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 600) {
+                    lottiChat.setVisibility(View.VISIBLE);
                 }
             }catch (Exception e){
                 e.printStackTrace();
@@ -1259,7 +1314,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     }
 
 
-    private void callApiOpenStreetPolyline(LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
+    private void callApiOpenStreetPolyline(String type,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
+
         if (MyApplication.getInstance().isOnline()) {
             try {
                 clearCustomerMarkers();
@@ -1420,23 +1476,31 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     public void addTextToTextView(String strTemp)
     {
 
-        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-        String currentDateandTime = sdf.format(new Date());
+        if(tvLogs != null){
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+                    String currentDateandTime = sdf.format(new Date());
 
-        //append the new text to the bottom of the TextView
-        tvLogs.append(currentDateandTime+" ~ "+strTemp+"\n**********************\n");
+                    //append the new text to the bottom of the TextView
+                    tvLogs.append(currentDateandTime+" ~ "+strTemp+"\n**********************\n");
 
-        //scroll chat all the way to the bottom of the text
-        //HOWEVER, this won't scroll all the way down !!!
-        //chat_ScrollView.fullScroll(View.FOCUS_DOWN);
+                    //scroll chat all the way to the bottom of the text
+                    //HOWEVER, this won't scroll all the way down !!!
+                    //chat_ScrollView.fullScroll(View.FOCUS_DOWN);
 
-        //INSTEAD, scroll all the way down with:
-        scView.post(new Runnable()
-        {
-            public void run()
-            {
-                scView.fullScroll(View.FOCUS_DOWN);
-            }
-        });
+                    //INSTEAD, scroll all the way down with:
+                    scView.post(new Runnable()
+                    {
+                        public void run()
+                        {
+                            scView.fullScroll(View.FOCUS_DOWN);
+                        }
+                    });
+                }
+            });
+
+        }
     }
 }

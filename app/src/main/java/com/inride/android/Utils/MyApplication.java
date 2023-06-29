@@ -1,16 +1,19 @@
 package com.inride.android.Utils;
 
 import android.app.Activity;
+import android.app.Application;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.os.Build;
+import android.os.Bundle;
 import android.util.Log;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.multidex.MultiDex;
 import androidx.multidex.MultiDexApplication;
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException;
@@ -41,7 +44,7 @@ import retrofit2.Response;
 /**
  * Created by socomo20 on 8/22/15.
  */
-public class MyApplication extends MultiDexApplication {
+public class MyApplication extends MultiDexApplication  implements Application.ActivityLifecycleCallbacks {
 
     public static final String TAG = MyApplication.class
             .getSimpleName();
@@ -54,6 +57,10 @@ public class MyApplication extends MultiDexApplication {
     public static SocketManager mSocketManager;
     public static Socket mSocket;
     public static MyApplication REF_SMART_APPLICATION;
+
+    public static boolean appMinimized = false;
+    public static String appActivity = "";
+
 
     public Activity getmCurrentActivity() {
         return this.mCurrentActivity;
@@ -77,7 +84,7 @@ public class MyApplication extends MultiDexApplication {
         try {
             mInstance = this;
 
-
+            registerActivityLifecycleCallbacks(this);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -260,5 +267,40 @@ public class MyApplication extends MultiDexApplication {
     }
 
 
+    @Override
+    public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle bundle) {
 
+    }
+
+    @Override
+    public void onActivityStarted(@NonNull Activity activity) {
+
+    }
+
+    @Override
+    public void onActivityResumed(@NonNull Activity activity) {
+        Log.e("MyCurretnActvit onActivityResumed",activity.getComponentName().getClassName()+"++"+appMinimized);
+        appMinimized= false;
+        appActivity = activity.getComponentName().getClassName();
+    }
+
+    @Override
+    public void onActivityPaused(@NonNull Activity activity) {
+        Log.e("MyCurretnActvit onActivityPaused",activity.getComponentName().getClassName()+"++"+appMinimized);
+        appMinimized = true;
+        appActivity = activity.getComponentName().getClassName();
+    }
+
+    @Override
+    public void onActivityStopped(@NonNull Activity activity) {
+    }
+
+    @Override
+    public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle bundle) {
+
+    }
+
+    @Override
+    public void onActivityDestroyed(@NonNull Activity activity) {
+    }
 }

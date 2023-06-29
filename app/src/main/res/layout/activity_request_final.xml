@@ -331,24 +331,49 @@
                                 android:gravity="center"
                                 android:orientation="vertical">
 
-                                <ImageView
-                                    android:id="@+id/imgChat"
-                                    android:layout_width="@dimen/_33sdp"
+                                <RelativeLayout
+                                    android:layout_width="@dimen/_48sdp"
                                     android:layout_height="@dimen/_33sdp"
                                     android:layout_weight="1"
-                                    android:src="@drawable/ic_chat_icon" />
+                                    android:layout_gravity="center"
+                                    android:gravity="center"
+                                    >
+
+                                    <com.airbnb.lottie.LottieAnimationView
+                                        android:id="@+id/lottiChat"
+                                        android:layout_width="@dimen/_20sdp"
+                                        android:layout_height="@dimen/_20sdp"
+                                        app:lottie_autoPlay="true"
+                                        app:lottie_loop="true"
+                                        android:layout_alignParentRight="true"
+                                        android:elevation="10000dp"
+                                         app:lottie_rawRes="@raw/dot"/>
+
+
+                                    <ImageView
+                                        android:id="@+id/imgChat"
+                                        android:layout_centerHorizontal="true"
+                                        android:layout_width="@dimen/_33sdp"
+                                        android:layout_height="@dimen/_33sdp"
+                                        android:src="@drawable/ic_chat_icon" />
+
+
+                                </RelativeLayout>
+
+
 
                                 <TextView
                                     android:layoutDirection="locale"
                                     android:id="@+id/tvChat"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="5dp"
                                     android:contentDescription="@string/driver_mode"
                                     android:text="@string/chat"
                                     android:layout_gravity="center"
                                     android:gravity="center"
-                                    android:fontFamily="@font/ubermovetextregular"
+                                    android:layout_centerHorizontal="true"
+                                     android:fontFamily="@font/ubermovetextregular"
                                     android:textColor="#464646"
                                     android:textSize="@dimen/_14sdp" />
 

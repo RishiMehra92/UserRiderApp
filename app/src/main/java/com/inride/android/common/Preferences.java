@@ -40,9 +40,10 @@ public class Preferences {
     public static String GOTO_URL = "GOTO_URL";
     public static String IS_POPUP_DISPLAYED = "IS_POPUP_DISPLAYED";
     public static String SELECTED_DATE = "SELECTED_DATE";
+    public static String SELECTED_PLACE = "SELECTED_PLACE";
+    public static String SELECTED_PLACE_LENGTH = "SELECTED_PLACE_LENGTH";
 
-    public static String KEY_SOURCE_STATE = "KEY_SOURCE_STATE";
-    public static String KEY_SOURCE_LONG = "KEY_SOURCE_LONG";
+     public static String KEY_SOURCE_LONG = "KEY_SOURCE_LONG";
     public static String KEY_SOURCE_LAT = "KEY_SOURCE_LAT";
     public static String KEY_SOURCE_NAME = "KEY_SOURCE_NAME";
     public static String KEY_DESTINATION_LAT = "KEY_DESTINATION_LAT";

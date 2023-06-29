@@ -438,20 +438,15 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 			NotificationManager notificationManager = GCMIntentService.getNotificationManager(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
 
-			Log.v("message", "," + message);
 
 			JSONObject jObj = new JSONObject(message);
 			Log.i("push_notification", String.valueOf(jObj));
 			String title = jObj.optString(NotificationConstant.KEY_TITLE, "InRide");
 			String titleMessage = jObj.optString(NotificationConstant.KEY_MESSAGE, "InRide");
 
-
+			Log.v("SHUBHAMmessage", "," + MyApplication.appActivity);
 			Intent notificationIntent = new Intent(context, ArrvingDriverActivity.class);
-			//notificationIntent.setClass(context, HomeActivity.class);
 			notificationIntent.putExtra("messageJson",message);
-			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-			//notificationIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-
 			PendingIntent intent;
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 				intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -466,12 +461,9 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			builder.setContentText(titleMessage);
 			builder.setPriority(NotificationCompat.PRIORITY_LOW);
 			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
-//			builder.setVisibility(Notification.VISIBILITY_PUBLIC);
 
 			if (ring) {
 				builder.setLights(Color.GREEN, 500, 500);
-			} else {
-
 			}
 
 			builder.setWhen(when);
@@ -486,8 +478,21 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 			Notification notification = builder.build();
 
-			if (notificationManager != null) {
-				notificationManager.notify(2090, notification);
+			Log.v("SHUBHAMmessage2222", "," + MyApplication.appActivity+","+MyApplication.appMinimized);
+
+			// TO avoid notification when user on chat screen
+			if(MyApplication.appMinimized){
+				if (notificationManager != null) {
+					notificationManager.notify(2090, notification);
+				}
+			}else{
+				if(MyApplication.appActivity.equals("com.inride.android.activity.ChatActivity")){
+
+				}else{
+					if (notificationManager != null) {
+						notificationManager.notify(2090, notification);
+					}
+				}
 			}
 
 			PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);

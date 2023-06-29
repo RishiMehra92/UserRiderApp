@@ -13,6 +13,9 @@ public class LastEngagementInfo {
     @SerializedName("session_id")
     @Expose
     private Integer sessionId;
+    @SerializedName("total_messages")
+    @Expose
+    private Integer total_messages;
     @SerializedName("user_id")
     @Expose
     private Integer userId;
