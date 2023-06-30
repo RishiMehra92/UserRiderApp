@@ -56,10 +56,12 @@
         android:layout_gravity="end|bottom"
         android:layout_marginEnd="@dimen/_15sdp"
         android:layout_marginBottom="@dimen/_220sdp"
-        android:background="@drawable/ic_gps"
+        android:background="@drawable/ripple_circler_current"
         android:visibility="visible"
         app:layout_constraintBottom_toTopOf="@+id/contraLayoutAssigning"
         app:layout_constraintEnd_toEndOf="parent" />
+
+
 
     <RelativeLayout
         android:id="@+id/backgroundTransparent"
@@ -75,8 +77,8 @@
         android:layout_height="wrap_content"
         android:visibility="visible"
         app:behavior_peekHeight="@dimen/_215sdp"
+        android:maxHeight="@dimen/_500sdp"
         app:behavior_hideable="false"
-
         app:layout_behavior="@string/bottom_sheet_behavior"
         >
 
@@ -158,6 +160,14 @@
                     android:layout_height="wrap_content"
                     android:background="@drawable/rounded_dialog"
                     android:layout_marginTop="-26dp">
+
+                    <androidx.core.widget.NestedScrollView
+                        android:id="@+id/nestedscroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+
+
                     <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -466,15 +476,15 @@
 
                                 <ImageView
                                     android:layout_width="3dp"
-                                    android:layout_height="@dimen/_20sdp"
-                                    android:backgroundTint="@color/pink_new"
-                                    android:background="@drawable/ic_start_end_line"
+                                    android:layout_height="@dimen/_40sdp"
+                                    android:background="@drawable/line_source_dest"
                                     android:tag="mwar" />
 
                                 <ImageView
                                     android:layout_width="3dp"
                                     android:layout_height="@dimen/_20sdp"
                                     android:backgroundTint="@color/blue_new"
+                                    android:visibility="gone"
                                     android:background="@drawable/ic_start_end_line"
                                     android:tag="mwar" />
 
@@ -900,6 +910,8 @@
 
                     </RelativeLayout>
 
+
+                    </androidx.core.widget.NestedScrollView>
                 </RelativeLayout>
 
             </LinearLayout>

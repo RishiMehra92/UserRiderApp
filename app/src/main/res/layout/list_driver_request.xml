@@ -192,7 +192,7 @@
                 android:paddingBottom="@dimen/_8sdp"
                 android:text="@string/declined"
                 android:textColor="@color/black"
-                android:textSize="@dimen/_15sdp"
+                android:textSize="@dimen/_12sdp"
                 android:visibility="visible" />
 
             <TextView
@@ -214,7 +214,7 @@
                 android:text="@string/accept"
                 android:layout_marginStart="@dimen/_6sdp"
                 android:textColor="@color/white"
-                android:textSize="@dimen/_15sdp"
+                android:textSize="@dimen/_12sdp"
                 />
 
             <TextView
@@ -237,7 +237,7 @@
                 android:text="@string/loading"
                 android:layout_marginStart="@dimen/_6sdp"
                 android:textColor="@color/white"
-                android:textSize="@dimen/_15sdp"
+                android:textSize="@dimen/_12sdp"
                 />
 
 
