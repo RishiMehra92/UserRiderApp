@@ -210,6 +210,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     double currentLatitude = 0.0;
     double currentLongitude = 0.0;
+    boolean isOfferFareShow = false;
     ConstraintLayout slidingLayoutInital, topBarAnimation;
     BottomSheetBehavior behaviorInitial;
     TopSheetBehavior topBehaviour;
@@ -305,6 +306,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     Dialog dialogOffer;
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
+    ShimmerFrameLayout shimmer_view_container_car_list;
+    ShimmerFrameLayout shimmer_view_container_two;
     RelativeLayout rr_paymentView;
     int sessionId = 0;
     LinearLayout llWhereSourceForBottom,   llWhereDestinationForBottom ;
@@ -695,8 +698,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llamount = findViewById(R.id.llamount);
         selectedDateTxtv = findViewById(R.id.selected_date);
         shimmerLayout = findViewById(R.id.shimmer_view_container);
+        shimmer_view_container_two = findViewById(R.id.shimmer_view_container_two);
+        shimmer_view_container_car_list = findViewById(R.id.shimmer_view_container_car_list);
         rr_paymentView = findViewById(R.id.rr_paymentView);
         shimmerLayout.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
+        shimmer_view_container_car_list.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
+        shimmer_view_container_two.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
        // behaviorConfirm.setPeekHeight(400 * 3);
         behaviorConfirm.setMaxHeight(600*3);
         behaviorConfirmButton.setMaxHeight(300*3);
@@ -2761,6 +2768,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     @Override
     public void onBackPressed() {
+
+        if (isOfferFareShow){
+            dialogOffer.dismiss();
+            isOfferFareShow= false;
+        }
         if(relativeFindDriver.getVisibility() == View.VISIBLE){
             rideTime = "";
             rideDistance = "";
@@ -3219,6 +3231,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         if (MyApplication.getInstance().isOnline()) {
             shimmerLayout.setVisibility(View.VISIBLE);
+            shimmer_view_container_car_list.setVisibility(View.VISIBLE);
+            shimmer_view_container_car_list.startShimmer();
+            shimmer_view_container_two.startShimmer();
             shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
             recyclerViewVehicle.setVisibility(View.GONE);
             try {
@@ -3247,7 +3262,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
                         shimmerLayout.stopShimmer();
+                        shimmer_view_container_car_list.stopShimmer();
+                        shimmer_view_container_two.stopShimmer();
+
                         shimmerLayout.setVisibility(View.GONE);
+                        shimmer_view_container_car_list.setVisibility(View.GONE);
                         shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
                         Gson gsons = new Gson();
                         String successResponses = gsons.toJson(response.body());
@@ -3771,7 +3790,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE );
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
 
-
         dialogOffer.setCancelable(true);
         dialogOffer.setCanceledOnTouchOutside(true);
 
@@ -3783,6 +3801,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         TextView lblRecemeded=dialogOffer.findViewById(R.id.lblRecemeded);
         TextView lblOfferReason=dialogOffer.findViewById(R.id.lblOfferReason);
         LinearLayout llOfferPrice=dialogOffer.findViewById(R.id.llOfferPrice);
+       // dialogOffer.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
         Gson gson = new GsonBuilder().create();
         BiddingText biddingText  = gson.fromJson(Preferences.get(mContext, Preferences.BID_MESAGE), new TypeToken<BiddingText>() {
@@ -3814,6 +3833,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 dialogOffer.dismiss();
+                isOfferFareShow = false;
             }
         });
 
@@ -3884,6 +3904,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         dialogOffer.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         dialogOffer.show();
+        isOfferFareShow = true;
     }
 
     private void callApiStartBid(Region mRegionObj,Double enteredAmount,TextView buttonConfirmRequest,TextView tvLoading) {
@@ -3945,6 +3966,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
                                 startActivity(i);
+
                                 Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
                             }
                         } catch (Exception e) {

@@ -99,6 +99,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.imgSeat.setVisibility(View.VISIBLE);
             if (region.getBusy()) {
                 holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected));
+                holder.relative_Shedow.setVisibility(View.VISIBLE);
             }else{
                 holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
             }
@@ -107,7 +108,9 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
            // holder.tvSeatsValue.setVisibility(View.GONE);
           //  holder.imgSeat.setVisibility(View.GONE);
             holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
-         //   holder.relOfferFare.setVisibility(View.GONE);
+            holder.relative_Shedow.setVisibility(View.GONE);
+
+            //   holder.relOfferFare.setVisibility(View.GONE);
         }
 
 
@@ -118,7 +121,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
           //  holder.imgTime.setVisibility(View.GONE);
             holder.tvETA.setText("Busy");
             holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
-            holder.relative_Shedow.setVisibility(View.VISIBLE);
+          //  holder.relative_Shedow.setVisibility(View.VISIBLE);
             holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
           //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
         } else {
