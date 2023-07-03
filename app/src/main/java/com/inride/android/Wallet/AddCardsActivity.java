@@ -1,6 +1,5 @@
 package com.inride.android.Wallet;
 
-import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.IntentFilter;
@@ -11,35 +10,18 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.inride.android.R;
-import com.inride.android.Utils.MyApplication;
-import com.inride.android.Wallet.Transaction.Tmodel.Datum;
-import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
-import com.inride.android.Wallet.Transaction.Tmodel.TransactionModel;
-import com.inride.android.Wallet.Transaction.WalletTransactionsAdapter;
 import com.inride.android.activity.BaseActivity;
-import com.inride.android.common.Preferences;
-import com.inride.android.receiver.MyReceiver;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
-import com.inride.android.retrofit.ApiResponseFlags;
 
-import java.util.ArrayList;
 import java.util.Calendar;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 public class AddCardsActivity extends BaseActivity {
 

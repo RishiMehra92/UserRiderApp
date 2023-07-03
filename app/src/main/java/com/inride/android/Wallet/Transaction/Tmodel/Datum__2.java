@@ -4,7 +4,7 @@ package com.inride.android.Wallet.Transaction.Tmodel;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
-public class Transaction {
+public class Datum__2 {
 
     @SerializedName("txn_id")
     @Expose
@@ -14,7 +14,10 @@ public class Transaction {
     private Integer txnType;
     @SerializedName("amount")
     @Expose
-    private Double amount;
+    private Integer amount;
+    @SerializedName("client_id")
+    @Expose
+    private String clientId;
     @SerializedName("txn_date")
     @Expose
     private String txnDate;
@@ -42,12 +45,15 @@ public class Transaction {
     @SerializedName("event")
     @Expose
     private Integer event;
+    @SerializedName("currency")
+    @Expose
+    private String currency;
+    @SerializedName("month")
+    @Expose
+    private String month;
     @SerializedName("reason")
     @Expose
     private String reason;
-    @SerializedName("txn_text")
-    @Expose
-    private String txnText;
 
     public Integer getTxnId() {
         return txnId;
@@ -65,12 +71,20 @@ public class Transaction {
         this.txnType = txnType;
     }
 
-    public Double getAmount() {
+    public Integer getAmount() {
         return amount;
     }
 
-    public void setAmount(Double amount) {
+    public void setAmount(Integer amount) {
         this.amount = amount;
+    }
+
+    public String getClientId() {
+        return clientId;
+    }
+
+    public void setClientId(String clientId) {
+        this.clientId = clientId;
     }
 
     public String getTxnDate() {
@@ -145,20 +159,28 @@ public class Transaction {
         this.event = event;
     }
 
+    public String getCurrency() {
+        return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
+    }
+
+    public String getMonth() {
+        return month;
+    }
+
+    public void setMonth(String month) {
+        this.month = month;
+    }
+
     public String getReason() {
         return reason;
     }
 
     public void setReason(String reason) {
         this.reason = reason;
-    }
-
-    public String getTxnText() {
-        return txnText;
-    }
-
-    public void setTxnText(String txnText) {
-        this.txnText = txnText;
     }
 
 }

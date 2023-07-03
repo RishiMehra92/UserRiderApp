@@ -20,6 +20,7 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.maps.android.projection.Point;
 import com.inride.android.Models.regionfare.Region;
 import com.inride.android.activity.HomeActivity;
@@ -40,8 +41,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     private boolean showRegionFares;
     Context mContext;
     String currency;
-
-    public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.android.Models.regionfare.Region> regions,String currency ) {
+    BottomSheetBehavior behaviorConfirm;
+    public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.android.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm) {
         this.regions = regions;
         if(regions != null && regions.size()>0){
             for (int i=0; i<regions.size();i++){
@@ -61,6 +62,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
         }
         this.mContext = mContext;
         this.currency = currency;
+        this.behaviorConfirm = behaviorConfirm;
     }
 
 
@@ -173,6 +175,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             @Override
             public void onClick(View v) {
                 if (MyApplication.getInstance().isOnline()) {
+                    behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
                     if (region.isSelected()) {
                         // estimateDialog.show(mContext, regions.get(position));
                     } else {
@@ -181,8 +184,12 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                         }
 
                         region.setSelected(true);
-                        ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                        ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
+
+                        regions.remove(region);
+                        regions.add(1, region);
+                        notifyDataSetChanged();
+                        ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
+                        ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
                         notifyDataSetChanged();
                     }
                     Log.e("clicked main button", "----------");

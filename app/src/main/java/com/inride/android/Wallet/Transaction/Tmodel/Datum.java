@@ -1,9 +1,9 @@
+
 package com.inride.android.Wallet.Transaction.Tmodel;
 
+import java.util.List;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
-
-import java.util.List;
 
 public class Datum {
 
@@ -12,7 +12,7 @@ public class Datum {
     private String key;
     @SerializedName("data")
     @Expose
-    private List<Datum__1> data;
+    private List<Datum__2> data;
 
     public String getKey() {
         return key;
@@ -22,11 +22,11 @@ public class Datum {
         this.key = key;
     }
 
-    public List<Datum__1> getData() {
+    public List<Datum__2> getData() {
         return data;
     }
 
-    public void setData(List<Datum__1> data) {
+    public void setData(List<Datum__2> data) {
         this.data = data;
     }
 

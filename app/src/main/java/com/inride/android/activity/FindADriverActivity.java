@@ -770,7 +770,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
                                 recyclerViewVehicle.setVisibility(View.VISIBLE);
                                 vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                         (ArrayList<com.inride.android.Models.regionfare.Region>) response.body().getRegions(),
-                                        response.body().getCurrency());
+                                        response.body().getCurrency(),behaviorConfirm);
                                 recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
                                 shimmerLayout.stopShimmer();
                                 shimmerLayout.setVisibility(View.GONE);

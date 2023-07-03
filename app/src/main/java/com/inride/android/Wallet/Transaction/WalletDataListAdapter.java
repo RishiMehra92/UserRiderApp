@@ -14,19 +14,17 @@ import com.google.gson.Gson;
 import java.util.ArrayList;
 
 import com.inride.android.R;
-import com.inride.android.Wallet.Transaction.Tmodel.Datum;
-import com.inride.android.common.Preferences;
 
 public class WalletDataListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final int TYPE_FOOTER = 2;
     private static final int TYPE_ITEM = 1;
     private Context context;
-    private ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum__1> transactionInfoList;
+    private ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum__2> transactionInfoList;
     private Gson gson;
     private WalletTransactionsAdapter.Callback callback;
 
-    public WalletDataListAdapter(Context context, ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum__1> transactionInfoList,
+    public WalletDataListAdapter(Context context, ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum__2> transactionInfoList,
                                  WalletTransactionsAdapter.Callback callback) {
         this.context = context;
         this.transactionInfoList = transactionInfoList;
@@ -52,13 +50,13 @@ public class WalletDataListAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     public void onBindViewHolder(RecyclerView.ViewHolder viewholder, int position) {
         if(viewholder instanceof ViewHolder) {
             ViewHolder holder = (ViewHolder) viewholder;
-            com.inride.android.Wallet.Transaction.Tmodel.Datum__1 transactionInfo = transactionInfoList.get(position);
+            com.inride.android.Wallet.Transaction.Tmodel.Datum__2 transactionInfo = transactionInfoList.get(position);
 
             String currency = transactionInfo.getCurrency();
             holder.textViewTransactionDate.setText(transactionInfo.getTxnDate());
             holder.textViewTransactionAmount.setText(currency+""+transactionInfo.getAmount());
             holder.textViewTransactionTime.setText(transactionInfo.getTxnTime());
-            String resion  = transactionInfo.getReason();
+             String resion  = transactionInfo.getReason();
             if (resion != null){
                 holder.textViewTransactionMode.setVisibility(View.VISIBLE);
                 holder.textViewTransactionType.setText(transactionInfo.getReason());
@@ -107,7 +105,7 @@ public class WalletDataListAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         return position == transactionInfoList.size();
     }
 
-    private com.inride.android.Wallet.Transaction.Tmodel.Datum__1 getItem(int position){
+    private com.inride.android.Wallet.Transaction.Tmodel.Datum__2 getItem(int position){
         if(isPositionFooter(position)){
             return null;
         }

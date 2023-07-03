@@ -9,12 +9,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import com.google.gson.Gson;
+
 import java.util.ArrayList;
 
 import com.inride.android.R;
-import com.inride.android.Wallet.Transaction.Tmodel.Datum;
-import com.inride.android.Wallet.Transaction.Tmodel.TransactionModel;
 
 public class WalletTransactionsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
@@ -66,7 +64,7 @@ public class WalletTransactionsAdapter extends RecyclerView.Adapter<RecyclerView
                 holder.txt_Month.setVisibility(View.GONE);
             }
 
-            WalletDataListAdapter walletDataListAdapter = new WalletDataListAdapter(context,(ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum__1>) transactionInfo.getData(),callback);
+            WalletDataListAdapter walletDataListAdapter = new WalletDataListAdapter(context,(ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum__2>) transactionInfo.getData(),callback);
             holder.recyclerInsideTrans.setAdapter(walletDataListAdapter);
 
         }

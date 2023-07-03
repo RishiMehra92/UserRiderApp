@@ -1234,14 +1234,16 @@
     <FrameLayout
         android:id="@+id/no_regionDriver_info_layout"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/_308sdp"
+        android:layout_height="match_parent"
         android:visibility="gone"
-        android:background="@drawable/rounded_dialog"
+        android:background="#560B0B0B"
        android:layout_alignParentBottom="true">
 
-        <FrameLayout
+        <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="@dimen/_308sdp"
+            android:layout_gravity="bottom"
+            android:background="@color/white"
             android:visibility="visible">
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -1327,7 +1329,7 @@
                     android:visibility="visible" />
 
             </RelativeLayout>
-        </FrameLayout>
+        </RelativeLayout>
     </FrameLayout>
 </RelativeLayout>
 

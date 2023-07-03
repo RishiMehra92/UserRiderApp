@@ -1,48 +1,35 @@
 package com.inride.android.Wallet;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
-import android.os.Handler;
-import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.facebook.shimmer.Shimmer;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-import com.google.gson.reflect.TypeToken;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
 import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 
+import com.google.gson.JsonObject;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
-import com.inride.android.Wallet.Transaction.Tmodel.Datum;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.android.Wallet.Transaction.Tmodel.TransactionModel;
 import com.inride.android.Wallet.Transaction.WalletTransactionsAdapter;
 import com.inride.android.activity.BaseActivity;
 import com.inride.android.activity.SessionExpiredActivity;
-import com.inride.android.activity.SplashScreenActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.receiver.MyReceiver;
 import com.inride.android.retrofit.ApiClient;
@@ -168,12 +155,14 @@ public class WalletTransactionActivity extends BaseActivity {
             requestTransactionHistoryModel.setAppVersion(String.valueOf(MyApplication.getInstance().appVersion()));
             requestTransactionHistoryModel.setClientId("EEBUOvQq7RRJBxJm");
             requestTransactionHistoryModel.setOperatorToken("249469694e7e17f335cf23e203dd64ba");
-            requestTransactionHistoryModel.setLoginType("1");
+            requestTransactionHistoryModel.setLoginType("0");
             requestTransactionHistoryModel.setDeviceType("1");
             requestTransactionHistoryModel.setPage(pageSize);
             requestTransactionHistoryModel.setParPageLimit(10);
             requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
             requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
+            Gson gson = new Gson();
+            String successResponsse = gson.toJson(requestTransactionHistoryModel);
 
 
             Call<TransactionModel> resultCall = apiInterface.getTransactionHistory(requestTransactionHistoryModel);
@@ -182,9 +171,14 @@ public class WalletTransactionActivity extends BaseActivity {
                 public void onResponse(Call<TransactionModel> call, Response<TransactionModel> response) {
                     shimmer_view_container.stopShimmer();
                     shimmer_view_container.setVisibility(View.GONE);
-                        try{
+                    Gson gson = new Gson();
+                    String successResponse = gson.toJson(response.body());
+
+                     try{
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
                                 try{
+                                  
+
                                     if(response.code()==401){
                                         logoutUser();
                                     }else{
