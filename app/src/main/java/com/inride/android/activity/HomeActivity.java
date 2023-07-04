@@ -361,7 +361,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         screenHeight = displayMetrics.heightPixels;
 
 
-
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         //getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
@@ -677,6 +677,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         //****** Find a driver ********//
         relativeFindDriver = findViewById(R.id.relativeFindDriver);
+
+
         fetcurrentLocation();
         imgDimmer = findViewById(R.id.imgDimmer);
         tvCouponCode = findViewById(R.id.tvCouponCode);
@@ -736,6 +738,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         markerSadowImageView = findViewById(R.id.markerSadowImageView);
         markerImage = findViewById(R.id.markerImage);
 
+
+        relativeFindDriver.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (behaviorConfirm.getState() == BottomSheetBehavior.STATE_EXPANDED){
+                    behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                }
+            }
+        });
         btnMyLocationOnSetOnMap.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1023,11 +1034,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-
+vehiclesRegionAdapter.notifyDataSetChanged();
                 }
                 else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     behaviorConfirmButton.setHideable(false);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
+                    vehiclesRegionAdapter.notifyDataSetChanged();
                 }
             }
 
@@ -1799,6 +1811,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     //hideKeyboard(view);
                 }
             }
+
+
+
+            /*if (behaviorConfirm.getState()==BottomSheetBehavior.STATE_EXPANDED) {
+                behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
+
+                Rect outRect = new Rect();
+                slidingLayoutConfirm.getGlobalVisibleRect(outRect);
+
+                if(!outRect.contains((int)ev.getRawX(), (int)ev.getRawY()))
+                    behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
+            }*/
+
+
         }
         return super.dispatchTouchEvent(ev);
     }
@@ -3056,7 +3082,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void onStart() {
         super.onStart();
         EventBus.getDefault().register(this);
-        //findDriverETATimerStart();
+        //  findDriverETATimerStart();
     }
 
     @Override
@@ -3143,6 +3169,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
+
 
     /////////************** Find a Driver ******************//////////////
 
@@ -3824,8 +3851,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void openOfferFareDialog(Region mRegionObj,String currency){
+        //slidingLayoutConfirm.setVisibility(View.INVISIBLE);
+        //   whereToLayout.setVisibility(View.INVISIBLE);
+        //   imgCurrentLocation.setVisibility(View.INVISIBLE);
         //dialogOffer = new Dialog(mContext, R.style.Theme_Dialog_close);
-
+//aman working
         dialogOffer = new Dialog(mContext, R.style.Theme_Dialog) {
             @Override
             public boolean onTouchEvent(MotionEvent event) {
@@ -3859,11 +3889,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         params.height = WindowManager.LayoutParams.MATCH_PARENT;
         params.gravity = Gravity.CENTER;
         getWindow().setAttributes(params);
-        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE );
+
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
 
-        dialogOffer.setCancelable(true);
-        dialogOffer.setCanceledOnTouchOutside(true);
+        dialogOffer.setCancelable(false);
+        dialogOffer.setCanceledOnTouchOutside(false);
 
         dialogOffer.setContentView(R.layout.offer_fare_dialog_layout);
         TextView btnBack=dialogOffer.findViewById(R.id.btnBack);
@@ -3904,8 +3934,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
                 dialogOffer.dismiss();
+
                 isOfferFareShow = false;
+                slidingLayoutConfirm.setVisibility(View.VISIBLE);
+                whereToLayout.setVisibility(View.VISIBLE);
+                imgCurrentLocation.setVisibility(View.VISIBLE);
             }
         });
 
@@ -3969,6 +4004,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         Log.e("12","12");
                         //openFareErrorAndRequest(mRegionObj,currency);
                     }
+                    slidingLayoutConfirm.setVisibility(View.VISIBLE);
+                    whereToLayout.setVisibility(View.VISIBLE);
+                    imgCurrentLocation.setVisibility(View.VISIBLE);
                 }
             }
         });

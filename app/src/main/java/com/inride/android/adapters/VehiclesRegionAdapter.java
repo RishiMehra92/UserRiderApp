@@ -42,7 +42,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     Context mContext;
     String currency;
     BottomSheetBehavior behaviorConfirm;
-    public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.android.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm) {
+    public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.android.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm
+                                  ) {
         this.regions = regions;
         if(regions != null && regions.size()>0){
             for (int i=0; i<regions.size();i++){
@@ -185,12 +186,20 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
                         region.setSelected(true);
 
-                        regions.remove(region);
-                        regions.add(1, region);
+                       if (position==0){
+                           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
+                           ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
+                       }else{
+                           regions.remove(region);
+                           regions.add(1, region);
+                           notifyDataSetChanged();
+                           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
+                           ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
+                       }
+
                         notifyDataSetChanged();
-                        ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
-                        ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
-                        notifyDataSetChanged();
+
+
                     }
                     Log.e("clicked main button", "----------");
                 } else {

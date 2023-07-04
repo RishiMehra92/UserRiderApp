@@ -22,6 +22,8 @@ import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.aids61517.easyratingview.EasyRatingView;
+import com.ashokslsk.androidabcd.squarerating.SquareRatingView;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -67,7 +69,8 @@ import retrofit2.Response;
 public class RatingScreenActivity extends BaseActivity {
 
     TextView textViewRSCashPaidValue;
-     RatingBar ratingBarRSFeedback;
+    SquareRatingView ratingBarRSFeedback;
+
     RecyclerView gridViewRSFeedbackReasons;
     LinearLayout linearLayoutRideSummary,llFeedbackMain;
      Context mContext = this;
@@ -100,15 +103,15 @@ public class RatingScreenActivity extends BaseActivity {
         llFeedbackMain=findViewById(R.id.llFeedbackMain);
 
         textViewRSCashPaidValue=findViewById(R.id.textViewRSCashPaidValue);
-         ratingBarRSFeedback=findViewById(R.id.ratingBarRSFeedback);
+         ratingBarRSFeedback=findViewById(R.id.square);
         gridViewRSFeedbackReasons=findViewById(R.id.gridViewRSFeedbackReasons);
         btnDone=findViewById(R.id.btnDone);
         btnLoading=findViewById(R.id.btnLoading);
+
+
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         gridViewRSFeedbackReasons.setLayoutManager(mLayoutManager);
-
-
-        ratingBarRSFeedback.setOnRatingBarChangeListener(new RatingBar.OnRatingBarChangeListener() {
+         ratingBarRSFeedback.setOnRatingBarChangeListener(new RatingBar.OnRatingBarChangeListener() {
             @Override
             public void onRatingChanged(RatingBar ratingBar, float v, boolean b) {
                 if(v > 4){

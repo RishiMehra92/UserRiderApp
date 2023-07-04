@@ -72,7 +72,7 @@
                         android:layoutDirection="locale"
                         android:text="@string/auto"
                         android:textColor="@color/text_color"
-                        android:textSize="@dimen/_14sdp" />
+                        android:textSize="@dimen/_16sdp" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -99,7 +99,7 @@
                             android:gravity="center"
                             android:layoutDirection="locale"
                             android:textColor="@color/text_color"
-                            android:textSize="@dimen/_10sdp"
+                            android:textSize="@dimen/_12sdp"
                             android:visibility="visible"
                             tools:text="23 min" />
 
@@ -122,7 +122,7 @@
                             android:layoutDirection="locale"
                             android:text="4 seats"
                             android:textColor="@color/text_color"
-                            android:textSize="@dimen/_9sdp"
+                            android:textSize="@dimen/_12sdp"
                             android:visibility="visible" />
 
 
@@ -151,7 +151,7 @@
                         android:maxLines="1"
                         android:textAllCaps="true"
                         android:textColor="@color/text_color"
-                        android:textSize="@dimen/_14sdp"
+                        android:textSize="@dimen/_16sdp"
                         android:visibility="visible"
                         tools:text="23" />
 

@@ -115,7 +115,7 @@ public class RatingReasonAdapter extends RecyclerView.Adapter<RatingReasonAdapte
 
                     BottomSheetIssueDetailDialog bottomSheet = new BottomSheetIssueDetailDialog(context,
                             (ArrayList<Iteam>) searchResults.get(position).getIteam(),searchResults.get(position).getReasonText());
-                    bottomSheet.setCancelable(false);
+                    bottomSheet.setCancelable(true);
                     bottomSheet.show( ((RatingScreenActivity) context).mFragmentManager(), "ModalBottomSheet");
 
                     bottomSheet.getLifecycle().addObserver((LifecycleEventObserver) (source, event) -> {
