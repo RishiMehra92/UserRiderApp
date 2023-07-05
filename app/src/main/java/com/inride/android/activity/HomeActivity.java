@@ -47,6 +47,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.StrictMode;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -298,6 +299,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RelativeLayout llNoRegionFound, relBottomConfirm, relativeLayoutSearchContainerNew;
     TextView tvNoRegionTitle;
     VehiclesRegionAdapter vehiclesRegionAdapter;
+    private ArrayList<com.inride.android.Models.regionfare.Region> Oldregions = new ArrayList<>();
+    private ArrayList<com.inride.android.Models.regionfare.Region> regions = new ArrayList<>();
     ConstraintLayout slidingLayoutConfirm,slidingLayoutBottomConfirm;
     BottomSheetBehavior behaviorConfirm;
     BottomSheetBehavior behaviorConfirmButton;
@@ -1034,12 +1037,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-vehiclesRegionAdapter.notifyDataSetChanged();
+                    vehiclesRegionAdapter.notifyDataSetChanged();
+                    relativeFindDriver.setClickable(true);
                 }
                 else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     behaviorConfirmButton.setHideable(false);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
                     vehiclesRegionAdapter.notifyDataSetChanged();
+                    relativeFindDriver.setClickable(false);
                 }
             }
 
@@ -1289,6 +1294,14 @@ vehiclesRegionAdapter.notifyDataSetChanged();
         imgCollepseSheet.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                try {
+                    InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                    imm.hideSoftInputFromWindow(imgCollepseSheet.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
+
+                }catch (Exception e){
+
+                }
+
 
                 Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
                 Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
@@ -1405,7 +1418,13 @@ vehiclesRegionAdapter.notifyDataSetChanged();
                     llWhereSourceForBottom.setVisibility(View.VISIBLE);
                     imgCollepseSheet.setVisibility(View.VISIBLE);
                     textScheduleTimeDate.setVisibility(View.VISIBLE);
+                    try {
+                        InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                        imm.hideSoftInputFromWindow(imgCollepseSheet.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
 
+                    }catch (Exception e){
+
+                    }
                     //   imgCurrentLocation.setVisibility(View.GONE);
                     llWhereTo.setAlpha(0.3f);
                     //  imgCurrentLocation.setAlpha(0.1f);
@@ -3082,7 +3101,7 @@ vehiclesRegionAdapter.notifyDataSetChanged();
     public void onStart() {
         super.onStart();
         EventBus.getDefault().register(this);
-        //  findDriverETATimerStart();
+        findDriverETATimerStart();
     }
 
     @Override
@@ -3310,6 +3329,7 @@ vehiclesRegionAdapter.notifyDataSetChanged();
         mMap.clear();
         //Draw polyline
         addCustomerPointNoneA(mMap, p1);
+        addCustomerPointNoneB(mMap, p2);
         LatLngBounds.Builder builder = new LatLngBounds.Builder();
         builder.include(p1).include(p2);
         //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
@@ -3375,10 +3395,77 @@ vehiclesRegionAdapter.notifyDataSetChanged();
                                 mCurrency = response.body().getCurrency();
                                 recyclerViewVehicle.setVisibility(View.VISIBLE);
                                 rr_paymentView.setVisibility(View.VISIBLE);
-                                vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
-                                        (ArrayList<Region>) response.body().getRegions(),
-                                        response.body().getCurrency(),behaviorConfirm);
-                                recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
+
+
+                                if (response.body().getRegions().size()>0){
+
+                                    if (regions.size()>0){
+                                        for (int i = 0; i < regions.size(); i++) {
+                                            int regId =   regions.get(i).getRegionId();
+                                            boolean isOldSelected = regions.get(i).isSelected();
+
+                                            for (int j = 0; j <response.body().getRegions().size() ; j++) {
+                                                int id = response.body().getRegions().get(j).getRegionId();
+                                                int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+                                                if (regId == id ){
+
+                                                    regions.get(i).setSelected(isOldSelected);
+                                                    regions.get(i).setRideTime(rideTime);
+
+                                                    if(resionCar==0){
+                                                        regions.get(i).setBusy(true);
+                                                    }else{
+                                                        regions.get(i).setBusy(false);
+                                                        regions.get(i).setNearestDriverEta(resionCar);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        vehiclesRegionAdapter.notifyDataSetChanged();
+                                    }
+
+                                    if (Oldregions.size()>0){
+                                        for (int i = 0; i < Oldregions.size(); i++) {
+                                            int regId =   Oldregions.get(i).getRegionId();
+                                            boolean isOldSelected = Oldregions.get(i).isSelected();
+                                            for (int j = 0; j <response.body().getRegions().size() ; j++) {
+                                                int id = response.body().getRegions().get(j).getRegionId();
+                                                int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+                                                if (regId == id ){
+
+                                                    Oldregions.get(i).setSelected(isOldSelected);
+                                                    Oldregions.get(i).setRideTime(rideTime);
+
+
+                                                    if(resionCar==0){
+                                                        Oldregions.get(i).setBusy(true);
+                                                    }else{
+                                                        Oldregions.get(i).setBusy(false);
+                                                        Oldregions.get(i).setNearestDriverEta(resionCar);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        // vehiclesRegionAdapter.notifyDataSetChanged();
+                                    }
+                                    if (regions.size()==0){
+                                        for (int i = 0; i < response.body().getRegions().size(); i++) {
+                                            Oldregions.add(i,response.body().getRegions().get(i));
+                                            regions.add(i,response.body().getRegions().get(i));
+                                        }
+
+                                        vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
+                                                regions,
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                        recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
+                                    }
+
+                                }
+
+
 
                                 btnConfirmRequestDisabled.setVisibility(View.GONE);
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
@@ -3463,11 +3550,73 @@ vehiclesRegionAdapter.notifyDataSetChanged();
                     public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
                         try {
                             if (response.body().getFlag() == 200) {
-                                vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
-                                        (ArrayList<Region>) response.body().getRegions(),
-                                        response.body().getCurrency(),behaviorConfirm);
-                                recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
+                                if (response.body().getRegions().size()>0){
 
+                                    if (regions.size()>0){
+                                        for (int i = 0; i < regions.size(); i++) {
+                                            int regId =   regions.get(i).getRegionId();
+                                            boolean isOldSelected = regions.get(i).isSelected();
+
+                                            for (int j = 0; j <response.body().getRegions().size() ; j++) {
+                                                int id = response.body().getRegions().get(j).getRegionId();
+                                                int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+                                                if (regId == id ){
+
+                                                    regions.get(i).setSelected(isOldSelected);
+                                                    regions.get(i).setRideTime(rideTime);
+
+                                                    if(resionCar==0){
+                                                        regions.get(i).setBusy(true);
+                                                    }else{
+                                                        regions.get(i).setBusy(false);
+                                                        regions.get(i).setNearestDriverEta(resionCar);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        vehiclesRegionAdapter.notifyDataSetChanged();
+                                    }
+
+                                    if (Oldregions.size()>0){
+                                        for (int i = 0; i < Oldregions.size(); i++) {
+                                            int regId =   Oldregions.get(i).getRegionId();
+                                            boolean isOldSelected = Oldregions.get(i).isSelected();
+                                            for (int j = 0; j <response.body().getRegions().size() ; j++) {
+                                                int id = response.body().getRegions().get(j).getRegionId();
+                                                int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+                                                if (regId == id ){
+
+                                                    Oldregions.get(i).setSelected(isOldSelected);
+                                                    Oldregions.get(i).setRideTime(rideTime);
+
+
+                                                    if(resionCar==0){
+                                                        Oldregions.get(i).setBusy(true);
+                                                    }else{
+                                                        Oldregions.get(i).setBusy(false);
+                                                        Oldregions.get(i).setNearestDriverEta(resionCar);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        // vehiclesRegionAdapter.notifyDataSetChanged();
+                                    }
+                                    if (regions.size()==0){
+                                        for (int i = 0; i < response.body().getRegions().size(); i++) {
+                                            Oldregions.add(i,response.body().getRegions().get(i));
+                                            regions.add(i,response.body().getRegions().get(i));
+                                        }
+
+                                        vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
+                                                regions,
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                        recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
+                                    }
+
+                                }
                                 btnConfirmRequestDisabled.setVisibility(View.GONE);
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
 
@@ -3934,13 +4083,26 @@ vehiclesRegionAdapter.notifyDataSetChanged();
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
-                dialogOffer.dismiss();
+               // try {
+                    InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                    imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
 
-                isOfferFareShow = false;
-                slidingLayoutConfirm.setVisibility(View.VISIBLE);
-                whereToLayout.setVisibility(View.VISIBLE);
-                imgCurrentLocation.setVisibility(View.VISIBLE);
+               // }catch (Exception e){
+
+               // }
+                final Handler handler = new Handler(Looper.getMainLooper());
+                handler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        dialogOffer.dismiss();
+                        isOfferFareShow = false;
+                        slidingLayoutConfirm.setVisibility(View.VISIBLE);
+                        whereToLayout.setVisibility(View.VISIBLE);
+                        imgCurrentLocation.setVisibility(View.VISIBLE);
+                    }
+                }, 600);
+
+
             }
         });
 

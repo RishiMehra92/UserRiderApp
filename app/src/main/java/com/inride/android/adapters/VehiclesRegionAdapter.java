@@ -38,13 +38,15 @@ import com.inride.android.mydialog.DialogPopup;
 public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAdapter.ViewHolder>  {
 
     private ArrayList<com.inride.android.Models.regionfare.Region> regions = new ArrayList<>();
+    private ArrayList<com.inride.android.Models.regionfare.Region> Oldregions = new ArrayList<>();
     private boolean showRegionFares;
     Context mContext;
     String currency;
     BottomSheetBehavior behaviorConfirm;
     public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.android.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm
-                                  ) {
+                                ,ArrayList<com.inride.android.Models.regionfare.Region> Oldregions  ) {
         this.regions = regions;
+        this.Oldregions = Oldregions;
         if(regions != null && regions.size()>0){
             for (int i=0; i<regions.size();i++){
                 if(i==0){
@@ -56,6 +58,23 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                     regions.get(i).setBusy(true);
                 }else{
                     regions.get(i).setBusy(false);
+                }
+            }
+            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
+            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+        }
+
+        if(Oldregions != null && Oldregions.size()>0){
+            for (int i=0; i<Oldregions.size();i++){
+                if(i==0){
+                    Oldregions.get(i).setSelected(true);
+                }else{
+                    Oldregions.get(i).setSelected(false);
+                }
+                if(Oldregions.get(i).getNearestDriverEta()==0){
+                    Oldregions.get(i).setBusy(true);
+                }else{
+                    Oldregions.get(i).setBusy(false);
                 }
             }
             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
@@ -78,7 +97,15 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     @Override
     public void onBindViewHolder(VehiclesRegionAdapter.ViewHolder holder, int position) {
 
-        com.inride.android.Models.regionfare.Region region = regions.get(position);
+        com.inride.android.Models.regionfare.Region region ;
+
+        if (behaviorConfirm.getState()==BottomSheetBehavior.STATE_COLLAPSED){
+            region = regions.get(position);
+        }else {
+            region = Oldregions.get(position);
+        }
+
+
 
         Picasso.get()
                 .load(region.getImages().getHistoryIcon())
@@ -187,7 +214,9 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                         region.setSelected(true);
 
                        if (position==0){
-                           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
+                           regions.clear();
+                            regions = Oldregions;
+                           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
                            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
                        }else{
                            regions.remove(region);
