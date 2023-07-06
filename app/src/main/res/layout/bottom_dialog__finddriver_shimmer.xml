@@ -7,14 +7,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/white"
     android:layoutDirection="locale"
-    android:layout_height="@dimen/_119sdp">
+    android:layout_height="@dimen/_90sdp">
 
     <com.facebook.shimmer.ShimmerFrameLayout
-        android:id="@+id/shimmer_view_container"
+        android:id="@+id/shimmer_view_container_two"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
         app:duration="2000"
+        app:shimmer_auto_start="true"
         tools:ignore="MissingConstraints">
 
         <FrameLayout
@@ -31,26 +32,37 @@
                 android:visibility="visible"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="16dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginBottom="5dp"
-                android:layout_marginTop="15dp">
+                android:layout_marginEnd="10dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginBottom="3dp">
 
-                <TextView
-                    android:layoutDirection="locale"
-                    android:id="@+id/text_view_place_name"
-                    android:layout_width="@dimen/_120sdp"
-                    android:layout_height="@dimen/_10sdp"
-                    android:ellipsize="end"
-                    android:fontFamily="@font/ubermovetextbold"
-                    android:textColor="@color/blackupdated"
-                    android:textSize="@dimen/_16sdp"
-                    android:background="@drawable/curve_shimmer_bg"
-                    android:layout_marginBottom="10dp"
-                    />
                 <RelativeLayout
-                    android:layout_below="@+id/text_view_place_name"
+                    android:id="@+id/rr_placName"
+                    android:paddingStart="@dimen/_10sdp"
+                    android:paddingEnd="@dimen/_10sdp"
                     android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+                    <View
+                        android:id="@+id/view_circel"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/shimmer_circel"/>
+
+                    <View
+                        android:layout_toEndOf="@+id/view_circel"
+                        android:layout_marginStart="10dp"
+                        android:layout_width="@dimen/_80sdp"
+                        android:layout_height="@dimen/_10sdp"
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/curve_shimmer_bg" />
+                </RelativeLayout>
+
+
+                <RelativeLayout
+                    android:layout_below="@+id/rr_placName"
+                    android:layout_width="match_parent"
+                    android:visibility="gone"
                     android:layout_height="wrap_content">
                     <TextView
                         android:layoutDirection="locale"
@@ -74,12 +86,12 @@
                 <TextView
                     android:layoutDirection="locale"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="52dp"
                     android:layout_alignParentBottom="true"
                     android:layout_gravity="center"
                     android:layout_marginStart="@dimen/_20sdp"
                     android:layout_marginEnd="@dimen/_20sdp"
-                    android:layout_marginBottom="@dimen/_12sdp"
+                    android:layout_marginBottom="@dimen/_8sdp"
                     android:background="@drawable/button_capsule_gray"
                     android:clickable="true"
                     android:fontFamily="@font/ubermovetextsemibold"
@@ -88,7 +100,7 @@
                     android:paddingStart="@dimen/_20sdp"
                     android:paddingTop="@dimen/_8sdp"
                     android:paddingEnd="@dimen/_20sdp"
-                    android:paddingBottom="@dimen/_8sdp"
+                    android:paddingBottom="@dimen/_5sdp"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_15sdp"
                     android:visibility="visible" />

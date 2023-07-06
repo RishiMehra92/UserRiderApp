@@ -24,7 +24,7 @@
         android:paddingEnd="12dp"
         android:paddingTop="7dp"
         android:clickable="true"
-        android:fontFamily="@font/ubermovetextsemibold"
+        android:fontFamily="@font/ubermovetextregular"
         android:paddingBottom="7dp"
         android:text="dalksjd kdaslkd xasdasddasdasd"
         android:background="@drawable/button_capsule"

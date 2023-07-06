@@ -20,6 +20,7 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.maps.android.projection.Point;
 import com.inride.android.Models.regionfare.Region;
 import com.inride.android.activity.HomeActivity;
@@ -37,12 +38,15 @@ import com.inride.android.mydialog.DialogPopup;
 public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAdapter.ViewHolder>  {
 
     private ArrayList<com.inride.android.Models.regionfare.Region> regions = new ArrayList<>();
+    private ArrayList<com.inride.android.Models.regionfare.Region> Oldregions = new ArrayList<>();
     private boolean showRegionFares;
     Context mContext;
     String currency;
-
-    public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.android.Models.regionfare.Region> regions,String currency ) {
+    BottomSheetBehavior behaviorConfirm;
+    public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.android.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm
+                                ,ArrayList<com.inride.android.Models.regionfare.Region> Oldregions  ) {
         this.regions = regions;
+        this.Oldregions = Oldregions;
         if(regions != null && regions.size()>0){
             for (int i=0; i<regions.size();i++){
                 if(i==0){
@@ -59,8 +63,26 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
             ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
+
+        if(Oldregions != null && Oldregions.size()>0){
+            for (int i=0; i<Oldregions.size();i++){
+                if(i==0){
+                    Oldregions.get(i).setSelected(true);
+                }else{
+                    Oldregions.get(i).setSelected(false);
+                }
+                if(Oldregions.get(i).getNearestDriverEta()==0){
+                    Oldregions.get(i).setBusy(true);
+                }else{
+                    Oldregions.get(i).setBusy(false);
+                }
+            }
+            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
+            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+        }
         this.mContext = mContext;
         this.currency = currency;
+        this.behaviorConfirm = behaviorConfirm;
     }
 
 
@@ -75,7 +97,15 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     @Override
     public void onBindViewHolder(VehiclesRegionAdapter.ViewHolder holder, int position) {
 
-        com.inride.android.Models.regionfare.Region region = regions.get(position);
+        com.inride.android.Models.regionfare.Region region ;
+
+        if (behaviorConfirm.getState()==BottomSheetBehavior.STATE_COLLAPSED){
+            region = regions.get(position);
+        }else {
+            region = Oldregions.get(position);
+        }
+
+
 
         Picasso.get()
                 .load(region.getImages().getHistoryIcon())
@@ -99,6 +129,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.imgSeat.setVisibility(View.VISIBLE);
             if (region.getBusy()) {
                 holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected));
+                holder.relative_Shedow.setVisibility(View.VISIBLE);
             }else{
                 holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
             }
@@ -107,7 +138,9 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
            // holder.tvSeatsValue.setVisibility(View.GONE);
           //  holder.imgSeat.setVisibility(View.GONE);
             holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
-         //   holder.relOfferFare.setVisibility(View.GONE);
+            holder.relative_Shedow.setVisibility(View.GONE);
+
+            //   holder.relOfferFare.setVisibility(View.GONE);
         }
 
 
@@ -118,7 +151,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
           //  holder.imgTime.setVisibility(View.GONE);
             holder.tvETA.setText("Busy");
             holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
-            holder.relative_Shedow.setVisibility(View.VISIBLE);
+          //  holder.relative_Shedow.setVisibility(View.VISIBLE);
             holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
           //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
         } else {
@@ -170,6 +203,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             @Override
             public void onClick(View v) {
                 if (MyApplication.getInstance().isOnline()) {
+                    behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
                     if (region.isSelected()) {
                         // estimateDialog.show(mContext, regions.get(position));
                     } else {
@@ -178,9 +212,23 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                         }
 
                         region.setSelected(true);
-                        ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                        ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
+
+                       if (position==0){
+                           regions.clear();
+                            regions = Oldregions;
+                           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                           ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
+                       }else{
+                           regions.remove(region);
+                           regions.add(1, region);
+                           notifyDataSetChanged();
+                           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
+                           ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
+                       }
+
                         notifyDataSetChanged();
+
+
                     }
                     Log.e("clicked main button", "----------");
                 } else {

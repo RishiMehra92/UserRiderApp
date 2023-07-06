@@ -733,6 +733,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         cancelDriverETATime();
+                        Preferences.save(mContext,Preferences.LAST_SESSION_DATA,"");
+                        finish();
                         if(tpye == 1){
                             btnCancelRequest.setText(getString(R.string.cancel_request));
                         }else{
@@ -743,8 +745,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 getMoreOfferDialog.dismiss();
                             }
                         }
-                        Preferences.save(mContext,Preferences.LAST_SESSION_DATA,"");
-                        finish();
+
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {

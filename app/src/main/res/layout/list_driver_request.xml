@@ -12,7 +12,7 @@
     android:layout_marginEnd="@dimen/_15sdp"
     app:cardCornerRadius="@dimen/_6sdp">
     <RelativeLayout
-         android:id="@+id/relative"
+        android:id="@+id/relative"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         >
@@ -22,7 +22,7 @@
             style="@style/CustomProgressBarHorizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-             android:progress="45"
+            android:progress="45"
             android:progressDrawable="@drawable/greenprogress" />
 
         <LinearLayout
@@ -57,7 +57,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/tvBrandName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -69,7 +69,7 @@
                         android:textSize="@dimen/_14sdp" />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/tvPriceName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -89,7 +89,7 @@
                     android:orientation="horizontal">
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/tvDriverName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -101,7 +101,7 @@
                         android:textSize="@dimen/_14sdp" />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/tvTime"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -129,7 +129,7 @@
                     </ImageView>
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/tvRating"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -142,7 +142,7 @@
                         android:visibility="visible" />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/tvDistance"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -173,7 +173,7 @@
             android:orientation="horizontal">
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/btnDeclined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -192,15 +192,15 @@
                 android:paddingBottom="@dimen/_8sdp"
                 android:text="@string/declined"
                 android:textColor="@color/black"
-                android:textSize="@dimen/_15sdp"
+                android:textSize="@dimen/_12sdp"
                 android:visibility="visible" />
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/btnAccept"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                 android:background="@drawable/rounded_dialog_pink_filled"
+                android:background="@drawable/rounded_dialog_pink_filled"
                 android:clickable="true"
                 android:layout_weight="1"
                 android:elevation="20dp"
@@ -214,8 +214,8 @@
                 android:text="@string/accept"
                 android:layout_marginStart="@dimen/_6sdp"
                 android:textColor="@color/white"
-                android:textSize="@dimen/_15sdp"
-                  />
+                android:textSize="@dimen/_12sdp"
+                />
 
             <TextView
                 android:id="@+id/btnLoading"
@@ -229,6 +229,7 @@
                 android:fontFamily="@font/ubermovetextsemibold"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:gravity="center"
+                android:maxLines="1"
                 android:paddingStart="@dimen/_20sdp"
                 android:paddingTop="@dimen/_8sdp"
                 android:paddingEnd="@dimen/_20sdp"
@@ -236,7 +237,7 @@
                 android:text="@string/loading"
                 android:layout_marginStart="@dimen/_6sdp"
                 android:textColor="@color/white"
-                android:textSize="@dimen/_15sdp"
+                android:textSize="@dimen/_12sdp"
                 />
 
 

@@ -45,28 +45,13 @@
         android:gravity="center"
         android:orientation="vertical">
 
-        <TextView
-        android:layoutDirection="locale"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_35sdp"
-            android:text="@string/no"
-            android:layout_marginBottom="5dp"
-            android:layout_weight="1"
-            android:layout_marginStart="@dimen/_10sdp"
-            android:layout_marginEnd="@dimen/_10sdp"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:textSize="@dimen/_14sdp"
-            android:textColor="@color/black"
-            android:background="@drawable/capsule_white"
-            android:fontFamily="@font/ubermovetextbold"
-            android:id="@+id/btnBack"/>
+
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:layout_width="match_parent"
             android:layout_height="@dimen/_35sdp"
-            android:text="@string/yes"
+            android:text="@string/logout"
             android:layout_marginBottom="5dp"
             android:layout_marginEnd="@dimen/_10sdp"
             android:layout_marginStart="@dimen/_10sdp"
@@ -78,6 +63,23 @@
             android:textSize="@dimen/_14sdp"
             android:fontFamily="@font/ubermovetextbold"
             android:id="@+id/brnCancel"/>
+
+        <TextView
+            android:layoutDirection="locale"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_35sdp"
+            android:text="@string/back"
+            android:layout_marginBottom="5dp"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:textSize="@dimen/_14sdp"
+            android:textColor="@color/black"
+            android:background="@drawable/capsule_white"
+            android:fontFamily="@font/ubermovetextbold"
+            android:id="@+id/btnBack"/>
 
     </LinearLayout>
 
