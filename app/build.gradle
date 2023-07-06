@@ -123,4 +123,6 @@ dependencies {
     implementation 'com.github.ashokslsk:SquareRatingView:1.2'
     implementation 'com.github.aids61517:EasyRatingView:1.1.0'
 
+    implementation "androidx.startup:startup-runtime:1.1.1"
+
 }

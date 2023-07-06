@@ -5,6 +5,8 @@ import android.animation.ObjectAnimator;
 import android.animation.TypeEvaluator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -214,10 +216,22 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                         region.setSelected(true);
 
                        if (position==0){
+
                            regions.clear();
-                            regions = Oldregions;
-                           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                           ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
+                           regions.addAll(Oldregions);
+
+
+                           final Handler handler = new Handler(Looper.getMainLooper());
+                           handler.postDelayed(new Runnable() {
+                               @Override
+                               public void run() {
+                                   ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                                   ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
+                               }
+                           }, 400);
+
+
+
                        }else{
                            regions.remove(region);
                            regions.add(1, region);

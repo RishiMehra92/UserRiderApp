@@ -3451,8 +3451,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
                                         // vehiclesRegionAdapter.notifyDataSetChanged();
                                     }
-                                    if (regions.size()==0){
+                                    if (Oldregions.size()==0){
                                         for (int i = 0; i < response.body().getRegions().size(); i++) {
+
                                             Oldregions.add(i,response.body().getRegions().get(i));
                                             regions.add(i,response.body().getRegions().get(i));
                                         }
