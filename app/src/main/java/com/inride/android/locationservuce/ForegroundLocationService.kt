@@ -37,7 +37,7 @@ class ForegroundLocationService : Service() {
 
 
 
-    private fun startLocationService() {
+    private fun startLocationService(noti : String) {
         val channelID = Constants.NOTIFICATION_CHANNEL_ID_LOCATION
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val resultIntent = Intent()
@@ -50,13 +50,15 @@ class ForegroundLocationService : Service() {
         val builder = NotificationCompat.Builder(applicationContext, channelID)
         builder.setSmallIcon(R.mipmap.ic_launcher)
         builder.setContentTitle("InRide")
-        if(rideType.equals("Arriving")){
+        /*if(rideType.equals("Arriving")){
             builder.setContentText("Your InRide will arrive in "+ driverETA+" minutes");
         }else if(rideType.equals("Arrived")){
             builder.setContentText(driverName+" arrived ("+driverCarPlate+") ");
         }else if(rideType.equals("Started")){
             builder.setContentText("Riding towards destination");
-        }
+        }*/
+
+        builder.setContentText(noti);
 
         builder.setContentIntent(pendingIntent)
         builder.setAutoCancel(false)
@@ -91,7 +93,7 @@ class ForegroundLocationService : Service() {
         } else {
 
             isServiceStarted = true
-            startLocationService()
+            startLocationService("Location Fetching")
 
             LocationHelper().startListeningUserLocation(
                 this, object : MyLocationListener {
@@ -102,6 +104,8 @@ class ForegroundLocationService : Service() {
                                 "BackgroundLocationNerw",
                                 "Location Received! " + it.latitude + " " + it.longitude
                             );
+
+                            startLocationService(""+it.latitude.toString()+","+it.longitude.toString())
 
                            var  locationModel = LocationModel(this@ForegroundLocationService);
                             locationModel.latitude = it.latitude.toString()
