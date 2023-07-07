@@ -41,14 +41,18 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
     private ArrayList<com.inride.android.Models.regionfare.Region> regions = new ArrayList<>();
     private ArrayList<com.inride.android.Models.regionfare.Region> Oldregions = new ArrayList<>();
+    private ArrayList<com.inride.android.Models.regionfare.Region> Secondregions = new ArrayList<>();
     private boolean showRegionFares;
     Context mContext;
     String currency;
     BottomSheetBehavior behaviorConfirm;
+    VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter;
     public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.android.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm
-                                ,ArrayList<com.inride.android.Models.regionfare.Region> Oldregions  ) {
+            ,ArrayList<com.inride.android.Models.regionfare.Region> Oldregions ,ArrayList<com.inride.android.Models.regionfare.Region> Secondregions ,VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter ) {
         this.regions = regions;
         this.Oldregions = Oldregions;
+        this.Secondregions = Secondregions;
+        this.vehiclesSecondRegionAdapter = vehiclesSecondRegionAdapter;
         if(regions != null && regions.size()>0){
             for (int i=0; i<regions.size();i++){
                 if(i==0){
@@ -135,10 +139,10 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             }else{
                 holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
             }
-          //  holder.relOfferFare.setVisibility(View.VISIBLE);
+            //  holder.relOfferFare.setVisibility(View.VISIBLE);
         } else {
-           // holder.tvSeatsValue.setVisibility(View.GONE);
-          //  holder.imgSeat.setVisibility(View.GONE);
+            // holder.tvSeatsValue.setVisibility(View.GONE);
+            //  holder.imgSeat.setVisibility(View.GONE);
             holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
             holder.relative_Shedow.setVisibility(View.GONE);
 
@@ -150,12 +154,12 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
             holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
             holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
-          //  holder.imgTime.setVisibility(View.GONE);
+            //  holder.imgTime.setVisibility(View.GONE);
             holder.tvETA.setText("Busy");
             holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
-          //  holder.relative_Shedow.setVisibility(View.VISIBLE);
+            //  holder.relative_Shedow.setVisibility(View.VISIBLE);
             holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
-          //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
+            //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
         } else {
 
             holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.black));
@@ -164,7 +168,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.imgTime.setVisibility(View.VISIBLE);
             holder.tvETA.setText(region.getNearestDriverEta() + " " + mContext.getResources().getString(R.string.min));
             holder.relative_Shedow.setVisibility(View.GONE);
-           // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
+            // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
             if (region.isSelected()) {
                 holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
                 holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
@@ -188,7 +192,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
                     }
                 });*/
-              //  holder.imageViewTab.startAnimation(move);
+                //  holder.imageViewTab.startAnimation(move);
 
             }
             else {
@@ -215,32 +219,42 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
                         region.setSelected(true);
 
-                       if (position==0){
+                        if (position==0){
 
-                           regions.clear();
-                           regions.addAll(Oldregions);
-
-
-                           final Handler handler = new Handler(Looper.getMainLooper());
-                           handler.postDelayed(new Runnable() {
-                               @Override
-                               public void run() {
-                                   ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                                   ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
-                               }
-                           }, 400);
+                            regions.clear();
+                            regions.addAll(Oldregions);
 
 
+                            final Handler handler = new Handler(Looper.getMainLooper());
+                            handler.postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                                    ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
+                                }
+                            }, 400);
 
-                       }else{
-                           regions.remove(region);
-                           regions.add(1, region);
-                           notifyDataSetChanged();
-                           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
-                           ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
-                       }
+
+
+                        }else{
+                            regions.remove(region);
+                            regions.add(1, region);
+                            notifyDataSetChanged();
+                            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
+                            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
+                        }
 
                         notifyDataSetChanged();
+
+                        Secondregions.clear();
+                        Secondregions.addAll(regions);
+                        final Handler handler = new Handler(Looper.getMainLooper());
+                        handler.postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                            }
+                        }, 200);
 
 
                     }

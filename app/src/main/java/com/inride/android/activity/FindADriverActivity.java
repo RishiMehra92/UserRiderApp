@@ -769,12 +769,16 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
                                 String successResponse = gson.toJson(response.body());
                                 mCurrency = response.body().getCurrency();
                                 recyclerViewVehicle.setVisibility(View.VISIBLE);
+
                                 for (int i = 0; i < response.body().getRegions().size(); i++) {
                                     Oldregions.add(i,response.body().getRegions().get(i));
                                 }
-                                vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
+
+                            /*    vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                         (ArrayList<com.inride.android.Models.regionfare.Region>) response.body().getRegions(),
-                                        response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                        response.body().getCurrency(),behaviorConfirm,Oldregions);*/
+
+
                                 recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
                                 shimmerLayout.stopShimmer();
                                 shimmerLayout.setVisibility(View.GONE);
