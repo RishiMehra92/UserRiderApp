@@ -31,14 +31,16 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
     private ArrayList<Region> regions = new ArrayList<>();
     private ArrayList<Region> Oldregions = new ArrayList<>();
+    private ArrayList<Region> newregions = new ArrayList<>();
     private boolean showRegionFares;
     Context mContext;
     String currency;
     BottomSheetBehavior behaviorConfirm;
     public VehiclesSecondRegionAdapter(Context mContext, ArrayList<Region> regions, String currency , BottomSheetBehavior behaviorConfirm
-                                , ArrayList<Region> Oldregions  ) {
+                                , ArrayList<Region> Oldregions , ArrayList<Region> newregions  ) {
         this.regions = regions;
         this.Oldregions = regions;
+        this.newregions = newregions;
         if(regions != null && regions.size()>0){
             for (int i=0; i<regions.size();i++){
                 if(i==0){
@@ -91,11 +93,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
         Region region ;
 
-        if (behaviorConfirm.getState()==BottomSheetBehavior.STATE_COLLAPSED){
-            region = regions.get(position);
-        }else {
-            region = Oldregions.get(position);
-        }
+        region = regions.get(position);
 
 
 
@@ -194,20 +192,47 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
         holder.relative.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                behaviorConfirm.setState(BottomSheetBehavior.STATE_EXPANDED);
-
-               /* if (MyApplication.getInstance().isOnline()) {
+                if (position==2){
                     behaviorConfirm.setState(BottomSheetBehavior.STATE_EXPANDED);
-                   *//* if (region.isSelected()) {
-                        // estimateDialog.show(mContext, regions.get(position));
-                    } else {
-                        for (int i = 0; i < regions.size(); i++) {
-                            regions.get(i).setSelected(false);
-                        }
+                }else{
+                    if (MyApplication.getInstance().isOnline()) {
 
-                        region.setSelected(true);
+                        if (region.isSelected()) {
+                            // estimateDialog.show(mContext, regions.get(position));
+                        } else {
 
-                       if (position==0){
+
+
+                            for (int i = 0; i < regions.size(); i++) {
+                                regions.get(i).setSelected(false);
+
+                            } for (int i = 0; i < newregions.size(); i++) {
+                                newregions.get(i).setSelected(false);
+
+                            }
+
+                            region.setSelected(true);
+
+
+                            for (int i = 0; i <newregions.size() ; i++) {
+                                boolean selected = newregions.get(i).isSelected();
+                                int  id = newregions.get(i).getRegionId();
+                                for (int j = 0; j <regions.size() ; j++) {
+                                    boolean Oldselected = regions.get(j).isSelected();
+                                    int  Oldid = regions.get(j).getRegionId();
+
+                                    if (id == Oldid){
+                                        newregions.get(i).setSelected(Oldselected);
+                                    }
+                                }
+
+                            }
+
+                            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
+                            notifyDataSetChanged();
+
+                     /*  if (position==0){
 
                            regions.clear();
                            regions.addAll(Oldregions);
@@ -232,14 +257,15 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
                        }
 
-                        notifyDataSetChanged();
+                        notifyDataSetChanged();*/
 
 
-                    }*//*
-                    Log.e("clicked main button", "----------");
-                } else {
-                    DialogPopup.alertPopup(mContext, "", mContext.getString(R.string.connection_lost_desc));
-                }*/
+                        }
+                        Log.e("clicked main button", "----------");
+                    } else {
+                        DialogPopup.alertPopup(mContext, "", mContext.getString(R.string.connection_lost_desc));
+                    }
+                }
 
             }
         });

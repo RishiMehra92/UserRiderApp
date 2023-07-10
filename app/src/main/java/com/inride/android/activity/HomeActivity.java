@@ -307,6 +307,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private ArrayList<com.inride.android.Models.regionfare.Region> Secondregions = new ArrayList<>();
     ConstraintLayout slidingLayoutConfirm,slidingLayoutBottomConfirm;
     BottomSheetBehavior behaviorConfirm;
+    boolean isupDonw = false;
     BottomSheetBehavior behaviorConfirmButton;
     TextView textViewDestSearchNew;
     RelativeLayout imgDestinationBack, imgDestinationRight;
@@ -634,6 +635,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
         mapTouchFragment = (TouchableMapFragment) getSupportFragmentManager().findFragmentById(R.id.googleMap);
+
         textViewTitleWhere = findViewById(R.id.textViewTitleWhere);
         relSourceWhereTo = findViewById(R.id.relSourceWhereTo);
         imgSetOnMapSource = findViewById(R.id.imgSetOnMapSource);
@@ -1086,61 +1088,70 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 bottomSheet.requestLayout();
                 bottomSheet.invalidate();
                 if (slideOffset > 0.8) {
+                    isupDonw = true;
                     recyclerViewVehicleSecond.setAlpha(0f);
-                    recyclerViewVehicle.animate().alpha(1f).start();
+                   // recyclerViewVehicle.animate().alpha(1f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     recyclerViewVehicleSecond.setVisibility(View.GONE);
                     recyclerViewVehicle.setVisibility(View.VISIBLE);
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
                 } else if (slideOffset > 0.7) {
+                    isupDonw = true;
                     recyclerViewVehicleSecond.setAlpha(0f);
-                    recyclerViewVehicle.animate().alpha(1f).start();
+                   // recyclerViewVehicle.animate().alpha(0.3f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                    recyclerViewVehicleSecond.setVisibility(View.GONE);
-                    recyclerViewVehicle.setVisibility(View.VISIBLE);
 
+                    isupDonw = true;
                 } else if (slideOffset > 0.6) {
                    /* llWhereTo.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);*/
                     recyclerViewVehicleSecond.setAlpha(0.0f);
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                    recyclerViewVehicle.animate().alpha(0.5f).start();
+                    //recyclerViewVehicle.animate().alpha(0.5f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                 } else if (slideOffset > 0.5) {
-                    recyclerViewVehicleSecond.setAlpha(0.4f);
-                    recyclerViewVehicle.animate().alpha(0.5f).start();
+
+                    if (isupDonw){
+
+                    }else{
+
+                    }
+
+
+
+                    recyclerViewVehicleSecond.setAlpha(0.0f);
+                  //  recyclerViewVehicle.animate().alpha(0.6f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                } else if (slideOffset > 0.4) {
+                }  else if (slideOffset > 0.3) {
+
                     recyclerViewVehicleSecond.setAlpha(0.6f);
-                    recyclerViewVehicle.animate().alpha(0.4f).start();
+                  //  recyclerViewVehicle.animate().alpha(0.4f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                } else if (slideOffset > 0.3) {
-                    recyclerViewVehicleSecond.setAlpha(0.6f);
-                    recyclerViewVehicle.animate().alpha(0.4f).start();
-                    behaviorConfirmButton.setHideable(true);
-                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+
                 } else if (slideOffset > 0.2) {
                     recyclerViewVehicleSecond.setAlpha(0.8f);
-                    recyclerViewVehicle.animate().alpha(0f).start();
+                   // recyclerViewVehicle.animate().alpha(0f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                } else if (slideOffset == 0.1) {
+
+                } else if (slideOffset == 0.0) {
                     recyclerViewVehicleSecond.animate().alpha(1f);
-                    recyclerViewVehicle.animate().alpha(0f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
+                   // recyclerViewVehicle.animate().alpha(0f).start();
                     recyclerViewVehicle.setVisibility(View.GONE);
                     recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                     behaviorConfirmButton.setHideable(false);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
-                }else if (slideOffset == 0.0) {
-                    recyclerViewVehicleSecond.animate().alpha(1f);
-                    recyclerViewVehicle.animate().alpha(0f).start();
-                    recyclerViewVehicle.setVisibility(View.GONE);
-                    recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
-                    behaviorConfirmButton.setHideable(false);
-                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
+                    isupDonw = false;
                 }
 
             }
@@ -3549,6 +3560,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             }
                                         }
                                         // vehiclesRegionAdapter.notifyDataSetChanged();
+                                    }if (Secondregions.size()>0){
+                                        for (int i = 0; i < Secondregions.size(); i++) {
+                                            int regId =   Secondregions.get(i).getRegionId();
+                                            boolean isOldSelected = Secondregions.get(i).isSelected();
+                                            for (int j = 0; j <response.body().getRegions().size() ; j++) {
+                                                int id = response.body().getRegions().get(j).getRegionId();
+                                                int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+                                                if (regId == id ){
+
+                                                    Secondregions.get(i).setSelected(isOldSelected);
+                                                    Secondregions.get(i).setRideTime(rideTime);
+
+
+                                                    if(resionCar==0){
+                                                        Secondregions.get(i).setBusy(true);
+                                                    }else{
+                                                        Secondregions.get(i).setBusy(false);
+                                                        Secondregions.get(i).setNearestDriverEta(resionCar);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        vehiclesSecondRegionAdapter.notifyDataSetChanged();
                                     }
                                     if (Oldregions.size()==0){
                                         for (int i = 0; i < response.body().getRegions().size(); i++) {
@@ -3571,7 +3606,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                         vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
                                                 Secondregions,
-                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions,regions);
                                         vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                                 regions,
                                                 response.body().getCurrency(),behaviorConfirm,Oldregions, Secondregions,vehiclesSecondRegionAdapter);
@@ -3721,6 +3756,31 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
                                         // vehiclesRegionAdapter.notifyDataSetChanged();
                                     }
+                                    if (Secondregions.size()>0){
+                                        for (int i = 0; i < Secondregions.size(); i++) {
+                                            int regId =   Secondregions.get(i).getRegionId();
+                                            boolean isOldSelected = Secondregions.get(i).isSelected();
+                                            for (int j = 0; j <response.body().getRegions().size() ; j++) {
+                                                int id = response.body().getRegions().get(j).getRegionId();
+                                                int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+                                                if (regId == id ){
+
+                                                    Secondregions.get(i).setSelected(isOldSelected);
+                                                    Secondregions.get(i).setRideTime(rideTime);
+
+
+                                                    if(resionCar==0){
+                                                        Secondregions.get(i).setBusy(true);
+                                                    }else{
+                                                        Secondregions.get(i).setBusy(false);
+                                                        Secondregions.get(i).setNearestDriverEta(resionCar);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                                    }
                                     if (regions.size()==0){
                                         for (int i = 0; i < response.body().getRegions().size(); i++) {
                                             Oldregions.add(i,response.body().getRegions().get(i));
@@ -3738,7 +3798,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                         vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
                                                 regions,
-                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions,regions);
 
                                         vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                                 regions,
