@@ -12,6 +12,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RatingBar;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -69,13 +70,15 @@ import retrofit2.Response;
 public class RatingScreenActivity extends BaseActivity {
 
     TextView textViewRSCashPaidValue;
-    SquareRatingView ratingBarRSFeedback;
+    //SquareRatingView ratingBarRSFeedback;
+     RatingBar ratingBarRSFeedback;
 
     RecyclerView gridViewRSFeedbackReasons;
     LinearLayout linearLayoutRideSummary,llFeedbackMain;
      Context mContext = this;
 
     RatingReasonAdapter ratingReasonAdapter;
+    RelativeLayout rr_ratingview;
     LastRide lastRide;
      ArrayList<MoreReason> mReasonModelList;
      String feedbackReason = "";
@@ -103,14 +106,17 @@ public class RatingScreenActivity extends BaseActivity {
         llFeedbackMain=findViewById(R.id.llFeedbackMain);
 
         textViewRSCashPaidValue=findViewById(R.id.textViewRSCashPaidValue);
-         ratingBarRSFeedback=findViewById(R.id.square);
+         ratingBarRSFeedback=findViewById(R.id.ratingBarRSFeedback);
         gridViewRSFeedbackReasons=findViewById(R.id.gridViewRSFeedbackReasons);
+
         btnDone=findViewById(R.id.btnDone);
         btnLoading=findViewById(R.id.btnLoading);
 
 
+      //  rr_ratingview.setRotation(180);
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         gridViewRSFeedbackReasons.setLayoutManager(mLayoutManager);
+
          ratingBarRSFeedback.setOnRatingBarChangeListener(new RatingBar.OnRatingBarChangeListener() {
             @Override
             public void onRatingChanged(RatingBar ratingBar, float v, boolean b) {

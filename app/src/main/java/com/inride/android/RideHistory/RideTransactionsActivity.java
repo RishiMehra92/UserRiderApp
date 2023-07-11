@@ -46,7 +46,7 @@ public class RideTransactionsActivity extends BaseActivity {
         broadcastIntent();
 
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
-        tvToolbarTitle.setText(mContext.getString(R.string.ride_history));
+        tvToolbarTitle.setText(mContext.getString(R.string.myride));
         tvToolbarTitle.setVisibility(View.VISIBLE);
 
         relative = (RelativeLayout) findViewById(R.id.relative);

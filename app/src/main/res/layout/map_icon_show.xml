@@ -15,9 +15,9 @@
         android:foreground="?android:attr/selectableItemBackground"
         android:visibility="visible"
         android:layout_alignParentBottom="true"
-        android:layout_alignParentRight="true"
+        android:layout_alignParentEnd="true"
         android:layout_marginBottom="@dimen/_310sdp"
-      />
+        />
 
 
 </RelativeLayout>

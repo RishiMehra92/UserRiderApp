@@ -7,7 +7,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/white"
     android:layoutDirection="locale"
-    android:layout_height="@dimen/_90sdp">
+    android:layout_height="@dimen/_95sdp">
 
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/shimmer_view_container_two"
@@ -77,21 +77,19 @@
                         android:textStyle="normal"
                         />
 
-
                 </RelativeLayout>
 
 
-
-
                 <TextView
+                    android:id="@+id/buttonConfirmRequest"
                     android:layoutDirection="locale"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="55dp"
                     android:layout_alignParentBottom="true"
                     android:layout_gravity="center"
                     android:layout_marginStart="@dimen/_20sdp"
                     android:layout_marginEnd="@dimen/_20sdp"
-                    android:layout_marginBottom="@dimen/_8sdp"
+                    android:layout_marginBottom="@dimen/_12sdp"
                     android:background="@drawable/button_capsule_gray"
                     android:clickable="true"
                     android:fontFamily="@font/ubermovetextsemibold"
@@ -100,7 +98,7 @@
                     android:paddingStart="@dimen/_20sdp"
                     android:paddingTop="@dimen/_8sdp"
                     android:paddingEnd="@dimen/_20sdp"
-                    android:paddingBottom="@dimen/_5sdp"
+                    android:paddingBottom="@dimen/_8sdp"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_15sdp"
                     android:visibility="visible" />

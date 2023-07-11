@@ -1024,7 +1024,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 // Note that this is not the Android LatLng
                 //setConfirmPickupScreenOpen();
                 if(vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta()==0){
-                    String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " cars are busy now";
+                    String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " "+getString(R.string.cars_busy);;
                     tvNoRegionTitle.setText(title);
 
                     llNoRegionFound.setVisibility(View.VISIBLE);
@@ -2750,6 +2750,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onResponse(Call<SettingResponse> call, Response<SettingResponse> response) {
                         try{
                             if(response.body().getFlag() == 200){
+                                Gson gsons = new Gson();
+                                String successResponse = gsons.toJson(response.body());
 
                                 mUserMenu = response.body().getData().getSideMenus();
                                 if(mUserMenu != null && mUserMenu.size()>0) {

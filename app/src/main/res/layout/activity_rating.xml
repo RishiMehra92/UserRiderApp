@@ -21,6 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/white"
+            android:layoutDirection="locale"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             android:orientation="vertical">
@@ -67,30 +68,36 @@
                 android:id="@+id/ratingBarRSFeedback"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="15dp"
-                android:layout_marginBottom="10dp"
                 android:numStars="5"
-                android:rating="0"
-                android:stepSize="1"
-                android:visibility="gone"
-                style= "@style/RatingBarPink"
-                />
-            <com.ashokslsk.androidabcd.squarerating.SquareRatingView
-                android:id="@+id/square"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:setNumSquare="5"
-                app:spacing="5dp"
+                android:rating="1"
+                android:layoutDirection="locale"
                 android:layout_gravity="center_horizontal"
-                app:setRating="1"
-                android:visibility="visible"
+                android:stepSize="1"
                 android:layout_marginTop="32dp"
-                app:setSelectedResource="@drawable/endride_black_starnew"
-                app:setUnSelectedResource="@drawable/endride_black_star"
-                app:setStepSize="1.0" />
+                android:visibility="visible"
+                style="@style/Widget.AppCompat.RatingBar"
+                android:progressTint="@color/pink_new"
+                android:progressBackgroundTint="@color/light_pink_new"
+                android:secondaryProgressTint="@android:color/transparent"
 
+                />
 
+                <com.ashokslsk.androidabcd.squarerating.SquareRatingView
+                    android:id="@+id/square"
+                    android:layoutDirection="locale"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:setNumSquare="5"
+                    app:spacing="5dp"
+                    android:layout_gravity="center_horizontal"
+                    app:setRating="1"
+                    android:layout_centerHorizontal="true"
+                    android:mirrorForRtl="false"
+                    android:visibility="gone"
+                    android:layout_marginTop="32dp"
+                    app:setSelectedResource="@drawable/star_ic"
+                    app:setUnSelectedResource="@drawable/empty_star_ic"
+                    app:setStepSize="1.0" />
 
             <LinearLayout
                 android:id="@+id/llRideEndTotalFareTakeCash"
@@ -110,21 +117,22 @@
                     android:layoutDirection="locale"
                     android:id="@+id/textViewRSCashPaid"
                     android:layout_width="wrap_content"
-                    android:layout_weight="1"
+
+                    android:gravity="start"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/ubermovetextmedium"
                     android:text="@string/total_ride_fare"
                     android:textColor="@color/text_color"
-                    android:textSize="@dimen/_15sdp" />
+                    android:textSize="@dimen/_16sdp" />
 
                 <TextView
                     android:layoutDirection="locale"
                     android:id="@+id/textViewRSCashPaidValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/_0"
                     android:fontFamily="@font/ubermovetextmedium"
-                    android:layout_gravity="end"
+
                     android:gravity="end"
                     android:textColor="@color/black"
                     android:textSize="@dimen/_16sdp" />
@@ -233,6 +241,7 @@
                         android:layout_marginEnd="20dp"
                         android:layout_gravity="center"
                         android:splitMotionEvents="false"
+                        android:layoutDirection="locale"
                         android:visibility="visible" />
 
                 </LinearLayout>

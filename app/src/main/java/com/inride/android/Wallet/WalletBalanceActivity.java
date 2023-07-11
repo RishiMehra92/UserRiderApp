@@ -109,7 +109,7 @@ ConstraintLayout slidingLayoutAssigning;
         slidingLayoutAssigning =   findViewById(R.id.slidingLayoutAssigning);
         txt_ViewTransaction =   findViewById(R.id.txt_ViewTransaction);
         tvToolbarTitle.setVisibility(View.VISIBLE);
-        tvToolbarTitle.setText(mContext.getString(R.string.wallet));
+        tvToolbarTitle.setText(mContext.getString(R.string.payments));
 
         rr_backView = findViewById(R.id.rr_backView);
         llAddFund = findViewById(R.id.llAddFund);

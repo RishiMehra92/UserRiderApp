@@ -287,7 +287,7 @@ public class RideDetailActivity extends BaseActivity {
                             if (rideCancelled){
                                 textViewDetailsValue.setVisibility(View.VISIBLE);
                                 ll_PaymentModeView.setVisibility(View.GONE);
-                                textViewEndRideDriverName.setText("Ride cancelled");
+                                textViewEndRideDriverName.setText(getString(R.string.ride_cancelled));
                                 textViewDetailsValue.setText(response.body().getData().getDateV2());
 
                                 textPickupTime.setVisibility(View.INVISIBLE);

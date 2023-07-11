@@ -23,7 +23,8 @@
     <string name="ok">OK</string>
 
     <string name="phone_number">Phone No.</string>
-    <string name="phone_num">Phone Number</string>
+    <string name="phone_num">Phone number</string>
+
     <string name="confirm">Confirm</string>
     <string name="confirm_request">Confirm Request</string>
 
@@ -302,8 +303,11 @@
     <string name="start">Start</string>
     <string name="end">End</string>
     <string name="ride_history">Ride History</string>
+    <string name="myride">my rides</string>
+
     <string name="ride_summary">Ride Summary</string>
     <string name="ride_with">Ride with</string>
+
     <string name="support_main_title">How can we help?</string>
     <string name="support_ride_issues_title">Select an Issue</string>
     <string name="sample_address">1097, Madhya Marg, 28B, Sector 28, Chandigarh, 160101, India</string>
@@ -930,6 +934,8 @@
     <string name="share_the_ride_nsplit_the_fare">Share the ride Split the fare</string>
     <string name="seems_like_an_error">Seems like an error!</string>
     <string name="wallet">WALLET</string>
+    <string name="payments">Payments</string>
+
     <string name="promotional_banner">Promotional banner</string>
     <string name="type_your_message_here">Type your message here</string>
     <string name="help_caps">HELP</string>
@@ -1302,6 +1308,7 @@
     <string name="discount">Discount</string>
     <string name="seats">Seats</string>
     <string name="Payment">Payment</string>
+
     <string name="bee_pay_wallet">Bee Pay Wallet</string>
     <string name="what_is_bee_wallet">What is bee pay wallet</string>
     <string name="see_transaction">See transactions</string>
@@ -1337,6 +1344,7 @@
     <string name="request_bee">Request Bee in Riyadh, Jeddah, Dammam, Cairo and upcoming city around the world.</string>
     <string name="change_pickup_linearlayout">Change Pickup </string>
     <string name="language">Language</string>
+
     <string name="aditionalnote">Additional ride details can be found in your email receipt</string>
     <string name="moredirver_trip">More driver and trip issues</string>
     <string name="closed">Close</string>
@@ -1358,8 +1366,10 @@
     <string name="add_more_option">Add More</string>
     <string name="profile_updated">Profile has been updated</string>
     <string name="verify_email_message">We\'ll send an email to verify your address.</string>
+
     <string name="verify_email_message_success">We sent an email to verify this address. Please check your inbox.</string>
     <string name="edit_profile">Edit Profile</string>
+
     <string name="fullname">Full Name</string>
     <string name="gender">Gender</string>
     <string name="your_email">Your Email</string>
@@ -1370,11 +1380,13 @@
     <string name="how_can_help">How can we help?</string>
     <string name="what_name">Whats your name</string>
     <string name="enter_your_email">Enter your email</string>
+
     <string name="set_your_pickup_time">Set your pickup time</string>
     <string name="search_results">Search Results</string>
     <string name="delete_address">Delete Address</string>
     <string name="Now">Now</string>
     <string name="offer_your_fare">Offer your fare</string>
+
     <string name="recomeneded_fare">Recommended Fare</string>
     <string name="request_now">Request Now</string>
     <string name="average_fare">Average current fare on other apps is </string>
@@ -1432,5 +1444,20 @@
     <string name="whatwecanimprove">What we can improved?</string>
     <string name="select_one_issue">Select one or more issue</string>
     <string name="search_for_country">Seach for a country</string>
+    <string name="favourite_locations">Favourite locations</string>
+    <string name="add_favourite_location">Add favourite location</string>
+    <string name="verify_email">Verify email</string>
+    <string name="cars_busy">cars are busy now</string>
+    <string name="wallet_balance">Wallet balance</string>
+    <string name="see_transactions">See Transactions</string>
+    <string name="payment_methods">Payment methods</string>
+
+    <string name="add_funds">Add Funds</string>
+    <string name="add_debit_credit_card">Add debit/credit card</string>
+    <string name="add_funds_from">Add funds from</string>
+    <string name="recent_ride">Recent Ride</string>
+    <string name="schedule_rides">Schedule Rides</string>
+
+
 
 </resources>

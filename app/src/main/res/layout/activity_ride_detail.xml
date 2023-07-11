@@ -402,10 +402,11 @@
                                 <TextView
                                     android:layoutDirection="locale"
                                     android:id="@+id/textPayment"
-                                    android:layout_width="match_parent"
+                                    android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="@font/ubermovetextbold"
                                     android:maxLines="1"
+                                    android:gravity="start"
                                     android:singleLine="true"
                                     android:text="@string/Payment"
                                     android:textColor="@color/text_color"
@@ -481,21 +482,26 @@
                                         android:textColor="@color/black"
                                         android:textSize="18dp" />
 
-                                    <TextView
-                                        android:layoutDirection="locale"
-                                        android:id="@+id/textViewPayAmount"
+
+
+                                    <RelativeLayout
                                         android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_alignParentEnd="true"
-                                        android:layout_marginStart="20px"
-                                        android:layout_marginEnd="20px"
-                                        android:fontFamily="@font/ubermovetextregular"
-                                        android:gravity="end|top"
-                                        android:maxLines="1"
-                                        android:singleLine="true"
-                                        android:text="@string/rupee_0"
-                                        android:textColor="@color/text_color"
-                                        android:textSize="18dp" />
+                                        android:layout_height="wrap_content">
+                                        <TextView
+                                            android:layoutDirection="locale"
+                                            android:id="@+id/textViewPayAmount"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:layout_marginStart="20px"
+                                            android:layout_marginEnd="20px"
+                                            android:fontFamily="@font/ubermovetextregular"
+                                            android:maxLines="1"
+                                            android:singleLine="true"
+                                            android:layout_alignParentEnd="true"
+                                            android:text="@string/rupee_0"
+                                            android:textColor="@color/text_color"
+                                            android:textSize="18dp" />
+                                    </RelativeLayout>
 
                                 </LinearLayout>
                             </LinearLayout>

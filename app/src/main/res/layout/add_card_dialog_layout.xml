@@ -41,7 +41,7 @@
                 android:layoutDirection="locale"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Add funds from"
+                android:text="@string/add_funds_from"
                 android:layout_alignParentStart="true"
                 android:layout_centerVertical="true"
                 android:fontFamily="@font/ubermovetextbold"
@@ -97,7 +97,7 @@
                 android:layout_toEndOf="@+id/img_cardIC"
                 android:maxLines="1"
                 android:singleLine="true"
-                android:text="Card"
+                android:text="@string/card"
                 android:textColor="@color/black"
                 android:textSize="18dp"
                 android:fontFamily="@font/ubermovetextregular" />

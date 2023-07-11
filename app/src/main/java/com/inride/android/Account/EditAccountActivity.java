@@ -253,6 +253,7 @@ public class EditAccountActivity extends BaseActivity  {
                     imgCross.setVisibility(View.VISIBLE);
                     // code to execute when EditText loses focus
                     rr_nameView.setBackgroundDrawable(ContextCompat.getDrawable(EditAccountActivity.this, R.drawable.bg_edittext_border_color) );
+                    rlGender.setBackgroundDrawable(ContextCompat.getDrawable(EditAccountActivity.this, R.drawable.bg_menu_item_color_f7_r) );
                 }else {
                     imgCross.setVisibility(View.GONE);
                     rr_nameView.setBackgroundDrawable(ContextCompat.getDrawable(EditAccountActivity.this, R.drawable.bg_menu_item_color_f7_r) );
@@ -305,6 +306,8 @@ public class EditAccountActivity extends BaseActivity  {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        rlGender.setBackgroundDrawable(ContextCompat.getDrawable(EditAccountActivity.this, R.drawable.bg_menu_item_color_f7_r) );
+
         if (ev.getAction() == MotionEvent.ACTION_DOWN) {
             View view = getCurrentFocus();
             if (view != null && view instanceof EditText) {
@@ -317,7 +320,11 @@ public class EditAccountActivity extends BaseActivity  {
                     hideKeyboard(view);
                 }
             }
+
         }
+
+
+
         return super.dispatchTouchEvent(ev);
     }
 
