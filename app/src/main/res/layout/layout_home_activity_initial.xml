@@ -694,12 +694,14 @@
             </RelativeLayout>
 
             <RelativeLayout
+                android:layoutDirection="locale"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@color/white">
 
                 <LinearLayout
                     android:id="@+id/llTabs"
+                    android:layoutDirection="locale"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
@@ -715,12 +717,13 @@
                         app:tabMode="scrollable"
                         app:tabTextAppearance="@style/MineCustomTabText"
                         app:tabRippleColor="#e9eaee"
+                        android:layoutDirection="locale"
                         app:tabTextColor="@color/enter_code">
 
 
                     </com.google.android.material.tabs.TabLayout>
 
-                    <androidx.viewpager.widget.ViewPager
+                    <androidx.viewpager2.widget.ViewPager2
                         android:layout_width="match_parent"
                         android:layout_height="fill_parent"
                         android:background="@color/white"
@@ -969,6 +972,7 @@
                 app:tabIndicatorGravity="bottom"
                 app:tabSelectedTextColor="@color/black"
                 app:tabMode="scrollable"
+                android:layoutDirection="locale"
                 app:tabTextAppearance="@style/MineCustomTabText"
                 app:tabRippleColor="#e9eaee"
                 app:tabTextColor="@color/enter_code"
@@ -977,7 +981,7 @@
 
             </com.google.android.material.tabs.TabLayout>
 
-            <androidx.viewpager.widget.ViewPager
+            <androidx.viewpager2.widget.ViewPager2
                 android:layout_width="match_parent"
                 android:layout_height="fill_parent"
                 android:background="@color/white"

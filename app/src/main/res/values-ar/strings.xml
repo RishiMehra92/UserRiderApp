@@ -298,6 +298,8 @@
     <string name="need_help">بحاجة إلى المساعدة ؟</string>
     <string name="help">مساعدة</string>
     <string name="Payment">الدفع</string>
+    <string name="saved">أنقذ</string>
+    <string name="recent">مؤخرًا</string>
     <!-- Ride transactions-->
     <string name="show_more">إظهار المزيد</string>
 

@@ -121,7 +121,8 @@
                                 <TextView
                                     android:layoutDirection="locale"
                                     android:id="@+id/et_TextEmail"
-                                    android:layout_width="match_parent"
+                                    android:textDirection="locale"
+                                    android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_centerVertical="true"
                                     android:layout_marginStart="@dimen/_9sdp"
@@ -133,7 +134,7 @@
                                     android:maxLines="1"
                                     android:textColor="@color/black"
                                     android:textSize="@dimen/_14sdp"
-                                    tools:text="bee@bee.com" />
+                                   />
 
                                 <TextView
                                     android:layoutDirection="locale"

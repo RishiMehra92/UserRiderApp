@@ -1308,6 +1308,9 @@
     <string name="discount">Discount</string>
     <string name="seats">Seats</string>
     <string name="Payment">Payment</string>
+    <string name="saved">Saved</string>
+    <string name="recent">Recent</string>
+
 
     <string name="bee_pay_wallet">Bee Pay Wallet</string>
     <string name="what_is_bee_wallet">What is bee pay wallet</string>
