@@ -169,6 +169,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 				requestTransactionHistoryModel.setLoginType("1");
 				requestTransactionHistoryModel.setDeviceType("1");
 				requestTransactionHistoryModel.setPage(page);
+				requestTransactionHistoryModel.setLocale(Preferences.get(activity, Preferences.KEY_LANGUAGE));
 				requestTransactionHistoryModel.setParPageLimit(10);
 				requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
 				requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));

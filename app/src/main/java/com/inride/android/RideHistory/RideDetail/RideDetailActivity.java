@@ -225,6 +225,7 @@ public class RideDetailActivity extends BaseActivity {
             requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
             requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
             requestTransactionHistoryModel.setParPageLimit(10);
+            requestTransactionHistoryModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
             requestTransactionHistoryModel.setRide_id(engagementID);
 
 
