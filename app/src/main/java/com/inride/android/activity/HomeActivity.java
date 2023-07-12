@@ -128,6 +128,7 @@ import com.inride.android.Models.settingModel.BiddingText;
 import com.inride.android.Utils.ASSL;
 import com.inride.android.activity.placepicker.CurrentModel.GetCurrenCityModel;
 import com.inride.android.adapters.VehiclesRegionAdapter;
+import com.inride.android.adapters.VehiclesSecondRegionAdapter;
 import com.inride.android.common.WhereToKeyboardMode;
 import com.inride.android.database.AndroidDatabaseManager;
 import com.inride.android.locationservuce.ForegroundLocationService;
@@ -295,12 +296,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     String selected_date, mCurrency;
     TextView selectedDateTxtv;
     RecyclerView recyclerViewVehicle;
+    RecyclerView recyclerViewVehicleSecond;
     TextView buttonConfirmRequest, tvBeePayment, textViewOffersConfirm, btnConfirmRequestDisabled;
     RelativeLayout llNoRegionFound, relBottomConfirm, relativeLayoutSearchContainerNew;
     TextView tvNoRegionTitle;
     VehiclesRegionAdapter vehiclesRegionAdapter;
+    VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter;
     private ArrayList<com.inride.android.Models.regionfare.Region> Oldregions = new ArrayList<>();
     private ArrayList<com.inride.android.Models.regionfare.Region> regions = new ArrayList<>();
+    private ArrayList<com.inride.android.Models.regionfare.Region> Secondregions = new ArrayList<>();
     ConstraintLayout slidingLayoutConfirm,slidingLayoutBottomConfirm;
     BottomSheetBehavior behaviorConfirm;
     BottomSheetBehavior behaviorConfirmButton;
@@ -699,8 +703,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         relativeLayoutSearchContainerNew = findViewById(R.id.relativeLayoutSearchContainerNew);
         textViewDestSearchNew = findViewById(R.id.textViewDestSearchNew);
         recyclerViewVehicle = findViewById(R.id.recyclerViewVehicle);
+        recyclerViewVehicleSecond = findViewById(R.id.recyclerViewVehicleSecond);
+
+
+
+
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
+        LinearLayoutManager mLayoutManagerSec = new LinearLayoutManager(getApplicationContext());
         recyclerViewVehicle.setLayoutManager(mLayoutManager);
+        recyclerViewVehicleSecond.setLayoutManager(mLayoutManagerSec);
         behaviorConfirm = BottomSheetBehavior.from(slidingLayoutConfirm);
         behaviorConfirmButton = BottomSheetBehavior.from(slidingLayoutBottomConfirm);
         tvBeePayment = findViewById(R.id.tvBeePayment);
@@ -742,14 +753,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         markerImage = findViewById(R.id.markerImage);
 
 
-        relativeFindDriver.setOnClickListener(new View.OnClickListener() {
+      /*  relativeFindDriver.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 if (behaviorConfirm.getState() == BottomSheetBehavior.STATE_EXPANDED){
                     behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
                 }
             }
-        });
+        });*/
         btnMyLocationOnSetOnMap.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -864,6 +875,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER){
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
+                    relativeFindDriver.setEnabled(true);
                     menuImgView.setVisibility(View.GONE);
                     txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
@@ -899,6 +911,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }else if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER){
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
+                    relativeFindDriver.setEnabled(true);
                     menuImgView.setVisibility(View.GONE);
                     txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
@@ -936,6 +949,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER){
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
+                    relativeFindDriver.setEnabled(true);
                     menuImgView.setVisibility(View.GONE);
                     txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
@@ -1035,24 +1049,100 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {
                 if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+
+
+
+
+
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
                     vehiclesRegionAdapter.notifyDataSetChanged();
-                    relativeFindDriver.setClickable(true);
+                    //  relativeFindDriver.setClickable(true);
+
+                    //fade from here
+                    recyclerViewVehicleSecond.setAlpha(0f);
+                    recyclerViewVehicle.animate().alpha(1f).start();
+
                 }
                 else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+
                     behaviorConfirmButton.setHideable(false);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
                     vehiclesRegionAdapter.notifyDataSetChanged();
-                    relativeFindDriver.setClickable(false);
+                    // relativeFindDriver.setClickable(true);
+
+//fade from here
+                    recyclerViewVehicleSecond.animate().alpha(1f);
+                    recyclerViewVehicle.animate().alpha(0f).start();
+
                 }
             }
 
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
                 imgDimmer.setAlpha(slideOffset);
+                //  behaviorConfirmButton.setDraggable(true);
+                //    relativeFindDriver.setClickable(true);
+                bottomSheet.requestLayout();
+                bottomSheet.invalidate();
+                if (slideOffset > 0.8) {
+                    recyclerViewVehicleSecond.setAlpha(0f);
+                    recyclerViewVehicle.animate().alpha(1f).start();
+                    recyclerViewVehicleSecond.setVisibility(View.GONE);
+                    recyclerViewVehicle.setVisibility(View.VISIBLE);
+                    behaviorConfirmButton.setHideable(true);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+                } else if (slideOffset > 0.7) {
+                    recyclerViewVehicleSecond.setAlpha(0f);
+                    recyclerViewVehicle.animate().alpha(1f).start();
+                    behaviorConfirmButton.setHideable(true);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+                    recyclerViewVehicleSecond.setVisibility(View.GONE);
+                    recyclerViewVehicle.setVisibility(View.VISIBLE);
 
-                behaviorConfirmButton.setDraggable(true);
+                } else if (slideOffset > 0.6) {
+                   /* llWhereTo.setVisibility(View.GONE);
+                    llWhereDestinationForBottom.setVisibility(View.VISIBLE);*/
+                    recyclerViewVehicleSecond.setAlpha(0.0f);
+                    behaviorConfirmButton.setHideable(true);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+                    recyclerViewVehicle.animate().alpha(0.5f).start();
+                } else if (slideOffset > 0.5) {
+                    recyclerViewVehicleSecond.setAlpha(0.4f);
+                    recyclerViewVehicle.animate().alpha(0.5f).start();
+                    behaviorConfirmButton.setHideable(true);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+                } else if (slideOffset > 0.4) {
+                    recyclerViewVehicleSecond.setAlpha(0.6f);
+                    recyclerViewVehicle.animate().alpha(0.4f).start();
+                    behaviorConfirmButton.setHideable(true);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+                } else if (slideOffset > 0.3) {
+                    recyclerViewVehicleSecond.setAlpha(0.6f);
+                    recyclerViewVehicle.animate().alpha(0.4f).start();
+                    behaviorConfirmButton.setHideable(true);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+                } else if (slideOffset > 0.2) {
+                    recyclerViewVehicleSecond.setAlpha(0.8f);
+                    recyclerViewVehicle.animate().alpha(0f).start();
+                    behaviorConfirmButton.setHideable(true);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+                } else if (slideOffset == 0.1) {
+                    recyclerViewVehicleSecond.animate().alpha(1f);
+                    recyclerViewVehicle.animate().alpha(0f).start();
+                    recyclerViewVehicle.setVisibility(View.GONE);
+                    recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
+                    behaviorConfirmButton.setHideable(false);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
+                }else if (slideOffset == 0.0) {
+                    recyclerViewVehicleSecond.animate().alpha(1f);
+                    recyclerViewVehicle.animate().alpha(0f).start();
+                    recyclerViewVehicle.setVisibility(View.GONE);
+                    recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
+                    behaviorConfirmButton.setHideable(false);
+                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
+                }
+
             }
         }); behaviorConfirmButton.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
@@ -1831,7 +1921,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
             }
 
+            if (behaviorConfirm.getState()==BottomSheetBehavior.STATE_EXPANDED) {
 
+                Rect outRect = new Rect();
+                slidingLayoutConfirm.getGlobalVisibleRect(outRect);
+
+                if(!outRect.contains((int)ev.getRawX(), (int)ev.getRawY()))
+                    behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
+            }
 
             /*if (behaviorConfirm.getState()==BottomSheetBehavior.STATE_EXPANDED) {
                 behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
@@ -3351,6 +3448,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             shimmer_view_container_two.startShimmer();
             shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
             recyclerViewVehicle.setVisibility(View.GONE);
+            recyclerViewVehicleSecond.setVisibility(View.GONE);
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
@@ -3393,7 +3491,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 rideTime = response.body().getCustomerrideTime()+"";
                                 rideDistance = response.body().getCustomerRideDistance()+"";
                                 mCurrency = response.body().getCurrency();
-                                recyclerViewVehicle.setVisibility(View.VISIBLE);
+                                recyclerViewVehicle.setVisibility(View.GONE);
+                                recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                                 rr_paymentView.setVisibility(View.VISIBLE);
 
 
@@ -3458,10 +3557,27 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             regions.add(i,response.body().getRegions().get(i));
                                         }
 
+                                        for (int i = 0; i < response.body().getRegions().size(); i++) {
+
+                                            if (i<=2){
+                                                Secondregions.add(i,response.body().getRegions().get(i));
+                                            }
+
+
+                                        }
+
+
+
+
+                                        vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
+                                                Secondregions,
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
                                         vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                                 regions,
-                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions, Secondregions,vehiclesSecondRegionAdapter);
+
                                         recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
+                                        recyclerViewVehicleSecond.setAdapter(vehiclesSecondRegionAdapter);
                                     }
 
                                 }
@@ -3610,11 +3726,26 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             Oldregions.add(i,response.body().getRegions().get(i));
                                             regions.add(i,response.body().getRegions().get(i));
                                         }
+                                        for (int i = 0; i < response.body().getRegions().size(); i++) {
+
+                                            if (i<=2){
+                                                Secondregions.add(i,response.body().getRegions().get(i));
+                                            }
+
+
+                                        }
+
+
+                                        vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
+                                                regions,
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
 
                                         vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                                 regions,
-                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions,Secondregions,vehiclesSecondRegionAdapter);
+
                                         recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
+                                        recyclerViewVehicleSecond.setAdapter(vehiclesSecondRegionAdapter);
                                     }
 
                                 }
@@ -4084,13 +4215,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-               // try {
-                    InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
-                    imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
+                // try {
+                InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
 
-               // }catch (Exception e){
+                // }catch (Exception e){
 
-               // }
+                // }
                 final Handler handler = new Handler(Looper.getMainLooper());
                 handler.postDelayed(new Runnable() {
                     @Override
