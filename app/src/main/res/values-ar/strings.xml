@@ -13,7 +13,9 @@
 
     <!-- \n\nPeople with autos can offer rides to users who find taxis a bit too expensive. -->
 
-
+    <string name="enter_your_email">أدخل بريدك الإلكتروني</string>
+    <string name="phone_num">رقم الهاتف</string>
+    <string name="edit_profile">تعديل الملف الشخصي</string>
     <string name="password">كلمة المرور</string>
     <string name="forgot_password"><u>هل نسيت كلمة المرور؟</u></string>
     <string name="sign_up">تسجيل الإشتراك</string>
@@ -293,9 +295,11 @@
     <string name="support_ride_issues_title">إختر مشكلة</string>
     <string name="sample_address">1097، شارع محمد بن احمد، الرياض، 160101، السعودية</string>
     <string name="support_feedback_lengthy_error_format">فقط  %s من الأحرف مسموح بها</string>
-    <string name="need_help">هل ترغب بالمساعدة؟</string>
+    <string name="need_help">بحاجة إلى المساعدة ؟</string>
     <string name="help">مساعدة</string>
-
+    <string name="Payment">الدفع</string>
+    <string name="saved">أنقذ</string>
+    <string name="recent">مؤخرًا</string>
     <!-- Ride transactions-->
     <string name="show_more">إظهار المزيد</string>
 
@@ -495,7 +499,7 @@
     <string name="variety_of_quality_readymade_meals">مجموعة متنوعة من الوجبات الجاهزة عالية الجودة</string>
     <string name="affordable_high_quality_fruits_veggies">الفواكه والخضار بأسعار معقولة وعالية الجودة</string>
     <string name="delivery_new_name">فتافات</string>
-
+    <string name="ride_with">رحلة مع</string>
 
     <string name="freecharge_coupon_selected_but_freecharge_option_not_selected">يرجى تحديد FreeCharge كخيار الدفع المفضل للاستفادة من القسيمة المحددة</string>
     <string name="freecharge_coupon_selected_but_freecharge_not_added">الرجاء إضافة محفظة FreeCharge للاستفادة من القسيمة المحددة</string>
@@ -712,7 +716,7 @@
     <string name="want_to_pay_online">هل تريد الدفع عبر الإنترنت بدلاً من ذلك؟</string>
     <string name="card">بطاقة</string>
     <string name="montserrat_m">Montserrat Medium</string>
-
+    <string name="payments">الدفع</string>
 
     <!-- Fatafat how it works -->
 
@@ -1270,5 +1274,20 @@
     <string name="get_help">احصل على مساعدة</string>
     <string name="issue_journey">مشاكل الرحلة</string>
     <string name="issue_info">تصفح المشكلات الشائعة المتعلقة بالرحلة وتواصل مع فريق الدعم أدناه</string>
+    <string name="add_favourite_location">إضافة الموقع المفضل</string>
 
+    <string name="favourite_locations">المواقع المفضلة</string>
+    <string name="language">اللغة</string>
+    <string name="verify_email_message">سيتم إرسال بريد إلكتروني للتحقق من عنوانك</string>
+    <string name="verify_email">التحقق من البريد الإلكتروني</string>
+    <string name="cars_busy">السيارات مشغولة الآن</string>
+    <string name="wallet_balance">رصيد المحفظة</string>
+    <string name="see_transactions">انظر المعاملات</string>
+    <string name="payment_methods">طرق الدفع</string>
+    <string name="add_funds">إضافة مبلغ</string>
+    <string name="add_debit_credit_card">إضافة بطاقة ائتمان أو خصم</string>
+    <string name="add_funds_from">إضافة مبلغ من </string>
+    <string name="recent_ride">الرحلات الأخيرة</string>
+    <string name="schedule_rides">الرحلات المجدولة</string>
+    <string name="myride">رحلاتي</string>
 </resources>

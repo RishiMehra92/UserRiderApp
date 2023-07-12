@@ -91,6 +91,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 import com.google.maps.android.PolyUtil;
+import com.inride.android.ChangeLocation.ChangeDropLocationActivity;
 import com.inride.android.ChangeLocation.EditLocationSearchPickupPlaceActivity;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.EngagementStatus;
@@ -301,7 +302,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llDropLocationFinal.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(mContext, EditLocationSearchPickupPlaceActivity.class);
+                //Intent i = new Intent(mContext, EditLocationSearchPickupPlaceActivity.class);
+                Intent i = new Intent(mContext, ChangeDropLocationActivity.class);
                 i.putExtra("screen","arrving");
                 startActivity(i);
                 overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);

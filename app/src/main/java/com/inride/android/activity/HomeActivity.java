@@ -17,6 +17,7 @@ import androidx.fragment.app.FragmentStatePagerAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
+import androidx.viewpager2.widget.ViewPager2;
 
 
 import android.Manifest;
@@ -129,6 +130,7 @@ import com.inride.android.Utils.ASSL;
 import com.inride.android.activity.placepicker.CurrentModel.GetCurrenCityModel;
 import com.inride.android.adapters.VehiclesRegionAdapter;
 import com.inride.android.adapters.VehiclesSecondRegionAdapter;
+import com.inride.android.adapters.ViewPager2Adapter;
 import com.inride.android.common.WhereToKeyboardMode;
 import com.inride.android.database.AndroidDatabaseManager;
 import com.inride.android.locationservuce.ForegroundLocationService;
@@ -253,8 +255,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     List<SideMenu> mUserMenu = new ArrayList<>();
     ImageView imgCurrentLocation;
     Menu navigationMenu;
-    ViewPager viewPager;
-    ViewPager viewPagerInside;
+    ViewPager2 viewPager;
+    ViewPager2 viewPagerInside;
     RoundedImageView RIUserImage;
     RelativeLayout rr_becomeDriverView;
     RelativeLayout rlAddressDest;
@@ -266,8 +268,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     DrawerLayout drawerLayout;
     ImageView menuImgView, menuImgViewForNoInternet;
 
-    ViewPagerAdapter viewPagerAdapter;
-    ViewPagerAdapter viewPagerAdapterInside;
+  //  ViewPagerAdapter viewPagerAdapter;
+  ViewPager2Adapter viewPagerAdapter;
+    ViewPager2Adapter viewPagerAdapterInside;
     List<Datum> homeTabListModel = new ArrayList<>();
     private FusedLocationProviderClient fusedLocationClient;
 
@@ -307,6 +310,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private ArrayList<com.inride.android.Models.regionfare.Region> Secondregions = new ArrayList<>();
     ConstraintLayout slidingLayoutConfirm,slidingLayoutBottomConfirm;
     BottomSheetBehavior behaviorConfirm;
+    boolean isupDonw = false;
     BottomSheetBehavior behaviorConfirmButton;
     TextView textViewDestSearchNew;
     RelativeLayout imgDestinationBack, imgDestinationRight;
@@ -425,8 +429,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         tabLayout = (TabLayout) findViewById(R.id.tabs);
         tabsInside = (TabLayout) findViewById(R.id.tabsInside);
-        viewPager = (ViewPager) findViewById(R.id.viewPager);
-        viewPagerInside = (ViewPager) findViewById(R.id.viewPagerInside);
+        viewPager = (ViewPager2) findViewById(R.id.viewPager);
+        viewPagerInside = (ViewPager2) findViewById(R.id.viewPagerInside);
         linearRecentView = findViewById(R.id.linearRecentView);
         llTabs = findViewById(R.id.llTabs);
 
@@ -447,8 +451,26 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             }
         });
+        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                super.onPageScrolled(position, positionOffset, positionOffsetPixels);
+            }
 
-        viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+            @Override
+            public void onPageSelected(int position) {
+                super.onPageSelected(position);
+                viewPager.setCurrentItem(position);
+                tabLayout.getTabAt(position).select();
+                Log.e("Selected_Page", String.valueOf(position));
+            }
+
+            @Override
+            public void onPageScrollStateChanged(int state) {
+                super.onPageScrollStateChanged(state);
+            }
+        });
+      /*  viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
             @Override
             public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
             }
@@ -462,8 +484,29 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onPageScrollStateChanged(int state) {
             }
+        });*/
+
+        viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+                super.onPageScrolled(position, positionOffset, positionOffsetPixels);
+            }
+
+            @Override
+            public void onPageSelected(int position) {
+                super.onPageSelected(position);
+                viewPagerInside.setCurrentItem(position);
+                tabsInside.getTabAt(position).select();
+                Log.e("Selected_Page", String.valueOf(position));
+            }
+
+            @Override
+            public void onPageScrollStateChanged(int state) {
+                super.onPageScrollStateChanged(state);
+            }
         });
-        viewPagerInside.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+
+      /*  viewPagerInside.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
             @Override
             public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
             }
@@ -477,7 +520,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onPageScrollStateChanged(int state) {
             }
-        });
+        });*/
 
         tabsInside.setOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
@@ -501,8 +544,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         // Stop Service if start
         Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
         stopService(stopForground);
-
-
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE).equals("")) {
             SimpleDateFormat timeStampFormat = new SimpleDateFormat("dd/MM/yyyy");
             Date myDate = new Date();
@@ -634,6 +675,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
         mapTouchFragment = (TouchableMapFragment) getSupportFragmentManager().findFragmentById(R.id.googleMap);
+
         textViewTitleWhere = findViewById(R.id.textViewTitleWhere);
         relSourceWhereTo = findViewById(R.id.relSourceWhereTo);
         imgSetOnMapSource = findViewById(R.id.imgSetOnMapSource);
@@ -1022,7 +1064,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 // Note that this is not the Android LatLng
                 //setConfirmPickupScreenOpen();
                 if(vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta()==0){
-                    String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " cars are busy now";
+                    String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " "+getString(R.string.cars_busy);;
                     tvNoRegionTitle.setText(title);
 
                     llNoRegionFound.setVisibility(View.VISIBLE);
@@ -1086,61 +1128,70 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 bottomSheet.requestLayout();
                 bottomSheet.invalidate();
                 if (slideOffset > 0.8) {
+                    isupDonw = true;
                     recyclerViewVehicleSecond.setAlpha(0f);
-                    recyclerViewVehicle.animate().alpha(1f).start();
+                    // recyclerViewVehicle.animate().alpha(1f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     recyclerViewVehicleSecond.setVisibility(View.GONE);
                     recyclerViewVehicle.setVisibility(View.VISIBLE);
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
                 } else if (slideOffset > 0.7) {
+                    isupDonw = true;
                     recyclerViewVehicleSecond.setAlpha(0f);
-                    recyclerViewVehicle.animate().alpha(1f).start();
+                    // recyclerViewVehicle.animate().alpha(0.3f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                    recyclerViewVehicleSecond.setVisibility(View.GONE);
-                    recyclerViewVehicle.setVisibility(View.VISIBLE);
 
+                    isupDonw = true;
                 } else if (slideOffset > 0.6) {
                    /* llWhereTo.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);*/
                     recyclerViewVehicleSecond.setAlpha(0.0f);
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                    recyclerViewVehicle.animate().alpha(0.5f).start();
+                    //recyclerViewVehicle.animate().alpha(0.5f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                 } else if (slideOffset > 0.5) {
-                    recyclerViewVehicleSecond.setAlpha(0.4f);
-                    recyclerViewVehicle.animate().alpha(0.5f).start();
+
+                    if (isupDonw){
+
+                    }else{
+
+                    }
+
+
+
+                    recyclerViewVehicleSecond.setAlpha(0.0f);
+                    //  recyclerViewVehicle.animate().alpha(0.6f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                } else if (slideOffset > 0.4) {
+                }  else if (slideOffset > 0.3) {
+
                     recyclerViewVehicleSecond.setAlpha(0.6f);
-                    recyclerViewVehicle.animate().alpha(0.4f).start();
+                    //  recyclerViewVehicle.animate().alpha(0.4f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                } else if (slideOffset > 0.3) {
-                    recyclerViewVehicleSecond.setAlpha(0.6f);
-                    recyclerViewVehicle.animate().alpha(0.4f).start();
-                    behaviorConfirmButton.setHideable(true);
-                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
+
                 } else if (slideOffset > 0.2) {
                     recyclerViewVehicleSecond.setAlpha(0.8f);
-                    recyclerViewVehicle.animate().alpha(0f).start();
+                    // recyclerViewVehicle.animate().alpha(0f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                } else if (slideOffset == 0.1) {
+
+                } else if (slideOffset == 0.0) {
                     recyclerViewVehicleSecond.animate().alpha(1f);
-                    recyclerViewVehicle.animate().alpha(0f).start();
+                    recyclerViewVehicle.animate().alpha(slideOffset).start();
+                    // recyclerViewVehicle.animate().alpha(0f).start();
                     recyclerViewVehicle.setVisibility(View.GONE);
                     recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                     behaviorConfirmButton.setHideable(false);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
-                }else if (slideOffset == 0.0) {
-                    recyclerViewVehicleSecond.animate().alpha(1f);
-                    recyclerViewVehicle.animate().alpha(0f).start();
-                    recyclerViewVehicle.setVisibility(View.GONE);
-                    recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
-                    behaviorConfirmButton.setHideable(false);
-                    behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
+                    isupDonw = false;
                 }
 
             }
@@ -2583,7 +2634,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if(mSavedAddress.size()>0){
             Datum mSavedAddressModel = new Datum();
             mSavedAddressModel.setTypeId(-2);
-            mSavedAddressModel.setTypeName("Saved");
+            mSavedAddressModel.setTypeName(getString(R.string.saved));
             ArrayList<com.inride.android.Models.hometab.List> mHomeList = new ArrayList<>();
 
             for (int i=0;i<mSavedAddress.size();i++){
@@ -2604,7 +2655,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if(mRecentUsed.size()>0){
             Datum recentSearchModel = new Datum();
             recentSearchModel.setTypeId(-1);
-            recentSearchModel.setTypeName("Recent");
+            recentSearchModel.setTypeName(getString(R.string.recent));
 
             ArrayList<com.inride.android.Models.hometab.List> mHomeList = new ArrayList<>();
             for (int i=0;i<mRecentUsed.size();i++){
@@ -2681,25 +2732,33 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, myJson);
 
                                     // tabLayout.setupWithViewPager(viewPager);
-                                    viewPagerAdapter = new ViewPagerAdapter(mContext,getSupportFragmentManager(),
+                                    viewPagerAdapter = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
                                             FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                                            homeTabListModel.size(),homeTabListModel,"1");
+                                            homeTabListModel.size(),homeTabListModel,"1",getLifecycle());
 
-                                    for (int i = 0; i < viewPagerAdapter.getCount(); i++) {
+                                    for (int i = 0; i < viewPagerAdapter.getItemCount(); i++) {
                                         tabLayout.addTab(tabLayout.newTab().setText(homeTabListModel.get(i).getTypeName()));
                                     }
+
                                     tabLayout.setTabGravity(TabLayout.GRAVITY_FILL);
                                     viewPager.setAdapter(viewPagerAdapter);
 
-                                    viewPagerAdapterInside = new ViewPagerAdapter(mContext,getSupportFragmentManager(),
+                                    viewPagerAdapterInside = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
                                             FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                                            homeTabListModel.size(),homeTabListModel,"2");
+                                            homeTabListModel.size(),homeTabListModel,"2",getLifecycle());
 
-                                    for (int i = 0; i < viewPagerAdapterInside.getCount(); i++) {
+                                    for (int i = 0; i < viewPagerAdapterInside.getItemCount(); i++) {
                                         tabsInside.addTab(tabsInside.newTab().setText(homeTabListModel.get(i).getTypeName()));
                                     }
                                     tabsInside.setTabGravity(TabLayout.GRAVITY_FILL);
                                     viewPagerInside.setAdapter(viewPagerAdapterInside);
+
+/*
+                                    viewPagerInside.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+                                    viewPager.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+                                    tabsInside.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+                                    tabLayout.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+*/
 
                                 }else if(response.body().getFlag()==401){
                                     logoutUser();
@@ -2739,6 +2798,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onResponse(Call<SettingResponse> call, Response<SettingResponse> response) {
                         try{
                             if(response.body().getFlag() == 200){
+                                Gson gsons = new Gson();
+                                String successResponse = gsons.toJson(response.body());
 
                                 mUserMenu = response.body().getData().getSideMenus();
                                 if(mUserMenu != null && mUserMenu.size()>0) {
@@ -3221,11 +3282,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             shimmer_view_home.setVisibility(View.GONE);
 
             if(viewPagerAdapter == null){
-                viewPagerAdapter = new ViewPagerAdapter(mContext,getSupportFragmentManager(),
+                viewPagerAdapter = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
                         FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                        homeTabListModel.size(),homeTabListModel,"1");
+                        homeTabListModel.size(),homeTabListModel,"1",getLifecycle());
 
-                for (int i = 0; i < viewPagerAdapter.getCount(); i++) {
+                for (int i = 0; i < viewPagerAdapter.getItemCount(); i++) {
                     tabLayout.addTab(tabLayout.newTab().setText(homeTabListModel.get(i).getTypeName()));
                 }
                 tabLayout.setTabGravity(TabLayout.GRAVITY_FILL);
@@ -3238,12 +3299,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 viewPagerAdapter = null;
                 tabLayout.removeAllTabs();
 
-                viewPagerAdapter = new ViewPagerAdapter(mContext,getSupportFragmentManager(),
+                viewPagerAdapter = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
                         FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                        homeTabListModel.size(),homeTabListModel,"1");
+                        homeTabListModel.size(),homeTabListModel,"1",getLifecycle());
 
 
-                for (int i = 0; i < viewPagerAdapter.getCount(); i++) {
+                for (int i = 0; i < viewPagerAdapter.getItemCount(); i++) {
                     tabLayout.addTab(tabLayout.newTab().setText(homeTabListModel.get(i).getTypeName()));
                 }
                 viewPager.setAdapter(viewPagerAdapter);
@@ -3254,11 +3315,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             if(viewPagerAdapterInside == null){
 
-                viewPagerAdapterInside = new ViewPagerAdapter(mContext,getSupportFragmentManager(),
+                viewPagerAdapterInside = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
                         FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                        homeTabListModel.size(),homeTabListModel,"2");
+                        homeTabListModel.size(),homeTabListModel,"2",getLifecycle());
 
-                for (int i = 0; i < viewPagerAdapterInside.getCount(); i++) {
+                for (int i = 0; i < viewPagerAdapterInside.getItemCount(); i++) {
                     tabsInside.addTab(tabsInside.newTab().setText(homeTabListModel.get(i).getTypeName()));
                 }
                 tabsInside.setTabGravity(TabLayout.GRAVITY_FILL);
@@ -3272,12 +3333,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 viewPagerAdapterInside = null;
                 tabsInside.removeAllTabs();
 
-                viewPagerAdapterInside = new ViewPagerAdapter(mContext,getSupportFragmentManager(),
+                viewPagerAdapterInside = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
                         FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                        homeTabListModel.size(),homeTabListModel,"2");
+                        homeTabListModel.size(),homeTabListModel,"2",getLifecycle());
 
 
-                for (int i = 0; i < viewPagerAdapterInside.getCount(); i++) {
+                for (int i = 0; i < viewPagerAdapterInside.getItemCount(); i++) {
                     tabsInside.addTab(tabsInside.newTab().setText(homeTabListModel.get(i).getTypeName()));
                 }
                 viewPagerInside.setAdapter(viewPagerAdapterInside);
@@ -3549,6 +3610,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             }
                                         }
                                         // vehiclesRegionAdapter.notifyDataSetChanged();
+                                    }if (Secondregions.size()>0){
+                                        for (int i = 0; i < Secondregions.size(); i++) {
+                                            int regId =   Secondregions.get(i).getRegionId();
+                                            boolean isOldSelected = Secondregions.get(i).isSelected();
+                                            for (int j = 0; j <response.body().getRegions().size() ; j++) {
+                                                int id = response.body().getRegions().get(j).getRegionId();
+                                                int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+                                                if (regId == id ){
+
+                                                    Secondregions.get(i).setSelected(isOldSelected);
+                                                    Secondregions.get(i).setRideTime(rideTime);
+
+
+                                                    if(resionCar==0){
+                                                        Secondregions.get(i).setBusy(true);
+                                                    }else{
+                                                        Secondregions.get(i).setBusy(false);
+                                                        Secondregions.get(i).setNearestDriverEta(resionCar);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        vehiclesSecondRegionAdapter.notifyDataSetChanged();
                                     }
                                     if (Oldregions.size()==0){
                                         for (int i = 0; i < response.body().getRegions().size(); i++) {
@@ -3571,7 +3656,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                         vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
                                                 Secondregions,
-                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions,regions);
                                         vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                                 regions,
                                                 response.body().getCurrency(),behaviorConfirm,Oldregions, Secondregions,vehiclesSecondRegionAdapter);
@@ -3721,6 +3806,31 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
                                         // vehiclesRegionAdapter.notifyDataSetChanged();
                                     }
+                                    if (Secondregions.size()>0){
+                                        for (int i = 0; i < Secondregions.size(); i++) {
+                                            int regId =   Secondregions.get(i).getRegionId();
+                                            boolean isOldSelected = Secondregions.get(i).isSelected();
+                                            for (int j = 0; j <response.body().getRegions().size() ; j++) {
+                                                int id = response.body().getRegions().get(j).getRegionId();
+                                                int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+                                                if (regId == id ){
+
+                                                    Secondregions.get(i).setSelected(isOldSelected);
+                                                    Secondregions.get(i).setRideTime(rideTime);
+
+
+                                                    if(resionCar==0){
+                                                        Secondregions.get(i).setBusy(true);
+                                                    }else{
+                                                        Secondregions.get(i).setBusy(false);
+                                                        Secondregions.get(i).setNearestDriverEta(resionCar);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                                    }
                                     if (regions.size()==0){
                                         for (int i = 0; i < response.body().getRegions().size(); i++) {
                                             Oldregions.add(i,response.body().getRegions().get(i));
@@ -3738,7 +3848,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                         vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
                                                 regions,
-                                                response.body().getCurrency(),behaviorConfirm,Oldregions);
+                                                response.body().getCurrency(),behaviorConfirm,Oldregions,regions);
 
                                         vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                                 regions,

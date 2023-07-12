@@ -335,7 +335,7 @@
                         android:layout_marginEnd="@dimen/_10sdp"
                         android:fontFamily="@font/ubermovetextregular"
                         android:layoutDirection="locale"
-                        android:text="Wallet balance"
+                        android:text="@string/wallet_balance"
                         android:textColor="@color/black"
                         android:textDirection="locale"
                         android:textSize="18dp" />
@@ -388,7 +388,7 @@
                 android:fontFamily="@font/ubermovetextmedium"
                 android:layoutDirection="locale"
                 android:padding="2dp"
-                android:text="See Transactions"
+                android:text="@string/see_transactions"
                 android:textColor="@color/pink_new"
                 android:textDirection="locale"
                 android:textSize="18dp" />
@@ -411,7 +411,7 @@
                 android:fontFamily="@font/ubermovetextbold"
                 android:layoutDirection="locale"
                 android:padding="2dp"
-                android:text="Payment methods"
+                android:text="@string/payment_methods"
                 android:textColor="@color/black"
                 android:textDirection="locale"
                 android:textSize="18dp" />
@@ -441,7 +441,7 @@
                     android:layoutDirection="locale"
                     android:maxLines="1"
                     android:singleLine="true"
-                    android:text="Add Funds"
+                    android:text="@string/add_funds"
                     android:textColor="@color/black"
                     android:textSize="18dp" />
 
@@ -497,7 +497,7 @@
                     android:layoutDirection="locale"
                     android:maxLines="1"
                     android:singleLine="true"
-                    android:text="Cash"
+                    android:text="@string/cash"
                     android:textColor="@color/black"
                     android:textSize="18dp" />
 
@@ -506,11 +506,11 @@
                     android:layout_height="match_parent">
 
                     <ImageView
-                        android:layout_width="25dp"
-                        android:layout_height="25dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/ic_pay_methodselect"
+                        android:background="@drawable/baseline_keyboard_arrow_right_24"
                         android:scaleType="centerInside" />
 
 
@@ -553,7 +553,7 @@
                     android:layoutDirection="locale"
                     android:maxLines="1"
                     android:singleLine="true"
-                    android:text="Add debit/credit card"
+                    android:text="@string/add_debit_credit_card"
                     android:textColor="@color/black"
                     android:textSize="18dp" />
 
@@ -562,11 +562,11 @@
                     android:layout_height="match_parent">
 
                     <ImageView
-                        android:layout_width="15dp"
-                        android:layout_height="20dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/ic_right_arrow"
+                        android:background="@drawable/baseline_keyboard_arrow_right_24"
                         android:scaleType="centerInside" />
 
 

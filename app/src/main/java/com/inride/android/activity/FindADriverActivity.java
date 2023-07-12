@@ -557,7 +557,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
 
         if (isVisible) {
             llNoRegionFound.setVisibility(View.VISIBLE);
-            String title = name + " cars are busy now";
+            String title = name + " "+getString(R.string.cars_busy);
             String subtitle = "Try to select options to find nearby driver.";
             tvNoRegionTitle.setText(title);
             tvNoRegionSubTitle.setText(subtitle);

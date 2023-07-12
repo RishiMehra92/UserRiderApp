@@ -3,6 +3,7 @@ package com.inride.android.ChangeLocation;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.location.Address;
 import android.location.Geocoder;
 import android.os.Bundle;
@@ -47,6 +48,7 @@ import com.inride.android.NewSchedule.SchedulePlacePicker;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.ArrvingDriverActivity;
+import com.inride.android.activity.BaseActivity;
 import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.adapters.SavedPlaceAdapter;
 import com.inride.android.common.Preferences;
@@ -64,7 +66,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 
-public class EditLocationSearchPickupPlaceActivity extends AppCompatActivity  {
+public class EditLocationSearchPickupPlaceActivity extends BaseActivity {
 
 
     RecyclerView  recyclerRecentPlace,recyclerSavedPlace,recyclerAutoCompleteSearch;
@@ -72,7 +74,6 @@ public class EditLocationSearchPickupPlaceActivity extends AppCompatActivity  {
     Context mContext = this;
 
     TextView tvConfirmSavedPlace,tvConfirmRecentAddresses,textScheduleTimeDate;
-    ImageView imgBack;
     EditText editTextSearchDestConfirm,editTextSearchConfirm;
     LinearLayout llConfirmCurrentLocation;
     RelativeLayout relDestinationConfirm;
@@ -86,26 +87,40 @@ public class EditLocationSearchPickupPlaceActivity extends AppCompatActivity  {
     private boolean refreshingAutoComplete = false;
     AppCompatActivity appCompatActivity ;
     LastEngagementInfo lastEngagementInfo;
+    RelativeLayout rr_backView;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_edit_location_search_pickup);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        getWindow().setStatusBarColor(Color.WHITE);
         imgSetOnMapSourceConfirm =  findViewById(R.id.imgSetOnMapSourceConfirm);
         imgSetOnMapDestinationConfirm =  findViewById(R.id.imgSetOnMapDestinationConfirm);
         ll_recentAdd =  findViewById(R.id.ll_recentAdd);
         ll_saveAdd =  findViewById(R.id.ll_saveAdd);
 
         tvConfirmSavedPlace =  findViewById(R.id.textViewSavedPlaces);
-        textScheduleTimeDate =  findViewById(R.id.textScheduleTimeDate);
+        textScheduleTimeDate =  findViewById(R.id.tvToolbarTitle);
         tvConfirmRecentAddresses =  findViewById(R.id.textViewRecentAddresses);
-        imgBack =  findViewById(R.id.imgBack);
+        rr_backView = findViewById(R.id.rr_backView);
+
+
 
         appCompatActivity = this;
         Intent intent = getIntent();
         String ScheduleTime = intent.getStringExtra("ScheduleTime");
-        textScheduleTimeDate.setText(ScheduleTime);
 
-        imgBack.setOnClickListener(new OnClickListener() {
+        if (ScheduleTime!=null){
+            textScheduleTimeDate.setText(ScheduleTime);
+        }else{
+            textScheduleTimeDate.setText("Edit Destination");
+        }
+
+
+        rr_backView.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
                 finish();
@@ -124,7 +139,7 @@ public class EditLocationSearchPickupPlaceActivity extends AppCompatActivity  {
         imgSetOnMapSourceConfirm.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View view) {
-                setOnMapSourceClick();
+                // setOnMapSourceClick();
             }
         });
 
@@ -138,18 +153,19 @@ public class EditLocationSearchPickupPlaceActivity extends AppCompatActivity  {
         llConfirmCurrentLocation = findViewById(R.id.llConfirmCurrentLocation);
         editTextSearchConfirm = findViewById(R.id.editTextSearchConfirm);
         editTextSearchDestConfirm = findViewById(R.id.editTextSearchDestConfirm);
-        editTextSearchDestConfirm.requestFocus();
-        recyclerAutoCompleteSearch = findViewById(R.id.recyclerAutoCompleteSearch);
 
+        //if During ride edit
+        editTextSearchDestConfirm.requestFocus();
+        relDestinationConfirm.setBackground(getDrawable(R.drawable.bg_menu_item_color_black));
+        Utils.showKeyboard(this, editTextSearchDestConfirm);
+
+        recyclerAutoCompleteSearch = findViewById(R.id.recyclerAutoCompleteSearch);
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         recyclerAutoCompleteSearch.setLayoutManager(mLayoutManager);
-
         recyclerSavedPlace = findViewById(R.id.recyclerSavedPlace);
         recyclerSavedPlace.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
-
         recyclerRecentPlace = findViewById(R.id.recyclerRecentPlace);
         recyclerRecentPlace.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
-
         List<Address> addresses;
         Geocoder geocoder;
         geocoder = new Geocoder(this, Locale.getDefault());

@@ -121,7 +121,8 @@
                                 <TextView
                                     android:layoutDirection="locale"
                                     android:id="@+id/et_TextEmail"
-                                    android:layout_width="match_parent"
+                                    android:textDirection="locale"
+                                    android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_centerVertical="true"
                                     android:layout_marginStart="@dimen/_9sdp"
@@ -129,11 +130,11 @@
                                     android:layout_toStartOf="@+id/buttonVerify"
                                     android:layout_toEndOf="@+id/img_ic"
                                     android:fontFamily="@font/ubermovetextregular"
-                                    android:gravity="center_vertical"
+                                    android:gravity="start"
                                     android:maxLines="1"
                                     android:textColor="@color/black"
                                     android:textSize="@dimen/_14sdp"
-                                    tools:text="bee@bee.com" />
+                                   />
 
                                 <TextView
                                     android:layoutDirection="locale"
@@ -151,7 +152,7 @@
                                     android:paddingTop="5dp"
                                     android:paddingEnd="@dimen/_16sdp"
                                     android:paddingBottom="5dp"
-                                    android:text="Verify"
+                                    android:text="@string/verify"
                                     android:textAllCaps="false"
                                     android:textSize="@dimen/_12sdp"
                                     android:visibility="visible" />
@@ -201,7 +202,7 @@
                             android:paddingStart="@dimen/_17sdp"
                             android:paddingEnd="@dimen/_15sdp"
                             android:fontFamily="@font/ubermovetextbold"
-                            android:text="Favourite locations"
+                            android:text="@string/favourite_locations"
                             android:textColor="@color/black"
                             android:textSize="@dimen/_14sdp" />
 
@@ -252,7 +253,7 @@
                                         android:layoutDirection="locale"
                                         android:maxLines="1"
                                         android:singleLine="true"
-                                        android:text="Add favourite location"
+                                        android:text="@string/add_favourite_location"
                                         android:textColor="@color/black"
                                         android:textSize="@dimen/_14sdp" />
 

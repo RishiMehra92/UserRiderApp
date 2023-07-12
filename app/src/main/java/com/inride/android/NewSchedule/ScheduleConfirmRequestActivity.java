@@ -501,7 +501,7 @@ public class ScheduleConfirmRequestActivity extends BaseActivity implements OnMa
     public void checkRegionAndShowMessage(String name, Boolean isVisible) {
         if (isVisible) {
             llNoRegionFound.setVisibility(View.VISIBLE);
-            String title = name + " cars are busy now";
+            String title = name + " "+getString(R.string.cars_busy);
             String subtitle = "Lets try to select another options.";
             tvNoRegionTitle.setText(title);
             tvNoRegionSubTitle.setText(subtitle);
