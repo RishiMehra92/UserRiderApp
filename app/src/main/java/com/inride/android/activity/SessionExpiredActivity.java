@@ -8,6 +8,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.NotificationManagerCompat;
 
 import com.inride.android.R;
 
@@ -26,7 +27,7 @@ public class SessionExpiredActivity extends BaseActivity {
          rr_continue = findViewById(R.id.rr_continue);
 
         txt_heading.setText("Session expired");
-
+        NotificationManagerCompat.from(context).cancelAll();
           rr_continue.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

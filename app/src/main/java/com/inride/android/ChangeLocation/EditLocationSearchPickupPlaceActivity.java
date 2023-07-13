@@ -41,6 +41,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 import com.inride.android.HomeUtil;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.FetchAddressModel;
 import com.inride.android.Models.LoginOtp.LastEngagementInfo;
 import com.inride.android.NewSchedule.ScheduleConfirmRequestActivity;
@@ -414,8 +415,8 @@ public class EditLocationSearchPickupPlaceActivity extends BaseActivity {
                 ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
 
                 String location = lat+","+longt;
-
-                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey,local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -592,6 +593,7 @@ public class EditLocationSearchPickupPlaceActivity extends BaseActivity {
                 params.put(Constants.KEY_OP_DROP_LATITUDE, dropLat);
                 params.put(Constants.KEY_OP_DROP_LONGITUDE,dropLang);
                 params.put("engagement_id",engagementID);
+                params.put("locale",Preferences.get(mContext, Preferences.KEY_LANGUAGE));
 
                 Log.i("DropAPI-Prams", "" + new JSONObject(params));
 

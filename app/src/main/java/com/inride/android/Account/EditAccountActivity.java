@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.Gson;
+import com.inride.android.LocaleHelper;
 import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.Signup.Gender;
 import com.inride.android.activity.Signup.GenderDropdownAdapter;
@@ -424,8 +425,10 @@ public class EditAccountActivity extends BaseActivity  {
             try {
                 String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
                 pdLoading.setVisibility(View.VISIBLE);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 Utils.hideKeyboard(EditAccountActivity.this);
                 params.put("access_token", access_token);
+                params.put("locale", local);
                 params.put(Constants.KEY_CLIENT_ID, Constants.AUTOS_CLIENT_ID);
 
                 //   Log.i("OTPparams", "" + new JSONObject(params));

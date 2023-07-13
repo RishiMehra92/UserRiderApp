@@ -11,7 +11,13 @@ import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
-import android.widget.*
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -28,7 +34,7 @@ import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener
 import com.google.gson.JsonObject
-import org.json.JSONObject
+import com.inride.android.LocaleHelper
 import com.inride.android.R
 import com.inride.android.Utils.MyApplication
 import com.inride.android.Utils.Utils
@@ -40,10 +46,11 @@ import com.inride.android.common.Preferences
 import com.inride.android.home.placepicker.MapType
 import com.inride.android.retrofit.ApiClient
 import com.inride.android.retrofit.ApiInterface
+import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import java.util.*
+import java.util.Arrays
 
 
 class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
@@ -472,7 +479,9 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
         val apiInterface = ApiClient.getOpenStreetClient().create(
           ApiInterface::class.java
         )
-        val resultCall = apiInterface.geoCodeNew("json", lat, longt)
+        val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+
+        val resultCall = apiInterface.geoCodeNew("json", lat, longt,local)
         resultCall.enqueue(object : Callback<JsonObject> {
           override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
             try {

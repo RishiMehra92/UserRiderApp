@@ -248,6 +248,7 @@ public class AddFundsActivity extends BaseActivity {
             params.put(Constants.KEY_ACCESS_TOKEN, access_token);
             params.put("city_id", cityID);
             params.put("login_type", "0");
+            params.put("locale", Preferences.get(mContext, Preferences.KEY_LANGUAGE));
 
 
             Call<AmountListModel> resultCall = apiInterface.getAmountList(params);

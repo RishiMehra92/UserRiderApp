@@ -67,20 +67,26 @@
                         android:textDirection="locale"
                         android:textSize="@dimen/_15sdp" />
 
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/textViewAmount"
+                    <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="20px"
-                        android:fontFamily="@font/ubermovetextbold"
-                        android:gravity="end|top"
-                        android:maxLines="1"
                         android:layout_weight="1.6"
-                        android:singleLine="true"
-                        android:text="@string/rupee_0"
-                        android:textColor="@color/black"
-                        android:textSize="@dimen/_15sdp" />
+                        android:layout_marginStart="20px">
+                        <TextView
+                            android:layoutDirection="locale"
+                            android:id="@+id/textViewAmount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:fontFamily="@font/ubermovetextbold"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:text="0"
+                            android:textColor="@color/black"
+                            android:textSize="@dimen/_15sdp" />
+                    </RelativeLayout>
+
+
 
 
                 </LinearLayout>

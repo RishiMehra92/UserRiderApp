@@ -30,6 +30,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 
+import com.inride.android.LocaleHelper;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.placepicker.PlacePicker;
@@ -189,8 +190,9 @@ public class AddSavedPlaceActivity extends BaseActivity {
                 ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
 
                 String location = lat+","+longt;
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey);
+                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey,local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

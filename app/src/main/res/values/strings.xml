@@ -1460,7 +1460,8 @@
     <string name="add_funds_from">Add funds from</string>
     <string name="recent_ride">Recent Ride</string>
     <string name="schedule_rides">Schedule Rides</string>
-
+    <string name="please_select_another_destination">Please select another destination.</string>
+    <string name="change_destinations">Change Destinations</string>
 
 
 </resources>

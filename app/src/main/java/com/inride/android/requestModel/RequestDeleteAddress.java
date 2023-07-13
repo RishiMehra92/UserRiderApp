@@ -9,6 +9,15 @@ public class RequestDeleteAddress {
     private String address_id;
     private String operator_token;
     private String client_id;
+    private String locale;
+
+    public String getLocale() {
+        return locale;
+    }
+
+    public void setLocale(String locale) {
+        this.locale = locale;
+    }
 
     public String getAccess_token() {
         return access_token;

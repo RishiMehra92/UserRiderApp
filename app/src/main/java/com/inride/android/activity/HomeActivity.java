@@ -119,6 +119,7 @@ import com.google.android.material.tabs.TabLayout;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.google.maps.android.SphericalUtil;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.driveNearby.AnimationCarUtils;
 import com.inride.android.Models.driveNearby.MapUtils;
 import com.inride.android.Models.driveNearby.NearDriverModel;
@@ -268,8 +269,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     DrawerLayout drawerLayout;
     ImageView menuImgView, menuImgViewForNoInternet;
 
-  //  ViewPagerAdapter viewPagerAdapter;
-  ViewPager2Adapter viewPagerAdapter;
+    //  ViewPagerAdapter viewPagerAdapter;
+    ViewPager2Adapter viewPagerAdapter;
     ViewPager2Adapter viewPagerAdapterInside;
     List<Datum> homeTabListModel = new ArrayList<>();
     private FusedLocationProviderClient fusedLocationClient;
@@ -343,7 +344,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView btnConfirmNoRegionOnSetOnMap;
     RelativeLayout llDataFounOnSetOnMap, llNoLocationOnSetOnMap;
     RelativeLayout rr_blur_toolbar;
-    ImageView btnMyLocationOnSetOnMap, btnBackOnSetOnMap;
+    ImageView btnMyLocationOnSetOnMap;
+    RelativeLayout btnBackOnSetOnMap;
     TextView tvNoPlaceFoundTitle, tvNoPlaceFoundSubTitle;
     ImageView markerSadowImageView, markerImage;
     Double selectedLatSetOnMap = 0.0;
@@ -1344,18 +1346,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     Log.e("setLocation", "D-2-" + editTextSearchInitial.getText().toString());
                     if (editTextSearchInitial.getText().toString().equals("")) {
-                        editTextSearchInitial.setText("Current Location");
+                        editTextSearchInitial.setText(getString(R.string.current_location));
                     } else {
                         if (editTextSearchInitial.getText().toString().equals(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION))) {
-                            editTextSearchInitial.setText("Current Location");
-                        } else if (editTextSearchInitial.getText().toString().equals("Current Location")) {
-                            editTextSearchInitial.setText("Current Location");
+                            editTextSearchInitial.setText(getString(R.string.current_location));
+                        } else if (editTextSearchInitial.getText().toString().equals(getString(R.string.current_location))) {
+                            editTextSearchInitial.setText(getString(R.string.current_location));
                         } else {
                             new Handler().postDelayed(new Runnable() {
                                 @Override
                                 public void run() {
                                     if(Preferences.get(mContext,Preferences.SELECTED_PLACE).equals("SEARCHING")){
-                                        editTextSearchInitial.setText("Current Location");
+                                        editTextSearchInitial.setText(getString(R.string.current_location));
                                     }
                                 }
                             },500);
@@ -1396,7 +1398,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if (editTextSearchInitial.getText().toString().equals("")) {
                     editTextSearchInitial.setText("");
                 } else {
-                    if (editTextSearchInitial.getText().toString().equals("Current Location")) {
+                    if (editTextSearchInitial.getText().toString().equals(getString(R.string.current_location))) {
                         editTextSearchInitial.setText("");
                     }
                 }
@@ -1774,12 +1776,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 //                        Log.e("setLocation", "2-" + editTextSearchInitial.getText().toString());
 //
 //                        if (editTextSearchInitial.getText().toString().equals("")) {
-//                            editTextSearchInitial.setText("Current Location");
+//                            editTextSearchInitial.setText(getString(R.string.current_location));
 //                        } else {
 //                            if (editTextSearchInitial.getText().toString().equals(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION))) {
-//                                editTextSearchInitial.setText("Current Location");
-//                            } else if (editTextSearchInitial.getText().toString().equals("Current Location")) {
-//                                editTextSearchInitial.setText("Current Location");
+//                                editTextSearchInitial.setText(getString(R.string.current_location));
+//                            } else if (editTextSearchInitial.getText().toString().equals(getString(R.string.current_location))) {
+//                                editTextSearchInitial.setText(getString(R.string.current_location));
 //                            } else {
 //                                Log.e("setLocation", "2");
 //                                editTextSearchInitial.setText(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION));
@@ -2713,7 +2715,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         for (int i = 0;i<homeTabListModel.size();i++){
                                             List<com.inride.android.Models.hometab.List> mHomeTabInside =  homeTabListModel.get(i).getList();
                                             com.inride.android.Models.hometab.List mTabList = new com.inride.android.Models.hometab.List();
-                                            mTabList.setAddressName("Current Location");
+                                            mTabList.setAddressName(getString(R.string.current_location));
                                             mTabList.setAddressDes("Set your current location");
                                             mHomeTabInside.add(0,mTabList);
 
@@ -2853,8 +2855,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
 
                 String location = lat+","+longt;
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey);
+                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey,local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -3008,6 +3011,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             },300);
             Utils.hideKeyboard(HomeActivity.this);
             editTextSearchDestInitial.clearFocus();
+
+            if (llPlacePickerMain.getVisibility()==View.VISIBLE){
+                imgCurrentLocation.setVisibility(View.GONE);
+            }else{
+                imgCurrentLocation.setVisibility(View.VISIBLE);
+            }
+
             Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear");
             if(behaviorInitial.getState() == BottomSheetBehavior.STATE_EXPANDED||topBehaviour.getState() == TopSheetBehavior.STATE_EXPANDED){
                 backFromSearchToInitial();
@@ -3024,8 +3034,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
                 String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
                 ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.geoCodeNew("json",lat,longt);
+                Call<JsonObject> resultCall = apiInterface.geoCodeNew("json",lat,longt,local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -3061,8 +3072,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
                 String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
                 ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.geoCodeNew("json",lat,longt);
+                Call<JsonObject> resultCall = apiInterface.geoCodeNew("json",lat,longt,local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -3070,7 +3082,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             JSONObject mObj = new JSONObject(response.body().toString());
                             String splitName[] = mObj.getString("display_name").split(",");
                             Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
-                            editTextSearchInitial.setText("Current Location");
+                            editTextSearchInitial.setText(getString(R.string.current_location));
                             editTextSearchDestInitial.requestFocus();
                         }catch (Exception e){
                             e.printStackTrace();
@@ -3355,10 +3367,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude + "", sourceLatitude + "",
                         destinationLongitude + "", destinationLatitude + "",
-                        "false", "polyline", "true");
+                        "false", "polyline", "true",local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -3547,6 +3560,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         //AmanShimmer
                         try {
                             if (response.body().getFlag() == 200) {
+                                imgCurrentLocation.setVisibility(View.VISIBLE);
                                 Gson gson = new Gson();
                                 String successResponse = gson.toJson(response.body());
                                 rideTime = response.body().getCustomerrideTime()+"";
@@ -3696,6 +3710,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             }else if (response.body().getFlag() == 204 || response.body().getFlag() == 205 || response.body().getFlag() == 206) {
                                 isToLong = true;
                                 no_regionDriver_info_layout.setVisibility(View.VISIBLE);
+                                imgCurrentLocation.setVisibility(View.GONE);
                                 tvNodriver_Title.setText(response.body().getMessage());
                                 LatLng sydney1 = new LatLng(sourceLatitude,sourceLongitude);
                                 LatLng  sydney2 = new LatLng(destinationLatitude,destinationLongitude);
@@ -4082,7 +4097,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public Marker addCustomerPointNoneA(GoogleMap map, LatLng latLng) {
 
         MarkerOptions markerOptions = new MarkerOptions().position(latLng)
-                .title("Current Location")
+                .title(getString(R.string.current_location))
                 .snippet("Thinking of finding some thing...")
                 .icon(bitmapDescriptorFromVector(mContext,R.drawable.ic_source_no_driver));
 
@@ -4098,7 +4113,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
         MarkerOptions markerOptions = new MarkerOptions().position(latLng)
-                .title("Current Location")
+                .title(getString(R.string.current_location))
                 .snippet("Current")
                 .icon(bitmapDescriptorFromVector(mContext,R.drawable.current_location_pin));
         return map.addMarker(markerOptions);
@@ -4116,7 +4131,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public Marker addCustomerPointNoneB(GoogleMap map, LatLng latLng) {
         MarkerOptions markerOptions = new MarkerOptions().position(latLng)
-                .title("Current Location")
+                .title(getString(R.string.current_location))
                 .snippet("Thinking of finding some thing...")
                 .icon(bitmapDescriptorFromVector(mContext,R.drawable.ic_destination_no_driver));
 
@@ -4572,8 +4587,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             }
                             llDataFounOnSetOnMap.setVisibility(View.GONE);
                             llNoLocationOnSetOnMap.setVisibility(View.VISIBLE);
-                            tvNoPlaceFoundTitle.setText(getString(R.string.bee_not_available));
-                            tvNoPlaceFoundSubTitle.setText(getString(R.string.bee_select_another_resion));
+                            // tvNoPlaceFoundTitle.setText(getString(R.string.bee_not_available));
+                            tvNoPlaceFoundTitle.setText(response.body().getMsg());
+                            tvNoPlaceFoundSubTitle.setText(response.body().getDescription());
                         }else if(response.body().getFlag() == 152){
                             if(isPickUp) {
                                 markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_source_notavailable));
@@ -4584,7 +4600,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             llDataFounOnSetOnMap.setVisibility(View.GONE);
                             llNoLocationOnSetOnMap.setVisibility(View.VISIBLE);
                             tvNoPlaceFoundTitle.setText(response.body().getMsg());
-                            tvNoPlaceFoundSubTitle.setText(getString(R.string.bee_select_another_resion));
+                            tvNoPlaceFoundSubTitle.setText(response.body().getDescription());
                         }
                     }
 

@@ -84,6 +84,7 @@ public class MyScheduleRideFragment extends Fragment/* implements ScheduleRideAd
 				requestTransactionHistoryModel.setOperatorToken("249469694e7e17f335cf23e203dd64ba");
 				requestTransactionHistoryModel.setLoginType("1");
 				requestTransactionHistoryModel.setDeviceType("1");
+				requestTransactionHistoryModel.setLocale(Preferences.get(activity, Preferences.KEY_LANGUAGE));
 				requestTransactionHistoryModel.setPage(page);
 				requestTransactionHistoryModel.setParPageLimit(10);
 				requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(getContext(),Preferences.KEY_LATITUDE)));

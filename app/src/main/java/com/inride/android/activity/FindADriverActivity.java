@@ -82,6 +82,7 @@ import java.util.TimerTask;
 
 import com.google.gson.reflect.TypeToken;
 import com.inride.android.HomeUtil;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.LoginOtp.LastRide;
 import com.inride.android.Models.PromocodeResponse;
 import com.inride.android.Models.driveNearby.AnimationCarUtils;
@@ -868,10 +869,10 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
-
+               String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude + "", sourceLatitude + "",
                         destinationLongitude + "", destinationLatitude + "",
-                        "false", "polyline", "true");
+                        "false", "polyline", "true", "local");
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

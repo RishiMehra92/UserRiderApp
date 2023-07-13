@@ -238,7 +238,7 @@ public class RatingScreenActivity extends BaseActivity {
 
                 RequestRideReasoneModel requestRideReasoneModel = new RequestRideReasoneModel();
                 requestRideReasoneModel.setAccess_token(Preferences.get(mContext, Preferences.ACCESS_TOKEN));
-                requestRideReasoneModel.setLocale("en");
+                requestRideReasoneModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
                 requestRideReasoneModel.setDevice_type("0");
                 requestRideReasoneModel.setLogin_type("0");
 

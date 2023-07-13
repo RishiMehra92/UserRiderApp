@@ -104,24 +104,30 @@ public interface ApiInterface {
     @GET("/routed-car/route/v1/driving/{srcLng},{srcLat};{destLng},{destLat}")
     Call<JsonObject> createPolyLine(@Path("srcLng") String srcLng, @Path("srcLat") String srcLat, @Path("destLng") String destLng, @Path("destLat") String srdestLatcLat,
                                     @Query("overview") String overview
-            , @Query("geometries") String geometries, @Query("steps") String steps);
+            , @Query("geometries") String geometries, @Query("steps") String steps ,@Query("locale") String locale);
 
 
     @FormUrlEncoded
     @POST("/get_current_city")
     Call<GetCurrenCityModel> getCurrentCity(@FieldMap Map<String, String> params);
 
+    @FormUrlEncoded
+    @POST("/get_current_city")
+    Call<JsonObject> getCurrentCitys(@FieldMap Map<String, String> params);
+
     @GET("maps/api/place/autocomplete/json")
     Call<JsonObject> getAutoCompleteApi(@Query("input") String input,
                                         @Query("location") String location,
                                         @Query("radius") String radius,
                                         @Query("language") String language,
-                                        @Query("key") String key);
+                                        @Query("key") String key,
+                                        @Query("locale") String locale);
 
     @GET("/reverse")
     Call<JsonObject> geoCodeNew(@Query("format") String val,
                                 @Query("lat") String lat,
-                                @Query("lon") String longt);
+                                @Query("lon") String longt,
+                                @Query("locale") String locale);
 
       @FormUrlEncoded
       @POST("/update_user_profile")

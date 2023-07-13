@@ -23,6 +23,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.LoginOtp.LastEngagementInfo;
 import com.inride.android.NewSchedule.SchedulePlacePicker;
 import com.inride.android.R;
@@ -188,8 +189,9 @@ public class ChangeDropLocationActivity extends BaseActivity {
                 ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
 
                 String location = lat+","+longt;
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey);
+                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey,local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

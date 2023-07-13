@@ -32,6 +32,7 @@ import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener
 import com.google.gson.JsonObject
+import com.inride.android.LocaleHelper
 import org.json.JSONObject
 import com.inride.android.R
 import com.inride.android.Utils.MyApplication
@@ -581,7 +582,8 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
         val apiInterface = ApiClient.getOpenStreetClient().create(
           ApiInterface::class.java
         )
-        val resultCall = apiInterface.geoCodeNew("json", lat, longt)
+        val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+        val resultCall = apiInterface.geoCodeNew("json", lat, longt,local)
         resultCall.enqueue(object : Callback<JsonObject> {
           override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
             try {

@@ -158,6 +158,7 @@ public class WalletTransactionActivity extends BaseActivity {
             requestTransactionHistoryModel.setLoginType("0");
             requestTransactionHistoryModel.setDeviceType("1");
             requestTransactionHistoryModel.setPage(pageSize);
+            requestTransactionHistoryModel.setLocale(Preferences.get(activity, Preferences.KEY_LANGUAGE));
             requestTransactionHistoryModel.setParPageLimit(10);
             requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
             requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));

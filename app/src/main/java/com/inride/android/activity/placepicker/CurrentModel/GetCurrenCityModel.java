@@ -36,6 +36,18 @@ public class GetCurrenCityModel {
     @Expose
     private String fromPlaceId;
 
+    @SerializedName("description")
+    @Expose
+    private String description;
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
     public List<ActiveCity> getActiveCity() {
         return activeCity;
     }

@@ -110,7 +110,7 @@
 
 
     <!-- Search state strings -->
-    <string name="set_pickup_location">ضبط موقع الإنطلاق</string>
+    <string name="set_pickup_location"> أدخل موقع الاستلام</string>
 
     <!-- Assigning state strings -->
     <string name="assigning_state_edit_text_hint">إدخل نقطة الوصول</string>
@@ -1232,6 +1232,8 @@
     <string name="reaching_in">ستصل وجهتك خلال %s دقائق</string>
 
     <string name="current_location">الموقع الحالي</string>
+    <string name="your_email">بريدك الالكتروني</string>
+
 
     <string name="no_ticket">لا توجد مشكلة لعرضها هنا، نحن سعداء أن كل شيء على ما يرام</string>
 
@@ -1290,4 +1292,7 @@
     <string name="recent_ride">الرحلات الأخيرة</string>
     <string name="schedule_rides">الرحلات المجدولة</string>
     <string name="myride">رحلاتي</string>
+    <string name="please_select_another_destination">الرجاء تحديد وجهة أخرى</string>
+    <string name="change_destinations"> تغيير الوجهة</string>
+
 </resources>

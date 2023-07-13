@@ -48,6 +48,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import com.inride.android.HomeUtil;
+import com.inride.android.LocaleHelper;
 import com.inride.android.R;
 import com.inride.android.RideHistory.RideTransactionsActivity;
 import com.inride.android.Utils.DateOperations;
@@ -225,10 +226,11 @@ public class ScheduleConfirmRequestActivity extends BaseActivity implements OnMa
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude + "", sourceLatitude + "",
                         destinationLongitude + "", destinationLatitude + "",
-                        "false", "polyline", "true");
+                        "false", "polyline", "true",local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -393,7 +395,7 @@ public class ScheduleConfirmRequestActivity extends BaseActivity implements OnMa
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 if (homePlaceAdapter.getSelectedRegion() != null) {
                     pdLoading.setVisibility(View.VISIBLE);
                     HashMap<String, String> params = new HashMap<>();
@@ -411,6 +413,8 @@ public class ScheduleConfirmRequestActivity extends BaseActivity implements OnMa
 
                     params.put("op_drop_latitude", destinationLatitude + "");
                     params.put("op_drop_longitude", destinationLongitude + "");
+                    params.put("op_drop_longitude", destinationLongitude + "");
+                    params.put("locale", local);
 
                     Log.i("ScheduleRide-Prams", "" + new JSONObject(params));
 

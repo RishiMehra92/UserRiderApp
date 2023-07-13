@@ -25,6 +25,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 
 import com.inride.android.ChangeLocation.EditLocationSearchPickupPlaceActivity;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.hometab.List;
 import com.inride.android.NewSchedule.ScheduleSearchPickupPlaceActivity;
 import com.inride.android.R;
@@ -276,7 +277,8 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                 requestDeleteAddress.setOperator_token(MyApplication.getInstance().getString(R.string.operator_token));
                 requestDeleteAddress.setClient_id("EEBUOvQq7RRJBxJm");
                 requestDeleteAddress.setAddress_id(mRecentSearchModel.getAddressID()+"");
-
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                requestDeleteAddress.setLocale(local);
                 Log.i("callAddAddress-Prams", "" + requestDeleteAddress);
 
                 Call<JsonObject> resultCall = apiInterface.deleteAddress(requestDeleteAddress);

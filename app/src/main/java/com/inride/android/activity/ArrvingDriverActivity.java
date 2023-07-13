@@ -94,6 +94,7 @@ import com.google.maps.android.PolyUtil;
 import com.inride.android.ChangeLocation.ChangeDropLocationActivity;
 import com.inride.android.ChangeLocation.EditLocationSearchPickupPlaceActivity;
 import com.inride.android.HomeUtil;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.EngagementStatus;
 import com.inride.android.Models.EventCurrentLocation;
 import com.inride.android.Models.LoginOtp.LastEngagementInfo;
@@ -751,6 +752,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             try {
                 RequestETAModel mRequestETAModel = new RequestETAModel();
                 mRequestETAModel.setEngagementId(engagementID);
+                mRequestETAModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
 
                 addTextToTextView("API Call EngagementID: "+engagementID);
 
@@ -1380,11 +1382,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
 
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(polySourceLongitude,
                         polySourceLatitude,
                         polyDestinationLongitude,polyDestinationLatitude,
-                        "false", "polyline", "true");
+                        "false", "polyline", "true",local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

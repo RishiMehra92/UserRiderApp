@@ -18,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.JsonObject;
+import com.inride.android.LocaleHelper;
 import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
@@ -227,7 +228,8 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                 requestDeleteAddress.setAddress_id( mRecentSearchModel.getId()+"");
                 requestDeleteAddress.setOperator_token(MyApplication.getInstance().getString(R.string.operator_token));
                 requestDeleteAddress.setClient_id("EEBUOvQq7RRJBxJm");
-
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                requestDeleteAddress.setLocale(local);
                 Log.i("callAddAddress-Prams", "" + requestDeleteAddress);
 
                 Call<JsonObject> resultCall = apiInterface.deleteAddress(requestDeleteAddress);

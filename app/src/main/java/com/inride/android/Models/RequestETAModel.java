@@ -14,6 +14,17 @@ public class RequestETAModel {
     @Expose
     private String engagementId;
 
+
+    private String locale;
+
+    public String getLocale() {
+        return locale;
+    }
+
+    public void setLocale(String locale) {
+        this.locale = locale;
+    }
+
     public String getEngagementId() {
         return engagementId;
     }

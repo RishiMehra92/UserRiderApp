@@ -53,7 +53,7 @@
         android:layoutDirection="locale"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Edit Profile"
+                android:text="@string/edit_profile"
                 android:textSize="@dimen/_12sdp"
                 android:layout_marginTop="@dimen/_3sdp"
                 android:fontFamily="@font/ubermovetextmedium"

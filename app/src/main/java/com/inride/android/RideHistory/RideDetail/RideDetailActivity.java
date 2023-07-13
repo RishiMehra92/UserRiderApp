@@ -221,6 +221,7 @@ public class RideDetailActivity extends BaseActivity {
             requestTransactionHistoryModel.setOperatorToken("249469694e7e17f335cf23e203dd64ba");
             requestTransactionHistoryModel.setLoginType("1");
             requestTransactionHistoryModel.setDeviceType("1");
+            requestTransactionHistoryModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
             requestTransactionHistoryModel.setParPageLimit(10);
             requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
             requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));

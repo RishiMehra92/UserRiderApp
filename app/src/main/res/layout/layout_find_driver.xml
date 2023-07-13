@@ -1258,7 +1258,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_308sdp"
                 android:layout_gravity="bottom"
-                android:background="@color/white"
+                android:background="@drawable/rounded_dialog"
                 android:visibility="visible">
                 <RelativeLayout
                     android:layout_width="match_parent"
@@ -1274,13 +1274,13 @@
 
                     <ImageView
                         android:id="@+id/img_card"
-                        android:layout_width="200dp"
+                        android:layout_width="120dp"
                         android:layout_height="120dp"
                         android:layout_centerHorizontal="true"
                         android:layout_marginStart="@dimen/_25sdp"
                         android:layout_marginEnd="@dimen/_25sdp"
                         android:layout_marginTop="@dimen/_15sdp"
-                        android:background="@drawable/ic_exp_date"
+                        android:background="@drawable/no_add_found_ic"
                         />
 
 
@@ -1293,13 +1293,13 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:textColor="@color/blackupdated"
-                        android:textSize="@dimen/_18sdp"
+                        android:textSize="@dimen/_20sdp"
                         android:layout_marginTop="@dimen/_15sdp"
                         android:ellipsize="end"
                         android:fontFamily="@font/ubermovetextbold"
                         android:maxLines="2"
                         android:lineSpacingExtra="@dimen/_5sdp"
-                        android:text="InRide is not available in this region"
+
                         />
 
 
@@ -1315,9 +1315,9 @@
                         android:gravity="center"
                         android:layout_marginTop="@dimen/_10sdp"
                         android:textColor="@color/black"
-                        android:textSize="@dimen/_14sdp"
+                        android:textSize="@dimen/_16sdp"
                         android:textStyle="normal"
-                        android:text="Please select another region." />
+                        android:text="@string/please_select_another_destination" />
 
                     <TextView
                         android:id="@+id/btnChangeRegion"
@@ -1335,7 +1335,7 @@
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:gravity="center"
                         android:paddingStart="@dimen/_20sdp"
-                        android:text="Change Region"
+                        android:text="@string/change_destinations"
                         android:paddingTop="@dimen/_8sdp"
                         android:paddingEnd="@dimen/_20sdp"
                         android:paddingBottom="@dimen/_8sdp"

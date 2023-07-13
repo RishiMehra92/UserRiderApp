@@ -22,15 +22,18 @@
             android:fontFamily="@font/ubermovetextregular"
             android:gravity="center_vertical"
             android:padding="16dp"
+            android:layoutDirection="locale"
+            android:layout_alignParentStart="true"
             android:text="@string/driver_is_late"
             android:textColor="@color/black"
             android:textSize="18dp" />
 
         <ImageView
+            android:layoutDirection="locale"
             android:id="@+id/imageViewCancelOptionCheck"
             android:layout_width="30dp"
             android:layout_height="30dp"
-            android:layout_alignParentRight="true"
+            android:layout_alignParentEnd="true"
              android:layout_centerVertical="true"
             android:layout_marginEnd="@dimen/_10sdp"
              android:src="@drawable/ic_radio_button"

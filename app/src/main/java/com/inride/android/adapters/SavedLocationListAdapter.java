@@ -22,6 +22,7 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 
 import com.inride.android.Account.SavedLocationActivity;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.fetchaddress.SavedAddress;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
@@ -155,7 +156,8 @@ public class SavedLocationListAdapter extends RecyclerView.Adapter<SavedLocation
                 requestDeleteAddress.setOperator_token(MyApplication.getInstance().getString(R.string.operator_token));
                 requestDeleteAddress.setClient_id("EEBUOvQq7RRJBxJm");
                 Log.i("callAddAddress-Prams", "" +requestDeleteAddress.toString());
-
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                requestDeleteAddress.setLocale(local);
                 Call<JsonObject> resultCall = apiInterface.deleteAddress(requestDeleteAddress);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override

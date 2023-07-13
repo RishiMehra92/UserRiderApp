@@ -54,6 +54,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.inride.android.HomeUtil;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.EngagementStatus;
 import com.inride.android.Models.LoginOtp.LastEngagementInfo;
 import com.inride.android.Models.RideResponse.LastRide;
@@ -866,10 +867,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
-
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude + "", sourceLatitude + "",
                         destinationLongitude + "", destinationLatitude + "",
-                        "false", "polyline", "true");
+                        "false", "polyline", "true",local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

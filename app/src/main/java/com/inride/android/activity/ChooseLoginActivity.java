@@ -31,6 +31,8 @@ import com.inride.android.activity.Login.LoginMobileActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+
+import de.hdodenhof.circleimageview.CircleImageView;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -42,7 +44,7 @@ public class ChooseLoginActivity extends BaseActivity {
     TextView termsofUse;
     String url = "http://www.bee-ride.com/";
     Context mContext = this;
-    ImageView image_setup;
+    CircleImageView image_setup;
     ShimmerFrameLayout shimmerImage;
     TextView tvComfort;
 

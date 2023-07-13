@@ -27,6 +27,7 @@ import com.google.gson.Gson;
 
 import java.util.HashMap;
 
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.LogouResponse;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
@@ -205,11 +206,13 @@ public class VerifyEmailActivity extends BaseActivity {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 String access_token =    Preferences.get(activity, Preferences.ACCESS_TOKEN);
+                String locale = LocaleHelper.getLanguage(MyApplication.getInstance());
                 pdLoading.setVisibility(View.VISIBLE);
                 Utils.hideKeyboard(activity);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("access_token", access_token);
                 params.put("email", mailID);
+                params.put("locale", locale);
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
                 //   Log.i("OTPparams", "" + new JSONObject(params));
                 Call<LogouResponse> resultCall = apiInterface.sendVerifyEmail(params);

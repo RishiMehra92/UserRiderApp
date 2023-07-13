@@ -35,6 +35,7 @@ import java.util.HashMap;
 import java.util.List;
 
 import com.inride.android.HomeUtil;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.FeedCommonResponse;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
@@ -115,10 +116,11 @@ public class   LookingForDriverActivity extends BaseActivity  implements OnMapRe
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude+"", sourceLatitude+"",
                         destinationLongitude+"",destinationLatitude+"",
-                        "false", "polyline", "true");
+                        "false", "polyline", "true",local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.gson.JsonObject;
 
 import com.inride.android.Account.AccountActivity;
+import com.inride.android.LocaleHelper;
 import com.inride.android.Models.hometab.List;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
@@ -180,6 +181,9 @@ public class AddedPlaceAdapter extends RecyclerView.Adapter<AddedPlaceAdapter.Ho
                 requestDeleteAddress.setAddress_id( mRecentSearchModel.getAddressID()+"");
                 requestDeleteAddress.setOperator_token(MyApplication.getInstance().getString(R.string.operator_token));
                 requestDeleteAddress.setClient_id("EEBUOvQq7RRJBxJm");
+
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                requestDeleteAddress.setLocale(local);
 
                 Log.i("callAddAddress-Prams", "" + requestDeleteAddress);
 
