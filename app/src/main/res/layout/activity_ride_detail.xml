@@ -242,14 +242,14 @@
 
                                     <ImageView
                                         android:layout_width="4px"
-                                        android:layout_height="@dimen/_21sdp"
-                                        android:backgroundTint="@color/pink_new"
-                                        android:background="@drawable/ic_start_end_line"
+                                        android:layout_height="@dimen/_42sdp"
+                                        android:background="@drawable/line_ic"
                                         android:tag="mwar" />
 
                                     <ImageView
                                         android:layout_width="4px"
                                         android:layout_height="@dimen/_21sdp"
+                                        android:visibility="gone"
                                         android:backgroundTint="@color/blue_new"
                                         android:background="@drawable/ic_start_end_line"
                                         android:tag="mwar" />

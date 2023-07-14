@@ -889,17 +889,22 @@
                 android:background="@color/white"
                 android:visibility="visible"
                 app:layout_behavior="@string/bottom_sheet_behavior">
+                <View
+                    android:id="@+id/toolbar_shedow"
+                    android:layout_width="match_parent"
+                    android:layout_below="@+id/rr_head"
+                    android:layout_height="5dp"
+                    android:visibility="visible"
+                    android:layout_marginTop="-2dp"
+                    android:background="@drawable/card_dropshadow"/>
                 <RelativeLayout
                     android:id="@+id/relBottomConfirm"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_95sdp"
-                    android:background="@drawable/confirm_bottom_bg"
                     android:tag="@string/dont_touch_me"
                     android:clickable="true"
                     android:visibility="visible"
-
                     android:layout_alignParentBottom="true">
-
                     <RelativeLayout
                         android:id="@+id/rr_paymentView"
                         android:layout_width="match_parent"
@@ -1116,7 +1121,6 @@
                             android:visibility="visible" />
 
                     </RelativeLayout>
-
                     <include
                         layout="@layout/bottom_dialog__finddriver_shimmer"
                         android:layout_width="match_parent"

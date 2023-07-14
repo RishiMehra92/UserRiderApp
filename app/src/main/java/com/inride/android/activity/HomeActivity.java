@@ -234,7 +234,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TabLayout tabLayout;
     TabLayout tabsInside;
     List<com.inride.android.Models.driveNearby.Datum> mMarkerList = new ArrayList<>();
-
+    View vvLineinitial12;
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
     TextView textScheduleTimeDate,txt_main_heading;
     EditText editTextSearchDestInitial, editTextSearchInitial;
@@ -268,7 +268,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     LinearLayout inner;
     DrawerLayout drawerLayout;
     ImageView menuImgView, menuImgViewForNoInternet;
-
+    int gofromfindDriver = 0;
     //  ViewPagerAdapter viewPagerAdapter;
     ViewPager2Adapter viewPagerAdapter;
     ViewPager2Adapter viewPagerAdapterInside;
@@ -690,6 +690,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         editTextSearchDestInitial = findViewById(R.id.editTextSearchDestInitial);
         editTextSearchInitial = findViewById(R.id.editTextSearchInitial);
         llWhereTo = findViewById(R.id.llWhereTo);
+        vvLineinitial12 = findViewById(R.id.vvLineinitial12);
         txt_main_heading = findViewById(R.id.txt_main_heading);
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
         bottomDatePicker = findViewById(R.id.BottomDatePicker);
@@ -1076,6 +1077,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         }
                     }, 3000);
                 }else{
+                    gofromfindDriver = 1;
                     llNoRegionFound.setVisibility(View.GONE);
                     openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
                 }
@@ -1276,7 +1278,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if (!s.toString().equals("")) {
                     //topBehaviour.setState(TopSheetBehavior.STATE_EXPANDED);
 
-                    if (!s.toString().equals("") && !s.toString().equals("Current Location")) {
+                    if (!s.toString().equals("") && !s.toString().equals(getString(R.string.current_location))) {
 
                         Log.e("SELECTED_PLACE_editTextSearchInitial",editTextSearchInitial.getText().length()+"");
                         Log.e("SELECTED_PLACE",Preferences.get(context, Preferences.SELECTED_PLACE)+"");
@@ -1315,7 +1317,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 } else {
                     imgCloseSource.setVisibility(View.GONE);
-                    //llSearchView.setVisibility(View.GONE);
+                    llSearchView.setVisibility(View.GONE);
                     // linearRecentView.setVisibility(View.VISIBLE);
                     // setvisibilityRecentList();
                 }
@@ -1326,6 +1328,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         editTextSearchDestInitial.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View view, boolean b) {
+
+                if (b){
+                    textScheduleTimeDate.setText(getString(R.string.assigning_state_edit_text_hint));
+                }
 
                 if (!isBackButtonPress) {
                     isPickUp = false;
@@ -1367,11 +1373,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-
+//AmanFocus
         editTextSearchInitial.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View view, boolean b) {
+                if (b){
+                    textScheduleTimeDate.setText(getString(R.string.set_pickup_location));
 
+                }
                 EventBus.getDefault().post(new MessageEvent("PICKUPPPP"));
                 isPickUp = true;
                 textViewTitleWhere.setText(mContext.getString(R.string.set_pickup_location));
@@ -1507,12 +1516,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     textScheduleTimeDate.animate().alpha(0.0f).start();
                     Utils.hideKeyboard(HomeActivity.this);
                     llWhereTo.setVisibility(View.VISIBLE);
+                    vvLineinitial12.setVisibility(View.VISIBLE);
                     //  imgCurrentLocation.setVisibility(View.VISIBLE);
                     llWhereSourceForBottom.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.GONE);
                     editTextSearchDestInitial.clearFocus();
                     Log.e("editTextSearchDestInitial KeyboardFocus", "clear");
                     editTextSearchDestInitial.setText("");
+                    textScheduleTimeDate.setText(getString(R.string.assigning_state_edit_text_hint));
 
                     TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
                     TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
@@ -1528,6 +1539,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     textScheduleTimeDate.animate().alpha(1.0f).start();
 
                     llWhereTo.setVisibility(View.GONE);
+                    vvLineinitial12.setVisibility(View.GONE);
                     //   imgCurrentLocation.setVisibility(View.GONE);
                     llWhereSourceForBottom.setVisibility(View.VISIBLE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);
@@ -1557,6 +1569,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 } else if (slideOffset > 0.6) {
                     llWhereTo.setVisibility(View.GONE);
+                    vvLineinitial12.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);
                     llWhereSourceForBottom.setVisibility(View.VISIBLE);
                     imgCollepseSheet.setVisibility(View.VISIBLE);
@@ -2999,6 +3012,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             rideTime = "";
             rideDistance = "";
             whereToInitialScreen();
+            behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
         }else{
             // isBackButtonPress for manage keyboard on desctination onfocus
             isBackButtonPress = true;
@@ -3583,13 +3597,24 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 int rideTime = response.body().getRegions().get(j).getRideTime();
                                                 int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
 
+                                                int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                int fare = response.body().getRegions().get(j).getFare();
+                                                double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                int fare_max = response.body().getRegions().get(j).getMaxFare();
+
+
                                                 if (regId == id ){
 
                                                     regions.get(i).setSelected(isOldSelected);
                                                     regions.get(i).setRideTime(rideTime);
+                                                    regions.get(i).setMaxPeople(maxppl);
+                                                    regions.get(i).setFare(fare);
+                                                    regions.get(i).setMinFare(fare_min);
+                                                    regions.get(i).setMaxFare(fare_max);
 
                                                     if(resionCar==0){
                                                         regions.get(i).setBusy(true);
+                                                        regions.get(i).setNearestDriverEta(resionCar);
                                                     }else{
                                                         regions.get(i).setBusy(false);
                                                         regions.get(i).setNearestDriverEta(resionCar);
@@ -3608,14 +3633,27 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 int id = response.body().getRegions().get(j).getRegionId();
                                                 int rideTime = response.body().getRegions().get(j).getRideTime();
                                                 int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+                                                int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                int fare = response.body().getRegions().get(j).getFare();
+                                                double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                int fare_max = response.body().getRegions().get(j).getMaxFare();
+
+
                                                 if (regId == id ){
 
                                                     Oldregions.get(i).setSelected(isOldSelected);
                                                     Oldregions.get(i).setRideTime(rideTime);
 
+                                                    Oldregions.get(i).setMaxPeople(maxppl);
+                                                    Oldregions.get(i).setFare(fare);
+                                                    Oldregions.get(i).setMinFare(fare_min);
+                                                    Oldregions.get(i).setMaxFare(fare_max);
+
 
                                                     if(resionCar==0){
                                                         Oldregions.get(i).setBusy(true);
+                                                        Oldregions.get(i).setNearestDriverEta(resionCar);
                                                     }else{
                                                         Oldregions.get(i).setBusy(false);
                                                         Oldregions.get(i).setNearestDriverEta(resionCar);
@@ -3632,14 +3670,28 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 int id = response.body().getRegions().get(j).getRegionId();
                                                 int rideTime = response.body().getRegions().get(j).getRideTime();
                                                 int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+
+                                                int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                int fare = response.body().getRegions().get(j).getFare();
+                                                double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                int fare_max = response.body().getRegions().get(j).getMaxFare();
+
+
                                                 if (regId == id ){
 
                                                     Secondregions.get(i).setSelected(isOldSelected);
                                                     Secondregions.get(i).setRideTime(rideTime);
 
+                                                    Secondregions.get(i).setMaxPeople(maxppl);
+                                                    Secondregions.get(i).setFare(fare);
+                                                    Secondregions.get(i).setMinFare(fare_min);
+                                                    Secondregions.get(i).setMaxFare(fare_max);
+
 
                                                     if(resionCar==0){
                                                         Secondregions.get(i).setBusy(true);
+                                                        Secondregions.get(i).setNearestDriverEta(resionCar);
                                                     }else{
                                                         Secondregions.get(i).setBusy(false);
                                                         Secondregions.get(i).setNearestDriverEta(resionCar);
@@ -3779,13 +3831,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 int rideTime = response.body().getRegions().get(j).getRideTime();
                                                 int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
 
+
+                                                int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                int fare = response.body().getRegions().get(j).getFare();
+                                                double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                 if (regId == id ){
 
                                                     regions.get(i).setSelected(isOldSelected);
                                                     regions.get(i).setRideTime(rideTime);
 
+                                                    regions.get(i).setMaxPeople(maxppl);
+                                                    regions.get(i).setFare(fare);
+                                                    regions.get(i).setMinFare(fare_min);
+                                                    regions.get(i).setMaxFare(fare_max);
+
+
                                                     if(resionCar==0){
                                                         regions.get(i).setBusy(true);
+                                                        regions.get(i).setNearestDriverEta(resionCar);
                                                     }else{
                                                         regions.get(i).setBusy(false);
                                                         regions.get(i).setNearestDriverEta(resionCar);
@@ -3804,14 +3868,26 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 int id = response.body().getRegions().get(j).getRegionId();
                                                 int rideTime = response.body().getRegions().get(j).getRideTime();
                                                 int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+
+                                                int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                int fare = response.body().getRegions().get(j).getFare();
+                                                double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                 if (regId == id ){
 
                                                     Oldregions.get(i).setSelected(isOldSelected);
                                                     Oldregions.get(i).setRideTime(rideTime);
 
+                                                    Oldregions.get(i).setMaxPeople(maxppl);
+                                                    Oldregions.get(i).setFare(fare);
+                                                    Oldregions.get(i).setMinFare(fare_min);
+                                                    Oldregions.get(i).setMaxFare(fare_max);
+
 
                                                     if(resionCar==0){
                                                         Oldregions.get(i).setBusy(true);
+                                                        Oldregions.get(i).setNearestDriverEta(resionCar);
                                                     }else{
                                                         Oldregions.get(i).setBusy(false);
                                                         Oldregions.get(i).setNearestDriverEta(resionCar);
@@ -3829,14 +3905,24 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 int id = response.body().getRegions().get(j).getRegionId();
                                                 int rideTime = response.body().getRegions().get(j).getRideTime();
                                                 int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+                                                int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                int fare = response.body().getRegions().get(j).getFare();
+                                                double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                int fare_max = response.body().getRegions().get(j).getMaxFare();
+
                                                 if (regId == id ){
 
                                                     Secondregions.get(i).setSelected(isOldSelected);
                                                     Secondregions.get(i).setRideTime(rideTime);
-
+                                                    Secondregions.get(i).setMaxPeople(maxppl);
+                                                    Secondregions.get(i).setFare(fare);
+                                                    Secondregions.get(i).setMinFare(fare_min);
+                                                    Secondregions.get(i).setMaxFare(fare_max);
 
                                                     if(resionCar==0){
                                                         Secondregions.get(i).setBusy(true);
+                                                        Secondregions.get(i).setNearestDriverEta(resionCar);
                                                     }else{
                                                         Secondregions.get(i).setBusy(false);
                                                         Secondregions.get(i).setNearestDriverEta(resionCar);
@@ -4351,11 +4437,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 handler.postDelayed(new Runnable() {
                     @Override
                     public void run() {
-                        dialogOffer.dismiss();
-                        isOfferFareShow = false;
-                        slidingLayoutConfirm.setVisibility(View.VISIBLE);
-                        whereToLayout.setVisibility(View.VISIBLE);
-                        imgCurrentLocation.setVisibility(View.VISIBLE);
+                        if (gofromfindDriver == 1){
+                            gofromfindDriver = 0;
+                            behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                            dialogOffer.dismiss();
+                            isOfferFareShow = false;
+                        }else{
+                            dialogOffer.dismiss();
+                            isOfferFareShow = false;
+                            slidingLayoutConfirm.setVisibility(View.VISIBLE);
+                            whereToLayout.setVisibility(View.VISIBLE);
+                            imgCurrentLocation.setVisibility(View.VISIBLE);
+                        }
+
+
+
                     }
                 }, 600);
 
@@ -4369,7 +4465,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if(!etOfferPrice.getText().toString().equals("")){
                     buttonConfirmRequest.setVisibility(View.GONE);
                     tvLoading.setVisibility(View.VISIBLE);
-
+                    gofromfindDriver =0;
                     double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
                     if(mRegionObj.getMinFare() <= enteredFare){
 

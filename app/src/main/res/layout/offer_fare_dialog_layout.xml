@@ -35,8 +35,8 @@
 
 
         <TextView
-        android:layoutDirection="locale"
-             android:layout_width="wrap_content"
+            android:layoutDirection="locale"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:text="@string/offer_your_fare"
@@ -58,7 +58,7 @@
             >
 
             <TextView
-              android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/tvCurrency"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -67,34 +67,34 @@
                 android:fontFamily="@font/ubermovetextbold"
                 android:layout_gravity="center"
                 android:textColor="@color/black"
-                android:textSize="@dimen/_16sdp" />
+                android:textSize="@dimen/_20sdp" />
 
 
             <EditText
                 android:id="@+id/etOfferPrice"
                 android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                 android:gravity="center_horizontal"
-                 android:maxLines="1"
-                android:hint=" Ex. 100"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:maxLines="1"
+                android:hint=" 0.00"
                 android:layout_marginStart="@dimen/_3sdp"
                 android:textCursorDrawable="@drawable/cursor_black"
                 android:textColorHint="@color/greyview"
                 android:completionThreshold="1"
                 android:background="@null"
                 android:ellipsize="end"
-                 android:fontFamily="@font/ubermovetextbold"
-                 android:layout_gravity="center"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layout_gravity="center"
                 android:inputType="number"
                 android:textColor="@color/black"
-                android:textSize="@dimen/_16sdp" />
+                android:textSize="@dimen/_20sdp" />
 
         </LinearLayout>
 
 
 
         <View
-             android:layout_width="match_parent"
+            android:layout_width="match_parent"
             android:layout_height="2dp"
             android:layout_marginStart="@dimen/_16sdp"
             android:layout_marginEnd="@dimen/_16sdp"
@@ -103,9 +103,9 @@
 
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/lblRecemeded"
-             android:layout_width="match_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
 
@@ -118,7 +118,7 @@
             android:textSize="@dimen/_14sdp" />
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/lblOfferReason"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -186,7 +186,7 @@
             android:visibility="visible" />
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/btnBack"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -219,7 +219,7 @@
             android:layout_marginStart="@dimen/_16sdp"
             android:layout_marginEnd="@dimen/_16sdp"
             android:layout_marginTop="@dimen/_20sdp"
-             ></View>
+            ></View>
 
 
     </LinearLayout>
@@ -227,11 +227,11 @@
 </RelativeLayout>
 
 
-<!--
-<View
-android:layout_width="match_parent"
-android:layout_height="@dimen/_200sdp"
-android:layout_marginStart="@dimen/_16sdp"
-android:layout_marginEnd="@dimen/_16sdp"
-android:layout_marginTop="@dimen/_20sdp"
-    ></View>-->
+    <!--
+    <View
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/_200sdp"
+    android:layout_marginStart="@dimen/_16sdp"
+    android:layout_marginEnd="@dimen/_16sdp"
+    android:layout_marginTop="@dimen/_20sdp"
+        ></View>-->

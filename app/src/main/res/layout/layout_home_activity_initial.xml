@@ -315,7 +315,7 @@
         <LinearLayout
             android:id="@+id/ggg"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical"
             android:visibility="visible"
             app:layout_constraintStart_toStartOf="parent"
@@ -472,41 +472,53 @@
 
                             </RelativeLayout>
 
-                            <TextView
-                                android:id="@+id/textScheduleTimeDate"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_centerHorizontal="true"
-                                android:fontFamily="@font/ubermovetextbold"
-                                android:gravity="center_vertical"
-                                android:layoutDirection="locale"
-                                android:text="@string/assigning_state_edit_text_hint"
-                                android:textAllCaps="false"
-                                android:layout_marginTop="6dp"
-                                android:visibility="gone"
-                                android:textColor="@color/black"
-                                android:textSize="22dp" />
+                            <RelativeLayout
+                                android:id="@+id/llheadview"
+                                android:animateLayoutChanges="true"
+                                android:layout_width="match_parent"
+                                android:layout_height="@dimen/_46sdp"
+                                android:visibility="visible"
+                                android:orientation="horizontal"
+                                android:splitMotionEvents="false">
+                                <TextView
+                                    android:id="@+id/textScheduleTimeDate"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_centerHorizontal="true"
+                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:gravity="center_vertical"
+                                    android:layoutDirection="locale"
+                                    android:layout_centerInParent="true"
+                                    android:text="@string/assigning_state_edit_text_hint"
+                                    android:textAllCaps="false"
+                                    android:layout_marginTop="6dp"
+                                    android:visibility="gone"
+                                    android:textColor="@color/black"
+                                    android:textSize="22dp" />
 
 
-                            <ImageView
-                                android:id="@+id/imgCollepseSheet"
-                                android:layout_width="@dimen/_25sdp"
-                                android:layout_height="@dimen/_25sdp"
-                                android:layout_marginStart="@dimen/_10sdp"
-                                android:layout_alignParentStart="true"
-                                android:layout_marginTop="6dp"
-                                android:background="@drawable/ripple_arrow_current"
-                                android:elevation="2dp"
-                                android:scaleType="centerInside"
-                                android:foreground="?android:attr/selectableItemBackground"
-                                android:visibility="gone"
-                               />
+
+
+                                <ImageView
+                                    android:id="@+id/imgCollepseSheet"
+                                    android:layout_width="@dimen/_50sdp"
+                                    android:layout_height="@dimen/_50sdp"
+                                    android:padding="@dimen/_8sdp"
+                                    android:visibility="gone"
+                                    android:layout_alignParentStart="true"
+                                    android:background="@drawable/shadow_circle"
+                                    android:src="@drawable/ripple_arrow_current"
+                                    android:layout_gravity="center_vertical"
+                                    android:layout_marginStart="@dimen/_10sdp" />
+                            </RelativeLayout>
+
+
 
 
                             <LinearLayout
                                 android:id="@+id/llWhereSourceForBottoms"
                                 android:animateLayoutChanges="true"
-                                android:layout_below="@+id/imgCollepseSheet"
+                                android:layout_below="@+id/llheadview"
                                 android:layout_width="match_parent"
                                 android:layout_height="50dp"
                                 android:layout_marginStart="@dimen/_5sdp"
@@ -696,14 +708,14 @@
             <RelativeLayout
                 android:layoutDirection="locale"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:background="@color/white">
 
                 <LinearLayout
                     android:id="@+id/llTabs"
                     android:layoutDirection="locale"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:orientation="vertical">
 
                     <com.google.android.material.tabs.TabLayout
@@ -725,7 +737,7 @@
 
                     <androidx.viewpager2.widget.ViewPager2
                         android:layout_width="match_parent"
-                        android:layout_height="fill_parent"
+                        android:layout_height="match_parent"
                         android:background="@color/white"
                         android:id="@+id/viewPager"
                         />
@@ -770,44 +782,7 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <LinearLayout
-                        android:id="@+id/llSearchResult"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:layout_marginStart="@dimen/_40sdp"
-                        android:layout_marginTop="@dimen/_5sdp"
-                        android:layout_marginEnd="@dimen/_40sdp"
-                        android:background="@drawable/bg_grey_corner"
-                        android:gravity="center"
-                        android:orientation="horizontal"
-                        android:padding="3dp">
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:layout_centerVertical="true"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_white_corner"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:layoutDirection="locale"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:fontFamily="@font/ubermovetextbold"
-                                android:gravity="center"
-                                android:paddingTop="@dimen/_5sdp"
-                                android:paddingBottom="@dimen/_5sdp"
-                                android:singleLine="true"
-                                android:text="@string/search_results"
-                                android:textColor="@color/black"
-                                android:textSize="@dimen/_14sdp"
-                                android:visibility="visible" />
-                        </LinearLayout>
-
-
-                    </LinearLayout>
 
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recyclerAutoCompleteSearch"
@@ -945,7 +920,7 @@
     <LinearLayout
         android:id="@+id/linearRecentView"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         app:layout_anchor="@id/topBarAnimation"
         android:visibility="gone"
         app:layout_anchorGravity="bottom"
@@ -958,7 +933,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:orientation="vertical">
 
 
@@ -983,7 +958,7 @@
 
             <androidx.viewpager2.widget.ViewPager2
                 android:layout_width="match_parent"
-                android:layout_height="fill_parent"
+                android:layout_height="match_parent"
                 android:background="@color/white"
                 android:id="@+id/viewPagerInside"
                 />
