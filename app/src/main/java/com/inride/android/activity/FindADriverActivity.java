@@ -872,7 +872,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude + "", sourceLatitude + "",
                         destinationLongitude + "", destinationLatitude + "",
-                        "false", "polyline", "true", "local");
+                        "false", "polyline", "true");
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

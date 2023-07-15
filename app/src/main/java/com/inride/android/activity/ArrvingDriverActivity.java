@@ -1387,7 +1387,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(polySourceLongitude,
                         polySourceLatitude,
                         polyDestinationLongitude,polyDestinationLatitude,
-                        "false", "polyline", "true",local);
+                        "false", "polyline", "true" );
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

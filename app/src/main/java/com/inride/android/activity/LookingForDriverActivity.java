@@ -120,7 +120,7 @@ public class   LookingForDriverActivity extends BaseActivity  implements OnMapRe
 
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude+"", sourceLatitude+"",
                         destinationLongitude+"",destinationLatitude+"",
-                        "false", "polyline", "true",local);
+                        "false", "polyline", "true");
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

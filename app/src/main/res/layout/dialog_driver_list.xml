@@ -31,6 +31,7 @@
                    android:layoutDirection="locale"
                    android:layout_width="wrap_content"
                    android:layout_height="wrap_content"
+                   android:layout_alignParentStart="true"
                    android:layout_marginTop="@dimen/_5sdp"
                    android:fontFamily="@font/ubermovetextsemibold"
                    android:text="@string/looking_for_drivers"

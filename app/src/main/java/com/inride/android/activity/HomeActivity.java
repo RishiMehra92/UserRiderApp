@@ -1938,8 +1938,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         //Schedule ride by aman
         ll_schedule.setOnClickListener(v -> {
-            Intent i = new Intent(mContext, AndroidDatabaseManager.class);
-            startActivity(i);
+            /*Intent i = new Intent(mContext, AndroidDatabaseManager.class);
+            startActivity(i);*/
             bottomDatePicker.setVisibility(View.VISIBLE);
             slidingLayoutInital.setVisibility(View.GONE);
         });
@@ -1958,10 +1958,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 bottomDatePicker.setVisibility(View.GONE);
                 //txt_scheduleTimeView.setVisibility(View.VISIBLE);
                 slidingLayoutInital.setVisibility(View.VISIBLE);
-                Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
+               /* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
                 i.putExtra("ScheduleTime", scheduleDateTime);
                 startActivity(i);
-                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
+                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*/
                 scheduleDateTime = "";
             }
         });
@@ -3385,7 +3385,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude + "", sourceLatitude + "",
                         destinationLongitude + "", destinationLatitude + "",
-                        "false", "polyline", "true",local);
+                        "false", "polyline", "true");
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

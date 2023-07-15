@@ -44,30 +44,31 @@
         </RelativeLayout>
 
     </ScrollView>
+
+
     <TextView
         android:layoutDirection="locale"
         android:id="@+id/buttonCancelRide"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:layout_alignParentBottom="true"
-        android:layout_gravity="center"
-        android:layout_marginStart="@dimen/_40sdp"
-        android:layout_marginTop="@dimen/_15sdp"
-        android:layout_marginEnd="@dimen/_40sdp"
+        android:layout_marginStart="@dimen/_18sdp"
+        android:layout_marginTop="@dimen/_30sdp"
+        android:layout_marginEnd="@dimen/_18sdp"
         android:layout_marginBottom="@dimen/_15sdp"
-        android:background="@drawable/rounded_dialog_pink_filled"
+        android:layout_weight="1"
+        android:background="@drawable/button_capsule"
         android:clickable="true"
-        android:fontFamily="@font/ubermovetextsemibold"
-        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:fontFamily="@font/ubermovetextbold"
         android:gravity="center"
-        android:paddingStart="@dimen/_20sdp"
-        android:paddingTop="@dimen/_8sdp"
-        android:paddingEnd="@dimen/_20sdp"
-        android:paddingBottom="@dimen/_8sdp"
+        android:paddingTop="@dimen/_11sdp"
+        android:paddingBottom="@dimen/_11sdp"
         android:text="@string/cancel_ride"
         android:textColor="@color/white"
-        android:textSize="@dimen/_15sdp"
-        android:visibility="visible" />
+        android:textSize="@dimen/_16sdp"
+        />
+
+
     <ProgressBar
         android:id="@+id/pdLoading"
         android:layout_width="60dp"

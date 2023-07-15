@@ -104,7 +104,7 @@ public interface ApiInterface {
     @GET("/routed-car/route/v1/driving/{srcLng},{srcLat};{destLng},{destLat}")
     Call<JsonObject> createPolyLine(@Path("srcLng") String srcLng, @Path("srcLat") String srcLat, @Path("destLng") String destLng, @Path("destLat") String srdestLatcLat,
                                     @Query("overview") String overview
-            , @Query("geometries") String geometries, @Query("steps") String steps ,@Query("locale") String locale);
+            , @Query("geometries") String geometries, @Query("steps") String steps );
 
 
     @FormUrlEncoded

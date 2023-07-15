@@ -1462,6 +1462,7 @@
     <string name="schedule_rides">Schedule Rides</string>
     <string name="please_select_another_destination">Please select another destination.</string>
     <string name="change_destinations">Change Destinations</string>
+    <string name="manage_saved_location">Manage favorite location</string>
 
 
 </resources>

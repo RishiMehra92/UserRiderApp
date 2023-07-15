@@ -48,6 +48,7 @@
     <string name="bad">سئ :(</string>
 
     <string name="sharing_your_ride_with">العثور على زميلك السائق</string>
+    <string name="contact_driver">التواصل مع الكابتن</string>
 
     <string name="distance">المسافة</string>
 
@@ -1294,5 +1295,6 @@
     <string name="myride">رحلاتي</string>
     <string name="please_select_another_destination">الرجاء تحديد وجهة أخرى</string>
     <string name="change_destinations"> تغيير الوجهة</string>
+    <string name="manage_saved_location">إدارة المواقع المحفوظة</string>
 
 </resources>
