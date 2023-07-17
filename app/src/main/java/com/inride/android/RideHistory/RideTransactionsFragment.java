@@ -82,6 +82,11 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 	private View rootView;
 	private FragmentActivity activity;
 	private ApiInterface apiInterface;
+	LinearLayoutManager mLayoutManager;
+
+	private boolean loading = true;
+	int pastVisiblesItems, visibleItemCount, totalItemCount;
+	int pageSize = 10;
 	public RideTransactionsFragment(){
 	}
 	@Override
@@ -96,6 +101,8 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 
 		rideHistoryList = new ArrayList<>();
 		totalRides = 0;
+
+		mLayoutManager = new LinearLayoutManager(activity);
 		swipeRefreshLayout = (SwipeRefreshLayout) rootView.findViewById(R.id.swipeRefreshLayout);
 		shimmer_view_container =  rootView.findViewById(R.id.shimmer_view_container);
 		shimmer_view_container.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
@@ -104,7 +111,36 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 		swipeRefreshLayout.setProgressBackgroundColorSchemeResource(R.color.grey_icon_color);
 		swipeRefreshLayout.setSize(SwipeRefreshLayout.DEFAULT);
 		recyclerViewRideTransactions = (RecyclerView) rootView.findViewById(R.id.recyclerViewRideTransactions);
-		recyclerViewRideTransactions.setLayoutManager(new LinearLayoutManager(activity));
+		recyclerViewRideTransactions.setLayoutManager(mLayoutManager);
+
+
+
+
+		recyclerViewRideTransactions.addOnScrollListener(new RecyclerView.OnScrollListener() {
+			@Override
+			public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+				if (dy > 0) { //check for scroll down
+					visibleItemCount = mLayoutManager.getChildCount();
+					totalItemCount = mLayoutManager.getItemCount();
+					pastVisiblesItems = mLayoutManager.findFirstVisibleItemPosition();
+
+					if (loading) {
+						if ((visibleItemCount + pastVisiblesItems) >= totalItemCount) {
+							loading = false;
+							Log.v("...", "Last Item Wow !");
+							// Do pagination.. i.e. fetch new data
+
+							// page = page + 1;
+						  pageSize = pageSize + 10;
+							getRecentRidesAPI(activity, false);
+
+						}
+					}
+				}
+			}
+		});
+
+
 
 		linearLayoutNoRides = (LinearLayout)rootView.findViewById(R.id.linearLayoutNoRides);
 		buttonGetRide = (TextView) rootView.findViewById(R.id.buttonGetRide);
@@ -112,7 +148,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 			@Override
 			public void onClick(View view) {
 				Intent i = new Intent(getContext(), HomeActivity.class);
- 				i.putExtra("comesFrom","ride");
+				i.putExtra("comesFrom","ride");
 				startActivity(i);
 			}
 		});
@@ -137,7 +173,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 						page = page + 1;
 						getRecentRidesAPI(activity, false);
 					}
-				}, totalRides);
+				}, totalRides,1);
 		recyclerViewRideTransactions.setAdapter(rideTransactionsAdapter);
 		getRecentRidesAPI(activity, true);
 
@@ -170,7 +206,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 				requestTransactionHistoryModel.setDeviceType("1");
 				requestTransactionHistoryModel.setPage(page);
 				requestTransactionHistoryModel.setLocale(Preferences.get(activity, Preferences.KEY_LANGUAGE));
-				requestTransactionHistoryModel.setParPageLimit(10);
+				requestTransactionHistoryModel.setParPageLimit(pageSize);
 				requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
 				requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
 
@@ -190,16 +226,24 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 
 						swipeRefreshLayout.setRefreshing(false);
 						if(upcomingRideResponse.code()==401){
+							loading = false;
 							logoutUser();
 						}else{
 							mHandler.postDelayed(new Runnable() {
 								@Override
 								public void run() {
 									try{
-										rideHistoryList = (ArrayList<Datum>) upcomingRideResponse.body().getData();
-										totalRides = upcomingRideResponse.body().getData().size();
-										rideTransactionsAdapter.notifyList(totalRides,rideHistoryList);
-										updateListData();
+										if (upcomingRideResponse.body().getData().size()>0){
+											loading = true;
+											rideHistoryList = (ArrayList<Datum>) upcomingRideResponse.body().getData();
+											totalRides = upcomingRideResponse.body().getData().size();
+											rideTransactionsAdapter.notifyList(totalRides,rideHistoryList);
+											updateListData();
+										}
+										else{
+											loading = false;
+										}
+
 									}catch (Exception e){
 										e.printStackTrace();
 										updateListData();
@@ -212,6 +256,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 					@Override
 					public void onFailure(Call<RideHistoryModel> call, Throwable t) {
 						shimmer_view_container.stopShimmer();
+						loading = false;
 						shimmer_view_container.setVisibility(View.GONE);
 						swipeRefreshLayout.setRefreshing(false);
 						Toast.makeText(getContext(),  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
@@ -222,6 +267,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 				});
 			}
 			catch (Exception e) {
+				loading = false;
 				shimmer_view_container.stopShimmer();
 				shimmer_view_container.setVisibility(View.GONE);
 				e.printStackTrace();

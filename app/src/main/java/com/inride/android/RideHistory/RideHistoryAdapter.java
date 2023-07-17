@@ -29,11 +29,13 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     private DecimalFormat decimalFormat = new DecimalFormat("#.#");
     private DecimalFormat decimalFormatNoDec = new DecimalFormat("#");
     private RideTransactionsAdapter.Callback callback;
+    private int  fromTickit;
 
-    public RideHistoryAdapter(ArrayList<com.inride.android.Models.rideHistory.Datum__1> historyData, Activity activity, RideTransactionsAdapter.Callback callback) {
+    public RideHistoryAdapter(ArrayList<com.inride.android.Models.rideHistory.Datum__1> historyData, Activity activity, RideTransactionsAdapter.Callback callback, int fromTickit) {
         this.historyData = historyData;
         this.activity = activity;
         this.callback = callback;
+        this.fromTickit = fromTickit;
     }
 
     public void notifyList(int totalRides) {
@@ -49,10 +51,18 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             v.setLayoutParams(layoutParams);
             return new ViewFooterHolder(v, activity);
         } else {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item_ride_transaction, parent, false);
-            RecyclerView.LayoutParams layoutParams = new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT);
-            v.setLayoutParams(layoutParams);
-            return new ViewHolder(v, activity);
+            if (fromTickit==0){
+                View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item_supportride_transaction, parent, false);
+                RecyclerView.LayoutParams layoutParams = new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT);
+                v.setLayoutParams(layoutParams);
+                return new ViewHolder(v, activity);
+            }else{
+                View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item_ride_transaction, parent, false);
+                RecyclerView.LayoutParams layoutParams = new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT);
+                v.setLayoutParams(layoutParams);
+                return new ViewHolder(v, activity);
+            }
+
         }
     }
 
@@ -63,7 +73,13 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         if (viewholder instanceof ViewHolder && orderHistory != null) {
             ViewHolder holder = (ViewHolder) viewholder;
             holder.relative.setTag(position);
-            holder.textViewAmount.setVisibility(View.VISIBLE);
+            if (fromTickit==0){
+              //  holder.textViewAmount.setVisibility(View.GONE);
+            }else {
+                holder.textViewAmount.setVisibility(View.VISIBLE);
+                holder.textViewAmount.setText(""+orderHistory.getAmount() + " "+ orderHistory.getCurrency());
+            }
+
             holder.textViewFromValue.setText(orderHistory.getPickupLocationAddress());
 
             if (orderHistory.getHistoryIcon() != null && !orderHistory.getHistoryIcon().equals("")){
@@ -80,7 +96,6 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                         .into(holder.imageViewProductType);
             }
 
-            holder.textViewAmount.setText(""+orderHistory.getAmount() + " "+ orderHistory.getCurrency());
             holder.textViewStatusValue.setText(orderHistory.getStatusText());
             holder.textViewDetailsValue.setText(orderHistory.getDateV2());
 

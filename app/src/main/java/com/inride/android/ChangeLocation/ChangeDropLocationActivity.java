@@ -19,6 +19,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -51,10 +52,11 @@ public class ChangeDropLocationActivity extends BaseActivity {
     Context mContext = this;
 
     TextView tvConfirmSavedPlace,tvConfirmRecentAddresses,textScheduleTimeDate;
-    EditText editTextSearchDestConfirm,editTextSearchConfirm;
+    EditText editTextSearchDestConfirm;
+    TextView editTextSearchConfirm;
     LinearLayout llConfirmCurrentLocation;
     RelativeLayout relDestinationConfirm;
-    RelativeLayout relSourceConfirm;
+
     LinearLayout llConfirmSetOnMapSource;
     LinearLayout llConfirmSearchView;
     ImageView imgConfirmLine2;
@@ -78,7 +80,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
             editTextSearchConfirm.setText(lastEngagementInfo.getPickupLocationAddress());
         }
 
-       // callFetchAddress();
+        // callFetchAddress();
 
     }
 
@@ -86,16 +88,13 @@ public class ChangeDropLocationActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_change_drop_location);
-
-
-
-        setContentView(R.layout.activity_edit_location_search_pickup);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         getWindow().setStatusBarColor(Color.WHITE);
         imgSetOnMapSourceConfirm =  findViewById(R.id.imgSetOnMapSourceConfirm);
         imgSetOnMapDestinationConfirm =  findViewById(R.id.imgSetOnMapDestinationConfirm);
         ll_recentAdd =  findViewById(R.id.ll_recentAdd);
         ll_saveAdd =  findViewById(R.id.ll_saveAdd);
+        llConfirmRecent =  findViewById(R.id.llConfirmRecent);
 
         tvConfirmSavedPlace =  findViewById(R.id.textViewSavedPlaces);
         textScheduleTimeDate =  findViewById(R.id.tvToolbarTitle);
@@ -108,7 +107,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
         recyclerAutoCompleteSearch = findViewById(R.id.recyclerAutoCompleteSearch);
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         recyclerAutoCompleteSearch.setLayoutManager(mLayoutManager);
-        textScheduleTimeDate.setText("Edit Destination");
+        textScheduleTimeDate.setText(getString(R.string.edit_destination));
         relDestinationConfirm = findViewById(R.id.relDestinationConfirm);
         editTextSearchConfirm = findViewById(R.id.editTextSearchConfirm);
         editTextSearchDestConfirm = findViewById(R.id.editTextSearchDestConfirm);
@@ -130,7 +129,29 @@ public class ChangeDropLocationActivity extends BaseActivity {
             }
         });
 
+        editTextSearchConfirm.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                final Snackbar snackbar = Snackbar.make(view, "", Snackbar.LENGTH_LONG);
+                View customSnackView = getLayoutInflater().inflate(R.layout.snackbar_cant_change_add, null);
+                snackbar.getView().setBackgroundColor(Color.TRANSPARENT);
+                Snackbar.SnackbarLayout snackbarLayout = (Snackbar.SnackbarLayout) snackbar.getView();
+                snackbarLayout.setPadding(0, 0, 0, 10);
+                RelativeLayout sendRecet = customSnackView.findViewById(R.id.buttonSnackBar);
+               /* sendRecet.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
 
+                        snackbar.dismiss();
+                    }
+                });*/
+
+                // add the custom snack bar layout to snackbar layout
+                snackbarLayout.addView(customSnackView, 0);
+
+                snackbar.show();
+            }
+        });
         editTextSearchDestConfirm.addTextChangedListener(new TextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -148,14 +169,14 @@ public class ChangeDropLocationActivity extends BaseActivity {
                 //       if(!isSetOnMapCall && !isLocationSelectClick && !s.toString().equals("")){
                 if(s.toString().length()>3){
                     llConfirmSearchView.setVisibility(View.VISIBLE);
-                  //  llConfirmRecent.setVisibility(View.GONE);
+                    //  llConfirmRecent.setVisibility(View.GONE);
                     if(s.toString().length() %2 ==0) {
                         callGoogleMapAutoCompleteApi(s.toString(),"destination");
                     }
                 }else{
                     Log.e("SHUBh--AfterTex","sdf");
                     llConfirmSearchView.setVisibility(View.GONE);
-                  //  llConfirmRecent.setVisibility(View.VISIBLE);
+                    //  llConfirmRecent.setVisibility(View.VISIBLE);
                     //  setvisibilityRecentList();
                 }
                 //   }
@@ -164,7 +185,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
         imgSetOnMapDestinationConfirm.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                setOnMapDestinationClick();
+              //  setOnMapDestinationClick();
             }
         });
 
@@ -226,7 +247,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
     public void setSourceTextFromAdapter(String source,String sourceType){
         if(sourceType.equals("source")){
             editTextSearchConfirm.setText(source);
-            editTextSearchDestConfirm.requestFocus();
+        //    editTextSearchDestConfirm.requestFocus();
         }else{
             editTextSearchDestConfirm.setText(source);
             Utils.hideKeyboard(ChangeDropLocationActivity.this);
@@ -235,7 +256,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
     public void estimateFire(PlaceDetailsResponse placeDetailsResponse, String description){
         String drop_lat =  placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"";
         String drop_long =  placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"";
-         callFairEstimateAPI(drop_lat,drop_long,description);
+        callFairEstimateAPI(drop_lat,drop_long,description);
     }
     private void callFairEstimateAPI(String drop_lat,String drop_long,String description){
 

@@ -106,7 +106,6 @@
             android:id="@+id/recyclerChatList"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:padding="10dp"
             android:layout_above="@+id/relBottomFixMessage" />
 
 
@@ -115,7 +114,6 @@
             android:id="@+id/relBottomFixMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
             android:padding="10dp"
             android:background="@color/white"
             android:layout_alignParentBottom="true">
@@ -125,10 +123,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/ubermovetextregular"
                 android:text="Start your conversation with Aman Rai"
                 android:textColor="@color/icon_tint"
-                android:textSize="16dp" />
+                android:textSize="18dp" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerview_shortMessage"
@@ -163,7 +161,7 @@
                 android:ellipsize="end"
                 android:fontFamily="@font/ubermovetextregular"
                 android:gravity="center_vertical"
-                android:hint="Type your message"
+                android:hint="@string/type_your_message"
                 android:paddingStart="15dp"
                 android:paddingEnd="10dp"
                 android:textColor="@color/black"

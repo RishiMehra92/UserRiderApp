@@ -29,13 +29,16 @@ public class RideTransactionsAdapter extends RecyclerView.Adapter<RecyclerView.V
 
     private DecimalFormat decimalFormat = new DecimalFormat("#.#");
     private DecimalFormat decimalFormatNoDec = new DecimalFormat("#");
+    private int fromTickit;
 
     public RideTransactionsAdapter(ArrayList<com.inride.android.Models.rideHistory.Datum> historyData, Activity activity, Callback callback,
-                                   int totalRides) {
+                                   int totalRides,int fromTickit) {
         this.historyData = historyData;
         this.activity = activity;
         this.callback = callback;
         this.totalRides = totalRides;
+        this.totalRides = totalRides;
+        this.fromTickit = fromTickit;
     }
 
     public void notifyList(int totalRides,ArrayList<com.inride.android.Models.rideHistory.Datum> mHistoryData) {
@@ -66,15 +69,22 @@ public class RideTransactionsAdapter extends RecyclerView.Adapter<RecyclerView.V
         com.inride.android.Models.rideHistory.Datum orderHistory = getItem(position);
         if (viewholder instanceof ViewHolder && orderHistory != null) {
             ViewHolder holder = (ViewHolder) viewholder;
-            holder.txt_Month.setText(orderHistory.getKey());
-            if(orderHistory.getKey() != null){
-                holder.txt_Month.setVisibility(View.VISIBLE);
-            }else{
+            if (fromTickit==0){
                 holder.txt_Month.setVisibility(View.GONE);
+            }else {
+                holder.txt_Month.setVisibility(View.VISIBLE);
+                holder.txt_Month.setText(orderHistory.getKey());
+                if(orderHistory.getKey() != null){
+                    holder.txt_Month.setVisibility(View.VISIBLE);
+                }else{
+                    holder.txt_Month.setVisibility(View.GONE);
+                }
             }
 
 
-            RideHistoryAdapter rideHistoryAdapter = new RideHistoryAdapter((ArrayList<com.inride.android.Models.rideHistory.Datum__1>) orderHistory.getData(), activity,callback);
+
+
+            RideHistoryAdapter rideHistoryAdapter = new RideHistoryAdapter((ArrayList<com.inride.android.Models.rideHistory.Datum__1>) orderHistory.getData(), activity,callback,fromTickit);
             holder.recyclerInsideTrans.setAdapter(rideHistoryAdapter);
 
         } else if (viewholder instanceof ViewFooterHolder) {

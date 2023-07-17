@@ -54,7 +54,6 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final SideMenu menuList = userData.get(position);
 
-        holder.tvMenuTitle.setText(menuList.getName());
         if(menuList.getTag().equals("offers")){
             holder.imgIcon.setImageResource(R.drawable.nav_offer);
         }else if(menuList.getTag().equals("wallet")){

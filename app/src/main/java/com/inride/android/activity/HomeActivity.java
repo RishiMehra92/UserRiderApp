@@ -322,6 +322,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView tvCouponCode;
     ArrayList<Driver> mDriverList = new ArrayList<>();
     Dialog dialogOffer;
+    Dialog dialogSchedule;
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
     ShimmerFrameLayout shimmer_view_container_car_list;
@@ -656,7 +657,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         rr_becomeDriverView = findViewById(R.id.rr_becomeDriverView);
         ConstraintLayout profile_headerView = findViewById(R.id.profile_headerView);
         txt_TextUserName = findViewById(R.id.txt_TextUserName);
-        cancelTxtView = findViewById(R.id.cancelTxtView);
+
         txt_TextUserName.setText("Guest");
 
         profile_headerView.setOnClickListener(new View.OnClickListener() {
@@ -693,11 +694,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         vvLineinitial12 = findViewById(R.id.vvLineinitial12);
         txt_main_heading = findViewById(R.id.txt_main_heading);
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
-        bottomDatePicker = findViewById(R.id.BottomDatePicker);
+       ;
 
         ll_schedule = findViewById(R.id.ll_schedule);
 
-        buttonScheduleTime = findViewById(R.id.buttonScheduleTime);
+
         txt_newScheduleView = findViewById(R.id.txt_newScheduleView);
         txt_scheduleTimeView = findViewById(R.id.txt_scheduleTimeView);
 
@@ -1922,7 +1923,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-        //new Date picker and set 2 hours later time
+       /* //new Date picker and set 2 hours later time
         Date currentdate = new Date();
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(currentdate);
@@ -1934,19 +1935,66 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
                 display(displayed, String.valueOf(date));
 
-        singleDateAndTimePicker.addOnDateChangedListener(changeListener);
+        singleDateAndTimePicker.addOnDateChangedListener(changeListener);*/
 
-        //Schedule ride by aman
+        //Schedule ride by amanrai
         ll_schedule.setOnClickListener(v -> {
             /*Intent i = new Intent(mContext, AndroidDatabaseManager.class);
             startActivity(i);*/
-            bottomDatePicker.setVisibility(View.VISIBLE);
+           // bottomDatePicker.setVisibility(View.VISIBLE);
+
+            openScheduleDialog();
             slidingLayoutInital.setVisibility(View.GONE);
+
         });
+
+
+
+        callHandler();
+
+    }
+
+    public void openScheduleDialog(){
+        //schedule dialog
+        dialogSchedule = new Dialog(mContext, R.style.Theme_Dialog);
+
+
+
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        params.width = WindowManager.LayoutParams.MATCH_PARENT;
+        params.height = WindowManager.LayoutParams.MATCH_PARENT;
+        params.gravity = Gravity.CENTER;
+        getWindow().setAttributes(params);
+
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
+
+        dialogSchedule.setCancelable(false);
+        dialogSchedule.setCanceledOnTouchOutside(false);
+        dialogSchedule.setContentView(R.layout.schedule_dialog_layout);
+
+
+        bottomDatePicker = dialogSchedule.findViewById(R.id.BottomDatePicker);
+        //new Date picker and set 2 hours later time
+        Date currentdate = new Date();
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(currentdate);
+        calendar.add(Calendar.HOUR, 2);
+        Date currentDate = calendar.getTime();
+        final SingleDateAndTimePicker singleDateAndTimePicker = dialogSchedule.findViewById(R.id.single_day_picker);
+
+        singleDateAndTimePicker.setDefaultDate(currentDate);
+        SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
+                display(displayed, String.valueOf(date));
+
+        singleDateAndTimePicker.addOnDateChangedListener(changeListener);
+        buttonScheduleTime = dialogSchedule.findViewById(R.id.buttonScheduleTime);
+        cancelTxtView = dialogSchedule.findViewById(R.id.cancelTxtView);
+
 
         cancelTxtView.setOnClickListener(v -> {
             scheduleDateTime = "";
-            bottomDatePicker.setVisibility(View.GONE);
+            dialogSchedule.dismiss();
+            //  bottomDatePicker.setVisibility(View.GONE);
             slidingLayoutInital.setVisibility(View.VISIBLE);
             txt_newScheduleView.setVisibility(View.VISIBLE);
             txt_scheduleTimeView.setVisibility(View.GONE);
@@ -1955,7 +2003,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         buttonScheduleTime.setOnClickListener(v -> {
 
             if (!scheduleDateTime.equalsIgnoreCase("")) {
-                bottomDatePicker.setVisibility(View.GONE);
+                dialogSchedule.dismiss();
+                // bottomDatePicker.setVisibility(View.GONE);
                 //txt_scheduleTimeView.setVisibility(View.VISIBLE);
                 slidingLayoutInital.setVisibility(View.VISIBLE);
                /* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
@@ -1966,7 +2015,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-        callHandler();
+        dialogSchedule.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dialogSchedule.show();
 
     }
 
@@ -2290,13 +2340,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onMapTouched() {
                 // Map touched
-                if(bottomDatePicker.getVisibility() == View.VISIBLE){
+                /*if(bottomDatePicker.getVisibility() == View.VISIBLE){
                     scheduleDateTime = "";
                     bottomDatePicker.setVisibility(View.GONE);
                     slidingLayoutInital.setVisibility(View.VISIBLE);
                     txt_newScheduleView.setVisibility(View.VISIBLE);
                     txt_scheduleTimeView.setVisibility(View.GONE);
-                }
+                }*/
             }
 
             @Override

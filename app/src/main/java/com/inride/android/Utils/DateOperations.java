@@ -705,6 +705,28 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 		int year = calendar.get(Calendar.YEAR);
 		return  year+"-"+str;
 	}
+	public static String parseChatDateChange(String time) {
+		String outputPattern = "";
+		String inputPattern = "";
+		inputPattern = "dd MMM,yyyy hh:mm a";
+		outputPattern = "HH:mm a";
+
+		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
+		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
+
+		Date date = null;
+		String str = null;
+
+		try {
+			date = inputFormat.parse(time);
+			str = outputFormat.format(date);
+		} catch (ParseException e) {
+			e.printStackTrace();
+		}
+		Calendar calendar = Calendar.getInstance();
+		int year = calendar.get(Calendar.YEAR);
+		return  str;
+	}
 
 	public static String parseExpiryDateChange(String time) {
 		String outputPattern = "";

@@ -2,7 +2,9 @@ package com.inride.android;
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -11,6 +13,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.StrictMode;
 import android.util.Log;
 import android.view.View;
@@ -20,10 +23,20 @@ import android.widget.Toast;
 
 import com.airbnb.lottie.LottieAnimationView;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 
+import com.facebook.shimmer.Shimmer;
+import com.facebook.shimmer.ShimmerFrameLayout;
 import com.inride.android.Models.TicketModelClass;
 import com.inride.android.Models.TicketResponse;
+import com.inride.android.Models.rideHistory.Datum;
+import com.inride.android.Models.rideHistory.RideHistoryModel;
+import com.inride.android.RideHistory.RideDetail.RideDetailActivity;
+import com.inride.android.RideHistory.RideTransactionsActivity;
+import com.inride.android.RideHistory.RideTransactionsAdapter;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.android.activity.BaseActivity;
 import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.SplashScreenActivity;
@@ -53,8 +66,13 @@ public class TicketActivity extends BaseActivity {
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
-
-
+    ArrayList<com.inride.android.Models.rideHistory.Datum> rideHistoryList = new ArrayList<>();
+    private RideTransactionsAdapter rideTransactionsAdapter;
+    RecyclerView recyclerViewRideTransactions;
+    LinearLayoutManager mLayoutManager;
+    int totalRides = 0;
+    TextView text_selectOlderRide;
+    ShimmerFrameLayout shimmer_view_container;
     @Override
     public void onCreate(Bundle savedInstanceState) {
 
@@ -63,7 +81,7 @@ public class TicketActivity extends BaseActivity {
         mReciever = new MyReceiver(this);
         broadcastIntent();
         StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
-
+        apiInterface = ApiClient.getClient().create(ApiInterface.class);
         StrictMode.setThreadPolicy(policy);
         pd_loading = findViewById(R.id.pd_loading);
         rr_backView = findViewById(R.id.rr_backView);
@@ -71,9 +89,12 @@ public class TicketActivity extends BaseActivity {
         rvTickets = findViewById(R.id.rvTickets);
         rvTickets.setLayoutManager(new LinearLayoutManager(this));
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
+        recyclerViewRideTransactions =   findViewById(R.id.recyclerViewRideTransactions);
+        shimmer_view_container =   findViewById(R.id.shimmer_view_container);
+        text_selectOlderRide =   findViewById(R.id.text_selectOlderRide);
 
         tvToolbarTitle.setText(mContext.getString(R.string.issue_box));
-       // apiFunction();
+        // apiFunction();
 
         rr_backView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -81,8 +102,97 @@ public class TicketActivity extends BaseActivity {
                 finish();
             }
         });
+        text_selectOlderRide.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                mContext.startActivity(new Intent(mContext, RideTransactionsActivity.class));
+
+            }
+        });
 
 
+
+        rideHistoryList = new ArrayList<>();
+        totalRides = 0;
+        mLayoutManager = new LinearLayoutManager(mContext);
+        recyclerViewRideTransactions.setLayoutManager(mLayoutManager);
+        rideTransactionsAdapter = new RideTransactionsAdapter(rideHistoryList, this,
+                new RideTransactionsAdapter.Callback() {
+                    @Override
+                    public void onClick(int position, com.inride.android.Models.rideHistory.Datum__1 rideInfo) {
+                        try {
+                            Intent in = new Intent(mContext, RideDetailActivity.class);
+                            in.putExtra("E_id",rideInfo.getEngagementId());
+                            startActivity(in);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onShowMoreClick() {
+                    }
+                }, totalRides,0);
+        recyclerViewRideTransactions.setAdapter(rideTransactionsAdapter);
+        getRecentRidesAPI(this, true);
+
+    }
+
+
+    private void getRecentRidesAPI(final Activity activity, final boolean refresh) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+                HashMap<String,String> params = new HashMap<>();
+
+                RequestTransactionHistoryModel requestTransactionHistoryModel = new RequestTransactionHistoryModel();
+                requestTransactionHistoryModel.setAccessToken(access_token);
+                requestTransactionHistoryModel.setAppVersion(String.valueOf(MyApplication.getInstance().appVersion()));
+                requestTransactionHistoryModel.setClientId("EEBUOvQq7RRJBxJm");
+                requestTransactionHistoryModel.setOperatorToken("249469694e7e17f335cf23e203dd64ba");
+                requestTransactionHistoryModel.setLoginType("1");
+                requestTransactionHistoryModel.setDeviceType("1");
+                requestTransactionHistoryModel.setPage(1);
+                requestTransactionHistoryModel.setLocale(Preferences.get(activity, Preferences.KEY_LANGUAGE));
+                requestTransactionHistoryModel.setParPageLimit(3);
+                requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
+                requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
+
+                new HomeUtil().putDefaultParams(params);
+                Call<RideHistoryModel> resultCall = apiInterface.getRecentRides(requestTransactionHistoryModel);
+                resultCall.enqueue(new Callback<RideHistoryModel>() {
+                    @Override
+                    public void onResponse(Call<RideHistoryModel> call, Response<RideHistoryModel> upcomingRideResponse) {
+
+                        if(upcomingRideResponse.code()==401){
+                            logoutUser();
+                        }else{
+                            if (upcomingRideResponse.body().getData().size()>0){
+                                shimmer_view_container.setVisibility(View.GONE);
+                                recyclerViewRideTransactions.setVisibility(View.VISIBLE);
+                                rideHistoryList = (ArrayList<Datum>) upcomingRideResponse.body().getData();
+                                totalRides = upcomingRideResponse.body().getData().size();
+                                rideTransactionsAdapter.notifyList(totalRides,rideHistoryList);
+                                // updateListData();
+
+
+                            }
+                            else{
+                            }
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<RideHistoryModel> call, Throwable t) {
+                        Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     public void apiFunction(){

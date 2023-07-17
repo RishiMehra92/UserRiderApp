@@ -93,7 +93,9 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
         void bind(ChatListModel message) {
             messageText.setText(message.getMessage());
-            tv_time_sender.setText(message.getCreatedAt());
+            String time =   DateOperations.parseChatDateChange(message.getCreatedAt());
+
+            tv_time_sender.setText(time);
             // Format the stored timestamp into a readable String using method.
         }
     }
@@ -109,8 +111,10 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
         void bind(ChatListModel message) {
             messageText.setText(message.getMessage());
-            nameText.setText(customerName);
-            tv_time.setText(message.getCreatedAt());
+          //  nameText.setText(customerName);
+
+            String time =   DateOperations.parseChatDateChange(message.getCreatedAt());
+            tv_time.setText(time);
         }
     }
 }

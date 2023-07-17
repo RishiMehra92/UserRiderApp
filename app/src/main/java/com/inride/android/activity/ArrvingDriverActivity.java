@@ -151,6 +151,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     int currentStatus = 0;
     Marker driverLocationMarker ;
     LastEngagementInfo lastEngagementInfo;
+    String  userimage = "";
     Bitmap carImageIcon;
     String driverName = "";
     String driverCarPlate = "";
@@ -174,6 +175,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     LatLng moveCarCurrentSource = null;
     LatLng moveCarDestination = null;
     LinearLayout ll_Chat;
+    LinearLayout buttonSafty;
     ScrollView scView;
     TextView tvLogs;
     LottieAnimationView lottiChat;
@@ -203,6 +205,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         lblVehiclePlate = findViewById(R.id.lblVehiclePlate);
 
         vvBaseLine2 = findViewById(R.id.vvBaseLine2);
+        buttonSafty = findViewById(R.id.buttonSafty);
         slidingLayoutAssigning = findViewById(R.id.slidingLayoutAssigning);
         bottomSheetBehavior = BottomSheetBehavior.from(slidingLayoutAssigning);
         btnCurrentPolyline = findViewById(R.id.btnCurrentPolyline);
@@ -303,11 +306,20 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llDropLocationFinal.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                //Intent i = new Intent(mContext, EditLocationSearchPickupPlaceActivity.class);
+                // Intent i = new Intent(mContext, EditLocationSearchPickupPlaceActivity.class);
                 Intent i = new Intent(mContext, ChangeDropLocationActivity.class);
                 i.putExtra("screen","arrving");
                 startActivity(i);
-                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
+                // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
+            }
+        });  buttonSafty.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent i = new Intent(mContext, EditLocationSearchPickupPlaceActivity.class);
+                //  Intent i = new Intent(mContext, ChangeDropLocationActivity.class);
+                i.putExtra("screen","arrving");
+                startActivity(i);
+                // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
             }
         });
 
@@ -336,6 +348,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                         in.putExtra("customerID", jObj.getString("receiverId") + "");
                         in.putExtra("DriverID", jObj.getString("senderId") + "");
                         in.putExtra("customerName", jObj.getString("sender_user_name") + "");
+                        in.putExtra("userImage",userimage);
                         startActivity(in);
                     }
                 }
@@ -353,6 +366,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 in.putExtra("customerID",lastEngagementInfo.getUserId()+"");
                 in.putExtra("DriverID",lastEngagementInfo.getDriverId()+"");
                 in.putExtra("customerName",lastEngagementInfo.getUserName()+"");
+                in.putExtra("userImage",userimage);
                 startActivity(in);
             }
         });
@@ -546,6 +560,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             textViewInRideDriverName.setText(lastEngagementInfo.getUserName());
 
             if(lastEngagementInfo.getUserImage() != null && !lastEngagementInfo.getUserImage().equals("")){
+                userimage = lastEngagementInfo.getUserImage();
                 Picasso.get()
                         .load(lastEngagementInfo.getUserImage())
                         .error(R.drawable.ic_profile)

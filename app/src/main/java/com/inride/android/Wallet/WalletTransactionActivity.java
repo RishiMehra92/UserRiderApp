@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -49,7 +50,7 @@ public class WalletTransactionActivity extends BaseActivity {
     WalletTransactionsAdapter walletTransactionsAdapter;
     LinearLayout linearLayoutNoItems;
     public double jugnooBalance = 0;
-    public int   pageSize = 1;
+    public int   page = 1;
     int totalRides = 0;
     ShimmerFrameLayout shimmer_view_container;
 
@@ -58,10 +59,14 @@ public class WalletTransactionActivity extends BaseActivity {
     Context mContext = this;
     private ApiInterface apiInterface;
      TextView tvToolbarTitle;
+    int pastVisiblesItems, visibleItemCount, totalItemCount;
+    int pageSize = 10;
     private BroadcastReceiver mReciever = null;
+    LinearLayoutManager mLayoutManager;
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
+    private boolean loading = true;
     @Override
     protected void onResume() {
         super.onResume();
@@ -82,7 +87,7 @@ public class WalletTransactionActivity extends BaseActivity {
         rr_backView =  findViewById(R.id.rr_backView);
         shimmer_view_container = findViewById(R.id.shimmer_view_container);
         shimmer_view_container.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
-
+        mLayoutManager = new LinearLayoutManager(this);
         recyclerViewWalletTransactions = (RecyclerView) findViewById(R.id.recyclerViewWalletTransactions);
         recyclerViewWalletTransactions.setLayoutManager(new LinearLayoutManager(this));
 
@@ -108,11 +113,37 @@ public class WalletTransactionActivity extends BaseActivity {
         transactionModelList.clear();
         totalRides = 0;
 
+
+        recyclerViewWalletTransactions.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                if (dy > 0) { //check for scroll down
+                    visibleItemCount = mLayoutManager.getChildCount();
+                    totalItemCount = mLayoutManager.getItemCount();
+                    pastVisiblesItems = mLayoutManager.findFirstVisibleItemPosition();
+
+                    if (loading) {
+                        if ((visibleItemCount + pastVisiblesItems) >= totalItemCount) {
+                            loading = false;
+                            Log.v("...", "Last Item Wow !");
+                            // Do pagination.. i.e. fetch new data
+                            pageSize = pageSize+10;
+                            //page = page + 1;
+                            getTransactionInfoAsync(WalletTransactionActivity.this,true);
+
+                        }
+                    }
+                }
+            }
+        });
+
+
+
         walletTransactionsAdapter = new WalletTransactionsAdapter(mContext, transactionModelList,
                  new WalletTransactionsAdapter.Callback() {
             @Override
             public void onShowMoreClick() {
-                pageSize = pageSize + 1;
+                page = page + 1;
                 getTransactionInfoAsync(WalletTransactionActivity.this,false);
             }
         },totalRides);
@@ -139,7 +170,7 @@ public class WalletTransactionActivity extends BaseActivity {
 
 
     public void updateListData() {
-        if(pageSize == 1 && transactionModelList.size() == 0){
+        if(page == 1 && transactionModelList.size() == 0){
             linearLayoutNoItems.setVisibility(View.VISIBLE);
         } else{
             linearLayoutNoItems.setVisibility(View.GONE);
@@ -157,9 +188,9 @@ public class WalletTransactionActivity extends BaseActivity {
             requestTransactionHistoryModel.setOperatorToken("249469694e7e17f335cf23e203dd64ba");
             requestTransactionHistoryModel.setLoginType("0");
             requestTransactionHistoryModel.setDeviceType("1");
-            requestTransactionHistoryModel.setPage(pageSize);
+            requestTransactionHistoryModel.setPage(page);
             requestTransactionHistoryModel.setLocale(Preferences.get(activity, Preferences.KEY_LANGUAGE));
-            requestTransactionHistoryModel.setParPageLimit(10);
+            requestTransactionHistoryModel.setParPageLimit(pageSize);
             requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
             requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
             Gson gson = new Gson();
@@ -182,8 +213,10 @@ public class WalletTransactionActivity extends BaseActivity {
 
                                     if(response.code()==401){
                                         logoutUser();
+                                        loading =false;
                                     }else{
                                         try{
+                                            loading =true;
                                             transactionModelList = (ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum>) response.body().getData();
                                             totalRides = response.body().getData().size();
                                             walletTransactionsAdapter.notifyList(totalRides,transactionModelList);
@@ -205,6 +238,7 @@ public class WalletTransactionActivity extends BaseActivity {
                 @Override
                 public void onFailure(Call<TransactionModel> call, Throwable t) {
                     t.printStackTrace();
+                    loading =false;
                     shimmer_view_container.stopShimmer();
                     shimmer_view_container.setVisibility(View.GONE);
                     Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();

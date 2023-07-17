@@ -25,6 +25,7 @@ import com.inride.android.adapters.ShortMessageAdapter;
 import com.inride.android.common.Preferences;
 import com.inride.android.socketcode.SocketConstant;
 import com.inride.android.socketcode.SocketManager;
+import com.squareup.picasso.Picasso;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -37,6 +38,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import de.hdodenhof.circleimageview.CircleImageView;
 
 public class ChatActivity extends BaseActivity implements SocketManager.EmitSuccessCallback_SendMessage {
     ArrayList<String> message;
@@ -54,7 +57,8 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
     Context mContext = this;
     List<ChatListModel> mMessageList = new ArrayList<>();
     String threadId = "";
-
+    String userImage;
+    CircleImageView profile_image ;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,6 +67,9 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         customerID = getIntent().getStringExtra("customerID");
         customerName = getIntent().getStringExtra("customerName");
         reciverIDName = getIntent().getStringExtra("DriverID");
+        userImage = getIntent().getStringExtra("userImage");
+
+        profile_image = findViewById(R.id.profile_image);
 
 
         HashMap<String, String> params = new HashMap<String, String>();
@@ -115,17 +122,27 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         }));
 
         init();
+
+            Picasso.get()
+                    .load(userImage)
+                    .error(R.drawable.ic_profile)
+                    .placeholder(R.drawable.ic_profile)
+                    .into(profile_image);
+
+
+
         message = new ArrayList<>();
         message.add("\uD83D\uDC4B");
         message.add("I'm here");
         message.add("i'm on my way");
         message.add("Where are you?");
 
-        FlexboxLayoutManager layoutManager = new FlexboxLayoutManager(getApplicationContext());
-        layoutManager.setFlexDirection(FlexDirection.ROW);
-        layoutManager.setJustifyContent(JustifyContent.FLEX_START);
+       // FlexboxLayoutManager layoutManager = new FlexboxLayoutManager(getApplicationContext());
+      //  layoutManager.setFlexDirection(FlexDirection.ROW);
+      //  layoutManager.setJustifyContent(JustifyContent.FLEX_START);
         recyclerview_shortMessage.setHasFixedSize(true);
-        recyclerview_shortMessage.setLayoutManager(layoutManager);
+        recyclerview_shortMessage.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+
         shortMessageAdapter = new ShortMessageAdapter(message,this);
         recyclerview_shortMessage.setAdapter(shortMessageAdapter);
 
@@ -140,7 +157,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         recyclerview_shortMessage = findViewById(R.id.recyclerview_shortMessage);
 
         txt_chatInstruction = findViewById(R.id.txt_chatInstruction);
-        txt_chatInstruction.setText("Start your conversation with "+customerName);
+        txt_chatInstruction.setText(getString(R.string.start_ur_convo)+customerName);
         recyclerChatList = findViewById(R.id.recyclerChatList);
         recyclerChatList.setHasFixedSize(true);
 

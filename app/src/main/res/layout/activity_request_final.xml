@@ -282,7 +282,7 @@
                             android:layout_marginStart="@dimen/_8sdp"
                             android:layout_marginTop="@dimen/_15sdp"
                             android:layout_marginEnd="@dimen/_8sdp"
-                            android:padding="@dimen/_9sdp"
+
                             android:orientation="horizontal">
 
                             <LinearLayout
@@ -294,13 +294,13 @@
                                 android:orientation="vertical">
 
                                 <RelativeLayout
-                                    android:layout_width="@dimen/_33sdp"
-                                    android:layout_height="@dimen/_33sdp">
+                                    android:layout_width="@dimen/_35sdp"
+                                    android:layout_height="@dimen/_35sdp">
 
                                     <de.hdodenhof.circleimageview.CircleImageView
                                         android:id="@+id/imageViewInRideDriver"
-                                        android:layout_width="@dimen/_33sdp"
-                                        android:layout_height="@dimen/_33sdp"
+                                        android:layout_width="@dimen/_35sdp"
+                                        android:layout_height="@dimen/_35sdp"
                                         android:src="@drawable/ic_profile"
                                         app:riv_oval="true" />
 
@@ -324,7 +324,7 @@
                                     android:contentDescription="@string/driver_mode"
                                     android:gravity="center"
                                     android:layout_gravity="center"
-                                    android:maxLines="2"
+                                    android:maxLines="1"
                                     android:fontFamily="@font/ubermovetextregular"
                                     android:textColor="#464646"
                                     android:textSize="@dimen/_14sdp"
@@ -342,8 +342,8 @@
                                 android:orientation="vertical">
 
                                 <RelativeLayout
-                                    android:layout_width="@dimen/_48sdp"
-                                    android:layout_height="@dimen/_33sdp"
+                                    android:layout_width="@dimen/_35sdp"
+                                    android:layout_height="@dimen/_35sdp"
                                     android:layout_weight="1"
                                     android:layout_gravity="center"
                                     android:gravity="center"
@@ -363,8 +363,8 @@
                                     <ImageView
                                         android:id="@+id/imgChat"
                                         android:layout_centerHorizontal="true"
-                                        android:layout_width="@dimen/_33sdp"
-                                        android:layout_height="@dimen/_33sdp"
+                                        android:layout_width="@dimen/_35sdp"
+                                        android:layout_height="@dimen/_35sdp"
                                         android:src="@drawable/ic_chat_icon" />
 
 
@@ -401,8 +401,8 @@
 
 
                                 <ImageView
-                                    android:layout_width="@dimen/_33sdp"
-                                    android:layout_height="@dimen/_33sdp"
+                                    android:layout_width="@dimen/_35sdp"
+                                    android:layout_height="@dimen/_35sdp"
                                     android:layout_centerInParent="true"
                                     android:src="@drawable/ic_securty" />
 
@@ -476,17 +476,10 @@
 
                                 <ImageView
                                     android:layout_width="3dp"
-                                    android:layout_height="@dimen/_40sdp"
+                                    android:layout_height="@dimen/_30sdp"
                                     android:background="@drawable/line_source_dest"
                                     android:tag="mwar" />
 
-                                <ImageView
-                                    android:layout_width="3dp"
-                                    android:layout_height="@dimen/_20sdp"
-                                    android:backgroundTint="@color/blue_new"
-                                    android:visibility="gone"
-                                    android:background="@drawable/ic_start_end_line"
-                                    android:tag="mwar" />
 
                                 <ImageView
                                     android:layout_width="25dp"
@@ -506,11 +499,11 @@
 
                                 <TextView
                                     android:layoutDirection="locale"
+                                    android:textDirection="locale"
                                     android:id="@+id/tvPickup2"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="@font/ubermovetextregular"
-                                    android:text="2644"
                                     android:maxLines="1"
                                     android:gravity="start"
                                     android:layout_gravity="start"
@@ -520,12 +513,12 @@
 
                                 <TextView
                                     android:layoutDirection="locale"
+                                    android:textDirection="locale"
                                     android:id="@+id/tvDropLoc"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_below="@+id/textPickupTime"
-                                    android:layout_marginTop="@dimen/_40sdp"                                android:fontFamily="@font/ubermovetextmedium"
-                                    android:text="2644"
+                                    android:layout_marginTop="@dimen/_30sdp"                                android:fontFamily="@font/ubermovetextmedium"
                                     android:maxLines="1"
                                     android:gravity="start"
                                     android:layout_gravity="start"
@@ -654,7 +647,7 @@
                                     android:layout_alignParentEnd="true"
                                     android:layout_marginStart="20px"
                                     android:layout_marginEnd="20px"
-                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:fontFamily="@font/ubermovetextsemibold"
                                     android:gravity="end|top"
                                     android:maxLines="1"
                                     android:layout_gravity="center_vertical"

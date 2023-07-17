@@ -22,7 +22,7 @@
             android:layout_marginBottom="10dp"
             android:fontFamily="@font/ubermovetextmedium"
             android:text="I'm here"
-            android:textColor="@color/blue_light_new"
+            android:textColor="@color/black"
             android:textSize="16dp" />
     </RelativeLayout>
 
