@@ -67,6 +67,7 @@ public class WalletTransactionActivity extends BaseActivity {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
     private boolean loading = true;
+    RelativeLayout rr_progress;
     @Override
     protected void onResume() {
         super.onResume();
@@ -85,6 +86,7 @@ public class WalletTransactionActivity extends BaseActivity {
         relative = (RelativeLayout)  findViewById(R.id.relative);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
         rr_backView =  findViewById(R.id.rr_backView);
+        rr_progress =  findViewById(R.id.rr_progress);
         shimmer_view_container = findViewById(R.id.shimmer_view_container);
         shimmer_view_container.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
         mLayoutManager = new LinearLayoutManager(this);
@@ -129,6 +131,7 @@ public class WalletTransactionActivity extends BaseActivity {
                             // Do pagination.. i.e. fetch new data
                             pageSize = pageSize+10;
                             //page = page + 1;
+                            rr_progress.setVisibility(View.VISIBLE);
                             getTransactionInfoAsync(WalletTransactionActivity.this,true);
 
                         }
@@ -205,22 +208,29 @@ public class WalletTransactionActivity extends BaseActivity {
                     shimmer_view_container.setVisibility(View.GONE);
                     Gson gson = new Gson();
                     String successResponse = gson.toJson(response.body());
-
+                    rr_progress.setVisibility(View.GONE);
                      try{
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
                                 try{
-                                  
+
 
                                     if(response.code()==401){
                                         logoutUser();
                                         loading =false;
                                     }else{
                                         try{
-                                            loading =true;
-                                            transactionModelList = (ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum>) response.body().getData();
-                                            totalRides = response.body().getData().size();
-                                            walletTransactionsAdapter.notifyList(totalRides,transactionModelList);
-                                            updateListData();
+                                            if ( response.body().getData().size()>0){
+                                                loading =true;
+                                                transactionModelList = (ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum>) response.body().getData();
+                                                totalRides = response.body().getData().size();
+                                                walletTransactionsAdapter.notifyList(totalRides,transactionModelList);
+                                                updateListData();
+                                            }else{
+                                                loading =false;
+                                                updateListData();
+                                            }
+
+
                                         }catch (Exception e){
                                             e.printStackTrace();
                                             updateListData();

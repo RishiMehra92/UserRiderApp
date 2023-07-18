@@ -252,8 +252,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RecyclerView recyclerAutoCompleteSearch;
     RecyclerView recyclerMenuList;
     TextView textViewTitleWhere;
-    List<com.inride.android.Models.settingModel.DefaultCity> mDefaultCityList = new ArrayList<>();
     List<SideMenu> mUserMenu = new ArrayList<>();
+    List<SideMenu> newMenu = new ArrayList<>();
     ImageView imgCurrentLocation;
     Menu navigationMenu;
     ViewPager2 viewPager;
@@ -694,7 +694,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         vvLineinitial12 = findViewById(R.id.vvLineinitial12);
         txt_main_heading = findViewById(R.id.txt_main_heading);
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
-       ;
+        ;
 
         ll_schedule = findViewById(R.id.ll_schedule);
 
@@ -1941,7 +1941,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         ll_schedule.setOnClickListener(v -> {
             /*Intent i = new Intent(mContext, AndroidDatabaseManager.class);
             startActivity(i);*/
-           // bottomDatePicker.setVisibility(View.VISIBLE);
+            // bottomDatePicker.setVisibility(View.VISIBLE);
 
             openScheduleDialog();
             slidingLayoutInital.setVisibility(View.GONE);
@@ -1952,7 +1952,46 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         callHandler();
 
+
+        if (!Preferences.get(mContext, Preferences.POPUP_URL).equals("") &&
+                !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)){
+
+            Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED,true);
+            Dialog dialog=new Dialog(mContext,android.R.style.Theme_Translucent_NoTitleBar);
+            dialog.setContentView(R.layout.popup_from_api);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
+            ImageView imgBack=dialog.findViewById(R.id.imgBack);
+            imagefromAPi.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    String url = Preferences.get(mContext, Preferences.GOTO_URL);
+
+                    if (!url.equalsIgnoreCase("")){
+                        Intent intent = new Intent(Intent.ACTION_VIEW);
+                        intent.setData(Uri.parse(url));
+                        startActivity(intent);
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                dialog.dismiss();
+                            }
+                        },600);
+
+
+                    }else {
+                        dialog.dismiss();
+                    }
+
+                }
+            });
+            Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
+            dialog.show();
+        }
+
     }
+
+
 
     public void openScheduleDialog(){
         //schedule dialog
@@ -2865,10 +2904,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             if(response.body().getFlag() == 200){
                                 Gson gsons = new Gson();
                                 String successResponse = gsons.toJson(response.body());
-
+//amanmenu
                                 mUserMenu = response.body().getData().getSideMenus();
                                 if(mUserMenu != null && mUserMenu.size()>0) {
-                                    MenuListAdapter menuListAdapter = new MenuListAdapter(mUserMenu,mContext,drawerLayout);
+                                    for (int i = 0; i < mUserMenu.size(); i++) {
+                                        String menuTag =  mUserMenu.get(i).getTag();
+                                        if (!menuTag.equals("call_support")){
+                                            newMenu.add(mUserMenu.get(i));
+                                        }
+                                    }
+
+                                    MenuListAdapter menuListAdapter = new MenuListAdapter(newMenu,mContext,drawerLayout);
                                     recyclerMenuList.setAdapter(menuListAdapter);
                                 }
                                 Preferences.save(mContext,Preferences.CURRENCY,response.body().getData().getCityData().getCurrency());
@@ -2880,11 +2926,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 String cancellationReason = gson.toJson(response.body().getData().getCancellation());
                                 Preferences.save(mContext,Preferences.CANCELATION_REASON, cancellationReason);
 
-                                if(response.body().getData().getCityData() != null
-                                        && response.body().getData().getCityData().getDefaultCities()!= null
-                                        && response.body().getData().getCityData().getDefaultCities().size()>0
-                                ){
-                                    mDefaultCityList =  response.body().getData().getCityData().getDefaultCities();
+
+                                if(response.body().getData().getCityData() != null){
+                                    Preferences.save(mContext, Preferences.CusetomerSupportNumber,response.body().getData().getCityData().getCustomer_support_number());
+                                    Preferences.save(mContext, Preferences.Support_Chat,response.body().getData().getCityData().getWhatApp_chat_number());
+                                    try {
+                                        JSONObject jObj = new JSONObject(response.body().getData().getCityData().getSocial_links());
+                                        String support_email = jObj.getString("support_email");
+                                        Preferences.save(mContext, Preferences.Support_Email, support_email);
+                                    }
+                                    catch (Exception e){
+                                        e.printStackTrace();
+                                    }
                                 }
 
                             }else if(response.body().getFlag()==401){

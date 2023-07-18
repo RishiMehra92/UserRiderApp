@@ -12,11 +12,13 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.StrictMode;
 import android.util.Log;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,10 +40,12 @@ import com.inride.android.RideHistory.RideTransactionsAdapter;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.HomeActivity;
 import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.SplashScreenActivity;
 import com.inride.android.adapters.TicketListAdapter;
 import com.inride.android.common.Preferences;
+import com.inride.android.common.Utils;
 import com.inride.android.receiver.MyReceiver;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
@@ -73,6 +77,9 @@ public class TicketActivity extends BaseActivity {
     int totalRides = 0;
     TextView text_selectOlderRide;
     ShimmerFrameLayout shimmer_view_container;
+    LinearLayout ll_contactUs;
+    LinearLayout ll_email_us;
+    LinearLayout ll_chatwitus;
     @Override
     public void onCreate(Bundle savedInstanceState) {
 
@@ -86,6 +93,9 @@ public class TicketActivity extends BaseActivity {
         pd_loading = findViewById(R.id.pd_loading);
         rr_backView = findViewById(R.id.rr_backView);
         noTicketFound = findViewById(R.id.noTicketFound);
+        ll_contactUs = findViewById(R.id.ll_contactUs);
+        ll_chatwitus = findViewById(R.id.ll_chatwitus);
+        ll_email_us = findViewById(R.id.ll_email_us);
         rvTickets = findViewById(R.id.rvTickets);
         rvTickets.setLayoutManager(new LinearLayoutManager(this));
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
@@ -110,7 +120,34 @@ public class TicketActivity extends BaseActivity {
             }
         });
 
-
+        ll_contactUs.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String supportNumber =  Preferences.get(mContext, Preferences.CusetomerSupportNumber);
+                if (!supportNumber.equals("")){
+                    Utils.openCallIntent((TicketActivity)mContext,supportNumber);
+                }
+            }
+        }); ll_chatwitus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String supportChat =  Preferences.get(mContext, Preferences.Support_Chat);
+                if (!supportChat.equals("")){
+                    String url = "https://api.whatsapp.com/send?phone="+supportChat;
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setData(Uri.parse(url));
+                    startActivity(i);
+                }
+            }
+        });ll_email_us.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String supportEmail =  Preferences.get(mContext, Preferences.Support_Email);
+                if (!supportEmail.equals("")){
+                    startActivity(new Intent(mContext, SendEmailActivity.class));
+                }
+            }
+        });
 
         rideHistoryList = new ArrayList<>();
         totalRides = 0;

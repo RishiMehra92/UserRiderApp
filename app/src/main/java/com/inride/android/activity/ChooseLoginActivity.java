@@ -109,7 +109,6 @@ public class ChooseLoginActivity extends BaseActivity {
                                 JSONObject mData = jObj.getJSONObject("data");
                                 if(mData.has("operatorData")) {
                                     JSONObject mDataoperatorData = mData.getJSONObject("operatorData");
-                                     Preferences.save(mContext, Preferences.CusetomerSupportNumber,mDataoperatorData.getString("customer_support_number"));
                                 }
                                 if(mData.has("operatorParam")) {
                                     JSONObject mDataOperatorParam = mData.getJSONObject("operatorParam");

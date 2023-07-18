@@ -19,9 +19,19 @@ public class CityData {
     @SerializedName("currency_symbol")
     @Expose
     private String currencySymbol;
-    @SerializedName("default_cities")
+
+    @SerializedName("customer_support_number")
     @Expose
-    private List<DefaultCity> defaultCities;
+    private String customer_support_number;
+
+    @SerializedName("whatApp_chat_number")
+    @Expose
+    private String whatApp_chat_number;
+
+    @SerializedName("social_links")
+    @Expose
+    private String social_links;
+
 
     public Integer getCityId() {
         return cityId;
@@ -55,11 +65,27 @@ public class CityData {
         this.currencySymbol = currencySymbol;
     }
 
-    public List<DefaultCity> getDefaultCities() {
-        return defaultCities;
+    public String getCustomer_support_number() {
+        return customer_support_number;
     }
 
-    public void setDefaultCities(List<DefaultCity> defaultCities) {
-        this.defaultCities = defaultCities;
+    public void setCustomer_support_number(String customer_support_number) {
+        this.customer_support_number = customer_support_number;
+    }
+
+    public String getWhatApp_chat_number() {
+        return whatApp_chat_number;
+    }
+
+    public void setWhatApp_chat_number(String whatApp_chat_number) {
+        this.whatApp_chat_number = whatApp_chat_number;
+    }
+
+    public String getSocial_links() {
+        return social_links;
+    }
+
+    public void setSocial_links(String social_links) {
+        this.social_links = social_links;
     }
 }

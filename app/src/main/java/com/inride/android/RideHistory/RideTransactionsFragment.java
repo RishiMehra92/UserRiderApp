@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
@@ -17,6 +18,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -40,6 +42,7 @@ import java.util.List;
 
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.rideHistory.Datum;
+import com.inride.android.Models.rideHistory.Datum__1;
 import com.inride.android.Models.rideHistory.RideHistoryModel;
 import com.inride.android.R;
 import com.inride.android.RideHistory.RideDetail.RideDetailActivity;
@@ -86,7 +89,8 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 
 	private boolean loading = true;
 	int pastVisiblesItems, visibleItemCount, totalItemCount;
-	int pageSize = 10;
+	int pageSize = 20;
+	RelativeLayout rr_progress;
 	public RideTransactionsFragment(){
 	}
 	@Override
@@ -105,6 +109,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 		mLayoutManager = new LinearLayoutManager(activity);
 		swipeRefreshLayout = (SwipeRefreshLayout) rootView.findViewById(R.id.swipeRefreshLayout);
 		shimmer_view_container =  rootView.findViewById(R.id.shimmer_view_container);
+		rr_progress =  rootView.findViewById(R.id.rr_progress);
 		shimmer_view_container.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
 		swipeRefreshLayout.setOnRefreshListener(this);
 		swipeRefreshLayout.setColorSchemeResources(R.color.white);
@@ -115,7 +120,6 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 
 
 
-
 		recyclerViewRideTransactions.addOnScrollListener(new RecyclerView.OnScrollListener() {
 			@Override
 			public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
@@ -123,22 +127,19 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 					visibleItemCount = mLayoutManager.getChildCount();
 					totalItemCount = mLayoutManager.getItemCount();
 					pastVisiblesItems = mLayoutManager.findFirstVisibleItemPosition();
-
 					if (loading) {
-						if ((visibleItemCount + pastVisiblesItems) >= totalItemCount) {
+						if ((visibleItemCount + pastVisiblesItems)  >= totalItemCount) {
 							loading = false;
 							Log.v("...", "Last Item Wow !");
-							// Do pagination.. i.e. fetch new data
-
-							// page = page + 1;
-						  pageSize = pageSize + 10;
+							rr_progress.setVisibility(View.VISIBLE);
+							pageSize = pageSize + 20;
 							getRecentRidesAPI(activity, false);
-
 						}
 					}
 				}
 			}
 		});
+
 
 
 
@@ -157,7 +158,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 		rideTransactionsAdapter = new RideTransactionsAdapter(rideHistoryList, activity,
 				new RideTransactionsAdapter.Callback() {
 					@Override
-					public void onClick(int position, com.inride.android.Models.rideHistory.Datum__1 rideInfo) {
+					public void onClick(int position, Datum__1 rideInfo) {
 						try {
 							Intent in = new Intent(getContext(), RideDetailActivity.class);
 							in.putExtra("E_id",rideInfo.getEngagementId());
@@ -233,6 +234,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 								@Override
 								public void run() {
 									try{
+										rr_progress.setVisibility(View.GONE);
 										if (upcomingRideResponse.body().getData().size()>0){
 											loading = true;
 											rideHistoryList = (ArrayList<Datum>) upcomingRideResponse.body().getData();
@@ -342,6 +344,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 	public void onRefresh() {
 		getRecentRidesAPI(activity, true);
 	}
+
 
 
 }

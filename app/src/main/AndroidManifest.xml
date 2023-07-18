@@ -35,6 +35,10 @@
         android:theme="@style/Theme.Bee"
         tools:targetApi="31">
         <activity
+            android:name=".SendEmailActivity"
+            android:screenOrientation="portrait"
+            android:exported="false" />
+        <activity
             android:name=".ChangeLocation.PickupDropAddSelectActivity"
             android:exported="false" />
         <activity
@@ -85,6 +89,7 @@
         </activity>
         <activity
             android:name=".TicketActivity"
+            android:screenOrientation="portrait"
             android:exported="false">
             <meta-data
                 android:name="android.app.lib_name"

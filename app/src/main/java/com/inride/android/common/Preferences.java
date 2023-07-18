@@ -30,6 +30,8 @@ public class Preferences {
     public static String USER_PHONE = "userPhone";
     public static String EmailVerify = "emailVrify";
     public static String CusetomerSupportNumber = "supportNumber";
+    public static String Support_Email = "Support_Email";
+    public static String Support_Chat = "support_chat";
     public static String CURRENCY = "CURRENCY";
     public static String BID_MESAGE = "BID_MESAGE";
     public static String CANCELATION_REASON = "CANCELATION_REASON";
