@@ -100,7 +100,7 @@ public class SendEmailActivity extends BaseActivity {
                         startActivity(intent);
                     }
                     editTextMessage.setText("");
-                    finish();
+                    //finish();
                 }
 
             }

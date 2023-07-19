@@ -6,7 +6,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     app:cardBackgroundColor="#F9FAFB"
-    android:layout_marginTop="@dimen/_5sdp"
+    android:layout_marginTop="@dimen/_8sdp"
     android:layout_marginStart="@dimen/_10sdp"
     android:layoutDirection="locale"
     android:layout_marginEnd="@dimen/_10sdp"

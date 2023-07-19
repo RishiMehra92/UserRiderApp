@@ -2245,6 +2245,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void whereToInitialScreen() {
+        //amnchange
+        mMarkerList.clear();
         whereToLayout.setVisibility(View.VISIBLE);
         menuImgView.setVisibility(View.VISIBLE);
         txt_main_heading.setVisibility(View.VISIBLE);
@@ -2527,7 +2529,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onResponse(Call<NearDriverModel> call, Response<NearDriverModel> response) {
                         try {
                             if (response.body().getFlag() ==200) {
-
+//amancar
                                 Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
                                         R.drawable.ic_car_marker);
 
@@ -2905,6 +2907,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 Gson gsons = new Gson();
                                 String successResponse = gsons.toJson(response.body());
 //amanmenu
+                                newMenu.clear();
                                 mUserMenu = response.body().getData().getSideMenus();
                                 if(mUserMenu != null && mUserMenu.size()>0) {
                                     for (int i = 0; i < mUserMenu.size(); i++) {
@@ -4279,7 +4282,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         poolMarkerOptionStart.title("Pickup location");
         poolMarkerOptionStart.position(latLng);
         poolMarkerOptionStart.zIndex(2.0f);
-        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 16)));
+       // poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 16)));
+        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(time)));
         return map.addMarker(poolMarkerOptionStart);
     }
 
@@ -4380,9 +4384,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         paint.setColor(Color.WHITE);
 
         final Canvas canvasText = new Canvas(bmpText);
+//amnmarker
 
-        Drawable shape = context.getResources().getDrawable(R.drawable.marker_pink);
-        shape.setBounds(0, 5, bmpText.getWidth(), bmpText.getHeight());
+        Drawable shape = context.getResources().getDrawable(R.drawable.marker_newpink);
+        shape.setBounds(0, 0, bmpText.getWidth(), bmpText.getHeight());
         shape.draw(canvasText);
         if(text!=null){
             String minsText = context.getString(R.string.min).toUpperCase();
@@ -4400,6 +4405,23 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         }
         return bmpText;
+    }
+
+    private Bitmap createStoreMarker(String time) {
+        View markerLayout = getLayoutInflater().inflate(R.layout.store_marker_layout, null);
+
+        ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
+        TextView markerRating = (TextView) markerLayout.findViewById(R.id.marker_text);
+        markerImage.setImageResource(R.drawable.marker_newpink);
+        markerRating.setText(time);
+
+        markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
+
+        final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        markerLayout.draw(canvas);
+        return bitmap;
     }
 
     public Bitmap getArriveTextBitmap(final Context context, String text, final int fontSize) {

@@ -1,15 +1,18 @@
 package com.inride.android.RideIssueSupport;
 
+import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
@@ -23,6 +26,7 @@ import org.json.JSONObject;
 
 import java.util.HashMap;
 
+import com.inride.android.Account.AccountActivity;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.SettleUserDebt;
 import com.inride.android.R;
@@ -194,9 +198,10 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
                             int flag = jObj.getInt("flag");
 
                             if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-                                finish();
-                                overridePendingTransition(R.anim.left_in, R.anim.left_out);
-                                Toast.makeText(mContext, "submitted", Toast.LENGTH_SHORT).show();
+                                editTextMessage.setText("");
+                                dialoLogout();
+
+
                             } else {
                                 finish();
                                 Toast.makeText(mContext, "Something went wrong", Toast.LENGTH_SHORT).show();
@@ -219,6 +224,28 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
                 e.printStackTrace();
             }
         }
+    }
+
+    private void dialoLogout() {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_submit_issue);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+
+
+        TextView btn_ok = dialog.findViewById(R.id.btn_ok);
+
+        btn_ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                finish();
+                overridePendingTransition(R.anim.left_in, R.anim.left_out);
+            }
+        });
+
+        dialog.show();
     }
 
 }

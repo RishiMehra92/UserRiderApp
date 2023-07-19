@@ -17,6 +17,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ import com.inride.android.common.Preferences;
 import com.inride.android.requestModel.RequestDeleteAddress;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.Constants;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -149,20 +151,34 @@ public class SavedLocationListAdapter extends RecyclerView.Adapter<SavedLocation
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                String   currentLatitude =  Preferences.get(context,Preferences.KEY_LATITUDE) ;
+                String   currentLongitude=  Preferences.get(context,Preferences.KEY_LONGITUDE) ;
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
                 RequestDeleteAddress requestDeleteAddress = new RequestDeleteAddress();
                 requestDeleteAddress.setAccess_token(Preferences.get(context,Preferences.ACCESS_TOKEN));
                 requestDeleteAddress.setAddress_id( mRecentSearchModel.getId()+"");
                 requestDeleteAddress.setOperator_token(MyApplication.getInstance().getString(R.string.operator_token));
                 requestDeleteAddress.setClient_id("EEBUOvQq7RRJBxJm");
-                Log.i("callAddAddress-Prams", "" +requestDeleteAddress.toString());
-                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 requestDeleteAddress.setLocale(local);
+                requestDeleteAddress.setApp_version(String.valueOf(MyApplication.getInstance().appVersion()));
+                requestDeleteAddress.setLogin_type(String.valueOf(0));
+                requestDeleteAddress.setDevice_type(String.valueOf(0));
+                requestDeleteAddress.setLatitude(currentLatitude);
+                requestDeleteAddress.setLongitude(currentLongitude);
+                Log.i("callAddAddress-Prams", "" +requestDeleteAddress.toString());
+                Gson gson = new Gson();
+                String successResponsesa = gson.toJson(requestDeleteAddress);
                 Call<JsonObject> resultCall = apiInterface.deleteAddress(requestDeleteAddress);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try{
+                            Gson gson = new Gson();
+                            String successResponse = gson.toJson(response.body());
+
+
+
                             if(response.code() == 200){
                                 com.inride.android.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getId(),"Saved");
                                 ((SavedLocationActivity)context).callFetchAddress();

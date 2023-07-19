@@ -251,7 +251,7 @@ public class AccountActivity extends BaseActivity {
             int as = Integer.parseInt(Preferences.get(this,Preferences.EmailVerify));
             if (as==1){
                 buttonVerify.setVisibility(View.GONE);
-                 imgVerified.setVisibility(View.VISIBLE);
+                imgVerified.setVisibility(View.VISIBLE);
             }
             else{
                 buttonVerify.setVisibility(View.VISIBLE);
@@ -411,8 +411,8 @@ public class AccountActivity extends BaseActivity {
                         } else if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
                             Preferences.clearPreference(AccountActivity.this);
                             Intent in = new Intent(AccountActivity.this, SplashScreenActivity.class);
-                             startActivity(in);
-                             finishAffinity();
+                            startActivity(in);
+                            finishAffinity();
                         } else {
                             Toast.makeText(AccountActivity.this,  AccountActivity.this.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                         }
@@ -571,11 +571,11 @@ public class AccountActivity extends BaseActivity {
                             Preferences.save(mContext, Preferences.EmailVerify, String.valueOf(emailVerificationStatus));
 
                             setProfileData();
-                          //  String userImage = jObj.optString("user_image", Data.userData.userImage);
-                          //  String countryCode = jObj.optString(Constants.KEY_COUNTRY_CODE, Data.userData.getCountryCode());
-                          //  if(!countryCode.contains("+")){
-                           //     countryCode = "+"+countryCode;
-                          //  }
+                            //  String userImage = jObj.optString("user_image", Data.userData.userImage);
+                            //  String countryCode = jObj.optString(Constants.KEY_COUNTRY_CODE, Data.userData.getCountryCode());
+                            //  if(!countryCode.contains("+")){
+                            //     countryCode = "+"+countryCode;
+                            //  }
 
                         }
 

@@ -7,6 +7,6 @@
         android:color="@color/greyview"/>
     <corners android:topLeftRadius="@dimen/_5sdp"
         android:topRightRadius="@dimen/_5sdp"
-        android:bottomLeftRadius="@dimen/_4sdp"
-        android:bottomRightRadius="@dimen/_4sdp"/>
+        android:bottomLeftRadius="@dimen/_5sdp"
+        android:bottomRightRadius="@dimen/_5sdp"/>
 </shape>

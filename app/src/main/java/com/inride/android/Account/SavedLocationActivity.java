@@ -26,6 +26,7 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import com.google.gson.Gson;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.fetchaddress.FetchAddress;
 import com.inride.android.Models.fetchaddress.SavedAddress;
@@ -117,9 +118,8 @@ public class SavedLocationActivity extends BaseActivity {
                                 shimmer_view_container.setVisibility(View.GONE);
                             }
                         },1000);
-
-
-
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
                         try{
                             if(response.body().getFlag() == 200){
 

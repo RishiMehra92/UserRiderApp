@@ -17,6 +17,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
 import com.inride.android.Account.AccountActivity;
@@ -175,15 +176,21 @@ public class AddedPlaceAdapter extends RecyclerView.Adapter<AddedPlaceAdapter.Ho
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                String   currentLatitude =  Preferences.get(context,Preferences.KEY_LATITUDE) ;
+                String   currentLongitude=  Preferences.get(context,Preferences.KEY_LONGITUDE) ;
 
                 RequestDeleteAddress requestDeleteAddress = new RequestDeleteAddress();
                 requestDeleteAddress.setAccess_token(Preferences.get(context,Preferences.ACCESS_TOKEN));
                 requestDeleteAddress.setAddress_id( mRecentSearchModel.getAddressID()+"");
                 requestDeleteAddress.setOperator_token(MyApplication.getInstance().getString(R.string.operator_token));
                 requestDeleteAddress.setClient_id("EEBUOvQq7RRJBxJm");
-
-                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 requestDeleteAddress.setLocale(local);
+                requestDeleteAddress.setApp_version(String.valueOf(MyApplication.getInstance().appVersion()));
+                requestDeleteAddress.setLogin_type(String.valueOf(0));
+                requestDeleteAddress.setDevice_type(String.valueOf(0));
+                requestDeleteAddress.setLatitude(currentLatitude);
+                requestDeleteAddress.setLongitude(currentLongitude);
 
                 Log.i("callAddAddress-Prams", "" + requestDeleteAddress);
 
@@ -192,6 +199,8 @@ public class AddedPlaceAdapter extends RecyclerView.Adapter<AddedPlaceAdapter.Ho
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try{
+                            Gson gson = new Gson();
+                            String successResponse = gson.toJson(response.body());
                             if(response.code() == 200){
                                 com.inride.android.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
                                 ((AccountActivity)context).setLocalList();
