@@ -23,6 +23,7 @@ import com.inride.android.Utils.MyApplication;
 import com.inride.android.adapters.ChatAdapter;
 import com.inride.android.adapters.ShortMessageAdapter;
 import com.inride.android.common.Preferences;
+import com.inride.android.common.Utils;
 import com.inride.android.socketcode.SocketConstant;
 import com.inride.android.socketcode.SocketManager;
 import com.squareup.picasso.Picasso;
@@ -58,6 +59,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
     List<ChatListModel> mMessageList = new ArrayList<>();
     String threadId = "";
     String userImage;
+    String vehicle_detail;
     CircleImageView profile_image ;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +70,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         customerName = getIntent().getStringExtra("customerName");
         reciverIDName = getIntent().getStringExtra("DriverID");
         userImage = getIntent().getStringExtra("userImage");
+        vehicle_detail = getIntent().getStringExtra("vehicle_detail");
 
         profile_image = findViewById(R.id.profile_image);
 
@@ -122,7 +125,8 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         }));
 
         init();
-
+        txt_userDetail.setText(vehicle_detail);
+        etMessage.requestFocus();
             Picasso.get()
                     .load(userImage)
                     .error(R.drawable.ic_profile)
@@ -146,12 +150,13 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         shortMessageAdapter = new ShortMessageAdapter(message,this);
         recyclerview_shortMessage.setAdapter(shortMessageAdapter);
 
-
+        Utils.showKeyboard(this, etMessage);
     }
 
     private void init(){
         txt_userName = findViewById(R.id.txt_userName);
         txt_userDetail = findViewById(R.id.txt_userDetail);
+
         etMessage = findViewById(R.id.etMessage);
         rr_sendMsg = findViewById(R.id.rr_sendMsg);
         recyclerview_shortMessage = findViewById(R.id.recyclerview_shortMessage);

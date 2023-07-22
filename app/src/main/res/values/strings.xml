@@ -1299,8 +1299,8 @@
     <string name="your_driver_information_will_appear_soon">Your Driver Information will Appear soon….</string>
     <string name="change_destination">Change Destination</string>
 
-    <string name="arriving_in">Arriving in %s min</string>
-    <string name="reaching_in">Reaching destination in %s min</string>
+    <string name="arriving_in">Arriving in few min</string>
+    <string name="reaching_in">Reaching destination in few min</string>
     <string name="current_location">Current Location</string>
     <string name="get_a_fast_ride">Get a fast and convenient ride!</string>
     <string name="cancellation">Cancellation</string>

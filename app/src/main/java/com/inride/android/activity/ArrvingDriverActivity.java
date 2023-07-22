@@ -366,6 +366,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 in.putExtra("customerID",lastEngagementInfo.getUserId()+"");
                 in.putExtra("DriverID",lastEngagementInfo.getDriverId()+"");
                 in.putExtra("customerName",lastEngagementInfo.getUserName()+"");
+                in.putExtra("vehicle_detail",lastEngagementInfo.getVehicleName()+"."+lastEngagementInfo.getDriverCarNo());
                 in.putExtra("userImage",userimage);
                 startActivity(in);
             }
@@ -1137,6 +1138,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         TextView btnBack=dialogUpdateFareOffer.findViewById(R.id.btnBack);
         TextView buttonConfirmRequest=dialogUpdateFareOffer.findViewById(R.id.buttonConfirmRequest);
         TextView tvCurrency=dialogUpdateFareOffer.findViewById(R.id.tvCurrency);
+        TextView txtfare=dialogUpdateFareOffer.findViewById(R.id.txtfare);
+        txtfare.setText(getString(R.string.update_fare));
 
         EditText etOfferPrice=dialogUpdateFareOffer.findViewById(R.id.etOfferPrice);
 
@@ -1246,9 +1249,22 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions.anchor(0.5f, 0.5f);
         markerOptions.zIndex(2.0f);
         markerOptions.icon(BitmapDescriptorFactory.fromBitmap(
-                getArriveTextBitmap(mContext, "Arrived by "+Time_toReac+" min", 15)));
+                getArriveTextBitmapSvg(mContext, "Arrived by "+Time_toReac+" min", 15)));
         // markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_destination_marler));
         return map.addMarker(markerOptions);
+    }
+    private Bitmap getArriveTextBitmapSvg(final Context context, String text, final int fontSize) {
+        View markerLayout = getLayoutInflater().inflate(R.layout.arrived_marker_layout, null);
+        ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
+        TextView markerRating = (TextView) markerLayout.findViewById(R.id.marker_text);
+        markerImage.setImageResource(R.drawable.ic_arrived_marker);
+        markerRating.setText(text);
+        markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
+        final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        markerLayout.draw(canvas);
+        return bitmap;
     }
     public Bitmap getArriveTextBitmap(final Context context, String text, final int fontSize) {
 // ic_centre_pin_big
@@ -1292,9 +1308,24 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions.position(latLng);
         markerOptions.anchor(0.5f, 0.5f);
         markerOptions.zIndex(2.0f);
-        markerOptions.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, Time_toReac, 16)));
+       // markerOptions.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, Time_toReac, 16)));
+        markerOptions.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(Time_toReac)));
         //  markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker));
         return map.addMarker(markerOptions);
+    }
+
+    private Bitmap createStoreMarker(String time) {
+        View markerLayout = getLayoutInflater().inflate(R.layout.store_marker_layout, null);
+        ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
+        TextView markerRating = (TextView) markerLayout.findViewById(R.id.marker_text);
+        markerImage.setImageResource(R.drawable.marker_newpink);
+        markerRating.setText(time);
+        markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
+        final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        markerLayout.draw(canvas);
+        return bitmap;
     }
 
     public Bitmap getTextBitmap(final Context context, String text, final int fontSize) {

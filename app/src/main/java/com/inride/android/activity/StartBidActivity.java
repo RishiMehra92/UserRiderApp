@@ -26,6 +26,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -106,7 +107,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     double destinationLongitude = 0.0;
     String destinationName = "";
     String distanceValue = "";
-     String sourceName = "";
+    String sourceName = "";
     String currency = "";
     ApiInterface apiInterface;
     SupportMapFragment mapFragment;
@@ -126,7 +127,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     Boolean  fromStartBid = false;
     UserCurrentStatus userCurrentStatus;
 
-
+    String rideTime,driverEta;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -198,6 +199,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             customer_vat = getIntent().getIntExtra("customer_vat",0);
             fromStartBid = getIntent().getBooleanExtra("fromStartBid",false);
             isFromFindDriver = getIntent().getBooleanExtra("isFromFindDriver",false);
+            rideTime = getIntent().getStringExtra("ride_time");
+            driverEta = getIntent().getStringExtra("driver_eta_time");
+
+
 
             if(isFromFindDriver){
                 sessionId = getIntent().getIntExtra("sessionId",0);
@@ -274,8 +279,12 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16));
-        addCustomerMarker(addCustomerPointA(mMap,new LatLng(sourceLatitude,sourceLongitude),"A"));
-        addCustomerMarker(addCustomerPointA(mMap,new LatLng(destinationLatitude,destinationLongitude),"B"));
+
+        addCustomerMarker(addCustomerPointB(mMap,new LatLng(destinationLatitude,destinationLongitude),rideTime));
+
+        addCustomerMarker(addCustomerPointA(mMap,new LatLng(sourceLatitude,sourceLongitude),driverEta));
+
+
     }
 
 
@@ -438,7 +447,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             loadingAnimation.setVisibility(View.VISIBLE);
                         }
                     });
-                     isGetMoreDriverVisible = isGetMoreDriverVisible + 1;
+                    isGetMoreDriverVisible = isGetMoreDriverVisible + 1;
                     if(isGetMoreDriverVisible > 30){
                         if(driverListDialog != null){
                             //callCancelRequest(3);
@@ -956,9 +965,18 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         poolMarkerOptionEnd.position(latLng);
         poolMarkerOptionEnd.zIndex(2.0f);
         // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
-        poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
+       /* poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
                 getArriveTextBitmap(
-                        StartBidActivity.this, "Arrived by "+time, 15)));
+                        StartBidActivity.this, "Arrived by "+time, 15))); */
+        if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
+            poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, "B", 12)));
+
+        }else{
+            poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
+                    getArriveTextBitmapSvg(
+                            StartBidActivity.this, "Arrived by "+time, 15)));
+        }
+
 
         return map.addMarker(poolMarkerOptionEnd);
     }
@@ -968,10 +986,45 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         poolMarkerOptionStart.title("Pickup location");
         poolMarkerOptionStart.position(latLng);
         poolMarkerOptionStart.zIndex(2.0f);
-        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 12)));
+        //  poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 12)));
+        if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
+            poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, "A", 12)));
+        }else{
+            poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(time)));
+        }
+
 
         return map.addMarker(poolMarkerOptionStart);
     }
+
+    private Bitmap createStoreMarker(String time) {
+        View markerLayout = getLayoutInflater().inflate(R.layout.store_marker_layout, null);
+        ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
+        TextView markerRating = (TextView) markerLayout.findViewById(R.id.marker_text);
+        markerImage.setImageResource(R.drawable.marker_newpink);
+        markerRating.setText(time);
+        markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
+        final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        markerLayout.draw(canvas);
+        return bitmap;
+    }
+
+    private Bitmap getArriveTextBitmapSvg(final Context context, String text, final int fontSize) {
+        View markerLayout = getLayoutInflater().inflate(R.layout.arrived_marker_layout, null);
+        ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
+        TextView markerRating = (TextView) markerLayout.findViewById(R.id.marker_text);
+        markerImage.setImageResource(R.drawable.ic_arrived_marker);
+        markerRating.setText(text);
+        markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
+        final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        markerLayout.draw(canvas);
+        return bitmap;
+    }
+
 
     public static Bitmap getArriveTextBitmap(final Context context, String text, final int fontSize) {
 // ic_centre_pin_big

@@ -4272,7 +4272,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         poolMarkerOptionEnd.zIndex(2.0f);
         // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
         poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
-                getArriveTextBitmap(mContext, "Arrived by "+time, 15)));
+                getArriveTextBitmapSvg(mContext, "Arrived by "+time, 15)));
 
         return map.addMarker(poolMarkerOptionEnd);
     }
@@ -4409,15 +4409,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     private Bitmap createStoreMarker(String time) {
         View markerLayout = getLayoutInflater().inflate(R.layout.store_marker_layout, null);
-
         ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
         TextView markerRating = (TextView) markerLayout.findViewById(R.id.marker_text);
         markerImage.setImageResource(R.drawable.marker_newpink);
         markerRating.setText(time);
-
         markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
-
+        final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        markerLayout.draw(canvas);
+        return bitmap;
+    }
+    private Bitmap getArriveTextBitmapSvg(final Context context, String text, final int fontSize) {
+        View markerLayout = getLayoutInflater().inflate(R.layout.arrived_marker_layout, null);
+        ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
+        TextView markerRating = (TextView) markerLayout.findViewById(R.id.marker_text);
+        markerImage.setImageResource(R.drawable.ic_arrived_marker);
+        markerRating.setText(text);
+        markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
         final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         markerLayout.draw(canvas);
@@ -4707,6 +4717,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 i.putExtra("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
                                 i.putExtra("promo_to_apply", "-1");
                                 i.putExtra("ride_time", mRegionObj.getRideTime()+"");
+                                i.putExtra("driver_eta_time", mRegionObj.getNearestDriverEta()+"");
                                 i.putExtra("op_drop_longitude", destinationLongitude);
                                 i.putExtra("longitude", sourceLongitude );
                                 i.putExtra("maxFare", ((double) mRegionObj.getMaxFare()) );

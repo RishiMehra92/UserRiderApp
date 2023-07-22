@@ -50,7 +50,7 @@
             android:name=".activity.ChatActivity"
             android:exported="true"
             android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="stateVisible">
 
             <!--
             <intent-filter>

@@ -20,7 +20,7 @@
          android:layout_width="match_parent"
          android:layout_height="wrap_content"
          android:layout_marginBottom="@dimen/_10sdp"
-          android:orientation="vertical">
+         android:orientation="vertical">
 
           <RelativeLayout
               android:layout_width="match_parent"
@@ -69,15 +69,15 @@
           </androidx.recyclerview.widget.RecyclerView>
 
      </LinearLayout>
-  <com.airbnb.lottie.LottieAnimationView
-    android:id="@+id/loadingAnimation"
-    android:layout_width="@dimen/_100sdp"
-    android:layout_height="@dimen/_100sdp"
-    android:layout_centerInParent="true"
-    android:layout_gravity="center"
-    app:lottie_autoPlay="true"
-    app:lottie_loop="true"
-    app:lottie_rawRes="@raw/loading_driver"/>
+     <com.airbnb.lottie.LottieAnimationView
+         android:id="@+id/loadingAnimation"
+         android:layout_width="@dimen/_100sdp"
+         android:layout_height="@dimen/_100sdp"
+         android:layout_centerInParent="true"
+         android:layout_gravity="center"
+         app:lottie_autoPlay="true"
+         app:lottie_loop="true"
+         app:lottie_rawRes="@raw/loading_driver"/>
 
 
 
