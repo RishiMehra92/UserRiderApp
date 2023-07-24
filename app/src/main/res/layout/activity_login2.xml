@@ -70,7 +70,7 @@
                     android:fontFamily="@font/ubermovetextregular"
                     android:gravity="center_vertical"
                     android:inputType="phone"
-                    android:maxLength="10"
+                    android:maxLength="14"
                     android:maxLines="1"
                     android:paddingStart="35dp"
                     android:paddingEnd="10dp"

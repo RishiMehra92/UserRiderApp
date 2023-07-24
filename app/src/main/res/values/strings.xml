@@ -759,7 +759,7 @@
 
     <string name="faqs">FAQs</string>
     <string name="mins">mins</string>
-    <string name="min">min</string>
+    <string name="min"> min</string>
     <string name="please_enter_one_alphabet">Please enter at least one alphabet</string>
     <string name="please_enter_email">Please enter email id</string>
     <string name="please_enter_phone_number">Please enter phone number</string>
@@ -1300,7 +1300,11 @@
     <string name="change_destination">Change Destination</string>
 
     <string name="arriving_in">Arriving in few min</string>
+    <string name="arriving_in_time">Arriving in </string>
+
     <string name="reaching_in">Reaching destination in few min</string>
+    <string name="reaching_in_time">Reaching destination in </string>
+
     <string name="current_location">Current Location</string>
     <string name="get_a_fast_ride">Get a fast and convenient ride!</string>
     <string name="cancellation">Cancellation</string>

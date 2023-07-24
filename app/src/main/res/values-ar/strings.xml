@@ -1231,11 +1231,12 @@
     <string name="change_destination">تغير الوجهة</string>
     <string name="arriving_in">السائق سيصل خلال %s دقائق</string>
     <string name="reaching_in">ستصل وجهتك خلال %s دقائق</string>
+    <string name="reaching_in_time">ستصل وجهتك خلال </string>
 
     <string name="current_location">الموقع الحالي</string>
     <string name="your_email">بريدك الالكتروني</string>
 
-
+    <string name="arriving_in_time">السائق سيصل خلال </string>
     <string name="no_ticket">لا توجد مشكلة لعرضها هنا، نحن سعداء أن كل شيء على ما يرام</string>
 
     <string name="status_pending">الحالة: معلقة</string>

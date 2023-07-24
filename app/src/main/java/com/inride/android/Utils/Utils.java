@@ -2,6 +2,7 @@ package com.inride.android.Utils;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.View;
@@ -23,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.inride.android.Models.hometab.Datum;
+import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.picker.Country;
 import com.inride.android.picker.CountryPicker;
@@ -48,6 +50,31 @@ public class Utils {
         InputMethodManager inputMethodManager = (InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);
         inputMethodManager.showSoftInput(editText, InputMethodManager.SHOW_FORCED);
     }
+
+
+    public static void logoutUser(Context context, Activity activity) {
+        try {
+            Preferences.clearPreference(context);
+
+            activity.runOnUiThread(new Runnable() {
+
+                @Override
+                public void run() {
+                    Intent intent = new Intent(context, SessionExpiredActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    context.startActivity(intent);
+                    activity.finish();
+                }
+            });
+
+            //TODO commented branch.io
+//            Branch.getInstance(cont).logout();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
 
 
     public static String retrieveOTPFromSMS(String message){

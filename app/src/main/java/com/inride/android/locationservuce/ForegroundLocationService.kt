@@ -93,7 +93,7 @@ class ForegroundLocationService : Service() {
         } else {
 
             isServiceStarted = true
-            startLocationService("Location Fetching")
+          //  startLocationService("Location Fetching")
 
             LocationHelper().startListeningUserLocation(
                 this, object : MyLocationListener {
@@ -105,7 +105,7 @@ class ForegroundLocationService : Service() {
                                 "Location Received! " + it.latitude + " " + it.longitude
                             );
 
-                            startLocationService(""+it.latitude.toString()+","+it.longitude.toString())
+                         //   startLocationService(""+it.latitude.toString()+","+it.longitude.toString())
 
                            var  locationModel = LocationModel(this@ForegroundLocationService);
                             locationModel.latitude = it.latitude.toString()

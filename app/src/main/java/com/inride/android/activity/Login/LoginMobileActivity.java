@@ -17,6 +17,7 @@ import android.content.pm.PackageManager;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.telephony.PhoneNumberFormattingTextWatcher;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -160,9 +161,24 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
             }
         });
 
-        editTextPhoneNumber.addTextChangedListener(new TextWatcher() {
+        editTextPhoneNumber.addTextChangedListener(new PhoneNumberFormattingTextWatcher() {
+
+            private boolean backspacingFlag = false;
+            //we need to block the :afterTextChanges method to be called again after we just replaced the EditText text
+            private boolean editedFlag = false;
+            //we need to mark the cursor position and restore it after the edition
+            private int cursorComplement;
+
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                //we store the cursor local relative to the end of the string in the EditText before the edition
+                cursorComplement = s.length()-editTextPhoneNumber.getSelectionStart();
+                //we check if the user ir inputing or erasing a character
+                if (count > after) {
+                    backspacingFlag = true;
+                } else {
+                    backspacingFlag = false;
+                }
 
             }
 
@@ -173,6 +189,44 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
 
             @Override
             public void afterTextChanged(Editable s) {
+
+
+                String string = s.toString();
+                //what matters are the phone digits beneath the mask, so we always work with a raw string with only digits
+                String phone = string.replaceAll("[^\\d]", "");
+
+                //if the text was just edited, :afterTextChanged is called another time... so we need to verify the flag of edition
+                //if the flag is false, this is a original user-typed entry. so we go on and do some magic
+                if (!editedFlag) {
+
+                    //we start verifying the worst case, many characters mask need to be added
+                    //example: 999999999 <- 6+ digits already typed
+                    // masked: (999) 999-999
+                    if (phone.length() >= 6 && !backspacingFlag) {
+                        //we will edit. next call on this textWatcher will be ignored
+                        editedFlag = true;
+                        //here is the core. we substring the raw digits and add the mask as convenient
+                        String ans = "(" + phone.substring(0, 3) + ") " + phone.substring(3,6) + "-" + phone.substring(6);
+                        editTextPhoneNumber.setText(ans);
+                        //we deliver the cursor to its original position relative to the end of the string
+                        editTextPhoneNumber.setSelection(editTextPhoneNumber.getText().length()-cursorComplement);
+
+                        //we end at the most simple case, when just one character mask is needed
+                        //example: 99999 <- 3+ digits already typed
+                        // masked: (999) 99
+                    } else if (phone.length() >= 3 && !backspacingFlag) {
+                        editedFlag = true;
+                        String ans = "(" +phone.substring(0, 3) + ") " + phone.substring(3);
+                        editTextPhoneNumber.setText(ans);
+                        editTextPhoneNumber.setSelection(editTextPhoneNumber.getText().length()-cursorComplement);
+                    }
+                    // We just edited the field, ignoring this cicle of the watcher and getting ready for the next
+                } else {
+                    editedFlag = false;
+                }
+
+
+
                 if(s.toString().length()>1){
                     tvError.setVisibility(View.GONE);
                     rlPhone.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color) );
@@ -186,6 +240,9 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                 }
 
 
+
+
+
             }
         });
 
@@ -195,7 +252,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         rlCountryCode.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-               // countryPicker.showDialog(getSupportFragmentManager());
+                // countryPicker.showDialog(getSupportFragmentManager());
 
                 Intent intent = new Intent(LoginMobileActivity.this, SelectCountryActivity.class);
                 startActivityForResult(intent,100);
@@ -210,7 +267,11 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                 startActivity(i);*/
 
                 Utils.hideSoftKeyboard(LoginMobileActivity.this, editTextPhoneNumber);
-                String phoneNumber = editTextPhoneNumber.getText().toString().trim();
+                //   String phoneNumber = editTextPhoneNumber.getText().toString().trim();
+
+                String mobNumber  = editTextPhoneNumber.getText().toString();
+                String phoneNumber  =  mobNumber.replaceAll("[^0-9]", "");
+
                 if(TextUtils.isEmpty(getCountryCodeSelected())){
                     Toast.makeText(LoginMobileActivity.this, getString(R.string.please_select_country_code), Toast.LENGTH_SHORT).show();
 
@@ -235,7 +296,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                         phoneNumber = Utils.retrievePhoneNumberTenChars(phoneNumber, getCountryCodeSelected());
                         if (!Utils.validPhoneNumber(phoneNumber)) {
                             editTextPhoneNumber.requestFocus();
-                           // editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));
+                            // editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));
                         } else {
                             String  phoneNumberOnly = phoneNumber;
                             phoneNumber = getCountryCodeSelected() + phoneNumber;
@@ -260,11 +321,11 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
             try {
                 // DialogPopup.showLoadingDialog(loginMobileActivity, getString(R.string.loading));
                 HashMap<String, String> params = new HashMap<>();
-              //  pdLoading.setVisibility(View.VISIBLE);
+                //  pdLoading.setVisibility(View.VISIBLE);
 
                 pdLoading_view.setVisibility(View.VISIBLE);
                 txt_continue.setVisibility(View.GONE);
-                 btnPhoneLogin.setClickable(false);
+                btnPhoneLogin.setClickable(false);
 
 
 

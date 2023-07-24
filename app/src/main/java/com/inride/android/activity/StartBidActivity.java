@@ -38,6 +38,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.arsy.maps_library.MapRipple;
+import com.bumptech.glide.request.target.SimpleTarget;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -78,6 +79,7 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -634,9 +636,13 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try {
                             JSONObject jObj = new JSONObject(response.body().toString());
+                            int flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
+                            }
+                            else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-
+                                Utils.logoutUser(mContext, StartBidActivity.this);
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -696,9 +702,18 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try {
                             JSONObject jObj = new JSONObject(response.body().toString());
+                            int flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
 
                             }
+
+
+                            if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                Utils.logoutUser(mContext, StartBidActivity.this);
+                            }
+
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
@@ -755,6 +770,25 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 getMoreOfferDialog.dismiss();
                             }
                         }
+
+                        JSONObject jObj = null;
+
+                        try {
+
+                            jObj = new JSONObject(response.body().toString());
+                            int flag = jObj.getInt("flag");
+
+                            if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                Utils.logoutUser(mContext, StartBidActivity.this);
+                            }
+
+                        } catch (JSONException e) {
+                            throw new RuntimeException(e);
+                        }
+
+
 
                     }
                     @Override

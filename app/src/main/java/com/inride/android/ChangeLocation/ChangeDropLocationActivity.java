@@ -12,6 +12,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -116,15 +117,18 @@ public class ChangeDropLocationActivity extends BaseActivity {
         //if During ride edit
         editTextSearchDestConfirm.requestFocus();
         relDestinationConfirm.setBackground(getDrawable(R.drawable.bg_menu_item_color_black));
-        Utils.showKeyboard(this, editTextSearchDestConfirm);
+      //  Utils.showKeyboard(this, editTextSearchDestConfirm);
 
-
+         ((InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE)).
+                toggleSoftInput(InputMethodManager.SHOW_FORCED, InputMethodManager.HIDE_IMPLICIT_ONLY);
 
 
 
         rr_backView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                Utils.hideKeyboard(ChangeDropLocationActivity.this);
+
                 finish();
             }
         });
@@ -244,7 +248,15 @@ public class ChangeDropLocationActivity extends BaseActivity {
         }
     }
 
-    public void setSourceTextFromAdapter(String source,String sourceType){
+    @Override
+    public void onBackPressed() {
+        super.onBackPressed();
+        Utils.hideKeyboard(ChangeDropLocationActivity.this);
+
+
+    }
+
+    public void setSourceTextFromAdapter(String source, String sourceType){
         if(sourceType.equals("source")){
             editTextSearchConfirm.setText(source);
         //    editTextSearchDestConfirm.requestFocus();

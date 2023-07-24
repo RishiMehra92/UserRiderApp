@@ -241,8 +241,11 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
 
 			builder.setWhen(when);
-			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
-			builder.setSmallIcon(R.mipmap.notification_icon);
+			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.new_notification_ic));
+			builder.setSmallIcon(R.drawable.notification_small_ic);
+
+		//	builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
+		//	builder.setSmallIcon(R.mipmap.notification_icon);
 			builder.setContentIntent(intent);
 			if(Build.VERSION.SDK_INT >= 16){
 				builder.setPriority(Notification.PRIORITY_HIGH);
@@ -289,11 +292,12 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			setPlaySound(builder, playSound);
 
 			builder.setWhen(when);
-			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
-			builder.setSmallIcon(R.mipmap.notification_icon);
+			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.new_notification_ic));
+			builder.setSmallIcon(R.mipmap.new_notification_ic);
+
 			builder.setContentIntent(intent);
 			if(Build.VERSION.SDK_INT >= 16){
-				builder.setPriority(Notification.PRIORITY_HIGH);
+				builder.setPriority(Notification.COLOR_DEFAULT);
 			}
 			Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
 			Notification notification = builder.build();
@@ -567,6 +571,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 					}else if (PushFlags.RIDE_ACCEPTED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","RIDE_ACCEPTED :");
 						callApiLoginAccessToken(this);
+						notificationManager(this, title, "" + message1, playSound);
 
 					} else if (PushFlags.UPDATE_FARE_REQUEST.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","DRIVER_ARRIVED :");
@@ -574,22 +579,25 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						notificationForUpdateFare(this,updateFaremessage);
 					}else if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","DRIVER_ARRIVED :");
+						notificationManager(this, title, "" + message1, playSound);
 						callApiLoginAccessToken(this);
+
 
 					} else if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","RIDE_STARTED :");
-						message1 = jObj.optString(KEY_MESSAGE, getString(R.string.your_ride_has_started));
-
+						String message1s = jObj.optString(KEY_MESSAGE, getString(R.string.your_ride_has_started));
+						notificationManager(this, title, "" + message1, playSound);
 						callApiLoginAccessToken(this);
 
 					} else if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","RIDE_ENDED :"+jObj.get("total_fare"));
 						Preferences.save(this,Preferences.LAST_ENGAGEMENT_DATA,"");
-
+						notificationManager(this, title, "" + message1, playSound);
 						callApiLoginAccessToken(this);
 
 
 					} else if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
+						notificationManager(this, title, "" + message1, playSound);
 						//Prefs.with(this).save(KEY_SP_LAST_OPENED_CLIENT_ID, Config.getAutosClientId());
 					} else if (PushFlags.WAITING_STARTED.getOrdinal() == flag
 							|| PushFlags.WAITING_ENDED.getOrdinal() == flag) {

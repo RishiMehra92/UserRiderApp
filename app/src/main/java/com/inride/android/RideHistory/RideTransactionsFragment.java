@@ -47,6 +47,7 @@ import com.inride.android.Models.rideHistory.RideHistoryModel;
 import com.inride.android.R;
 import com.inride.android.RideHistory.RideDetail.RideDetailActivity;
 import com.inride.android.Utils.MyApplication;
+import com.inride.android.Utils.Utils;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.android.activity.HomeActivity;
 import com.inride.android.activity.SessionExpiredActivity;
@@ -226,10 +227,11 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 						},1000);
 
 						swipeRefreshLayout.setRefreshing(false);
-						if(upcomingRideResponse.code()==401){
+						if(upcomingRideResponse.code()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+								upcomingRideResponse.code()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 							loading = false;
-							logoutUser();
-						}else{
+							Utils.logoutUser(mContext,getActivity());
+						} else{
 							mHandler.postDelayed(new Runnable() {
 								@Override
 								public void run() {
@@ -288,37 +290,10 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 
 				@Override
 				public void run() {
-
-
 					Intent intent = new Intent(mContext, SessionExpiredActivity.class);
 					intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 					mContext.startActivity(intent);
 					activity.finish();
-
-					/*AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
-					builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
-					builder.setCancelable(false);
-					builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
-						@Override
-						public void onClick(DialogInterface dialog, int which) {
-							try {
-								dialog.dismiss();
-								Intent intent = new Intent(mContext, SplashScreenActivity.class);
-								intent.putExtra("no_anim", "yes");
-								mContext.startActivity(intent);
-								activity.finish();
-								activity.overridePendingTransition(
-										R.anim.left_in,
-										R.anim.left_out);
-							} catch (Exception e) {
-								Log.i("excption logout",
-										e.toString());
-							}
-						}
-					});
-
-					AlertDialog alertDialog = builder.create();
-					alertDialog.show();*/
 				}
 			});
 
