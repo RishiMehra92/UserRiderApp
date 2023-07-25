@@ -100,6 +100,10 @@ public interface ApiInterface {
     @POST("/v8/customer/delete_account")
     Call<LogouResponse> DeleteAccount(@FieldMap Map<String, String> params);
 
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/update_location")
+    Call<JsonObject> UpdateLocationAPI(@FieldMap Map<String, String> params);
+
 
     @GET("/routed-car/route/v1/driving/{srcLng},{srcLat};{destLng},{destLat}")
     Call<JsonObject> createPolyLine(@Path("srcLng") String srcLng, @Path("srcLat") String srcLat, @Path("destLng") String destLng, @Path("destLat") String srdestLatcLat,

@@ -407,7 +407,7 @@
 
     </LinearLayout>
 
-    <LinearLayout
+    <RelativeLayout
         android:id="@+id/llConfirmSearchView"
         android:layout_below="@+id/llTopConfirm"
         android:visibility="visible"
@@ -420,11 +420,14 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerAutoCompleteSearch"
+            android:layout_above="@+id/rr_continue"
             android:layout_width="match_parent"
             android:background="@color/white"
-            android:layout_height="wrap_content"/>
+            android:layout_height="match_parent"/>
 
-    </LinearLayout>
+
+
+    </RelativeLayout>
 
 
 
@@ -445,6 +448,16 @@
         android:visibility="gone"
         android:background="@drawable/button_capsule"
         android:textSize="@dimen/_14sdp" />
+
+    <ProgressBar
+        android:id="@+id/pdLoading"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_centerInParent="true"
+        android:tag="@string/dont_touch_me"
+        android:visibility="gone"
+        android:theme="@style/progressBarBlue"
+        />
 
 
 

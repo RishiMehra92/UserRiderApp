@@ -4,18 +4,22 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -25,24 +29,26 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
+import com.inride.android.HomeUtil;
 import com.inride.android.LocaleHelper;
 import com.inride.android.Models.LoginOtp.LastEngagementInfo;
-import com.inride.android.NewSchedule.SchedulePlacePicker;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
+import com.inride.android.activity.ArrvingDriverActivity;
 import com.inride.android.activity.BaseActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.common.Utils;
-import com.inride.android.home.placepicker.MapType;
 import com.inride.android.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
 import com.inride.android.responseModel.autocompleteResponse.Prediction;
 import com.inride.android.responseModel.placeDetail.PlaceDetailsResponse;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
 
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -59,7 +65,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
     RelativeLayout relDestinationConfirm;
 
     LinearLayout llConfirmSetOnMapSource;
-    LinearLayout llConfirmSearchView;
+    RelativeLayout llConfirmSearchView;
     ImageView imgConfirmLine2;
     ImageView imgConfirmLine;
     LinearLayout llConfirmRecent,imgSetOnMapSourceConfirm,imgSetOnMapDestinationConfirm;
@@ -68,7 +74,8 @@ public class ChangeDropLocationActivity extends BaseActivity {
     AppCompatActivity appCompatActivity ;
     LastEngagementInfo lastEngagementInfo;
     RelativeLayout rr_backView;
-
+    private ApiInterface apiInterface;
+    ProgressBar pdLoading;
     @Override
     protected void onResume() {
         super.onResume();
@@ -96,7 +103,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
         ll_recentAdd =  findViewById(R.id.ll_recentAdd);
         ll_saveAdd =  findViewById(R.id.ll_saveAdd);
         llConfirmRecent =  findViewById(R.id.llConfirmRecent);
-
+        apiInterface = ApiClient.getClient().create(ApiInterface.class);
         tvConfirmSavedPlace =  findViewById(R.id.textViewSavedPlaces);
         textScheduleTimeDate =  findViewById(R.id.tvToolbarTitle);
         tvConfirmRecentAddresses =  findViewById(R.id.textViewRecentAddresses);
@@ -112,14 +119,15 @@ public class ChangeDropLocationActivity extends BaseActivity {
         relDestinationConfirm = findViewById(R.id.relDestinationConfirm);
         editTextSearchConfirm = findViewById(R.id.editTextSearchConfirm);
         editTextSearchDestConfirm = findViewById(R.id.editTextSearchDestConfirm);
+        pdLoading = findViewById(R.id.pdLoading);
 
 
         //if During ride edit
         editTextSearchDestConfirm.requestFocus();
         relDestinationConfirm.setBackground(getDrawable(R.drawable.bg_menu_item_color_black));
-      //  Utils.showKeyboard(this, editTextSearchDestConfirm);
+        //  Utils.showKeyboard(this, editTextSearchDestConfirm);
 
-         ((InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE)).
+        ((InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE)).
                 toggleSoftInput(InputMethodManager.SHOW_FORCED, InputMethodManager.HIDE_IMPLICIT_ONLY);
 
 
@@ -189,7 +197,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
         imgSetOnMapDestinationConfirm.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-              //  setOnMapDestinationClick();
+                //  setOnMapDestinationClick();
             }
         });
 
@@ -198,7 +206,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
     public void setOnMapDestinationClick(){
         Intent in = new Intent(ChangeDropLocationActivity.this,PickupDropAddSelectActivity.class);
         in.putExtra("isPickUp",false);
-        startActivity(in);
+        startActivityForResult(in, 101);
         //finish();
     }
 
@@ -248,6 +256,90 @@ public class ChangeDropLocationActivity extends BaseActivity {
         }
     }
 
+    private void updateLocation(String drop_lat, String drop_long, String description) {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_user_changelocation);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView btnBack = dialog.findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+
+            }
+        });
+
+        TextView brnOK = dialog.findViewById(R.id.brnOK);
+
+        brnOK.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                updatelocAPI(drop_lat,drop_long,description);
+            }
+        });
+
+        dialog.show();
+
+    }
+
+    public void updatelocAPI(String drop_lat, String drop_long, String description) {
+        if(MyApplication.getInstance().isOnline()) {
+            String access_token =    Preferences.get(ChangeDropLocationActivity.this, Preferences.ACCESS_TOKEN);
+            HashMap<String, String> params = new HashMap<>();
+            params.put("access_token", access_token);
+            params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+            params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+            params.put("new_location_latitude", drop_lat);
+            params.put("new_location_longitude", drop_long);
+            params.put("update_location_name", description);
+            params.put("engagement_id",""+lastEngagementInfo.getEngagementId());
+            new HomeUtil().putDefaultParams(params);
+            Log.i("Updatelocation-Prams", "" + new JSONObject(params));
+            pdLoading.setVisibility(View.VISIBLE);
+            Call<JsonObject> resultCall = apiInterface.UpdateLocationAPI(params);
+            resultCall.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    try {
+                        pdLoading.setVisibility(View.GONE);
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
+                        JSONObject jObj = new JSONObject(successResponse);
+                        int   flag = jObj.getInt("flag");
+                        if (flag==200){
+                            Intent in = new Intent();
+                            in.putExtra("loc",description);
+                            in.putExtra("drop_lat",drop_lat);
+                            in.putExtra("drop_long",drop_long);
+
+                            setResult(101,in);
+                            finish();
+                        }
+                        else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, ChangeDropLocationActivity.this);
+                        }
+
+
+                    } catch (Exception exception) {
+                        exception.printStackTrace();
+                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                }
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                    // pdLoading.setVisibility(View.GONE);
+                    Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+    }
+
     @Override
     public void onBackPressed() {
         super.onBackPressed();
@@ -259,7 +351,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
     public void setSourceTextFromAdapter(String source, String sourceType){
         if(sourceType.equals("source")){
             editTextSearchConfirm.setText(source);
-        //    editTextSearchDestConfirm.requestFocus();
+            //    editTextSearchDestConfirm.requestFocus();
         }else{
             editTextSearchDestConfirm.setText(source);
             Utils.hideKeyboard(ChangeDropLocationActivity.this);
@@ -271,7 +363,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
         callFairEstimateAPI(drop_lat,drop_long,description);
     }
     private void callFairEstimateAPI(String drop_lat,String drop_long,String description){
-
+        updateLocation(drop_lat,drop_long,description);
     }
 
 

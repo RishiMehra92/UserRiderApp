@@ -169,7 +169,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				builder.setStyle(new NotificationCompat.BigTextStyle().bigText(jObj.getString("message")));
 				builder.setContentText(jObj.getString("message"));
 				builder.setTicker(jObj.getString("message"));
- 			}catch (Exception e){
+			}catch (Exception e){
 				e.printStackTrace();
 				builder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
 				builder.setContentText(message);
@@ -200,7 +200,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 
 	private void notificationOfferByDriver(Context context, String message) {
- 		try {
+		try {
 			long when = System.currentTimeMillis();
 
 			NotificationManager notificationManager = getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
@@ -244,8 +244,8 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.new_notification_ic));
 			builder.setSmallIcon(R.drawable.notification_small_ic);
 
-		//	builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
-		//	builder.setSmallIcon(R.mipmap.notification_icon);
+			//	builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
+			//	builder.setSmallIcon(R.mipmap.notification_icon);
 			builder.setContentIntent(intent);
 			if(Build.VERSION.SDK_INT >= 16){
 				builder.setPriority(Notification.PRIORITY_HIGH);

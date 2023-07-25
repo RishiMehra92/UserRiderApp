@@ -39,6 +39,7 @@ import android.graphics.Paint;
 import android.graphics.Point;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Criteria;
 import android.location.Location;
@@ -100,6 +101,7 @@ import com.google.android.gms.maps.Projection;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.CameraPosition;
 import com.google.android.gms.maps.model.Dash;
 import com.google.android.gms.maps.model.Gap;
 import com.google.android.gms.maps.model.LatLng;
@@ -2425,8 +2427,90 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if(llPlacePickerMain.getVisibility() == View.VISIBLE){
                     markerSadowImageView.setVisibility(View.VISIBLE);
                 }
+
+
+
+                CameraPosition cameraPosition = googleMap.getCameraPosition();
+                int zoomLevel = (int) cameraPosition.zoom;
+                //use zoomLevel value..
+                if (mMarkerList.size()>0){
+
+
+
+
+
+                    if(zoomLevel == 18){
+
+                        for (int i = 0; i < mMarkerList.size(); i++) {
+                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                    R.drawable.zoom_18);
+                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+
+                        }
+
+                    }else if(zoomLevel == 16) {
+                        for (int i = 0; i < mMarkerList.size(); i++) {
+                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                    R.drawable.zoom_16);
+                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+
+                        }
+                    } else if(zoomLevel == 14) {
+                        for (int i = 0; i < mMarkerList.size(); i++) {
+                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                    R.drawable.zoom_14);
+                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+
+                        }
+                    }else if(zoomLevel == 12) {
+                        for (int i = 0; i < mMarkerList.size(); i++) {
+                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                    R.drawable.zoom_12);
+                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+
+                        }
+                    }else if(zoomLevel == 10) {
+                        for (int i = 0; i < mMarkerList.size(); i++) {
+                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                    R.drawable.zoom_10);
+                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+
+                        }
+                    } else if (zoomLevel == 8){
+                        for (int i = 0; i < mMarkerList.size(); i++) {
+                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                    R.drawable.zoom_8);
+                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+
+                        }
+                    }
+                    else if (zoomLevel == 6){
+                        for (int i = 0; i < mMarkerList.size(); i++) {
+                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                    R.drawable.zoom_6);
+                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+
+                        }
+                    }
+
+                }
             }
         });
+
         mMap.setOnCameraIdleListener(new GoogleMap.OnCameraIdleListener() {
             @Override
             public void onCameraIdle() {
@@ -4071,7 +4155,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                 //changeTimeInMarkerRegion(response.body().getRegions(),0);
 
-                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                 Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
                                         R.drawable.ic_car_marker);
 
                                 if (mDriverList!= null && mDriverList.size() == 0) {
@@ -4282,7 +4366,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         poolMarkerOptionStart.title("Pickup location");
         poolMarkerOptionStart.position(latLng);
         poolMarkerOptionStart.zIndex(2.0f);
-       // poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 16)));
+        // poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 16)));
         poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(time)));
         return map.addMarker(poolMarkerOptionStart);
     }

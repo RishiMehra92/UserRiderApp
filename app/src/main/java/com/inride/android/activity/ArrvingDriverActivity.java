@@ -13,9 +13,11 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
@@ -51,6 +53,7 @@ import androidx.multidex.BuildConfig;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.gms.maps.CameraUpdate;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
@@ -184,6 +187,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     NestedScrollView nestedscroll;
     boolean fromUpdatefare = false;
     RelativeLayout rr_shareRideDetails;
+    boolean islocationUpdate = false;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -248,11 +252,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             public void onClick(View view) {
                 if(sourceLatitude != 0.0){
                     LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
-                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,13));
+                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,14));
                 }else{
                     LatLng currentLocation = new LatLng(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)),
                             Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
-                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,13));
+                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,14));
                 }
             }
         });
@@ -311,10 +315,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llDropLocationFinal.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                // Intent i = new Intent(mContext, EditLocationSearchPickupPlaceActivity.class);
+                islocationUpdate = false;
+                // Intent i = new Intentactivi(mContext, EditLocationSearchPickupPlaceActivity.class);
                 Intent i = new Intent(mContext, ChangeDropLocationActivity.class);
                 i.putExtra("screen","arrving");
-                startActivity(i);
+                i.putExtra("engagement_id", engagementID);
+                startActivityForResult(i, 101);
                 // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
             }
         });  buttonSafty.setOnClickListener(new View.OnClickListener() {
@@ -429,6 +435,18 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         });
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 101) {
+            islocationUpdate = true;
+            String sds = data.getStringExtra("loc");
+            destinationLatitude   = Double.parseDouble(data.getStringExtra("drop_lat"));
+            destinationLongitude = Double.parseDouble(data.getStringExtra("drop_long"));
+            tvDropLoc.setText(sds);
+        }
+    }
+
     public  void setPeekHeight(){
 
         new Handler().postDelayed(new Runnable() {
@@ -488,11 +506,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions1.position(driverInfo);
         markerOptions1.anchor(0.5f, 0.5f);
         markerOptions1.zIndex(HOME_MARKER_ZINDEX);
+
         if(carImageIcon != null){
-             Log.e("markerCreateNew","101");
-             markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(carImageIcon));
+            Log.e("markerCreateNew","101");
+            markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(carImageIcon));
         }else{
-       markerOptions1.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_car_marker));
+            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                    R.drawable.ic_car_marker);
+            markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(bmp));
         }
         return mMap.addMarker(markerOptions1);
         // return driverInfo.addMarkerToMap(driverInfo.getMarkerUrl(), this, map, markerOptions1);
@@ -518,8 +539,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(moveCarInitialSource,14));
 
-    }
+        //aman zoom
 
+
+    }
 
     private boolean isMyServiceRunning(Class<?> serviceClass) {
         ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
@@ -590,12 +613,16 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             destinationLongitude = lastEngagementInfo.getOpDropLongitude();
             lblVehiclePlate.setText(lastEngagementInfo.getVehicleName());
             tvPickup2.setText(lastEngagementInfo.getPickupLocationAddress());
-            tvDropLoc.setText(lastEngagementInfo.getDropLocationAddress());
+
+            if (!islocationUpdate){
+                tvDropLoc.setText(lastEngagementInfo.getDropLocationAddress());
+            }
+
             if (!fromUpdatefare){
                 textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+lastEngagementInfo.getFinal_settled_fare());
             }
 
-             generateImageToBitmap(lastEngagementInfo.getMarkerIcon());
+            generateImageToBitmap(lastEngagementInfo.getMarkerIcon());
            /*   carImageIcon = BitmapFactory.decodeResource(mContext.getResources(),
                     R.drawable.ic_car_marker);*/
 
@@ -819,7 +846,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                         String arrivingETA = getString(R.string.arriving_in_time) +" "+ total+" " + getString(R.string.min);
                                         textViewInRideState.setText(arrivingETA);
                                     } else if (currentStatus == 2) {
-                                         String reachingETA = getString(R.string.reaching_in_time) +" "+ total  +" "+ getString(R.string.min);
+                                        String reachingETA = getString(R.string.reaching_in_time) +" "+ total  +" "+ getString(R.string.min);
                                         textViewInRideState.setText(reachingETA);
                                     }
                                     double lat = mDataObj.getDouble("start_latitude");
@@ -1130,7 +1157,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try {
                             JSONObject jObj = new JSONObject(response.body().toString());
-                           int  flag = jObj.getInt("flag");
+                            int  flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
                                 Toast.makeText(mContext, jObj.getString("message"), Toast.LENGTH_SHORT).show();
                                 if(dialogOffer != null){
