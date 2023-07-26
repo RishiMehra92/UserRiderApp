@@ -1,12 +1,16 @@
 package com.inride.android.activity.Signup;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -20,6 +24,7 @@ import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.inride.android.Account.EditAccountActivity;
 import com.inride.android.R;
 import com.inride.android.Utils.Utils;
 import com.inride.android.activity.BaseActivity;
@@ -74,7 +79,19 @@ public class SignupNameActivity extends BaseActivity {
         genders.add(new Gender(3, getString(R.string.prefer_not_say)));
         ArrayAdapter<Gender> adapter = new GenderDropdownAdapter(this, R.layout.simple_spinner, genders, selectedGenderPosition);
         spinnerGender.setAdapter(adapter);
+        spinnerGender.setSelection(selectedGenderPosition,true);
+        adapter.notifyDataSetChanged();
 
+        spinnerGender.setOnTouchListener(new View.OnTouchListener(){
+
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                rlGender.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color) );
+
+                return false;
+            }
+
+        });
         spinnerGender.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
@@ -115,6 +132,22 @@ public class SignupNameActivity extends BaseActivity {
             }
         });
 
+        etName.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                if (hasFocus) {
+                    imgCross.setVisibility(View.VISIBLE);
+                    // code to execute when EditText loses focus
+                    relName.setBackgroundDrawable(ContextCompat.getDrawable(SignupNameActivity.this, R.drawable.bg_edittext_border_color) );
+                    rlGender.setBackgroundDrawable(ContextCompat.getDrawable(SignupNameActivity.this, R.drawable.bg_menu_item_color_f7_r) );
+                }else {
+                    imgCross.setVisibility(View.GONE);
+                    relName.setBackgroundDrawable(ContextCompat.getDrawable(SignupNameActivity.this, R.drawable.bg_menu_item_color_f7_r) );
+
+                }
+            }
+        });
+
         btnContinue.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -148,5 +181,31 @@ public class SignupNameActivity extends BaseActivity {
     }
 
 
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        rlGender.setBackgroundDrawable(ContextCompat.getDrawable(SignupNameActivity.this, R.drawable.bg_menu_item_color_f7_r) );
 
+        if (ev.getAction() == MotionEvent.ACTION_DOWN) {
+            View view = getCurrentFocus();
+            if (view != null && view instanceof EditText) {
+                Rect r = new Rect();
+                view.getGlobalVisibleRect(r);
+                int rawX = (int)ev.getRawX();
+                int rawY = (int)ev.getRawY();
+                if (!r.contains(rawX, rawY)) {
+                    view.clearFocus();
+                    hideKeyboard(view);
+                }
+            }
+
+        }
+
+
+
+        return super.dispatchTouchEvent(ev);
+    }
+    public void hideKeyboard(View view) {
+        InputMethodManager inputMethodManager =(InputMethodManager)getSystemService(Activity.INPUT_METHOD_SERVICE);
+        inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
+    }
 }

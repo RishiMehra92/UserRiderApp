@@ -15,6 +15,7 @@
 
         <LinearLayout
             android:id="@+id/linearLayoutMain"
+            android:layoutDirection="locale"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -24,13 +25,12 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/otpHelpText"
+                android:textDirection="locale"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_18sdp"
-                android:text="A code was sent to"
+                android:text="@string/a_code_was_sent_to"
                 android:textColor="@color/black"
-
-
                 android:textSize="@dimen/_16sdp"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:fontFamily="@font/ubermovetextregular" />
@@ -40,9 +40,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_marginTop="@dimen/_8sdp"
-                android:gravity="center"
+                android:gravity="start"
                 android:layout_marginStart="@dimen/_20sdp"
-                android:layoutDirection="ltr"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:layoutDirection="locale"
                 tools:text="9893888812"
                 android:textColor="@color/icon_tint"
                 android:textSize="@dimen/_16sdp"
@@ -55,7 +56,9 @@
                 android:layout_marginTop="@dimen/_8sdp"
                 android:gravity="center"
                 android:layout_marginStart="@dimen/_20sdp"
-                android:layoutDirection="ltr"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:layoutDirection="locale"
+                android:textDirection="locale"
                 android:text="@string/edit_phone_number"
                 android:textColor="@color/blue_new"
                 android:textSize="@dimen/_16sdp"
@@ -63,6 +66,7 @@
 
             <LinearLayout
                 android:id="@+id/llEditText"
+                android:layoutDirection="locale"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_20sdp"
@@ -74,13 +78,14 @@
                 android:layoutDirection="locale"
                 android:id="@+id/tvError"
                 android:visibility="gone"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Incorrect code"
                 android:fontFamily="@font/ubermovetextregular"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:layout_marginStart="@dimen/_24sdp"
                 android:textSize="@dimen/_14sdp"
+                android:textDirection="locale"
                 android:layout_marginEnd="@dimen/_24sdp"
                 android:textColor="@color/red_status">
 

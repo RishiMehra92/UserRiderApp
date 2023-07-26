@@ -677,9 +677,11 @@
     <string name="press_back_again_to_quit">Press back again to quit</string>
     <string name="enter_your_name">Enter your Name</string>
     <string name="enter_your_number">Enter your number</string>
+
     <string name="enter_email_id">Enter Email ID</string>
     <string name="fatafat">Grocery</string>
     <string name="fatafat_offering_name">Chat</string>
+    <string name="select_forur_a_country">Select your country</string>
     <string name="plus_add_new_address">+ Add New Address</string>
     <string name="label_sample">Name Your Location: Home / Office etc</string>
     <string name="some_error_occured_try_again">Some error occured\nTry again</string>
@@ -1378,12 +1380,14 @@
     <string name="edit_profile">Edit Profile</string>
 
     <string name="fullname">Full Name</string>
+
     <string name="gender">Gender</string>
     <string name="your_email">Your Email</string>
     <string name="tap_to_copy_code">Tap to copy code</string>
     <string name="your_promo_will_appear_here">Your promotions \nwill appear here</string>
     <string name="the_promocode_applied">The promo will be applied to your next trip</string>
     <string name="edit_phone_number">Edit Phone Number</string>
+
     <string name="how_can_help">How can we help?</string>
     <string name="what_name">Whats your name</string>
     <string name="enter_your_email">Enter your email</string>
@@ -1471,6 +1475,9 @@
     <string name="manage_saved_location">Manage favorite location</string>
     <string name="type_your_message">Type your message</string>
     <string name="edit_destination">Edit Destination</string>
+    <string name="search_for_a_country">Search for a country</string>
+    <string name="we_will_send_an_sms_code_to_verify_your_number">We will send an SMS code to verify your number.</string>
+    <string name="a_code_was_sent_to">A code was sent to</string>
 
 
 </resources>

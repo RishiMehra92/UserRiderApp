@@ -55,7 +55,7 @@ public class SignupEmailActivity extends BaseActivity {
     TextView btnContinue;
     RelativeLayout relEmail;
     ImageView imgCross;
-    TextView tvWeSent;
+    TextView tvWeSent,tvReferrealError;
     String fullname = "";
     LottieAnimationView pdLoading;
     public static final String AUTOS_CLIENT_ID = "EEBUOvQq7RRJBxJm";
@@ -65,7 +65,7 @@ public class SignupEmailActivity extends BaseActivity {
     TextInputEditText etReferralCode;
     RelativeLayout relReferral;
     ImageView imgCrossReferral;
-    TextView tvReferrealError;
+
     String phoneNumber = "";
     String countryCode = "";
 
@@ -179,6 +179,37 @@ public class SignupEmailActivity extends BaseActivity {
             }
         });
 
+        etEmail.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                if (hasFocus) {
+                    imgCross.setVisibility(View.VISIBLE);
+                    // code to execute when EditText loses focus
+                    relEmail.setBackgroundDrawable(ContextCompat.getDrawable(SignupEmailActivity.this, R.drawable.bg_edittext_border_color) );
+                    relReferral.setBackgroundDrawable(ContextCompat.getDrawable(SignupEmailActivity.this, R.drawable.bg_menu_item_color_f7_r) );
+                }else {
+                    imgCross.setVisibility(View.GONE);
+                    relEmail.setBackgroundDrawable(ContextCompat.getDrawable(SignupEmailActivity.this, R.drawable.bg_menu_item_color_f7_r) );
+                }
+            }
+        });
+
+        relReferral.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean hasFocus) {
+                if (hasFocus) {
+                    imgCrossReferral.setVisibility(View.VISIBLE);
+                    // code to execute when EditText loses focus
+                    relReferral.setBackgroundDrawable(ContextCompat.getDrawable(SignupEmailActivity.this, R.drawable.bg_edittext_border_color) );
+                    relEmail.setBackgroundDrawable(ContextCompat.getDrawable(SignupEmailActivity.this, R.drawable.bg_menu_item_color_f7_r) );
+                }else {
+                    imgCrossReferral.setVisibility(View.GONE);
+                    relReferral.setBackgroundDrawable(ContextCompat.getDrawable(SignupEmailActivity.this, R.drawable.bg_menu_item_color_f7_r) );
+
+                }
+            }
+        });
+
         btnContinue.setOnClickListener(v -> {
             try {
                 String mailID = etEmail.getText().toString().trim();
@@ -207,7 +238,7 @@ public class SignupEmailActivity extends BaseActivity {
         return (!TextUtils.isEmpty(target) && Patterns.EMAIL_ADDRESS.matcher(target).matches());
     }
     public String getDeviceToken() {
-      //  String deviceToken = Prefs.with(this).getString(Constants.SP_DEVICE_TOKEN, "not_found");
+        //  String deviceToken = Prefs.with(this).getString(Constants.SP_DEVICE_TOKEN, "not_found");
         String deviceToken = "not_found";
         if (deviceToken.equalsIgnoreCase("not_found")) {
 //            deviceToken = FirebaseInstanceId.getInstance().getToken();
@@ -239,7 +270,7 @@ public class SignupEmailActivity extends BaseActivity {
                     params.put("user_email", updatedEmail);
                 }
                 if(!TextUtils.isEmpty(referralCode)) {
-                    params.put("referral_by", referralCode);
+                    params.put("referral_by", "");
                 }
                 params.put("gender", gender);
                 if(!Preferences.get(mContext,Preferences.ACCESS_TOKEN).equals("")){
@@ -255,7 +286,7 @@ public class SignupEmailActivity extends BaseActivity {
                 params.put("integrated", "1");
                 //new
                 params.put ("date_of_birth", "1993-12-07T00:00:00.000Z");
-                params.put ("referral_code", "");
+                params.put ("referral_code", referralCode);
                 params.put ("country", "");
                 params.put ("device_name", "Googlesdk_gphone64_arm64");
                 params.put("device_token", Preferences.get(mContext,Preferences.KEY_DEVICE_TOKEN));
@@ -273,7 +304,9 @@ public class SignupEmailActivity extends BaseActivity {
                     public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
                         pdLoading.setVisibility(View.GONE);
                         btnContinue.setVisibility(View.VISIBLE);
-
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
+                        Log.i("successResponse", ""+successResponse);
                         try {
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
 
@@ -305,8 +338,8 @@ public class SignupEmailActivity extends BaseActivity {
                                 Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
                                 Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
 
-                                Gson gson = new Gson();
-                                String json = gson.toJson(response.body());
+                                Gson dsds = new Gson();
+                                String json = dsds.toJson(response.body());
                                 Preferences.save(mContext, Preferences.LOGIN_RESPONSE, json);
 
                                 if(response.body().getData().getPopupData()!= null){
@@ -326,15 +359,49 @@ public class SignupEmailActivity extends BaseActivity {
                                     mContext.startActivity(intent);
                                     finish();
                                 } else {
-                                    Intent intent = new Intent(mContext, HomeActivity.class);
-                                    startActivity(intent);
-                                    finishAffinity();
+                                    String referralCode = "";
+                                    String referralTitle = "";
+                                    String referralDescription = "";
+                                    Gson getData = new Gson();
+                                    String dataResponse = getData.toJson(response.body().getData());
+                                    JSONObject jObj = new JSONObject(dataResponse);
+                                    if (jObj.has("referral_code_used")){
+                                        String referralcode = response.body().getData().getReferral_code_used();
+                                        if (jObj.has("referral")) {
+                                            referralCode = response.body().getData().getReferral_code_used();
+                                            referralTitle =response.body().getData().getReferral().getTitle();
+                                            referralDescription =response.body().getData().getReferral().getDescription();
+                                        }
+                                        if (referralcode!= ""){
+                                            Intent intent = new Intent(mContext, HomeActivity.class);
+                                            intent.putExtra("isFromSignup",true);
+                                            intent.putExtra("referralCode",referralCode);
+                                            intent.putExtra("referralTitle",referralTitle);
+                                            intent.putExtra("referralDescription",referralDescription);
+                                            startActivity(intent);
+                                            finishAffinity();
+                                        }else{
+                                            Intent intent = new Intent(mContext, HomeActivity.class);
+                                            startActivity(intent);
+                                            finishAffinity();
+                                        }
+
+                                    }else{
+                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        startActivity(intent);
+                                        finishAffinity();
+                                    }
+
                                 }
                             }
                             else if (ApiResponseFlags.ACTION_FAILED_EMAIL.getOrdinal() == response.body().getFlag()){
                                 relEmail.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
                                 tvWeSent.setVisibility(View.VISIBLE);
                                 tvWeSent.setText(response.body().getMessage());
+                            } else if (ApiResponseFlags.REFERREL_INVALID.getOrdinal() == response.body().getFlag()){
+                                relReferral.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
+                                tvReferrealError.setVisibility(View.VISIBLE);
+                                tvReferrealError.setText(response.body().getMessage());
                             }
 
                         } catch (Exception exception) {

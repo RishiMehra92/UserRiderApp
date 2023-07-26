@@ -57,6 +57,44 @@ public class Datum {
     @Expose
     private PopupData popupData;
 
+    @SerializedName("referralUsed")
+    @Expose
+    private String referralUsed;
+
+    @SerializedName("referral_code_used")
+    @Expose
+    private String referral_code_used;
+
+
+    @SerializedName("referral")
+    @Expose
+    private Referral referral;
+
+
+    public Referral getReferral() {
+        return referral;
+    }
+
+    public void setReferral(Referral referral) {
+        this.referral = referral;
+    }
+
+    public String getReferralUsed() {
+        return referralUsed;
+    }
+
+    public void setReferralUsed(String referralUsed) {
+        this.referralUsed = referralUsed;
+    }
+
+    public String getReferral_code_used() {
+        return referral_code_used;
+    }
+
+    public void setReferral_code_used(String referral_code_used) {
+        this.referral_code_used = referral_code_used;
+    }
+
     public Boolean getIs_new_user() {
         return is_new_user;
     }

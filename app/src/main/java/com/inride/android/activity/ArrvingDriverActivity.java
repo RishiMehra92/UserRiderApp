@@ -439,11 +439,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == 101) {
+            if (data!=null){
             islocationUpdate = true;
             String sds = data.getStringExtra("loc");
             destinationLatitude   = Double.parseDouble(data.getStringExtra("drop_lat"));
             destinationLongitude = Double.parseDouble(data.getStringExtra("drop_long"));
             tvDropLoc.setText(sds);
+            }
         }
     }
 
@@ -609,13 +611,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
             sourceLatitude =  lastEngagementInfo.getPickupLatitude();
             sourceLongitude = lastEngagementInfo.getPickupLongitude();
-            destinationLatitude = lastEngagementInfo.getOpDropLatitude();
-            destinationLongitude = lastEngagementInfo.getOpDropLongitude();
+
             lblVehiclePlate.setText(lastEngagementInfo.getVehicleName());
             tvPickup2.setText(lastEngagementInfo.getPickupLocationAddress());
 
             if (!islocationUpdate){
                 tvDropLoc.setText(lastEngagementInfo.getDropLocationAddress());
+
+                destinationLatitude = lastEngagementInfo.getOpDropLatitude();
+                destinationLongitude = lastEngagementInfo.getOpDropLongitude();
             }
 
             if (!fromUpdatefare){

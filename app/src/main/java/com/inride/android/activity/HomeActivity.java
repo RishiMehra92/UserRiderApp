@@ -40,6 +40,7 @@ import android.graphics.Point;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Criteria;
 import android.location.Location;
@@ -545,7 +546,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-
+        if (getIntent().getBooleanExtra("isFromSignup", false)) {
+            if (this.getIntent().getExtras() != null && this.getIntent().getExtras().containsKey("referralCode")) {
+                String referralCode = getIntent().getStringExtra("referralCode");
+                if (!referralCode.equalsIgnoreCase("")){
+                    String title = getIntent().getStringExtra("referralTitle");
+                    String description = getIntent().getStringExtra("referralDescription");
+                    referralDialog(title,description);
+                }
+            }
+        }
         // Stop Service if start
         Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
         stopService(stopForground);
@@ -1505,6 +1515,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
 
+
+
+
+
         behaviorInitial.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {
@@ -2120,6 +2134,41 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private void display(String toDisplay, String date) {
         //Toast.makeText(this, toDisplay, Toast.LENGTH_SHORT).show();
         scheduleDateTime = toDisplay;
+
+    }
+
+
+    private void referralDialog(String title, String description) {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_user_changelocation);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView txt_referrelTitle = dialog.findViewById(R.id.lblCancelRequest);
+        TextView txt_referrelDesc = dialog.findViewById(R.id.tvCancelRequestMessage);
+        txt_referrelTitle.setText(title);
+        txt_referrelDesc.setText(description);
+
+        TextView btnBack = dialog.findViewById(R.id.btnBack);
+        btnBack.setVisibility(View.GONE);
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+
+            }
+        });
+
+        TextView brnOK = dialog.findViewById(R.id.brnOK);
+
+        brnOK.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+
+        dialog.show();
 
     }
 
@@ -4155,7 +4204,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                 //changeTimeInMarkerRegion(response.body().getRegions(),0);
 
-                                 Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
                                         R.drawable.ic_car_marker);
 
                                 if (mDriverList!= null && mDriverList.size() == 0) {

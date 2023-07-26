@@ -62,7 +62,7 @@ public class SelectCountryActivity extends BaseActivity  {
         tvToolbarTitle =  findViewById(R.id.tvToolbarTitle);
         iv_cancel =  findViewById(R.id.iv_cancel);
         // tvToolbarTitle.setText(mContext.getString(R.string.saved_places));
-        tvToolbarTitle.setText("Select your country");
+        tvToolbarTitle.setText(getString(R.string.select_forur_a_country));
         rr_backView = findViewById(R.id.rr_backView);
         rr_backView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -80,7 +80,7 @@ public class SelectCountryActivity extends BaseActivity  {
         country_List = new ArrayList<List<com.inride.android.picker.Country>>();
         country_List.add(countryPicker.getAllCountries());*/
 
-         countries = Country.getAllCountries();
+        countries = Country.getAllCountries();
 
        /* names = new ArrayList<>();
         names.add("Bhopal");
@@ -104,9 +104,10 @@ public class SelectCountryActivity extends BaseActivity  {
         recyclerView = (RecyclerView) findViewById(R.id.recyclerView);
         recyclerView.setHasFixedSize(true);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-      //  adapter = new CustomAdapter(country_List.get(0),this);
+        //  adapter = new CustomAdapter(country_List.get(0),this);
         adapter = new CustomAdapter(countries,this);
         recyclerView.setAdapter(adapter);
+        editTextCountry.requestFocus();
         iv_cancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

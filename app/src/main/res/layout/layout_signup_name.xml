@@ -71,9 +71,12 @@
                     android:background="@null"
                     android:paddingTop="5dp"
                     android:maxLines="1"
+                    android:textAlignment="viewStart"
+                    android:gravity="start"
+                    android:textDirection="locale"
                     android:textCursorDrawable="@drawable/cursor_black"
                     android:singleLine="true"
-                    android:maxLength="20"
+                    android:maxLength="50"
                     android:textSize="@dimen/_14sdp"
                     android:fontFamily="@font/ubermovetextregular"
                     android:textColor="@color/black" />
@@ -99,7 +102,7 @@
             android:layout_width="match_parent"
             android:layout_height="65dp"
             android:layout_marginTop="@dimen/_25sdp"
-            android:background="@drawable/bg_edittext_border_color">
+            android:background="@drawable/bg_menu_item_color_f7_r">
 
 
             <androidx.appcompat.widget.AppCompatSpinner
@@ -134,7 +137,7 @@
         android:gravity="center"
         android:paddingTop="@dimen/_13sdp"
         android:paddingBottom="@dimen/_13sdp"
-        android:text="@string/continueeee"
+        android:text="@string/continue_text"
         android:textColor="@color/white"
         android:textSize="@dimen/_16sdp"
         android:visibility="visible" />

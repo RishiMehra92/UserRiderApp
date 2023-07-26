@@ -46,87 +46,14 @@
 
             <RelativeLayout
                 android:id="@+id/rlPhone"
+                android:layoutDirection="locale"
                 android:layout_width="match_parent"
                 android:layout_height="65dp"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:layout_marginEnd="@dimen/_20sdp"
                 android:background="@drawable/bg_edittext_border_color"
-                android:layoutDirection="ltr"
                 android:tag="@string/dont_touch_me">
-
-
-                <EditText
-                    android:id="@+id/editTextPhoneNumberNew"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_centerVertical="true"
-                    android:layout_toStartOf="@+id/textViewPhoneNumberRequired"
-                    android:layout_toEndOf="@+id/rlCountryCode"
-                    android:background="@null"
-                    android:completionThreshold="1"
-                    android:ellipsize="end"
-                    android:visibility="visible"
-                    android:fontFamily="@font/ubermovetextregular"
-                    android:gravity="center_vertical"
-                    android:inputType="phone"
-                    android:maxLength="14"
-                    android:maxLines="1"
-                    android:paddingStart="35dp"
-                    android:paddingEnd="10dp"
-                    android:textColor="@color/black"
-                    android:textColorHint="@color/grey_black_light"
-                    android:textCursorDrawable="@drawable/cursor_black"
-                    android:textDirection="ltr"
-                    android:textSize="@dimen/_18sdp"
-                    tools:text="9893888812" />
-
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_toStartOf="@+id/textViewPhoneNumberRequired"
-                    android:layout_toEndOf="@+id/rlCountryCode"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="15dp"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginEnd="12dp"
-                    android:hint="@string/phone_num"
-                    android:visibility="gone"
-                    android:textColorHint="@color/icon_tint"
-                    app:boxBackgroundMode="none"
-                    app:placeholderTextColor="@color/icon_tint">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editTextPhoneNumberNewa"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@null"
-                        android:fontFamily="@font/ubermovetextregular"
-                        android:inputType="number"
-                        android:maxLength="10"
-                        android:paddingTop="5dp"
-                        android:textColor="@color/black"
-                        android:textCursorDrawable="@drawable/cursor_black"
-                        android:textSize="@dimen/_16sdp" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <ImageView
-                    android:id="@+id/iv_cancel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:layout_marginEnd="12dp"
-                    android:scaleType="fitXY"
-                    android:visibility="gone"
-                    android:padding="10dp"
-                    android:layout_alignParentRight="true"
-                    android:background="@drawable/ic_cross_internal" />
-
-
-
-
-
-
 
                 <LinearLayout
                     android:id="@+id/rlCountryCode"
@@ -135,6 +62,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginEnd="-30dp"
                     android:gravity="center"
+                    android:layout_alignParentStart="true"
                     android:includeFontPadding="false"
                     android:orientation="horizontal"
                     android:tag="@string/dont_touch_me">
@@ -164,19 +92,43 @@
 
                 </LinearLayout>
 
+                <EditText
+                    android:id="@+id/editTextPhoneNumberNew"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_centerVertical="true"
+                    android:layout_toStartOf="@+id/iv_cancel"
+                    android:layout_toEndOf="@+id/rlCountryCode"
+                    android:background="@null"
+                    android:visibility="visible"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:inputType="phone"
+                    android:maxLength="14"
+                    android:maxLines="1"
+                    android:textAlignment="viewStart"
+                    android:layoutDirection="locale"
+                    android:textDirection="anyRtl"
+                    android:paddingStart="35dp"
+                    android:paddingEnd="10dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/grey_black_light"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:textSize="@dimen/_18sdp"
+                    tools:text="9893888812" />
 
-                <androidx.appcompat.widget.AppCompatTextView
-                    android:id="@+id/textViewPhoneNumberRequired"
+                <ImageView
+                    android:id="@+id/iv_cancel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:layout_marginStart="@dimen/_10sdp"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:text="@string/nl_splash_required"
-                    android:textColor="@color/grey_icon_color"
-                    android:textSize="11sp"
-                    android:visibility="gone" />
+                    android:layout_marginEnd="12dp"
+                    android:scaleType="fitXY"
+                    android:visibility="gone"
+                    android:layoutDirection="locale"
+                    android:padding="10dp"
+                    android:layout_alignParentEnd="true"
+                    android:background="@drawable/ic_cross_internal" />
+
 
 
             </RelativeLayout>
@@ -190,11 +142,13 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginEnd="@dimen/_80sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
                 android:fontFamily="@font/ubermovetextregular"
                 android:text="Incorrect number"
                 android:textColor="@color/red_status"
                 android:textSize="@dimen/_14sdp"
+                android:layout_alignParentStart="true"
+                android:layoutDirection="locale"
                 android:visibility="gone" />
 
             <androidx.appcompat.widget.AppCompatTextView
@@ -202,12 +156,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/tvError"
+                android:layoutDirection="locale"
+                android:layout_alignParentStart="true"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginTop="@dimen/_10sdp"
-                android:layout_marginEnd="@dimen/_80sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
                 android:fontFamily="@font/ubermovetextregular"
-                android:text="We will send an SMS code to verify your number."
+                android:text="@string/we_will_send_an_sms_code_to_verify_your_number"
                 android:textColor="@color/editprofile"
                 android:textSize="@dimen/_14sdp" />
 
@@ -215,6 +171,7 @@
             <ImageView
                 android:layout_width="match_parent"
                 android:layout_height="2px"
+                android:layoutDirection="locale"
                 android:layout_below="@+id/rlPhone"
                 android:layout_marginStart="@dimen/_80sdp"
                 android:layout_marginEnd="@dimen/_80sdp"
@@ -234,7 +191,7 @@
                 android:layout_marginBottom="@dimen/_25sdp"
                 android:background="@drawable/button_capsule"
 
-               >
+                >
 
                 <TextView
                     android:id="@+id/txt_continue"
@@ -243,7 +200,7 @@
                     android:layout_centerInParent="true"
                     android:fontFamily="@font/ubermovetextbold"
                     android:layoutDirection="locale"
-                    android:text="@string/continueeee"
+                    android:text="@string/continue_text"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_16sdp"
                     android:visibility="visible" />

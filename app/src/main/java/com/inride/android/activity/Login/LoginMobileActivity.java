@@ -301,7 +301,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             String  phoneNumberOnly = phoneNumber;
                             phoneNumber = getCountryCodeSelected() + phoneNumber;
 
-                            apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected(),phoneNumberOnly);
+                            apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected(),phoneNumberOnly,mobNumber);
                         }
                     }
                 }
@@ -315,7 +315,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
     }
 
 
-    private void apiGenerateLoginOtp(LoginMobileActivity loginMobileActivity, String phoneNumber, String countryCodeSelected,String phoneNumberOnly) {
+    private void apiGenerateLoginOtp(LoginMobileActivity loginMobileActivity, String phoneNumber, String countryCodeSelected,String phoneNumberOnly,String mobNumber) {
         if(MyApplication.getInstance().isOnline()){
 
             try {
@@ -362,6 +362,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             intent.putExtra(Constants.KEY_COUNTRY_CODE, countryCodeSelected);
                             intent.putExtra("show_timer", 1);
                             intent.putExtra("otp_length", String.valueOf(4));
+                            intent.putExtra("mobNumber", mobNumber);
                             startActivity(intent);
 
 

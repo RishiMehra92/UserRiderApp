@@ -1199,7 +1199,7 @@
     <string name="select_gender">اختر الجنس</string>
     <string name="male">ذكر</string>
     <string name="female">انثى</string>
-    <string name="prefer_not_say"> - </string>
+    <string name="prefer_not_say">افضل عدم القول</string>
     <string name="date_of_birth">تاريخ الولادة</string>
     <string name="please_select_gender">الرجاء اختر الجنس</string>
     <string name="please_enter_date_of_birth">الرجاء ادخال تاريخ الميلاد</string>
@@ -1221,8 +1221,8 @@
     <string name="add_card_cyber_source">CyberSource أضف بطاقة </string>
     <string name="continue_with_phone">الاستمرار برقم الهاتف </string>
     <string name="set_up_your_profile">إعداد ملف التعريف الخاص بك</string>
-    <string name="enter_your_info">Enter your Info</string>
-    <string name="referral_code_optional">Referral code (optional)</string>
+    <string name="enter_your_info">أدخل معلوماتك</string>
+    <string name="referral_code_optional">كود الإحالة (خياري) </string>
     <string name="comfort_affordable_amp_n_fast_rides">رحلة سريعة و مريحة و بأسعار معقولة></string>
     <string name="enter_destination_location">أدخل الوجهة</string>
     <string name="you_might_have_to_wait_longer_if_you_cancel">قد تضطر إلى الانتظار لفترة أطول إذا قمت بالإلغاء.</string>
@@ -1235,7 +1235,7 @@
 
     <string name="current_location">الموقع الحالي</string>
     <string name="your_email">بريدك الالكتروني</string>
-
+    <string name="fullname">الاسم الكامل</string>
     <string name="arriving_in_time">السائق سيصل خلال </string>
     <string name="no_ticket">لا توجد مشكلة لعرضها هنا، نحن سعداء أن كل شيء على ما يرام</string>
 
@@ -1299,4 +1299,10 @@
     <string name="manage_saved_location">إدارة المواقع المحفوظة</string>
     <string name="type_your_message">اكتب رسالتك</string>
     <string name="edit_destination">تعديل الوجهة</string>
+    <string name="search_for_a_country">اختر دولة</string>
+    <string name="select_forur_a_country">اختر بلدك</string>
+    <string name="enter_your_number">أدخل رقمك</string>
+    <string name="we_will_send_an_sms_code_to_verify_your_number">سنقوم بإرسال رمز للتحقق من رقمك</string>
+    <string name="a_code_was_sent_to">تم إرسال رمز إلى</string>
+    <string name="edit_phone_number">أدخل رقمك</string>
 </resources>
