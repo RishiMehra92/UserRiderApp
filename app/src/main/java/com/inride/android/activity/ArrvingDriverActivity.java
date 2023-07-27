@@ -6,6 +6,7 @@ import static com.inride.android.fcm.NotificationConstant.KEY_MESSAGE;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.app.Service;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -582,6 +583,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             Log.e("onMessageReceivedStatus",currentStatus+"");
 
             if (currentStatus == 2) {
+
                 rrUpdateFare.setVisibility(View.VISIBLE);
                 llCancelRide.setVisibility(View.GONE);
             }else{
@@ -885,9 +887,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                         @Override
                                         public void run() {
                                             animateCamera(pastLatLong);
-                                            if (currentStatus == 1) {
+                                            if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
                                                 AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
-                                            } else if (currentStatus == 2) {
+                                            } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                                                AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
+                                            }else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
                                                 AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
                                             }else  if (currentStatus == 3) {
                                                 AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
@@ -971,7 +975,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             Log.e("SERVICESTART","ALREADY RUNNING4");
                         }else{
                             Log.e("SERVICESTART","START4");
-                            ContextCompat.startForegroundService(mContext,i);
+
+                            startService(i);
+                             //ContextCompat.startForegroundService(mContext,i);
                         }
                     }
 
@@ -1463,8 +1469,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
                     addCustomerMarker(addCustomerPointA(mMap,source));
                 }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    //addCustomerMarker(addCustomerPointB(mMap,destination));
+                     addCustomerMarker(addCustomerPointA(mMap,source));
+                     addCustomerMarker(addCustomerPointB(mMap,destination));
                 }else{
                     // addCustomerMarker(addCustomerPointA(mMap,source));
                     addCustomerMarker(addCustomerPointB(mMap,destination));
@@ -1532,7 +1538,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                                 List<LatLng> mLatLongListForPolyline = Utils.getLatLngListFromOSM(response.body().toString());
 
-                                if(currentStatus != EngagementStatus.ARRIVED.getOrdinal()){
+                              //  if(currentStatus != EngagementStatus.ARRIVED.getOrdinal()){
 
                                     if (mLatLongListForPolyline.size() > 0) {
                                         runOnUiThread(new Runnable() {
@@ -1582,7 +1588,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                         });
                                     }
 
-                                }
+                               // }
 
                             }
                         }catch (Exception e){
