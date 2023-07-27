@@ -1498,7 +1498,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     polySourceLongitude = driverLatLng.longitude+"";
                     polyDestinationLatitude = source.latitude+"";
                     polyDestinationLongitude = source.longitude+"";
-                }else{
+                }
+                else{
                     polySourceLatitude = source.latitude+"";
                     polySourceLongitude = source.longitude+"";
                     polyDestinationLatitude = destination.latitude+"";

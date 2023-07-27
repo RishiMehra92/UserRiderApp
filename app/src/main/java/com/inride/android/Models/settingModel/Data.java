@@ -23,6 +23,19 @@ public class Data {
     @Expose
     private BiddingText biddingText;
 
+    @SerializedName("regionImages")
+    @Expose
+    private List<RegionImage> regionImages;
+
+
+    public List<RegionImage> getRegionImages() {
+        return regionImages;
+    }
+
+    public void setRegionImages(List<RegionImage> regionImages) {
+        this.regionImages = regionImages;
+    }
+
     public List<SideMenu> getSideMenus() {
         return sideMenus;
     }

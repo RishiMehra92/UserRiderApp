@@ -66,10 +66,10 @@ public class RideCancellationActivity extends BaseActivity {
 	NonScrollListView listViewCancelOptions;
 	CancelOptionsListAdapter cancelOptionsListAdapter;
 
- 	boolean otherChecked = false;
+	boolean otherChecked = false;
 
 
-	TextView buttonCancelRide;
+	TextView buttonCancelRide,buttonnotclock;
 
 
 	ScrollView scrollView;
@@ -94,6 +94,7 @@ public class RideCancellationActivity extends BaseActivity {
 		mReciever = new MyReceiver(this);
 		broadcastIntent();
 		tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
+		buttonnotclock =   findViewById(R.id.button_show);
 		tvToolbarTitle.setText(mContext.getString(R.string.oh_no_what_went_wrong));
 		rr_backView = (RelativeLayout) findViewById(R.id.rr_backView);
 		rr_backView.setOnClickListener(new View.OnClickListener() {
@@ -274,6 +275,8 @@ public class RideCancellationActivity extends BaseActivity {
 
 				@Override
 				public void onClick(View v) {
+					buttonnotclock.setVisibility(View.GONE);
+					buttonCancelRide.setVisibility(View.VISIBLE);
 					holder = (ViewHolderCancelOption) v.getTag();
 					for(int i=0; i<options.size(); i++){
 						if(holder.id == i){
@@ -308,7 +311,7 @@ public class RideCancellationActivity extends BaseActivity {
 				params.put("reasons", reasons);
 				params.put("addn_reason", addtionalReason);
 				new HomeUtil().putDefaultParams(params);
-			  Log.i("OTPparams", "" + new JSONObject(params));
+				Log.i("OTPparams", "" + new JSONObject(params));
 				Call<SettleUserDebt> resultCall = apiInterface.cancelRideByCustomer(params);
 				resultCall.enqueue(new Callback<SettleUserDebt>() {
 					@Override

@@ -2,7 +2,7 @@
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/_302sdp"
+    android:layout_height="@dimen/_305sdp"
     android:layoutDirection="locale"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/background_white_rounded"
@@ -16,7 +16,7 @@
         android:background="@drawable/rounded_dialog"
         android:visibility="visible"
 
-       >
+        >
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -95,27 +95,28 @@
                 android:gravity="center"
                 android:paddingTop="@dimen/_13sdp"
                 android:paddingBottom="@dimen/_13sdp"
-                android:text="Select this date &amp; time"
+                android:text="@string/set_this_date"
                 android:textColor="@color/white"
                 android:textSize="@dimen/_14sdp" />
 
             <TextView
                 android:layoutDirection="locale"
                 android:id="@+id/cancelTxtView"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:layout_marginBottom="@dimen/_10sdp"
-                android:background="@drawable/ripple_circler"
+                android:layout_marginStart="@dimen/_20sdp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:background="@drawable/bg_schedule_border_color"
                 android:clickable="true"
                 android:fontFamily="@font/ubermovetextbold"
                 android:gravity="center"
-                android:padding="@dimen/_5sdp"
+                android:paddingTop="@dimen/_13sdp"
+                android:paddingBottom="@dimen/_13sdp"
                 android:text="@string/cancel"
                 android:textColor="@color/black"
-                android:textSize="@dimen/_14sdp"
-                android:textStyle="bold" />
+                android:textSize="@dimen/_14sdp" />
 
         </LinearLayout>
 

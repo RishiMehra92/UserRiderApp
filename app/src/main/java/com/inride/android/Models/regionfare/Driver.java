@@ -28,6 +28,18 @@ private String historyIcon;
 @Expose
 private Double distance;
 
+@SerializedName("region_id")
+@Expose
+private Double region_id;
+
+    public Double getRegion_id() {
+        return region_id;
+    }
+
+    public void setRegion_id(Double region_id) {
+        this.region_id = region_id;
+    }
+
     private Marker marker;
 
 

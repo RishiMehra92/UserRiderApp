@@ -687,7 +687,29 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 		String outputPattern = "";
 		String inputPattern = "";
 		inputPattern = "EEE dd MMM hh:mm a";
-		outputPattern = "MM-dd HH:mm:ss";
+		outputPattern = "MM-dd HH:mm:ss a";
+
+		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
+		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
+
+		Date date = null;
+		String str = null;
+
+		try {
+			date = inputFormat.parse(time);
+			str = outputFormat.format(date);
+		} catch (ParseException e) {
+			e.printStackTrace();
+		}
+		Calendar calendar = Calendar.getInstance();
+		int year = calendar.get(Calendar.YEAR);
+		return  year+"-"+str;
+	}
+	public static String CurrentDateChange(String time) {
+		String outputPattern = "";
+		String inputPattern = "";
+		inputPattern = "yyyy-MM-dd HH:mm a";
+		outputPattern = "MM-dd HH:mm:ss a";
 
 		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
 		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
@@ -765,6 +787,33 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 			return dateTime;
 		}
 	}
+
+	public static String addCalanderForDate(String dateTime, int addition, int calendarField){
+		try{
+			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH);
+			Date date1 = format.parse(dateTime);
+			Calendar calendar = Calendar.getInstance();
+			calendar.setTime(date1);
+			calendar.add(calendarField, addition);
+			return format.format(calendar.getTime());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return dateTime;
+		}
+	}public static String addCalanderForTime(String dateTime, int addition, int calendarField){
+		try{
+			SimpleDateFormat format = new SimpleDateFormat("HH:mm",Locale.ENGLISH);
+			Date date1 = format.parse(dateTime);
+			Calendar calendar = Calendar.getInstance();
+			calendar.setTime(date1);
+			calendar.add(calendarField, addition);
+			return format.format(calendar.getTime());
+		} catch (Exception e) {
+			e.printStackTrace();
+			return dateTime;
+		}
+	}
+
 
 	public static int getTimezoneDiffWithUTC(){
 		TimeZone tz = TimeZone.getDefault();
