@@ -29,6 +29,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.common.api.GoogleApiClient;
 import com.google.android.gms.common.api.PendingResult;
@@ -80,6 +81,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
     Context mContext = this;
     ConstraintLayout imgSplash;
     private FusedLocationProviderClient fusedLocationClient;
+
+    private static final int STORAGE_PERMISSION_CODE = 201;
 
 
     @Override
@@ -154,6 +157,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         } else {
             showLocation();
         }
+
+        checkPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, STORAGE_PERMISSION_CODE);
 
 //        runOnUiThread(new Runnable() {
 //            public void run() {
@@ -231,6 +236,16 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 }
 
                 break;
+
+
+            case  STORAGE_PERMISSION_CODE:
+                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    Toast.makeText(SplashScreenActivity.this, "Storage Permission Granted", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(SplashScreenActivity.this, "Storage Permission Denied", Toast.LENGTH_SHORT).show();
+                }
+
+
         }
     }
 
@@ -241,6 +256,16 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 .setNegativeButton("Cancel", null)
                 .create()
                 .show();
+    }
+    public void checkPermission(String permission, int requestCode)
+    {
+        // Checking if permission is not granted
+        if (ContextCompat.checkSelfPermission(SplashScreenActivity.this, permission) == PackageManager.PERMISSION_DENIED) {
+            ActivityCompat.requestPermissions(SplashScreenActivity.this, new String[] { permission }, requestCode);
+        }
+        else {
+            Toast.makeText(SplashScreenActivity.this, "Permission already granted", Toast.LENGTH_SHORT).show();
+        }
     }
 
     public void fetchCurrentLatLong() {
