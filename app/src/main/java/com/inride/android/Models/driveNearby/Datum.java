@@ -19,6 +19,10 @@ public class Datum {
     @SerializedName("vehicle_type")
     @Expose
     private Integer vehicleType;
+
+    @SerializedName("region_id")
+    @Expose
+    private Integer region_id ;
     @SerializedName("bearing")
     @Expose
     private Double bearing;
@@ -33,6 +37,14 @@ public class Datum {
 
 
     private Marker marker;
+
+    public Integer getRegion_id() {
+        return region_id;
+    }
+
+    public void setRegion_id(Integer region_id) {
+        this.region_id = region_id;
+    }
 
     public String getHistory_icon() {
         return history_icon;

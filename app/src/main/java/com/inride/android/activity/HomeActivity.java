@@ -23,6 +23,7 @@ import android.Manifest;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
+import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -44,6 +45,7 @@ import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.StrictMode;
@@ -144,6 +146,9 @@ import org.jetbrains.annotations.NotNull;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -217,6 +222,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ImageView imageViewSearchGPSIcon, imageViewSearchInital;
     TabLayout tabLayout;
     TabLayout tabsInside;
+    File[] files;
+    String path;
     List<com.inride.android.Models.driveNearby.Datum> mMarkerList = new ArrayList<>();
     View vvLineinitial12;
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
@@ -2323,6 +2330,36 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     }
 
+    //aman download
+    public void downloadFile(String url,int regionID,String zoomLevel) {
+        File direct = new File(Environment.getExternalStorageDirectory().getAbsolutePath()
+                + "/InRide");
+        Log.d("MMMMMM",  ""+direct);
+        if (direct.exists()) {
+            if (direct.isDirectory()) {
+                String[] children = direct.list();
+                for (int i = 0; i < children.length; i++) {
+                    new File(direct, children[i]).delete();
+                }
+            }
+        }
+        if (!direct.exists()) {
+            direct.mkdir();
+        }
+        DownloadManager mgr = (DownloadManager) this.getSystemService(Context.DOWNLOAD_SERVICE);
+        Uri downloadUri = Uri.parse(url);
+        DownloadManager.Request request = new DownloadManager.Request(
+                downloadUri);
+        request.setAllowedNetworkTypes(
+                        DownloadManager.Request.NETWORK_WIFI
+                                | DownloadManager.Request.NETWORK_MOBILE)
+                .setAllowedOverRoaming(false).setTitle("Demo")
+                .setDescription("Saving Image")
+                .setDestinationInExternalPublicDir("/InRide", ""+regionID+"_"+zoomLevel+".png");
+        mgr.enqueue(request);
+//
+    }
+
     public void setUpTopAndBottomBehaviourPeekHght() {
 
         new Handler().postDelayed(new Runnable() {
@@ -2561,8 +2598,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         mMap.getUiSettings().setCompassEnabled(false);
         Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
         Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
-        callApiFindDriverNearMe();
         callGetSetting();
+        callApiFindDriverNearMe();
 
         new Handler().postDelayed(new Runnable() {
             @Override
@@ -2622,84 +2659,157 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
 
 
+                try {
 
-                CameraPosition cameraPosition = googleMap.getCameraPosition();
-                int zoomLevel = (int) cameraPosition.zoom;
-                //use zoomLevel value..
-                if (mMarkerList.size()>0){
-
-
+                    CameraPosition cameraPosition = googleMap.getCameraPosition();
+                    int zoomLevel = (int) cameraPosition.zoom;
+                    //use zoomLevel value..
 
 
+                    if (mMarkerList.size()>0){
+                        if(zoomLevel == 18){
 
-                    if(zoomLevel == 18){
 
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                    R.drawable.zoom_18);
-                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
-                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+                            for (int i = 0; i < mMarkerList.size(); i++) {
+                                int regionid = mMarkerList.get(i).getRegion_id();
+                                if (regionImages!= null && regionImages.size() > 0) {
+                                    for (int j = 0; j < regionImages.size(); j++) {
+                                        if (regionid==regionImages.get(i).getRegionId()){
 
+                                            if (files.length>0){
+                                                String newPath =  path+"/"+regionid+"_18x.png";
+                                                File directory = new File(newPath);
+                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
+                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
+                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                                              //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
+                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
+                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+                                            }
+
+
+                                        }
+                                    }
+                                }
+                            }
+
+                        }else if(zoomLevel == 16) {
+                            for (int i = 0; i < mMarkerList.size(); i++) {
+                                int regionid = mMarkerList.get(i).getRegion_id();
+                                if (regionImages!= null && regionImages.size() > 0) {
+                                    for (int j = 0; j < regionImages.size(); j++) {
+                                        if (regionid==regionImages.get(i).getRegionId()){
+                                            if (files.length>0){
+                                                String newPath =  path+"/"+regionid+"_16x.png";
+                                                File directory = new File(newPath);
+                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
+                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
+                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
+                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
+                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else if(zoomLevel == 14) {
+                            for (int i = 0; i < mMarkerList.size(); i++) {
+                                int regionid = mMarkerList.get(i).getRegion_id();
+                                if (regionImages!= null && regionImages.size() > 0) {
+                                    for (int j = 0; j < regionImages.size(); j++) {
+                                        if (regionid==regionImages.get(i).getRegionId()){
+                                            if (files.length>0){
+                                                String newPath =  path+"/"+regionid+"_14x.png";
+                                                File directory = new File(newPath);
+                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
+                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
+                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
+                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
+                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }else if(zoomLevel == 12) {
+                            for (int i = 0; i < mMarkerList.size(); i++) {
+                                int regionid = mMarkerList.get(i).getRegion_id();
+                                if (regionImages!= null && regionImages.size() > 0) {
+                                    for (int j = 0; j < regionImages.size(); j++) {
+                                        if (regionid==regionImages.get(i).getRegionId()){
+                                            if (files.length>0){
+                                                String newPath =  path+"/"+regionid+"_12x.png";
+                                                File directory = new File(newPath);
+                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
+                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
+                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
+                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
+                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }else if(zoomLevel == 10) {
+                            for (int i = 0; i < mMarkerList.size(); i++) {
+                                int regionid = mMarkerList.get(i).getRegion_id();
+                                if (regionImages!= null && regionImages.size() > 0) {
+                                    for (int j = 0; j < regionImages.size(); j++) {
+                                        if (regionid==regionImages.get(i).getRegionId()){
+                                            if (files.length>0){
+                                                String newPath =  path+"/"+regionid+"_10x.png";
+                                                File directory = new File(newPath);
+                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
+                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
+                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
+                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
+                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else if (zoomLevel == 8){
+                            for (int i = 0; i < mMarkerList.size(); i++) {
+                                int regionid = mMarkerList.get(i).getRegion_id();
+                                if (regionImages!= null && regionImages.size() > 0) {
+                                    for (int j = 0; j < regionImages.size(); j++) {
+                                        if (regionid==regionImages.get(i).getRegionId()){
+                                            if (files.length>0){
+                                                String newPath =  path+"/"+regionid+"_8x.png";
+                                                File directory = new File(newPath);
+                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
+                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
+                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
+                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
+                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
+                        /*else if (zoomLevel == 6){
+                            for (int i = 0; i < mMarkerList.size(); i++) {
+                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
+                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                        R.drawable.zoom_6);
+                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
 
-                    }else if(zoomLevel == 16) {
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                    R.drawable.zoom_16);
-                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
-                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
+                            }
+                        }*/
 
-                        }
-                    } else if(zoomLevel == 14) {
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                    R.drawable.zoom_14);
-                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
-                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-
-                        }
-                    }else if(zoomLevel == 12) {
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                    R.drawable.zoom_12);
-                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
-                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-
-                        }
-                    }else if(zoomLevel == 10) {
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                    R.drawable.zoom_10);
-                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
-                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-
-                        }
-                    } else if (zoomLevel == 8){
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                    R.drawable.zoom_8);
-                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
-                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-
-                        }
                     }
-                    else if (zoomLevel == 6){
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                    R.drawable.zoom_6);
-                            mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
-                            updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
 
-                        }
-                    }
 
+                }catch (Exception e) {
+                    throw new RuntimeException(e);
                 }
             }
         });
@@ -2807,6 +2917,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         try {
                             if (response.body().getFlag() ==200) {
 //amancar
+                                Gson gson = new GsonBuilder().create();
+                                String myJson = gson.toJson(response.body());
+                                Log.i("LookupDriver", ""+myJson);
+
+
                                 Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
                                         R.drawable.ic_car_marker);
 
@@ -2815,9 +2930,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     mMarkerList = response.body().getData();
                                     for (int i = 0; i < response.body().getData().size(); i++) {
                                         try {
-                                            URL url = new URL(mMarkerList.get(i).getHistory_icon());
-                                            bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
 
+                                            int regionid = mMarkerList.get(i).getRegion_id();
+                                            if (regionImages!= null && regionImages.size() > 0) {
+                                                for (int j = 0; j < regionImages.size(); j++) {
+                                                    if (regionid==regionImages.get(i).getRegionId()){
+                                                        URL url = new URL(regionImages.get(i).getImages().getDriverIcon());
+                                                        bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
+
+                                                    }
+                                                }
+                                            }else{
+                                                URL url = new URL(mMarkerList.get(i).getHistory_icon());
+                                                bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
+
+                                            }
                                             //int height = 110;
                                             //int width = 110;
                                             //smallMarker = Bitmap.createScaledBitmap(bmp, width, height, false);
@@ -2955,6 +3082,22 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         showLocation(false);
         callApiOpenStreetGeoCode();
         setProfileData();
+        path = Environment.getExternalStorageDirectory().getAbsolutePath().toString()+"/InRide";
+        Log.d("Files", "Path: " + path);
+        File directory = new File(path);
+        if (directory.exists()){
+            files = directory.listFiles();
+            Log.d("Files", "Size: "+ files.length);
+
+            Gson g_sonlist = new GsonBuilder().create();
+            String downloadFile = g_sonlist.toJson(files);
+            Log.i("RegionCarResponse", ""+downloadFile);
+
+            for (int i = 0; i < files.length; i++)
+            {
+                Log.d("Files", "FileName:" + files[i].getName());
+            }
+        }
     }
 
     public void callFetchAddress(String type) {
@@ -3181,12 +3324,40 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onResponse(Call<SettingResponse> call, Response<SettingResponse> response) {
                         try{
                             if(response.body().getFlag() == 200){
-                                Gson gsons = new Gson();
-                                String successResponse = gsons.toJson(response.body());
+                                Gson g_son = new GsonBuilder().create();
+                                String myJson = g_son.toJson(response.body());
+                                Log.i("RegionCarResponse", ""+myJson);
 //amanmenu
                                 newMenu.clear();
                                 mUserMenu = response.body().getData().getSideMenus();
                                 regionImages = response.body().getData().getRegionImages();
+
+                                String path = Environment.getExternalStorageDirectory().getAbsolutePath().toString()+"/InRide";
+                                Log.d("Files", "Path: " + path);
+                                File directory = new File(path);
+                               // directory.delete();
+                                if (directory.exists()){
+                                    File[] files = directory.listFiles();
+                                    Log.d("Files", "Size: "+ files.length);
+
+                                    Gson g_sonlist = new GsonBuilder().create();
+                                    String downloadFile = g_sonlist.toJson(files);
+                                    Log.i("RegionCarResponse", ""+downloadFile);
+
+                                    for (int i = 0; i < files.length; i++)
+                                    {
+                                        Log.d("Files", "FileName:" + files[i].getName());
+                                    }
+                                }else{
+                                    for (int i = 0; i < regionImages.size(); i++) {
+                                        downloadFile(regionImages.get(i).getImages().getCarIcon18x(),regionImages.get(i).getRegionId(),"18x");
+                                        downloadFile(regionImages.get(i).getImages().getCarIcon16x(),regionImages.get(i).getRegionId(),"16x");
+                                        downloadFile(regionImages.get(i).getImages().getCarIcon14x(),regionImages.get(i).getRegionId(),"14x");
+                                        downloadFile(regionImages.get(i).getImages().getCarIcon12x(),regionImages.get(i).getRegionId(),"12x");
+                                        downloadFile(regionImages.get(i).getImages().getCarIcon10x(),regionImages.get(i).getRegionId(),"10x");
+                                        downloadFile(regionImages.get(i).getImages().getCarIcon8x(),regionImages.get(i).getRegionId(),"8x");
+                                    }
+                                }
                                 if(mUserMenu != null && mUserMenu.size()>0) {
                                     for (int i = 0; i < mUserMenu.size(); i++) {
                                         String menuTag =  mUserMenu.get(i).getTag();
@@ -3194,19 +3365,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             newMenu.add(mUserMenu.get(i));
                                         }
                                     }
-
                                     MenuListAdapter menuListAdapter = new MenuListAdapter(newMenu,mContext,drawerLayout);
                                     recyclerMenuList.setAdapter(menuListAdapter);
                                 }
                                 Preferences.save(mContext,Preferences.CURRENCY,response.body().getData().getCityData().getCurrency());
-
                                 Gson gson = new Gson();
                                 String bidMessage = gson.toJson(response.body().getData().getBiddingText());
                                 Preferences.save(mContext,Preferences.BID_MESAGE, bidMessage);
-
                                 String cancellationReason = gson.toJson(response.body().getData().getCancellation());
                                 Preferences.save(mContext,Preferences.CANCELATION_REASON, cancellationReason);
-
 
                                 if(response.body().getData().getCityData() != null){
                                     Preferences.save(mContext, Preferences.CusetomerSupportNumber,response.body().getData().getCityData().getCustomer_support_number());
@@ -3956,6 +4123,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
                         Gson gsons = new Gson();
                         String successResponses = gsons.toJson(response.body());
+                        Log.i("ResionFare", "" + new JSONObject(params));
+
                         //AmanShimmer
                         try {
                             if (response.body().getFlag() == 200) {
