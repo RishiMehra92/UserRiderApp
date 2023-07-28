@@ -181,15 +181,13 @@
                 android:visibility="visible" />
 
 
-
             <View
                 android:id="@+id/viewInnerDrop22"
                 android:layout_width="match_parent"
-                android:layout_height="1dp"
+                android:layout_centerHorizontal="true"
+                android:layout_height="6dp"
                 android:layout_marginTop="@dimen/_15sdp"
-                android:background="@color/divider_color"
-                android:layout_marginStart="@dimen/_40sdp"
-                android:layout_marginEnd="@dimen/_40sdp"/>
+                android:background="#F4F4F6"/>
 
 
             <LinearLayout

@@ -560,41 +560,60 @@
 
 
                             <LinearLayout
+                                android:id="@+id/ll_finddriver_scheduleride"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal"
                                 android:padding="@dimen/_5sdp"
                                 android:background="@drawable/box_blue">
-
-
                                 <ImageView
                                     android:layout_width="@dimen/_15sdp"
                                     android:layout_height="@dimen/_15sdp"
                                     android:layout_marginStart="@dimen/_5sdp"
                                     android:background="@drawable/ic_now_new">
-
                                 </ImageView>
+                                <LinearLayout
+                                    android:id="@+id/ll_now_findD_schedule"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:orientation="horizontal">
+                                    <TextView
+                                        android:layoutDirection="locale"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:textColor="@color/blue_new"
+                                        android:layout_marginEnd="@dimen/_5sdp"
+                                        android:textSize="14dp"
+                                        android:fontFamily="@font/ubermovetextbold"
+                                        android:layout_marginStart="@dimen/_5sdp"
+                                        android:text="@string/Now">
+                                    </TextView>
+                                    <ImageView
+                                        android:layout_width="@dimen/_10sdp"
+                                        android:layout_height="@dimen/_7sdp"
+                                        android:layout_gravity="center"
+                                        android:layout_marginEnd="@dimen/_5sdp"
+                                        android:background="@drawable/ic_down_new">
+                                    </ImageView>
+                                </LinearLayout>
 
                                 <TextView
+                                    android:id="@+id/txtfindDriverScheduleTime"
                                     android:layoutDirection="locale"
+                                    android:visibility="gone"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:textColor="@color/blue_new"
                                     android:layout_marginEnd="@dimen/_5sdp"
-                                    android:fontFamily="@font/ubermovetextsemibold"
+                                    android:textSize="14dp"
+                                    android:fontFamily="@font/ubermovetextbold"
                                     android:layout_marginStart="@dimen/_5sdp"
                                     android:text="@string/Now">
 
                                 </TextView>
 
-                                <ImageView
-                                    android:layout_width="@dimen/_10sdp"
-                                    android:layout_height="@dimen/_7sdp"
-                                    android:layout_gravity="center"
-                                    android:layout_marginEnd="@dimen/_5sdp"
-                                    android:background="@drawable/ic_down_new">
 
-                                </ImageView>
 
                             </LinearLayout>
 

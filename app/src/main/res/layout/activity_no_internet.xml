@@ -11,19 +11,18 @@
     tools:context=".Account.VerifyEmailActivity">
 
 
-
     <TextView
-        android:layoutDirection="locale"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_centerInParent="true"
-        android:textColor="@color/black"
         android:layout_marginStart="@dimen/_20sdp"
         android:layout_marginEnd="@dimen/_20sdp"
-        android:gravity="center"
-        android:textSize="@dimen/_14sdp"
         android:fontFamily="@font/ubermovetextmedium"
-        android:text="@string/no_internet_connection_message">
+        android:gravity="center"
+        android:layoutDirection="locale"
+        android:text="@string/no_internet_connection_message"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_18sdp">
 
     </TextView>
 

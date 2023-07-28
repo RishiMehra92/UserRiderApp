@@ -120,7 +120,7 @@ public class RatingScreenActivity extends BaseActivity {
          ratingBarRSFeedback.setOnRatingBarChangeListener(new RatingBar.OnRatingBarChangeListener() {
             @Override
             public void onRatingChanged(RatingBar ratingBar, float v, boolean b) {
-                if(v > 4){
+                if(v > 6){
                     llFeedbackMain.setVisibility(View.GONE);
                     btnLoading.setVisibility(View.GONE);
                     btnDone.setVisibility(View.VISIBLE);

@@ -3,6 +3,22 @@ package com.inride.android.activity;
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 
+import androidx.annotation.Nullable;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+
+import androidx.annotation.NonNull;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.FragmentStatePagerAdapter;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
+
+
 import android.Manifest;
 import android.animation.ValueAnimator;
 import android.app.Activity;
@@ -136,6 +152,9 @@ import com.inride.android.R;
 import com.inride.android.Utils.ASSL;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Wallet.WalletBalanceActivity;
+import com.inride.android.Models.settingModel.RegionImage;
+import com.inride.android.Utils.ASSL;
+import com.inride.android.Utils.DateOperations;
 import com.inride.android.activity.placepicker.CurrentModel.GetCurrenCityModel;
 import com.inride.android.adapters.GoogleMapAutocompleteAdapter;
 import com.inride.android.adapters.MenuListAdapter;
@@ -149,6 +168,7 @@ import com.inride.android.common.TouchableMapFragment;
 import com.inride.android.common.Utils;
 import com.inride.android.common.WhereToKeyboardMode;
 import com.inride.android.location.IBaseLocationListener;
+
 import com.inride.android.locationservuce.ForegroundLocationService;
 import com.inride.android.mydialog.BottomSheetNoRegionDialog;
 import com.inride.android.receiver.MyReceiver;
@@ -168,6 +188,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.net.URL;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -178,6 +199,34 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Timer;
 import java.util.TimerTask;
+
+import com.inride.android.Account.AccountActivity;
+import com.inride.android.HomeUtil;
+import com.inride.android.Models.fetchaddress.FetchAddress;
+import com.inride.android.Models.fetchaddress.Recent;
+import com.inride.android.Models.fetchaddress.SavedAddress;
+import com.inride.android.Models.hometab.Datum;
+import com.inride.android.Models.hometab.HomeTabListModel;
+import com.inride.android.Models.hometab.MessageEvent;
+import com.inride.android.Models.settingModel.SettingResponse;
+import com.inride.android.Models.settingModel.SideMenu;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.Wallet.WalletBalanceActivity;
+import com.inride.android.adapters.GoogleMapAutocompleteAdapter;
+import com.inride.android.adapters.MenuListAdapter;
+import com.inride.android.common.MapStateListener;
+import com.inride.android.common.Preferences;
+import com.inride.android.common.TopSheetBehavior;
+import com.inride.android.common.TouchableMapFragment;
+import com.inride.android.common.Utils;
+
+import com.inride.android.location.IBaseLocationListener;
+import com.inride.android.receiver.MyReceiver;
+import com.inride.android.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
+import com.inride.android.responseModel.autocompleteResponse.Prediction;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
 
 import kotlin.jvm.internal.Intrinsics;
 import retrofit2.Call;
@@ -200,12 +249,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     double currentLongitude = 0.0;
     boolean isOfferFareShow = false;
     ConstraintLayout slidingLayoutInital, topBarAnimation;
-    BottomSheetBehavior behaviorInitial;
+    public static BottomSheetBehavior behaviorInitial;
     TopSheetBehavior topBehaviour;
     RelativeLayout rr_whereTOBackground;
     CoordinatorLayout whereToLayout;
     TextView cancelTxtView;
-    LinearLayout llSearchView, ll_schedule;
+    LinearLayout llSearchView, ll_schedule,ll_finddriver_scheduleride;
     ;
     LinearLayout imgSetOnMapDestination, imgSetOnMapSource;
     ImageView imageViewSearchGPSIcon, imageViewSearchInital;
@@ -231,6 +280,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RecyclerView recyclerMenuList;
     TextView textViewTitleWhere;
     List<SideMenu> mUserMenu = new ArrayList<>();
+    List<RegionImage> regionImages = new ArrayList<>();
     List<SideMenu> newMenu = new ArrayList<>();
     ImageView imgCurrentLocation;
     Menu navigationMenu;
@@ -242,8 +292,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     String scheduleDateTime = "";
     ConstraintLayout bottomDatePicker;
     TextView buttonScheduleTime;
-    TextView txt_newScheduleView, txt_scheduleTimeView;
-    LinearLayout inner;
+    TextView txt_newScheduleView, txt_scheduleTimeView,txtfindDriverScheduleTime;
+    LinearLayout inner,ll_now_findD_schedule;
     DrawerLayout drawerLayout;
     ImageView menuImgView, menuImgViewForNoInternet;
     int gofromfindDriver = 0;
@@ -684,10 +734,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         ;
 
         ll_schedule = findViewById(R.id.ll_schedule);
+        ll_finddriver_scheduleride = findViewById(R.id.ll_finddriver_scheduleride);
 
 
+        ll_now_findD_schedule = findViewById(R.id.ll_now_findD_schedule);
         txt_newScheduleView = findViewById(R.id.txt_newScheduleView);
         txt_scheduleTimeView = findViewById(R.id.txt_scheduleTimeView);
+        txtfindDriverScheduleTime = findViewById(R.id.txtfindDriverScheduleTime);
 
 
         relDestinationWhereTo = findViewById(R.id.relDestinationWhereTo);
@@ -1318,7 +1371,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onFocusChange(View view, boolean b) {
 
                 if (b){
-                    textScheduleTimeDate.setText(getString(R.string.assigning_state_edit_text_hint));
+                    if (isScheduleON){
+                        textScheduleTimeDate.setText(scheduleDateTime);
+                    }else{
+                        textScheduleTimeDate.setText(getString(R.string.assigning_state_edit_text_hint));
+
+                    }
+
                 }
 
                 if (!isBackButtonPress) {
@@ -1366,7 +1425,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onFocusChange(View view, boolean b) {
                 if (b){
-                    textScheduleTimeDate.setText(getString(R.string.set_pickup_location));
+
+                    if (isScheduleON){
+                        textScheduleTimeDate.setText(scheduleDateTime);
+                    }else{
+                        textScheduleTimeDate.setText(getString(R.string.set_pickup_location));
+
+                    }
+
 
                 }
                 EventBus.getDefault().post(new MessageEvent("PICKUPPPP"));
@@ -1419,16 +1485,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
         llWhereTo.setOnClickListener(v -> {
-            if (!isScheduleON) {
-                manageState = ApiResponseFlags.OPEN_WHERE_TO;
-                // openWhereToBotoomSheet();
-                behaviorInitial.setState(BottomSheetBehavior.STATE_EXPANDED);
-            } else {
-                Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
-                i.putExtra("ScheduleTime", txt_scheduleTimeView.getText().toString());
-                startActivity(i);
-                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
-            }
+
+            manageState = ApiResponseFlags.OPEN_WHERE_TO;
+            // openWhereToBotoomSheet();
+            behaviorInitial.setState(BottomSheetBehavior.STATE_EXPANDED);
+
         });
 
         imgCollepseSheet.setOnClickListener(new View.OnClickListener() {
@@ -1515,8 +1576,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     editTextSearchDestInitial.clearFocus();
                     Log.e("editTextSearchDestInitial KeyboardFocus", "clear");
                     editTextSearchDestInitial.setText("");
-                    textScheduleTimeDate.setText(getString(R.string.assigning_state_edit_text_hint));
+                    if (isScheduleON){
+                        textScheduleTimeDate.setText(scheduleDateTime);
+                    }else{
+                        textScheduleTimeDate.setText(getString(R.string.assigning_state_edit_text_hint));
 
+                    }
                     TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
                     TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
@@ -1928,7 +1993,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         singleDateAndTimePicker.addOnDateChangedListener(changeListener);*/
 
-        //Schedule ride by amanrai
+        //aman schedule
         ll_schedule.setOnClickListener(v -> {
             /*Intent i = new Intent(mContext, AndroidDatabaseManager.class);
             startActivity(i);*/
@@ -1937,6 +2002,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             openScheduleDialog();
             slidingLayoutInital.setVisibility(View.GONE);
 
+        });  ll_finddriver_scheduleride.setOnClickListener(v -> {
+            openScheduleDialogFromFindDriver();
         });
 
 
@@ -1987,22 +2054,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void openScheduleDialog(){
         //schedule dialog
         dialogSchedule = new Dialog(mContext, R.style.Theme_Dialog);
-
-
-
         WindowManager.LayoutParams params = getWindow().getAttributes();
         params.width = WindowManager.LayoutParams.MATCH_PARENT;
         params.height = WindowManager.LayoutParams.MATCH_PARENT;
         params.gravity = Gravity.CENTER;
         getWindow().setAttributes(params);
-
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
-
         dialogSchedule.setCancelable(false);
         dialogSchedule.setCanceledOnTouchOutside(false);
         dialogSchedule.setContentView(R.layout.schedule_dialog_layout);
-
-
         bottomDatePicker = dialogSchedule.findViewById(R.id.BottomDatePicker);
         //new Date picker and set 2 hours later time
         Date currentdate = new Date();
@@ -2010,6 +2070,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         calendar.setTime(currentdate);
         calendar.add(Calendar.HOUR, 2);
         Date currentDate = calendar.getTime();
+
         final SingleDateAndTimePicker singleDateAndTimePicker = dialogSchedule.findViewById(R.id.single_day_picker);
 
         singleDateAndTimePicker.setDefaultDate(currentDate);
@@ -2019,9 +2080,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         singleDateAndTimePicker.addOnDateChangedListener(changeListener);
         buttonScheduleTime = dialogSchedule.findViewById(R.id.buttonScheduleTime);
         cancelTxtView = dialogSchedule.findViewById(R.id.cancelTxtView);
+        if (isScheduleON){
+            cancelTxtView.setText(getString(R.string.set_current_date));
+        }else{
+            cancelTxtView.setText(getString(R.string.cancel));
 
+        }
 
         cancelTxtView.setOnClickListener(v -> {
+            isScheduleON = false;
             scheduleDateTime = "";
             dialogSchedule.dismiss();
             //  bottomDatePicker.setVisibility(View.GONE);
@@ -2033,15 +2100,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         buttonScheduleTime.setOnClickListener(v -> {
 
             if (!scheduleDateTime.equalsIgnoreCase("")) {
+                txt_newScheduleView.setVisibility(View.GONE);
+                txt_scheduleTimeView.setVisibility(View.VISIBLE);
+                txt_scheduleTimeView.setText(scheduleDateTime);
+                isScheduleON = true;
                 dialogSchedule.dismiss();
-                // bottomDatePicker.setVisibility(View.GONE);
-                //txt_scheduleTimeView.setVisibility(View.VISIBLE);
                 slidingLayoutInital.setVisibility(View.VISIBLE);
-               /* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
+                long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+               /* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                if (timeDifference>=2){
+                    txt_newScheduleView.setVisibility(View.GONE);
+                    txt_scheduleTimeView.setVisibility(View.VISIBLE);
+                    txt_scheduleTimeView.setText(scheduleDateTime);
+                    isScheduleON = true;
+                    dialogSchedule.dismiss();
+                    slidingLayoutInital.setVisibility(View.VISIBLE);
+                    long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                }else{
+
+                }*/
+
+                /* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
                 i.putExtra("ScheduleTime", scheduleDateTime);
                 startActivity(i);
                 overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*/
-                scheduleDateTime = "";
             }
         });
 
@@ -2049,6 +2131,126 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         dialogSchedule.show();
 
     }
+    public void openScheduleDialogFromFindDriver(){
+        //schedule dialog
+        dialogSchedule = new Dialog(mContext, R.style.Theme_Dialog);
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        params.width = WindowManager.LayoutParams.MATCH_PARENT;
+        params.height = WindowManager.LayoutParams.MATCH_PARENT;
+        params.gravity = Gravity.CENTER;
+        getWindow().setAttributes(params);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
+        dialogSchedule.setCancelable(false);
+        dialogSchedule.setCanceledOnTouchOutside(false);
+        dialogSchedule.setContentView(R.layout.schedule_dialog_layout);
+        bottomDatePicker = dialogSchedule.findViewById(R.id.BottomDatePicker);
+        //new Date picker and set 2 hours later time
+        Date currentdate = new Date();
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(currentdate);
+        calendar.add(Calendar.HOUR, 2);
+        Date currentDate = calendar.getTime();
+        final SingleDateAndTimePicker singleDateAndTimePicker = dialogSchedule.findViewById(R.id.single_day_picker);
+        singleDateAndTimePicker.setDefaultDate(currentDate);
+        SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
+                display(displayed, String.valueOf(date));
+        singleDateAndTimePicker.addOnDateChangedListener(changeListener);
+        buttonScheduleTime = dialogSchedule.findViewById(R.id.buttonScheduleTime);
+        cancelTxtView = dialogSchedule.findViewById(R.id.cancelTxtView);
+        if (isScheduleON){
+            cancelTxtView.setText(getString(R.string.set_current_date));
+        }else{
+            cancelTxtView.setText(getString(R.string.cancel));
+
+        }
+
+        cancelTxtView.setOnClickListener(v -> {
+            isScheduleON = false;
+            scheduleDateTime = "";
+            dialogSchedule.dismiss();
+            //  bottomDatePicker.setVisibility(View.GONE);
+            ll_now_findD_schedule.setVisibility(View.VISIBLE);
+            txtfindDriverScheduleTime.setVisibility(View.GONE);
+        });
+
+        buttonScheduleTime.setOnClickListener(v -> {
+
+            if (!scheduleDateTime.equalsIgnoreCase("")) {
+                ll_now_findD_schedule.setVisibility(View.GONE);
+                txtfindDriverScheduleTime.setVisibility(View.VISIBLE);
+                txtfindDriverScheduleTime.setText(scheduleDateTime);
+                isScheduleON = true;
+                dialogSchedule.dismiss();
+                long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+               /* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                if (timeDifference>=2){
+                    txt_newScheduleView.setVisibility(View.GONE);
+                    txt_scheduleTimeView.setVisibility(View.VISIBLE);
+                    txt_scheduleTimeView.setText(scheduleDateTime);
+                    isScheduleON = true;
+                    dialogSchedule.dismiss();
+                    slidingLayoutInital.setVisibility(View.VISIBLE);
+                    long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                }else{
+
+                }*/
+
+                /* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
+                i.putExtra("ScheduleTime", scheduleDateTime);
+                startActivity(i);
+                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*/
+            }
+        });
+
+        dialogSchedule.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        dialogSchedule.show();
+
+    }
+    public long getCurretDateAndTimeForRide(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-MM-dd HH:mm a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String start_date = getFormattedCurrentDateTime(cdate);
+        String end_date =   getFormattedDateTime(scheduleDate);
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d2.getTime() - d1.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+
+            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+
+            // Print the date difference in
+            // years, in days, in hours, in
+            // minutes, and in seconds
+            return difference_In_Hours;
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+
+
+    private static String getFormattedDateTime(String scheduleDateTime) {
+        String date = DateOperations.parseDateChange(scheduleDateTime);
+        return  DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR);
+    }  private static String getFormattedCurrentDateTime(String scheduleDateTime) {
+        String date = DateOperations.CurrentDateChange(scheduleDateTime);
+        return  DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR);
+    }
+
 
     //aman
     @Override
@@ -2222,7 +2424,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     // Open Find a Driver Layout
     public void openFindADriverScreen() {
+        if (isScheduleON){
+            ll_now_findD_schedule.setVisibility(View.GONE);
+            txtfindDriverScheduleTime.setVisibility(View.VISIBLE);
+            txtfindDriverScheduleTime.setText(scheduleDateTime);
+        }else{
+            ll_now_findD_schedule.setVisibility(View.VISIBLE);
+            txtfindDriverScheduleTime.setText("");
+            txtfindDriverScheduleTime.setVisibility(View.GONE);
 
+        }
 
         whereToLayout.setVisibility(View.GONE);
         menuImgView.setVisibility(View.GONE);
@@ -2247,6 +2458,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 callApiGetRegionFare();
             }
         });
+        behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
     }
 
     private void openWhereToBotoomSheet(){
@@ -3017,6 +3229,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 //amanmenu
                                 newMenu.clear();
                                 mUserMenu = response.body().getData().getSideMenus();
+                                regionImages = response.body().getData().getRegionImages();
                                 if(mUserMenu != null && mUserMenu.size()>0) {
                                     for (int i = 0; i < mUserMenu.size(); i++) {
                                         String menuTag =  mUserMenu.get(i).getTag();
@@ -3194,6 +3407,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }else{
             editTextSearchDestInitial.setText(source);
             Utils.hideKeyboard(HomeActivity.this);
+            //       behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
         }
     }
 

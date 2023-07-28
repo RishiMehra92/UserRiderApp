@@ -415,24 +415,30 @@
                                     <LinearLayout
                                         android:id="@+id/ll_schedule"
                                         android:layout_width="wrap_content"
+                                        android:layout_height="@dimen/_46sdp"
+                                        android:layout_alignParentEnd="true"
+                                        android:layout_centerVertical="true"
+                                        android:gravity="center"
+                                        android:layout_marginEnd="5dp"
+                                        android:orientation="horizontal">
+
+                                    <LinearLayout
+                                        android:layout_width="wrap_content"
                                         android:layout_height="@dimen/_20sdp"
                                         android:layout_alignParentEnd="true"
                                         android:layout_centerVertical="true"
                                         android:layout_marginEnd="5dp"
                                         android:background="@drawable/button_base_background_white"
                                         android:orientation="horizontal">
-
                                         <ImageView
                                             android:layout_width="13dp"
                                             android:layout_height="13dp"
                                             android:layout_gravity="center_vertical"
-                                            android:layout_margin="4dp"
                                             android:layout_marginStart="10dp"
                                             android:background="@drawable/ic_calendar"
                                             android:backgroundTint="@color/green"
-                                            android:padding="5dp"
+                                            android:padding="8dp"
                                             android:scaleType="centerInside" />
-
                                         <TextView
                                             android:layoutDirection="locale"
                                             android:id="@+id/txt_newScheduleView"
@@ -449,7 +455,6 @@
                                             android:textColor="@color/black"
                                             android:textSize="14dp"
                                             android:visibility="visible" />
-
                                         <TextView
                                             android:layoutDirection="locale"
                                             android:id="@+id/txt_scheduleTimeView"
@@ -460,12 +465,15 @@
                                             android:drawablePadding="4dp"
                                             android:gravity="end"
                                             android:padding="4dp"
+                                            android:fontFamily="@font/ubermovetextbold"
                                             android:text="Dec 24,45:40 PM"
                                             android:textColor="@color/black"
-                                            android:textSize="@dimen/_9sdp"
+                                            android:textSize="14dp"
                                             android:visibility="gone"
 
                                             />
+                                    </LinearLayout>
+
                                     </LinearLayout>
                                 </RelativeLayout>
 

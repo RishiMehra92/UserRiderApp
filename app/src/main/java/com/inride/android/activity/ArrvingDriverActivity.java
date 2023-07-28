@@ -1463,6 +1463,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
     private void callApiOpenStreetPolyline(String type,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
 
+        Log.e("typetypetype",type);
         if (MyApplication.getInstance().isOnline()) {
             try {
                 clearCustomerMarkers();
@@ -1504,7 +1505,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     polySourceLongitude = driverLatLng.longitude+"";
                     polyDestinationLatitude = source.latitude+"";
                     polyDestinationLongitude = source.longitude+"";
-                }else{
+                }else if(currentStatus == EngagementStatus.STARTED.getOrdinal()){
+                    polySourceLatitude = driverLatLng.latitude+"";
+                    polySourceLongitude = driverLatLng.longitude+"";
+                    polyDestinationLatitude = destination.latitude+"";
+                    polyDestinationLongitude = destination.longitude+"";
+                }
+                else{
                     polySourceLatitude = source.latitude+"";
                     polySourceLongitude = source.longitude+"";
                     polyDestinationLatitude = destination.latitude+"";
