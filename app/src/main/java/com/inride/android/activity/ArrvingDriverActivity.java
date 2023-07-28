@@ -140,8 +140,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     double destinationLatitude = 0.0;
     double sourceLongitude = 0.0;
     double destinationLongitude = 0.0;
+
+    double driverLatitude = 0.0;
+    double driverLongitude = 0.0;
+
     PolylineOptions pathToDropLocationPolylineOptions;
     Polyline pathToDropLocationPolyline;
+    int screenHeight = 0;
 
     View vvCouponCode;
     RelativeLayout relativeLayoutInRideCoupon;
@@ -197,6 +202,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
         setContentView(R.layout.activity_request_final);
 
+        screenHeight = displayMetrics.heightPixels;
+
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
@@ -251,13 +258,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         btnCurrentPolyline.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(sourceLatitude != 0.0){
-                    LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
-                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,14));
+                if(driverLatitude != 0.0){
+                    LatLng currentLocation = new LatLng(driverLatitude, driverLongitude);
+                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,17));
                 }else{
                     LatLng currentLocation = new LatLng(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)),
                             Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
-                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,14));
+                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,17));
                 }
             }
         });
@@ -528,6 +535,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
         moveCarInitialSource = new LatLng(sourceLatitude, sourceLongitude);
         moveCarDestination = new LatLng(destinationLatitude, destinationLongitude);
+
+        driverLatitude = sourceLatitude;
+        driverLongitude = sourceLongitude;
+
+
         LatLng driverLatLng = new LatLng(lastEngagementInfo.getCurrentLocationLatitude(),lastEngagementInfo.getCurrentLocationLongitude());
 
         Log.e("onMapReadyonMapReady",currentStatus+"");
@@ -858,6 +870,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     double lat = mDataObj.getDouble("start_latitude");
                                     double lngg = mDataObj.getDouble("start_longitude");
 
+                                    driverLatitude = lat;
+                                    driverLongitude = lngg;
+
                                     addTextToTextView("API Response GetDriverETA: "+lat+"-"+lngg+"- Time "+total+"min");
 
 
@@ -902,11 +917,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                     moveCarCurrentSource = updateLatLng;
 
                                                     if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
-                                                        callApiOpenStreetPolyline("4",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
+                                                        callApiOpenStreetPolyline("4",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
                                                     }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-                                                        callApiOpenStreetPolyline("5",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
+                                                        callApiOpenStreetPolyline("5",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
                                                     }else{
-                                                        callApiOpenStreetPolyline("6",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,false);
+                                                        callApiOpenStreetPolyline("6",moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
                                                     }
                                                 }
                                             },5000);
@@ -917,7 +932,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 } catch (Exception e) {
                                     e.printStackTrace();
                                 }
-                            }else     {
+                            }else{
+                                Log.e("cancelETATime","cancelETATime");
                                 cancelETATime();
                             }
 
@@ -1577,16 +1593,30 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                     if (pathToDropLocationPolyline != null) {
                                                         pathToDropLocationPolyline.remove();
                                                     }
+
                                                     pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
 
+
                                                     if(isZoomPerform) {
+
                                                         LatLngBounds.Builder builder = new LatLngBounds.Builder();
-                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-                                                        int bottom = 650;
-                                                        mMap.setPadding(150, 150, 150, bottom);
+                                                        builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+
+                                                        int bottom = (int) (screenHeight / 100.0f) * 8;
+                                                        int top = (int) (screenHeight / 100.0f) * 25;
+                                                        int padding = (int) (screenHeight / 100.0f) * 15;
+
+                                                        mMap.setPadding(150, top, 150, bottom);
                                                         Log.e("Google-Animater", "11");
-                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
+
+//                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+//                                                        int bottom = 650;
+//                                                        mMap.setPadding(150, 150, 150, bottom);
+//                                                        Log.e("Google-Animater", "11");
+//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
                                                     }
                                                 } catch (Exception e) {
                                                     e.printStackTrace();

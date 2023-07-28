@@ -2762,7 +2762,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 if (regionImages!= null && regionImages.size() > 0) {
                                     for (int j = 0; j < regionImages.size(); j++) {
                                         if (regionid==regionImages.get(i).getRegionId()){
-                                            if (files.length>0){
+                                            if (files != null && files.length>0){
                                                 String newPath =  path+"/"+regionid+"_14x.png";
                                                 File directory = new File(newPath);
                                                 BitmapFactory.Options bmOptions = new BitmapFactory.Options();
@@ -2852,7 +2852,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
                 }catch (Exception e) {
-                    throw new RuntimeException(e);
+                   e.printStackTrace();
                 }
             }
         });
