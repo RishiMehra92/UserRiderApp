@@ -116,13 +116,10 @@ dependencies {
    // implementation 'com.hbb20:ccp:2.5.0'
     implementation 'com.github.mukeshsolanki:country-picker-android:1.1.9'
     implementation 'com.google.android.flexbox:flexbox:3.0.0'
-
     implementation('io.socket:socket.io-client:1.0.0') {
         exclude group: 'org.json', module: 'json'
     }
     implementation 'com.github.ashokslsk:SquareRatingView:1.2'
     implementation 'com.github.aids61517:EasyRatingView:1.1.0'
-
     implementation "androidx.startup:startup-runtime:1.1.1"
-
 }

@@ -23,7 +23,6 @@ import android.Manifest;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
-import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -265,8 +264,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ImageView imageViewSearchGPSIcon, imageViewSearchInital;
     TabLayout tabLayout;
     TabLayout tabsInside;
-    File[] files;
-    String path;
+
     List<com.inride.android.Models.driveNearby.Datum> mMarkerList = new ArrayList<>();
     View vvLineinitial12;
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
@@ -2373,35 +2371,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     }
 
-    //aman download
-    public void downloadFile(String url,int regionID,String zoomLevel) {
-        File direct = new File(Environment.getExternalStorageDirectory().getAbsolutePath()
-                + "/InRide");
-        Log.d("MMMMMM",  ""+direct);
-        if (direct.exists()) {
-            if (direct.isDirectory()) {
-                String[] children = direct.list();
-                for (int i = 0; i < children.length; i++) {
-                    new File(direct, children[i]).delete();
-                }
-            }
-        }
-        if (!direct.exists()) {
-            direct.mkdir();
-        }
-        DownloadManager mgr = (DownloadManager) this.getSystemService(Context.DOWNLOAD_SERVICE);
-        Uri downloadUri = Uri.parse(url);
-        DownloadManager.Request request = new DownloadManager.Request(
-                downloadUri);
-        request.setAllowedNetworkTypes(
-                        DownloadManager.Request.NETWORK_WIFI
-                                | DownloadManager.Request.NETWORK_MOBILE)
-                .setAllowedOverRoaming(false).setTitle("Demo")
-                .setDescription("Saving Image")
-                .setDestinationInExternalPublicDir("/InRide", ""+regionID+"_"+zoomLevel+".png");
-        mgr.enqueue(request);
-//
-    }
 
     public void setUpTopAndBottomBehaviourPeekHght() {
 
@@ -2709,7 +2678,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     //use zoomLevel value..
 
 
-                    if (mMarkerList.size()>0){
+                   /* if (mMarkerList.size()>0){
                         if(zoomLevel == 18){
 
 
@@ -2725,7 +2694,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 BitmapFactory.Options bmOptions = new BitmapFactory.Options();
                                                 Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
                                                 LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                                              //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
+                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
                                                 mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
                                                 updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
                                             }
@@ -2837,7 +2806,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 }
                             }
                         }
-                        /*else if (zoomLevel == 6){
+                        *//*else if (zoomLevel == 6){
                             for (int i = 0; i < mMarkerList.size(); i++) {
                                 LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
                                 Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
@@ -2846,13 +2815,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
 
                             }
-                        }*/
+                        }*//*
 
                     }
-
+*/
 
                 }catch (Exception e) {
-                   e.printStackTrace();
+                    e.printStackTrace();
                 }
             }
         });
@@ -2974,20 +2943,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     for (int i = 0; i < response.body().getData().size(); i++) {
                                         try {
 
-                                            int regionid = mMarkerList.get(i).getRegion_id();
-                                            if (regionImages!= null && regionImages.size() > 0) {
-                                                for (int j = 0; j < regionImages.size(); j++) {
-                                                    if (regionid==regionImages.get(i).getRegionId()){
-                                                        URL url = new URL(regionImages.get(i).getImages().getDriverIcon());
-                                                        bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
+                                            URL url = new URL(mMarkerList.get(i).getHistory_icon());
+                                            bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
 
-                                                    }
-                                                }
-                                            }else{
-                                                URL url = new URL(mMarkerList.get(i).getHistory_icon());
-                                                bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
-
-                                            }
                                             //int height = 110;
                                             //int width = 110;
                                             //smallMarker = Bitmap.createScaledBitmap(bmp, width, height, false);
@@ -3125,22 +3083,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         showLocation(false);
         callApiOpenStreetGeoCode();
         setProfileData();
-        path = Environment.getExternalStorageDirectory().getAbsolutePath().toString()+"/InRide";
-        Log.d("Files", "Path: " + path);
-        File directory = new File(path);
-        if (directory.exists()){
-            files = directory.listFiles();
-            Log.d("Files", "Size: "+ files.length);
 
-            Gson g_sonlist = new GsonBuilder().create();
-            String downloadFile = g_sonlist.toJson(files);
-            Log.i("RegionCarResponse", ""+downloadFile);
 
-            for (int i = 0; i < files.length; i++)
-            {
-                Log.d("Files", "FileName:" + files[i].getName());
-            }
-        }
     }
 
     public void callFetchAddress(String type) {
@@ -3375,32 +3319,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 mUserMenu = response.body().getData().getSideMenus();
                                 regionImages = response.body().getData().getRegionImages();
 
-                                String path = Environment.getExternalStorageDirectory().getAbsolutePath().toString()+"/InRide";
-                                Log.d("Files", "Path: " + path);
-                                File directory = new File(path);
-                               // directory.delete();
-                                if (directory.exists()){
-                                    File[] files = directory.listFiles();
-                                    Log.d("Files", "Size: "+ files.length);
 
-                                    Gson g_sonlist = new GsonBuilder().create();
-                                    String downloadFile = g_sonlist.toJson(files);
-                                    Log.i("RegionCarResponse", ""+downloadFile);
-
-                                    for (int i = 0; i < files.length; i++)
-                                    {
-                                        Log.d("Files", "FileName:" + files[i].getName());
-                                    }
-                                }else{
-                                    for (int i = 0; i < regionImages.size(); i++) {
-                                        downloadFile(regionImages.get(i).getImages().getCarIcon18x(),regionImages.get(i).getRegionId(),"18x");
-                                        downloadFile(regionImages.get(i).getImages().getCarIcon16x(),regionImages.get(i).getRegionId(),"16x");
-                                        downloadFile(regionImages.get(i).getImages().getCarIcon14x(),regionImages.get(i).getRegionId(),"14x");
-                                        downloadFile(regionImages.get(i).getImages().getCarIcon12x(),regionImages.get(i).getRegionId(),"12x");
-                                        downloadFile(regionImages.get(i).getImages().getCarIcon10x(),regionImages.get(i).getRegionId(),"10x");
-                                        downloadFile(regionImages.get(i).getImages().getCarIcon8x(),regionImages.get(i).getRegionId(),"8x");
-                                    }
-                                }
                                 if(mUserMenu != null && mUserMenu.size()>0) {
                                     for (int i = 0; i < mUserMenu.size(); i++) {
                                         String menuTag =  mUserMenu.get(i).getTag();
@@ -4123,6 +4042,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     private void callApiGetRegionFare()  {
+        mMap.clear();
+        clearCustomerMarkers();
+        mMarkerList.clear();
 
         if (MyApplication.getInstance().isOnline()) {
             shimmerLayout.setVisibility(View.VISIBLE);
