@@ -53,6 +53,7 @@ public  class AnimationCarUtils {
                     )
                     marker.position = nextLocation
                     val rotation = MapMovingCarUtils.getRotation(pastLatLng, nextLocation)
+
                     if (!rotation.isNaN()) {
                         marker.rotation = rotation
                     }
