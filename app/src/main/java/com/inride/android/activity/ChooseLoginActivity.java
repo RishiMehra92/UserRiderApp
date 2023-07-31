@@ -21,6 +21,7 @@ import com.google.gson.JsonObject;
 import com.inride.android.NewSchedule.ScheduleConfirmRequestActivity;
 import com.inride.android.mydialog.BottomSheetCountryDialog;
 import com.inride.android.mydialog.BottomSheetNoRegionDialog;
+import com.inride.android.retrofit.ApiResponseFlags;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONObject;
@@ -124,6 +125,10 @@ public class ChooseLoginActivity extends BaseActivity {
                                             .error(R.color.background)
                                             .into(image_setup);
                                 }
+                            }else  if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, ChooseLoginActivity.this);
                             }
                         }catch (Exception e){
                             e.printStackTrace();

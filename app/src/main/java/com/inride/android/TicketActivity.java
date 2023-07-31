@@ -204,6 +204,8 @@ public class TicketActivity extends BaseActivity {
 
                         if(upcomingRideResponse.code()==401){
                             logoutUser();
+                        } else if(upcomingRideResponse.code()==101){
+                            logoutUser();
                         }else{
                             if (upcomingRideResponse.body().getData().size()>0){
                                 shimmer_view_container.setVisibility(View.GONE);
@@ -249,8 +251,12 @@ public class TicketActivity extends BaseActivity {
                         rvTickets.setAdapter(ticketListAdapter);
                     }else if(response.body().getFlag() == 401){
                         logoutUser();
+                    }else if(response.body().getFlag() == 101){
+                        logoutUser();
                     }
                 }else  if (response.code() == 401){
+                    logoutUser();
+                }else  if (response.code() == 101){
                     logoutUser();
                 }
                 else {

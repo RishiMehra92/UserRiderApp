@@ -32,6 +32,7 @@ import com.google.gson.Gson;
 import com.inride.android.HomeUtil;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
+import com.inride.android.activity.HomeActivity;
 import com.inride.android.activity.placepicker.CurrentModel.GetCurrenCityModel;
 import com.inride.android.common.MapStateListener;
 import com.inride.android.common.Preferences;
@@ -39,6 +40,7 @@ import com.inride.android.common.TouchableMapFragment;
 import com.inride.android.common.Utils;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
 
 import org.json.JSONObject;
 
@@ -311,6 +313,13 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
                             tvNoPlaceFoundTitle.setText(response.body().getMsg());
                             tvNoPlaceFoundSubTitle.setText(getString(R.string.bee_select_another_resion));
                         }
+                        else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, PickupDropAddSelectActivity.this);
+
+                        }
+
                     }
 
                     @Override

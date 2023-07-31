@@ -182,7 +182,7 @@ public class SavedLocationListAdapter extends RecyclerView.Adapter<SavedLocation
                             if(response.code() == 200){
                                 com.inride.android.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getId(),"Saved");
                                 ((SavedLocationActivity)context).callFetchAddress();
-                            }else if(response.code()==401){
+                            }else if(response.code()==401||response.code()==101){
                                 ((SavedLocationActivity)context).logoutUser();
                             }
                         }catch (Exception e){

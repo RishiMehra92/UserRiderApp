@@ -40,6 +40,7 @@ import com.inride.android.R;
 import com.inride.android.RideHistory.UpcomingRideResponse;
 import com.inride.android.Utils.ASSL;
 import com.inride.android.Utils.MyApplication;
+import com.inride.android.Wallet.WalletBalanceActivity;
 import com.inride.android.activity.BaseActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.common.Utils;
@@ -275,7 +276,13 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 						{
 							dialog.dismiss();
 							finish();
-						}else {
+						}
+						else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+								response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+							com.inride.android.Utils.Utils.logoutUser(mContext, ScheduleRideDetailsActivity.this);
+						}
+						else {
 							Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 						}
 					} catch (Exception exception) {

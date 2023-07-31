@@ -15,6 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.inride.android.retrofit.ApiResponseFlags;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONObject;
@@ -128,7 +129,14 @@ public class PromotionDetailActivity extends BaseActivity {
                                 tvDescription.setText(response.body().getGetFreeRides().getDescription());
                                 relDynamicColor.setBackgroundColor(Color.parseColor(response.body().getGetFreeRides().getBgColor()));
                             }
-                        }else{
+                        }
+                        else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, PromotionDetailActivity.this);
+
+                        }
+                        else{
                             Toast.makeText(mContext,   getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
                         }
                     }

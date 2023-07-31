@@ -26,7 +26,9 @@ import com.inride.android.Models.hometab.Datum;
 import com.inride.android.Models.ridedetails.Data;
 import com.inride.android.RideHistory.RideDetail.RideDetailActivity;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+import com.inride.android.activity.ArrvingDriverActivity;
 import com.inride.android.responseModel.rideissue.RideIssueListModel;
+import com.inride.android.retrofit.ApiResponseFlags;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
 
@@ -195,7 +197,13 @@ public class SupportRideIssuesActivity extends BaseActivity {
 
                             recyclerViewSupportFaq.setAdapter(supportFAQItemsAdapter);
 
-                        }else {
+                        }
+                        else  if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, SupportRideIssuesActivity.this);
+                        }
+                        else {
                             Toast.makeText(SupportRideIssuesActivity.this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();                        }
 
                     } catch (Exception exception) {

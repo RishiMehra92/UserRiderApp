@@ -28,11 +28,13 @@ import com.inride.android.Promotion.Pmodel.PromotionModel;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.HomeActivity;
 import com.inride.android.adapters.PromotionListAdapter;
 import com.inride.android.common.Preferences;
 import com.inride.android.receiver.MyReceiver;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
 import com.inride.android.retrofit.Constants;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -142,7 +144,14 @@ public class PromotionActivity extends BaseActivity {
                                 llNoPromotion.setVisibility(View.VISIBLE);
                             }
 
-                        }else{
+                        }
+                        else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, PromotionActivity.this);
+
+                        }
+                        else{
                             llPromotionList.setVisibility(View.GONE);
                             llNoPromotion.setVisibility(View.VISIBLE);
                             Toast.makeText(mContext,   getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();

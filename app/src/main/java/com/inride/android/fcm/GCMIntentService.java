@@ -794,7 +794,8 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 								intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 								startActivity(intent);
 
-							}else{
+							}
+							else{
 								Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
 								new Handler().postDelayed(() -> {
 									Intent intent = new Intent(mContext, HomeActivity.class);
@@ -819,7 +820,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 							startActivity(intent);
 
 						}
-						else if(response.body().getFlag()==101){
+						else if(response.body().getFlag()==101 || response.body().getFlag()==401){
 							Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
 							Intent intent = new Intent(mContext,ChooseLoginActivity.class);
 							intent.putExtra("no_anim", "yes");

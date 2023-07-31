@@ -123,6 +123,7 @@ import com.google.android.libraries.places.api.model.Place;
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment;
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.google.gson.Gson;
@@ -131,6 +132,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.google.maps.android.SphericalUtil;
 import com.inride.android.Account.AccountActivity;
+import com.inride.android.Account.EditAccountActivity;
 import com.inride.android.HomeUtil;
 import com.inride.android.LocaleHelper;
 import com.inride.android.Models.driveNearby.AnimationCarUtils;
@@ -231,6 +233,9 @@ import com.inride.android.responseModel.autocompleteResponse.PlacesAutocompleteR
 import com.inride.android.responseModel.autocompleteResponse.Prediction;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+
+import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent;
+import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEventListener;
 
 import kotlin.jvm.internal.Intrinsics;
 import retrofit2.Call;
@@ -355,6 +360,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView tvCouponCode;
     ArrayList<Driver> mDriverList = new ArrayList<>();
     Dialog dialogOffer;
+    BottomSheetDialog bottomSheetDialog;
     Dialog dialogSchedule;
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
@@ -1125,7 +1131,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }else{
                     gofromfindDriver = 1;
                     llNoRegionFound.setVisibility(View.GONE);
-                    openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                    //openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+
+                    showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
                 }
             }
         });
@@ -2974,7 +2982,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
                                     }
                                 }
-                            }else if (response.body().getFlag() ==603) {
+                            }
+                            else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                cancelFindDriverETATime();
+                            }
+                            else if (response.body().getFlag() ==603) {
                                 logoutUser();
                                 cancelFindDriverETATime();
                             }
@@ -3108,7 +3123,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         Log.i("CallFetchAddeess-Res", "" + response.body().toString());
 
                         try{
-                            if(response.code() == 401 ){
+                            if(response.body().getFlag() == 401 || response.body().getFlag() == 101 ){
                                 logoutUser();
                             }else{
                                 if(response.body().getFlag() == 200){
@@ -3213,7 +3228,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onResponse(Call<HomeTabListModel> call, Response<HomeTabListModel> response) {
                         try{
-                            if(response.code() == 401 ){
+                            if(response.code() == 401 || response.code() == 401 ){
                                 logoutUser();
                             }else{
                                 if(response.body().getFlag() == 200){
@@ -3350,8 +3365,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }
                                 }
 
-                            }else if(response.body().getFlag()==401){
-                                logoutUser();
+                            }else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
                             }
                         }catch (Exception e){
                             e.printStackTrace();
@@ -3519,7 +3536,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void onBackPressed() {
 
         if (isOfferFareShow){
-            dialogOffer.dismiss();
+            //dialogOffer.dismiss();
+            bottomSheetDialog.dismiss();
             isOfferFareShow= false;
         }
         if(relativeFindDriver.getVisibility() == View.VISIBLE){
@@ -4276,8 +4294,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         mDriverList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
                                     }
                                 }
-                            } else if (response.body().getFlag() == 401) {
-                                logoutUser();
+                            } else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                cancelFindDriverETATime();
                             }else if (response.body().getFlag() == 204 || response.body().getFlag() == 205 || response.body().getFlag() == 206) {
                                 isToLong = true;
                                 no_regionDriver_info_layout.setVisibility(View.VISIBLE);
@@ -4501,6 +4522,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         mDriverList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
                                     }
                                 }
+                            }
+                            else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                cancelFindDriverETATime();
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -4890,61 +4917,28 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         updateDriverMarker();
     }
 
-    public void openOfferFareDialog(Region mRegionObj,String currency){
-        //slidingLayoutConfirm.setVisibility(View.INVISIBLE);
-        //   whereToLayout.setVisibility(View.INVISIBLE);
-        //   imgCurrentLocation.setVisibility(View.INVISIBLE);
-        //dialogOffer = new Dialog(mContext, R.style.Theme_Dialog_close);
-//aman working
-        dialogOffer = new Dialog(mContext, R.style.Theme_Dialog) {
-            @Override
-            public boolean onTouchEvent(MotionEvent event) {
-                // Tap anywhere to close dialog.
-                Rect dialogBounds = new Rect();
-                getWindow().getDecorView().getHitRect(dialogBounds);
-                if (!dialogBounds.contains((int) event.getX(),
-                        (int) event.getY())) {
-                    // You have clicked the grey area
-                    InputMethodManager inputMethodManager = (InputMethodManager) mContext
-                            .getSystemService(mContext.INPUT_METHOD_SERVICE);
-                    inputMethodManager.hideSoftInputFromWindow(dialogOffer
-                            .getCurrentFocus().getWindowToken(), 0);
-                    dialogOffer.dismiss();
-                    // stop activity closing
-                } else {
-                    InputMethodManager inputMethodManager = (InputMethodManager) mContext
-                            .getSystemService(mContext.INPUT_METHOD_SERVICE);
-                    inputMethodManager.hideSoftInputFromWindow(dialogOffer
-                            .getCurrentFocus().getWindowToken(), 0);
-                    dialogOffer.dismiss();
-                }
+    public void showBottomSheetDialog(Region mRegionObj,String currency) {
 
-                return true;
-            }
-        };
+        bottomSheetDialog = new BottomSheetDialog(this);
+        bottomSheetDialog.setContentView(R.layout.offer_fare_bottom_sheet_dialog_layout);
+        bottomSheetDialog.setCancelable(false);
+        bottomSheetDialog.getWindow().setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        TextView btnBack=bottomSheetDialog.findViewById(R.id.btnBack);
+        TextView buttonConfirmRequest=bottomSheetDialog.findViewById(R.id.buttonConfirmRequest);
+        TextView tvLoading=bottomSheetDialog.findViewById(R.id.tvLoading);
+        TextView tvCurrency=bottomSheetDialog.findViewById(R.id.tvCurrency);
+        TextView lblRecemeded=bottomSheetDialog.findViewById(R.id.lblRecemeded);
+        TextView lblOfferReason=bottomSheetDialog.findViewById(R.id.lblOfferReason);
+        LinearLayout llOfferPrice=bottomSheetDialog.findViewById(R.id.llOfferPrice);
+        EditText etOfferPrice=bottomSheetDialog.findViewById(R.id.etOfferPrice);
+        etOfferPrice.requestFocus();
 
-
-        WindowManager.LayoutParams params = getWindow().getAttributes();
-        params.width = WindowManager.LayoutParams.MATCH_PARENT;
-        params.height = WindowManager.LayoutParams.MATCH_PARENT;
-        params.gravity = Gravity.CENTER;
-        getWindow().setAttributes(params);
-
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
-
-        dialogOffer.setCancelable(false);
-        dialogOffer.setCanceledOnTouchOutside(false);
-
-        dialogOffer.setContentView(R.layout.offer_fare_dialog_layout);
-        TextView btnBack=dialogOffer.findViewById(R.id.btnBack);
-        TextView buttonConfirmRequest=dialogOffer.findViewById(R.id.buttonConfirmRequest);
-        TextView tvLoading=dialogOffer.findViewById(R.id.tvLoading);
-        TextView tvCurrency=dialogOffer.findViewById(R.id.tvCurrency);
-        TextView lblRecemeded=dialogOffer.findViewById(R.id.lblRecemeded);
-        TextView lblOfferReason=dialogOffer.findViewById(R.id.lblOfferReason);
-        LinearLayout llOfferPrice=dialogOffer.findViewById(R.id.llOfferPrice);
-        // dialogOffer.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-
+        bottomSheetDialog.show();
+        bottomSheetDialog.getBehavior().setDraggable(false);
+        bottomSheetDialog.getBehavior().setMaxHeight(600*3);
+        isOfferFareShow = true;
         Gson gson = new GsonBuilder().create();
         BiddingText biddingText  = gson.fromJson(Preferences.get(mContext, Preferences.BID_MESAGE), new TypeToken<BiddingText>() {
         }.getType());
@@ -4952,7 +4946,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
         lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
 
-        EditText etOfferPrice=dialogOffer.findViewById(R.id.etOfferPrice);
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -4971,39 +4964,38 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-        btnBack.setOnClickListener(new View.OnClickListener() {
+        KeyboardVisibilityEvent.setEventListener(this, new KeyboardVisibilityEventListener() {
+
+            @Override
+            public void onVisibilityChanged(boolean isOpen) {
+
+                if (isOpen){
+
+                }
+                else{
+                    bottomSheetDialog.dismiss();
+                }
+            }
+        });
+        ImageView cancel_button=bottomSheetDialog.findViewById(R.id.cancel_button);
+        cancel_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 // try {
                 InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
                 imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
-
-                // }catch (Exception e){
-
-                // }
-                final Handler handler = new Handler(Looper.getMainLooper());
-                handler.postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (gofromfindDriver == 1){
-                            gofromfindDriver = 0;
-                            behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
-                            dialogOffer.dismiss();
-                            isOfferFareShow = false;
-                        }else{
-                            dialogOffer.dismiss();
-                            isOfferFareShow = false;
-                            slidingLayoutConfirm.setVisibility(View.VISIBLE);
-                            whereToLayout.setVisibility(View.VISIBLE);
-                            imgCurrentLocation.setVisibility(View.VISIBLE);
-                        }
-
-
-
-                    }
-                }, 600);
-
-
+                if (gofromfindDriver == 1){
+                    gofromfindDriver = 0;
+                    behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                    bottomSheetDialog.dismiss();
+                    isOfferFareShow = false;
+                }else{
+                    bottomSheetDialog.dismiss();
+                    isOfferFareShow = false;
+                    slidingLayoutConfirm.setVisibility(View.VISIBLE);
+                    whereToLayout.setVisibility(View.VISIBLE);
+                    imgCurrentLocation.setVisibility(View.VISIBLE);
+                }
             }
         });
 
@@ -5074,12 +5066,197 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-
-        dialogOffer.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        dialogOffer.show();
-        isOfferFareShow = true;
     }
+    /* public void openOfferFareDialog(Region mRegionObj,String currency){
+         //slidingLayoutConfirm.setVisibility(View.INVISIBLE);
+         //   whereToLayout.setVisibility(View.INVISIBLE);
+         //   imgCurrentLocation.setVisibility(View.INVISIBLE);
+         //dialogOffer = new Dialog(mContext, R.style.Theme_Dialog_close);
+ //aman working
+         dialogOffer = new Dialog(mContext, R.style.Theme_Dialog) {
+             @Override
+             public boolean onTouchEvent(MotionEvent event) {
+                 // Tap anywhere to close dialog.
+                 Rect dialogBounds = new Rect();
+                 getWindow().getDecorView().getHitRect(dialogBounds);
+                 if (!dialogBounds.contains((int) event.getX(),
+                         (int) event.getY())) {
+                     // You have clicked the grey area
+                     InputMethodManager inputMethodManager = (InputMethodManager) mContext
+                             .getSystemService(mContext.INPUT_METHOD_SERVICE);
+                     inputMethodManager.hideSoftInputFromWindow(dialogOffer
+                             .getCurrentFocus().getWindowToken(), 0);
+                     dialogOffer.dismiss();
+                     // stop activity closing
+                 } else {
+                     InputMethodManager inputMethodManager = (InputMethodManager) mContext
+                             .getSystemService(mContext.INPUT_METHOD_SERVICE);
+                     inputMethodManager.hideSoftInputFromWindow(dialogOffer
+                             .getCurrentFocus().getWindowToken(), 0);
+                     dialogOffer.dismiss();
+                 }
 
+                 return true;
+             }
+         };
+
+
+         WindowManager.LayoutParams params = getWindow().getAttributes();
+         params.width = WindowManager.LayoutParams.MATCH_PARENT;
+         params.height = WindowManager.LayoutParams.MATCH_PARENT;
+         params.gravity = Gravity.CENTER;
+         getWindow().setAttributes(params);
+
+         getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
+
+         dialogOffer.setCancelable(false);
+         dialogOffer.setCanceledOnTouchOutside(false);
+
+         dialogOffer.setContentView(R.layout.offer_fare_dialog_layout);
+         TextView btnBack=dialogOffer.findViewById(R.id.btnBack);
+         TextView buttonConfirmRequest=dialogOffer.findViewById(R.id.buttonConfirmRequest);
+         TextView tvLoading=dialogOffer.findViewById(R.id.tvLoading);
+         TextView tvCurrency=dialogOffer.findViewById(R.id.tvCurrency);
+         TextView lblRecemeded=dialogOffer.findViewById(R.id.lblRecemeded);
+         TextView lblOfferReason=dialogOffer.findViewById(R.id.lblOfferReason);
+         LinearLayout llOfferPrice=dialogOffer.findViewById(R.id.llOfferPrice);
+         // dialogOffer.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
+         Gson gson = new GsonBuilder().create();
+         BiddingText biddingText  = gson.fromJson(Preferences.get(mContext, Preferences.BID_MESAGE), new TypeToken<BiddingText>() {
+         }.getType());
+
+         lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+         lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+
+         EditText etOfferPrice=dialogOffer.findViewById(R.id.etOfferPrice);
+         new Handler().postDelayed(new Runnable() {
+             @Override
+             public void run() {
+                 com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+             }
+         },200);
+         tvCurrency.setText(currency);
+         etOfferPrice.setText(mRegionObj.getMinFare()+"");
+         etOfferPrice.requestFocus();
+
+         llOfferPrice.setOnClickListener(new View.OnClickListener() {
+             @Override
+             public void onClick(View view) {
+                 com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+                 etOfferPrice.requestFocus();
+             }
+         });
+
+         btnBack.setOnClickListener(new View.OnClickListener() {
+             @Override
+             public void onClick(View view) {
+                 // try {
+                 InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                 imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
+
+                 // }catch (Exception e){
+
+                 // }
+                 final Handler handler = new Handler(Looper.getMainLooper());
+                 handler.postDelayed(new Runnable() {
+                     @Override
+                     public void run() {
+                         if (gofromfindDriver == 1){
+                             gofromfindDriver = 0;
+                             behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                             dialogOffer.dismiss();
+                             isOfferFareShow = false;
+                         }else{
+                             dialogOffer.dismiss();
+                             isOfferFareShow = false;
+                             slidingLayoutConfirm.setVisibility(View.VISIBLE);
+                             whereToLayout.setVisibility(View.VISIBLE);
+                             imgCurrentLocation.setVisibility(View.VISIBLE);
+                         }
+
+
+
+                     }
+                 }, 600);
+
+
+             }
+         });
+
+         buttonConfirmRequest.setOnClickListener(new View.OnClickListener() {
+             @Override
+             public void onClick(View view) {
+                 if(!etOfferPrice.getText().toString().equals("")){
+                     buttonConfirmRequest.setVisibility(View.GONE);
+                     tvLoading.setVisibility(View.VISIBLE);
+                     gofromfindDriver =0;
+                     double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
+                     if(mRegionObj.getMinFare() <= enteredFare){
+
+                         if(mRegionObj.getMaxFare() <= enteredFare){
+                             Log.e("1","1");
+                             com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+                             lblRecemeded.setText(biddingText.getMaxFareError().getTitle());
+                             lblOfferReason.setText(biddingText.getMaxFareError().getDesc());
+                             lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
+
+                             buttonConfirmRequest.setVisibility(View.VISIBLE);
+                             tvLoading.setVisibility(View.GONE);
+
+                         }else{
+                             Log.e("1","1");
+                             com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+                             etOfferPrice.clearFocus();
+
+
+                             callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
+                             //openFareErrorAndRequest(mRegionObj,currency);
+                             lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+                             lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+
+                             lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
+                             lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
+                         }
+
+                     }else{
+
+                         lblRecemeded.setText(biddingText.getMinFareError().getTitle()+" "+mCurrency+""+mRegionObj.getFare());
+                         lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
+
+                         SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                         String greyColor = biddingText.getMinFareError().getDesc();
+                         SpannableString redSpannable= new SpannableString(greyColor);
+                         redSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.enter_code)), 0, greyColor.length(), 0);
+                         builder.append(redSpannable);
+
+                         String pinkNew = " "+mCurrency+""+mRegionObj.getMinFare();
+                         SpannableString whiteSpannable= new SpannableString(pinkNew);
+                         whiteSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pink_new)), 0, pinkNew.length(), 0);
+                         builder.append(whiteSpannable);
+
+                         lblOfferReason.setText(builder, TextView.BufferType.SPANNABLE);
+
+                         buttonConfirmRequest.setVisibility(View.VISIBLE);
+                         tvLoading.setVisibility(View.GONE);
+
+                         Log.e("12","12");
+                         //openFareErrorAndRequest(mRegionObj,currency);
+                     }
+                     slidingLayoutConfirm.setVisibility(View.VISIBLE);
+                     whereToLayout.setVisibility(View.VISIBLE);
+                     imgCurrentLocation.setVisibility(View.VISIBLE);
+                 }
+             }
+         });
+
+
+         dialogOffer.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+         dialogOffer.show();
+         isOfferFareShow = true;
+     }
+ */
     private void callApiStartBid(Region mRegionObj,Double enteredAmount,TextView buttonConfirmRequest,TextView tvLoading) {
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -5116,7 +5293,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         try {
                             JSONObject jObj = new JSONObject(response.body().toString());
                             if(jObj.getInt("flag") == 200){
-                                dialogOffer.dismiss();
+                                //dialogOffer.dismiss();
+
                                 JSONObject mJSonObj = jObj.getJSONObject("data");
                                 sessionId = mJSonObj.getInt("session_id");
 
@@ -5140,8 +5318,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
                                 startActivity(i);
-
+                                bottomSheetDialog.dismiss();
                                 Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
+                            }
+
+                            else if(jObj.getInt("flag")==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -5247,6 +5431,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             tvNoPlaceFoundTitle.setText(response.body().getMsg());
                             tvNoPlaceFoundSubTitle.setText(response.body().getDescription());
                         }
+                        else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+
+                        }
+
                     }
 
                     @Override

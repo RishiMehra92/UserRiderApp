@@ -1307,4 +1307,6 @@
     <string name="we_will_send_an_sms_code_to_verify_your_number">سنقوم بإرسال رمز للتحقق من رقمك</string>
     <string name="a_code_was_sent_to">تم إرسال رمز إلى</string>
     <string name="edit_phone_number">أدخل رقمك</string>
+    <string name="ride_fare">أجرة الرحلة</string>
+    <string name="amount_to_be_paid">المبلغ المستحق للدفع</string>
 </resources>
