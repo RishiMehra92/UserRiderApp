@@ -1,6 +1,8 @@
 
 package com.inride.android.Models.driveNearby;
 
+import android.graphics.Bitmap;
+
 import com.google.android.gms.maps.model.Marker;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
@@ -36,7 +38,16 @@ public class Datum {
     private String history_icon;
 
 
+    private Bitmap markerBitmap;
     private Marker marker;
+
+    public Bitmap getMarkerBitmap() {
+        return markerBitmap;
+    }
+
+    public void setMarkerBitmap(Bitmap markerBitmap) {
+        this.markerBitmap = markerBitmap;
+    }
 
     public Integer getRegion_id() {
         return region_id;

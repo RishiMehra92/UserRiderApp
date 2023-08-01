@@ -237,15 +237,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
                 break;
 
-
-            case  STORAGE_PERMISSION_CODE:
-                if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    Toast.makeText(SplashScreenActivity.this, "Storage Permission Granted", Toast.LENGTH_SHORT).show();
-                } else {
-                    Toast.makeText(SplashScreenActivity.this, "Storage Permission Denied", Toast.LENGTH_SHORT).show();
-                }
-
-
         }
     }
 
