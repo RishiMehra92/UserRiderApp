@@ -165,7 +165,7 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Ho
                         try{
                             if(response.code() == 200){
                                 ((HomeActivity)context).callFetchAddress("9");
-                            }else if(response.code()==401){
+                            }else if(response.code()==401||response.code()==101){
                                 ((HomeActivity)context).logoutUser();
                             }
                         }catch (Exception e){

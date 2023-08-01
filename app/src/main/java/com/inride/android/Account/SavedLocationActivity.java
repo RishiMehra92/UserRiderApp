@@ -138,7 +138,7 @@ public class SavedLocationActivity extends BaseActivity {
                                 },1000);
 
 
-                            }else if(response.body().getFlag()==101){
+                            }else if(response.body().getFlag()==101 || response.body().getFlag()==401){
                                 logoutUser();
                             }
                         }catch (Exception e){

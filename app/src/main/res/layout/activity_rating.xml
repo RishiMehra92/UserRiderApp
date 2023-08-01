@@ -47,7 +47,7 @@
                 android:layout_marginTop="@dimen/_10sdp"
                 android:text="@string/how_was_your_experience"
                 android:textColor="@color/text_color"
-                android:textSize="@dimen/_16sdp" />
+                android:textSize="@dimen/_15sdp" />
 
             <TextView
                 android:layoutDirection="locale"
@@ -61,7 +61,7 @@
                 android:layout_marginTop="@dimen/_3sdp"
                 android:text="@string/driver"
                 android:textColor="@color/text_color"
-                android:textSize="@dimen/_16sdp" />
+                android:textSize="@dimen/_15sdp" />
 
 
             <RatingBar
@@ -73,7 +73,7 @@
                 android:layoutDirection="locale"
                 android:layout_gravity="center_horizontal"
                 android:stepSize="1"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="25dp"
                 android:visibility="visible"
                 style="@style/Widget.AppCompat.RatingBar"
                 android:progressTint="@color/pink_new"
@@ -102,17 +102,13 @@
             <LinearLayout
                 android:id="@+id/llRideEndTotalFareTakeCash"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="wrap_content"
                 android:layout_marginStart="30dp"
-                android:layout_marginTop="30dp"
+                android:layout_marginTop="25dp"
                 android:gravity="center_vertical"
                 android:layout_marginEnd="30dp"
-                android:background="@drawable/bg_grey_rating"
                 android:padding="@dimen/_10sdp"
-                android:orientation="horizontal"
-                >
-
-
+                android:orientation="horizontal">
                 <TextView
                     android:layoutDirection="locale"
                     android:id="@+id/textViewRSCashPaid"
@@ -121,9 +117,9 @@
                     android:gravity="start"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/ubermovetextmedium"
-                    android:text="@string/total_ride_fare"
+                    android:text="@string/ride_fare"
                     android:textColor="@color/text_color"
-                    android:textSize="@dimen/_16sdp" />
+                    android:textSize="@dimen/_15sdp" />
 
                 <TextView
                     android:layoutDirection="locale"
@@ -132,10 +128,52 @@
                     android:layout_height="wrap_content"
                     android:text="@string/_0"
                     android:fontFamily="@font/ubermovetextmedium"
-
                     android:gravity="end"
                     android:textColor="@color/black"
                     android:textSize="@dimen/_16sdp" />
+
+            </LinearLayout>
+            <View
+                android:id="@+id/view_line"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="@dimen/_35sdp"
+                android:layout_marginEnd="@dimen/_35sdp"
+                android:background="@color/greyview"/>
+
+            <LinearLayout
+                android:id="@+id/llRideEndTotalFareToBEPaid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="30dp"
+                android:gravity="center_vertical"
+                android:layout_marginEnd="30dp"
+                android:padding="@dimen/_10sdp"
+                android:orientation="horizontal">
+                <TextView
+                    android:layoutDirection="locale"
+                    android:id="@+id/textViewRSCashToBEPaid"
+                    android:layout_width="wrap_content"
+
+                    android:gravity="start"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ubermovetextmedium"
+                    android:text="@string/amount_to_be_paid"
+                    android:textColor="@color/text_color"
+                    android:textSize="@dimen/_15sdp" />
+
+                <TextView
+                    android:layoutDirection="locale"
+                    android:id="@+id/textViewRSCashPaidValueToBEPaid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/_0"
+                    android:fontFamily="@font/ubermovetextmedium"
+                    android:gravity="end"
+                    android:textColor="@color/black"
+                    android:textSize="@dimen/_16sdp" />
+
+
             </LinearLayout>
 
 

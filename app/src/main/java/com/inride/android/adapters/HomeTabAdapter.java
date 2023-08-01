@@ -300,7 +300,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                                     //  ((EditLocationSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
                                 }
 
-                            }else if(response.code()==401){
+                            }else if(response.code()==401  || response.code()==101){
                                 if(context instanceof HomeActivity){
                                     ((HomeActivity)context).logoutUser();
                                 }else if(context instanceof ScheduleSearchPickupPlaceActivity){

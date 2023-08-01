@@ -27,6 +27,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.gson.Gson;
+import com.inride.android.ChangeLocation.PickupDropAddSelectActivity;
+import com.inride.android.Promotion.PromotionDetailActivity;
 import com.inride.android.activity.SessionExpiredActivity;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
@@ -337,7 +339,14 @@ public class AccountActivity extends BaseActivity {
                             startActivity(in);
                             finishAffinity();
 
-                        } else if (ApiResponseFlags.AUTH_LOGOUT_SUCCESSFUL.getOrdinal() == response.body().getFlag()) {
+                        }
+                        else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, AccountActivity.this);
+
+                        }
+                        else if (ApiResponseFlags.AUTH_LOGOUT_SUCCESSFUL.getOrdinal() == response.body().getFlag()) {
                             Preferences.clearPreference(AccountActivity.this);
                             Intent in = new Intent(AccountActivity.this, SplashScreenActivity.class);
                             startActivity(in);
@@ -483,7 +492,7 @@ public class AccountActivity extends BaseActivity {
                     @Override
                     public void onResponse(Call<FetchAddress> call, Response<FetchAddress> response) {
                         try{
-                            if(response.code() == 401){
+                             if(response.body().getFlag()==401||response.body().getFlag()==101){
                                 logoutUser();
                             }else{
                                 if(response.body().getFlag() == 200){
@@ -576,6 +585,12 @@ public class AccountActivity extends BaseActivity {
                             //  if(!countryCode.contains("+")){
                             //     countryCode = "+"+countryCode;
                             //  }
+
+                        }
+                        else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, AccountActivity.this);
 
                         }
 

@@ -106,7 +106,7 @@
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:fontFamily="@font/ubermovetextmedium"
-                    android:text="@string/cash_added"
+                    android:visibility="visible"
                     android:textColor="@color/icon_tint"
                     android:textSize="@dimen/_12sdp" />
             </RelativeLayout>

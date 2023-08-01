@@ -263,6 +263,11 @@ ConstraintLayout slidingLayoutAssigning;
                                 }
 
                             }
+                            else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, WalletBalanceActivity.this);
+                            }
                         }
 
                     } catch (Exception exception) {
@@ -314,6 +319,11 @@ ConstraintLayout slidingLayoutAssigning;
                                 txtWalletBalance.setText(String.valueOf(walletBalance));
                                 txtCurrency.setText(Preferences.get(mContext,Preferences.CURRENCY));
                             }
+                            else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, WalletBalanceActivity.this);
+                            }
                         }
 
                     } catch (Exception exception) {
@@ -364,6 +374,10 @@ ConstraintLayout slidingLayoutAssigning;
                                 in.putExtra("title",getString(R.string.add_card));
                                 startActivity(in);
 
+                            } else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, WalletBalanceActivity.this);
                             } else if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
                                 String error = jObj.getString("error");
                                 Toast.makeText(mContext, ""+error, Toast.LENGTH_SHORT).show();
@@ -434,7 +448,13 @@ ConstraintLayout slidingLayoutAssigning;
                                 String error = jObj.getString("message");
                                 Toast.makeText(mContext, ""+error, Toast.LENGTH_SHORT).show();
                                 //  updateMenuBar = true;
-                            } else if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == flag) {
+                            }
+                            else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, WalletBalanceActivity.this);
+                            }
+                            else if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == flag) {
                                 getCardList();
                             } else if (flag == 302) {
                                 String error = jObj.getString("message");

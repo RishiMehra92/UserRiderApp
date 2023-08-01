@@ -29,6 +29,7 @@ import com.inride.android.HomeUtil;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.ChooseLoginActivity;
 import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.SplashScreenActivity;
 import com.inride.android.adapters.LanguagesAdapter;
@@ -38,6 +39,8 @@ import com.inride.android.responseModel.changelangugage.ChangeLanguageModel;
 import com.inride.android.responseModel.changelangugage.LocaleSet;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -116,8 +119,10 @@ public class ChangeLanguageActivity extends BaseActivity {
                                 }else{
                                     Toast.makeText(mContext,   getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
                                 }
-                            }else if(response.body().getFlag()==101){
-                                logoutUser();
+                            }else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, ChangeLanguageActivity.this);
                             }
                         }catch (Exception e){
                             e.printStackTrace();

@@ -253,7 +253,7 @@ public class   LookingForDriverActivity extends BaseActivity  implements OnMapRe
                                 Intent i = new Intent(mContext,HomeActivity.class);
                                 startActivity(i);
                                 finishAffinity();
-                            }else if(response.body().getFlag()==101){
+                            }else if(response.body().getFlag()==101 || response.body().getFlag()==401){
                                 logoutUser();
                             }
                         }catch (Exception e){

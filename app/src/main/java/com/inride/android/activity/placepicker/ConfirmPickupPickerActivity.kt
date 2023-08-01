@@ -485,6 +485,8 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
                 startActivity(intent)
               }else if(response.body()!!.flag == 101){
                 logoutUser()
+              }else if(response.body()!!.flag == 401){
+                logoutUser()
               }else if(response.body()!!.flag == 103){
                 errorDialog(response.body()!!.error)
               }else if(response.body()!!.flag == 755){

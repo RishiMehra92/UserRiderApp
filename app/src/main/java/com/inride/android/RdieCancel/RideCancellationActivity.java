@@ -39,6 +39,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import com.google.gson.JsonArray;
+import com.inride.android.Account.ChangeLanguageActivity;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.SettleUserDebt;
 import com.inride.android.R;
@@ -331,7 +332,12 @@ public class RideCancellationActivity extends BaseActivity {
 								Intent in = new Intent(mContext, HomeActivity.class);
 								startActivity(in);
 								finishAffinity();
-							} else {
+							} else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+									response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+								com.inride.android.Utils.Utils.logoutUser(mContext, RideCancellationActivity.this);
+							}
+							else {
 								Intent in = new Intent(mContext, HomeActivity.class);
 								startActivity(in);
 								finishAffinity();

@@ -274,7 +274,8 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
             @Override
             public void onClick(View view) {
                 if(!region.getBusy()){
-                    ((HomeActivity)mContext).openOfferFareDialog(regions.get(position),currency);
+                  //  ((HomeActivity)mContext).openOfferFareDialog(regions.get(position),currency);
+                    ((HomeActivity)mContext).showBottomSheetDialog(regions.get(position),currency);
                 }
 
             }

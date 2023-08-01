@@ -32,6 +32,7 @@ import com.inride.android.Models.SettleUserDebt;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.BaseActivity;
+import com.inride.android.activity.RatingScreenActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.common.Utils;
 import com.inride.android.receiver.MyReceiver;
@@ -202,7 +203,12 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
                                 dialoLogout();
 
 
-                            } else {
+                            } else  if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, RideSuccessIssueSupportActivity.this);
+                            }
+                            else {
                                 finish();
                                 Toast.makeText(mContext, "Something went wrong", Toast.LENGTH_SHORT).show();
                             }

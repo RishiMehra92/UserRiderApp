@@ -37,6 +37,7 @@ import com.inride.android.LocaleHelper;
 import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.Signup.Gender;
 import com.inride.android.activity.Signup.GenderDropdownAdapter;
+import com.inride.android.retrofit.ApiResponseFlags;
 import com.squareup.picasso.Picasso;
 import com.theartofdev.edmodo.cropper.CropImage;
 import com.theartofdev.edmodo.cropper.CropImageView;
@@ -366,8 +367,11 @@ public class EditAccountActivity extends BaseActivity  {
                                 Preferences.saveInt(mContext,Preferences.KEY_GENDER, selectedGenderPosition);
                                 finish();
 
-                            } else if (response.body().getFlag() == 401) {
-                                logoutUser();
+                            }  else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, EditAccountActivity.this);
+
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -437,11 +441,21 @@ public class EditAccountActivity extends BaseActivity  {
                     @Override
                     public void onResponse(Call<LogouResponse> call, Response<LogouResponse> response) {
                         pdLoading.setVisibility(View.GONE);
-                        Gson gson = new Gson();
-                        String successResponse = gson.toJson(response.body());
-                        Log.i("OTPparams", "" + successResponse);
-                        Toast.makeText(mContext, "Done", Toast.LENGTH_SHORT).show();
-                        finish();
+
+
+                        int flag = response.body().getFlag();
+                        if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, EditAccountActivity.this);
+
+                        }else{
+                            Gson gson = new Gson();
+                            String successResponse = gson.toJson(response.body());
+                            Log.i("OTPparams", "" + successResponse);
+                            Toast.makeText(mContext, "Done", Toast.LENGTH_SHORT).show();
+                            finish();
+                        }
                     }
                     @Override
                     public void onFailure(Call<LogouResponse> call, Throwable t) {

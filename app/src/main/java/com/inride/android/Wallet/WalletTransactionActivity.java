@@ -25,6 +25,7 @@ import java.util.ArrayList;
 
 import com.google.gson.JsonObject;
 import com.inride.android.R;
+import com.inride.android.RideHistory.Detail.ScheduleRideDetailsActivity;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.android.Wallet.Transaction.Tmodel.TransactionModel;
@@ -240,6 +241,13 @@ public class WalletTransactionActivity extends BaseActivity {
                                     e.printStackTrace();
                                 }
                             }
+
+                            else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, WalletTransactionActivity.this);
+                            }
+
                         }catch (Exception e){
                             e.printStackTrace();
                         }

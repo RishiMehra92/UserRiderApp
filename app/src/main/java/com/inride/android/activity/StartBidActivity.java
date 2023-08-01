@@ -336,7 +336,13 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 displayDriverDialog();
                                 Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
 
-                            }else  if(jObj.getInt("flag") == 603){
+                            }
+                            else if(jObj.getInt("flag")==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, StartBidActivity.this);
+                            }
+                            else  if(jObj.getInt("flag") == 603){
                                 logoutUser();
                             }
                         } catch (Exception e) {

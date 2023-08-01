@@ -331,6 +331,8 @@ public class RideDetailActivity extends BaseActivity {
                             mapLite.moveCamera(cu);
                         }else if(response.code() == 401){
                             logoutUser();
+                        }else if(response.code() == 101){
+                            logoutUser();
                         }
                         else {
                             rr_main.setVisibility(View.GONE);

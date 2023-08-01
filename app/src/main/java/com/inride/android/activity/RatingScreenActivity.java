@@ -58,8 +58,10 @@ import com.inride.android.responseModel.reasonModel.Reason;
 import com.inride.android.responseModel.reasonModel.ReasonListModel;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
 import com.squareup.picasso.Picasso;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import retrofit2.Call;
@@ -70,6 +72,9 @@ import retrofit2.Response;
 public class RatingScreenActivity extends BaseActivity {
 
     TextView textViewRSCashPaidValue;
+    View view_line;
+    LinearLayout llRideEndTotalFareToBEPaid;
+    TextView textViewRSCashPaidValueToBEPaid;
     //SquareRatingView ratingBarRSFeedback;
      RatingBar ratingBarRSFeedback;
 
@@ -106,11 +111,14 @@ public class RatingScreenActivity extends BaseActivity {
         llFeedbackMain=findViewById(R.id.llFeedbackMain);
 
         textViewRSCashPaidValue=findViewById(R.id.textViewRSCashPaidValue);
+        textViewRSCashPaidValueToBEPaid=findViewById(R.id.textViewRSCashPaidValueToBEPaid);
          ratingBarRSFeedback=findViewById(R.id.ratingBarRSFeedback);
         gridViewRSFeedbackReasons=findViewById(R.id.gridViewRSFeedbackReasons);
 
         btnDone=findViewById(R.id.btnDone);
         btnLoading=findViewById(R.id.btnLoading);
+        view_line=findViewById(R.id.view_line);
+        llRideEndTotalFareToBEPaid=findViewById(R.id.llRideEndTotalFareToBEPaid);
 
 
       //  rr_ratingview.setRotation(180);
@@ -197,6 +205,8 @@ public class RatingScreenActivity extends BaseActivity {
             tollCharge = lastRide.getTollCharge();
             netCustomerTax = lastRide.getNetCustomerTax();
 
+
+
             try{
                 for(int i=0; i<lastRide.getDiscount().size(); i++){
                     if(lastRide.getDiscount().get(i).getValue() > 0) {
@@ -208,7 +218,16 @@ public class RatingScreenActivity extends BaseActivity {
             }
 
             double amountToPay = lastRide.getToPay();
-             textViewRSCashPaidValue.setText(lastRide.getCurrency()+""+String.format("%.2f", amountToPay));
+             textViewRSCashPaidValue.setText(lastRide.getCurrency()+""+String.format("%.2f", fare));
+            textViewRSCashPaidValueToBEPaid.setText(lastRide.getCurrency()+""+String.format("%.2f", amountToPay));
+
+            if (amountToPay==fare){
+                view_line.setVisibility(View.GONE);
+                llRideEndTotalFareToBEPaid.setVisibility(View.GONE);
+            }else{
+                view_line.setVisibility(View.VISIBLE);
+                llRideEndTotalFareToBEPaid.setVisibility(View.VISIBLE);
+            }
         }
         callGetReasonApi();
     }
@@ -251,8 +270,10 @@ public class RatingScreenActivity extends BaseActivity {
                                  mReasonModelList = (ArrayList<MoreReason>) response.body().getData().getMoreReasons();
                                 ratingReasonAdapter = new RatingReasonAdapter(mContext,mReasonModelList);
                                 gridViewRSFeedbackReasons.setAdapter(ratingReasonAdapter);
-                            } else if (response.body().getFlag() == 101) {
-                                logoutUser();
+                            }  else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, RatingScreenActivity.this);
                             }else{
                                 Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                             }
@@ -383,8 +404,10 @@ public class RatingScreenActivity extends BaseActivity {
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 startActivity(intent);
                                 finishAffinity();
-                             } else if (response.body().getFlag() == 101) {
-                                logoutUser();
+                             } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, RatingScreenActivity.this);
                             }else{
                                 Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                             }
@@ -436,8 +459,23 @@ public class RatingScreenActivity extends BaseActivity {
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        LocationModel locationModel = new LocationModel(mContext);
-                        locationModel.deleteLocationData();
+
+                        JSONObject jObj = null;
+                        try {
+                            jObj = new JSONObject(response.body().toString());
+
+                              if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, RatingScreenActivity.this);
+                            }else {
+                                  LocationModel locationModel = new LocationModel(mContext);
+                                  locationModel.deleteLocationData();
+                              }
+                        } catch (JSONException e) {
+                            throw new RuntimeException(e);
+                        }
+
                     }
 
                     @Override

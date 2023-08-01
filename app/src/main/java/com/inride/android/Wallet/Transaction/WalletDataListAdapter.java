@@ -54,15 +54,32 @@ public class WalletDataListAdapter extends RecyclerView.Adapter<RecyclerView.Vie
 
             String currency = transactionInfo.getCurrency();
             holder.textViewTransactionDate.setText(transactionInfo.getTxnDate());
-            holder.textViewTransactionAmount.setText(currency+""+transactionInfo.getAmount());
+
             holder.textViewTransactionTime.setText(transactionInfo.getTxnTime());
              String resion  = transactionInfo.getReason();
-            if (resion != null){
+           /* if (resion != null){
                 holder.textViewTransactionMode.setVisibility(View.VISIBLE);
-                holder.textViewTransactionType.setText(transactionInfo.getReason());
             }
             else {
                 holder.textViewTransactionMode.setVisibility(View.GONE);
+            }*/
+            if (resion != null && !resion.isEmpty() && !resion.equals("null")){
+                holder.textViewTransactionType.setText(transactionInfo.getReason()+" #"+transactionInfo.getTxnId());
+
+            }else{
+                holder.textViewTransactionType.setText(" #"+transactionInfo.getTxnId());
+
+            }
+
+            if (transactionInfo.getTxnType()==2){
+
+                holder.textViewTransactionAmount.setTextColor(context.getColor(R.color.red_new));
+                holder.textViewTransactionAmount.setText("-"+currency+""+transactionInfo.getAmount());
+
+            }else{
+                holder.textViewTransactionAmount.setTextColor(context.getColor(R.color.greennew));
+                holder.textViewTransactionAmount.setText(currency+""+transactionInfo.getAmount());
+
             }
 
             holder.textViewTransactionMode.setVisibility(View.GONE);

@@ -25,6 +25,7 @@ import java.util.List;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+import com.inride.android.Wallet.WalletTransactionActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
@@ -126,6 +127,12 @@ public class MyScheduleRideFragment extends Fragment/* implements ScheduleRideAd
 									}
 
 								}
+								else if(upcomingRideResponse.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+										upcomingRideResponse.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+									com.inride.android.Utils.Utils.logoutUser(getContext(), getActivity());
+								}
+
 								else
 								{
 									rv_schedule_ride.setVisibility(View.GONE);

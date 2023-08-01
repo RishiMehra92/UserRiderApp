@@ -204,7 +204,7 @@ public class AddedPlaceAdapter extends RecyclerView.Adapter<AddedPlaceAdapter.Ho
                             if(response.code() == 200){
                                 com.inride.android.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
                                 ((AccountActivity)context).setLocalList();
-                            }else if(response.code()==401){
+                            }else if(response.code()==401||response.code()==101){
                                 ((AccountActivity)context).logoutUser();
                             }
                         }catch (Exception e){

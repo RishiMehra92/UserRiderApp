@@ -23,12 +23,14 @@ import java.util.HashMap;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.PromocodeResponse;
 import com.inride.android.R;
+import com.inride.android.RideIssueSupport.SupportRideIssuesActivity;
 import com.inride.android.Utils.Utils;
 import com.inride.android.activity.BaseActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.receiver.MyReceiver;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
 import com.inride.android.retrofit.Constants;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -87,13 +89,13 @@ public class EnterPromocodeActivity extends BaseActivity {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    String promocode= etPromocode.getText().toString();
-                    if(promocode.equals("")){
-                        tvWeSent.setText(R.string.please_enter_code);
-                        relEmail.setBackground(ContextCompat.getDrawable(EnterPromocodeActivity.this, R.drawable.bg_edittext_border_color_red) );
-                    }else{
-                        tvWeSent.setText(R.string.the_promocode_applied);
-                    }
+                String promocode= etPromocode.getText().toString();
+                if(promocode.equals("")){
+                    tvWeSent.setText(R.string.please_enter_code);
+                    relEmail.setBackground(ContextCompat.getDrawable(EnterPromocodeActivity.this, R.drawable.bg_edittext_border_color_red) );
+                }else{
+                    tvWeSent.setText(R.string.the_promocode_applied);
+                }
             }
 
             @Override
@@ -155,9 +157,19 @@ public class EnterPromocodeActivity extends BaseActivity {
         call.enqueue(new Callback<PromocodeResponse>() {
             @Override
             public void onResponse(Call<PromocodeResponse> call, Response<PromocodeResponse> response) {
-                Log.d("promoresponse",response.message());
-                tvWeSent.setText(response.body().getMessage());
-                Utils.hideKeyboard(EnterPromocodeActivity.this);
+
+                int flag = response.body().getFlag();
+                if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                        flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                    com.inride.android.Utils.Utils.logoutUser(mContext, EnterPromocodeActivity.this);
+                }else{
+                    Log.d("promoresponse",response.message());
+                    tvWeSent.setText(response.body().getMessage());
+                    Utils.hideKeyboard(EnterPromocodeActivity.this);
+                }
+
+
             }
 
             @Override

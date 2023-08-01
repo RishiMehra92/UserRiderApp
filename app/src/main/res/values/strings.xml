@@ -1481,6 +1481,9 @@
     <string name="search_for_a_country">Search for a country</string>
     <string name="we_will_send_an_sms_code_to_verify_your_number">We will send an SMS code to verify your number.</string>
     <string name="a_code_was_sent_to">A code was sent to</string>
+    <string name="ride_fare">Ride Fare</string>
+    <string name="amount_to_be_paid">Amount to be paid</string>
+
 
 
 </resources>

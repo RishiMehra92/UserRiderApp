@@ -30,6 +30,8 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+
+import com.inride.android.Account.EnterPromocodeActivity;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Wallet.AddCardModel;
@@ -280,6 +282,10 @@ public class AddFundsActivity extends BaseActivity {
                                 adapter = new ImageCardListAdapter(response.body().getAmountList(),AddFundsActivity.this);
                                 recyclerViewImage.setAdapter(adapter);
 
+                            } else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, AddFundsActivity.this);
                             }
 
                         }
@@ -342,6 +348,10 @@ public class AddFundsActivity extends BaseActivity {
                                     in.putExtra("title",getString(R.string.pay_with_card));
                                 }
                                 startActivity(in);
+                            }else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, AddFundsActivity.this);
                             }
 
                         }

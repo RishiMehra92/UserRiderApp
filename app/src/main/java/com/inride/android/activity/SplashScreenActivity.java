@@ -397,7 +397,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 resultCall.enqueue(new Callback<VerifyOTPResponse>() {
                     @Override
                     public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
-                        if (response.code() == 401) {
+                        if (response.code() == 401 || response.code() == 101) {
                             logoutUser();
                         } else {
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {

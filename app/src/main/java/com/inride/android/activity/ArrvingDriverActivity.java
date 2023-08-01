@@ -40,6 +40,7 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -82,6 +83,7 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.IOException;
@@ -113,6 +115,7 @@ import com.inride.android.Models.settingModel.BiddingText;
 import com.inride.android.Models.startbid.RideRequestDriverList;
 import com.inride.android.R;
 import com.inride.android.RdieCancel.RideCancellationActivity;
+import com.inride.android.RideIssueSupport.RideSuccessIssueSupportActivity;
 import com.inride.android.Utils.ASSL;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Utils.Utils;
@@ -129,6 +132,9 @@ import com.inride.android.retrofit.ApiInterface;
 import com.inride.android.retrofit.ApiResponseFlags;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
+
+import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent;
+import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEventListener;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 import retrofit2.Call;
@@ -193,10 +199,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     ScrollView scView;
     TextView tvLogs;
     LottieAnimationView lottiChat;
-    NestedScrollView nestedscroll;
+
     boolean fromUpdatefare = false;
     RelativeLayout rr_shareRideDetails;
     boolean islocationUpdate = false;
+    NestedScrollView nestedscroll;
+    LottieAnimationView pdLoadingAnimation;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -247,6 +255,19 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         rrUpdateFare = findViewById(R.id.rrUpdateFare);
         nestedscroll = findViewById(R.id.nestedscroll);
         ll_Chat = findViewById(R.id.ll_Chat);
+        nestedscroll = findViewById(R.id.nestedscroll);
+        pdLoadingAnimation = findViewById(R.id.pdLoadingAnimation);
+
+        nestedscroll.setOnScrollChangeListener(new NestedScrollView.OnScrollChangeListener() {
+            @Override
+            public void onScrollChange(NestedScrollView v, int scrollX, int scrollY, int oldScrollX, int oldScrollY) {
+
+                if (v.getChildAt(0).getBottom()<=(nestedscroll.getHeight()+scrollY)) {
+                    pdLoadingAnimation.setVisibility(View.GONE);
+                }
+
+            }
+        });
 
 
         rrUpdateFare.setOnClickListener(new View.OnClickListener() {
@@ -934,6 +955,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 } catch (Exception e) {
                                     e.printStackTrace();
                                 }
+                            }
+
+                            else  if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, ArrvingDriverActivity.this);
                             }else{
                                 Log.e("cancelETATime","cancelETATime");
                                 cancelETATime();
@@ -982,21 +1009,38 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        LocationModel locationModel = new LocationModel(mContext);
-                        locationModel.deleteLocationData();
-                        Intent i = new Intent(mContext, ForegroundLocationService.class);
-                        i.putExtra("type","Arrived");
-                        i.putExtra("driverName",driverName);
-                        i.putExtra("driverCarPlate",driverCarPlate);
 
-                        if(isMyServiceRunning(ForegroundLocationService.class)) {
-                            Log.e("SERVICESTART","ALREADY RUNNING4");
-                        }else{
-                            Log.e("SERVICESTART","START4");
+                        JSONObject jObj = null;
+                        try {
+                            jObj = new JSONObject(response.body().toString());
 
-                            startService(i);
-                             //ContextCompat.startForegroundService(mContext,i);
+                            if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, ArrvingDriverActivity.this);
+                            }else {
+                                LocationModel locationModel = new LocationModel(mContext);
+                                locationModel.deleteLocationData();
+                                Intent i = new Intent(mContext, ForegroundLocationService.class);
+                                i.putExtra("type","Arrived");
+                                i.putExtra("driverName",driverName);
+                                i.putExtra("driverCarPlate",driverCarPlate);
+
+                                if(isMyServiceRunning(ForegroundLocationService.class)) {
+                                    Log.e("SERVICESTART","ALREADY RUNNING4");
+                                }else{
+                                    Log.e("SERVICESTART","START4");
+
+                                    startService(i);
+                                    //ContextCompat.startForegroundService(mContext,i);
+                                }
+                            }
+                        } catch (JSONException e) {
+                            throw new RuntimeException(e);
                         }
+
+
+
                     }
 
                     @Override
@@ -1216,45 +1260,70 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
     }
 
-    Dialog dialogUpdateFareOffer;
-    public void openUpdateFareDialog(){
-
-        dialogUpdateFareOffer = new Dialog(this, R.style.Theme_Dialog);
-        WindowManager.LayoutParams params = getWindow().getAttributes();
-        params.width = WindowManager.LayoutParams.MATCH_PARENT;
-        params.height = WindowManager.LayoutParams.MATCH_PARENT;
-        params.gravity = Gravity.CENTER;
-        getWindow().setAttributes(params);
-        dialogUpdateFareOffer.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
 
 
-        dialogUpdateFareOffer.setCancelable(true);
-        dialogUpdateFareOffer.setCanceledOnTouchOutside(true);
+    BottomSheetDialog bottomSheetDialog;
+    public void openUpdateFareDialog() {
 
-        dialogUpdateFareOffer.setContentView(R.layout.offer_fare_dialog_layout);
-        TextView btnBack=dialogUpdateFareOffer.findViewById(R.id.btnBack);
-        TextView buttonConfirmRequest=dialogUpdateFareOffer.findViewById(R.id.buttonConfirmRequest);
-        TextView tvCurrency=dialogUpdateFareOffer.findViewById(R.id.tvCurrency);
-        TextView txtfare=dialogUpdateFareOffer.findViewById(R.id.txtfare);
+        bottomSheetDialog = new BottomSheetDialog(this);
+        bottomSheetDialog.setContentView(R.layout.offer_fare_bottom_sheet_dialog_layout);
+        bottomSheetDialog.setCancelable(false);
+        bottomSheetDialog.getWindow().setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        TextView btnBack=bottomSheetDialog.findViewById(R.id.btnBack);
+        TextView buttonConfirmRequest=bottomSheetDialog.findViewById(R.id.buttonConfirmRequest);
+        TextView tvLoading=bottomSheetDialog.findViewById(R.id.tvLoading);
+        TextView tvCurrency=bottomSheetDialog.findViewById(R.id.tvCurrency);
+        TextView lblRecemeded=bottomSheetDialog.findViewById(R.id.lblRecemeded);
+        TextView lblOfferReason=bottomSheetDialog.findViewById(R.id.lblOfferReason);
+        ImageView cancel_button=bottomSheetDialog.findViewById(R.id.cancel_button);
+        LinearLayout llOfferPrice=bottomSheetDialog.findViewById(R.id.llOfferPrice);
+        EditText etOfferPrice=bottomSheetDialog.findViewById(R.id.etOfferPrice);
+        etOfferPrice.requestFocus();
+        TextView txtfare=bottomSheetDialog.findViewById(R.id.txtfare);
         txtfare.setText(getString(R.string.update_fare));
 
-        EditText etOfferPrice=dialogUpdateFareOffer.findViewById(R.id.etOfferPrice);
 
-        etOfferPrice.requestFocus();
+        bottomSheetDialog.show();
+        bottomSheetDialog.getBehavior().setDraggable(false);
+        bottomSheetDialog.getBehavior().setMaxHeight(600*3);
 
-        etOfferPrice.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+
+
+
+
+
+        llOfferPrice.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onFocusChange(View v, boolean hasFocus) {
-                if (hasFocus) {
-                    dialogUpdateFareOffer.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-                }
+            public void onClick(View view) {
+                com.inride.android.Utils.Utils.showSoftKeyboard(ArrvingDriverActivity.this,etOfferPrice);
+                etOfferPrice.requestFocus();
             }
         });
 
-        btnBack.setOnClickListener(new View.OnClickListener() {
+        KeyboardVisibilityEvent.setEventListener(this, new KeyboardVisibilityEventListener() {
+
+            @Override
+            public void onVisibilityChanged(boolean isOpen) {
+
+                if (isOpen){
+
+                }
+                else{
+                    bottomSheetDialog.dismiss();
+                }
+            }
+        });
+        cancel_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                dialogUpdateFareOffer.dismiss();
+                // try {
+                InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
+
+                    bottomSheetDialog.dismiss();
+
             }
         });
 
@@ -1271,8 +1340,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         });
 
-        dialogUpdateFareOffer.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        dialogUpdateFareOffer.show();
     }
 
     public void updateOfferFareByCustomer(String fare) {
@@ -1304,8 +1371,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             int flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
                                 Toast.makeText(mContext, jObj.getString("message"), Toast.LENGTH_SHORT).show();
-                                if(dialogUpdateFareOffer != null){
-                                    dialogUpdateFareOffer.dismiss();
+                                if(bottomSheetDialog != null){
+                                    bottomSheetDialog.dismiss();
                                 }
                             }
                             else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||

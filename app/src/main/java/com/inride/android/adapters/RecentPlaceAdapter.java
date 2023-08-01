@@ -237,17 +237,17 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try{
-                            if(response.code() == 200){
+                            if(response.code() == 200) {
 
-                                if(context instanceof HomeActivity){
-                                    ((HomeActivity)context).callFetchAddress("7");
-                                }else if(context instanceof ScheduleSearchPickupPlaceActivity){
-                                 //   ((ScheduleSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
-                                }else if(context instanceof EditLocationSearchPickupPlaceActivity){
-                                  //  ((EditLocationSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
+                                if (context instanceof HomeActivity) {
+                                    ((HomeActivity) context).callFetchAddress("7");
+                                } else if (context instanceof ScheduleSearchPickupPlaceActivity) {
+                                    //   ((ScheduleSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
+                                } else if (context instanceof EditLocationSearchPickupPlaceActivity) {
+                                    //  ((EditLocationSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
                                 }
 
-                            }else if(response.code()==401){
+                            } else if(response.code()==401||response.code()==101){
                                 if(context instanceof HomeActivity){
                                     ((HomeActivity)context).logoutUser();
                                 }else if(context instanceof ScheduleSearchPickupPlaceActivity){
