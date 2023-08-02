@@ -12,11 +12,14 @@
 
 
 
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
 
         >
+
+
 
 
         <fragment
@@ -29,6 +32,8 @@
             app:layout_behavior="@string/appbar_scrolling_view_behavior"
             android:name="com.inride.android.common.TouchableMapFragment"
             app:defaultNavHost="true"/>
+
+
 
 
         <RelativeLayout
@@ -97,6 +102,36 @@
                 android:layout_centerHorizontal="true"
                 android:textColor="@color/pink_new"/>
         </RelativeLayout>
+
+
+        <ScrollView
+            android:id="@+id/scView"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_150sdp"
+            >
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_150sdp"
+                android:background="@color/black_60"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+
+                >
+
+                <TextView
+                    android:id="@+id/tvLogs"
+                    android:text="Logs"
+                    android:textSize="@dimen/_14sdp"
+                    android:textColor="@color/white"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    ></TextView>
+
+            </RelativeLayout>
+        </ScrollView>
 
         <include layout="@layout/map_icon_show" />
 
