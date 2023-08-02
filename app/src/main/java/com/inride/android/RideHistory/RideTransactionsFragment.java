@@ -152,6 +152,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 				Intent i = new Intent(getContext(), HomeActivity.class);
 				i.putExtra("comesFrom","ride");
 				startActivity(i);
+				getActivity().finish();
 			}
 		});
 		linearLayoutNoRides.setVisibility(View.GONE);
@@ -213,6 +214,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 				requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
 
 				new HomeUtil().putDefaultParams(params);
+
 				Call<RideHistoryModel> resultCall = apiInterface.getRecentRides(requestTransactionHistoryModel);
 				resultCall.enqueue(new Callback<RideHistoryModel>() {
 					@Override
@@ -238,6 +240,8 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 									try{
 										rr_progress.setVisibility(View.GONE);
 										if (upcomingRideResponse.body().getData().size()>0){
+											linearLayoutNoRides.setVisibility(View.GONE);
+											recyclerViewRideTransactions.setVisibility(View.VISIBLE);
 											loading = true;
 											rideHistoryList = (ArrayList<Datum>) upcomingRideResponse.body().getData();
 											totalRides = upcomingRideResponse.body().getData().size();
@@ -245,6 +249,8 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 											updateListData();
 										}
 										else{
+											linearLayoutNoRides.setVisibility(View.VISIBLE);
+											recyclerViewRideTransactions.setVisibility(View.GONE);
 											loading = false;
 										}
 

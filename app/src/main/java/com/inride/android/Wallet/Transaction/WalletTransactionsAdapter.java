@@ -32,7 +32,7 @@ public class WalletTransactionsAdapter extends RecyclerView.Adapter<RecyclerView
      }
 
     public void notifyList(int totalRide, ArrayList<com.inride.android.Wallet.Transaction.Tmodel.Datum> mTransactionList){
-        transactionInfoList.clear();
+        //transactionInfoList.clear();
         transactionInfoList.addAll(mTransactionList);
         this.toalRides = totalRide;
         this.notifyDataSetChanged();

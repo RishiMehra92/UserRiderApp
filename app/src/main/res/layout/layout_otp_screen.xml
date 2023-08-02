@@ -127,12 +127,12 @@
             android:layout_height="match_parent"
             android:drawableStart="@drawable/ic_otp_retry"
             android:drawablePadding="5dp"
-            android:fontFamily="@font/ubermovetextmedium"
             android:gravity="center_vertical"
             android:padding="10dp"
             android:text="@string/resend_code_in_0_15"
-            android:textColor="@color/text_color"
-            android:textSize="@dimen/_12sdp" />
+            android:textColor="@color/blue_new"
+            android:textSize="@dimen/_12sdp"
+            android:fontFamily="@font/ubermovetextregular"  />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/tvCallMe"
@@ -143,6 +143,7 @@
             android:drawablePadding="5dp"
             android:gravity="center_vertical"
             android:padding="10dp"
+            android:visibility="gone"
             android:text="@string/call_me_in_0_15"
             android:textColor="@color/text_color"
             android:textSize="@dimen/_12sdp"

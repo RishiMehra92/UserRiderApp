@@ -307,6 +307,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RelativeLayout rlAddressDest;
     String scheduleDateTime = "";
     ConstraintLayout bottomDatePicker;
+    BottomSheetDialog SchedulebottomSheetDialog;
     TextView buttonScheduleTime;
     TextView txt_newScheduleView, txt_scheduleTimeView,txtfindDriverScheduleTime;
     LinearLayout inner,ll_now_findD_schedule;
@@ -367,7 +368,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ArrayList<Driver> mDriverList = new ArrayList<>();
     Dialog dialogOffer;
     BottomSheetDialog bottomSheetDialog;
-    Dialog dialogSchedule;
+    // Dialog dialogSchedule;
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
     ShimmerFrameLayout shimmer_view_container_car_list;
@@ -2019,7 +2020,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             // bottomDatePicker.setVisibility(View.VISIBLE);
 
             openScheduleDialog();
-            slidingLayoutInital.setVisibility(View.GONE);
+            // slidingLayoutInital.setVisibility(View.VISIBLE);
 
         });  ll_finddriver_scheduleride.setOnClickListener(v -> {
             openScheduleDialogFromFindDriver();
@@ -2069,8 +2070,82 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
+    public void openScheduleDialog() {
+        SchedulebottomSheetDialog = new BottomSheetDialog(this);
+        SchedulebottomSheetDialog.setContentView(R.layout.schedule_dialog_layout);
+        SchedulebottomSheetDialog.setCancelable(false);
+        SchedulebottomSheetDialog.getWindow().setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        SchedulebottomSheetDialog.getBehavior().setDraggable(false);
+        SchedulebottomSheetDialog.getBehavior().setMaxHeight(600*3);
 
-    public void openScheduleDialog(){
+        bottomDatePicker = SchedulebottomSheetDialog.findViewById(R.id.BottomDatePicker);
+        //new Date picker and set 2 hours later time
+        Date currentdate = new Date();
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(currentdate);
+        calendar.add(Calendar.HOUR, 2);
+        Date currentDate = calendar.getTime();
+        final SingleDateAndTimePicker singleDateAndTimePicker = SchedulebottomSheetDialog.findViewById(R.id.single_day_picker);
+
+        singleDateAndTimePicker.setDefaultDate(currentDate);
+        SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
+                display(displayed, String.valueOf(date));
+
+        singleDateAndTimePicker.addOnDateChangedListener(changeListener);
+        buttonScheduleTime = SchedulebottomSheetDialog.findViewById(R.id.buttonScheduleTime);
+        cancelTxtView = SchedulebottomSheetDialog.findViewById(R.id.cancelTxtView);
+        if (isScheduleON){
+            cancelTxtView.setText(getString(R.string.set_current_date));
+        }else{
+            cancelTxtView.setText(getString(R.string.cancel));
+
+        }
+
+        cancelTxtView.setOnClickListener(v -> {
+            isScheduleON = false;
+            scheduleDateTime = "";
+            SchedulebottomSheetDialog.dismiss();
+            //  bottomDatePicker.setVisibility(View.GONE);
+            slidingLayoutInital.setVisibility(View.VISIBLE);
+            txt_newScheduleView.setVisibility(View.VISIBLE);
+            txt_scheduleTimeView.setVisibility(View.GONE);
+        });
+
+        buttonScheduleTime.setOnClickListener(v -> {
+
+            if (!scheduleDateTime.equalsIgnoreCase("")) {
+                txt_newScheduleView.setVisibility(View.GONE);
+                txt_scheduleTimeView.setVisibility(View.VISIBLE);
+                txt_scheduleTimeView.setText(scheduleDateTime);
+                isScheduleON = true;
+                SchedulebottomSheetDialog.dismiss();
+                slidingLayoutInital.setVisibility(View.VISIBLE);
+                long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+               /* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                if (timeDifference>=2){
+                    txt_newScheduleView.setVisibility(View.GONE);
+                    txt_scheduleTimeView.setVisibility(View.VISIBLE);
+                    txt_scheduleTimeView.setText(scheduleDateTime);
+                    isScheduleON = true;
+                    dialogSchedule.dismiss();
+                    slidingLayoutInital.setVisibility(View.VISIBLE);
+                    long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                }else{
+
+                }*/
+
+                /* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
+                i.putExtra("ScheduleTime", scheduleDateTime);
+                startActivity(i);
+                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*/
+            }
+        });
+        SchedulebottomSheetDialog.show();
+    }
+
+  /*  public void openScheduleDialog(){
         //schedule dialog
         dialogSchedule = new Dialog(mContext, R.style.Theme_Dialog);
         WindowManager.LayoutParams params = getWindow().getAttributes();
@@ -2082,6 +2157,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         dialogSchedule.setCancelable(false);
         dialogSchedule.setCanceledOnTouchOutside(false);
         dialogSchedule.setContentView(R.layout.schedule_dialog_layout);
+
         bottomDatePicker = dialogSchedule.findViewById(R.id.BottomDatePicker);
         //new Date picker and set 2 hours later time
         Date currentdate = new Date();
@@ -2089,7 +2165,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         calendar.setTime(currentdate);
         calendar.add(Calendar.HOUR, 2);
         Date currentDate = calendar.getTime();
-
         final SingleDateAndTimePicker singleDateAndTimePicker = dialogSchedule.findViewById(R.id.single_day_picker);
 
         singleDateAndTimePicker.setDefaultDate(currentDate);
@@ -2126,7 +2201,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 dialogSchedule.dismiss();
                 slidingLayoutInital.setVisibility(View.VISIBLE);
                 long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
-               /* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+               *//* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
                 if (timeDifference>=2){
                     txt_newScheduleView.setVisibility(View.GONE);
                     txt_scheduleTimeView.setVisibility(View.VISIBLE);
@@ -2137,45 +2212,44 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
                 }else{
 
-                }*/
+                }*//*
 
-                /* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
+     *//* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
                 i.putExtra("ScheduleTime", scheduleDateTime);
                 startActivity(i);
-                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*/
+                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*//*
             }
         });
 
         dialogSchedule.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         dialogSchedule.show();
 
-    }
-    public void openScheduleDialogFromFindDriver(){
-        //schedule dialog
-        dialogSchedule = new Dialog(mContext, R.style.Theme_Dialog);
-        WindowManager.LayoutParams params = getWindow().getAttributes();
-        params.width = WindowManager.LayoutParams.MATCH_PARENT;
-        params.height = WindowManager.LayoutParams.MATCH_PARENT;
-        params.gravity = Gravity.CENTER;
-        getWindow().setAttributes(params);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
-        dialogSchedule.setCancelable(false);
-        dialogSchedule.setCanceledOnTouchOutside(false);
-        dialogSchedule.setContentView(R.layout.schedule_dialog_layout);
-        bottomDatePicker = dialogSchedule.findViewById(R.id.BottomDatePicker);
+    }*/
+
+    public void openScheduleDialogFromFindDriver() {
+        SchedulebottomSheetDialog = new BottomSheetDialog(this);
+        SchedulebottomSheetDialog.setContentView(R.layout.schedule_dialog_layout);
+        SchedulebottomSheetDialog.setCancelable(false);
+        SchedulebottomSheetDialog.getWindow().setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|
+                        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        SchedulebottomSheetDialog.getBehavior().setDraggable(false);
+        SchedulebottomSheetDialog.getBehavior().setMaxHeight(600*3);
+
+        bottomDatePicker = SchedulebottomSheetDialog.findViewById(R.id.BottomDatePicker);
         //new Date picker and set 2 hours later time
         Date currentdate = new Date();
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(currentdate);
         calendar.add(Calendar.HOUR, 2);
         Date currentDate = calendar.getTime();
-        final SingleDateAndTimePicker singleDateAndTimePicker = dialogSchedule.findViewById(R.id.single_day_picker);
+        final SingleDateAndTimePicker singleDateAndTimePicker = SchedulebottomSheetDialog.findViewById(R.id.single_day_picker);
         singleDateAndTimePicker.setDefaultDate(currentDate);
         SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
                 display(displayed, String.valueOf(date));
         singleDateAndTimePicker.addOnDateChangedListener(changeListener);
-        buttonScheduleTime = dialogSchedule.findViewById(R.id.buttonScheduleTime);
-        cancelTxtView = dialogSchedule.findViewById(R.id.cancelTxtView);
+        buttonScheduleTime = SchedulebottomSheetDialog.findViewById(R.id.buttonScheduleTime);
+        cancelTxtView = SchedulebottomSheetDialog.findViewById(R.id.cancelTxtView);
         if (isScheduleON){
             cancelTxtView.setText(getString(R.string.set_current_date));
         }else{
@@ -2186,7 +2260,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         cancelTxtView.setOnClickListener(v -> {
             isScheduleON = false;
             scheduleDateTime = "";
-            dialogSchedule.dismiss();
+            SchedulebottomSheetDialog.dismiss();
             //  bottomDatePicker.setVisibility(View.GONE);
             ll_now_findD_schedule.setVisibility(View.VISIBLE);
             txtfindDriverScheduleTime.setVisibility(View.GONE);
@@ -2199,7 +2273,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 txtfindDriverScheduleTime.setVisibility(View.VISIBLE);
                 txtfindDriverScheduleTime.setText(scheduleDateTime);
                 isScheduleON = true;
-                dialogSchedule.dismiss();
+                SchedulebottomSheetDialog.dismiss();
                 long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
                /* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
                 if (timeDifference>=2){
@@ -2220,11 +2294,85 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*/
             }
         });
+        SchedulebottomSheetDialog.show();
+    }
+
+    /* public void openScheduleDialogFromFindDriver(){
+         //schedule dialog
+         dialogSchedule = new Dialog(mContext, R.style.Theme_Dialog);
+         WindowManager.LayoutParams params = getWindow().getAttributes();
+         params.width = WindowManager.LayoutParams.MATCH_PARENT;
+         params.height = WindowManager.LayoutParams.MATCH_PARENT;
+         params.gravity = Gravity.CENTER;
+         getWindow().setAttributes(params);
+         getWindow().setFlags(WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH);
+         dialogSchedule.setCancelable(false);
+         dialogSchedule.setCanceledOnTouchOutside(false);
+         dialogSchedule.setContentView(R.layout.schedule_dialog_layout);
+
+         bottomDatePicker = dialogSchedule.findViewById(R.id.BottomDatePicker);
+         //new Date picker and set 2 hours later time
+         Date currentdate = new Date();
+         Calendar calendar = Calendar.getInstance();
+         calendar.setTime(currentdate);
+         calendar.add(Calendar.HOUR, 2);
+         Date currentDate = calendar.getTime();
+         final SingleDateAndTimePicker singleDateAndTimePicker = dialogSchedule.findViewById(R.id.single_day_picker);
+         singleDateAndTimePicker.setDefaultDate(currentDate);
+         SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
+                 display(displayed, String.valueOf(date));
+         singleDateAndTimePicker.addOnDateChangedListener(changeListener);
+         buttonScheduleTime = dialogSchedule.findViewById(R.id.buttonScheduleTime);
+         cancelTxtView = dialogSchedule.findViewById(R.id.cancelTxtView);
+         if (isScheduleON){
+             cancelTxtView.setText(getString(R.string.set_current_date));
+         }else{
+             cancelTxtView.setText(getString(R.string.cancel));
+
+         }
+
+         cancelTxtView.setOnClickListener(v -> {
+             isScheduleON = false;
+             scheduleDateTime = "";
+             dialogSchedule.dismiss();
+             //  bottomDatePicker.setVisibility(View.GONE);
+             ll_now_findD_schedule.setVisibility(View.VISIBLE);
+             txtfindDriverScheduleTime.setVisibility(View.GONE);
+         });
+
+         buttonScheduleTime.setOnClickListener(v -> {
+
+             if (!scheduleDateTime.equalsIgnoreCase("")) {
+                 ll_now_findD_schedule.setVisibility(View.GONE);
+                 txtfindDriverScheduleTime.setVisibility(View.VISIBLE);
+                 txtfindDriverScheduleTime.setText(scheduleDateTime);
+                 isScheduleON = true;
+                 dialogSchedule.dismiss();
+                 long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                *//* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                if (timeDifference>=2){
+                    txt_newScheduleView.setVisibility(View.GONE);
+                    txt_scheduleTimeView.setVisibility(View.VISIBLE);
+                    txt_scheduleTimeView.setText(scheduleDateTime);
+                    isScheduleON = true;
+                    dialogSchedule.dismiss();
+                    slidingLayoutInital.setVisibility(View.VISIBLE);
+                    long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                }else{
+
+                }*//*
+
+     *//* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
+                i.putExtra("ScheduleTime", scheduleDateTime);
+                startActivity(i);
+                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*//*
+            }
+        });
 
         dialogSchedule.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         dialogSchedule.show();
 
-    }
+    }*/
     public long getCurretDateAndTimeForRide(String scheduleDate){
         SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-MM-dd HH:mm a", Locale.getDefault());
         String cdate = currentdate.format(new Date());
@@ -2702,7 +2850,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 {
                     mMap.getUiSettings().setScrollGesturesEnabled(false);
                     mMap.getUiSettings().setScrollGesturesEnabledDuringRotateOrZoom(false);
-                 }
+                }
                 previousZoomLevel = (int) mMap.getCameraPosition().zoom;
             }
         });
@@ -2717,9 +2865,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 Log.e("shubham-zoomLevel",zoomLevel+"");
 
                 if(mMarkerList != null && mMarkerList.size()>0){
-                     for (int i = 0; i < mMarkerList.size(); i++) {
-                         mMarkerList.get(i).getMarker().remove();
-                         int finalI = i;
+                    for (int i = 0; i < mMarkerList.size(); i++) {
+                        mMarkerList.get(i).getMarker().remove();
+                        int finalI = i;
                         if(zoomLevel  <= 12){
                             Log.e("zoomLevel 120",zoomLevel+"");
                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
@@ -2731,7 +2879,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     .into(new CustomTarget<Bitmap>(35,67) {
                                         @Override
                                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                            mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
                                             Log.e("onResourceReady","fsdfdsfds");
 
                                         }
@@ -3022,144 +3170,153 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onResponse(Call<NearDriverModel> call, Response<NearDriverModel> response) {
                         try {
-                            if (response.body().getFlag() ==200) {
+
+
+                            if (response.code()==200){
+                                if (response.body().getFlag() ==200) {
 //amancar
-                                Gson gson = new GsonBuilder().create();
-                                String myJson = gson.toJson(response.body());
-                                Log.i("LookupDriver", ""+myJson);
+                                    Gson gson = new GsonBuilder().create();
+                                    String myJson = gson.toJson(response.body());
+                                    Log.i("LookupDriver", ""+myJson);
 
 
-                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                        R.drawable.ic_car_marker);
+                                    Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                            R.drawable.ic_car_marker);
 
 
-                                if (mMarkerList!= null && mMarkerList.size() == 0) {
-                                    Log.e("Inside LookupAPI","LookupAPI");
-                                    mMarkerList = response.body().getData();
-                                     for (int i = 0; i < response.body().getData().size(); i++) {
-                                         int finalI = i;
-                                         int zoomLevel = (int) mMap.getCameraPosition().zoom;
-                                         //Log.e("zoomLevel",zoomLevel+"");
-                                         if(zoomLevel  <= 12){
-                                             Log.e("zoomLevel 12",zoomLevel+"");
+                                    if (mMarkerList!= null && mMarkerList.size() == 0) {
+                                        Log.e("Inside LookupAPI","LookupAPI");
+                                        mMarkerList = response.body().getData();
+                                        for (int i = 0; i < response.body().getData().size(); i++) {
+                                            int finalI = i;
+                                            int zoomLevel = (int) mMap.getCameraPosition().zoom;
+                                            //Log.e("zoomLevel",zoomLevel+"");
+                                            if(zoomLevel  <= 12){
+                                                Log.e("zoomLevel 12",zoomLevel+"");
 
-                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                     mMarkerList.get(finalI).getLongitude())));
+                                                mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                                        mMarkerList.get(finalI).getLongitude())));
 
-                                             Glide.with(mContext)
-                                                     .asBitmap()
-                                                     .load(mMarkerList.get(i).getHistory_icon())
-                                                     .into(new CustomTarget<Bitmap>(10,10) {
-                                                         @Override
-                                                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                             Log.e("onResourceReady","fsdfdsfds");
+                                                Glide.with(mContext)
+                                                        .asBitmap()
+                                                        .load(mMarkerList.get(i).getHistory_icon())
+                                                        .into(new CustomTarget<Bitmap>(10,10) {
+                                                            @Override
+                                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                                                mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                                                Log.e("onResourceReady","fsdfdsfds");
 
-                                                         }
+                                                            }
 
-                                                         @Override
-                                                         public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                             Log.e("sdfdsfds","fsdfdsfds");
-                                                         }
+                                                            @Override
+                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
+                                                                Log.e("sdfdsfds","fsdfdsfds");
+                                                            }
 
-                                                     });
-                                         }
-                                         else if(zoomLevel <= 14){
-                                             Log.e("zoomLevel14",zoomLevel+"");
-                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                     mMarkerList.get(finalI).getLongitude())));
+                                                        });
+                                            }
+                                            else if(zoomLevel <= 14){
+                                                Log.e("zoomLevel14",zoomLevel+"");
+                                                mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                                        mMarkerList.get(finalI).getLongitude())));
 
-                                             Glide.with(mContext)
-                                                     .asBitmap()
-                                                     .load(mMarkerList.get(i).getHistory_icon())
-                                                     .into(new CustomTarget<Bitmap>(40,57) {
-                                                         @Override
-                                                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                             Log.e("onResourceReady","fsdfdsfds");
+                                                Glide.with(mContext)
+                                                        .asBitmap()
+                                                        .load(mMarkerList.get(i).getHistory_icon())
+                                                        .into(new CustomTarget<Bitmap>(40,57) {
+                                                            @Override
+                                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                                                mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                                                Log.e("onResourceReady","fsdfdsfds");
 
-                                                         }
+                                                            }
 
-                                                         @Override
-                                                         public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                             Log.e("sdfdsfds","fsdfdsfds");
-                                                         }
+                                                            @Override
+                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
+                                                                Log.e("sdfdsfds","fsdfdsfds");
+                                                            }
 
-                                                     });
-                                         }
-                                         else if(zoomLevel <= 16){
-                                             Log.e("zoomLevel16",zoomLevel+"");
-                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                     mMarkerList.get(finalI).getLongitude())));
+                                                        });
+                                            }
+                                            else if(zoomLevel <= 16){
+                                                Log.e("zoomLevel16",zoomLevel+"");
+                                                mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                                        mMarkerList.get(finalI).getLongitude())));
 
-                                             Glide.with(mContext)
-                                                     .asBitmap()
-                                                     .load(mMarkerList.get(i).getHistory_icon())
-                                                     .into(new CustomTarget<Bitmap>(50,95) {
-                                                         @Override
-                                                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                             Log.e("onResourceReady","fsdfdsfds");
+                                                Glide.with(mContext)
+                                                        .asBitmap()
+                                                        .load(mMarkerList.get(i).getHistory_icon())
+                                                        .into(new CustomTarget<Bitmap>(50,95) {
+                                                            @Override
+                                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                                                mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                                                Log.e("onResourceReady","fsdfdsfds");
 
-                                                         }
+                                                            }
 
-                                                         @Override
-                                                         public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                             Log.e("sdfdsfds","fsdfdsfds");
-                                                         }
+                                                            @Override
+                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
+                                                                Log.e("sdfdsfds","fsdfdsfds");
+                                                            }
 
-                                                     });
-                                         }
-                                         else if(zoomLevel  <= 18){
-                                             Log.e("zoomLevel18",zoomLevel+"");
-                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                     mMarkerList.get(finalI).getLongitude())));
+                                                        });
+                                            }
+                                            else if(zoomLevel  <= 18){
+                                                Log.e("zoomLevel18",zoomLevel+"");
+                                                mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                                        mMarkerList.get(finalI).getLongitude())));
 
-                                             Glide.with(mContext)
-                                                     .asBitmap()
-                                                     .load(mMarkerList.get(i).getHistory_icon())
-                                                     .into(new CustomTarget<Bitmap>(60,110) {
-                                                         @Override
-                                                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                             Log.e("onResourceReady","fsdfdsfds");
+                                                Glide.with(mContext)
+                                                        .asBitmap()
+                                                        .load(mMarkerList.get(i).getHistory_icon())
+                                                        .into(new CustomTarget<Bitmap>(60,110) {
+                                                            @Override
+                                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                                                mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                                                Log.e("onResourceReady","fsdfdsfds");
 
-                                                         }
+                                                            }
 
-                                                         @Override
-                                                         public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                             Log.e("sdfdsfds","fsdfdsfds");
-                                                         }
+                                                            @Override
+                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
+                                                                Log.e("sdfdsfds","fsdfdsfds");
+                                                            }
 
-                                                     });
-                                         }
-                                     }
-                                }
-                                else{
-                                    for (int i = 0; i < mMarkerList.size(); i++) {
+                                                        });
+                                            }
+                                        }
+                                    }
+                                    else{
+                                        for (int i = 0; i < mMarkerList.size(); i++) {
 
-                                        LatLng pastLatLng = new LatLng(mMarkerList.get(i).getLatitude(),
-                                                mMarkerList.get(i).getLongitude());
+                                            LatLng pastLatLng = new LatLng(mMarkerList.get(i).getLatitude(),
+                                                    mMarkerList.get(i).getLongitude());
 
-                                        for (int j = 0; j < response.body().getData().size(); j++) {
-                                            if(mMarkerList.get(i).getDriverId() == mMarkerList.get(j).getDriverId()){
-                                                //Log.e("CarMoveee","chall");
-                                                LatLng newLatLng = new LatLng( response.body().getData().get(j).getLatitude(),
-                                                        response.body().getData().get(j).getLongitude());
-                                                updateBusLocation(pastLatLng, newLatLng,mMarkerList.get(i).getMarker());
+                                            for (int j = 0; j < response.body().getData().size(); j++) {
+                                                if(mMarkerList.get(i).getDriverId() == mMarkerList.get(j).getDriverId()){
+                                                    //Log.e("CarMoveee","chall");
+                                                    LatLng newLatLng = new LatLng( response.body().getData().get(j).getLatitude(),
+                                                            response.body().getData().get(j).getLongitude());
+                                                    updateBusLocation(pastLatLng, newLatLng,mMarkerList.get(i).getMarker());
+                                                }
                                             }
                                         }
                                     }
                                 }
-                            }
-                            else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                                else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                        response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                    com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    cancelFindDriverETATime();
+                                }
+                                else if (response.body().getFlag() ==603) {
+                                    logoutUser();
+                                    cancelFindDriverETATime();
+                                }
+                            } else if(response.code()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.code()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
                                 com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
-                                cancelFindDriverETATime();
-                            }
-                            else if (response.body().getFlag() ==603) {
-                                logoutUser();
                                 cancelFindDriverETATime();
                             }
                         } catch (Exception e) {
@@ -5121,6 +5278,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         tvCurrency.setText(currency);
         etOfferPrice.setText(mRegionObj.getMinFare()+"");
         etOfferPrice.requestFocus();
+        etOfferPrice.setSelection(etOfferPrice.getText().length());
 
         llOfferPrice.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -5177,7 +5335,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         if(mRegionObj.getMaxFare() <= enteredFare){
                             Log.e("1","1");
-                            com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+                           // com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
                             lblRecemeded.setText(biddingText.getMaxFareError().getTitle());
                             lblOfferReason.setText(biddingText.getMaxFareError().getDesc());
                             lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));

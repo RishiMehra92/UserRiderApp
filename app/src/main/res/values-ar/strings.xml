@@ -1309,4 +1309,9 @@
     <string name="edit_phone_number">أدخل رقمك</string>
     <string name="ride_fare">أجرة الرحلة</string>
     <string name="amount_to_be_paid">المبلغ المستحق للدفع</string>
+    <string name="you_have_no_ride">لم تأخذ أي رحلة</string>
+    <string name="lets_ride">لنفعل شيئ حيال ذلك</string>
+    <string name="you_have_no_scheduleride">لم تحجز رحلة مجدولة بعد</string>
+    <string name="lets_schedule_ride">دعنا نحدد رحلة</string>
+    <string name="total">المجموع</string>
 </resources>
