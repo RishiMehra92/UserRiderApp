@@ -256,6 +256,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private final static int ALL_PERMISSIONS_RESULT = 101;
     Context mContext = this;
     private GoogleMap mMap;
+    int previousZoomLevel = 16;
     TouchableMapFragment mapTouchFragment;
     boolean isFromMarkerClick = false;
 
@@ -2623,6 +2624,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         //mMap.setPadding(0, 0, 0, 900);
         mMap.getUiSettings().setMyLocationButtonEnabled(false);
         mMap.getUiSettings().setCompassEnabled(false);
+
+        mMap.getUiSettings().setScrollGesturesEnabled(false);
+        mMap.getUiSettings().setScrollGesturesEnabledDuringRotateOrZoom(false);
+
         Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
         Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
         callGetSetting();
@@ -2684,184 +2689,49 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if(llPlacePickerMain.getVisibility() == View.VISIBLE){
                     markerSadowImageView.setVisibility(View.VISIBLE);
                 }
+            }
+        });
 
 
-                try {
 
-                    CameraPosition cameraPosition = googleMap.getCameraPosition();
-                    int zoomLevel = (int) cameraPosition.zoom;
-                    //use zoomLevel value..
-
-
-                   /* if (mMarkerList.size()>0){
-                        if(zoomLevel == 18){
-
-
-                            for (int i = 0; i < mMarkerList.size(); i++) {
-                                int regionid = mMarkerList.get(i).getRegion_id();
-                                if (regionImages!= null && regionImages.size() > 0) {
-                                    for (int j = 0; j < regionImages.size(); j++) {
-                                        if (regionid==regionImages.get(i).getRegionId()){
-
-                                            if (files.length>0){
-                                                String newPath =  path+"/"+regionid+"_18x.png";
-                                                File directory = new File(newPath);
-                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
-                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
-                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
-                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
-                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-                                            }
-
-
-                                        }
-                                    }
-                                }
-                            }
-
-                        }else if(zoomLevel == 16) {
-                            for (int i = 0; i < mMarkerList.size(); i++) {
-                                int regionid = mMarkerList.get(i).getRegion_id();
-                                if (regionImages!= null && regionImages.size() > 0) {
-                                    for (int j = 0; j < regionImages.size(); j++) {
-                                        if (regionid==regionImages.get(i).getRegionId()){
-                                            if (files.length>0){
-                                                String newPath =  path+"/"+regionid+"_16x.png";
-                                                File directory = new File(newPath);
-                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
-                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
-                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
-                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
-                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } else if(zoomLevel == 14) {
-                            for (int i = 0; i < mMarkerList.size(); i++) {
-                                int regionid = mMarkerList.get(i).getRegion_id();
-                                if (regionImages!= null && regionImages.size() > 0) {
-                                    for (int j = 0; j < regionImages.size(); j++) {
-                                        if (regionid==regionImages.get(i).getRegionId()){
-                                            if (files != null && files.length>0){
-                                                String newPath =  path+"/"+regionid+"_14x.png";
-                                                File directory = new File(newPath);
-                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
-                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
-                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
-                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
-                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }else if(zoomLevel == 12) {
-                            for (int i = 0; i < mMarkerList.size(); i++) {
-                                int regionid = mMarkerList.get(i).getRegion_id();
-                                if (regionImages!= null && regionImages.size() > 0) {
-                                    for (int j = 0; j < regionImages.size(); j++) {
-                                        if (regionid==regionImages.get(i).getRegionId()){
-                                            if (files.length>0){
-                                                String newPath =  path+"/"+regionid+"_12x.png";
-                                                File directory = new File(newPath);
-                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
-                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
-                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
-                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
-                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }else if(zoomLevel == 10) {
-                            for (int i = 0; i < mMarkerList.size(); i++) {
-                                int regionid = mMarkerList.get(i).getRegion_id();
-                                if (regionImages!= null && regionImages.size() > 0) {
-                                    for (int j = 0; j < regionImages.size(); j++) {
-                                        if (regionid==regionImages.get(i).getRegionId()){
-                                            if (files.length>0){
-                                                String newPath =  path+"/"+regionid+"_10x.png";
-                                                File directory = new File(newPath);
-                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
-                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
-                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
-                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
-                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        } else if (zoomLevel == 8){
-                            for (int i = 0; i < mMarkerList.size(); i++) {
-                                int regionid = mMarkerList.get(i).getRegion_id();
-                                if (regionImages!= null && regionImages.size() > 0) {
-                                    for (int j = 0; j < regionImages.size(); j++) {
-                                        if (regionid==regionImages.get(i).getRegionId()){
-                                            if (files.length>0){
-                                                String newPath =  path+"/"+regionid+"_8x.png";
-                                                File directory = new File(newPath);
-                                                BitmapFactory.Options bmOptions = new BitmapFactory.Options();
-                                                Bitmap bitmap = BitmapFactory.decodeFile(directory.getAbsolutePath(),bmOptions);
-                                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                                                //  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(), R.drawable.zoom_18);
-                                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bitmap));
-                                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        *//*else if (zoomLevel == 6){
-                            for (int i = 0; i < mMarkerList.size(); i++) {
-                                LatLng latLng = new LatLng(mMarkerList.get(i).getLatitude(),mMarkerList.get(i).getLatitude());
-                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                        R.drawable.zoom_6);
-                                mMarkerList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
-                                updateBusLocation(latLng,  latLng,mMarkerList.get(i).getMarker());
-
-                            }
-                        }*//*
-
-                    }
-*/
-
-                }catch (Exception e) {
-                    e.printStackTrace();
-                }
+        mMap.setOnCameraMoveListener(new GoogleMap.OnCameraMoveListener() {
+            @Override
+            public void onCameraMove() {
+                int zoomLevel = (int) mMap.getCameraPosition().zoom;
+                if(previousZoomLevel != (int) mMap.getCameraPosition().zoom)
+                {
+                    mMap.getUiSettings().setScrollGesturesEnabled(false);
+                    mMap.getUiSettings().setScrollGesturesEnabledDuringRotateOrZoom(false);
+                 }
+                previousZoomLevel = (int) mMap.getCameraPosition().zoom;
             }
         });
 
         mMap.setOnCameraIdleListener(new GoogleMap.OnCameraIdleListener() {
             @Override
             public void onCameraIdle() {
+                mMap.getUiSettings().setScrollGesturesEnabled(true);
+                mMap.getUiSettings().setScrollGesturesEnabledDuringRotateOrZoom(true);
+
                 int zoomLevel = (int) mMap.getCameraPosition().zoom;
-                //Log.e("zoomLevel",zoomLevel+"");
-                if(zoomLevel  <= 12){
-                    Log.e("zoomLevel 12",zoomLevel+"");
+                Log.e("shubham-zoomLevel",zoomLevel+"");
 
-                    if(mMarkerList != null && mMarkerList.size()>0){
-                        mMarkerList.clear();
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            int finalI = i;
+                if(mMarkerList != null && mMarkerList.size()>0){
+                     for (int i = 0; i < mMarkerList.size(); i++) {
+                         mMarkerList.get(i).getMarker().remove();
+                         int finalI = i;
+                        if(zoomLevel  <= 12){
+                            Log.e("zoomLevel 120",zoomLevel+"");
+                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                    mMarkerList.get(finalI).getLongitude())));
+
                             Glide.with(mContext)
                                     .asBitmap()
                                     .load(mMarkerList.get(i).getHistory_icon())
-                                    .into(new CustomTarget<Bitmap>(10,10) {
+                                    .into(new CustomTarget<Bitmap>(35,67) {
                                         @Override
                                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                    mMarkerList.get(finalI).getLongitude())));
-                                            mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
                                             Log.e("onResourceReady","fsdfdsfds");
 
                                         }
@@ -2872,27 +2742,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
 
                                     });
-
                         }
-                    }
-                }
-                else if(zoomLevel <= 14){
-                    Log.e("zoomLevel14",zoomLevel+"");
+                        else if(zoomLevel <= 14){
+                            Log.e("zoomLevel14",zoomLevel+"");
+                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                    mMarkerList.get(finalI).getLongitude())));
 
-                    if(mMarkerList != null && mMarkerList.size()>0){
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            int finalI = i;
                             Glide.with(mContext)
                                     .asBitmap()
                                     .load(mMarkerList.get(i).getHistory_icon())
-                                    .into(new CustomTarget<Bitmap>(30,30) {
+                                    .into(new CustomTarget<Bitmap>(40,76) {
                                         @Override
                                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                    mMarkerList.get(finalI).getLongitude())));
                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
                                             Log.e("onResourceReady","fsdfdsfds");
-
                                         }
 
                                         @Override
@@ -2901,24 +2764,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
 
                                     });
-
                         }
-                    }
-                }
-                else if(zoomLevel <= 16){
-                    Log.e("zoomLevel16",zoomLevel+"");
+                        else if(zoomLevel <= 16){
+                            Log.e("zoomLevel16",zoomLevel+"");
+                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                    mMarkerList.get(finalI).getLongitude())));
 
-                    if(mMarkerList != null && mMarkerList.size()>0){
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-                            int finalI = i;
+
                             Glide.with(mContext)
                                     .asBitmap()
                                     .load(mMarkerList.get(i).getHistory_icon())
                                     .into(new CustomTarget<Bitmap>(50,95) {
                                         @Override
                                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                    mMarkerList.get(finalI).getLongitude())));
                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
                                             Log.e("onResourceReady","fsdfdsfds");
 
@@ -2930,26 +2788,115 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
 
                                     });
-
                         }
-                    }
-                }
-                else if(zoomLevel  <= 18){
-                    Log.e("zoomLevel18",zoomLevel+"");
+                        else if(zoomLevel  <= 21){
+                            Log.e("zoomLevel18",zoomLevel+"");
+                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                    mMarkerList.get(finalI).getLongitude())));
 
-                    if(mMarkerList != null && mMarkerList.size()>0){
-                        for (int i = 0; i < mMarkerList.size(); i++) {
-
-                            int finalI = i;
                             Glide.with(mContext)
                                     .asBitmap()
                                     .load(mMarkerList.get(i).getHistory_icon())
-                                    .into(new CustomTarget<Bitmap>(60,110) {
+                                    .into(new CustomTarget<Bitmap>(60,114) {
                                         @Override
                                         public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
-                                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                    mMarkerList.get(finalI).getLongitude())));
                                             mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource));
+                                        }
+
+                                        @Override
+                                        public void onLoadCleared(@Nullable Drawable placeholder) {
+                                        }
+                                    });
+                        }
+                    }
+                }
+
+
+                if(mDriverList != null && mDriverList.size()>0){
+                    for (int i = 0; i < mDriverList.size(); i++) {
+                        mDriverList.get(i).getMarker().remove();
+                        int finalI = i;
+                        if(zoomLevel  <= 12){
+                            Log.e("zoomLevel 120",zoomLevel+"");
+                            mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
+                                    mDriverList.get(finalI).getLongitude())));
+
+                            Glide.with(mContext)
+                                    .asBitmap()
+                                    .load(mDriverList.get(i).getHistoryIcon())
+                                    .into(new CustomTarget<Bitmap>(35,67) {
+                                        @Override
+                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                            mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                            Log.e("onResourceReady","fsdfdsfds");
+
+                                        }
+
+                                        @Override
+                                        public void onLoadCleared(@Nullable Drawable placeholder) {
+                                            Log.e("sdfdsfds","fsdfdsfds");
+                                        }
+
+                                    });
+                        }
+                        else if(zoomLevel <= 14){
+                            Log.e("zoomLevel14",zoomLevel+"");
+                            mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
+                                    mDriverList.get(finalI).getLongitude())));
+
+                            Glide.with(mContext)
+                                    .asBitmap()
+                                    .load(mDriverList.get(i).getHistoryIcon())
+                                    .into(new CustomTarget<Bitmap>(40,76) {
+                                        @Override
+                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                            mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                            Log.e("onResourceReady","fsdfdsfds");
+                                        }
+
+                                        @Override
+                                        public void onLoadCleared(@Nullable Drawable placeholder) {
+                                            Log.e("sdfdsfds","fsdfdsfds");
+                                        }
+
+                                    });
+                        }
+                        else if(zoomLevel <= 16){
+                            Log.e("zoomLevel16",zoomLevel+"");
+                            mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
+                                    mDriverList.get(finalI).getLongitude())));
+
+
+                            Glide.with(mContext)
+                                    .asBitmap()
+                                    .load(mDriverList.get(i).getHistoryIcon())
+                                    .into(new CustomTarget<Bitmap>(50,95) {
+                                        @Override
+                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                            mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                            Log.e("onResourceReady","fsdfdsfds");
+
+                                        }
+
+                                        @Override
+                                        public void onLoadCleared(@Nullable Drawable placeholder) {
+                                            Log.e("sdfdsfds","fsdfdsfds");
+                                        }
+
+                                    });
+                        }
+                        else if(zoomLevel  <= 21){
+                            Log.e("zoomLevel18",zoomLevel+"");
+                            mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
+                                    mDriverList.get(finalI).getLongitude())));
+
+                            Glide.with(mContext)
+                                    .asBitmap()
+                                    .load(mDriverList.get(i).getHistoryIcon())
+                                    .into(new CustomTarget<Bitmap>(60,114) {
+                                        @Override
+                                        public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
+                                            mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource));
                                         }
 
                                         @Override
@@ -2987,7 +2934,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         bm.recycle();
         return resizedBitmap;
     }
-
 
     private void setMarkerBounce(final Marker marker) {
         final Handler handler = new Handler();
@@ -3088,6 +3034,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
                                 if (mMarkerList!= null && mMarkerList.size() == 0) {
+                                    Log.e("Inside LookupAPI","LookupAPI");
                                     mMarkerList = response.body().getData();
                                      for (int i = 0; i < response.body().getData().size(); i++) {
                                          int finalI = i;
@@ -3096,14 +3043,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                          if(zoomLevel  <= 12){
                                              Log.e("zoomLevel 12",zoomLevel+"");
 
+                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                                     mMarkerList.get(finalI).getLongitude())));
+
                                              Glide.with(mContext)
                                                      .asBitmap()
                                                      .load(mMarkerList.get(i).getHistory_icon())
                                                      .into(new CustomTarget<Bitmap>(10,10) {
                                                          @Override
                                                          public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                                     mMarkerList.get(finalI).getLongitude())));
                                                              mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
                                                              Log.e("onResourceReady","fsdfdsfds");
 
@@ -3118,6 +3066,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                          }
                                          else if(zoomLevel <= 14){
                                              Log.e("zoomLevel14",zoomLevel+"");
+                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                                     mMarkerList.get(finalI).getLongitude())));
 
                                              Glide.with(mContext)
                                                      .asBitmap()
@@ -3125,8 +3075,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                      .into(new CustomTarget<Bitmap>(40,57) {
                                                          @Override
                                                          public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                                     mMarkerList.get(finalI).getLongitude())));
                                                              mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
                                                              Log.e("onResourceReady","fsdfdsfds");
 
@@ -3141,15 +3089,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                          }
                                          else if(zoomLevel <= 16){
                                              Log.e("zoomLevel16",zoomLevel+"");
+                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                                     mMarkerList.get(finalI).getLongitude())));
 
                                              Glide.with(mContext)
                                                      .asBitmap()
                                                      .load(mMarkerList.get(i).getHistory_icon())
-                                                     .into(new CustomTarget<Bitmap>(50,67) {
+                                                     .into(new CustomTarget<Bitmap>(50,95) {
                                                          @Override
                                                          public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                                     mMarkerList.get(finalI).getLongitude())));
                                                              mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
                                                              Log.e("onResourceReady","fsdfdsfds");
 
@@ -3164,6 +3112,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                          }
                                          else if(zoomLevel  <= 18){
                                              Log.e("zoomLevel18",zoomLevel+"");
+                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
+                                                     mMarkerList.get(finalI).getLongitude())));
 
                                              Glide.with(mContext)
                                                      .asBitmap()
@@ -3171,8 +3121,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                      .into(new CustomTarget<Bitmap>(60,110) {
                                                          @Override
                                                          public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                             mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                                     mMarkerList.get(finalI).getLongitude())));
                                                              mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
                                                              Log.e("onResourceReady","fsdfdsfds");
 
@@ -4474,9 +4422,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
                                         }
-
-
-
 
                                         vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
                                                 Secondregions,
