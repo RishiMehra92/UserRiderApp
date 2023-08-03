@@ -358,13 +358,13 @@
                                     android:layout_marginEnd="@dimen/_20sdp"
                                     android:layout_weight="1"
                                     android:clickable="true"
-                                    android:background="@drawable/button_capsule"
+                                    android:background="@drawable/button_capsule_gray_light"
                                     android:fontFamily="@font/ubermovetextbold"
                                     android:gravity="center"
                                     android:paddingTop="@dimen/_13sdp"
                                     android:paddingBottom="@dimen/_13sdp"
                                     android:text="@string/need_help"
-                                    android:textColor="@color/white"
+                                    android:textColor="@color/pink_new"
                                     android:textSize="@dimen/_16sdp"
                                     android:visibility="visible" />
 

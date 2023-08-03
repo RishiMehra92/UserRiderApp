@@ -76,7 +76,7 @@ public class RideDetailActivity extends BaseActivity {
     TextView tvPickup2,textPickupTime,tvDropLoc,textDropTime;
     ProgressBar pdLoading;
     private ApiInterface apiInterface;
-    String engagementID;
+    String engagementID,status;
     LinearLayout ll_PaymentModeView;
     SupportMapFragment mMap;
     RelativeLayout rr_main;
@@ -112,6 +112,7 @@ public class RideDetailActivity extends BaseActivity {
 
         Intent in = getIntent();
         engagementID = String.valueOf(in.getIntExtra("E_id",0));
+        status = String.valueOf(in.getStringExtra("status"));
 
         mMap = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.mapLite);
@@ -159,6 +160,7 @@ public class RideDetailActivity extends BaseActivity {
             public void onClick(View view) {
                 Intent in = new Intent(RideDetailActivity.this, SupportRideIssuesActivity.class);
                 in.putExtra("E_id",engagementID);
+                in.putExtra("status",status);
                 startActivity(in);
             }
         });
@@ -313,7 +315,7 @@ public class RideDetailActivity extends BaseActivity {
                             DecimalFormat decimalFormatNoDecimal = new DecimalFormat("#");
                             if (rideCancelled){
                                 textViewDetailsValue.setVisibility(View.VISIBLE);
-                                ll_PaymentModeView.setVisibility(View.GONE);
+                                //ll_PaymentModeView.setVisibility(View.GONE);
                                 textViewEndRideDriverName.setText(getString(R.string.ride_cancelled));
                                 textViewDetailsValue.setText(response.body().getData().getDateV2());
 
@@ -323,7 +325,7 @@ public class RideDetailActivity extends BaseActivity {
                             else {
                                 textViewEndRideDriverName.setText(getString(R.string.ride_with)+" "+driverName );
                                 textViewDetailsValue.setVisibility(View.VISIBLE);
-                                ll_PaymentModeView.setVisibility(View.VISIBLE);
+                                //ll_PaymentModeView.setVisibility(View.VISIBLE);
                                 textViewDetailsValue.setText(response.body().getData().getDateV2());
                                 tvDropLoc.setVisibility(View.VISIBLE);
                                 textPickupTime.setText(pickupTime);

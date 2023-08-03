@@ -21,7 +21,6 @@
 
 
     <TextView
-        android:layoutDirection="locale"
         android:id="@+id/textViewFaqItemName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -31,6 +30,7 @@
         android:layout_marginBottom="@dimen/_10sdp"
         android:maxLines="2"
         android:padding="@dimen/_8sdp"
+        android:textDirection="locale"
         android:text="@string/account"
         android:layout_centerVertical="true"
         android:fontFamily="@font/ubermovetextregular"
@@ -41,12 +41,13 @@
 
 
     <ImageView
-        android:layout_width="12dp"
-        android:layout_height="23dp"
+        android:layout_width="23dp"
+        android:layout_height="30dp"
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
         android:layout_marginEnd="@dimen/_20sdp"
-        android:background="@drawable/ic_right_arrow"
+        android:layoutDirection="locale"
+        android:background="@drawable/forward_arrow_right_24"
         android:scaleType="centerInside" />
 
 

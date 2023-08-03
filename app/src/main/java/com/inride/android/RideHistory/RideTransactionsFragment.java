@@ -164,6 +164,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 						try {
 							Intent in = new Intent(getContext(), RideDetailActivity.class);
 							in.putExtra("E_id",rideInfo.getEngagementId());
+							in.putExtra("status",""+rideInfo.getStatus());
 							startActivity(in);
 
 						} catch (Exception e) {
@@ -215,10 +216,16 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 
 				new HomeUtil().putDefaultParams(params);
 
+				Gson gson = new Gson();
+				String successResponse = gson.toJson(requestTransactionHistoryModel);
+
 				Call<RideHistoryModel> resultCall = apiInterface.getRecentRides(requestTransactionHistoryModel);
 				resultCall.enqueue(new Callback<RideHistoryModel>() {
 					@Override
 					public void onResponse(Call<RideHistoryModel> call, Response<RideHistoryModel> upcomingRideResponse) {
+
+						Gson gson = new Gson();
+						String successResponse = gson.toJson(upcomingRideResponse.body());
 
 						new Handler().postDelayed(new Runnable() {
 							@Override

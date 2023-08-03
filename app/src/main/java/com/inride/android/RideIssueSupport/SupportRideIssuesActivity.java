@@ -59,7 +59,7 @@ public class SupportRideIssuesActivity extends BaseActivity {
 
     ProgressBar pdLoading;
     private ApiInterface apiInterface;
-    String engagementID;
+    String engagementID,status;
 
     TextView textViewDriverName;
     TextView textViewDriverCarNumber;
@@ -123,6 +123,7 @@ public class SupportRideIssuesActivity extends BaseActivity {
 
         Intent in = getIntent();
         engagementID =  in.getStringExtra("E_id") ;
+        status =  in.getStringExtra("status") ;
         getRideSummaryAPI();
 
         Preferences.get(SupportRideIssuesActivity.this, Preferences.RIDE_DETAIL_RESPONSE);
@@ -152,6 +153,8 @@ public class SupportRideIssuesActivity extends BaseActivity {
             String access_token =    Preferences.get(this, Preferences.ACCESS_TOKEN);
             pdLoading.setVisibility(View.VISIBLE);
 
+
+
             RequestTransactionHistoryModel requestTransactionHistoryModel = new RequestTransactionHistoryModel();
             requestTransactionHistoryModel.setAccessToken(access_token);
             requestTransactionHistoryModel.setAppVersion(String.valueOf(MyApplication.getInstance().appVersion()));
@@ -160,9 +163,17 @@ public class SupportRideIssuesActivity extends BaseActivity {
             requestTransactionHistoryModel.setLoginType("1");
             requestTransactionHistoryModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
             requestTransactionHistoryModel.setDeviceType("1");
+            if (status.equalsIgnoreCase("3")){
+                requestTransactionHistoryModel.setCategory("2");
+            }else{
+                requestTransactionHistoryModel.setCategory("3");
+            }
+
+
             requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
             requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
-
+            Gson gson = new Gson();
+            String successResponse = gson.toJson(requestTransactionHistoryModel);
 
             Call<RideIssueListModel> resultCall = apiInterface.getRideSummary(requestTransactionHistoryModel);
             resultCall.enqueue(new  Callback<RideIssueListModel>() {
@@ -172,7 +183,8 @@ public class SupportRideIssuesActivity extends BaseActivity {
                     try {
                         //  JSONObject jObj = new JSONObject(successResponse);
                         int flag =  response.body().getFlag();
-
+                        Gson gson = new Gson();
+                        String successResponse = gson.toJson(response.body());
                         if (flag==200){
                          //   linearLayoutRideShortInfo.setVisibility(View.VISIBLE);
                       //      cvRoot.setVisibility(View.VISIBLE);
