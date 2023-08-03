@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.inride.android.R;
+import com.inride.android.activity.Login.LoginMobileActivity;
 
 public class SessionExpiredActivity extends BaseActivity {
     TextView txt_heading;
@@ -31,7 +32,7 @@ public class SessionExpiredActivity extends BaseActivity {
         rr_continue.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent intent = new Intent(SessionExpiredActivity.this,LoginActivity.class);
+                Intent intent = new Intent(SessionExpiredActivity.this, LoginMobileActivity.class);
                 intent.putExtra("no_anim", "yes");
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);

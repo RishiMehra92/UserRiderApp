@@ -509,6 +509,10 @@
     <string name="no_current_transactions">No Current Transactions</string>
     <string name="you_have_no_ride">You haven\’t took any ride</string>
     <string name="lets_ride">Let\’s do something about it</string>
+    <string name="you_have_no_scheduleride">You haven\’t schedule any ride yet.</string>
+    <string name="lets_schedule_ride">Let\’s schedule a ride</string>
+
+
     <string name="trip_total">Trip Total</string>
     <string name="order_total">Order Total</string>
     <string name="switch_to_our_other_services">Switch to our other services in a second like</string>
@@ -1483,7 +1487,7 @@
     <string name="a_code_was_sent_to">A code was sent to</string>
     <string name="ride_fare">Ride Fare</string>
     <string name="amount_to_be_paid">Amount to be paid</string>
-
+    <string name="total">Total</string>
 
 
 </resources>

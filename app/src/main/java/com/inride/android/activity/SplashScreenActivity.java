@@ -158,7 +158,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             showLocation();
         }
 
-        checkPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, STORAGE_PERMISSION_CODE);
+       // checkPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, STORAGE_PERMISSION_CODE);
 
 //        runOnUiThread(new Runnable() {
 //            public void run() {

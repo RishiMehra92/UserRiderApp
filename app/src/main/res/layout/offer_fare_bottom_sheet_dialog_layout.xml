@@ -97,6 +97,7 @@
                 android:completionThreshold="1"
                 android:ellipsize="end"
                 android:maxLength="5"
+
                 android:fontFamily="@font/ubermovetextbold"
                 android:gravity="center_horizontal"
                 android:hint=" 0.00"

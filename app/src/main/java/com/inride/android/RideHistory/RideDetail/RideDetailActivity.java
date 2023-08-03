@@ -3,6 +3,8 @@ package com.inride.android.RideHistory.RideDetail;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.app.AlertDialog;
 import android.content.Context;
@@ -35,15 +37,19 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
+import com.inride.android.Models.rideHistory.Datum;
+import com.inride.android.Models.ridedetails.Payment;
 import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.SplashScreenActivity;
+import com.inride.android.adapters.CustomAdapter;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONObject;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import com.inride.android.HomeUtil;
@@ -77,6 +83,10 @@ public class RideDetailActivity extends BaseActivity {
     RelativeLayout rr_backView;
     RelativeLayout rr_menu;
     Context mContext = this;
+    RecyclerView rr_payment_structure;
+    PaymentTypeAdapter adapter;
+
+    ArrayList<Payment> paymentTypeList = new ArrayList<>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -97,6 +107,7 @@ public class RideDetailActivity extends BaseActivity {
         rr_main = (RelativeLayout)  findViewById(R.id.rr_main);
         rr_backView =   findViewById(R.id.rr_backView);
         rr_menu =   findViewById(R.id.rr_menu);
+        rr_payment_structure =   findViewById(R.id.rr_payment_structure);
         rr_menu.setVisibility(View.VISIBLE);
 
         Intent in = getIntent();
@@ -132,7 +143,7 @@ public class RideDetailActivity extends BaseActivity {
                 }
             }
         });
-
+        rr_main.setVisibility(View.GONE);
         getRideSummaryAPI();
 
         rr_backView.setOnClickListener(new View.OnClickListener() {
@@ -252,6 +263,9 @@ public class RideDetailActivity extends BaseActivity {
 
                             Gson gzson = new Gson();
                             String json = gzson.toJson(response.body().getData());
+
+
+
                             Preferences.save(RideDetailActivity.this, Preferences.RIDE_DETAIL_RESPONSE, json);
 
                             String d_image = response.body().getData().getDriver_image();
@@ -278,6 +292,17 @@ public class RideDetailActivity extends BaseActivity {
                                         .load(d_image)
                                         .into(img_ViewProfileImage);
                             }
+
+                            if (response.body().getData().getPaymentList().size()>0){
+                                paymentTypeList = (ArrayList<Payment>) response.body().getData().getPaymentList();
+                                rr_payment_structure.setHasFixedSize(true);
+                                rr_payment_structure.setLayoutManager(new LinearLayoutManager(mContext));
+                                adapter = new PaymentTypeAdapter(paymentTypeList,mContext,response.body().getData().getCurrency());
+                                rr_payment_structure.setAdapter(adapter);
+                                rr_payment_structure.setNestedScrollingEnabled(false);
+                            }
+
+
                             tvPickup2.setText(pickupAdd);
                             tvDropLoc.setText(dropAdd);
                             textViewDetailsValue = (TextView)  findViewById(R.id.textViewDetailsValue);

@@ -411,42 +411,20 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="10dp"
                                     android:orientation="horizontal"
-                                    android:visibility="gone">
-
-                                    <TextView
-                                        android:layoutDirection="locale"
-                                        android:id="@+id/text_Fare"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:fontFamily="@font/ubermovetextmedium"
-                                        android:maxLines="1"
-                                        android:singleLine="true"
-                                        android:text="Fare • Economy"
-                                        android:textColor="@color/black"
-                                        android:textSize="14dp" />
-
-                                    <TextView
-                                        android:layoutDirection="locale"
-                                        android:id="@+id/textViewAmount"
+                                    android:visibility="visible">
+                                    <androidx.recyclerview.widget.RecyclerView
+                                        android:id="@+id/rr_payment_structure"
                                         android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_alignParentEnd="true"
-                                        android:fontFamily="@font/ubermovetextbold"
-                                        android:gravity="end|top"
-                                        android:maxLines="1"
-                                        android:singleLine="true"
-                                        android:text="@string/rupee_0"
-                                        android:textColor="@color/text_color"
-                                        android:textSize="14dp" />
+                                        android:layout_height="wrap_content"/>
 
                                 </LinearLayout>
 
                                 <View
                                     android:layout_width="match_parent"
                                     android:layout_height="1dp"
-                                    android:layout_marginTop="5dp"
+                                    android:layout_marginTop="10dp"
                                     android:background="@color/grey_light"
-                                    android:visibility="gone" />
+                                    android:visibility="visible" />
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
@@ -472,7 +450,7 @@
                                         android:layoutDirection="locale"
                                         android:maxLines="1"
                                         android:singleLine="true"
-                                        android:text="@string/cash"
+                                        android:text="@string/total"
                                         android:textColor="@color/black"
                                         android:textSize="18dp" />
 

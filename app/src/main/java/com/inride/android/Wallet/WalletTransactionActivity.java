@@ -92,7 +92,7 @@ public class WalletTransactionActivity extends BaseActivity {
         shimmer_view_container.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
         mLayoutManager = new LinearLayoutManager(this);
         recyclerViewWalletTransactions = (RecyclerView) findViewById(R.id.recyclerViewWalletTransactions);
-        recyclerViewWalletTransactions.setLayoutManager(new LinearLayoutManager(this));
+        recyclerViewWalletTransactions.setLayoutManager(mLayoutManager);
 
 
         linearLayoutNoItems = (LinearLayout)  findViewById(R.id.linearLayoutNoItems);
@@ -130,8 +130,8 @@ public class WalletTransactionActivity extends BaseActivity {
                             loading = false;
                             Log.v("...", "Last Item Wow !");
                             // Do pagination.. i.e. fetch new data
-                            pageSize = pageSize+10;
-                            //page = page + 1;
+                         //  pageSize = pageSize+10;
+                            page = page + 1;
                             rr_progress.setVisibility(View.VISIBLE);
                             getTransactionInfoAsync(WalletTransactionActivity.this,true);
 
@@ -152,7 +152,7 @@ public class WalletTransactionActivity extends BaseActivity {
             }
         },totalRides);
         recyclerViewWalletTransactions.setAdapter(walletTransactionsAdapter);
-
+        rr_progress.setVisibility(View.VISIBLE);
         getTransactionInfoAsync(WalletTransactionActivity.this,true);
     }
 

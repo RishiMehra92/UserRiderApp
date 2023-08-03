@@ -374,7 +374,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ArrayList<Driver> mDriverList = new ArrayList<>();
     Dialog dialogOffer;
     BottomSheetDialog bottomSheetDialog;
-    Dialog dialogSchedule;
+    // Dialog dialogSchedule;
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
     ShimmerFrameLayout shimmer_view_container_car_list;
@@ -2818,97 +2818,95 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 if(mDriverList != null && mDriverList.size()>0){
                     for (int i = 0; i < mDriverList.size(); i++) {
-                        if(Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), mDriverList.get(i).getVehicleType())){
-                            mDriverList.get(i).getMarker().remove();
-                            int finalI = i;
-                            if(zoomLevel  <= 12){
-                                Log.e("zoomLevel 120",zoomLevel+"");
-                                mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
-                                        mDriverList.get(finalI).getLongitude())));
+                        mDriverList.get(i).getMarker().remove();
+                        int finalI = i;
+                        if(zoomLevel  <= 12){
+                            Log.e("zoomLevel 120",zoomLevel+"");
+                            mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
+                                    mDriverList.get(finalI).getLongitude())));
 
-                                Glide.with(mContext)
-                                        .asBitmap()
-                                        .load(mDriverList.get(i).getHistoryIcon())
-                                        .into(new CustomTarget<Bitmap>(35,67) {
-                                            @Override
-                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                Log.e("onResourceReady","fsdfdsfds");
+                            Glide.with(mContext)
+                                    .asBitmap()
+                                    .load(mDriverList.get(i).getHistoryIcon())
+                                    .into(new CustomTarget<Bitmap>(35,67) {
+                                        @Override
+                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                            mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                            Log.e("onResourceReady","fsdfdsfds");
 
-                                            }
+                                        }
 
-                                            @Override
-                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                Log.e("sdfdsfds","fsdfdsfds");
-                                            }
+                                        @Override
+                                        public void onLoadCleared(@Nullable Drawable placeholder) {
+                                            Log.e("sdfdsfds","fsdfdsfds");
+                                        }
 
-                                        });
-                            }
-                            else if(zoomLevel <= 14){
-                                Log.e("zoomLevel14",zoomLevel+"");
-                                mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
-                                        mDriverList.get(finalI).getLongitude())));
+                                    });
+                        }
+                        else if(zoomLevel <= 14){
+                            Log.e("zoomLevel14",zoomLevel+"");
+                            mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
+                                    mDriverList.get(finalI).getLongitude())));
 
-                                Glide.with(mContext)
-                                        .asBitmap()
-                                        .load(mDriverList.get(i).getHistoryIcon())
-                                        .into(new CustomTarget<Bitmap>(40,76) {
-                                            @Override
-                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                Log.e("onResourceReady","fsdfdsfds");
-                                            }
+                            Glide.with(mContext)
+                                    .asBitmap()
+                                    .load(mDriverList.get(i).getHistoryIcon())
+                                    .into(new CustomTarget<Bitmap>(40,76) {
+                                        @Override
+                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                            mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                            Log.e("onResourceReady","fsdfdsfds");
+                                        }
 
-                                            @Override
-                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                Log.e("sdfdsfds","fsdfdsfds");
-                                            }
+                                        @Override
+                                        public void onLoadCleared(@Nullable Drawable placeholder) {
+                                            Log.e("sdfdsfds","fsdfdsfds");
+                                        }
 
-                                        });
-                            }
-                            else if(zoomLevel <= 16){
-                                Log.e("zoomLevel16",zoomLevel+"");
-                                mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
-                                        mDriverList.get(finalI).getLongitude())));
+                                    });
+                        }
+                        else if(zoomLevel <= 16){
+                            Log.e("zoomLevel16",zoomLevel+"");
+                            mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
+                                    mDriverList.get(finalI).getLongitude())));
 
 
-                                Glide.with(mContext)
-                                        .asBitmap()
-                                        .load(mDriverList.get(i).getHistoryIcon())
-                                        .into(new CustomTarget<Bitmap>(50,95) {
-                                            @Override
-                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                Log.e("onResourceReady","fsdfdsfds");
+                            Glide.with(mContext)
+                                    .asBitmap()
+                                    .load(mDriverList.get(i).getHistoryIcon())
+                                    .into(new CustomTarget<Bitmap>(50,95) {
+                                        @Override
+                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                            mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                            Log.e("onResourceReady","fsdfdsfds");
 
-                                            }
+                                        }
 
-                                            @Override
-                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                Log.e("sdfdsfds","fsdfdsfds");
-                                            }
+                                        @Override
+                                        public void onLoadCleared(@Nullable Drawable placeholder) {
+                                            Log.e("sdfdsfds","fsdfdsfds");
+                                        }
 
-                                        });
-                            }
-                            else if(zoomLevel  <= 21){
-                                Log.e("zoomLevel18",zoomLevel+"");
-                                mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
-                                        mDriverList.get(finalI).getLongitude())));
+                                    });
+                        }
+                        else if(zoomLevel  <= 21){
+                            Log.e("zoomLevel18",zoomLevel+"");
+                            mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
+                                    mDriverList.get(finalI).getLongitude())));
 
-                                Glide.with(mContext)
-                                        .asBitmap()
-                                        .load(mDriverList.get(i).getHistoryIcon())
-                                        .into(new CustomTarget<Bitmap>(60,114) {
-                                            @Override
-                                            public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
-                                                mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource));
-                                            }
+                            Glide.with(mContext)
+                                    .asBitmap()
+                                    .load(mDriverList.get(i).getHistoryIcon())
+                                    .into(new CustomTarget<Bitmap>(60,114) {
+                                        @Override
+                                        public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
+                                            mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource));
+                                        }
 
-                                            @Override
-                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                            }
-                                        });
-                            }
+                                        @Override
+                                        public void onLoadCleared(@Nullable Drawable placeholder) {
+                                        }
+                                    });
                         }
                     }
                 }
@@ -3158,10 +3156,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                              Log.e("onResourceReady","fsdfdsfds");
                                                          }
 
-                                                         @Override
-                                                         public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                             Log.e("sdfdsfds","fsdfdsfds");
-                                                         }
+                                                            @Override
+                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
+                                                                Log.e("sdfdsfds","fsdfdsfds");
+                                                            }
 
                                                      });
                                          }
@@ -3215,14 +3213,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }
                                 }
                             }
-                            else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                            else if(response.code()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.code()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
                                 com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
-                                cancelFindDriverETATime();
-                            }
-                            else if (response.body().getFlag() ==603) {
-                                logoutUser();
                                 cancelFindDriverETATime();
                             }
                         } catch (Exception e) {
@@ -5152,6 +5146,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         tvCurrency.setText(currency);
         etOfferPrice.setText(mRegionObj.getMinFare()+"");
         etOfferPrice.requestFocus();
+        etOfferPrice.setSelection(etOfferPrice.getText().length());
 
         llOfferPrice.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -5208,7 +5203,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         if(mRegionObj.getMaxFare() <= enteredFare){
                             Log.e("1","1");
-                            com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+                           // com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
                             lblRecemeded.setText(biddingText.getMaxFareError().getTitle());
                             lblOfferReason.setText(biddingText.getMaxFareError().getDesc());
                             lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));

@@ -146,6 +146,8 @@ public class OTPConfirmScreen extends BaseActivity {
         tvToolbarTitle =  findViewById(R.id.tvToolbarTitle);
         tvToolbarTitle.setText(mContext.getString(R.string.enter_code));
 
+        startTimerForRetry();
+
     }
 
     private void clickView(){
@@ -242,7 +244,7 @@ public class OTPConfirmScreen extends BaseActivity {
 
 
     private Runnable runnableRetryBlock;
-    private int secondsLeftForRetry = 60;
+    private int secondsLeftForRetry = 15;
 
     private void startTimerForRetry() {
         if (runnableRetryBlock == null) {
@@ -266,7 +268,7 @@ public class OTPConfirmScreen extends BaseActivity {
                 }
             };
         }
-        secondsLeftForRetry = 60;
+        secondsLeftForRetry = 15;
         handler.post(runnableRetryBlock);
     }
 
