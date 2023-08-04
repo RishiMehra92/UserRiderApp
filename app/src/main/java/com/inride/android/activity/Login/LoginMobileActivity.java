@@ -367,6 +367,10 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
 
 
                         }
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
                         else{
                             editTextPhoneNumber.requestFocus();
                             editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));

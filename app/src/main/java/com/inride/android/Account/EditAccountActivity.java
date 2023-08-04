@@ -373,6 +373,10 @@ public class EditAccountActivity extends BaseActivity  {
                                 com.inride.android.Utils.Utils.logoutUser(mContext, EditAccountActivity.this);
 
                             }
+                            else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
@@ -383,8 +387,7 @@ public class EditAccountActivity extends BaseActivity  {
                         pdLoadingDone.setVisibility(View.GONE);
                         btnDone.setVisibility(View.VISIBLE);
                         t.printStackTrace();
-                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             } catch (Exception e) {
@@ -449,6 +452,9 @@ public class EditAccountActivity extends BaseActivity  {
 
                             com.inride.android.Utils.Utils.logoutUser(mContext, EditAccountActivity.this);
 
+                        } else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
                         }else{
                             Gson gson = new Gson();
                             String successResponse = gson.toJson(response.body());
@@ -460,8 +466,7 @@ public class EditAccountActivity extends BaseActivity  {
                     @Override
                     public void onFailure(Call<LogouResponse> call, Throwable t) {
                         pdLoading.setVisibility(View.GONE);
-                        Toast.makeText(mContext, EditAccountActivity.this.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             }

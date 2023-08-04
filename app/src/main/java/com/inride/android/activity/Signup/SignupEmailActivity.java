@@ -403,6 +403,10 @@ public class SignupEmailActivity extends BaseActivity {
                                 tvReferrealError.setVisibility(View.VISIBLE);
                                 tvReferrealError.setText(response.body().getMessage());
                             }
+                            else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
 
                         } catch (Exception exception) {
                             exception.printStackTrace();
@@ -415,8 +419,7 @@ public class SignupEmailActivity extends BaseActivity {
                         t.printStackTrace();
                         pdLoading.setVisibility(View.GONE);
                         btnContinue.setVisibility(View.VISIBLE);
-                        Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             }
@@ -501,7 +504,12 @@ public class SignupEmailActivity extends BaseActivity {
                                 startActivity(intent);
                                 finishAffinity();
                             }
-                        }  else {
+                        }
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
+                        else {
                             Intent intent = new Intent(mContext, ChooseLoginActivity.class);
                             intent.putExtra("no_anim", "yes");
                             mContext.startActivity(intent);

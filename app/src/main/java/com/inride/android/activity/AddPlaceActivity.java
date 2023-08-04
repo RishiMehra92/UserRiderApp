@@ -196,6 +196,8 @@ public class AddPlaceActivity extends BaseActivity implements OnMapReadyCallback
                                 logoutUser();
                             }else if(response.code()==101){
                                 logoutUser();
+                            }else if(response.code()==408){
+                                somethingWentWrongDialog();
                             }
                         }catch (Exception e){
                             e.printStackTrace();
@@ -204,7 +206,7 @@ public class AddPlaceActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        somethingWentWrongDialog();
                     }
                 });
             }

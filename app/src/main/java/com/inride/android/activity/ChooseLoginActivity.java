@@ -130,6 +130,10 @@ public class ChooseLoginActivity extends BaseActivity {
 
                                 com.inride.android.Utils.Utils.logoutUser(mContext, ChooseLoginActivity.this);
                             }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
                         }catch (Exception e){
                             e.printStackTrace();
                         }
@@ -142,7 +146,7 @@ public class ChooseLoginActivity extends BaseActivity {
                                 .error(R.color.background)
                                 .into(image_setup);
                         t.printStackTrace();
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        somethingWentWrongDialog();
                     }
                 });
             }

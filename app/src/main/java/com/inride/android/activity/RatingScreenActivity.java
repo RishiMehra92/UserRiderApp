@@ -270,7 +270,11 @@ public class RatingScreenActivity extends BaseActivity {
                                  mReasonModelList = (ArrayList<MoreReason>) response.body().getData().getMoreReasons();
                                 ratingReasonAdapter = new RatingReasonAdapter(mContext,mReasonModelList);
                                 gridViewRSFeedbackReasons.setAdapter(ratingReasonAdapter);
-                            }  else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                            }
+                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
                                 com.inride.android.Utils.Utils.logoutUser(mContext, RatingScreenActivity.this);
@@ -278,8 +282,7 @@ public class RatingScreenActivity extends BaseActivity {
                                 Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                             }
                         } catch (Exception e) {
-                            e.printStackTrace();
-                            Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                            e.printStackTrace();somethingWentWrongDialog();
                         }
                     }
 
@@ -408,12 +411,16 @@ public class RatingScreenActivity extends BaseActivity {
                                     response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
                                 com.inride.android.Utils.Utils.logoutUser(mContext, RatingScreenActivity.this);
+                            }
+                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
                             }else{
                                 Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
-                            Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                            somethingWentWrongDialog();
                         }
                     }
 

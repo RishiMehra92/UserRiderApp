@@ -151,6 +151,10 @@ public class PromotionActivity extends BaseActivity {
                             com.inride.android.Utils.Utils.logoutUser(mContext, PromotionActivity.this);
 
                         }
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
                         else{
                             llPromotionList.setVisibility(View.GONE);
                             llNoPromotion.setVisibility(View.VISIBLE);
@@ -162,16 +166,14 @@ public class PromotionActivity extends BaseActivity {
                         pdLoading.setVisibility(View.GONE);
                         llNoPromotion.setVisibility(View.VISIBLE);
                         llPromotionList.setVisibility(View.GONE);
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             }
             catch (Exception e) {
                 llPromotionList.setVisibility(View.GONE);
                 pdLoading.setVisibility(View.GONE);
-                Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                e.printStackTrace();
+                somethingWentWrongDialog();
             }
         }
     }

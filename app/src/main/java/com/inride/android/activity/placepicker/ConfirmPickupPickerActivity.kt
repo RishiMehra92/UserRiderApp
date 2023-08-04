@@ -491,6 +491,8 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
                 errorDialog(response.body()!!.error)
               }else if(response.body()!!.flag == 755){
                 outstandingDialog(response.body()!!.message)
+              }else if(response.body()!!.flag == 408){
+               somethingWentWrongDialog()
               }
 
             } catch (e: Exception) {

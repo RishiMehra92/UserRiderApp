@@ -345,6 +345,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             else  if(jObj.getInt("flag") == 603){
                                 logoutUser();
                             }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
@@ -355,8 +359,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         btnLoading.setVisibility(View.GONE);
                         btnRaiseFare.setVisibility(View.VISIBLE);
                         t.printStackTrace();
-                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             } catch (Exception e) {
@@ -650,6 +653,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
                                 Utils.logoutUser(mContext, StartBidActivity.this);
                             }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
@@ -658,8 +665,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             } catch (Exception e) {
@@ -719,6 +725,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
                                 Utils.logoutUser(mContext, StartBidActivity.this);
                             }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
 
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -728,8 +738,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             } catch (Exception e) {
@@ -789,6 +798,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
                                 Utils.logoutUser(mContext, StartBidActivity.this);
                             }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
 
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
@@ -800,7 +813,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        somethingWentWrongDialog();
                     }
                 });
             }

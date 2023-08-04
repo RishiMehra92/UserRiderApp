@@ -40,6 +40,7 @@ import com.inride.android.common.Preferences;
 import com.inride.android.receiver.MyReceiver;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -141,6 +142,10 @@ public class SavedLocationActivity extends BaseActivity {
                             }else if(response.body().getFlag()==101 || response.body().getFlag()==401){
                                 logoutUser();
                             }
+                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
                         }catch (Exception e){
                             e.printStackTrace();
                         }
@@ -150,7 +155,7 @@ public class SavedLocationActivity extends BaseActivity {
                         shimmer_view_container.stopShimmer();
                         shimmer_view_container.setVisibility(View.GONE);
                         t.printStackTrace();
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        somethingWentWrongDialog();
                     }
                 });
             }

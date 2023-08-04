@@ -324,17 +324,20 @@ public class ChangeDropLocationActivity extends BaseActivity {
                             com.inride.android.Utils.Utils.logoutUser(mContext, ChangeDropLocationActivity.this);
                         }
 
+                        else if(flag==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
+
 
                     } catch (Exception exception) {
                         exception.printStackTrace();
-                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 }
                 @Override
                 public void onFailure(Call<JsonObject> call, Throwable t) {
-                    // pdLoading.setVisibility(View.GONE);
-                    Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    somethingWentWrongDialog();
                 }
             });
         }

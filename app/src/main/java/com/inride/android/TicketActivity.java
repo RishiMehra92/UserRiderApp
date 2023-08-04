@@ -253,11 +253,15 @@ public class TicketActivity extends BaseActivity {
                         logoutUser();
                     }else if(response.body().getFlag() == 101){
                         logoutUser();
+                    }else if(response.body().getFlag() == 408){
+                     somethingWentWrongDialog();
                     }
                 }else  if (response.code() == 401){
                     logoutUser();
                 }else  if (response.code() == 101){
                     logoutUser();
+                }else  if (response.code() == 408){
+                    somethingWentWrongDialog();
                 }
                 else {
                     Toast.makeText(TicketActivity.this, "Something Went Wrong", Toast.LENGTH_SHORT).show();
@@ -268,6 +272,7 @@ public class TicketActivity extends BaseActivity {
             public void onFailure(Call<TicketResponse> call, Throwable t) {
                 pd_loading.setVisibility(View.GONE);
                 Log.d("On Failure",t.getMessage());
+                somethingWentWrongDialog();
             }
         });
     }

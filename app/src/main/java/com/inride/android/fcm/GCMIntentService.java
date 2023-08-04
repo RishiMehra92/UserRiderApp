@@ -832,6 +832,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 							intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 							mContext.startActivity(intent);
 						}
+
 						else
 						{
 							//Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
@@ -844,7 +845,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 					@Override
 					public void onFailure(Call<RideStatusResponse> call, Throwable t) {
 						t.printStackTrace();
-						Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+					//	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 					}
 				});
 			}

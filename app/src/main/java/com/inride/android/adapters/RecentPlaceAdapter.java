@@ -171,12 +171,14 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                     Utils.hideKeyboard((EditLocationSearchPickupPlaceActivity)context);
                 }
 
+
+                Preferences.save(context,Preferences.KEY_SOURCE_LAT,Preferences.get(context,Preferences.KEY_LATITUDE)+"");
+                Preferences.save(context,Preferences.KEY_SOURCE_LONG,Preferences.get(context,Preferences.KEY_LONGITUDE)+"");
+
+
                 Preferences.save(context,Preferences.KEY_DESTINATION_LAT,recentSearchModel.getLat()+"");
                 Preferences.save(context,Preferences.KEY_DESTINATION_LONG,recentSearchModel.getLng()+"");
                 Preferences.save(context,Preferences.KEY_DESTINATION_NAME,recentSearchModel.getAddr());
-                /*Intent i = new Intent(context, FindADriverActivity.class);
-                context.startActivity(i);
-                ((HomeActivity)context).openWhereTo();*/
                 ((HomeActivity)context).openFindADriverScreen();
             }
         });

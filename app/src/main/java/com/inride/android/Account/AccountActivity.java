@@ -352,13 +352,16 @@ public class AccountActivity extends BaseActivity {
                             startActivity(in);
                             finishAffinity();
                         }
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
 
                     }
                     @Override
                     public void onFailure(Call<LogouResponse> call, Throwable t) {
                         // pdLoading.setVisibility(View.GONE);
-                        Toast.makeText(AccountActivity.this,  AccountActivity.this.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             }
@@ -494,7 +497,10 @@ public class AccountActivity extends BaseActivity {
                         try{
                              if(response.body().getFlag()==401||response.body().getFlag()==101){
                                 logoutUser();
-                            }else{
+                            }else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                 somethingWentWrongDialog();
+                             }else{
                                 if(response.body().getFlag() == 200){
 
                                     if(response.body().getData().getSavedAddress().size()>0){
@@ -525,8 +531,8 @@ public class AccountActivity extends BaseActivity {
                     }
                     @Override
                     public void onFailure(Call<FetchAddress> call, Throwable t) {
+                        somethingWentWrongDialog();
                         t.printStackTrace();
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                     }
                 });
             }
@@ -593,17 +599,21 @@ public class AccountActivity extends BaseActivity {
                             com.inride.android.Utils.Utils.logoutUser(mContext, AccountActivity.this);
 
                         }
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
 
                     } catch (Exception exception) {
                         exception.printStackTrace();
+                        somethingWentWrongDialog();
                     }
 
                 }
 
                 @Override
                 public void onFailure(Call<ProfileModel> call, Throwable t) {
-                    Toast.makeText(AccountActivity.this,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                    somethingWentWrongDialog();
                 }
             });
         }

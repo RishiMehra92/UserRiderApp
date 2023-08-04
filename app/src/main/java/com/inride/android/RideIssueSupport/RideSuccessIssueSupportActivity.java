@@ -208,6 +208,10 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
 
                                 com.inride.android.Utils.Utils.logoutUser(mContext, RideSuccessIssueSupportActivity.this);
                             }
+                            else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
                             else {
                                 finish();
                                 Toast.makeText(mContext, "Something went wrong", Toast.LENGTH_SHORT).show();
@@ -221,8 +225,7 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
                     @Override
                     public void onFailure(Call<SettleUserDebt> call, Throwable t) {
                         // pdLoading.setVisibility(View.GONE);
-                        Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                      somethingWentWrongDialog();
                     }
                 });
             }

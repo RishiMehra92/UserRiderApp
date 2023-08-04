@@ -247,6 +247,10 @@ public class WalletTransactionActivity extends BaseActivity {
 
                                 com.inride.android.Utils.Utils.logoutUser(mContext, WalletTransactionActivity.this);
                             }
+                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
 
                         }catch (Exception e){
                             e.printStackTrace();
@@ -259,7 +263,7 @@ public class WalletTransactionActivity extends BaseActivity {
                     loading =false;
                     shimmer_view_container.stopShimmer();
                     shimmer_view_container.setVisibility(View.GONE);
-                    Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    somethingWentWrongDialog();
                 }
             });
         }

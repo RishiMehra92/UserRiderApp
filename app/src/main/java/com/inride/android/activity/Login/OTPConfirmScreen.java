@@ -498,6 +498,10 @@ public class OTPConfirmScreen extends BaseActivity {
                             tvError.setVisibility(View.VISIBLE);
                             pinEditTextLayout.setError();
                         }
+                             else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                 somethingWentWrongDialog();
+                             }
                         else {
                             tvError.setText(response.body().getMessage());
                             tvError.setVisibility(View.VISIBLE);

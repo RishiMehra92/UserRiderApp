@@ -43,6 +43,8 @@ import com.inride.android.Utils.Utils;
 import com.inride.android.common.Preferences;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -255,6 +257,9 @@ public class   LookingForDriverActivity extends BaseActivity  implements OnMapRe
                                 finishAffinity();
                             }else if(response.body().getFlag()==101 || response.body().getFlag()==401){
                                 logoutUser();
+                            }else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
                             }
                         }catch (Exception e){
                             e.printStackTrace();

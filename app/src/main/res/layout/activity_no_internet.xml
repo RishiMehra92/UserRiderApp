@@ -22,7 +22,7 @@
         android:layoutDirection="locale"
         android:text="@string/no_internet_connection_message"
         android:textColor="@color/black"
-        android:textSize="@dimen/_18sdp">
+        android:textSize="@dimen/_20sdp">
 
     </TextView>
 

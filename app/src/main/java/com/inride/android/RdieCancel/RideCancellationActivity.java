@@ -337,6 +337,10 @@ public class RideCancellationActivity extends BaseActivity {
 
 								com.inride.android.Utils.Utils.logoutUser(mContext, RideCancellationActivity.this);
 							}
+							else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+								somethingWentWrongDialog();
+							}
 							else {
 								Intent in = new Intent(mContext, HomeActivity.class);
 								startActivity(in);
@@ -349,8 +353,7 @@ public class RideCancellationActivity extends BaseActivity {
 					@Override
 					public void onFailure(Call<SettleUserDebt> call, Throwable t) {
 						pdLoading.setVisibility(View.GONE);
-						Toast.makeText(mContext,getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-					}
+						somethingWentWrongDialog();	}
 				});
 			}
 			catch (Exception e) {

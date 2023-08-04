@@ -136,6 +136,11 @@ public class PromotionDetailActivity extends BaseActivity {
                             com.inride.android.Utils.Utils.logoutUser(mContext, PromotionDetailActivity.this);
 
                         }
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
+
                         else{
                             Toast.makeText(mContext,   getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
                         }
@@ -143,14 +148,13 @@ public class PromotionDetailActivity extends BaseActivity {
                     @Override
                     public void onFailure(Call<PromotionModel> call, Throwable t) {
                         pdLoading.setVisibility(View.GONE);
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+                        somethingWentWrongDialog();
                     }
                 });
             }
             catch (Exception e) {
                 pdLoading.setVisibility(View.GONE);
-                Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                somethingWentWrongDialog();
                 e.printStackTrace();
             }
         }

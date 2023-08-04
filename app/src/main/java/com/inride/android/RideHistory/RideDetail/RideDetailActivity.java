@@ -43,6 +43,7 @@ import com.inride.android.Wallet.Transaction.Tmodel.RequestTransactionHistoryMod
 import com.inride.android.activity.SessionExpiredActivity;
 import com.inride.android.activity.SplashScreenActivity;
 import com.inride.android.adapters.CustomAdapter;
+import com.inride.android.retrofit.ApiResponseFlags;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
 
@@ -361,6 +362,10 @@ public class RideDetailActivity extends BaseActivity {
                         }else if(response.code() == 101){
                             logoutUser();
                         }
+                        else if(response.code()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
                         else {
                             rr_main.setVisibility(View.GONE);
                             Toast.makeText(RideDetailActivity.this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();                        }
@@ -376,7 +381,8 @@ public class RideDetailActivity extends BaseActivity {
                 public void onFailure(Call<RideHistoryDetails> call, Throwable t) {
                     buttonneedHelp.setClickable(true);
                     pdLoading.setVisibility(View.GONE);
-                    Toast.makeText(RideDetailActivity.this,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    somethingWentWrongDialog();
                     rr_main.setVisibility(View.GONE);
                 }
             });

@@ -240,7 +240,9 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 								upcomingRideResponse.code()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 							loading = false;
 							Utils.logoutUser(mContext,getActivity());
-						} else{
+						}
+
+                        else{
 							mHandler.postDelayed(new Runnable() {
 								@Override
 								public void run() {

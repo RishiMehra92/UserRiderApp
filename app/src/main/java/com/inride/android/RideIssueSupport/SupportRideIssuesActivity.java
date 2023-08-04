@@ -215,6 +215,10 @@ public class SupportRideIssuesActivity extends BaseActivity {
 
                             com.inride.android.Utils.Utils.logoutUser(mContext, SupportRideIssuesActivity.this);
                         }
+                        else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
                         else {
                             Toast.makeText(SupportRideIssuesActivity.this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();                        }
 
@@ -226,7 +230,7 @@ public class SupportRideIssuesActivity extends BaseActivity {
                 @Override
                 public void onFailure(Call<RideIssueListModel> call, Throwable t) {
                     pdLoading.setVisibility(View.GONE);
-                    Toast.makeText(SupportRideIssuesActivity.this,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    somethingWentWrongDialog();
                 }
             });
 
