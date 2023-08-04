@@ -2613,8 +2613,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
 
-
-        //mMap.setPadding(0, 0, 0, 900);
+        mMap.getUiSettings().setRotateGesturesEnabled(false);
+        mMap.setPadding(0, 0, 0, 0);
         mMap.getUiSettings().setMyLocationButtonEnabled(false);
         mMap.getUiSettings().setCompassEnabled(false);
 
