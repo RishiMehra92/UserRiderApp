@@ -1111,6 +1111,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 rideTime = "";
                 rideDistance = "";
                 whereToInitialScreen();
+                if(mDriverList != null && mDriverList.size()>0){
+                    mDriverList.clear();
+                }
             }
         });
         btnChangeRegion.setOnClickListener(new View.OnClickListener() {
@@ -2604,6 +2607,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     @Override
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
+        int padding = (int) (screenHeight / 100.0f) * 60;
+        mMap.setPadding(10, 0, 0, padding);
+
         mMap.setOnMarkerClickListener(this);
 
         // Add a marker in Sydney and move the camera
@@ -2625,7 +2631,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         //mMap.setPadding(0, 0, 0, 900);
 
-        mMap.setPadding(10, 0, 0, 1100);
         mMap.getUiSettings().setMyLocationButtonEnabled(false);
         mMap.getUiSettings().setCompassEnabled(false);
         mMap.getUiSettings().setRotateGesturesEnabled(false);
@@ -3831,6 +3836,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             if(mDriverList != null && mDriverList.size()>0){
                 mDriverList.clear();
             }
+
+            //mMap.setPadding(10, 0, 0, 1100);
             whereToInitialScreen();
             behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
         }else{
@@ -4260,13 +4267,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                                         int bottom = (int) (screenHeight / 100.0f) * 45;
                                                         ;
-                                                        int top = (int) (screenHeight / 100.0f) * 10;
+                                                        int top = (int) (screenHeight / 100.0f) * 11;
                                                         ;
-                                                        int padding = (int) (screenHeight / 100.0f) * 12;
+                                                        int padding = (int) (screenHeight / 100.0f) * 11;
                                                         ;
-                                                      //  mMap.setPadding(150, top, 150, bottom);
 
-                                                        mMap.setPadding(10, 0, 0, 1100);
+                                                        mMap.setPadding(80, top, 80, bottom);
+
+                                                        //mMap.setPadding(10, 0, 0, 1100);
                                                         Log.e("Google-Animater", "12");
                                                         mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
 
