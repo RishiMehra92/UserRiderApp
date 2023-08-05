@@ -600,20 +600,25 @@ public class AccountActivity extends BaseActivity {
 
                         }
                         else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                            somethingWentWrongDialog();
+                            if (!isDialodShow()){
+                                somethingWentWrongDialog();
+                            }
                         }
 
                     } catch (Exception exception) {
                         exception.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
 
                 }
 
                 @Override
                 public void onFailure(Call<ProfileModel> call, Throwable t) {
-                    somethingWentWrongDialog();
+                    if (!isDialodShow()){
+                        somethingWentWrongDialog();
+                    }
                 }
             });
         }

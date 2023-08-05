@@ -36,7 +36,7 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
     Context context = this;
     private FusedLocationProviderClient fusedLocationClient;
     protected LocationManager locationManager;
-
+    boolean isShow= false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,6 +68,7 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
 
 
     public void somethingWentWrongDialog() {
+        isShow = true;
         final Dialog dialog = new Dialog(this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(false);
@@ -83,7 +84,7 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
             @Override
             public void onClick(View view) {
                 dialog.dismiss();
-
+                isShow= false;
             }
         });
 
@@ -94,9 +95,15 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
             @Override
             public void onClick(View view) {
                 dialog.dismiss();
+                isShow= false;
+                isDialodShow();
             }
         });
         dialog.show();
+    }
+
+    public boolean isDialodShow(){
+        return isShow;
     }
 
 

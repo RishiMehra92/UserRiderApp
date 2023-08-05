@@ -9,7 +9,7 @@
 
     <string name="rupee_0">&currency;0</string>
     <string name="no_internet_connection_message">Couldn\'t connect with Internet. Make sure device wifi or mobile data is turned on. </string>
-
+    <string name="send_code">Send Code</string>
 
     <!-- \n\nPeople with autos can offer rides to users who find taxis a bit too expensive. -->
 

@@ -132,7 +132,9 @@ public class ChooseLoginActivity extends BaseActivity {
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
                         }catch (Exception e){
                             e.printStackTrace();
@@ -146,7 +148,9 @@ public class ChooseLoginActivity extends BaseActivity {
                                 .error(R.color.background)
                                 .into(image_setup);
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             }

@@ -72,7 +72,7 @@
             android:padding="@dimen/_8sdp"
             android:visibility="gone"
             android:background="@drawable/shadow_circle"
-            android:src="@drawable/new_side_menu"
+            android:src="@drawable/menu_icon_ic"
             android:layout_gravity="center_vertical"
             android:layout_marginStart="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_10sdp"/>

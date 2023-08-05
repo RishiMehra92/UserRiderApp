@@ -974,8 +974,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 com.inride.android.Utils.Utils.logoutUser(mContext, ArrvingDriverActivity.this);
                             }
                             else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }else{
                                 Log.e("cancelETATime","cancelETATime");
                                 cancelETATime();
@@ -990,7 +991,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         addTextToTextView("API Failure GetDriverETA: "+t.getMessage());
-                       somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             }
@@ -1035,7 +1038,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
                             else {
                                 LocationModel locationModel = new LocationModel(mContext);
@@ -1065,7 +1070,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                         addTextToTextView("API FAIL PolylineUpdate -"+t.getMessage());
                     }
                 });
@@ -1200,8 +1207,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 }
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
 
                             else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -1217,7 +1225,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -1266,8 +1276,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 Utils.logoutUser(mContext,ArrvingDriverActivity.this);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
 
                         } catch (Exception e) {
@@ -1278,7 +1289,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -1408,8 +1421,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 Utils.logoutUser(mContext,ArrvingDriverActivity.this);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    if (!isDialodShow()){
+                                        somethingWentWrongDialog();
+                                    }
+                                }
                             }
 
                         } catch (Exception e) {
@@ -1421,7 +1437,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
                         addTextToTextView("API PARAMS UpdateCustomer -"+t.getMessage());
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            if (!isDialodShow()){
+                                somethingWentWrongDialog();
+                            }
+                        }
                     }
                 });
             } catch (Exception e) {

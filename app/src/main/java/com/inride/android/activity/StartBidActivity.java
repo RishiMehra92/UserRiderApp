@@ -347,7 +347,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -359,7 +361,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         btnLoading.setVisibility(View.GONE);
                         btnRaiseFare.setVisibility(View.VISIBLE);
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -655,7 +659,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -665,7 +671,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -727,7 +735,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
 
                         } catch (Exception e) {
@@ -738,7 +748,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -800,7 +812,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
 
                         } catch (JSONException e) {
@@ -813,7 +827,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             }
