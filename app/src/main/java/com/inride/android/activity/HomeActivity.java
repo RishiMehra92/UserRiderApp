@@ -306,7 +306,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     List<SideMenu> mUserMenu = new ArrayList<>();
     List<RegionImage> regionImages = new ArrayList<>();
     List<SideMenu> newMenu = new ArrayList<>();
-    ImageView imgCurrentLocation;
+    ImageView imgCurrentLocation,google_logo;
     Menu navigationMenu;
     ViewPager2 viewPager;
     ViewPager2 viewPagerInside;
@@ -314,7 +314,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RelativeLayout rr_becomeDriverView;
     RelativeLayout rlAddressDest;
     String scheduleDateTime = "";
-    ConstraintLayout bottomDatePicker;
+
     TextView buttonScheduleTime;
     TextView txt_newScheduleView, txt_scheduleTimeView,txtfindDriverScheduleTime;
     LinearLayout inner,ll_now_findD_schedule;
@@ -392,6 +392,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     AutocompleteSupportFragment placeAutocomplete;
     ConstraintLayout shimmer_view_dialogFindDriverConfirm;
     FrameLayout no_regionDriver_info_layout;
+    FrameLayout info_layout;
     TextView tvNodriver_Title;
     TextView btnChangeRegion;
     TextView tvPlaceNameOnSetOnMap, tvPlaceAddressOnSetOnMap;
@@ -689,6 +690,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         mapFragment.getMapAsync(this);
 
         imgCurrentLocation = findViewById(R.id.imgCurrentLocation);
+        google_logo = findViewById(R.id.google_logo);
         drawerLayout = findViewById(R.id.drawerLayout);
         menuImgView = findViewById(R.id.menuImgView);
         menuImgView.setOnClickListener(new View.OnClickListener() {
@@ -758,8 +760,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         vvLineinitial12 = findViewById(R.id.vvLineinitial12);
         txt_main_heading = findViewById(R.id.txt_main_heading);
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
-        ;
-
+        
         ll_schedule = findViewById(R.id.ll_schedule);
         ll_finddriver_scheduleride = findViewById(R.id.ll_finddriver_scheduleride);
 
@@ -850,6 +851,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         llPlacePickerMain = findViewById(R.id.llPlacePickerMain);
         no_regionDriver_info_layout = findViewById(R.id.no_regionDriver_info_layout);
+        info_layout = findViewById(R.id.info_layout);
         tvNodriver_Title = findViewById(R.id.tvNodriver_Title);
         btnChangeRegion = findViewById(R.id.btnChangeRegion);
         shimmer_view_dialogFindDriverConfirm = findViewById(R.id.shimmer_view_dialogFindDriverConfirm);
@@ -1010,8 +1012,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 drawerLayout.setFitsSystemWindows(true);
-                mMap.setPadding(10, 0, 0, 1100);
+               // mMap.setPadding(10, 0, 0, 1100);
                 imgCurrentLocation.setVisibility(View.VISIBLE);
+                google_logo.setVisibility(View.VISIBLE);
                 rr_blur_toolbar.setVisibility(View.VISIBLE);
                 if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE){
                     llPlacePickerMain.setVisibility(View.GONE);
@@ -1058,7 +1061,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             int padding =  (int) (screenHeight / 100.0f) * 12;;
                             // mMap.setPadding(150, top, 150, bottom);
 
-                            mMap.setPadding(10, 0, 0, 1100);
+                          //  mMap.setPadding(10, 0, 0, 1100);
                             Log.e("Google-Animater", "11");
                             mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
                         }
@@ -1097,7 +1100,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             int top =  (int) (screenHeight / 100.0f) * 10;;
                             int padding =  (int) (screenHeight / 100.0f) * 12;;
                             // mMap.setPadding(150, top, 150, bottom);
-                            mMap.setPadding(10, 0, 0, 1100);
+                           // mMap.setPadding(10, 0, 0, 1100);
                             Log.e("Google-Animater", "11");
                             mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
                         }
@@ -2029,10 +2032,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         ll_schedule.setOnClickListener(v -> {
             /*Intent i = new Intent(mContext, AndroidDatabaseManager.class);
             startActivity(i);*/
-            // bottomDatePicker.setVisibility(View.VISIBLE);
 
             openScheduleDialog();
-            slidingLayoutInital.setVisibility(View.GONE);
+           // slidingLayoutInital.setVisibility(View.GONE);
 
         });  ll_finddriver_scheduleride.setOnClickListener(v -> {
             openScheduleDialogFromFindDriver();
@@ -2088,13 +2090,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         SchedulebottomSheetDialog = new BottomSheetDialog(this);
         SchedulebottomSheetDialog.setContentView(R.layout.schedule_dialog_layout);
         SchedulebottomSheetDialog.setCancelable(false);
-        SchedulebottomSheetDialog.getWindow().setSoftInputMode(
+        /*SchedulebottomSheetDialog.getWindow().setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|
                         WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         SchedulebottomSheetDialog.getBehavior().setDraggable(false);
-        SchedulebottomSheetDialog.getBehavior().setMaxHeight(600*3);
+        SchedulebottomSheetDialog.getBehavior().setMaxHeight(600*3);*/
 
-        bottomDatePicker = SchedulebottomSheetDialog.findViewById(R.id.BottomDatePicker);
+
         //new Date picker and set 2 hours later time
         Date currentdate = new Date();
         Calendar calendar = Calendar.getInstance();
@@ -2121,7 +2123,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             isScheduleON = false;
             scheduleDateTime = "";
             SchedulebottomSheetDialog.dismiss();
-            //  bottomDatePicker.setVisibility(View.GONE);
+
             slidingLayoutInital.setVisibility(View.VISIBLE);
             txt_newScheduleView.setVisibility(View.VISIBLE);
             txt_scheduleTimeView.setVisibility(View.GONE);
@@ -2170,7 +2172,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         SchedulebottomSheetDialog.getBehavior().setDraggable(false);
         SchedulebottomSheetDialog.getBehavior().setMaxHeight(600*3);
 
-        bottomDatePicker = SchedulebottomSheetDialog.findViewById(R.id.BottomDatePicker);
+
         //new Date picker and set 2 hours later time
         Date currentdate = new Date();
         Calendar calendar = Calendar.getInstance();
@@ -2195,7 +2197,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             isScheduleON = false;
             scheduleDateTime = "";
             SchedulebottomSheetDialog.dismiss();
-            //  bottomDatePicker.setVisibility(View.GONE);
             ll_now_findD_schedule.setVisibility(View.VISIBLE);
             txtfindDriverScheduleTime.setVisibility(View.GONE);
         });
@@ -2529,7 +2530,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
         mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
         mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 800, null);
-        mMap.setPadding(10, 0, 0, 1100);
+       // mMap.setPadding(10, 0, 0, 1100);
     }
 
     // Open Place Picket Layout
@@ -2564,13 +2565,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void setOnMapSourceClick(){
         //  mMap.setPadding(0, 0, 0, 0);
-        mMap.setPadding(10, 0, 0, 500);
+      //  mMap.setPadding(10, 0, 0, 500);
         if(pathToDropLocationPolyline != null){
             pathToDropLocationPolyline.remove();
         }
         clearCustomerMarkers();
         isFromMarkerClick = false;
         imgCurrentLocation.setVisibility(View.GONE);
+        google_logo.setVisibility(View.GONE);
         rr_blur_toolbar.setVisibility(View.GONE);
         manageState = ApiResponseFlags.OPEN_PLACE_SOURCE;; // Open Set on Map click on source
         Utils.hideKeyboard(HomeActivity.this);
@@ -2580,7 +2582,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void setOnMapDestinationClick(){
         //  mMap.setPadding(0, 0, 0, 0);
-        mMap.setPadding(10, 0, 0, 500);
+      //  mMap.setPadding(10, 0, 0, 500);
+        int totalHght = slidingLayoutInital.getMeasuredHeight();
+        int totalPeekHeight = behaviorInitial.getPeekHeight();
+        int finalDefaultHgt = totalHght - totalPeekHeight;
+     //   mMap.setPadding(10, 0, 0, finalDefaultHgt);
+
         if(pathToDropLocationPolyline != null){
             pathToDropLocationPolyline.remove();
         }
@@ -2588,6 +2595,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         isFromMarkerClick = false;
         //drawerLayout.setFitsSystemWindows(false);
         imgCurrentLocation.setVisibility(View.GONE);
+        google_logo.setVisibility(View.GONE);
         rr_blur_toolbar.setVisibility(View.GONE);
         manageState = ApiResponseFlags.OPEN_PLACE_DEST; // Open Set on Map click on destination
         Utils.hideKeyboard(HomeActivity.this);
@@ -2609,8 +2617,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
         int padding = (int) (screenHeight / 100.0f) * 60;
+        int totalHght = slidingLayoutInital.getMeasuredHeight();
+        int totalPeekHeight = behaviorInitial.getPeekHeight();
+        int finalDefaultHgt = totalHght - totalPeekHeight;
+      //  mMap.setPadding(10, 0, 0, finalDefaultHgt);
+
         // mMap.setPadding(10, 0, 0, padding);
-        mMap.setPadding(10, 0, 0, 1100);
+
 
         mMap.setOnMarkerClickListener(this);
 
@@ -2656,14 +2669,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         new MapStateListener(mMap, mapTouchFragment, this) {
             @Override
             public void onMapTouched() {
-                // Map touched
-                /*if(bottomDatePicker.getVisibility() == View.VISIBLE){
-                    scheduleDateTime = "";
-                    bottomDatePicker.setVisibility(View.GONE);
-                    slidingLayoutInital.setVisibility(View.VISIBLE);
-                    txt_newScheduleView.setVisibility(View.VISIBLE);
-                    txt_scheduleTimeView.setVisibility(View.GONE);
-                }*/
+
             }
 
             @Override
@@ -3887,8 +3893,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             if (llPlacePickerMain.getVisibility()==View.VISIBLE){
                 imgCurrentLocation.setVisibility(View.GONE);
+                google_logo.setVisibility(View.GONE);
             }else{
                 imgCurrentLocation.setVisibility(View.VISIBLE);
+                google_logo.setVisibility(View.VISIBLE);
             }
 
             Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear");
@@ -4304,7 +4312,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         int padding = (int) (screenHeight / 100.0f) * 11;
                                                         ;
 
-                                                        mMap.setPadding(80, top, 80, bottom);
+                                                    //    mMap.setPadding(80, top, 80, bottom);
 
                                                         //mMap.setPadding(10, 0, 0, 1100);
                                                         Log.e("Google-Animater", "12");
@@ -4384,7 +4392,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         int bottom = 650;
         //  mMap.setPadding(150, 150, 150, bottom);
 
-        mMap.setPadding(10, 0, 0, 1100);
+      //  mMap.setPadding(10, 0, 0, 1100);
         Log.e("Google-Animater", "11");
         mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
         mMap.addPolyline(options.width(10).color(getColor(R.color.pink_new)).geodesic(false).pattern(pattern));
@@ -4444,6 +4452,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         try {
                             if (response.body().getFlag() == 200) {
                                 imgCurrentLocation.setVisibility(View.VISIBLE);
+                                google_logo.setVisibility(View.VISIBLE);
                                 Gson gson = new Gson();
                                 String successResponse = gson.toJson(response.body());
                                 rideTime = response.body().getCustomerrideTime()+"";
@@ -5254,9 +5263,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         bottomSheetDialog = new BottomSheetDialog(this);
         bottomSheetDialog.setContentView(R.layout.offer_fare_bottom_sheet_dialog_layout);
         bottomSheetDialog.setCancelable(false);
-        bottomSheetDialog.getWindow().setSoftInputMode(
+       bottomSheetDialog.getWindow().setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|
                         WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+
         TextView btnBack=bottomSheetDialog.findViewById(R.id.btnBack);
         TextView buttonConfirmRequest=bottomSheetDialog.findViewById(R.id.buttonConfirmRequest);
         TextView tvLoading=bottomSheetDialog.findViewById(R.id.tvLoading);
@@ -5328,6 +5338,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     slidingLayoutConfirm.setVisibility(View.VISIBLE);
                     whereToLayout.setVisibility(View.VISIBLE);
                     imgCurrentLocation.setVisibility(View.VISIBLE);
+                    google_logo.setVisibility(View.VISIBLE);
                 }
             }
         });
@@ -5344,7 +5355,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         if(mRegionObj.getMaxFare() <= enteredFare){
                             Log.e("1","1");
-                            com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+                           // com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
                             lblRecemeded.setText(biddingText.getMaxFareError().getTitle());
                             lblOfferReason.setText(biddingText.getMaxFareError().getDesc());
                             lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
@@ -5395,6 +5406,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     slidingLayoutConfirm.setVisibility(View.VISIBLE);
                     whereToLayout.setVisibility(View.VISIBLE);
                     imgCurrentLocation.setVisibility(View.VISIBLE);
+                    google_logo.setVisibility(View.VISIBLE);
                 }
             }
         });
@@ -5832,10 +5844,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             pathToDropLocationPolyline.setVisible(false);
         }
         // mMap.setPadding(0, 0, 0, 0);
-        mMap.setPadding(10, 0, 0, 1100);
+      //  mMap.setPadding(10, 0, 0, 1100);
         whereToLayout.setVisibility(View.GONE);
         menuImgView.setVisibility(View.GONE);
         imgCurrentLocation.setVisibility(View.GONE);
+        google_logo.setVisibility(View.GONE);
         txt_main_heading.setVisibility(View.GONE);
         relativeFindDriver.setVisibility(View.GONE);
         llPlacePickerMain.setVisibility(View.VISIBLE);
@@ -5867,10 +5880,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
 
         // mMap.setPadding(0, 0, 0, 0);
-        mMap.setPadding(10, 0, 0, 1100);
+      //  mMap.setPadding(10, 0, 0, 1100);
         Log.e("longtitude",destinationLatitude+"");
         whereToLayout.setVisibility(View.GONE);
         imgCurrentLocation.setVisibility(View.GONE);
+        google_logo.setVisibility(View.GONE);
         menuImgView.setVisibility(View.GONE);
         txt_main_heading.setVisibility(View.GONE);
         relativeFindDriver.setVisibility(View.GONE);

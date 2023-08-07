@@ -358,11 +358,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         });  buttonSafty.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(mContext, EditLocationSearchPickupPlaceActivity.class);
-                //  Intent i = new Intent(mContext, ChangeDropLocationActivity.class);
-                i.putExtra("screen","arrving");
-                startActivity(i);
-                // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
+
             }
         });
 

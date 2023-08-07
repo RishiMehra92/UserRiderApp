@@ -102,8 +102,6 @@
                 android:layout_centerHorizontal="true"
                 android:textColor="@color/pink_new"/>
         </RelativeLayout>
-
-
         <ScrollView
             android:id="@+id/scView"
             android:visibility="gone"
@@ -133,24 +131,15 @@
 
             </RelativeLayout>
         </ScrollView>
-
         <include layout="@layout/map_icon_show" />
-
-        <include
-
-            layout="@layout/layout_home_activity_initial"
-            />
+        <include layout="@layout/layout_home_activity_initial"/>
         <include layout="@layout/layout_find_driver" />
         <include layout="@layout/layout_place_picker"
             android:layout_height="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/relInternet"
-            android:layout_width="match_parent"
-            />
-
+            android:layout_width="match_parent"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-
     <!--    android:layout_gravity="start"-->
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/navigationView"
@@ -158,30 +147,22 @@
         android:layout_height="match_parent"
         android:background="@color/white"
         android:layout_gravity="start"
-        app:insetForeground="#ffffff"
-        >
-
+        app:insetForeground="#ffffff">
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingBottom="@dimen/_20sdp">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                >
-
+                android:orientation="vertical">
                 <include layout="@layout/layout_navigation_header"/>
-
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerMenuList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-
                     android:layout_below="@+id/headerLayout"
-                    android:layout_gravity="bottom"
-                    >
+                    android:layout_gravity="bottom">
 
                 </androidx.recyclerview.widget.RecyclerView>
 

@@ -511,7 +511,7 @@
                                     android:id="@+id/imgCollepseSheet"
                                     android:layout_width="@dimen/_53sdp"
                                     android:layout_height="@dimen/_53sdp"
-                                    android:padding="@dimen/_8sdp"
+                                    android:padding="@dimen/_6sdp"
                                     android:visibility="gone"
                                     android:layout_alignParentStart="true"
                                     android:background="@drawable/shadow_circle"
