@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:layoutDirection="locale"
-    android:padding="40dp"
+    android:padding="10dp"
     android:background="@drawable/background_white_bordered">
 
     <TextView
@@ -12,11 +12,12 @@
         android:id="@+id/lblCancelRequest"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="@dimen/_15sdp"
+        android:textSize="@dimen/_16sdp"
         android:textColor="@color/black"
         android:textStyle="bold"
         android:gravity="center"
-        android:text="@string/cancel_request"/>
+        android:fontFamily="@font/ubermovetextmedium"
+        android:text="Do you really want to cancel the ride?"/>
 
 
 
@@ -28,6 +29,8 @@
         android:layout_marginTop="10dp"
         android:layout_gravity="center"
         android:gravity="center"
+        android:fontFamily="@font/ubermovetextregular"
+        android:textSize="@dimen/_14sdp"
         android:textColor="@color/blackupdated"
         android:text="@string/you_might_have_to_wait_longer_if_you_cancel"
      >
@@ -44,7 +47,7 @@
         <TextView
         android:layoutDirection="locale"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/_35sdp"
             android:text="@string/back"
             android:layout_marginBottom="5dp"
             android:layout_weight="1"
@@ -54,6 +57,7 @@
             android:textSize="@dimen/_15sdp"
             android:layout_gravity="center"
             android:gravity="center"
+            android:fontFamily="@font/ubermovetextbold"
             android:padding="@dimen/_5sdp"
             android:textColor="@color/blackupdated"
             android:background="@drawable/capsule_white"
@@ -62,13 +66,14 @@
         <TextView
         android:layoutDirection="locale"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/cancel"
+            android:layout_height="@dimen/_35sdp"
+            android:text="@string/confirm"
             android:layout_marginBottom="5dp"
             android:layout_marginEnd="@dimen/_8sdp"
             android:layout_marginStart="@dimen/_8sdp"
             android:layout_marginTop="10dp"
             android:layout_weight="1"
+            android:fontFamily="@font/ubermovetextbold"
             android:layout_gravity="center"
             android:gravity="center"
             android:padding="@dimen/_5sdp"

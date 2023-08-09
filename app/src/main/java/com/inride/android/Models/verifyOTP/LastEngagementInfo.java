@@ -28,6 +28,19 @@ public class LastEngagementInfo {
     @SerializedName("vehicle_type")
     @Expose
     private Integer vehicleType;
+
+    @SerializedName("ride_accept_time")
+    @Expose
+    private String ride_accept_time;
+
+    public String getRide_accept_time() {
+        return ride_accept_time;
+    }
+
+    public void setRide_accept_time(String ride_accept_time) {
+        this.ride_accept_time = ride_accept_time;
+    }
+
     @SerializedName("sub_region_id")
     @Expose
     private Integer subRegionId;

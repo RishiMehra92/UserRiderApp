@@ -81,7 +81,7 @@ public class TicketListActivity extends BaseActivity {
         rvTickets = findViewById(R.id.rvTickets);
         rvTickets.setLayoutManager(new LinearLayoutManager(this));
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
-        tvToolbarTitle.setText(mContext.getString(R.string.inbox_caps));
+        tvToolbarTitle.setText(mContext.getString(R.string.support_inbox));
         // apiFunction();
 
         rr_backView.setOnClickListener(new View.OnClickListener() {

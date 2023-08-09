@@ -94,13 +94,16 @@
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
-        </activity> <activity
+        </activity>
+        <activity
             android:name="com.inride.TicketListActivity"
             android:screenOrientation="portrait"
             android:exported="false">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
+        </activity>
+        <activity
+            android:name="com.inride.android.TicketDetailsActivity"
+            android:screenOrientation="portrait"
+            android:exported="false">
         </activity>
         <activity
             android:name=".Account.AccountActivity"

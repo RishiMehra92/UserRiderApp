@@ -1,6 +1,7 @@
 package com.inride.android.adapters;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,8 @@ import java.util.List;
 
 import com.inride.android.Models.Datum1;
 import com.inride.android.R;
+import com.inride.android.RideHistory.RideDetail.RideDetailActivity;
+import com.inride.android.TicketDetailsActivity;
 import com.inride.android.Utils.DateOperations;
 
 public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.ViewHolder>{
@@ -45,7 +48,6 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
 
         holder.tvSubject.setText("Subject :");
         holder.tvDescription.setText("Description :");
-
         holder.tvEngagmentId.setText("ID:");
         holder.subject.setText(userDataDataList.getSubject());
         holder.description.setText(userDataDataList.getDescription());
@@ -104,19 +106,14 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
         holder.relMainData.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(userDataDataList.getStatus() == 2){
 
-                }else{
-                    if(holder.llShowMore.getVisibility() == View.VISIBLE){
-                        holder.imgArrow.setVisibility(View.VISIBLE);
-                        holder.tvShowMore.setVisibility(View.VISIBLE);
-                        holder.llShowMore.setVisibility(View.GONE);
-                    }else{
-                        holder.imgArrow.setVisibility(View.GONE);
-                        holder.tvShowMore.setVisibility(View.GONE);
-                        holder.llShowMore.setVisibility(View.VISIBLE);
-                    }
-                }
+                Intent in = new Intent(context, TicketDetailsActivity.class);
+                in.putExtra("status",userDataDataList.getStatus());
+                in.putExtra("subject",userDataDataList.getSubject());
+                in.putExtra("description",userDataDataList.getDescription());
+                in.putExtra("Comment",userDataDataList.getComment());
+                context.startActivity(in);
+
             }
         });
 

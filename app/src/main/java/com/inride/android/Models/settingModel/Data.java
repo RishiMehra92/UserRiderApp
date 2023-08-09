@@ -19,6 +19,10 @@ public class Data {
     @SerializedName("cityData")
     @Expose
     private CityData cityData;
+
+    @SerializedName("cancellation_alert")
+    @Expose
+    private Cancellation_alert cancellation_alert;
     @SerializedName("biddingText")
     @Expose
     private BiddingText biddingText;
@@ -27,6 +31,13 @@ public class Data {
     @Expose
     private List<RegionImage> regionImages;
 
+    public Cancellation_alert getCancellation_alert() {
+        return cancellation_alert;
+    }
+
+    public void setCancellation_alert(Cancellation_alert cancellation_alert) {
+        this.cancellation_alert = cancellation_alert;
+    }
 
     public List<RegionImage> getRegionImages() {
         return regionImages;

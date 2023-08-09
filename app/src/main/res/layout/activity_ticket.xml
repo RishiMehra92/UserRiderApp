@@ -118,7 +118,7 @@
                                             android:maxLines="1"
                                             android:layout_weight="1"
                                             android:singleLine="true"
-                                            android:text="Inbox"
+                                            android:text="@string/support_inbox"
                                             android:textColor="@color/black"
                                             android:textDirection="locale"
                                             android:textSize="@dimen/_15sdp" />
@@ -139,10 +139,11 @@
                                             android:layout_height="wrap_content"
                                             android:fontFamily="@font/ubermovetextregular"
                                             android:maxLines="1"
+                                            android:textDirection="locale"
                                             android:layout_gravity="center"
                                             android:layout_weight="1"
                                             android:singleLine="true"
-                                            android:text="View open chats"
+                                            android:text="@string/read_message"
                                             android:textColor="@color/editprofile"
                                             android:textSize="@dimen/_12sdp" />
                                     </LinearLayout>
@@ -161,14 +162,12 @@
                                         android:layout_height="match_parent">
 
                                         <ImageView
-                                            android:layout_width="10dp"
-                                            android:layout_height="18dp"
+                                            android:layout_width="30dp"
+                                            android:layout_height="30dp"
                                             android:layout_alignParentEnd="true"
                                             android:layout_centerVertical="true"
-                                            android:background="@drawable/ic_right_arrow"
+                                            android:background="@drawable/baseline_keyboard_arrow_right_24"
                                             android:scaleType="centerInside" />
-
-
                                     </RelativeLayout>
 
                                 </LinearLayout>

@@ -281,7 +281,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TabLayout tabLayout;
     TabLayout tabsInside;
     LatLng pastLatLngRide, newLatLngRide;
-
+    LatLngBounds.Builder builder;
     List<com.inride.android.Models.driveNearby.Datum> mMarkerList = new ArrayList<>();
     View vvLineinitial12;
     TextView tvLogs;
@@ -1012,7 +1012,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 drawerLayout.setFitsSystemWindows(true);
-               // mMap.setPadding(10, 0, 0, 1100);
+
                 imgCurrentLocation.setVisibility(View.VISIBLE);
                 google_logo.setVisibility(View.VISIBLE);
                 rr_blur_toolbar.setVisibility(View.VISIBLE);
@@ -1059,9 +1059,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             int bottom =  (int) (screenHeight / 100.0f) * 45;;
                             int top =  (int) (screenHeight / 100.0f) * 10;;
                             int padding =  (int) (screenHeight / 100.0f) * 12;;
-                            // mMap.setPadding(150, top, 150, bottom);
+                            mMap.setPadding(150, top, 150, bottom);
 
-                          //  mMap.setPadding(10, 0, 0, 1100);
+
                             Log.e("Google-Animater", "11");
                             mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
                         }
@@ -1099,8 +1099,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             int bottom =  (int) (screenHeight / 100.0f) * 45;;
                             int top =  (int) (screenHeight / 100.0f) * 10;;
                             int padding =  (int) (screenHeight / 100.0f) * 12;;
-                            // mMap.setPadding(150, top, 150, bottom);
-                           // mMap.setPadding(10, 0, 0, 1100);
+                              mMap.setPadding(150, top, 150, bottom);
+
                             Log.e("Google-Animater", "11");
                             mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
                         }
@@ -1168,7 +1168,24 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         imgCurrentLocation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                showCurrentLocationAndCenter();
+                //amn back
+                if(relativeFindDriver.getVisibility() == View.VISIBLE){
+                    int bottom = (int) (screenHeight / 100.0f) * 45;
+                    ;
+                    int top = (int) (screenHeight / 100.0f) * 11;
+                    ;
+                    int padding = (int) (screenHeight / 100.0f) * 11;
+                    ;
+
+                    mMap.setPadding(80, top, 80, bottom);
+
+                    Log.e("Google-Animater", "12");
+                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
+
+                }else{
+                    showCurrentLocationAndCenter();
+                }
+
             }
         });
 
@@ -2530,7 +2547,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
         mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
         mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 800, null);
-       // mMap.setPadding(10, 0, 0, 1100);
+
     }
 
     // Open Place Picket Layout
@@ -2564,8 +2581,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void setOnMapSourceClick(){
-        //  mMap.setPadding(0, 0, 0, 0);
-      //  mMap.setPadding(10, 0, 0, 500);
+           mMap.setPadding(0, 0, 0, 0);
+
         if(pathToDropLocationPolyline != null){
             pathToDropLocationPolyline.remove();
         }
@@ -2581,12 +2598,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void setOnMapDestinationClick(){
-        //  mMap.setPadding(0, 0, 0, 0);
-      //  mMap.setPadding(10, 0, 0, 500);
-        int totalHght = slidingLayoutInital.getMeasuredHeight();
-        int totalPeekHeight = behaviorInitial.getPeekHeight();
-        int finalDefaultHgt = totalHght - totalPeekHeight;
-     //   mMap.setPadding(10, 0, 0, finalDefaultHgt);
+          mMap.setPadding(0, 0, 0, 0);
+
 
         if(pathToDropLocationPolyline != null){
             pathToDropLocationPolyline.remove();
@@ -2617,12 +2630,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
         int padding = (int) (screenHeight / 100.0f) * 60;
-        int totalHght = slidingLayoutInital.getMeasuredHeight();
-        int totalPeekHeight = behaviorInitial.getPeekHeight();
-        int finalDefaultHgt = totalHght - totalPeekHeight;
-      //  mMap.setPadding(10, 0, 0, finalDefaultHgt);
 
-        // mMap.setPadding(10, 0, 0, padding);
+
+         // mMap.setPadding(10, 0, 0, padding);
 
 
         mMap.setOnMarkerClickListener(this);
@@ -2644,7 +2654,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 900, null);
 
-        //mMap.setPadding(0, 0, 0, 900);
+
 
         mMap.getUiSettings().setMyLocationButtonEnabled(false);
         mMap.getUiSettings().setCompassEnabled(false);
@@ -3663,6 +3673,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 String bidMessage = gson.toJson(response.body().getData().getBiddingText());
                                 Preferences.save(mContext,Preferences.BID_MESAGE, bidMessage);
                                 String cancellationReason = gson.toJson(response.body().getData().getCancellation());
+
+                                if(response.body().getData().getCancellation_alert() != null){
+
+                                    int cancelTime = response.body().getData().getCancellation_alert().getTime();
+                                    int cancelAmount = response.body().getData().getCancellation_alert().getAmount();
+
+                                    Preferences.save(mContext,Preferences.CANCELATION_TIME, ""+cancelTime);
+                                    Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, ""+cancelAmount);
+
+
+                                }
+
+
                                 Preferences.save(mContext,Preferences.CANCELATION_REASON, cancellationReason);
 
                                 if(response.body().getData().getCityData() != null){
@@ -3875,7 +3898,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 mDriverList.clear();
             }
 
-            //mMap.setPadding(10, 0, 0, 1100);
+
             whereToInitialScreen();
             behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
         }else{
@@ -4302,7 +4325,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         }
                                                         pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
 
-                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                       builder = new LatLngBounds.Builder();
                                                         builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
                                                         int bottom = (int) (screenHeight / 100.0f) * 45;
@@ -4312,9 +4335,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         int padding = (int) (screenHeight / 100.0f) * 11;
                                                         ;
 
-                                                    //    mMap.setPadding(80, top, 80, bottom);
+                                                        mMap.setPadding(80, top, 80, bottom);
 
-                                                        //mMap.setPadding(10, 0, 0, 1100);
                                                         Log.e("Google-Animater", "12");
                                                         mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
 
@@ -4390,9 +4412,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
         //  Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
         int bottom = 650;
-        //  mMap.setPadding(150, 150, 150, bottom);
+          mMap.setPadding(150, 150, 150, bottom);
 
-      //  mMap.setPadding(10, 0, 0, 1100);
+
         Log.e("Google-Animater", "11");
         mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
         mMap.addPolyline(options.width(10).color(getColor(R.color.pink_new)).geodesic(false).pattern(pattern));
@@ -5843,8 +5865,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if(pathToDropLocationPolyline!= null){
             pathToDropLocationPolyline.setVisible(false);
         }
-        // mMap.setPadding(0, 0, 0, 0);
-      //  mMap.setPadding(10, 0, 0, 1100);
+         mMap.setPadding(0, 0, 0, 0);
+
         whereToLayout.setVisibility(View.GONE);
         menuImgView.setVisibility(View.GONE);
         imgCurrentLocation.setVisibility(View.GONE);
@@ -5879,8 +5901,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             pathToDropLocationPolyline.setVisible(false);
         }
 
-        // mMap.setPadding(0, 0, 0, 0);
-      //  mMap.setPadding(10, 0, 0, 1100);
+         mMap.setPadding(0, 0, 0, 0);
+
         Log.e("longtitude",destinationLatitude+"");
         whereToLayout.setVisibility(View.GONE);
         imgCurrentLocation.setVisibility(View.GONE);
