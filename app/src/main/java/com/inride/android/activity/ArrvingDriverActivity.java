@@ -310,9 +310,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             public void onClick(View view) {
                 //  RideCancellationActivity
                 String cancelTime =    Preferences.get(mContext,Preferences.CANCELATION_TIME);
-                int time = Integer.parseInt(cancelTime);
-                if (cancelTime != null && !cancelTime.isEmpty() && !cancelTime.equals("null") && !cancelTime.equals("")){
+
+                if (cancelTime != null && !cancelTime.isEmpty() && !cancelTime.equals("null") && !cancelTime.equals("")&& !cancelTime.equals("0")){
                     long timeDifference = getCurretDateAndTimeForRide(lastEngagementInfo.getRide_accept_time());
+                    int time = Integer.parseInt(cancelTime);
                     if (difference_In_Days<=0){
                         if (timeDifference>time){
                             dialogCancelRide(true);
@@ -632,7 +633,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
         driverLatitude = sourceLatitude;
         driverLongitude = sourceLongitude;
-        mMap.setPadding(10, 0, 0, 560);
+         mMap.setPadding(10, 0, 0,450);
 
         LatLng driverLatLng = new LatLng(lastEngagementInfo.getCurrentLocationLatitude(),lastEngagementInfo.getCurrentLocationLongitude());
 

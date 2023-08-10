@@ -125,7 +125,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
         // Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
 
-        Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, "AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs");
+      //  Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, "AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs");
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 

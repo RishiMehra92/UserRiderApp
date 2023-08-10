@@ -51,6 +51,7 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -130,6 +131,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     UserCurrentStatus userCurrentStatus;
 
     String rideTime,driverEta;
+
+    LinearProgressIndicator progressindicator;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -394,6 +399,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         RecyclerView recyclerDriverList =  driverListDialog.findViewById(R.id.recyclerDriverList);
         TextView tvCancelRequestRide =  driverListDialog.findViewById(R.id.tvCancelRequestRide);
         loadingAnimation =  driverListDialog.findViewById(R.id.loadingAnimation);
+        progressindicator =  driverListDialog.findViewById(R.id.progressindicator);
         recyclerDriverList.setLayoutManager(new LinearLayoutManager(this));
 
 
@@ -459,7 +465,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            loadingAnimation.setVisibility(View.VISIBLE);
+                          //  loadingAnimation.setVisibility(View.VISIBLE);
+                            progressindicator.setVisibility(View.VISIBLE);
                         }
                     });
                     isGetMoreDriverVisible = isGetMoreDriverVisible + 1;
@@ -476,7 +483,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            loadingAnimation.setVisibility(View.GONE);
+                           // loadingAnimation.setVisibility(View.GONE);
+                            progressindicator.setVisibility(View.GONE);
                         }
                     });
                     if(rideRequestDriverLists != null && rideRequestDriverLists.size()>0){
@@ -990,8 +998,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                                 LatLngBounds.Builder builder = new LatLngBounds.Builder();
                                                 builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
-                                                int bottom = 350;
+                                                int bottom = 50;
                                                 mMap.setPadding(150, 290, 150, bottom);
+
                                                 Log.e("Google-Animater", "11");
                                                 mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
                                                 mMap.getUiSettings().setAllGesturesEnabled(false);

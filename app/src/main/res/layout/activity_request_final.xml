@@ -48,6 +48,23 @@
 
     </ScrollView>
 
+
+    <ImageView
+        android:id="@+id/google_logo"
+        android:layout_width="80dp"
+        android:layout_height="30dp"
+        android:layout_marginStart="18dp"
+        android:src="@drawable/map_logo_ic"
+        android:focusable="false"
+        android:scaleType="centerInside"
+        android:visibility="visible"
+        android:layout_marginBottom="@dimen/_305sdp"
+        android:layout_gravity="start|bottom"
+        app:layout_constraintBottom_toTopOf="@+id/contraLayoutAssigning"
+        app:layout_constraintEnd_toEndOf="parent"
+        />
+
+
     <ImageView
         android:id="@+id/btnCurrentPolyline"
         android:layout_width="@dimen/_40sdp"
