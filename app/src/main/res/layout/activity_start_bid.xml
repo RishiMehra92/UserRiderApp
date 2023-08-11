@@ -37,6 +37,57 @@
         />
 
     <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/dimmer"/>
+
+    <RelativeLayout
+        android:id="@+id/llShowTost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:paddingBottom="@dimen/_10sdp"
+        android:layout_marginStart="@dimen/_15sdp"
+        android:layout_marginEnd="@dimen/_15sdp"
+        android:layout_marginBottom="@dimen/_20sdp"
+        android:visibility="gone"
+        android:layout_above="@+id/relative"
+        app:layout_anchorGravity="top">
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/rounded_dialog_black"
+            android:orientation="vertical">
+
+            <TextView
+                android:layoutDirection="locale"
+                android:id="@+id/tvTostTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/ubermovetextregular"
+                android:gravity="start"
+                android:paddingStart="@dimen/_10sdp"
+                android:text="Tet"
+                android:paddingTop="@dimen/_8sdp"
+                android:paddingBottom="@dimen/_8sdp"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_14sdp">
+
+            </TextView>
+
+
+
+        </LinearLayout>
+
+
+
+
+    </RelativeLayout>
+
+
+    <RelativeLayout
         android:id="@+id/relative"
         android:layout_alignParentBottom="true"
         android:layout_width="match_parent"
@@ -116,17 +167,17 @@
                         android:layout_width="@dimen/_40sdp"
                         android:layout_height="@dimen/_40sdp"
                         android:layout_marginTop="@dimen/_5sdp"
-                        android:background="@drawable/circle_blue_new">
+                        android:background="@drawable/circle_grey_new">
 
                         <TextView
-        android:layoutDirection="locale"
                             android:id="@+id/tvDecrease"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_centerInParent="true"
                             android:fontFamily="@font/ubermovetextsemibold"
+                            android:layoutDirection="locale"
                             android:text="10"
-                            android:textColor="@color/white"
+                            android:textColor="@color/black"
                             android:textSize="@dimen/_12sdp">
 
                         </TextView>
@@ -296,6 +347,8 @@
         </LinearLayout>
 
     </RelativeLayout>
+
+
 
 </RelativeLayout>
 

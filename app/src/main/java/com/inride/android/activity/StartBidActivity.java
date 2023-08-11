@@ -133,7 +133,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     String rideTime,driverEta;
 
     LinearProgressIndicator progressindicator;
-
+    RelativeLayout llShowTost;
+    TextView tvTostTitle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -162,6 +163,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         tvMinFare = findViewById(R.id.tvMinFare);
         tvIncrease = findViewById(R.id.tvIncrease);
         tvDecrease = findViewById(R.id.tvDecrease);
+        tvTostTitle = findViewById(R.id.tvTostTitle);
+        llShowTost = (RelativeLayout) findViewById(R.id.llShowTost);
 
         if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
             Gson gson = new GsonBuilder().create();
@@ -254,7 +257,13 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     tvMinFare.setText(currency+""+enteredAmount);
                 }else{
                     Log.e("Inn","ds");
-                    Toast.makeText(mContext, "Max fare for this ride is "+currency+""+maxFare, Toast.LENGTH_SHORT).show();
+                    tvTostTitle.setText("Max fare for this ride is "+currency+""+maxFare);
+                    llShowTost.setVisibility(View.VISIBLE);
+                    llShowTost.postDelayed(new Runnable() {
+                        public void run() {
+                            llShowTost.setVisibility(View.GONE);
+                        }
+                    }, 2000);
                 }
 
             }
@@ -266,7 +275,20 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 double calculatedAmt = enteredAmount - fare_interval;
                 if(calculatedAmt < minFare){
                     Log.e("Inn","ds");
-                    Toast.makeText(mContext, "Min fare for this ride is "+currency+""+minFare, Toast.LENGTH_SHORT).show();
+
+
+                    tvTostTitle.setText("Min fare for this ride is "+currency+""+minFare);
+
+                    llShowTost.setVisibility(View.VISIBLE);
+                    llShowTost.postDelayed(new Runnable() {
+                        public void run() {
+                            llShowTost.setVisibility(View.GONE);
+                        }
+                    }, 2000);
+
+
+
+                    //Toast.makeText(mContext, "Min fare for this ride is "+currency+""+minFare, Toast.LENGTH_SHORT).show();
                 }else{
                     enteredAmount = calculatedAmt;
                     Log.e("Out","ds");
@@ -379,10 +401,20 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (isDriverListShow){
+            progressindicator.animate().start();
+        }
+
+    }
 
     DriverListAdapter driverListAdapter;
     Dialog driverListDialog;
+    boolean isDriverListShow = false;
     LottieAnimationView loadingAnimation ;
+
     public void displayDriverDialog(){
         driverListDialog = new Dialog(mContext, R.style.Theme_Dialog);
         driverListDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -402,7 +434,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         progressindicator =  driverListDialog.findViewById(R.id.progressindicator);
         recyclerDriverList.setLayoutManager(new LinearLayoutManager(this));
 
-
+        isDriverListShow  =true;
         driverListAdapter = new DriverListAdapter(mContext,rideRequestDriverLists);
         recyclerDriverList.setAdapter(driverListAdapter);
 
@@ -476,6 +508,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             clearAllNotification();
                             cancelDriverETATime();
                             driverListDialog.dismiss();
+                            isDriverListShow = false;
                             runOnUiThread(() -> getMoreOfferDialog() );
                         }
                     }
@@ -561,6 +594,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         cancelDriverETATime();
         if(driverListDialog != null && driverListDialog.isShowing()){
             driverListDialog.dismiss();
+            isDriverListShow = false;
         }
         if(getMoreOfferDialog != null && getMoreOfferDialog.isShowing()){
             getMoreOfferDialog.dismiss();
@@ -570,7 +604,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
 
     public void getMoreOfferDialog(){
-        getMoreOfferDialog = new Dialog(mContext, R.style.Theme_Dialog);
+        getMoreOfferDialog = new Dialog(mContext, R.style.Theme_DialogNew);
         getMoreOfferDialog.setContentView(R.layout.more_offer_dialog);
 
         Window window = getMoreOfferDialog.getWindow();
@@ -800,6 +834,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         }else{
                             if(driverListDialog != null && driverListDialog.isShowing()){
                                 driverListDialog.dismiss();
+                                isDriverListShow = false;
                             }
                             if(getMoreOfferDialog != null && getMoreOfferDialog.isShowing()){
                                 getMoreOfferDialog.dismiss();
