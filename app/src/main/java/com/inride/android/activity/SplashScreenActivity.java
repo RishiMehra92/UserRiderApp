@@ -123,7 +123,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         Preferences.save(mContext, Preferences.POPUP_URL, "");
 
 
-        // Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
+          Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
 
       //  Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, "AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs");
 

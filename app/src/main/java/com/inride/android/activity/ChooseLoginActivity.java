@@ -48,6 +48,7 @@ public class ChooseLoginActivity extends BaseActivity {
     CircleImageView image_setup;
     ShimmerFrameLayout shimmerImage;
     TextView tvComfort;
+    TextView tvSetUpProfile;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,6 +58,7 @@ public class ChooseLoginActivity extends BaseActivity {
         MyApplication.getInstance().setmActivity(ChooseLoginActivity.this);
 
         tvComfort = findViewById(R.id.tvComfort);
+        tvSetUpProfile = findViewById(R.id.tvSetUpProfile);
         btnMobileNumber = findViewById(R.id.btnMobileNumber);
         shimmerImage =   findViewById(R.id.shimmerImage);
         shimmerImage.startShimmer();
@@ -119,6 +121,7 @@ public class ChooseLoginActivity extends BaseActivity {
                                             .placeholder(R.color.background)
                                             .into(image_setup);
                                     tvComfort.setText(mDataOperatorParam.getString("comments"));
+                                    tvSetUpProfile.setText(mDataOperatorParam.getString("label"));
                                 }else{
                                     Picasso.get()
                                             .load(R.color.background)

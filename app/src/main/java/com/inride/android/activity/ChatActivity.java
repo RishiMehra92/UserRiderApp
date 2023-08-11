@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
@@ -54,6 +55,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
     String reciverIDName = "";
     TextView txt_userName,txt_userDetail,txt_chatInstruction;
     EditText etMessage;
+    ImageView imgSend;
     RelativeLayout rr_sendMsg;
     Context mContext = this;
     List<ChatListModel> mMessageList = new ArrayList<>();
@@ -127,11 +129,11 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         init();
         txt_userDetail.setText(vehicle_detail);
         etMessage.requestFocus();
-            Picasso.get()
-                    .load(userImage)
-                    .error(R.drawable.ic_profile)
-                    .placeholder(R.drawable.ic_profile)
-                    .into(profile_image);
+        Picasso.get()
+                .load(userImage)
+                .error(R.drawable.ic_profile)
+                .placeholder(R.drawable.ic_profile)
+                .into(profile_image);
 
 
 
@@ -141,9 +143,9 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         message.add("i'm on my way");
         message.add("Where are you?");
 
-       // FlexboxLayoutManager layoutManager = new FlexboxLayoutManager(getApplicationContext());
-      //  layoutManager.setFlexDirection(FlexDirection.ROW);
-      //  layoutManager.setJustifyContent(JustifyContent.FLEX_START);
+        // FlexboxLayoutManager layoutManager = new FlexboxLayoutManager(getApplicationContext());
+        //  layoutManager.setFlexDirection(FlexDirection.ROW);
+        //  layoutManager.setJustifyContent(JustifyContent.FLEX_START);
         recyclerview_shortMessage.setHasFixedSize(true);
         recyclerview_shortMessage.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
 
@@ -158,6 +160,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         txt_userDetail = findViewById(R.id.txt_userDetail);
 
         etMessage = findViewById(R.id.etMessage);
+        imgSend = findViewById(R.id.imgSend);
         rr_sendMsg = findViewById(R.id.rr_sendMsg);
         recyclerview_shortMessage = findViewById(R.id.recyclerview_shortMessage);
 
@@ -204,8 +207,14 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                 }
             }
         });
+        String lang =   Preferences.get(this, Preferences.KEY_LANGUAGE);
 
-            MyApplication.REF_SMART_APPLICATION.getSocketManager()
+        if (lang.equals("ar")){
+            imgSend.setRotation(180);
+        }
+
+
+        MyApplication.REF_SMART_APPLICATION.getSocketManager()
                 .setEmitSuccessCallback_SendMessage(new SocketManager.EmitSuccessCallback_SendMessage() {
                     @Override
                     public void onEmitSuccessCallback_SendMessage(JSONObject object) throws JSONException {
@@ -261,7 +270,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                                         recyclerChatList.smoothScrollToPosition(0);
                                     }
                                 },500);
-                               // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
+                                // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
                             }
                         }catch (Exception e){
                             e.printStackTrace();
