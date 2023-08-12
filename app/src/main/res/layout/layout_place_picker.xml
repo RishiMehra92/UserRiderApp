@@ -119,6 +119,18 @@
 
 
     <ImageView
+        android:id="@+id/google_logo"
+        android:layout_width="80dp"
+        android:layout_height="30dp"
+
+        android:layout_marginStart="18dp"
+        android:src="@drawable/map_logo_ic"
+        android:scaleType="centerInside"
+        app:layout_constraintBottom_toTopOf="@+id/info_layout"
+        app:layout_constraintStart_toStartOf="parent"
+        />
+
+    <ImageView
         android:id="@+id/btnMyLocationOnSetOnMap"
         android:layout_width="@dimen/_40sdp"
         android:layout_height="@dimen/_40sdp"

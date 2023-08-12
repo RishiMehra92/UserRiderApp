@@ -63,7 +63,7 @@ public class Datum1 {
     private Object ticketId;
     @SerializedName("comment")
     @Expose
-    private Object comment;
+    private String comment;
     @SerializedName("comment_date")
     @Expose
     private Object commentDate;
@@ -226,11 +226,11 @@ public class Datum1 {
         this.ticketId = ticketId;
     }
 
-    public Object getComment() {
+    public String getComment() {
         return comment;
     }
 
-    public void setComment(Object comment) {
+    public void setComment(String comment) {
         this.comment = comment;
     }
 

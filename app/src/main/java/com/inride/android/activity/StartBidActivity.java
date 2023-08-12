@@ -51,6 +51,7 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -130,6 +131,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     UserCurrentStatus userCurrentStatus;
 
     String rideTime,driverEta;
+
+    LinearProgressIndicator progressindicator;
+    RelativeLayout llShowTost;
+    TextView tvTostTitle;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -157,6 +163,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         tvMinFare = findViewById(R.id.tvMinFare);
         tvIncrease = findViewById(R.id.tvIncrease);
         tvDecrease = findViewById(R.id.tvDecrease);
+        tvTostTitle = findViewById(R.id.tvTostTitle);
+        llShowTost = (RelativeLayout) findViewById(R.id.llShowTost);
 
         if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
             Gson gson = new GsonBuilder().create();
@@ -249,7 +257,13 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     tvMinFare.setText(currency+""+enteredAmount);
                 }else{
                     Log.e("Inn","ds");
-                    Toast.makeText(mContext, "Max fare for this ride is "+currency+""+maxFare, Toast.LENGTH_SHORT).show();
+                    tvTostTitle.setText("Max fare for this ride is "+currency+""+maxFare);
+                    llShowTost.setVisibility(View.VISIBLE);
+                    llShowTost.postDelayed(new Runnable() {
+                        public void run() {
+                            llShowTost.setVisibility(View.GONE);
+                        }
+                    }, 2000);
                 }
 
             }
@@ -261,7 +275,20 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 double calculatedAmt = enteredAmount - fare_interval;
                 if(calculatedAmt < minFare){
                     Log.e("Inn","ds");
-                    Toast.makeText(mContext, "Min fare for this ride is "+currency+""+minFare, Toast.LENGTH_SHORT).show();
+
+
+                    tvTostTitle.setText("Min fare for this ride is "+currency+""+minFare);
+
+                    llShowTost.setVisibility(View.VISIBLE);
+                    llShowTost.postDelayed(new Runnable() {
+                        public void run() {
+                            llShowTost.setVisibility(View.GONE);
+                        }
+                    }, 2000);
+
+
+
+                    //Toast.makeText(mContext, "Min fare for this ride is "+currency+""+minFare, Toast.LENGTH_SHORT).show();
                 }else{
                     enteredAmount = calculatedAmt;
                     Log.e("Out","ds");
@@ -347,7 +374,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -359,7 +388,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         btnLoading.setVisibility(View.GONE);
                         btnRaiseFare.setVisibility(View.VISIBLE);
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -370,10 +401,20 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (isDriverListShow){
+            progressindicator.animate().start();
+        }
+
+    }
 
     DriverListAdapter driverListAdapter;
     Dialog driverListDialog;
+    boolean isDriverListShow = false;
     LottieAnimationView loadingAnimation ;
+
     public void displayDriverDialog(){
         driverListDialog = new Dialog(mContext, R.style.Theme_Dialog);
         driverListDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
@@ -390,9 +431,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         RecyclerView recyclerDriverList =  driverListDialog.findViewById(R.id.recyclerDriverList);
         TextView tvCancelRequestRide =  driverListDialog.findViewById(R.id.tvCancelRequestRide);
         loadingAnimation =  driverListDialog.findViewById(R.id.loadingAnimation);
+        progressindicator =  driverListDialog.findViewById(R.id.progressindicator);
         recyclerDriverList.setLayoutManager(new LinearLayoutManager(this));
 
-
+        isDriverListShow  =true;
         driverListAdapter = new DriverListAdapter(mContext,rideRequestDriverLists);
         recyclerDriverList.setAdapter(driverListAdapter);
 
@@ -455,7 +497,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            loadingAnimation.setVisibility(View.VISIBLE);
+                          //  loadingAnimation.setVisibility(View.VISIBLE);
+                            progressindicator.setVisibility(View.VISIBLE);
                         }
                     });
                     isGetMoreDriverVisible = isGetMoreDriverVisible + 1;
@@ -465,6 +508,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             clearAllNotification();
                             cancelDriverETATime();
                             driverListDialog.dismiss();
+                            isDriverListShow = false;
                             runOnUiThread(() -> getMoreOfferDialog() );
                         }
                     }
@@ -472,7 +516,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            loadingAnimation.setVisibility(View.GONE);
+                           // loadingAnimation.setVisibility(View.GONE);
+                            progressindicator.setVisibility(View.GONE);
                         }
                     });
                     if(rideRequestDriverLists != null && rideRequestDriverLists.size()>0){
@@ -549,6 +594,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         cancelDriverETATime();
         if(driverListDialog != null && driverListDialog.isShowing()){
             driverListDialog.dismiss();
+            isDriverListShow = false;
         }
         if(getMoreOfferDialog != null && getMoreOfferDialog.isShowing()){
             getMoreOfferDialog.dismiss();
@@ -558,7 +604,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
 
     public void getMoreOfferDialog(){
-        getMoreOfferDialog = new Dialog(mContext, R.style.Theme_Dialog);
+        getMoreOfferDialog = new Dialog(mContext, R.style.Theme_DialogNew);
         getMoreOfferDialog.setContentView(R.layout.more_offer_dialog);
 
         Window window = getMoreOfferDialog.getWindow();
@@ -655,7 +701,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -665,7 +713,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -727,7 +777,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
 
                         } catch (Exception e) {
@@ -738,7 +790,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -780,6 +834,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         }else{
                             if(driverListDialog != null && driverListDialog.isShowing()){
                                 driverListDialog.dismiss();
+                                isDriverListShow = false;
                             }
                             if(getMoreOfferDialog != null && getMoreOfferDialog.isShowing()){
                                 getMoreOfferDialog.dismiss();
@@ -800,7 +855,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
 
                         } catch (JSONException e) {
@@ -813,7 +870,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             }
@@ -974,8 +1033,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                                 LatLngBounds.Builder builder = new LatLngBounds.Builder();
                                                 builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
-                                                int bottom = 350;
+                                                int bottom = 50;
                                                 mMap.setPadding(150, 290, 150, bottom);
+
                                                 Log.e("Google-Animater", "11");
                                                 mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
                                                 mMap.getUiSettings().setAllGesturesEnabled(false);

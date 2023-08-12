@@ -35,6 +35,8 @@ public class Preferences {
     public static String CURRENCY = "CURRENCY";
     public static String BID_MESAGE = "BID_MESAGE";
     public static String CANCELATION_REASON = "CANCELATION_REASON";
+    public static String CANCELATION_TIME = "CANCELATION_TIME";
+    public static String CANCELATION_AMOUNT = "CANCELATION_AMOUNT";
     public static String LOGIN_RESPONSE = "LOGIN_RESPONSE";
     public static String RIDE_DETAIL_RESPONSE = "RIDE_DETAIL_RESPONSE";
     public static String DEFAULT_CITY = "DEFAULT_CITY";

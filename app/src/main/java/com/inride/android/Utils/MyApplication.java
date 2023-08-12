@@ -148,7 +148,7 @@ public class MyApplication extends MultiDexApplication  implements Application.A
                             @Override
                             public void onFailure(Call<JsonObject> call, Throwable t) {
                                 t.printStackTrace();
-                                Toast.makeText(MyApplication.getInstance(),   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                              //  Toast.makeText(MyApplication.getInstance(),   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                             }
                         });
                     }

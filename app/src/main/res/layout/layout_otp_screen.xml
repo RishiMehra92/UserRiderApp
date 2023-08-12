@@ -93,17 +93,28 @@
 
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/pdLoading"
-                android:layout_width="@dimen/_300sdp"
-                android:layout_height="@dimen/_100sdp"
+                android:layout_width="@dimen/_120sdp"
+                android:layout_height="@dimen/_60sdp"
                 android:layout_centerInParent="true"
                 app:lottie_loop="true"
                 android:visibility="gone"
                 app:lottie_autoPlay="true"
-                app:lottie_rawRes="@raw/loading"
+                app:lottie_rawRes="@raw/loader"
                 android:layout_gravity="center"
                 >
 
+
             </com.airbnb.lottie.LottieAnimationView>
+
+            <ProgressBar
+                android:id="@+id/pdLoadings"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_centerInParent="true"
+                android:tag="@string/dont_touch_me"
+                android:visibility="gone"
+                android:layout_gravity="center"
+                android:theme="@style/progressBarBlue"/>
 
 
         </LinearLayout>
@@ -125,13 +136,12 @@
             android:id="@+id/tvResendCode"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:drawableStart="@drawable/ic_otp_retry"
             android:drawablePadding="5dp"
             android:gravity="center_vertical"
-            android:padding="10dp"
+            android:layout_marginStart="@dimen/_20sdp"
             android:text="@string/resend_code_in_0_15"
             android:textColor="@color/blue_new"
-            android:textSize="@dimen/_12sdp"
+            android:textSize="@dimen/_16sdp"
             android:fontFamily="@font/ubermovetextregular"  />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -152,6 +162,7 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/_1sdp"
+            android:visibility="gone"
             android:background="@color/stroke_light_grey_alpha" />
 
     </RelativeLayout>

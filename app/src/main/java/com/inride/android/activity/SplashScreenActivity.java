@@ -86,17 +86,19 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
     private FusedLocationProviderClient fusedLocationClient;
 
     private static final int STORAGE_PERMISSION_CODE = 201;
-
+    boolean isDialodShow = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            Window window = getWindow();
-            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            window.setStatusBarColor(Color.BLACK);
-            window.setNavigationBarColor(Color.BLACK);
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            //getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.WHITE);
         }
         String myLangguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
         String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
@@ -121,9 +123,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         Preferences.save(mContext, Preferences.POPUP_URL, "");
 
 
-       // Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
+          Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
 
-        Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, "AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs");
+      //  Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, "AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs");
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
@@ -161,7 +163,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             showLocation();
         }
 
-       // checkPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, STORAGE_PERMISSION_CODE);
+        // checkPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, STORAGE_PERMISSION_CODE);
 
 //        runOnUiThread(new Runnable() {
 //            public void run() {
@@ -460,7 +462,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
 
 
-                                     Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
+                                    Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
                                     Preferences.save(mContext,Preferences.LAST_SESSION_DATA, "");
 
                                     if(response.body().getData().getUserCurrentStatus()!= null &&
@@ -501,8 +503,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                             response.body().getData().getUserCurrentStatus().getFlag() == 134){
 
                                         Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
-                                      LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
-                                         String mLastRideData = gson.toJson(lastRide);
+                                        LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
+                                        String mLastRideData = gson.toJson(lastRide);
                                         Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
                                         ArrvingDriverActivity.cancelETATime();
                                         Intent intent = new Intent(mContext, RatingScreenActivity.class);
@@ -515,7 +517,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                             Intent intent = new Intent(mContext, HomeActivity.class);
                                             startActivity(intent);
                                             finishAffinity();
-                                         },1000);
+                                        },1000);
                                     }
                                 }
 
@@ -524,7 +526,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                 logoutUser();
                             }else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (isDialodShow){
+                                     somethingWentWrongDialog();
+                                }
                             } else {
                                 Intent intent = new Intent(mContext, ChooseLoginActivity.class);
                                 intent.putExtra("no_anim", "yes");
@@ -538,11 +542,13 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                     @Override
                     public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
                         t.printStackTrace();
-                        Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                       /* Intent intent = new Intent(mContext, ChooseLoginActivity.class);
                         intent.putExtra("no_anim", "yes");
                         mContext.startActivity(intent);
-                        finish();
-                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        finish();*/
+                        if (isDialodShow){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -556,6 +562,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
     }
 
     public void somethingWentWrongDialog() {
+        isDialodShow =false;
         final Dialog dialog = new Dialog(this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(false);
@@ -571,7 +578,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             @Override
             public void onClick(View view) {
                 dialog.dismiss();
-
+                isDialodShow =true;
             }
         });
 

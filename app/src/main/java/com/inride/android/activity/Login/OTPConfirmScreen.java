@@ -11,6 +11,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -252,14 +253,14 @@ public class OTPConfirmScreen extends BaseActivity {
                 @Override
                 public void run() {
                     if (secondsLeftForRetry > 0) {
-                        tvResendCode.setText(getString(R.string.resend_code_in, (secondsLeftForRetry > 9 ? "0:" : "0:0") + secondsLeftForRetry));
+                        tvResendCode.setText(getString(R.string.resend_code_in, (secondsLeftForRetry > 9 ? "" : "0") + secondsLeftForRetry));
                         tvCallMe.setText(getString(R.string.call_me_in, (secondsLeftForRetry > 9 ? "0:" : "0:0") + secondsLeftForRetry));
                         tvResendCode.setEnabled(false);
                         tvCallMe.setEnabled(false);
                         secondsLeftForRetry--;
                         handler.postDelayed(runnableRetryBlock, 1000);
                     } else {
-                        tvResendCode.setText(R.string.resend_code);
+                        tvResendCode.setText(R.string.send);
                         tvCallMe.setText(R.string.call_me);
                         tvResendCode.setEnabled(true);
                         tvCallMe.setEnabled(true);
@@ -340,7 +341,7 @@ public class OTPConfirmScreen extends BaseActivity {
                 resultCall.enqueue(new Callback<VerifyOTPResponse>() {
                     @Override
                     public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
-                        pdLoading.setVisibility(View.GONE);
+
 
                              if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
                                 Gson gson = new Gson();
@@ -432,6 +433,7 @@ public class OTPConfirmScreen extends BaseActivity {
                                         finishAffinity();
 
                                     }else{
+
                                         Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                         new Handler().postDelayed(() -> {
                                             Intent intent = new Intent(mContext, HomeActivity.class);
@@ -497,28 +499,31 @@ public class OTPConfirmScreen extends BaseActivity {
                             tvError.setText(response.body().getMessage());
                             tvError.setVisibility(View.VISIBLE);
                             pinEditTextLayout.setError();
+                                 pdLoading.setVisibility(View.GONE);
                         }
                              else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
                                  somethingWentWrongDialog();
+                                 pdLoading.setVisibility(View.GONE);
                              }
                         else {
                             tvError.setText(response.body().getMessage());
                             tvError.setVisibility(View.VISIBLE);
                             pinEditTextLayout.setError();
+                                 pdLoading.setVisibility(View.GONE);
                         }
                     }
                     @Override
                     public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
                         t.printStackTrace();
                         pdLoading.setVisibility(View.GONE);
-                        Toast.makeText(OTPConfirmScreen.this,  OTPConfirmScreen.this.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                     }
                 });
             }
             catch (Exception e) {
                 e.printStackTrace();
+                pdLoading.setVisibility(View.GONE);
             }
         }
     }

@@ -686,7 +686,7 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 	public static String parseDateChange(String time) {
 		String outputPattern = "";
 		String inputPattern = "";
-		inputPattern = "EEE dd MMM hh:mm a";
+		inputPattern = "yyyy-MM-dd HH:mm:ss a";
 		outputPattern = "MM-dd HH:mm:ss a";
 
 		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
@@ -708,7 +708,7 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 	public static String CurrentDateChange(String time) {
 		String outputPattern = "";
 		String inputPattern = "";
-		inputPattern = "yyyy-MM-dd HH:mm a";
+		inputPattern = "yyyy-MM-dd HH:mm:ss a";
 		outputPattern = "MM-dd HH:mm:ss a";
 
 		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
@@ -733,8 +733,8 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 		inputPattern = "dd MMM,yyyy hh:mm a";
 		outputPattern = "HH:mm a";
 
-		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
-		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
+		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern,Locale.ENGLISH);
+		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern ,Locale.ENGLISH);
 
 		Date date = null;
 		String str = null;

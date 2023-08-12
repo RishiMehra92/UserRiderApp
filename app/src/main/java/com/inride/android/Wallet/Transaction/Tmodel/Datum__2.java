@@ -14,7 +14,7 @@ public class Datum__2 {
     private Integer txnType;
     @SerializedName("amount")
     @Expose
-    private Integer amount;
+    private Double amount;
     @SerializedName("client_id")
     @Expose
     private String clientId;
@@ -71,11 +71,11 @@ public class Datum__2 {
         this.txnType = txnType;
     }
 
-    public Integer getAmount() {
+    public Double getAmount() {
         return amount;
     }
 
-    public void setAmount(Integer amount) {
+    public void setAmount(Double amount) {
         this.amount = amount;
     }
 

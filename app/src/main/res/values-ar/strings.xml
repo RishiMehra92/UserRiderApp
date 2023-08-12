@@ -9,7 +9,7 @@
 
     <string name="rupee_0">&currency;0</string>
     <string name="no_internet_connection_message">Couldn\'t connect with Internet. Make sure device wifi or mobile data is turned on. </string>
-
+    <string name="send_code">Send Code</string>
 
     <!-- \n\nPeople with autos can offer rides to users who find taxis a bit too expensive. -->
 
@@ -1314,4 +1314,6 @@
     <string name="you_have_no_scheduleride">لم تحجز رحلة مجدولة بعد</string>
     <string name="lets_schedule_ride">دعنا نحدد رحلة</string>
     <string name="total">المجموع</string>
+    <string name="support_inbox">دعم البريد الوارد</string>
+    <string name="read_message">اقرأ الرساله</string>
 </resources>

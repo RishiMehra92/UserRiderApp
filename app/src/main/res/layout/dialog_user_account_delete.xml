@@ -46,23 +46,22 @@
         android:orientation="vertical">
 
 
-
         <TextView
-            android:layoutDirection="locale"
+            android:id="@+id/brnCancel"
             android:layout_width="match_parent"
             android:layout_height="@dimen/_35sdp"
-            android:text="@string/delete_account"
-            android:layout_marginBottom="5dp"
-            android:layout_marginEnd="@dimen/_10sdp"
             android:layout_marginStart="@dimen/_10sdp"
             android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:background="@drawable/bg_cacnel"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:layout_marginBottom="5dp"
             android:layout_weight="1"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_14sdp"
+            android:background="@drawable/bg_cacnel"
             android:fontFamily="@font/ubermovetextbold"
-            android:id="@+id/brnCancel"/>
+            android:gravity="center"
+            android:layoutDirection="locale"
+            android:text="@string/delete_account"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_14sdp" />
 
         <TextView
             android:layoutDirection="locale"

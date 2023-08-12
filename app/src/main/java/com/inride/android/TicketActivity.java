@@ -30,6 +30,7 @@ import java.util.HashMap;
 
 import com.facebook.shimmer.Shimmer;
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.inride.TicketListActivity;
 import com.inride.android.Models.TicketModelClass;
 import com.inride.android.Models.TicketResponse;
 import com.inride.android.Models.rideHistory.Datum;
@@ -59,7 +60,7 @@ public class TicketActivity extends BaseActivity {
 
     RecyclerView rvTickets;
     TextView noTicketFound;
-    RelativeLayout rr_backView;
+    RelativeLayout rr_backView,relative;
     LottieAnimationView pd_loading;
     ApiInterface apiInterface;
     TicketListAdapter ticketListAdapter;
@@ -92,6 +93,7 @@ public class TicketActivity extends BaseActivity {
         StrictMode.setThreadPolicy(policy);
         pd_loading = findViewById(R.id.pd_loading);
         rr_backView = findViewById(R.id.rr_backView);
+        relative = findViewById(R.id.relative);
         noTicketFound = findViewById(R.id.noTicketFound);
         ll_contactUs = findViewById(R.id.ll_contactUs);
         ll_chatwitus = findViewById(R.id.ll_chatwitus);
@@ -147,7 +149,13 @@ public class TicketActivity extends BaseActivity {
                     startActivity(new Intent(mContext, SendEmailActivity.class));
                 }
             }
+        });relative.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                mContext.startActivity(new Intent(mContext, TicketListActivity.class));
+            }
         });
+
 
         rideHistoryList = new ArrayList<>();
         totalRides = 0;
@@ -160,6 +168,7 @@ public class TicketActivity extends BaseActivity {
                         try {
                             Intent in = new Intent(mContext, RideDetailActivity.class);
                             in.putExtra("E_id",rideInfo.getEngagementId());
+                            in.putExtra("status",""+rideInfo.getStatus());
                             startActivity(in);
 
                         } catch (Exception e) {
@@ -234,7 +243,7 @@ public class TicketActivity extends BaseActivity {
         }
     }
 
-    public void apiFunction(){
+   /* public void apiFunction(){
         pd_loading.setVisibility(View.VISIBLE);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
         final TicketModelClass ticketModelClass=new TicketModelClass("0",Preferences.get(this,Preferences.ACCESS_TOKEN),
@@ -275,7 +284,7 @@ public class TicketActivity extends BaseActivity {
                 somethingWentWrongDialog();
             }
         });
-    }
+    }*/
 
     public  void logoutUser() {
         try {

@@ -22,6 +22,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.os.Bundle;
@@ -50,6 +51,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
@@ -58,6 +60,9 @@ import androidx.multidex.BuildConfig;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
 import com.google.android.gms.maps.CameraUpdate;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
@@ -91,8 +96,10 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -117,6 +124,7 @@ import com.inride.android.R;
 import com.inride.android.RdieCancel.RideCancellationActivity;
 import com.inride.android.RideIssueSupport.RideSuccessIssueSupportActivity;
 import com.inride.android.Utils.ASSL;
+import com.inride.android.Utils.DateOperations;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.Utils.Utils;
 import com.inride.android.adapters.VehiclesRegionAdapter;
@@ -149,7 +157,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     double destinationLatitude = 0.0;
     double sourceLongitude = 0.0;
     double destinationLongitude = 0.0;
-
+    int timeDifference = 0;
+    long difference_In_Days = 0;
     double driverLatitude = 0.0;
     double driverLongitude = 0.0;
 
@@ -284,11 +293,26 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             public void onClick(View view) {
                 if(driverLatitude != 0.0){
                     LatLng currentLocation = new LatLng(driverLatitude, driverLongitude);
-                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,17));
+
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 1000, null);
+                        }
+                    },500);
+
                 }else{
                     LatLng currentLocation = new LatLng(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)),
                             Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
-                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,17));
+
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 1000, null);
+                        }
+                    },500);
+
+                    //mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation,17));
                 }
             }
         });
@@ -304,9 +328,24 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             @Override
             public void onClick(View view) {
                 //  RideCancellationActivity
-                cancelETATime();
-                Intent in = new Intent(ArrvingDriverActivity.this, RideCancellationActivity.class);
-                startActivity(in);
+                String cancelTime =    Preferences.get(mContext,Preferences.CANCELATION_TIME);
+
+                if (cancelTime != null && !cancelTime.isEmpty() && !cancelTime.equals("null") && !cancelTime.equals("")&& !cancelTime.equals("0")){
+                    long timeDifference = getCurretDateAndTimeForRide(lastEngagementInfo.getRide_accept_time());
+                    int time = Integer.parseInt(cancelTime);
+                    if (difference_In_Days<=0){
+                        if (timeDifference>time){
+                            dialogCancelRide(true);
+                        }else{
+                            dialogCancelRide(false);
+                        }
+                    }else{
+                        dialogCancelRide(false);
+                    }
+                }else{
+                    dialogCancelRide(false);
+                }
+
             }
         });
 
@@ -358,11 +397,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         });  buttonSafty.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(mContext, EditLocationSearchPickupPlaceActivity.class);
-                //  Intent i = new Intent(mContext, ChangeDropLocationActivity.class);
-                i.putExtra("screen","arrving");
-                startActivity(i);
-                // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
+
             }
         });
 
@@ -389,21 +424,21 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
 
 
-                    if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 600) {
-                        lottiChat.setVisibility(View.VISIBLE);
-                        Log.e("NIKHIL223", ": " + jObj.getString("rideId"));
-                        Log.e("NIKHIL224", ": " + jObj.getString("receiverId"));
-                        Log.e("NIKHIL225", ": " + jObj.getString("senderId"));
+                        if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 600) {
+                            lottiChat.setVisibility(View.VISIBLE);
+                            Log.e("NIKHIL223", ": " + jObj.getString("rideId"));
+                            Log.e("NIKHIL224", ": " + jObj.getString("receiverId"));
+                            Log.e("NIKHIL225", ": " + jObj.getString("senderId"));
 
-                        Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
-                        in.putExtra("engagementId", jObj.getString("rideId") + "");
-                        in.putExtra("customerID", jObj.getString("receiverId") + "");
-                        in.putExtra("DriverID", jObj.getString("senderId") + "");
-                        in.putExtra("customerName", jObj.getString("sender_user_name") + "");
-                        in.putExtra("vehicle_detail",lastEngagementInfo_forChat.getVehicleName()+"."+lastEngagementInfo_forChat.getDriverCarNo());
-                        in.putExtra("userImage",lastEngagementInfo_forChat.getUserImage());
-                        startActivity(in);
-                    }
+                            Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
+                            in.putExtra("engagementId", jObj.getString("rideId") + "");
+                            in.putExtra("customerID", jObj.getString("receiverId") + "");
+                            in.putExtra("DriverID", jObj.getString("senderId") + "");
+                            in.putExtra("customerName", jObj.getString("sender_user_name") + "");
+                            in.putExtra("vehicle_detail",lastEngagementInfo_forChat.getVehicleName()+"."+lastEngagementInfo_forChat.getDriverCarNo());
+                            in.putExtra("userImage",lastEngagementInfo_forChat.getUserImage());
+                            startActivity(in);
+                        }
                     }
                 }
             }catch (Exception e){
@@ -477,17 +512,61 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         });
     }
+    private static String getFormattedDateTime(String scheduleDateTime) {
+        String date = DateOperations.parseDateChange(scheduleDateTime);
+        return  DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR);
+    }
+    private static String getFormattedCurrentDateTime(String scheduleDateTime) {
+        String date = DateOperations.CurrentDateChange(scheduleDateTime);
+        return  DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR);
+    }
+    public long getCurretDateAndTimeForRide(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String end_date = getFormattedCurrentDateTime(cdate);
+        String start_date =   getFormattedDateTime(scheduleDate);
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d2.getTime() - d1.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+
+            difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+
+            // Print the date difference in
+            // years, in days, in hours, in
+            // minutes, and in seconds
+            return difference_In_Minutes;
+
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == 101) {
             if (data!=null){
-            islocationUpdate = true;
-            String sds = data.getStringExtra("loc");
-            destinationLatitude   = Double.parseDouble(data.getStringExtra("drop_lat"));
-            destinationLongitude = Double.parseDouble(data.getStringExtra("drop_long"));
-            tvDropLoc.setText(sds);
+                islocationUpdate = true;
+                String sds = data.getStringExtra("loc");
+                destinationLatitude   = Double.parseDouble(data.getStringExtra("drop_lat"));
+                destinationLongitude = Double.parseDouble(data.getStringExtra("drop_long"));
+                tvDropLoc.setText(sds);
             }
         }
     }
@@ -522,18 +601,25 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 @Override
                 public void run() {
                     try {
-                        Log.e("markerCreate","4");
-                        URL url = new URL(markerUrl);
-                        HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-                        try {
-                            connection.connect();
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                        InputStream input = connection.getInputStream();
-                        carImageIcon = BitmapFactory.decodeStream(input);
-                        Log.e("markerCreate","5");
-                    } catch (IOException e) {
+                        Glide.with(mContext)
+                                .asBitmap()
+                                .load(markerUrl)
+                                .into(new CustomTarget<Bitmap>(40,76) {
+                                    @Override
+                                    public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
+                                        carImageIcon = resource11;
+                                        Log.e("onResourceReady","fsdfdsfds");
+                                    }
+
+                                    @Override
+                                    public void onLoadCleared(@Nullable Drawable placeholder) {
+                                        Log.e("sdfdsfds","fsdfdsfds");
+                                    }
+
+                                });
+
+
+                    } catch (Exception e) {
                         Log.e("markerCreate","6");
                         Log.v("asfwqeds", e.getMessage());
                         e.printStackTrace();
@@ -546,14 +632,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     public Marker getAssignedDriverCarMarkerOptions(LatLng driverInfo) {
         Log.e("markerCreate","1");
         MarkerOptions markerOptions1 = new MarkerOptions();
-        markerOptions1.title("Driver position");
-        markerOptions1.snippet("");
         markerOptions1.position(driverInfo);
         markerOptions1.anchor(0.5f, 0.5f);
         markerOptions1.zIndex(HOME_MARKER_ZINDEX);
 
         if(carImageIcon != null){
-            Log.e("markerCreateNew","101");
+            Log.e("markerCreateNew","10777");
             markerOptions1.icon(BitmapDescriptorFactory.fromBitmap(carImageIcon));
         }else{
             Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
@@ -573,11 +657,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
         driverLatitude = sourceLatitude;
         driverLongitude = sourceLongitude;
-        mMap.setPadding(10, 0, 0, 560);
+         mMap.setPadding(10, 0, 0,450);
 
         LatLng driverLatLng = new LatLng(lastEngagementInfo.getCurrentLocationLatitude(),lastEngagementInfo.getCurrentLocationLongitude());
 
-        Log.e("onMapReadyonMapReady",currentStatus+"");
+        Log.e("markerCreateNew",currentStatus+"");
+
 
         if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
             callApiOpenStreetPolyline("1",driverLatLng,moveCarInitialSource,moveCarDestination,true);
@@ -588,10 +673,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
 
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(moveCarInitialSource,14));
-
-        //aman zoom
-
-
     }
 
     private boolean isMyServiceRunning(Class<?> serviceClass) {
@@ -676,19 +757,16 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
 
             generateImageToBitmap(lastEngagementInfo.getMarkerIcon());
-           /*   carImageIcon = BitmapFactory.decodeResource(mContext.getResources(),
-                    R.drawable.ic_car_marker);*/
+
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    mapFragment.getMapAsync(ArrvingDriverActivity.this);
+                }
+            },1000);
 
 
-           /* try {
-                URL url = new URL(lastEngagementInfo.getMarkerIcon());
-                carImageIcon = BitmapFactory.decodeStream(url.openStream());
-            } catch(IOException e) {
-                System.out.println(e);
-            }*/
 
-
-            mapFragment.getMapAsync(this);
 
             if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 llCancelRide.setVisibility(View.VISIBLE);
@@ -704,7 +782,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     Log.e("SERVICESTART","START2");
                     startService(i);
                 }
-            }else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+            }
+            else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 startShowingETA();
                 llCancelRide.setVisibility(View.VISIBLE);
                 //   vvBaseLine4.setVisibility(View.VISIBLE);
@@ -717,7 +796,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     callApiPolyLineUpdate(encodeddValue);
                 }
 
-            }else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus()) {
+            }
+            else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 startShowingETA();
                 Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Started");
@@ -730,18 +810,69 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     startService(i);
                 }
 
-            }else{
+            }
+            else{
                 llCancelRide.setVisibility(View.GONE);
                 //  vvBaseLine4.setVisibility(View.GONE);
                 startShowingETA();
             }
         }
 
-
-
-        //  setPeekHeight();
         getArrivingETA();
-        //callApiFindDriver();
+
+
+
+     }
+
+
+    private void dialogCancelRide(boolean s) {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+
+        dialog.setContentView(R.layout.dialog_cancel_ride);
+
+
+
+
+        TextView btnBack = dialog.findViewById(R.id.btnBack);
+        TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
+        String cancelAmount =   Preferences.get(mContext,Preferences.CANCELATION_AMOUNT);
+        String cancelTime =    Preferences.get(mContext,Preferences.CANCELATION_TIME);
+
+        if (s){
+            tvCancelRequestMessage.setText("Cancellation charge of "+ cancelAmount +" SAR will be applied, if you cancel after "+ cancelTime +" minutes.");
+        }else{
+            tvCancelRequestMessage.setText(getString(R.string.you_might_have_to_wait_longer_if_you_cancel));
+        }
+
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+
+        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
+        brnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                try {
+
+                    cancelETATime();
+                    Intent in = new Intent(ArrvingDriverActivity.this, RideCancellationActivity.class);
+                    startActivity(in);
+                    dialog.dismiss();
+                } catch (Exception e) {
+                    dialog.dismiss();
+                    e.printStackTrace();
+                }
+            }
+        });
+
+        dialog.show();
+
     }
 
 
@@ -935,7 +1066,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     runOnUiThread(new Runnable() {
                                         @Override
                                         public void run() {
-                                            animateCamera(pastLatLong);
+                                            //animateCamera(pastLatLong);
                                             if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
                                                 AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
                                             } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
@@ -974,8 +1105,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 com.inride.android.Utils.Utils.logoutUser(mContext, ArrvingDriverActivity.this);
                             }
                             else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }else{
                                 Log.e("cancelETATime","cancelETATime");
                                 cancelETATime();
@@ -990,7 +1122,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         addTextToTextView("API Failure GetDriverETA: "+t.getMessage());
-                       somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             }
@@ -1035,7 +1169,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
                             else {
                                 LocationModel locationModel = new LocationModel(mContext);
@@ -1065,7 +1201,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                         addTextToTextView("API FAIL PolylineUpdate -"+t.getMessage());
                     }
                 });
@@ -1200,8 +1338,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 }
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
 
                             else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -1217,7 +1356,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -1266,8 +1407,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 Utils.logoutUser(mContext,ArrvingDriverActivity.this);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
                             }
 
                         } catch (Exception e) {
@@ -1278,7 +1420,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -1349,7 +1493,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
                 imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
 
-                    bottomSheetDialog.dismiss();
+                bottomSheetDialog.dismiss();
 
             }
         });
@@ -1408,8 +1552,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 Utils.logoutUser(mContext,ArrvingDriverActivity.this);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                somethingWentWrongDialog();
+                                if (!isDialodShow()){
+                                    if (!isDialodShow()){
+                                        somethingWentWrongDialog();
+                                    }
+                                }
                             }
 
                         } catch (Exception e) {
@@ -1421,7 +1568,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
                         addTextToTextView("API PARAMS UpdateCustomer -"+t.getMessage());
-                        somethingWentWrongDialog();
+                        if (!isDialodShow()){
+                            if (!isDialodShow()){
+                                somethingWentWrongDialog();
+                            }
+                        }
                     }
                 });
             } catch (Exception e) {
@@ -1433,6 +1584,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     private ArrayList<Marker> markersCustomers = new ArrayList<>();
 
     private void clearCustomerMarkers() {
+        Log.e("ClearMarker","clear");
         for (Marker marker : markersCustomers) {
             marker.remove();
         }
@@ -1454,6 +1606,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         // markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_destination_marler));
         return map.addMarker(markerOptions);
     }
+
     private Bitmap getArriveTextBitmapSvg(final Context context, String text, final int fontSize) {
         View markerLayout = getLayoutInflater().inflate(R.layout.arrived_marker_layout, null);
         ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
@@ -1585,8 +1738,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
                     addCustomerMarker(addCustomerPointA(mMap,source));
                 }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-                     addCustomerMarker(addCustomerPointA(mMap,source));
-                     addCustomerMarker(addCustomerPointB(mMap,destination));
+                    addCustomerMarker(addCustomerPointA(mMap,source));
+                    addCustomerMarker(addCustomerPointB(mMap,destination));
                 }else{
                     // addCustomerMarker(addCustomerPointA(mMap,source));
                     addCustomerMarker(addCustomerPointB(mMap,destination));
@@ -1608,171 +1761,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 Log.i("newSource", "" + newLoc.toString());
 
                 float rotation = prevLoc.bearingTo(newLoc);
-                driverLocationMarker.setRotation(rotation);
-
-                String polySourceLatitude = "";
-                String polySourceLongitude = "";
-                String polyDestinationLatitude = "";
-                String polyDestinationLongitude = "";
-
-                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
-                    polySourceLatitude = driverLatLng.latitude+"";
-                    polySourceLongitude = driverLatLng.longitude+"";
-                    polyDestinationLatitude = source.latitude+"";
-                    polyDestinationLongitude = source.longitude+"";
-                }else if(currentStatus == EngagementStatus.STARTED.getOrdinal()){
-                    polySourceLatitude = driverLatLng.latitude+"";
-                    polySourceLongitude = driverLatLng.longitude+"";
-                    polyDestinationLatitude = destination.latitude+"";
-                    polyDestinationLongitude = destination.longitude+"";
-                }
-                else{
-                    polySourceLatitude = source.latitude+"";
-                    polySourceLongitude = source.longitude+"";
-                    polyDestinationLatitude = destination.latitude+"";
-                    polyDestinationLongitude = destination.longitude+"";
-                }
-                Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
-                Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
-
-                ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
-                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
-
-                Call<JsonObject> resultCall = apiInterface.createPolyLine(polySourceLongitude,
-                        polySourceLatitude,
-                        polyDestinationLongitude,polyDestinationLatitude,
-                        "false", "polyline", "true" );
-                resultCall.enqueue(new Callback<JsonObject>() {
-                    @Override
-                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
-                            if(response.code() == 400){
-                                JSONObject mObj = new JSONObject(response.errorBody().string());
-                                if(mObj.getString("code").equals("NoRoute")){
-                                    Toast.makeText(mContext, mObj.getString("code"), Toast.LENGTH_SHORT).show();
-                                }else{
-                                    Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
-                                }
-                            }else{
-                                JSONObject mObj = new JSONObject(response.body().toString());
-                                JSONArray mArray = mObj.getJSONArray("routes");
-                                JSONObject routes = mArray.getJSONObject(0);
-
-                                List<LatLng> mLatLongListForPolyline = Utils.getLatLngListFromOSM(response.body().toString());
-
-                              //  if(currentStatus != EngagementStatus.ARRIVED.getOrdinal()){
-
-                                    if (mLatLongListForPolyline.size() > 0) {
-                                        runOnUiThread(new Runnable() {
-
-                                            @Override
-                                            public void run() {
-
-                                                try {
-                                                    if(pathToDropLocationPolyline != null){
-                                                        pathToDropLocationPolyline.remove();
-                                                    }
-                                                    pathToDropLocationPolylineOptions = new PolylineOptions();
-
-                                                    if(currentStatus == 2){
-                                                        pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
-                                                                .geodesic(true).zIndex(0);
-                                                    }else{
-                                                        pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
-                                                                .geodesic(true).zIndex(0);
-                                                    }
-
-                                                    pathToDropLocationPolylineOptions.width(10);
-
-
-                                                    for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
-                                                        pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
-                                                    }
-
-                                                    if (pathToDropLocationPolyline != null) {
-                                                        pathToDropLocationPolyline.remove();
-                                                    }
-
-                                                    pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
-
-
-                                                    if(isZoomPerform) {
-
-                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-                                                        builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-
-                                                        int bottom = (int) (screenHeight / 100.0f) * 8;
-                                                        int top = (int) (screenHeight / 100.0f) * 25;
-                                                        int padding = (int) (screenHeight / 100.0f) * 15;
-
-                                                     //   mMap.setPadding(10, 0, 0, 400);
-                                                        Log.e("Google-Animater", "12");
-                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
-
-//                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
-//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
-//                                                        int bottom = 650;
-//                                                        mMap.setPadding(150, 150, 150, bottom);
-//                                                        Log.e("Google-Animater", "11");
-//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
-                                                    }
-                                                } catch (Exception e) {
-                                                    e.printStackTrace();
-                                                }
-                                            }
-                                        });
-                                    }
-
-                               // }
-
-                            }
-                        }catch (Exception e){
-                            e.printStackTrace();
-                        }
-                    }
-                    @Override
-                    public void onFailure(Call<JsonObject> call, Throwable t) {
-                        addTextToTextView("API Failure Polyline: "+t.getMessage());
-
-                        if(t.getMessage().contains("Failed to connect")){
-                            Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
-
-    private void callOpenStreetAnimatePolyline(String type,LatLng pastLatLong, LatLng currentLatLong,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
-
-        Log.e("typetypetype",driverLatLng.latitude+"");
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                //clearCustomerMarkers("2");
-                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
-                    addCustomerMarker(addCustomerPointA(mMap,source));
-                }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-                    addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap,destination));
-                }else{
-                    // addCustomerMarker(addCustomerPointA(mMap,source));
-                    addCustomerMarker(addCustomerPointB(mMap,destination));
-                }
-                if(!isZoomPerform){
-                    driverLocationMarker  = getAssignedDriverCarMarkerOptions(moveCarCurrentSource);
-                    addCustomerMarker(driverLocationMarker);
-                }else{
-                    driverLocationMarker  = getAssignedDriverCarMarkerOptions(driverLatLng);
-                    addCustomerMarker(driverLocationMarker);
-                }
-
-
-                float rotation = getRotation(pastLatLong,currentLatLong);
                 driverLocationMarker.setRotation(rotation);
 
                 String polySourceLatitude = "";
@@ -1870,7 +1858,172 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                     int top = (int) (screenHeight / 100.0f) * 25;
                                                     int padding = (int) (screenHeight / 100.0f) * 15;
 
-                                                  //  mMap.setPadding(10, 0, 0, 400);
+                                                    //   mMap.setPadding(10, 0, 0, 400);
+                                                    Log.e("Google-Animater", "12");
+                                                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
+
+//                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+//                                                        int bottom = 650;
+//                                                        mMap.setPadding(150, 150, 150, bottom);
+//                                                        Log.e("Google-Animater", "11");
+//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                }
+                                            } catch (Exception e) {
+                                                e.printStackTrace();
+                                            }
+                                        }
+                                    });
+                                }
+
+                                // }
+
+                            }
+                        }catch (Exception e){
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        addTextToTextView("API Failure Polyline: "+t.getMessage());
+
+                        if(t.getMessage().contains("Failed to connect")){
+                            Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+    private void callOpenStreetAnimatePolyline(String type,LatLng pastLatLong, LatLng currentLatLong,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
+
+        Log.e("typetypetype",driverLatLng.latitude+"");
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                //clearCustomerMarkers();
+                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                    addCustomerMarker(addCustomerPointA(mMap,source));
+                }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
+                    addCustomerMarker(addCustomerPointA(mMap,source));
+                    addCustomerMarker(addCustomerPointB(mMap,destination));
+                }else{
+                    // addCustomerMarker(addCustomerPointA(mMap,source));
+                    addCustomerMarker(addCustomerPointB(mMap,destination));
+                }
+               /* if(!isZoomPerform){
+                    driverLocationMarker  = getAssignedDriverCarMarkerOptions(moveCarCurrentSource);
+                    addCustomerMarker(driverLocationMarker);
+                }else{
+                    driverLocationMarker  = getAssignedDriverCarMarkerOptions(driverLatLng);
+                    addCustomerMarker(driverLocationMarker);
+                }
+               */
+
+                //float rotation = getRotation(pastLatLong,currentLatLong);
+                //driverLocationMarker.setRotation(rotation);
+
+                String polySourceLatitude = "";
+                String polySourceLongitude = "";
+                String polyDestinationLatitude = "";
+                String polyDestinationLongitude = "";
+
+                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                    polySourceLatitude = driverLatLng.latitude+"";
+                    polySourceLongitude = driverLatLng.longitude+"";
+                    polyDestinationLatitude = source.latitude+"";
+                    polyDestinationLongitude = source.longitude+"";
+                }else if(currentStatus == EngagementStatus.STARTED.getOrdinal()){
+                    polySourceLatitude = driverLatLng.latitude+"";
+                    polySourceLongitude = driverLatLng.longitude+"";
+                    polyDestinationLatitude = destination.latitude+"";
+                    polyDestinationLongitude = destination.longitude+"";
+                }
+                else{
+                    polySourceLatitude = source.latitude+"";
+                    polySourceLongitude = source.longitude+"";
+                    polyDestinationLatitude = destination.latitude+"";
+                    polyDestinationLongitude = destination.longitude+"";
+                }
+                Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
+                Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
+
+                ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+
+                Call<JsonObject> resultCall = apiInterface.createPolyLine(polySourceLongitude,
+                        polySourceLatitude,
+                        polyDestinationLongitude,polyDestinationLatitude,
+                        "false", "polyline", "true" );
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try{
+                            if(response.code() == 400){
+                                JSONObject mObj = new JSONObject(response.errorBody().string());
+                                if(mObj.getString("code").equals("NoRoute")){
+                                    Toast.makeText(mContext, mObj.getString("code"), Toast.LENGTH_SHORT).show();
+                                }else{
+                                    Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
+                                }
+                            }else{
+                                JSONObject mObj = new JSONObject(response.body().toString());
+                                JSONArray mArray = mObj.getJSONArray("routes");
+                                JSONObject routes = mArray.getJSONObject(0);
+
+                                List<LatLng> mLatLongListForPolyline = Utils.getLatLngListFromOSM(response.body().toString());
+
+                                //  if(currentStatus != EngagementStatus.ARRIVED.getOrdinal()){
+
+                                if (mLatLongListForPolyline.size() > 0) {
+                                    runOnUiThread(new Runnable() {
+
+                                        @Override
+                                        public void run() {
+
+                                            try {
+                                                if(pathToDropLocationPolyline != null){
+                                                    pathToDropLocationPolyline.remove();
+                                                }
+                                                pathToDropLocationPolylineOptions = new PolylineOptions();
+
+                                                if(currentStatus == 2){
+                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                            .geodesic(true).zIndex(0);
+                                                }else{
+                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
+                                                            .geodesic(true).zIndex(0);
+                                                }
+
+                                                pathToDropLocationPolylineOptions.width(10);
+
+
+                                                for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
+                                                    pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
+                                                }
+
+                                                if (pathToDropLocationPolyline != null) {
+                                                    pathToDropLocationPolyline.remove();
+                                                }
+
+                                                pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+
+
+                                                if(isZoomPerform) {
+
+                                                    LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                    builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+
+                                                    int bottom = (int) (screenHeight / 100.0f) * 8;
+                                                    int top = (int) (screenHeight / 100.0f) * 25;
+                                                    int padding = (int) (screenHeight / 100.0f) * 15;
+
+                                                    //  mMap.setPadding(10, 0, 0, 400);
                                                     Log.e("Google-Animater", "15");
                                                     mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
 

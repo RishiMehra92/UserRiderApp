@@ -152,7 +152,7 @@ public class WalletTransactionActivity extends BaseActivity {
             }
         },totalRides);
         recyclerViewWalletTransactions.setAdapter(walletTransactionsAdapter);
-        rr_progress.setVisibility(View.VISIBLE);
+
         getTransactionInfoAsync(WalletTransactionActivity.this,true);
     }
 

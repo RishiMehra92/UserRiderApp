@@ -183,11 +183,11 @@ public class GoogleMapChangeLocationAutocompleteAdapter extends RecyclerView.Ada
                                     }
                                 }
                             }else{
-                                Toast.makeText(context,  context.getString(R.string.some_error_occured_tap_to_retry), Toast.LENGTH_SHORT).show();
+                             //   Toast.makeText(context,  context.getString(R.string.some_error_occured_tap_to_retry), Toast.LENGTH_SHORT).show();
                             }
                         }catch (Exception e){
                             e.printStackTrace();
-                            Toast.makeText(context,  context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                          //  Toast.makeText(context,  context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                         }
 

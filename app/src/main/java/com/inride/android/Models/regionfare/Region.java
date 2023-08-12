@@ -52,7 +52,32 @@ private Integer rideTime;
 @Expose
 private Integer nearestDriverEta;
 
-private boolean isSelected = false;
+@SerializedName("cancellation_charges")
+@Expose
+private Integer cancellation_charges=0;
+
+@SerializedName("cancel_threshold_time")
+@Expose
+private Integer cancel_threshold_time = 0;
+
+
+    public Integer getCancellation_charges() {
+        return cancellation_charges;
+    }
+
+    public void setCancellation_charges(Integer cancellation_charges) {
+        this.cancellation_charges = cancellation_charges;
+    }
+
+    public Integer getCancel_threshold_time() {
+        return cancel_threshold_time;
+    }
+
+    public void setCancel_threshold_time(Integer cancel_threshold_time) {
+        this.cancel_threshold_time = cancel_threshold_time;
+    }
+
+    private boolean isSelected = false;
 private boolean busy = false;
 
     public boolean getBusy() {

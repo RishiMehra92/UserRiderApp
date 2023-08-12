@@ -1,6 +1,7 @@
 package com.inride.android.adapters;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,9 @@ import java.util.List;
 
 import com.inride.android.Models.Datum1;
 import com.inride.android.R;
+import com.inride.android.RideHistory.RideDetail.RideDetailActivity;
+import com.inride.android.TicketDetailsActivity;
+import com.inride.android.Utils.DateOperations;
 
 public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.ViewHolder>{
     List<Datum1> userData;
@@ -42,13 +46,13 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final Datum1 userDataDataList = userData.get(position);
 
-        holder.tvSubject.setText("Subject");
-        holder.tvDescription.setText("Description");
-
+        holder.tvSubject.setText("Subject :");
+        holder.tvDescription.setText("Description :");
         holder.tvEngagmentId.setText("ID:");
         holder.subject.setText(userDataDataList.getSubject());
         holder.description.setText(userDataDataList.getDescription());
-        holder.engagmentId.setText(String.valueOf(userDataDataList.getEngagementId()));
+        //holder.engagmentId.setText(String.valueOf(userDataDataList.getEngagementId()));
+        holder.engagmentId.setText(String.valueOf(DateOperations.convertDateViaFormatTZ(userDataDataList.getCreatedAt())));
 
         if(userDataDataList.getStatus() == 2){
             holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
@@ -64,13 +68,13 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
             holder.tvStatus.setTextColor(context.getColor(R.color.green));
         }
 
-        if(userDataDataList.getStatus()==2){
+       /* if(userDataDataList.getStatus()==2){
             holder.tvShowMore.setVisibility(View.GONE);
             holder.imgArrow.setVisibility(View.GONE);
         }else{
             holder.tvShowMore.setVisibility(View.VISIBLE);
             holder.imgArrow.setVisibility(View.VISIBLE);
-        }
+        }*/
         holder.tvReply.setText("Reply");
         //holder.tvReply.setText(userDataDataList.getComment());
         holder.tvName.setText("name");
@@ -102,19 +106,14 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
         holder.relMainData.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(userDataDataList.getStatus() == 2){
 
-                }else{
-                    if(holder.llShowMore.getVisibility() == View.VISIBLE){
-                        holder.imgArrow.setVisibility(View.VISIBLE);
-                        holder.tvShowMore.setVisibility(View.VISIBLE);
-                        holder.llShowMore.setVisibility(View.GONE);
-                    }else{
-                        holder.imgArrow.setVisibility(View.GONE);
-                        holder.tvShowMore.setVisibility(View.GONE);
-                        holder.llShowMore.setVisibility(View.VISIBLE);
-                    }
-                }
+                Intent in = new Intent(context, TicketDetailsActivity.class);
+                in.putExtra("status",userDataDataList.getStatus());
+                in.putExtra("subject",userDataDataList.getSubject());
+                in.putExtra("description",userDataDataList.getDescription());
+                in.putExtra("Comment",userDataDataList.getComment());
+                context.startActivity(in);
+
             }
         });
 

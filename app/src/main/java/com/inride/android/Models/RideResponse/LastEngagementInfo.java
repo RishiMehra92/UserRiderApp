@@ -34,6 +34,19 @@ public class LastEngagementInfo {
     @SerializedName("city")
     @Expose
     private Integer city;
+
+    @SerializedName("ride_accept_time")
+    @Expose
+    private String ride_accept_time;
+
+    public String getRide_accept_time() {
+        return ride_accept_time;
+    }
+
+    public void setRide_accept_time(String ride_accept_time) {
+        this.ride_accept_time = ride_accept_time;
+    }
+
     @SerializedName("pickup_latitude")
     @Expose
     private Double pickupLatitude;

@@ -261,7 +261,7 @@ public interface ApiInterface {
 //    @POST("/get-tickets")
 //    Call<TicketResponse> getTicket(@Query("reg_as") String overview,@Query("access_token") String accesstoken);
     @POST("/v8/customer/tickets/get_tickets")
-    Call<TicketResponse> getTicket(@Body TicketModelClass ticketModelClass);
+    Call<TicketResponse> getTicket(@Body RequestTransactionHistoryModel ticketModelClass);
 
 
     @POST("/v8/customer/support/getRideIssue")
