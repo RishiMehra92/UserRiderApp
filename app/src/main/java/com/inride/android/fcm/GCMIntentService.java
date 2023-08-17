@@ -253,7 +253,22 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
 			Notification notification = builder.build();
 			//hideSmallIcon(notification);
-			notificationManager.notify(driverId, notification);
+
+			if(MyApplication.appMinimized){
+				if (notificationManager != null) {
+					notificationManager.notify(2090, notification);
+				}
+			}else{
+				if(MyApplication.appActivity.equals("com.inride.android.activity.StartBidActivity")){
+
+				}else{
+					Log.v("SHUBHAMmessage2222","Inn");
+					if (notificationManager != null) {
+						notificationManager.notify(NOTIFICATION_ID, notification);
+					}
+				}
+			}
+
 
 
 		} catch (Exception e) {
@@ -280,7 +295,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			}
 
 			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, 0);
+			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
 
 			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
 			builder.setAutoCancel(true);
@@ -302,9 +317,21 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
 			Notification notification = builder.build();
 			//hideSmallIcon(notification);
-			notificationManager.notify(NOTIFICATION_ID, notification);
 
+			if(MyApplication.appMinimized){
+				if (notificationManager != null) {
+					notificationManager.notify(2090, notification);
+				}
+			}else{
+				if(MyApplication.appActivity.equals("com.inride.android.activity.ArrvingDriverActivity")){
 
+				}else{
+					Log.v("SHUBHAMmessage2222","Inn");
+					if (notificationManager != null) {
+						notificationManager.notify(NOTIFICATION_ID, notification);
+					}
+				}
+			}
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -448,7 +475,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			String title = jObj.optString(NotificationConstant.KEY_TITLE, "InRide");
 			String titleMessage = jObj.optString(NotificationConstant.KEY_MESSAGE, "InRide");
 
-			Log.v("SHUBHAMmessage", "," + MyApplication.appActivity);
+ 			Log.v("SHUBHAMmessage", "," + MyApplication.appActivity);
 			Intent notificationIntent = new Intent(context, ArrvingDriverActivity.class);
 			notificationIntent.putExtra("messageJson",message);
 			PendingIntent intent;
@@ -774,6 +801,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 									i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 									i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 									startActivity(i);
+
 								}else{
 									Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
 									new Handler().postDelayed(() -> {

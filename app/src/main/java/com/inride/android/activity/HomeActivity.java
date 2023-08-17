@@ -23,6 +23,8 @@ import androidx.viewpager2.widget.ViewPager2;
 
 
 import android.Manifest;
+import android.animation.Animator;
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
@@ -98,10 +100,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.RequestOptions;
-import com.bumptech.glide.request.target.CustomTarget;
-import com.bumptech.glide.request.transition.Transition;
+
 import com.facebook.shimmer.Shimmer;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.github.florent37.singledateandtimepicker.SingleDateAndTimePicker;
@@ -179,6 +178,7 @@ import com.inride.android.common.TopSheetBehavior;
 import com.inride.android.common.TouchableMapFragment;
 import com.inride.android.common.Utils;
 import com.inride.android.common.WhereToKeyboardMode;
+import com.inride.android.common.ZoomIcon;
 import com.inride.android.location.IBaseLocationListener;
 
 import com.inride.android.locationservuce.ForegroundLocationService;
@@ -282,8 +282,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TabLayout tabsInside;
     LatLng pastLatLngRide, newLatLngRide;
     LatLngBounds.Builder builder;
-    List<com.inride.android.Models.driveNearby.Datum> mMarkerList = new ArrayList<>();
-    View vvLineinitial12;
+     View vvLineinitial12;
     TextView tvLogs;
     ScrollView scView;
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
@@ -529,21 +528,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 super.onPageScrollStateChanged(state);
             }
         });
-      /*  viewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-            }
 
-            @Override
-            public void onPageSelected(int position) {
-                viewPager.setCurrentItem(position);
-                tabLayout.getTabAt(position).select();
-            }
-
-            @Override
-            public void onPageScrollStateChanged(int state) {
-            }
-        });*/
 
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
@@ -565,21 +550,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-      /*  viewPagerInside.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-            }
 
-            @Override
-            public void onPageSelected(int position) {
-                viewPagerInside.setCurrentItem(position);
-                tabsInside.getTabAt(position).select();
-            }
-
-            @Override
-            public void onPageScrollStateChanged(int state) {
-            }
-        });*/
 
         tabsInside.setOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
@@ -1141,6 +1112,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if(mDriverList != null && mDriverList.size()>0){
                     mDriverList.clear();
                 }
+                Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
+                Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+                callCurrentLocation();
             }
         });
         btnChangeRegion.setOnClickListener(new View.OnClickListener() {
@@ -2521,9 +2495,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                mDriverList.clear();
                 isToLong = false;
-                callApiOpenStreetPolyline();
-                callApiGetRegionFare();
+
+                new Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if(relativeFindDriver.getVisibility() == View.VISIBLE){
+                            callApiOpenStreetPolyline();
+                            callApiGetRegionFare();
+                        }
+                    }
+                },1000);
+
             }
         });
         behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
@@ -2552,25 +2536,29 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void whereToInitialScreen() {
         //amnchange
-        mMarkerList.clear();
-        whereToLayout.setVisibility(View.VISIBLE);
+         whereToLayout.setVisibility(View.VISIBLE);
         menuImgView.setVisibility(View.VISIBLE);
         txt_main_heading.setVisibility(View.VISIBLE);
         relativeFindDriver.setVisibility(View.GONE);
         no_regionDriver_info_layout.setVisibility(View.GONE);
-        if (pathToDropLocationPolyline != null) {
-            pathToDropLocationPolyline.remove();
-        }
-        mMap.clear();
-        clearCustomerMarkers();
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (pathToDropLocationPolyline != null) {
+                    pathToDropLocationPolyline.remove();
+                }
+                mMap.clear();
+                clearCustomerMarkers();
 
-        if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
-            currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
-            currentLongitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
-        }
-        LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
-        mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
-        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 800, null);
+                if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
+                    currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
+                    currentLongitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
+                }
+                LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
+                mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 800, null);
+            }
+        },800);
 
     }
 
@@ -2677,8 +2665,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 900, null);
 
-
-
         mMap.getUiSettings().setMyLocationButtonEnabled(false);
         mMap.getUiSettings().setCompassEnabled(false);
         mMap.getUiSettings().setRotateGesturesEnabled(false);
@@ -2743,7 +2729,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-
         mMap.setOnCameraMoveListener(new GoogleMap.OnCameraMoveListener() {
             @Override
             public void onCameraMove() {
@@ -2766,242 +2751,32 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 int zoomLevel = (int) mMap.getCameraPosition().zoom;
                 Log.e("shubham-zoomLevel",zoomLevel+"");
 
-                if(mMarkerList != null && mMarkerList.size()>0){
-                    for (int i = 0; i < mMarkerList.size(); i++) {
-                        mMarkerList.get(i).getMarker().remove();
-                        int finalI = i;
-                        if(zoomLevel  <= 12){
-                            Log.e("zoomLevel 120",zoomLevel+"");
-                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                    mMarkerList.get(finalI).getLongitude())));
-
-                            Glide.with(mContext)
-                                    .asBitmap()
-                                    .load(mMarkerList.get(i).getHistory_icon())
-                                    .into(new CustomTarget<Bitmap>(35,67) {
-                                        @Override
-                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                            mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                            if(newLatLngRide != null && pastLatLngRide != null){
-                                                float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                                if (!Float.isNaN(rotation)) {
-                                                    mMarkerList.get(finalI).getMarker().setRotation(rotation);
-                                                }
-                                            }
-                                            Log.e("onResourceReady","fsdfdsfds");
-
-                                        }
-
-                                        @Override
-                                        public void onLoadCleared(@Nullable Drawable placeholder) {
-                                            Log.e("sdfdsfds","fsdfdsfds");
-                                        }
-
-                                    });
-                        }
-                        else if(zoomLevel <= 14){
-                            Log.e("zoomLevel14",zoomLevel+"");
-                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                    mMarkerList.get(finalI).getLongitude())));
-
-                            Glide.with(mContext)
-                                    .asBitmap()
-                                    .load(mMarkerList.get(i).getHistory_icon())
-                                    .into(new CustomTarget<Bitmap>(40,76) {
-                                        @Override
-                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                            mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                            if(newLatLngRide != null && pastLatLngRide != null){
-                                                float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                                if (!Float.isNaN(rotation)) {
-                                                    mMarkerList.get(finalI).getMarker().setRotation(rotation);
-                                                }
-                                            }
-                                            Log.e("onResourceReady","fsdfdsfds");
-                                        }
-
-                                        @Override
-                                        public void onLoadCleared(@Nullable Drawable placeholder) {
-                                            Log.e("sdfdsfds","fsdfdsfds");
-                                        }
-
-                                    });
-                        }
-                        else if(zoomLevel <= 16){
-                            Log.e("zoomLevel16",zoomLevel+"");
-                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                    mMarkerList.get(finalI).getLongitude())));
-
-
-                            Glide.with(mContext)
-                                    .asBitmap()
-                                    .load(mMarkerList.get(i).getHistory_icon())
-                                    .into(new CustomTarget<Bitmap>(50,95) {
-                                        @Override
-                                        public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                            mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                            if(newLatLngRide != null && pastLatLngRide != null){
-                                                float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                                if (!Float.isNaN(rotation)) {
-                                                    mMarkerList.get(finalI).getMarker().setRotation(rotation);
-                                                }
-                                            }
-                                            Log.e("onResourceReady","fsdfdsfds");
-
-                                        }
-
-                                        @Override
-                                        public void onLoadCleared(@Nullable Drawable placeholder) {
-                                            Log.e("sdfdsfds","fsdfdsfds");
-                                        }
-
-                                    });
-                        }
-                        else if(zoomLevel  <= 21){
-                            Log.e("zoomLevel18",zoomLevel+"");
-                            mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                    mMarkerList.get(finalI).getLongitude())));
-
-                            Glide.with(mContext)
-                                    .asBitmap()
-                                    .load(mMarkerList.get(i).getHistory_icon())
-                                    .into(new CustomTarget<Bitmap>(60,114) {
-                                        @Override
-                                        public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
-                                            mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource));
-                                            if(newLatLngRide != null && pastLatLngRide != null){
-                                                float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                                if (!Float.isNaN(rotation)) {
-                                                    mMarkerList.get(finalI).getMarker().setRotation(rotation);
-                                                }
-                                            }
-                                        }
-
-                                        @Override
-                                        public void onLoadCleared(@Nullable Drawable placeholder) {
-                                        }
-                                    });
-                        }
-                    }
-                }
-
-
                 if(mDriverList != null && mDriverList.size()>0){
-                    for (int i = 0; i < mDriverList.size(); i++) {
-                        if(Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), mDriverList.get(i).getVehicleType())){
-                            mDriverList.get(i).getMarker().remove();
-                            int finalI = i;
-                            if(zoomLevel  <= 12){
-                                Log.e("zoomLevel 120",zoomLevel+"");
-                                mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
-                                        mDriverList.get(finalI).getLongitude())));
 
-                                Glide.with(mContext)
-                                        .asBitmap()
-                                        .load(mDriverList.get(i).getHistoryIcon())
-                                        .into(new CustomTarget<Bitmap>(35,67) {
-                                            @Override
-                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                if(newLatLngRide != null && pastLatLngRide != null){
-                                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                                    if (!Float.isNaN(rotation)) {
-                                                        mDriverList.get(finalI).getMarker().setRotation(rotation);
-                                                    }
-                                                }
-                                                Log.e("onResourceReady","fsdfdsfds");
-
-                                            }
-
-                                            @Override
-                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                Log.e("sdfdsfds","fsdfdsfds");
-                                            }
-
-                                        });
+                    if(relativeFindDriver.getVisibility() == View.VISIBLE &&
+                         vehiclesRegionAdapter!= null && vehiclesRegionAdapter.getSelectedRegion() != null ){
+                        for (int i = 0; i < mDriverList.size(); i++) {
+                            if(mDriverList.get(i).getMarker() != null){
+                                mDriverList.get(i).getMarker().remove();
+                                mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
+                                        mDriverList.get(i).getLongitude())));
+                                if(Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), mDriverList.get(i).getVehicleType())){
+                                    ZoomIcon.setIconAsPerZoomLevelCategory("1",mContext,zoomLevel,mDriverList.get(i),pastLatLngRide,newLatLngRide);
+                                }else{
+                                    mDriverList.get(i).getMarker().remove();
+                                }
                             }
-                            else if(zoomLevel <= 14){
-                                Log.e("zoomLevel14",zoomLevel+"");
-                                mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
-                                        mDriverList.get(finalI).getLongitude())));
-
-                                Glide.with(mContext)
-                                        .asBitmap()
-                                        .load(mDriverList.get(i).getHistoryIcon())
-                                        .into(new CustomTarget<Bitmap>(40,76) {
-                                            @Override
-                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                if(newLatLngRide != null && pastLatLngRide != null){
-                                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                                    if (!Float.isNaN(rotation)) {
-                                                        mDriverList.get(finalI).getMarker().setRotation(rotation);
-                                                    }
-                                                }
-                                                Log.e("onResourceReady","fsdfdsfds");
-                                            }
-
-                                            @Override
-                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                Log.e("sdfdsfds","fsdfdsfds");
-                                            }
-
-                                        });
-                            }
-                            else if(zoomLevel <= 16){
-                                Log.e("zoomLevel16",zoomLevel+"");
-                                mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
-                                        mDriverList.get(finalI).getLongitude())));
-
-
-                                Glide.with(mContext)
-                                        .asBitmap()
-                                        .load(mDriverList.get(i).getHistoryIcon())
-                                        .into(new CustomTarget<Bitmap>(50,95) {
-                                            @Override
-                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                if(newLatLngRide != null && pastLatLngRide != null){
-                                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                                    if (!Float.isNaN(rotation)) {
-                                                        mDriverList.get(finalI).getMarker().setRotation(rotation);
-                                                    }
-                                                }
-                                                Log.e("onResourceReady","fsdfdsfds");
-
-                                            }
-
-                                            @Override
-                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                Log.e("sdfdsfds","fsdfdsfds");
-                                            }
-
-                                        });
-                            }
-                            else if(zoomLevel  <= 21){
-                                Log.e("zoomLevel18",zoomLevel+"");
-                                mDriverList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(finalI).getLatitude(),
-                                        mDriverList.get(finalI).getLongitude())));
-
-                                Glide.with(mContext)
-                                        .asBitmap()
-                                        .load(mDriverList.get(i).getHistoryIcon())
-                                        .into(new CustomTarget<Bitmap>(60,114) {
-                                            @Override
-                                            public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
-                                                mDriverList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource));
-                                                if(newLatLngRide != null && pastLatLngRide != null){
-                                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                                    if (!Float.isNaN(rotation)) {
-                                                        mDriverList.get(finalI).getMarker().setRotation(rotation);
-                                                    }
-                                                }
-                                            }
-
-                                            @Override
-                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                            }
-                                        });
+                        }
+                    }else{
+                        Log.e("mDriverList--",mDriverList.size()+"");
+                        if(mDriverList != null){
+                            for (int i = 0; i < mDriverList.size(); i++) {
+                                if(mDriverList.get(i).getMarker() != null){
+                                    mDriverList.get(i).getMarker().remove();
+                                    mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
+                                            mDriverList.get(i).getLongitude())));
+                                    ZoomIcon.setIconAsPerZoomLevel(mContext,zoomLevel,mDriverList.get(i),pastLatLngRide,newLatLngRide);
+                                }
                             }
                         }
                     }
@@ -3067,7 +2842,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 public void run() {
                     try {
                         if(rideTime.equals("")){
-                            callApiFindDriverNearMe();
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    callApiFindDriverNearMeLoop();
+                                }
+                            });
                         }else{
                             if(llPlacePickerMain.getVisibility() != View.VISIBLE){
                                 callGetRegionFareLoop();
@@ -3100,258 +2880,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void callApiFindDriverNearMe() {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
-                HashMap<String, String> params = new HashMap<>();
-                params.put("client_id", "EEBUOvQq7RRJBxJm");
-                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
-                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("latitude", currentLatitude + "");
-                params.put("promo_to_apply", "-1");
-                params.put("longitude", currentLongitude + "");
-
-                new HomeUtil().putDefaultParams(params);
-                Log.i("FindADriver-Prams", "" + new JSONObject(params));
-                Log.i("Timer", "-10 sec" );
-
-                Call<NearDriverModel> resultCall = apiInterface.getDriverNearBy(params);
-                resultCall.enqueue(new Callback<NearDriverModel>() {
-                    @Override
-                    public void onResponse(Call<NearDriverModel> call, Response<NearDriverModel> response) {
-                        try {
-
-                            if (response.code() ==200) {
-
-                                if (response.body().getFlag() ==200) {
-                                    Gson gson = new GsonBuilder().create();
-                                    String myJson = gson.toJson(response.body());
-                                    Log.i("LookupDriver", ""+myJson);
-
-                                    if(tvLogs != null){
-                                        runOnUiThread(new Runnable() {
-                                            @Override
-                                            public void run() {
-                                                SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-                                                String currentDateandTime = sdf.format(new Date());
-
-                                                //append the new text to the bottom of the TextView
-                                                tvLogs.append(currentDateandTime+" ~ "+myJson+"\n**********************\n");
-
-                                                //scroll chat all the way to the bottom of the text
-                                                //HOWEVER, this won't scroll all the way down !!!
-                                                //chat_ScrollView.fullScroll(View.FOCUS_DOWN);
-
-                                                //INSTEAD, scroll all the way down with:
-                                                scView.post(new Runnable()
-                                                {
-                                                    public void run()
-                                                    {
-                                                        scView.fullScroll(View.FOCUS_DOWN);
-                                                    }
-                                                });
-                                            }
-                                        });
-
-                                    }
-
-
-                                    Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                            R.drawable.ic_car_marker);
-
-
-                                    if (mMarkerList!= null && mMarkerList.size() == 0) {
-                                        Log.e("Inside LookupAPI","LookupAPI");
-                                        mMarkerList = response.body().getData();
-                                        for (int i = 0; i < response.body().getData().size(); i++) {
-                                            int finalI = i;
-                                            int zoomLevel = (int) mMap.getCameraPosition().zoom;
-                                            //Log.e("zoomLevel",zoomLevel+"");
-                                            if(zoomLevel  <= 12){
-                                                Log.e("zoomLevel 12",zoomLevel+"");
-
-                                                mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                        mMarkerList.get(finalI).getLongitude())));
-
-                                                Glide.with(mContext)
-                                                        .asBitmap()
-                                                        .load(mMarkerList.get(i).getHistory_icon())
-                                                        .into(new CustomTarget<Bitmap>(10,10) {
-                                                            @Override
-                                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                                mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                                Log.e("onResourceReady","fsdfdsfds");
-
-                                                            }
-
-                                                            @Override
-                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                                Log.e("sdfdsfds","fsdfdsfds");
-                                                            }
-
-                                                        });
-                                            }
-                                            else if(zoomLevel <= 14){
-                                                Log.e("zoomLevel14",zoomLevel+"");
-                                                mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                        mMarkerList.get(finalI).getLongitude())));
-
-                                                Glide.with(mContext)
-                                                        .asBitmap()
-                                                        .load(mMarkerList.get(i).getHistory_icon())
-                                                        .into(new CustomTarget<Bitmap>(40,57) {
-                                                            @Override
-                                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                                mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                                Log.e("onResourceReady","fsdfdsfds");
-
-                                                            }
-
-                                                            @Override
-                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                                Log.e("sdfdsfds","fsdfdsfds");
-                                                            }
-
-                                                        });
-                                            }
-                                            else if(zoomLevel <= 16){
-                                                Log.e("zoomLevel16",zoomLevel+"");
-                                                mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                        mMarkerList.get(finalI).getLongitude())));
-
-                                                Glide.with(mContext)
-                                                        .asBitmap()
-                                                        .load(mMarkerList.get(i).getHistory_icon())
-                                                        .into(new CustomTarget<Bitmap>(50,95) {
-                                                            @Override
-                                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                                mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                                Log.e("onResourceReady","fsdfdsfds");
-
-                                                            }
-
-                                                            @Override
-                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                                Log.e("sdfdsfds","fsdfdsfds");
-                                                            }
-
-                                                        });
-                                            }
-                                            else if(zoomLevel  <= 18){
-                                                Log.e("zoomLevel18",zoomLevel+"");
-                                                mMarkerList.get(finalI).setMarker(addCarMarkerAndGet(new LatLng(mMarkerList.get(finalI).getLatitude(),
-                                                        mMarkerList.get(finalI).getLongitude())));
-
-                                                Glide.with(mContext)
-                                                        .asBitmap()
-                                                        .load(mMarkerList.get(i).getHistory_icon())
-                                                        .into(new CustomTarget<Bitmap>(60,110) {
-                                                            @Override
-                                                            public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                                                                mMarkerList.get(finalI).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                                                Log.e("onResourceReady","fsdfdsfds");
-                                                            }
-
-                                                            @Override
-                                                            public void onLoadCleared(@Nullable Drawable placeholder) {
-                                                                Log.e("sdfdsfds","fsdfdsfds");
-                                                            }
-
-                                                        });
-                                            }
-                                        }
-                                    }
-                                    else{
-                                        for (int i = 0; i < mMarkerList.size(); i++) {
-                                            for (int j = 0; j < response.body().getData().size(); j++) {
-                                                if(Objects.equals(mMarkerList.get(i).getDriverId(), response.body().getData().get(j).getDriverId())){
-                                                    //Log.e("CarMoveee","chall");
-
-                                                    pastLatLngRide = new LatLng(mMarkerList.get(i).getLatitude(),
-                                                            mMarkerList.get(i).getLongitude());
-
-                                                    SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-                                                    String currentDateandTime = sdf.format(new Date());
-
-                                                    //append the new text to the bottom of the TextView
-                                                    tvLogs.append(currentDateandTime+" ~ pastLatLng = "+mMarkerList.get(i).getLatitude()+","+
-                                                            mMarkerList.get(i).getLongitude()+"\n**********************\n");
-
-                                                    int finalJ = j;
-                                                    runOnUiThread(new Runnable() {
-                                                        @Override
-                                                        public void run() {
-                                                            SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-                                                            String currentDateandTime = sdf.format(new Date());
-
-                                                            //append the new text to the bottom of the TextView
-                                                            tvLogs.append(currentDateandTime+" ~ newlatlng = "+response.body().getData().get(finalJ).getLatitude()+""+
-                                                                    response.body().getData().get(finalJ).getLongitude()+"\n**********************\n");
-
-                                                            //INSTEAD, scroll all the way down with:
-                                                            scView.post(new Runnable()
-                                                            {
-                                                                public void run()
-                                                                {
-                                                                    scView.fullScroll(View.FOCUS_DOWN);
-                                                                }
-                                                            });
-                                                        }
-                                                    });
-
-                                                    newLatLngRide = new LatLng( response.body().getData().get(j).getLatitude(),
-                                                            response.body().getData().get(j).getLongitude());
-                                                    updateBusLocation("3",pastLatLngRide, newLatLngRide,mMarkerList.get(i).getMarker());
-                                                    mMarkerList.get(i).setLatitude(response.body().getData().get(j).getLatitude());
-                                                    mMarkerList.get(i).setLongitude(response.body().getData().get(j).getLongitude());
-                                                }
-                                            }
-                                        }
-                                    }
-                                }else if (response.body().getFlag() ==603) {
-                                    logoutUser();
-                                    cancelFindDriverETATime();
-                                }
-                                else if(response.code()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-                                    if (!isDialodShow()){
-                                        somethingWentWrongDialog();
-                                    }
-
-                                }
-                            }
-                            else if(response.code()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    response.code()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-
-                                com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
-                                cancelFindDriverETATime();
-                            } else if(response.code()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                if (!isDialodShow()){
-                                    somethingWentWrongDialog();
-                                }
-
-                            }
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<NearDriverModel> call, Throwable t) {
-                        t.printStackTrace();
-                        if (!isDialodShow()){
-                            somethingWentWrongDialog();
-                        }
-
-                    }
-                });
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-    }
 
     private final Marker addCarMarkerAndGet(LatLng latLng) {
         BitmapDescriptor var10000 = BitmapDescriptorFactory.fromBitmap(MapUtils.INSTANCE.getCarBitmap((Context)this));
@@ -3365,7 +2894,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         return var3.addMarker((new MarkerOptions()).position(latLng).flat(true).icon(bitmapDescriptor));
     }
 
-    private final void updateBusLocation(String type,final LatLng pastLatLng, final LatLng newLatLng, final Marker marker) {
+    private  void updateBusLocation(String type,final LatLng pastLatLng, final LatLng newLatLng, final Marker marker) {
         tvLogs.append("Type---"+type);
         float[] dist = new float[1];
         Location.distanceBetween(pastLatLng.latitude, pastLatLng.longitude, newLatLng.latitude, newLatLng.longitude, dist);
@@ -3380,7 +2909,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     float multiplier = va.getAnimatedFraction();
                     LatLng nextLocation = new LatLng((double)multiplier * newLatLng.latitude + (1 - multiplier) * pastLatLng.latitude, multiplier * newLatLng.longitude + (1 - multiplier) * pastLatLng.longitude);
                     marker.setPosition(nextLocation);
-                    float rotation = getRotation(pastLatLng, nextLocation);
+                    float rotation = ZoomIcon.getRotation(pastLatLng, nextLocation);
                     if (!Float.isNaN(rotation)) {
                         marker.setRotation(rotation);
                     }
@@ -3913,6 +3442,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
             whereToInitialScreen();
             behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+            Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
+            Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+            callCurrentLocation();
+
         }else{
             // isBackButtonPress for manage keyboard on desctination onfocus
             isBackButtonPress = true;
@@ -3970,7 +3503,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         }catch (Exception e){
                             e.printStackTrace();
                         }
-
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
@@ -4089,9 +3621,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         fusedLocationClient.getLastLocation().addOnSuccessListener(this, location -> {
             if (location != null) {
                 if (location.getLongitude() != 0.0) {
+                    currentLatitude = location.getLatitude();
+                    currentLongitude = location.getLongitude();
                     Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
                     Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
-                    mapFragment.getMapAsync(this);
+
+                    LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
+                    mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 900, null);
+                    //mapFragment.getMapAsync(this);
                 } else {
                     Toast.makeText(mContext, "Unable to fetch your location", Toast.LENGTH_SHORT).show();
                 }
@@ -4175,12 +3712,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     @Override
     public void onDrawerStateChanged(int newState) {
 
-    }
-
-    public  int convertPxToDp(int px){
-        float scale = getResources().getDisplayMetrics().density;
-        return (int) (px / scale + 0.5f);
-        //return (int) (px / Resources.getSystem().getDisplayMetrics().density);
     }
 
     public  boolean getCurrentEditFocus(){
@@ -4344,7 +3875,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         builder = new LatLngBounds.Builder();
                                                         builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
-                                                        int bottom = (int) (screenHeight / 100.0f) * 45;
+                                                        int bottom = (int) (screenHeight / 100.0f) * 38;
                                                         ;
                                                         int top = (int) (screenHeight / 100.0f) * 11;
                                                         ;
@@ -4355,7 +3886,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         mMap.setPadding(60, top, 60, bottom);
 
                                                         Log.e("Google-Animater", "12");
-                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
+                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 800, null);
 
 
                                                     } catch (Exception e) {
@@ -4439,10 +3970,214 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 //aman poly
     }
 
+
+    private void callApiFindDriverNearMe() {
+        mMap.clear();
+        clearCustomerMarkers();
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", "0");
+                params.put("latitude", currentLatitude + "");
+                params.put("op_drop_latitude", currentLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("promo_to_apply", "-1");
+                params.put("ride_time", "0");
+                params.put("requestType", "SEARCH");
+                params.put("op_drop_longitude", currentLongitude + "");
+                params.put("longitude", currentLongitude + "");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+
+                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
+                resultCall.enqueue(new Callback<RegionFareModel>() {
+                    @Override
+                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
+
+                        try {
+                            if (response.body().getFlag() == 200) {
+                                int zoomLevel = (int) mMap.getCameraPosition().zoom;
+
+                                if (mDriverList!= null && mDriverList.size() == 0) {
+                                    ArrayList<Driver> mDriverListTemp = (ArrayList<Driver>) response.body().getDrivers();
+                                    for (int i = 0; i < mDriverListTemp.size(); i++) {
+                                        if(mDriverListTemp.get(i).getVehicleType() == mDriverListTemp.get(0).getVehicleType()){
+                                            mDriverList.add(mDriverListTemp.get(i));
+                                            mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
+                                                    response.body().getDrivers().get(i).getLongitude())));
+                                            ZoomIcon.setIconAsPerZoomLevelCategory("2",mContext,zoomLevel,mDriverList.get(i),null,null);
+                                        }
+                                    }
+                                }else{
+                                    Log.e("InElseee","1");
+                                    for (int i = 0; i < mDriverList.size(); i++) {
+                                        for (int j = 0; j < response.body().getDrivers().size(); j++) {
+                                            if(Objects.equals(mDriverList.get(i).getDriverId(), response.body().getDrivers().get(j).getDriverId())){
+                                                //Log.e("CarMoveee","chall");
+                                                pastLatLngRide = new LatLng(mDriverList.get(i).getLatitude(),
+                                                        mDriverList.get(i).getLongitude());
+
+                                                SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+                                                String currentDateandTime = sdf.format(new Date());
+
+                                                //append the new text to the bottom of the TextView
+                                                tvLogs.append(currentDateandTime+" ~ pastLatLng = "+mDriverList.get(i).getLatitude()+","+
+                                                        mDriverList.get(i).getLongitude()+"\n**********************\n");
+
+
+                                                newLatLngRide = new LatLng( response.body().getDrivers().get(j).getLatitude(),
+                                                        response.body().getDrivers().get(j).getLongitude());
+                                                updateBusLocation("3",pastLatLngRide, newLatLngRide,mDriverList.get(i).getMarker());
+                                                mDriverList.get(i).setLatitude(response.body().getDrivers().get(j).getLatitude());
+                                                mDriverList.get(i).setLongitude(response.body().getDrivers().get(j).getLongitude());
+                                            }
+                                        }
+                                    }
+                                }
+                            } else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                cancelFindDriverETATime();
+                            }
+                            else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
+
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<RegionFareModel> call, Throwable t) {
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void callApiFindDriverNearMeLoop() {
+        //mMap.clear();
+        clearCustomerMarkers();
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", "0");
+                params.put("latitude", currentLatitude + "");
+                params.put("op_drop_latitude", currentLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("promo_to_apply", "-1");
+                params.put("ride_time", "0");
+                params.put("requestType", "LOOP");
+                params.put("op_drop_longitude", currentLongitude + "");
+                params.put("longitude", currentLongitude + "");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+
+                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
+                resultCall.enqueue(new Callback<RegionFareModel>() {
+                    @Override
+                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
+                        int zoomLevel = (int) mMap.getCameraPosition().zoom;
+
+                        try {
+                            if (response.body().getFlag() == 200) {
+
+                                if (mDriverList!= null && mDriverList.size() == 0) {
+                                    mDriverList = (ArrayList<Driver>) response.body().getDrivers();
+                                    for (int i = 0; i < mDriverList.size(); i++) {
+                                        if (mDriverList.get(i).getVehicleType() == mDriverList.get(0).getVehicleType()) {
+                                            mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
+                                                    response.body().getDrivers().get(i).getLongitude())));
+                                            ZoomIcon.setIconAsPerZoomLevelCategory("3",mContext, zoomLevel, mDriverList.get(i), null, null);
+                                        }
+                                    }
+                                }else{
+                                    Log.e("InElseee","10");
+                                    for (int i = 0; i < mDriverList.size(); i++) {
+                                        for (int j = 0; j < response.body().getDrivers().size(); j++) {
+                                            if(Objects.equals(mDriverList.get(i).getDriverId(), response.body().getDrivers().get(j).getDriverId())){
+                                                //Log.e("CarMoveee","chall");
+                                                pastLatLngRide = new LatLng(mDriverList.get(i).getLatitude(),
+                                                        mDriverList.get(i).getLongitude());
+
+                                                SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+                                                String currentDateandTime = sdf.format(new Date());
+
+                                                //append the new text to the bottom of the TextView
+                                                tvLogs.append(currentDateandTime+" ~ pastLatLng = "+mDriverList.get(i).getLatitude()+","+
+                                                        mDriverList.get(i).getLongitude()+"\n**********************\n");
+
+
+                                                newLatLngRide = new LatLng( response.body().getDrivers().get(j).getLatitude(),
+                                                        response.body().getDrivers().get(j).getLongitude());
+                                                updateBusLocation("3",pastLatLngRide, newLatLngRide,mDriverList.get(i).getMarker());
+                                                mDriverList.get(i).setLatitude(response.body().getDrivers().get(j).getLatitude());
+                                                mDriverList.get(i).setLongitude(response.body().getDrivers().get(j).getLongitude());
+                                            }
+                                        }
+                                    }
+                                }
+                            } else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                cancelFindDriverETATime();
+                            }
+                            else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
+
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<RegionFareModel> call, Throwable t) {
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
     private void callApiGetRegionFare()  {
         mMap.clear();
         clearCustomerMarkers();
-        mMarkerList.clear();
 
         if (MyApplication.getInstance().isOnline()) {
             shimmerLayout.setVisibility(View.VISIBLE);
@@ -4501,7 +4236,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 recyclerViewVehicle.setVisibility(View.GONE);
                                 recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                                 rr_paymentView.setVisibility(View.VISIBLE);
-
 
                                 if (response.body().getRegions().size()>0){
 
@@ -4632,8 +4366,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             if (i<=2){
                                                 Secondregions.add(i,response.body().getRegions().get(i));
                                             }
-
-
                                         }
 
                                         vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
@@ -4649,28 +4381,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                 }
 
-
-
                                 btnConfirmRequestDisabled.setVisibility(View.GONE);
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
 
                                 changeTimeInMarkerRegion(response.body().getRegions(),0);
-
-                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                        R.drawable.ic_car_marker);
+                                int zoomLevel = (int) mMap.getCameraPosition().zoom;
 
                                 if (mDriverList!= null && mDriverList.size() == 0) {
                                     mDriverList = (ArrayList<Driver>) response.body().getDrivers();
                                     for (int i = 0; i < mDriverList.size(); i++) {
-                                        try {
-                                            URL url = new URL(mDriverList.get(i).getHistoryIcon());
-                                            bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
-                                        } catch (Exception e) {
-                                            e.printStackTrace();
-                                        }
                                         mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
                                                 response.body().getDrivers().get(i).getLongitude())));
-                                        mDriverList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                                        ZoomIcon.setIconAsPerZoomLevelCategory("4",mContext,zoomLevel,mDriverList.get(i),null,null);
                                     }
                                 }
                             } else if(response.body().getFlag()==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -4888,62 +4610,33 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 btnConfirmRequestDisabled.setVisibility(View.GONE);
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
 
+                                if(pathToDropLocationPolyline != null && pathToDropLocationPolyline.isVisible()){
+                                    Log.e("pathToDropLocationPolyline","1");
+                                }else{
+                                    Log.e("pathToDropLocationPolyline","4");
+                                }
+
                                 //changeTimeInMarkerRegion(response.body().getRegions(),0);
-
-                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                        R.drawable.ic_car_marker);
-
+                                int zoomLevel = (int) mMap.getCameraPosition().zoom;
+                                //callApiOpenStreetPolyline();
                                 if (mDriverList!= null && mDriverList.size() == 0) {
                                     mDriverList = (ArrayList<Driver>) response.body().getDrivers();
                                     for (int i = 0; i < mDriverList.size(); i++) {
-                                        try {
-                                            URL url = new URL(mDriverList.get(i).getHistoryIcon());
-                                            bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
-                                        } catch (Exception e) {
-                                            e.printStackTrace();
-                                        }
                                         mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
                                                 response.body().getDrivers().get(i).getLongitude())));
-                                        mDriverList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+                                        ZoomIcon.setIconAsPerZoomLevelCategory("5",mContext,zoomLevel,mDriverList.get(i),null,null);
                                     }
                                 }else{
-                                    tvLogs.append(" ~ SelectedCate = "+vehiclesRegionAdapter.getSelectedRegion().getRegionName()+"\n**********************\n");
-                                    for (int i = 0; i < mDriverList.size(); i++) {
+                                    Log.e("InsideLoopp","1");
+                                     for (int i = 0; i < mDriverList.size(); i++) {
                                         if(Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), mDriverList.get(i).getVehicleType())){
+                                            Log.e("InsideLoopp","2");
                                             for (int j = 0; j < response.body().getDrivers().size(); j++) {
                                                 if(Objects.equals(mDriverList.get(i).getDriverId(), response.body().getDrivers().get(j).getDriverId())){
 
+                                                    Log.e("InsideLoopp","3");
                                                     pastLatLngRide = new LatLng(mDriverList.get(i).getLatitude(),
                                                             mDriverList.get(i).getLongitude());
-
-                                                    SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-                                                    String currentDateandTime = sdf.format(new Date());
-
-                                                    //append the new text to the bottom of the TextView
-                                                    tvLogs.append(currentDateandTime+" ~ pastLatLng = "+mDriverList.get(i).getLatitude()+","+
-                                                            mDriverList.get(i).getLongitude()+"\n**********************\n");
-
-                                                    int finalJ = j;
-                                                    runOnUiThread(new Runnable() {
-                                                        @Override
-                                                        public void run() {
-                                                            SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-                                                            String currentDateandTime = sdf.format(new Date());
-
-                                                            //append the new text to the bottom of the TextView
-                                                            tvLogs.append(currentDateandTime+" ~ newlatlng = "+response.body().getDrivers().get(finalJ).getLatitude()+""+
-                                                                    response.body().getDrivers().get(finalJ).getLongitude()+"\n**********************\n");
-
-                                                            //INSTEAD, scroll all the way down with:
-                                                            scView.post(new Runnable()
-                                                            {
-                                                                public void run()
-                                                                {
-                                                                    scView.fullScroll(View.FOCUS_DOWN);
-                                                                }
-                                                            });
-                                                        }
-                                                    });
 
                                                     newLatLngRide = new LatLng( response.body().getDrivers().get(j).getLatitude(),
                                                             response.body().getDrivers().get(j).getLongitude());
@@ -4992,42 +4685,55 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
+    private void hideMarker(View v, int duration) {
+        v.animate().alpha(0f).setDuration(duration);
+    }
+
+    private void showMarker(View v, int duration) {
+        v.animate().alpha(1f).setDuration(duration);
+    }
+
 
     public void updateDriverMarker(){
+        int zoomLevel = (int) mMap.getCameraPosition().zoom;
         if(vehiclesRegionAdapter != null){
             Region selectedRegion = vehiclesRegionAdapter.getSelectedRegion();
-            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                    R.drawable.ic_car_marker);
-
 
             if(mDriverList.size()>0 && selectedRegion.getRegionName() != null){
                 for (int i = 0; i < mDriverList.size(); i++) {
                     if(selectedRegion != null && Objects.equals(selectedRegion.getVehicleType(), mDriverList.get(i).getVehicleType())){
-                        try {
-                            URL url = new URL(mDriverList.get(i).getHistoryIcon());
-                            bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
                         mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
                                 mDriverList.get(i).getLongitude())));
-                        mDriverList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
+
+                        ZoomIcon.setIconAsPerZoomLevelCategory("6",mContext,zoomLevel,mDriverList.get(i),pastLatLngRide,newLatLngRide);
+                        ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 0f, 1f).setDuration(500).start();
+
                     }else{
-                        mDriverList.get(i).getMarker().remove();
+                        Animator animator = ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 1f, 0f);
+                        int finalI = i;
+                        animator.addListener(new Animator.AnimatorListener() {
+                            @Override
+                            public void onAnimationEnd(Animator animator) {
+                                if(mDriverList.get(finalI).getMarker() != null){
+                                    mDriverList.get(finalI).getMarker().remove();
+                                }
+                            }
+                            @Override public void onAnimationStart(Animator animator) {}
+                            @Override public void onAnimationCancel(Animator animator) {}
+                            @Override public void onAnimationRepeat(Animator animator) {}
+                        });
+                        animator.setDuration(500).start();
+
+                        //ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 0f, 1f).setDuration(500).start();
+                        //mDriverList.get(i).getMarker().remove();
                     }
                 }
             }else{
                 for (int i = 0; i < mDriverList.size(); i++) {
-                    try {
-                        URL url = new URL(mDriverList.get(i).getHistoryIcon());
-                        bmp = BitmapFactory.decodeStream(url.openConnection().getInputStream());
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
                     mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
                             mDriverList.get(i).getLongitude())));
-                    mDriverList.get(i).getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(bmp));
 
+                    ZoomIcon.setIconAsPerZoomLevelCategory("7",mContext,zoomLevel,mDriverList.get(i),null,null);
                     LatLng pastLatLng = new LatLng(mDriverList.get(i).getLatitude(),
                             mDriverList.get(i).getLongitude());
 
@@ -5243,6 +4949,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         markerLayout.draw(canvas);
         return bitmap;
     }
+
+    private Bitmap createArrivedMarker() {
+        View markerLayout = getLayoutInflater().inflate(R.layout.pink_marker_layout, null);
+        ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
+        markerImage.setImageResource(R.drawable.source_new_pink_icon);
+        markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
+        final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        markerLayout.draw(canvas);
+        return bitmap;
+    }
+
     private Bitmap getArriveTextBitmapSvg(final Context context, String text, final int fontSize) {
         View markerLayout = getLayoutInflater().inflate(R.layout.arrived_marker_layout, null);
         ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
@@ -5395,7 +5114,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
                     if(mRegionObj.getMinFare() <= enteredFare){
 
-                        if(mRegionObj.getMaxFare() <= enteredFare){
+                        if(mRegionObj.getMaxFare() < enteredFare){
                             Log.e("1","1");
                             // com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
                             lblRecemeded.setText(biddingText.getMaxFareError().getTitle());
@@ -5413,8 +5132,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             //call aman
                             if(mRegionObj != null){
 
-                                int cancelTime = mRegionObj.getCancel_threshold_time();
-                                int cancelAmount = mRegionObj.getCancellation_charges();
+                                int cancelTime = 0;
+                                int cancelAmount = 0;
+                                if(mRegionObj.getCancel_threshold_time() != null){
+                                    cancelTime = mRegionObj.getCancel_threshold_time();
+                                }
+                                if(mRegionObj.getCancellation_charges() != null){
+                                    cancelAmount = mRegionObj.getCancellation_charges();
+                                }
                                 if (cancelTime==0){
                                     Preferences.save(mContext,Preferences.CANCELATION_TIME, "0");
                                     Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, "0");
@@ -5422,11 +5147,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     Preferences.save(mContext,Preferences.CANCELATION_TIME, ""+cancelTime);
                                     Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, ""+cancelAmount);
                                 }
-
-
-
                             }
-
 
                             callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
                             //openFareErrorAndRequest(mRegionObj,currency);
@@ -5914,8 +5635,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llPlacePickerMain.setVisibility(View.VISIBLE);
         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
 
+        int zoomLevel = (int) mMap.getCameraPosition().zoom;
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
-        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 12));
+        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, zoomLevel));
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -5964,7 +5686,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     @Override
     public boolean onMarkerClick(@NonNull Marker marker) {
-
         if(markersCustomers != null && markersCustomers.size()>0 && markersCustomers.get(0).equals(marker)){
             openSourcePickerFroFindDriverScreen();
         }else if(markersCustomers != null && markersCustomers.size()>0 && markersCustomers.get(1).equals(marker)){
@@ -5973,24 +5694,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         return false;
     }
 
-    public Float getRotation(LatLng start, LatLng end) {
-        Double latDifference = abs(start.latitude - end.latitude);
-        Double lngDifference = abs(start.longitude - end.longitude);
-        float rotation = -1F;
-        if(start.latitude < end.latitude && start.longitude < end.longitude){
-            rotation = (float) Math.toDegrees(atan(lngDifference / latDifference));
-        }
-        if(start.latitude >= end.latitude && start.longitude < end.longitude) {
-            rotation = (float) (90 - Math.toDegrees(atan(lngDifference / latDifference)) + 90);
-        }
-        if(start.latitude >= end.latitude && start.longitude >= end.longitude)  {
-            rotation = (float) (Math.toDegrees(atan(lngDifference / latDifference)) + 180);
-        }
-        if(start.latitude < end.latitude && start.longitude >= end.longitude) {
-            rotation =
-                    (float) (90 - Math.toDegrees(atan(lngDifference / latDifference)) + 270);
-        }
-        return rotation;
-    }
+
 
 }

@@ -81,10 +81,15 @@ class ForegroundLocationService : Service() {
 
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        rideType = intent?.getStringExtra("type").toString()
-        driverName = intent?.getStringExtra("driverName").toString()
-        driverCarPlate = intent?.getStringExtra("driverCarPlate").toString()
-        driverETA = intent?.getIntExtra("driverETA",0)!!
+        try{
+            rideType = intent?.getStringExtra("type").toString()
+            driverName = intent?.getStringExtra("driverName").toString()
+            driverCarPlate = intent?.getStringExtra("driverCarPlate").toString()
+            driverETA = intent?.getIntExtra("driverETA",0)!!
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
+
         val timer = Timer()
         if (intent?.action.equals("StopService")) {
             stopForeground(true)

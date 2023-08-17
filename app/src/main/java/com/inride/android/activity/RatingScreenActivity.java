@@ -49,6 +49,7 @@ import com.inride.android.Utils.MyApplication;
 import com.inride.android.adapters.RatingReasonAdapter;
 import com.inride.android.common.Preferences;
 import com.inride.android.database.LocationModel;
+import com.inride.android.fcm.GCMIntentService;
 import com.inride.android.locationservuce.ForegroundLocationService;
 import com.inride.android.mydialog.BottomSheetMoreIssueDialog;
 import com.inride.android.mydialog.DialogPopup;
@@ -401,20 +402,17 @@ public class RatingScreenActivity extends BaseActivity {
                                     Log.e("encodeddValue",encodeddValue);
                                     callApiPolyLineUpdate(encodeddValue);
                                 }
+                                GCMIntentService.clearNotifications(mContext);
                                 Intent intent = new Intent(mContext, HomeActivity.class);
                                 intent.putExtra("isFromRatingScreen",true);
-                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 startActivity(intent);
-
+                                finish();
                              } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
                                 com.inride.android.Utils.Utils.logoutUser(mContext, RatingScreenActivity.this);
                             }
                             else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
                                 somethingWentWrongDialog();
                             }else{
                                 Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();

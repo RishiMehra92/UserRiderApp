@@ -303,4 +303,5 @@ public class MyApplication extends MultiDexApplication  implements Application.A
     @Override
     public void onActivityDestroyed(@NonNull Activity activity) {
     }
+
 }

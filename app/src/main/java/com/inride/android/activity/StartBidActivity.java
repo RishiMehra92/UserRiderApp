@@ -127,7 +127,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     TimerTask driverTimerTaskETA;
     int isGetMoreDriverVisible = 0;
     Dialog getMoreOfferDialog;
-    Boolean  fromStartBid = false;
     UserCurrentStatus userCurrentStatus;
 
     String rideTime,driverEta;
@@ -166,6 +165,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         tvTostTitle = findViewById(R.id.tvTostTitle);
         llShowTost = (RelativeLayout) findViewById(R.id.llShowTost);
 
+
+
+
         if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
             Gson gson = new GsonBuilder().create();
             userCurrentStatus = gson.fromJson(Preferences.get(mContext, Preferences.LAST_SESSION_DATA), new TypeToken<UserCurrentStatus>() {
@@ -190,6 +192,29 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             if(userCurrentStatus.getFlag() == 402){
                 getMoreOfferDialog();
             }else  if(userCurrentStatus.getFlag() == 105){
+                if(getIntent().getBooleanExtra("fromStartBid",false) &&  getIntent().getStringExtra("messageJson") != null) {
+                    try{
+                        JSONObject jObj = new JSONObject(getIntent().getStringExtra("messageJson"));
+                        if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                            RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
+                            rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
+                            rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));
+                            rideRequestDriverList.setDriverName(jObj.getString("driver_name"));
+                            rideRequestDriverList.setPickupDistance(jObj.getString("farFrom_pickup_distance"));
+                            rideRequestDriverList.setPickupTime(jObj.getString("farFrom_pickup_time"));
+                            rideRequestDriverList.setDriverTimer(jObj.getInt("driverTimer"));
+                            rideRequestDriverList.setDriverActualTimer(jObj.getInt("driverTimer"));
+                            rideRequestDriverList.setModel(jObj.getString("model"));
+                            rideRequestDriverList.setBrand(jObj.getString("brand"));
+                            rideRequestDriverList.setRating(jObj.getDouble("rating"));
+                            rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
+                            rideRequestDriverList.setYear(jObj.getInt("year"));
+                            rideRequestDriverLists.add(0,rideRequestDriverList);
+                        }
+                    }catch (Exception e){
+                        e.printStackTrace();
+                    }
+                }
                 displayDriverDialog();
             }
         }else{
@@ -207,12 +232,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             fare_interval = getIntent().getDoubleExtra("fare_interval",0);
             region_id = getIntent().getIntExtra("region_id",0);
             customer_vat = getIntent().getIntExtra("customer_vat",0);
-            fromStartBid = getIntent().getBooleanExtra("fromStartBid",false);
             isFromFindDriver = getIntent().getBooleanExtra("isFromFindDriver",false);
             rideTime = getIntent().getStringExtra("ride_time");
             driverEta = getIntent().getStringExtra("driver_eta_time");
-
-
 
             if(isFromFindDriver){
                 sessionId = getIntent().getIntExtra("sessionId",0);
@@ -221,8 +243,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         }
 
         callApiOpenStreetPolyline();
-
-
 
         tvMinFare.setText(currency+""+enteredAmount);
         tvIncrease.setText("+"+fare_interval);
@@ -298,7 +318,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         });
 
 
-    }
+
+
+
+        }
 
 
 
