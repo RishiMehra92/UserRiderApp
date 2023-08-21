@@ -1167,13 +1167,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onClick(View view) {
                 //amn back
                 if(relativeFindDriver.getVisibility() == View.VISIBLE){
-                    int bottom = (int) (screenHeight / 100.0f) * 45;
-                    ;
+                    int bottom = (int) (screenHeight / 100.0f) * 38;
                     int top = (int) (screenHeight / 100.0f) * 11;
-                    ;
                     int padding = (int) (screenHeight / 100.0f) * 11;
-                    ;
-
                     Log.e("MapPadding","3");
                     mMap.setPadding(80, top, 80, bottom);
 
@@ -2483,6 +2479,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         menuImgViewForNoInternet.setVisibility(View.GONE);
         relativeFindDriver.setVisibility(View.VISIBLE);
 
+        mMap.setMyLocationEnabled(false);
+
         sourceLatitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LAT));
         sourceLongitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LONG));
         destinationLatitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_DESTINATION_LAT));
@@ -2549,6 +2547,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
                 mMap.clear();
                 clearCustomerMarkers();
+                mMap.setMyLocationEnabled(true);
 
                 if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
                     currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
@@ -2952,8 +2951,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         showLocation(false);
         callApiOpenStreetGeoCode();
         setProfileData();
-
-
     }
 
     public void callFetchAddress(String type) {
@@ -3659,7 +3656,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if (location != null) {
             Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
             Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
-            mapFragment.getMapAsync(this);
+            //mapFragment.getMapAsync(this);
             callCurrentLocation();
 
             if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
@@ -4827,6 +4824,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     }
 
+    public Marker addSourceSetOnMapMarker(GoogleMap map, LatLng latLng) {
+
+        MarkerOptions markerOptions = new MarkerOptions().position(latLng)
+                 .icon(bitmapDescriptorFromVector(mContext,R.drawable.ic_setmap_source));
+
+        return map.addMarker(markerOptions);
+
+    }
+
     public Marker addCurrentLocationMarker(GoogleMap map, LatLng latLng) {
 
         Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,latLng.latitude+"");
@@ -5609,6 +5615,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void openSourcePickerFroFindDriverScreen() {
+
+        //addSourceSetOnMapMarker(mMap,markersCustomers.get(0).getPosition());
         isFromMarkerClick = true;
         isPickUp = true;
         manageState = ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER; // Open Set on Map click on source
@@ -5637,13 +5645,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         int zoomLevel = (int) mMap.getCameraPosition().zoom;
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
-        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, zoomLevel));
+        //mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, zoomLevel));
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 1000, null);
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 800, null);
             }
-        },1000);
+        },800);
 
         btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_location));
     }
