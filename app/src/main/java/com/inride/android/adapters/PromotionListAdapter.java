@@ -11,8 +11,11 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import com.google.gson.Gson;
+import com.inride.android.Models.ridedetails.Payment;
 import com.inride.android.Promotion.Pmodel.Promotion;
 import com.inride.android.Promotion.PromotionDescriptionActivity;
 import com.inride.android.R;
@@ -42,7 +45,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
         final Promotion promotion = userData.get(position);
 
         holder.tvTitle.setText(promotion.getTitle());
-        holder.tvMaxPromo.setText("Maximum promo "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
+        holder.tvMaxPromo.setText(" Maximum cashback"+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
         if(promotion.getIsSelected() == 1){
             holder.llApplied.setVisibility(View.VISIBLE);
         }else{
@@ -53,6 +56,9 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
         holder.llMaster.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+
+
+
                 Intent i = new Intent(context, PromotionDescriptionActivity.class);
                 i.putExtra("title",promotion.getTitle());
                 i.putExtra("description",promotion.getSubDesc());
@@ -64,6 +70,14 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
                 i.putExtra("rideArea",promotion.getRideArea());
                 i.putExtra("bg_color",promotion.getBgColor());
                 i.putExtra("font_color",promotion.getFontColor());
+
+                if (promotion.getCashbackeyList().size()>0){
+                    String json = new Gson().toJson(promotion.getCashbackeyList());
+                    i.putExtra("cashBackList",json);
+                }else{
+                    i.putExtra("cashBackList","");
+                }
+
                 context.startActivity(i);
 
             }

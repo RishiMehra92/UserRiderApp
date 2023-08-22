@@ -288,7 +288,11 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
     @Override
     public int getItemCount() {
-        return  3;
+        if(regions != null && regions.size()>2){
+            return  3;
+        }else {
+            return  regions.size();
+        }
     }
 
     public Region getSelectedRegion() {

@@ -13,271 +13,148 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:background="@color/white">
-
-
-        <RelativeLayout
-            android:id="@+id/topRl"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_50sdp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginStart="@dimen/_10sdp"
-            android:layout_marginTop="@dimen/_10sdp"
-            android:background="@color/transparent"
-            android:gravity="center_vertical"
-            android:splitMotionEvents="false">
-
-            <RelativeLayout
-                android:id="@+id/rr_backView"
-                android:layout_width="@dimen/_40sdp"
-                android:layout_height="@dimen/_40sdp"
-                android:layout_centerVertical="true"
-                android:gravity="center_vertical"
-                android:padding="@dimen/_2sdp">
-
-                <ImageView
-                    android:id="@+id/imageViewBack"
-                    android:layout_width="@dimen/_15sdp"
-                    android:layout_height="@dimen/_15sdp"
-                    android:layout_centerInParent="true"
-                    android:src="@drawable/cross_button" />
-            </RelativeLayout>
-
-
-        </RelativeLayout>
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
 
 
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/topRl"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="@dimen/_20sdp"
-            android:clickable="true"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/_20sdp"
-            android:paddingTop="@dimen/_10sdp"
-            android:paddingEnd="@dimen/_20sdp"
-            android:paddingBottom="@dimen/_10sdp">
+                    <RelativeLayout
+                        android:id="@+id/topRl"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/_50sdp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:background="@color/transparent"
+                        android:gravity="center_vertical"
+                        android:splitMotionEvents="false">
 
-            <ImageView
-                android:id="@+id/imgCoupon"
-                android:layout_width="@dimen/_150sdp"
-                android:layout_height="@dimen/_150sdp"
-                android:layout_gravity="center"
-                android:src="@color/grey_alpha_50"
-                android:gravity="center">
-            </ImageView>
+                        <RelativeLayout
+                            android:id="@+id/rr_backView"
+                            android:layout_width="@dimen/_40sdp"
+                            android:layout_height="@dimen/_40sdp"
+                            android:layout_centerVertical="true"
+                            android:gravity="center_vertical"
+                            android:padding="@dimen/_2sdp">
 
-
-            <TextView
-        android:layoutDirection="locale"
-                android:id="@+id/tvTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_12sdp"
-                android:fontFamily="@font/ubermovetextbold"
-                android:text="hello shubham"
-                android:textColor="@color/black"
-                android:layout_gravity="center"
-                android:gravity="center"
-                android:textSize="@dimen/_16sdp">
-            </TextView>
-
-            <TextView
-        android:layoutDirection="locale"
-                android:id="@+id/tvDescription"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:fontFamily="@font/ubermovetextmedium"
-                android:text="20-40 cashbask"
-                android:textColor="@color/black"
-                android:textSize="@dimen/_12sdp">
-
-            </TextView>
-
-            <View
-                android:layout_width="wrap_content"
-                android:layout_height="1dp"
-                android:layout_marginStart="@dimen/_7sdp"
-                android:layout_marginEnd="@dimen/_7sdp"
-                android:layout_marginTop="@dimen/_20sdp"
-                android:background="@color/greyview"
-                >
-
-            </View>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_20sdp"
-                android:layout_marginStart="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_12sdp"
-                android:orientation="horizontal">
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:id="@+id/lblMaxPromo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:text="Maximum Promo">
-
-                </TextView>
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:id="@+id/tvMaxPromo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:gravity="end"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:layout_gravity="end"
-                    android:text="Maximum Promo">
-
-                </TextView>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:layout_marginStart="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_12sdp"
-                android:orientation="horizontal">
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:id="@+id/lblExpiryDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:text="Expiry Date">
-
-                </TextView>
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:id="@+id/tvOfferExpireDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:gravity="end"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:layout_gravity="end"
-                    android:text="Maximum Promo">
-
-                </TextView>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:layout_marginStart="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_12sdp"
-                android:orientation="horizontal">
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:id="@+id/lblRideLeft"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:text="Rides Left">
-
-                </TextView>
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:id="@+id/tvRideLeft"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:gravity="end"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:layout_gravity="end"
-                    android:text="Maximum Promo">
-
-                </TextView>
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:layout_marginStart="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_12sdp"
-                android:orientation="horizontal">
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:id="@+id/lblRideArea"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:text="Ride Areas">
-
-                </TextView>
-
-                <TextView
-        android:layoutDirection="locale"
-                    android:id="@+id/tvRideArea"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:gravity="end"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:layout_gravity="end"
-                    android:text="Maximum Promo">
-
-                </TextView>
-
-            </LinearLayout>
+                            <ImageView
+                                android:id="@+id/imageViewBack"
+                                android:layout_width="@dimen/_15sdp"
+                                android:layout_height="@dimen/_15sdp"
+                                android:layout_centerInParent="true"
+                                android:src="@drawable/cross_button" />
+                        </RelativeLayout>
 
 
-        </LinearLayout>
+                    </RelativeLayout>
 
 
-        <TextView
-        android:layoutDirection="locale"
-            android:id="@+id/btnOk"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
-            android:layout_centerHorizontal="true"
-            android:layout_marginStart="@dimen/_20sdp"
-            android:layout_marginEnd="@dimen/_20sdp"
-            android:layout_marginBottom="@dimen/_20sdp"
-            android:clickable="true"
-            android:background="@drawable/button_capsule"
-            android:fontFamily="@font/ubermovetextbold"
-            android:gravity="center"
-            android:padding="@dimen/_8sdp"
-            android:text="@string/ok"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_16sdp">
 
-        </TextView>
+                    <LinearLayout
+                        android:id="@+id/llmain"
+                        android:layout_above="@+id/btnOk"
+                        android:layout_marginBottom="10dp"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_below="@+id/topRl"
+                        android:layout_gravity="center_horizontal"
+                        android:layout_marginTop="@dimen/_20sdp"
+                        android:clickable="true"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/_20sdp"
+                        android:paddingTop="@dimen/_10sdp"
+                        android:paddingEnd="@dimen/_20sdp"
+                        android:paddingBottom="@dimen/_10sdp">
 
+                        <ImageView
+                            android:id="@+id/imgCoupon"
+                            android:layout_width="@dimen/_150sdp"
+                            android:layout_height="@dimen/_150sdp"
+                            android:layout_gravity="center"
+                            android:src="@color/grey_alpha_50"
+                            android:gravity="center">
+                        </ImageView>
+
+
+                        <TextView
+                            android:layoutDirection="locale"
+                            android:id="@+id/tvTitle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_12sdp"
+                            android:fontFamily="@font/ubermovetextbold"
+                            android:text="hello shubham"
+                            android:textColor="@color/black"
+                            android:layout_gravity="center"
+                            android:gravity="center"
+                            android:textSize="@dimen/_16sdp">
+                        </TextView>
+
+                        <TextView
+                            android:layoutDirection="locale"
+                            android:id="@+id/tvDescription"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_8sdp"
+                            android:fontFamily="@font/ubermovetextmedium"
+                            android:text="20-40 cashbask"
+                            android:textColor="@color/black"
+                            android:textSize="@dimen/_12sdp">
+
+                        </TextView>
+
+                        <View
+                            android:layout_width="wrap_content"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="@dimen/_7sdp"
+                            android:layout_marginEnd="@dimen/_7sdp"
+                            android:layout_marginTop="@dimen/_20sdp"
+                            android:background="@color/greyview"
+                            >
+
+                        </View>
+
+                        <LinearLayout
+                            android:id="@+id/ll_promocashback"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal"
+                            android:visibility="visible">
+                            <androidx.recyclerview.widget.RecyclerView
+                                android:id="@+id/promotionRecycler"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"/>
+
+                        </LinearLayout>
+
+
+                    </LinearLayout>
+
+
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/btnOk"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentBottom="true"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginStart="@dimen/_20sdp"
+                        android:layout_marginEnd="@dimen/_20sdp"
+                        android:layout_marginBottom="@dimen/_20sdp"
+                        android:clickable="true"
+                        android:background="@drawable/button_capsule"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:gravity="center"
+                        android:padding="@dimen/_8sdp"
+                        android:text="@string/ok"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_16sdp">
+
+                    </TextView>
+                </RelativeLayout>
     </RelativeLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

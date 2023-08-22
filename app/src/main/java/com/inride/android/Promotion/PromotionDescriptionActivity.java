@@ -7,24 +7,41 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import com.inride.android.Models.ridedetails.Payment;
+import com.inride.android.Promotion.Pmodel.Cashbackey;
+import com.inride.android.RideHistory.RideDetail.PaymentTypeAdapter;
 import com.squareup.picasso.Picasso;
 
 import com.inride.android.R;
 import com.inride.android.Utils.DateOperations;
 import com.inride.android.activity.BaseActivity;
 
+import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.List;
+
 public class PromotionDescriptionActivity extends BaseActivity {
     ImageView imgCoupon;
     TextView tvTitle;
     TextView tvDescription;
-    TextView tvMaxPromo,tvOfferExpireDate,tvRideLeft,tvRideArea;
     private Context mContext = this;
     RelativeLayout rr_backView;
     RelativeLayout relMaster;
-    TextView lblRideArea,lblRideLeft,lblExpiryDate,lblMaxPromo,btnOk;
+    TextView  btnOk;
+
+    ArrayList<Cashbackey> cashbackeyArrayList = new ArrayList<>();
+    PromotionCashbackAdapter adapter;
+    RecyclerView promotionRecycler;
+    LinearLayout ll_promocashback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,8 +60,31 @@ public class PromotionDescriptionActivity extends BaseActivity {
         String rideArea = in.getStringExtra("rideArea");
         String bg_color = in.getStringExtra("bg_color");
         String font_color = in.getStringExtra("font_color");
+        String cashbackList = in.getStringExtra("cashBackList");
         int perUserLimit = in.getIntExtra("perUserLimit",0);
+
+
+
         init() ;
+
+        if (!cashbackList.equalsIgnoreCase("")) {
+            ll_promocashback.setVisibility(View.VISIBLE);
+            Gson gson = new Gson();
+            Type type = new TypeToken<List<Cashbackey>>() {
+            }.getType();
+            cashbackeyArrayList = gson.fromJson(cashbackList, type);
+            promotionRecycler.setHasFixedSize(true);
+            promotionRecycler.setLayoutManager(new LinearLayoutManager(mContext));
+            adapter = new PromotionCashbackAdapter(cashbackeyArrayList,mContext,font_color);
+            promotionRecycler.setAdapter(adapter);
+            promotionRecycler.setNestedScrollingEnabled(false);
+
+
+        }else{
+            ll_promocashback.setVisibility(View.GONE);
+        }
+
+
 
         if (!promoImage.equalsIgnoreCase("")){
             Picasso.get()
@@ -55,23 +95,11 @@ public class PromotionDescriptionActivity extends BaseActivity {
         }
         tvTitle.setText(title);
         tvDescription.setText(description);
-        tvOfferExpireDate.setText(DateOperations.parseExpiryDateChange(expiryDate));
-        tvMaxPromo.setText(""+discountMax);
-        tvRideArea.setText(""+rideArea);
-        tvRideLeft.setText(usedPromo+"/"+perUserLimit);
 
         relMaster.setBackgroundColor(Color.parseColor(bg_color));
+        ll_promocashback.setBackgroundColor(Color.parseColor(bg_color));
         tvTitle.setTextColor(Color.parseColor(font_color));
         tvDescription.setTextColor(Color.parseColor(font_color));
-        tvOfferExpireDate.setTextColor(Color.parseColor(font_color));
-        tvMaxPromo.setTextColor(Color.parseColor(font_color));
-        tvRideArea.setTextColor(Color.parseColor(font_color));
-        tvRideLeft.setTextColor(Color.parseColor(font_color));
-        lblMaxPromo.setTextColor(Color.parseColor(font_color));
-        lblExpiryDate.setTextColor(Color.parseColor(font_color));
-        lblRideLeft.setTextColor(Color.parseColor(font_color));
-        lblRideArea.setTextColor(Color.parseColor(font_color));
-        lblRideArea.setTextColor(Color.parseColor(font_color));
         setGradientColors(Color.parseColor(font_color));
 
     }
@@ -87,19 +115,13 @@ public class PromotionDescriptionActivity extends BaseActivity {
 
     private void init(){
 
+        promotionRecycler = findViewById(R.id.promotionRecycler);
+        ll_promocashback = findViewById(R.id.ll_promocashback);
         relMaster = findViewById(R.id.relMaster);
         imgCoupon = findViewById(R.id.imgCoupon);
         tvTitle = findViewById(R.id.tvTitle);
         tvDescription = findViewById(R.id.tvDescription);
-        tvMaxPromo = findViewById(R.id.tvMaxPromo);
-        tvOfferExpireDate = findViewById(R.id.tvOfferExpireDate);
-        tvRideLeft = findViewById(R.id.tvRideLeft);
-        tvRideArea = findViewById(R.id.tvRideArea);
         rr_backView = findViewById(R.id.rr_backView);
-        lblRideArea = findViewById(R.id.lblRideArea);
-        lblRideLeft = findViewById(R.id.lblRideLeft);
-        lblExpiryDate = findViewById(R.id.lblExpiryDate);
-        lblMaxPromo = findViewById(R.id.lblMaxPromo);
         btnOk = findViewById(R.id.btnOk);
         btnOk.setOnClickListener(new View.OnClickListener() {
             @Override

@@ -149,6 +149,19 @@ public class Promotion {
     @Expose
     private String promoText;
 
+
+    @SerializedName("cashbackeyList")
+    @Expose
+    private List<Cashbackey> cashbackeyList;
+
+    public List<Cashbackey> getCashbackeyList() {
+        return cashbackeyList;
+    }
+
+    public void setCashbackeyList(List<Cashbackey> cashbackeyList) {
+        this.cashbackeyList = cashbackeyList;
+    }
+
     public Integer getPromoId() {
         return promoId;
     }

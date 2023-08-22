@@ -12,15 +12,25 @@ import java.util.Locale;
 
 import com.inride.android.R;
 import com.inride.android.common.Preferences;
+import com.squareup.picasso.Picasso;
+
+import de.hdodenhof.circleimageview.CircleImageView;
 
 
 public class LoginActivity extends AppCompatActivity {
-
+    CircleImageView circleImageView;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ChangeLang();
         setContentView(R.layout.activity_choose_login);
+        circleImageView = findViewById(R.id.image_setup);
+
+        Picasso.get()
+                .load(R.color.grey_light_text)
+                .error(R.color.grey_light_text)
+                .placeholder(R.color.grey_light_text)
+                .into(circleImageView);
 
     }
     private void ChangeLang(){

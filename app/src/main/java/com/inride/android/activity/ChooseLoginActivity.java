@@ -83,6 +83,10 @@ public class ChooseLoginActivity extends BaseActivity {
                 bottomSheetCountryDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
             }
         });
+        Picasso.get()
+                .load(R.color.grey_light_text)
+                .error(R.color.grey_light_text)
+                .into(image_setup);
 
         callDynamicImage();
     }
@@ -117,15 +121,15 @@ public class ChooseLoginActivity extends BaseActivity {
                                     JSONObject mDataOperatorParam = mData.getJSONObject("operatorParam");
                                     Picasso.get()
                                             .load(mDataOperatorParam.getString("param_value"))
-                                            .error(R.color.background)
-                                            .placeholder(R.color.background)
+                                            .error(R.color.grey_light_text)
+                                            .placeholder(R.color.grey_light_text)
                                             .into(image_setup);
                                     tvComfort.setText(mDataOperatorParam.getString("comments"));
                                     tvSetUpProfile.setText(mDataOperatorParam.getString("label"));
                                 }else{
                                     Picasso.get()
-                                            .load(R.color.background)
-                                            .error(R.color.background)
+                                            .load(R.color.grey_light_text)
+                                            .error(R.color.grey_light_text)
                                             .into(image_setup);
                                 }
                             }else  if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -147,8 +151,8 @@ public class ChooseLoginActivity extends BaseActivity {
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         shimmerImage.setVisibility(View.GONE);
                         Picasso.get()
-                                .load(R.color.background)
-                                .error(R.color.background)
+                                .load(R.color.grey_light_text)
+                                .error(R.color.grey_light_text)
                                 .into(image_setup);
                         t.printStackTrace();
                         if (!isDialodShow()){
@@ -159,8 +163,8 @@ public class ChooseLoginActivity extends BaseActivity {
             }
             catch (Exception e) {
                 Picasso.get()
-                        .load(R.color.background)
-                        .error(R.color.background)
+                        .load(R.color.grey_light_text)
+                        .error(R.color.grey_light_text)
                         .into(image_setup);
                 shimmerImage.setVisibility(View.GONE);
                 e.printStackTrace();
@@ -168,8 +172,8 @@ public class ChooseLoginActivity extends BaseActivity {
         } else
         {
             Picasso.get()
-                    .load(R.color.background)
-                    .error(R.color.background)
+                    .load(R.color.grey_light_text)
+                    .error(R.color.grey_light_text)
                     .into(image_setup);
             shimmerImage.setVisibility(View.GONE);
         }
