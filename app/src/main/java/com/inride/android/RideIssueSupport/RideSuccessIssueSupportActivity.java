@@ -19,6 +19,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.google.gson.Gson;
 
 import org.json.JSONException;
@@ -52,7 +53,7 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
     RelativeLayout relativeLayoutCallDriver;
     Context mContext = this;
     private ApiInterface apiInterface;
-    ProgressBar pdLoading;
+    LottieAnimationView pdLoading;
     RelativeLayout rr_backView;
     TextView tvToolbarTitle;
     private BroadcastReceiver mReciever = null;
@@ -91,7 +92,7 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
         String supportID = in.getStringExtra("supportID");
         String date = in.getStringExtra("date");
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
-        pdLoading = (ProgressBar)  findViewById(R.id.pdLoading);
+        pdLoading = (LottieAnimationView)  findViewById(R.id.pdLoading);
 
 
 

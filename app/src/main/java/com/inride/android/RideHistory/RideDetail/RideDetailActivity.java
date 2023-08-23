@@ -24,6 +24,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.gms.maps.CameraUpdate;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
@@ -75,7 +76,7 @@ public class RideDetailActivity extends BaseActivity {
     TextView   textViewDetailsValue;
     TextView buttonneedHelp;
     TextView tvPickup2,textPickupTime,tvDropLoc,textDropTime;
-    ProgressBar pdLoading;
+    LottieAnimationView pdLoading;
     private ApiInterface apiInterface;
     String engagementID,status;
     LinearLayout ll_PaymentModeView;
@@ -104,7 +105,7 @@ public class RideDetailActivity extends BaseActivity {
         textDropTime = (TextView) findViewById(R.id.textDropTime);
         ll_PaymentModeView = (LinearLayout) findViewById(R.id.ll_PaymentModeView);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
-        pdLoading = (ProgressBar)  findViewById(R.id.pdLoading);
+        pdLoading = (LottieAnimationView)  findViewById(R.id.pdLoading);
         rr_main = (RelativeLayout)  findViewById(R.id.rr_main);
         rr_backView =   findViewById(R.id.rr_backView);
         rr_menu =   findViewById(R.id.rr_menu);

@@ -192,7 +192,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     View vvBaseLine4;
     SupportMapFragment mapFragment;
     ConstraintLayout slidingLayoutAssigning;
+    ConstraintLayout slidingLayoutSafty;
     BottomSheetBehavior bottomSheetBehavior;
+    BottomSheetBehavior bottomSheetBehaviorSAftyy;
+    ImageView cancel_button;
     RelativeLayout llPaymentMethod;
     View vvBaseLine2;
 
@@ -247,8 +250,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         vvBaseLine2 = findViewById(R.id.vvBaseLine2);
         buttonSafty = findViewById(R.id.buttonSafty);
         slidingLayoutAssigning = findViewById(R.id.slidingLayoutAssigning);
+        slidingLayoutSafty = findViewById(R.id.slidingLayoutSafty);
+        bottomSheetBehaviorSAftyy = BottomSheetBehavior.from(slidingLayoutSafty);
         bottomSheetBehavior = BottomSheetBehavior.from(slidingLayoutAssigning);
         btnCurrentPolyline = findViewById(R.id.btnCurrentPolyline);
+        cancel_button = findViewById(R.id.cancel_button_safty);
         vvCouponCode = findViewById(R.id.vvCouponCode);
         relativeLayoutInRideCoupon = findViewById(R.id.relativeLayoutInRideCoupon);
         textViewInRidePromoName = findViewById(R.id.textViewInRidePromoName);
@@ -400,7 +406,21 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         });  buttonSafty.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                slidingLayoutSafty.setVisibility(View.VISIBLE);
 
+                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
+                bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
+                slidingLayoutAssigning.setVisibility(View.GONE);
+            }
+        });
+
+        cancel_button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_HIDDEN);
+
+                slidingLayoutAssigning.setVisibility(View.VISIBLE);
             }
         });
 
@@ -446,6 +466,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         }
 
+        slidingLayoutAssigning.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+            }
+        });
 
         ll_Chat.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -693,7 +719,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
         driverLatitude = sourceLatitude;
         driverLongitude = sourceLongitude;
-         mMap.setPadding(10, 0, 0,400);
+        mMap.setPadding(10, 0, 0,400);
 
         LatLng driverLatLng = new LatLng(lastEngagementInfo.getCurrentLocationLatitude(),lastEngagementInfo.getCurrentLocationLongitude());
 
@@ -899,7 +925,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
 
 
-     }
+    }
 
 
     private void dialogCancelRide(boolean s) {
@@ -1679,7 +1705,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         Log.e("ClearMarker","clear");
         for (Marker marker : markersCustomers) {
             if(marker.getTag() != null && !marker.getTag().toString().equals("driverMarker"))
-              marker.remove();
+                marker.remove();
         }
         markersCustomers.clear();
     }

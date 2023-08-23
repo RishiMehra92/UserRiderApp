@@ -635,7 +635,12 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						message1 = jObj.getString("message");
 						notificationManager(this, title, "" + message1, playSound);
 
-					} else if (PushFlags.NO_DRIVERS_AVAILABLE.getOrdinal() == flag) {
+					} else if (PushFlags.Nitifi.getOrdinal() == flag) {
+
+						message1 = jObj.getString("message");
+						notificationManager(this, title, "" + message1, playSound);
+
+					}else if (PushFlags.NO_DRIVERS_AVAILABLE.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","NO_DRIVERS_AVAILABLE :");
 					} else if (PushFlags.CHANGE_STATE.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","CHANGE_STATE :");

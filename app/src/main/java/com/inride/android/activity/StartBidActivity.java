@@ -3,6 +3,7 @@ package com.inride.android.activity;
 import static com.inride.android.fcm.NotificationConstant.KEY_FLAG;
 import static com.inride.android.fcm.NotificationConstant.KEY_MESSAGE;
 
+import android.animation.ObjectAnimator;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.app.NotificationManager;
@@ -19,6 +20,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
@@ -26,7 +28,10 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -103,6 +108,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
     PolylineOptions pathToDropLocationPolylineOptions;
     Polyline pathToDropLocationPolyline;
+    LatLngBounds.Builder builder;
 
     double sourceLatitude = 0.0;
     double destinationLatitude = 0.0;
@@ -126,6 +132,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     Timer timerDriver;
     TimerTask driverTimerTaskETA;
     int isGetMoreDriverVisible = 0;
+    int isGetMoreDriverVisibleTimerCountDown = 30;
     Dialog getMoreOfferDialog;
     UserCurrentStatus userCurrentStatus;
 
@@ -134,6 +141,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     LinearProgressIndicator progressindicator;
     RelativeLayout llShowTost;
     TextView tvTostTitle;
+    RelativeLayout relative;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -164,7 +172,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         tvDecrease = findViewById(R.id.tvDecrease);
         tvTostTitle = findViewById(R.id.tvTostTitle);
         llShowTost = (RelativeLayout) findViewById(R.id.llShowTost);
-
+        relative = (RelativeLayout) findViewById(R.id.relative);
 
 
 
@@ -318,10 +326,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         });
 
 
-
-
-
-        }
+    }
 
 
 
@@ -383,6 +388,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             if(jObj.getInt("flag") == 200){
                                 timerDriver = new Timer();
                                 isGetMoreDriverVisible = 0;
+                                isGetMoreDriverVisibleTimerCountDown=30;
                                 displayDriverDialog();
                                 Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
 
@@ -435,10 +441,14 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
     DriverListAdapter driverListAdapter;
     Dialog driverListDialog;
+    ProgressBar progressBar;
+    TextView progressBartxt_timer;
+    RelativeLayout rr_timerView;
     boolean isDriverListShow = false;
     LottieAnimationView loadingAnimation ;
 
     public void displayDriverDialog(){
+        relative.setVisibility(View.GONE);
         driverListDialog = new Dialog(mContext, R.style.Theme_Dialog);
         driverListDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         driverListDialog.setContentView(R.layout.dialog_driver_list);
@@ -472,7 +482,14 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             setMapRipple();
         driverListDialog.show();
 
+
+
+        progressBar = (ProgressBar) driverListDialog.findViewById(R.id.progressBar);
+        progressBartxt_timer = (TextView) driverListDialog.findViewById(R.id.progressBartxt_timer);
+        rr_timerView = (RelativeLayout) driverListDialog.findViewById(R.id.rr_timerView);
+
         checkDriverList();
+
 
     }
 
@@ -512,18 +529,43 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     }
 
     public void checkDriverList(){
+
+        progressBartxt_timer.setText(""+30);
         driverTimerTaskETA =  new TimerTask() {
             @Override
             public void run() {
                 Log.e("TImerrrrr",isGetMoreDriverVisible+"");
                 if(rideRequestDriverLists != null && rideRequestDriverLists.size()==0){
+
+
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                          //  loadingAnimation.setVisibility(View.VISIBLE);
+                            //  loadingAnimation.setVisibility(View.VISIBLE);
                             progressindicator.setVisibility(View.VISIBLE);
+                            rr_timerView .setVisibility(View.VISIBLE);
+
+                            isGetMoreDriverVisibleTimerCountDown = isGetMoreDriverVisibleTimerCountDown - 1;
+                            if(isGetMoreDriverVisibleTimerCountDown >= 1){
+                                if(driverListDialog != null){
+                                    //callCancelRequest(3);
+                                    progressBartxt_timer.setText("" + isGetMoreDriverVisibleTimerCountDown);
+                                    progressBar.setProgress(isGetMoreDriverVisibleTimerCountDown);
+                                }
+                            }
+                            else if (isGetMoreDriverVisibleTimerCountDown == 0) {
+                                progressBartxt_timer.setText("" + isGetMoreDriverVisibleTimerCountDown);
+                                progressBar.setProgress(isGetMoreDriverVisibleTimerCountDown);
+                                rr_timerView.setVisibility(View.GONE);
+                                progressBartxt_timer.setText("30");
+                            }
+
                         }
                     });
+
+
+
+
                     isGetMoreDriverVisible = isGetMoreDriverVisible + 1;
                     if(isGetMoreDriverVisible > 30){
                         if(driverListDialog != null){
@@ -533,17 +575,27 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             driverListDialog.dismiss();
                             isDriverListShow = false;
                             runOnUiThread(() -> getMoreOfferDialog() );
+
                         }
                     }
+
+
+
+
+
                 }else{
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                           // loadingAnimation.setVisibility(View.GONE);
+                            // loadingAnimation.setVisibility(View.GONE);
                             progressindicator.setVisibility(View.GONE);
+                            rr_timerView.setVisibility(View.GONE);
+                            progressBartxt_timer.setText("30");
                         }
                     });
                     if(rideRequestDriverLists != null && rideRequestDriverLists.size()>0){
+
+
                         for (int i=0;i<rideRequestDriverLists.size();i++){
                             int finalProgress = rideRequestDriverLists.get(i).getDriverTimer() - 1;
                             rideRequestDriverLists.get(i).setDriverTimer(finalProgress);
@@ -564,6 +616,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         });
                     }
                     isGetMoreDriverVisible = 0;
+                    isGetMoreDriverVisibleTimerCountDown = 30;
                 }
             }
         };
@@ -586,6 +639,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     public void cancelDriverETATime() {
         try {
             if (driverTimerTaskETA != null) {
+                rr_timerView.setVisibility(View.GONE);
+                progressBartxt_timer.setText("30");
+
                 driverTimerTaskETA.cancel();
                 driverTimerTaskETA = null;
             }
@@ -627,6 +683,22 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
 
     public void getMoreOfferDialog(){
+
+
+        final Handler handler = new Handler(Looper.getMainLooper());
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (mMap!=null){
+                    mMap.setPadding(150, 290, 150, 920);
+                    Log.e("Google-Animater", "11");
+                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+
+                }
+            }
+        }, 3000);
+
+        relative.setVisibility(View.GONE);
         getMoreOfferDialog = new Dialog(mContext, R.style.Theme_DialogNew);
         getMoreOfferDialog.setContentView(R.layout.more_offer_dialog);
 
@@ -648,6 +720,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 getMoreOfferDialog.dismiss();
                 getMoreOfferDialog.cancel();
                 callCancelRequest(5);
+                relative.setVisibility(View.VISIBLE);
+                mMap.setPadding(150, 290, 150, 600);
+                Log.e("Google-Animater", "11");
+                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+
             }
         });
 
@@ -668,6 +745,16 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 cancelDriverETATime();
                 getMoreOfferDialog.dismiss();
                 getMoreOfferDialog.cancel();
+                relative.setVisibility(View.VISIBLE);
+                if (mMap!=null){
+
+
+                    mMap.setPadding(150, 290, 150, 600);
+                    Log.e("Google-Animater", "11");
+                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+
+
+                }
                 //callApiStartBid();
             }
         });
@@ -1053,7 +1140,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                                 }
                                                 pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
 
-                                                LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                builder = new LatLngBounds.Builder();
                                                 builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
                                                 int bottom = 50;

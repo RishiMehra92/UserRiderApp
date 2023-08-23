@@ -1415,7 +1415,7 @@
     <string name="recemmend_try_again">We recommend you increase fare or try again</string>
     <string name="get_more_offer">Get more offers</string>
     <string name="changes_fare">Change Fare</string>
-    <string name="looking_for_drivers">Looking for Driver...</string>
+    <string name="looking_for_drivers">Looking for Driver</string>
 
 
     <string name="delete_account_ask">Delete your InRide account permanently?</string>

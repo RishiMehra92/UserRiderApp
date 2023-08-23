@@ -1157,7 +1157,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llNoRegionFound.setVisibility(View.GONE);
                     //openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
 
-                    showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                   // showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                    showBottomSheetDialog2(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
                 }
             }
         });
@@ -5024,7 +5025,251 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llamount.setVisibility(View.VISIBLE);
         updateDriverMarker();
     }
+    public void showBottomSheetDialog2(Region mRegionObj,String currency) {
+        CoordinatorLayout layout_offerfare= findViewById(R.id.layout_offerfare);
+        ConstraintLayout slidingLayoutOfferFare= findViewById(R.id.slidingLayoutOfferFare);
+        BottomSheetBehavior behaviorOffer = BottomSheetBehavior.from(slidingLayoutOfferFare);
+        behaviorOffer.setState(BottomSheetBehavior.STATE_EXPANDED);
+        layout_offerfare.setVisibility(View.VISIBLE);
+        Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
+        EditText etOfferPrice=findViewById(R.id.etOfferPrice_view);
+        etOfferPrice.requestFocus();
+        com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+        TextView buttonConfirmRequest= findViewById(R.id.buttonConfirmRequest_v);
+        TextView tvLoading= findViewById(R.id.tvLoading);
+        TextView tvCurrency= findViewById(R.id.tvCurrency);
+        TextView lblRecemeded= findViewById(R.id.lblRecemeded);
+        TextView lblOfferReason= findViewById(R.id.lblOfferReason);
+        ImageView imgCollepseOfferSheet= findViewById(R.id.imgCollepseOfferSheet);
+        LinearLayout llOfferPrice= findViewById(R.id.llOfferPrice);
 
+        isOfferFareShow = true;
+        Gson gson = new GsonBuilder().create();
+        BiddingText biddingText  = gson.fromJson(Preferences.get(mContext, Preferences.BID_MESAGE), new TypeToken<BiddingText>() {
+        }.getType());
+
+        lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+        lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+
+        tvCurrency.setText(currency);
+        etOfferPrice.setText(mRegionObj.getMinFare()+"");
+        etOfferPrice.requestFocus();
+        etOfferPrice.setSelection(etOfferPrice.getText().length());
+
+        imgCollepseOfferSheet.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                isOfferFareShow = false;
+                gofromfindDriver = 0;
+                behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+            }
+        });
+
+        llOfferPrice.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+                etOfferPrice.requestFocus();
+            }
+        });
+
+        KeyboardVisibilityEvent.setEventListener(this, new KeyboardVisibilityEventListener() {
+
+            @Override
+            public void onVisibilityChanged(boolean isOpen) {
+
+                if (isOpen){
+
+                }
+                else{
+                    isOfferFareShow = false;
+                    behaviorOffer.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                }
+            }
+        });
+
+
+        buttonConfirmRequest.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(!etOfferPrice.getText().toString().equals("")){
+                    buttonConfirmRequest.setVisibility(View.GONE);
+                    tvLoading.setVisibility(View.VISIBLE);
+                    gofromfindDriver =0;
+                    double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
+                    if(mRegionObj.getMinFare() <= enteredFare){
+
+                        if(mRegionObj.getMaxFare() < enteredFare){
+                            Log.e("1","1");
+                            // com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+                            lblRecemeded.setText(biddingText.getMaxFareError().getTitle());
+                            lblOfferReason.setText(biddingText.getMaxFareError().getDesc());
+                            lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
+
+                            buttonConfirmRequest.setVisibility(View.VISIBLE);
+                            tvLoading.setVisibility(View.GONE);
+
+                        }else{
+                            Log.e("1","1");
+                            com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+                            etOfferPrice.clearFocus();
+
+                            //call aman
+                            if(mRegionObj != null){
+
+                                int cancelTime = 0;
+                                int cancelAmount = 0;
+                                if(mRegionObj.getCancel_threshold_time() != null){
+                                    cancelTime = mRegionObj.getCancel_threshold_time();
+                                }
+                                if(mRegionObj.getCancellation_charges() != null){
+                                    cancelAmount = mRegionObj.getCancellation_charges();
+                                }
+                                if (cancelTime==0){
+                                    Preferences.save(mContext,Preferences.CANCELATION_TIME, "0");
+                                    Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, "0");
+                                }else{
+                                    Preferences.save(mContext,Preferences.CANCELATION_TIME, ""+cancelTime);
+                                    Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, ""+cancelAmount);
+                                }
+                            }
+
+                            callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading,behaviorOffer);
+                            //openFareErrorAndRequest(mRegionObj,currency);
+                            lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+                            lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+
+                            lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
+                            lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
+                        }
+
+                    }else{
+
+                        lblRecemeded.setText(biddingText.getMinFareError().getTitle()+" "+mCurrency+""+mRegionObj.getFare());
+                        lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
+
+                        SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                        String greyColor = biddingText.getMinFareError().getDesc();
+                        SpannableString redSpannable= new SpannableString(greyColor);
+                        redSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.enter_code)), 0, greyColor.length(), 0);
+                        builder.append(redSpannable);
+
+                        String pinkNew = " "+mCurrency+""+mRegionObj.getMinFare();
+                        SpannableString whiteSpannable= new SpannableString(pinkNew);
+                        whiteSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pink_new)), 0, pinkNew.length(), 0);
+                        builder.append(whiteSpannable);
+
+                        lblOfferReason.setText(builder, TextView.BufferType.SPANNABLE);
+
+                        buttonConfirmRequest.setVisibility(View.VISIBLE);
+                        tvLoading.setVisibility(View.GONE);
+
+                        Log.e("12","12");
+                        //openFareErrorAndRequest(mRegionObj,currency);
+                    }
+                    slidingLayoutConfirm.setVisibility(View.VISIBLE);
+                    whereToLayout.setVisibility(View.VISIBLE);
+                    imgCurrentLocation.setVisibility(View.VISIBLE);
+                    google_logo.setVisibility(View.VISIBLE);
+                }
+            }
+        });
+
+        behaviorOffer.removeBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+
+
+                if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+                    isOfferFareShow = false;
+                    gofromfindDriver = 0;
+                    behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                    isOfferFareShow = true;
+
+                }
+
+            }
+
+            @Override
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+
+
+                if (slideOffset > 0.8) {
+                    etOfferPrice.requestFocus();
+                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+                } else if (slideOffset > 0.7) {
+                    etOfferPrice.requestFocus();
+                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                } else if (slideOffset > 0.6) {
+                    etOfferPrice.requestFocus();
+                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+                } else if (slideOffset > 0.5) {
+
+                } else if (slideOffset > 0.4) {
+                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                } else if (slideOffset > 0.2) {
+                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                } else if (slideOffset == 0.0) {
+                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                }
+            }
+        });
+
+  behaviorOffer.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+
+
+                if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+                    isOfferFareShow = false;
+                    gofromfindDriver = 0;
+                    behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                    isOfferFareShow = true;
+
+                }
+
+            }
+
+            @Override
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+
+
+                if (slideOffset > 0.8) {
+                    etOfferPrice.requestFocus();
+                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+                } else if (slideOffset > 0.7) {
+                    etOfferPrice.requestFocus();
+                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                } else if (slideOffset > 0.6) {
+                    etOfferPrice.requestFocus();
+                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+                } else if (slideOffset > 0.5) {
+
+                } else if (slideOffset > 0.4) {
+                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                } else if (slideOffset > 0.2) {
+                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                } else if (slideOffset == 0.0) {
+                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                }
+            }
+        });
+
+
+    }
     public void showBottomSheetDialog(Region mRegionObj,String currency) {
 
         bottomSheetDialog = new BottomSheetDialog(this);
@@ -5155,7 +5400,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 }
                             }
 
-                            callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
+                       //     callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
                             //openFareErrorAndRequest(mRegionObj,currency);
                             lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
                             lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
@@ -5388,7 +5633,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
          isOfferFareShow = true;
      }
  */
-    private void callApiStartBid(Region mRegionObj,Double enteredAmount,TextView buttonConfirmRequest,TextView tvLoading) {
+    private void callApiStartBid(Region mRegionObj,Double enteredAmount,TextView buttonConfirmRequest,TextView tvLoading,BottomSheetBehavior behaviorOffer) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -5425,7 +5670,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             JSONObject jObj = new JSONObject(response.body().toString());
                             if(jObj.getInt("flag") == 200){
                                 //dialogOffer.dismiss();
-
+                                behaviorOffer.setState(BottomSheetBehavior.STATE_COLLAPSED);
                                 JSONObject mJSonObj = jObj.getJSONObject("data");
                                 sessionId = mJSonObj.getInt("session_id");
 
@@ -5449,7 +5694,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
                                 startActivity(i);
-                                bottomSheetDialog.dismiss();
+                               // bottomSheetDialog.dismiss();
                                 Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
                             }
 

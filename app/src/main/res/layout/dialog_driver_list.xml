@@ -24,33 +24,67 @@
 
           <RelativeLayout
               android:layout_width="match_parent"
-              android:layout_height="wrap_content"
+              android:layout_height="55dp"
               android:background="@color/white">
 
+
+
+
                <TextView
+                   android:id="@+id/txt_looking"
                    android:layoutDirection="locale"
                    android:layout_width="wrap_content"
                    android:layout_height="wrap_content"
                    android:layout_alignParentStart="true"
-                   android:layout_marginTop="@dimen/_5sdp"
                    android:fontFamily="@font/ubermovetextsemibold"
                    android:text="@string/looking_for_drivers"
                    android:textColor="@color/black"
-                   android:padding="@dimen/_10sdp"
+                  android:layout_marginStart="10dp"
+                   android:layout_centerVertical="true"
                    android:textSize="@dimen/_15sdp">
 
                </TextView>
+
+               <RelativeLayout
+                   android:id="@+id/rr_timerView"
+                   android:layout_toEndOf="@+id/txt_looking"
+                   android:layout_width="wrap_content"
+                   android:layout_centerVertical="true"
+                   android:layout_height="55dp">
+
+                    <ProgressBar
+                        android:id="@+id/progressBar"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="40dp"
+                        android:layout_height="match_parent"
+                        android:layout_centerInParent="true"
+                        android:background="@drawable/circel_timer_shape"
+                        android:max="30"
+                        android:progress="30"
+                        android:progressDrawable="@drawable/circel_timer" />
+
+                    <TextView
+                        android:id="@+id/progressBartxt_timer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerInParent="true"
+                        android:fontFamily="@font/ubermovetextmedium"
+                        android:text="30"
+                        android:textSize="10dp"
+                        android:textColor="@color/black" />
+               </RelativeLayout>
 
                <TextView
                    android:id="@+id/tvCancelRequestRide"
                    android:layout_width="wrap_content"
                    android:layout_height="wrap_content"
                    android:layout_alignParentEnd="true"
-                   android:layout_marginTop="@dimen/_5sdp"
                    android:fontFamily="@font/ubermovetextsemibold"
                    android:layoutDirection="locale"
-                   android:padding="@dimen/_10sdp"
+                   android:layout_centerVertical="true"
+                   android:padding="@dimen/_5sdp"
                    android:text="@string/cancel_request"
+                   android:layout_marginEnd="5dp"
                    android:textColor="@color/red_new"
                    android:textSize="@dimen/_15sdp">
 
@@ -80,14 +114,14 @@
 
      <com.airbnb.lottie.LottieAnimationView
          android:id="@+id/loadingAnimation"
-         android:layout_width="@dimen/_100sdp"
-         android:layout_height="@dimen/_100sdp"
+         android:layout_width="50dp"
+         android:layout_height="50dp"
          android:layout_centerInParent="true"
          android:layout_gravity="center"
          app:lottie_autoPlay="true"
          app:lottie_loop="true"
          android:visibility="gone"
-         app:lottie_rawRes="@raw/loading_driver" />
+         app:lottie_rawRes="@raw/pink" />
 
 
 

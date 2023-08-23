@@ -32,14 +32,14 @@
 
             <com.airbnb.lottie.LottieAnimationView
                 android:id="@+id/pdLoading"
-                android:layout_width="@dimen/_300sdp"
-                android:layout_height="@dimen/_100sdp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:layout_centerInParent="true"
                 android:layout_gravity="center"
                 android:visibility="gone"
                 app:lottie_autoPlay="true"
                 app:lottie_loop="true"
-                app:lottie_rawRes="@raw/loading">
+                app:lottie_rawRes="@raw/pink">
 
             </com.airbnb.lottie.LottieAnimationView>
 
@@ -179,45 +179,47 @@
                 android:visibility="gone" />
 
 
-            <RelativeLayout
-                android:id="@+id/btnPhoneLogin"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_alignParentBottom="true"
-                android:layout_centerHorizontal="true"
-                android:layout_marginStart="@dimen/_20sdp"
-                android:layout_marginTop="@dimen/_40sdp"
-                android:layout_marginEnd="@dimen/_20sdp"
-                android:layout_marginBottom="@dimen/_25sdp"
-                android:background="@drawable/button_capsule"
-
-                >
-
-                <TextView
-                    android:id="@+id/txt_continue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_centerInParent="true"
-                    android:fontFamily="@font/ubermovetextbold"
-                    android:layoutDirection="locale"
-                    android:text="@string/continue_text"
-                    android:textColor="@color/white"
-                    android:textSize="@dimen/_16sdp"
-                    android:visibility="visible" />
-
-                <ProgressBar
-                    android:id="@+id/pdLoading_view"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:foregroundGravity="center"
-                    android:visibility="gone"
-                    android:theme="@style/progressBarWhite"
-                    android:layout_centerInParent="true"/>
 
 
-            </RelativeLayout>
 
 
+
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:id="@+id/btnPhoneLogin"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_alignParentBottom="true"
+            android:layout_centerHorizontal="true"
+            android:layout_marginStart="@dimen/_20sdp"
+            android:layout_marginTop="@dimen/_40sdp"
+            android:layout_marginEnd="@dimen/_20sdp"
+            android:layout_marginBottom="@dimen/_25sdp"
+            android:background="@drawable/button_capsule"
+
+            >
+
+            <TextView
+                android:id="@+id/txt_continue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layoutDirection="locale"
+                android:text="@string/continue_text"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_16sdp"
+                android:visibility="visible" />
+
+            <ProgressBar
+                android:id="@+id/pdLoading_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:foregroundGravity="center"
+                android:visibility="gone"
+                android:theme="@style/progressBarWhite"
+                android:layout_centerInParent="true"/>
 
 
         </RelativeLayout>

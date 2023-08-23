@@ -308,7 +308,7 @@ public interface ApiInterface {
     Call<LocChangeModel> addDropLocation(@FieldMap Map<String, String> params);
 
     @GET("/v8/general/operater-settings?device_type=1")
-    Call<JsonObject> getOperatingSetting( );
+    Call<JsonObject> getOperatingSetting(@Query("locale") String address);
 
     @FormUrlEncoded
     @POST("/v8/city/get_settings")

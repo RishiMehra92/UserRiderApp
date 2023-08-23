@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -18,10 +19,13 @@ import android.widget.Toast;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.gson.JsonObject;
+import com.inride.android.HomeUtil;
+import com.inride.android.LocaleHelper;
 import com.inride.android.NewSchedule.ScheduleConfirmRequestActivity;
 import com.inride.android.mydialog.BottomSheetCountryDialog;
 import com.inride.android.mydialog.BottomSheetNoRegionDialog;
 import com.inride.android.retrofit.ApiResponseFlags;
+import com.inride.android.retrofit.Constants;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONObject;
@@ -32,6 +36,8 @@ import com.inride.android.activity.Login.LoginMobileActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
+
+import java.util.HashMap;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 import retrofit2.Call;
@@ -103,9 +109,9 @@ public class ChooseLoginActivity extends BaseActivity {
     public void callDynamicImage( ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-
+                String lang = LocaleHelper.getLanguage(MyApplication.getInstance());
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-                Call<JsonObject> resultCall = apiInterface.getOperatingSetting();
+                Call<JsonObject> resultCall = apiInterface.getOperatingSetting(lang);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

@@ -56,7 +56,7 @@ public class TicketListActivity extends BaseActivity {
     RecyclerView rvTickets;
     TextView noTicketFound;
     RelativeLayout rr_backView;
-    ProgressBar pd_loading;
+    LottieAnimationView pd_loading;
     ApiInterface apiInterface;
     TicketListAdapter ticketListAdapter;
     TextView tvToolbarTitle;

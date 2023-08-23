@@ -685,13 +685,13 @@
 
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/pd_loading"
-        android:layout_width="@dimen/_300sdp"
-        android:layout_height="@dimen/_100sdp"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
         android:layout_centerInParent="true"
         app:lottie_loop="true"
         android:visibility="gone"
         app:lottie_autoPlay="true"
-        app:lottie_rawRes="@raw/loading"
+        app:lottie_rawRes="@raw/pink"
         android:layout_gravity="center"
         >
 

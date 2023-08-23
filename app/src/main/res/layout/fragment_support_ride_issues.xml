@@ -7,6 +7,7 @@
     android:fitsSystemWindows="true"
     android:background="@color/white"
     android:orientation="vertical"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layoutDirection="locale"
     android:splitMotionEvents="false">
 
@@ -86,15 +87,16 @@
 
     </LinearLayout>
 
-
-    <ProgressBar
+    <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/pdLoading"
-        android:layout_width="60dp"
-        android:layout_height="60dp"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_marginTop="20dp"
         android:layout_centerInParent="true"
-        android:tag="@string/dont_touch_me"
+        app:lottie_loop="true"
         android:visibility="gone"
-        android:layout_gravity="center"
-        android:theme="@style/progressBarBlue"
-        />
+        app:lottie_autoPlay="true"
+        app:lottie_rawRes="@raw/pink"
+        android:layout_gravity="center"/>
+
 </RelativeLayout>

@@ -19,6 +19,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -57,7 +58,7 @@ import retrofit2.Response;
 
 public class SupportRideIssuesActivity extends BaseActivity {
 
-    ProgressBar pdLoading;
+    LottieAnimationView pdLoading;
     private ApiInterface apiInterface;
     String engagementID,status;
 
@@ -97,7 +98,7 @@ public class SupportRideIssuesActivity extends BaseActivity {
         tvToolbarTitle.setText(mContext.getString(R.string.get_help));
 
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
-        pdLoading = (ProgressBar)  findViewById(R.id.pdLoading);
+        pdLoading = (LottieAnimationView)  findViewById(R.id.pdLoading);
 
         linearLayoutRideShortInfo = (LinearLayout)  findViewById(R.id.linearLayoutRideShortInfo);
     //    cvRoot = (CardView)  findViewById(R.id.cvRoot);

@@ -134,11 +134,14 @@
         <include layout="@layout/map_icon_show" />
         <include layout="@layout/layout_home_activity_initial"/>
         <include layout="@layout/layout_find_driver" />
+
         <include layout="@layout/layout_place_picker"
             android:layout_height="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/relInternet"
             android:layout_width="match_parent"/>
+
+        <include layout="@layout/layout_offer_fare_view" />
     </androidx.constraintlayout.widget.ConstraintLayout>
     <!--    android:layout_gravity="start"-->
     <com.google.android.material.navigation.NavigationView
