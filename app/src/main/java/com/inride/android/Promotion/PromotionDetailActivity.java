@@ -1,7 +1,10 @@
 package com.inride.android.Promotion;
 
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Color;
 import android.net.ConnectivityManager;
@@ -9,10 +12,13 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.multidex.BuildConfig;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.inride.android.retrofit.ApiResponseFlags;
@@ -38,7 +44,7 @@ import retrofit2.Response;
 
 
 public class PromotionDetailActivity extends BaseActivity {
-    TextView tvCouponCode,tvInviteFriend,tvTitle,tvDescription;
+    TextView tvCouponCode,tvTitle,tvDescription;
     ImageView imgCoupon;
     RelativeLayout rr_backView;
     ProgressBar pdLoading;
@@ -47,6 +53,8 @@ public class PromotionDetailActivity extends BaseActivity {
     RelativeLayout relDynamicColor;
     ShimmerFrameLayout shimmerImage;
     TextView tvToolbarTitle;
+    LinearLayout ll_copyCode;
+    TextView tvInviteFriend;
     private BroadcastReceiver mReciever = null;
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
@@ -75,6 +83,7 @@ public class PromotionDetailActivity extends BaseActivity {
         imgCoupon =   findViewById(R.id.imgCoupon);
         relDynamicColor =   findViewById(R.id.relDynamicColor);
         shimmerImage =   findViewById(R.id.shimmerImage);
+        ll_copyCode =   findViewById(R.id.ll_copyCode);
         shimmerImage.startShimmer();
 
         rr_backView.setOnClickListener(new View.OnClickListener() {
@@ -84,7 +93,43 @@ public class PromotionDetailActivity extends BaseActivity {
             }
         });
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        tvInviteFriend.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String coupen = tvCouponCode.getText().toString();
 
+                if (coupen != null && !coupen.equals("") && !coupen.equals("null")) {
+                    Intent sendIntent = new Intent();
+                    sendIntent.setAction(Intent.ACTION_SEND);
+                    sendIntent.putExtra(Intent.EXTRA_TEXT,
+                            "Hey check out InRide app and use this coupon code to get discount  "+coupen +"  download at: https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID);
+                    sendIntent.setType("text/plain");
+                    startActivity(sendIntent);
+                }else{
+                    Intent sendIntent = new Intent();
+                    sendIntent.setAction(Intent.ACTION_SEND);
+                    sendIntent.putExtra(Intent.EXTRA_TEXT,
+                            "Hey check out InRide app  at: https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID);
+                    sendIntent.setType("text/plain");
+                    startActivity(sendIntent);
+                }
+
+            }
+        });
+        ll_copyCode.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String coupen = tvCouponCode.getText().toString();
+
+                if (coupen != null && !coupen.equals("") && !coupen.equals("null")) {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    ClipData clip = ClipData.newPlainText("label", tvCouponCode.getText().toString());
+                    clipboard.setPrimaryClip(clip);
+                    Toast.makeText(mContext, "" + tvCouponCode.getText().toString(), Toast.LENGTH_SHORT).show();
+                }
+
+            }
+        });
     }
 
     private void getCouponsAndPromotions() {

@@ -282,7 +282,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TabLayout tabsInside;
     LatLng pastLatLngRide, newLatLngRide;
     LatLngBounds.Builder builder;
-     View vvLineinitial12;
+    View vvLineinitial12;
     TextView tvLogs;
     ScrollView scView;
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
@@ -320,6 +320,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     DrawerLayout drawerLayout;
     ImageView menuImgView, menuImgViewForNoInternet;
     int gofromfindDriver = 0;
+    boolean isSingleclick;
     //  ViewPagerAdapter viewPagerAdapter;
     ViewPager2Adapter viewPagerAdapter;
     ViewPager2Adapter viewPagerAdapterInside;
@@ -590,6 +591,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate);
             Log.d("rajuuuuu", currentDate);
             callFetchAddress("1");
+            ShowMarketingPopup();
         } else {
             try {
                 String lastDate = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE);
@@ -1153,12 +1155,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         }
                     }, 3000);
                 }else{
-                    gofromfindDriver = 1;
-                    llNoRegionFound.setVisibility(View.GONE);
-                    //openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
 
-                   // showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
-                    showBottomSheetDialog2(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                    if (!isOfferFareShow){
+                        isOfferFareShow = true;
+                        gofromfindDriver = 1;
+                        llNoRegionFound.setVisibility(View.GONE);
+                        //openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                        // showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                        showBottomSheetDialog2(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+
+                    }
                 }
             }
         });
@@ -2055,48 +2061,46 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
         callHandler();
-
-
-        if (!Preferences.get(mContext, Preferences.POPUP_URL).equals("") &&
-                !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)){
-
-            Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED,true);
-            Dialog dialog=new Dialog(mContext,android.R.style.Theme_Translucent_NoTitleBar);
-            dialog.setContentView(R.layout.popup_from_api);
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-            ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
-            ImageView imgBack=dialog.findViewById(R.id.imgBack);
-            imagefromAPi.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    String url = Preferences.get(mContext, Preferences.GOTO_URL);
-
-                    if (!url.equalsIgnoreCase("")){
-                        Intent intent = new Intent(Intent.ACTION_VIEW);
-                        intent.setData(Uri.parse(url));
-                        startActivity(intent);
-                        new Handler().postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                dialog.dismiss();
-                            }
-                        },600);
-
-
-                    }else {
-                        dialog.dismiss();
-                    }
-
-                }
-            });
-            Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
-            dialog.show();
-        }
-
     }
 
 
+public void ShowMarketingPopup(){
+    if (!Preferences.get(mContext, Preferences.POPUP_URL).equals("") &&
+            !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)){
 
+        Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED,true);
+        Dialog dialog=new Dialog(mContext,android.R.style.Theme_Translucent_NoTitleBar);
+        dialog.setContentView(R.layout.popup_from_api);
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
+        ImageView imgBack=dialog.findViewById(R.id.imgBack);
+        imagefromAPi.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String url = Preferences.get(mContext, Preferences.GOTO_URL);
+
+                if (!url.equalsIgnoreCase("")){
+                    Intent intent = new Intent(Intent.ACTION_VIEW);
+                    intent.setData(Uri.parse(url));
+                    startActivity(intent);
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            dialog.dismiss();
+                        }
+                    },600);
+
+
+                }else {
+                    dialog.dismiss();
+                }
+
+            }
+        });
+        Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
+        dialog.show();
+    }
+}
 
     public void openScheduleDialog() {
         SchedulebottomSheetDialog = new BottomSheetDialog(this);
@@ -2535,7 +2539,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void whereToInitialScreen() {
         //amnchange
-         whereToLayout.setVisibility(View.VISIBLE);
+        whereToLayout.setVisibility(View.VISIBLE);
         menuImgView.setVisibility(View.VISIBLE);
         txt_main_heading.setVisibility(View.VISIBLE);
         relativeFindDriver.setVisibility(View.GONE);
@@ -2754,7 +2758,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if(mDriverList != null && mDriverList.size()>0){
 
                     if(relativeFindDriver.getVisibility() == View.VISIBLE &&
-                         vehiclesRegionAdapter!= null && vehiclesRegionAdapter.getSelectedRegion() != null ){
+                            vehiclesRegionAdapter!= null && vehiclesRegionAdapter.getSelectedRegion() != null ){
                         for (int i = 0; i < mDriverList.size(); i++) {
                             if(mDriverList.get(i).getMarker() != null){
                                 mDriverList.get(i).getMarker().remove();
@@ -4626,7 +4630,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }
                                 }else{
                                     Log.e("InsideLoopp","1");
-                                     for (int i = 0; i < mDriverList.size(); i++) {
+                                    for (int i = 0; i < mDriverList.size(); i++) {
                                         if(Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), mDriverList.get(i).getVehicleType())){
                                             Log.e("InsideLoopp","2");
                                             for (int j = 0; j < response.body().getDrivers().size(); j++) {
@@ -4828,7 +4832,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public Marker addSourceSetOnMapMarker(GoogleMap map, LatLng latLng) {
 
         MarkerOptions markerOptions = new MarkerOptions().position(latLng)
-                 .icon(bitmapDescriptorFromVector(mContext,R.drawable.ic_setmap_source));
+                .icon(bitmapDescriptorFromVector(mContext,R.drawable.ic_setmap_source));
 
         return map.addMarker(markerOptions);
 
@@ -5178,52 +5182,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-        behaviorOffer.removeBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
-            @Override
-            public void onStateChanged(@NonNull View bottomSheet, int newState) {
 
-
-                if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-                    isOfferFareShow = false;
-                    gofromfindDriver = 0;
-                    behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
-                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    isOfferFareShow = true;
-
-                }
-
-            }
-
-            @Override
-            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
-
-
-                if (slideOffset > 0.8) {
-                    etOfferPrice.requestFocus();
-                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
-                } else if (slideOffset > 0.7) {
-                    etOfferPrice.requestFocus();
-                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
-
-                } else if (slideOffset > 0.6) {
-                    etOfferPrice.requestFocus();
-                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
-                } else if (slideOffset > 0.5) {
-
-                } else if (slideOffset > 0.4) {
-                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
-
-                } else if (slideOffset > 0.2) {
-                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
-
-                } else if (slideOffset == 0.0) {
-                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
-
-                }
-            }
-        });
-
-  behaviorOffer.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+        behaviorOffer.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {
 
@@ -5400,7 +5360,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 }
                             }
 
-                       //     callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
+                            //     callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
                             //openFareErrorAndRequest(mRegionObj,currency);
                             lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
                             lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
@@ -5694,7 +5654,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
                                 startActivity(i);
-                               // bottomSheetDialog.dismiss();
+                                // bottomSheetDialog.dismiss();
                                 Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
                             }
 

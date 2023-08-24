@@ -12,6 +12,7 @@ public class Preferences {
     public static String KEY_LATITUDE = "KEY_LATITUDE";
     public static String KEY_LONGITUDE = "KEY_LONGITUDE";
     public static String KEY_GENDER = "KEY_GENDER";
+    public static String KEY_EMERGENCY = "KEY_EMERGENCY";
     public static String KEY_UNIQUECODE = "KEY_UNIQUECODE";
     public static String KEY_RECENT_SEARCH = "KEY_RECENT_SEARCH";
     public static String KEY_HOME_TAB_LIST = "KEY_HOME_TAB_LIST";

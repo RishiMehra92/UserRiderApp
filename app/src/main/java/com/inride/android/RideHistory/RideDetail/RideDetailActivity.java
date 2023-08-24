@@ -323,6 +323,9 @@ public class RideDetailActivity extends BaseActivity {
 
                                 textPickupTime.setVisibility(View.INVISIBLE);
                                 textDropTime.setVisibility(View.GONE);
+
+                                textViewPayAmount.setText(response.body().getData().getCurrency()+""+ride_amount);
+
                             }
                             else {
                                 textViewEndRideDriverName.setText(getString(R.string.ride_with)+" "+driverName );

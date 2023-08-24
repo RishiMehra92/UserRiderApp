@@ -18,7 +18,7 @@
         android:background="@color/white">
 
 
-         <include layout="@layout/topbar" android:id="@+id/toolBar"></include>
+        <include layout="@layout/topbar" android:id="@+id/toolBar"></include>
 
         <ProgressBar
             android:id="@+id/pdLoading"
@@ -65,7 +65,7 @@
                 android:visibility="gone"></ImageView>
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -78,7 +78,7 @@
                 android:textSize="@dimen/_16sdp"></TextView>
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/tvDescription"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -95,6 +95,7 @@
 
 
         <LinearLayout
+            android:id="@+id/ll_copyCode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_above="@+id/tvInviteFriend"
@@ -107,7 +108,7 @@
             >
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/tap_to_copy_code"
@@ -121,11 +122,10 @@
             </TextView>
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/tvCouponCode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/invite_friends"
                 android:textColor="@color/black"
                 android:layout_centerHorizontal="true"
                 android:layout_alignParentBottom="true"
@@ -139,19 +139,26 @@
 
 
         <TextView
-        android:layoutDirection="locale"
             android:id="@+id/tvInviteFriend"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
-            android:layout_centerHorizontal="true"
-            android:layout_marginBottom="@dimen/_20sdp"
+            android:layout_marginTop="@dimen/_20sdp"
+            android:layout_marginStart="@dimen/_60sdp"
+            android:layout_marginEnd="@dimen/_60sdp"
+            android:layout_weight="1"
+            android:background="@drawable/button_capsule"
+            android:clickable="true"
             android:fontFamily="@font/ubermovetextbold"
+            android:gravity="center"
+            android:layout_alignParentBottom="true"
+            android:layoutDirection="locale"
+            android:paddingTop="@dimen/_8sdp"
+            android:paddingBottom="@dimen/_8sdp"
             android:text="@string/invite_friends"
-            android:textColor="@color/black"
-            android:textSize="@dimen/_16sdp">
-
-        </TextView>
+            android:textColor="@color/white"
+            android:textSize="@dimen/_16sdp"
+            android:layout_marginBottom="20dp"
+            android:visibility="visible" />
 
     </RelativeLayout>
 

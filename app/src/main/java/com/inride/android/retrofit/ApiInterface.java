@@ -148,6 +148,13 @@ public interface ApiInterface {
     @POST("/reload_my_profile")
     Call<ProfileModel> reloadMyProfile(@FieldMap Map<String, String> params);
 
+    @FormUrlEncoded
+    @POST("/emergency/alert")
+    Call<JsonObject> emergencyAlert(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/emergency/disable")
+    Call<JsonObject> emergencyAlertDisable(@FieldMap Map<String, String> params);
 
     @FormUrlEncoded
     @POST("/get_coupons_and_promotions")

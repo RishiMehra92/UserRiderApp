@@ -76,6 +76,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
     RelativeLayout rr_backView;
     private ApiInterface apiInterface;
     ProgressBar pdLoading;
+    RelativeLayout llNoRegionFound;
     @Override
     protected void onResume() {
         super.onResume();
@@ -109,6 +110,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
         tvConfirmRecentAddresses =  findViewById(R.id.textViewRecentAddresses);
         rr_backView = findViewById(R.id.rr_backView);
         llConfirmSearchView = findViewById(R.id.llConfirmSearchView);
+        llNoRegionFound = findViewById(R.id.llNoRegionFound);
 
 
         appCompatActivity = this;
@@ -144,24 +146,35 @@ public class ChangeDropLocationActivity extends BaseActivity {
         editTextSearchConfirm.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                final Snackbar snackbar = Snackbar.make(view, "", Snackbar.LENGTH_LONG);
+
+                if (llNoRegionFound.getVisibility()!=View.VISIBLE){
+                    llNoRegionFound.setVisibility(View.VISIBLE);
+                    llNoRegionFound.postDelayed(new Runnable() {
+                        public void run() {
+                            llNoRegionFound.setVisibility(View.GONE);
+                        }
+                    }, 3000);
+
+                }
+
+               /* final Snackbar snackbar = Snackbar.make(view, "", Snackbar.LENGTH_LONG);
                 View customSnackView = getLayoutInflater().inflate(R.layout.snackbar_cant_change_add, null);
                 snackbar.getView().setBackgroundColor(Color.TRANSPARENT);
                 Snackbar.SnackbarLayout snackbarLayout = (Snackbar.SnackbarLayout) snackbar.getView();
-                snackbarLayout.setPadding(0, 0, 0, 10);
+                snackbarLayout.setPadding(0, 0, 0, 700);
                 RelativeLayout sendRecet = customSnackView.findViewById(R.id.buttonSnackBar);
-               /* sendRecet.setOnClickListener(new View.OnClickListener() {
+               *//* sendRecet.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
 
                         snackbar.dismiss();
                     }
-                });*/
+                });*//*
 
                 // add the custom snack bar layout to snackbar layout
                 snackbarLayout.addView(customSnackView, 0);
 
-                snackbar.show();
+                snackbar.show();*/
             }
         });
         editTextSearchDestConfirm.addTextChangedListener(new TextWatcher() {
