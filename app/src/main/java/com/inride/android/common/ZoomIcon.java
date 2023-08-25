@@ -41,13 +41,18 @@ public class ZoomIcon {
                     .into(new CustomTarget<Bitmap>(35,67) {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                            mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                            if(newLatLngRide != null && pastLatLngRide != null){
-                                float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                if (!Float.isNaN(rotation)) {
-                                    mMarkerList.getMarker().setRotation(rotation);
+                            try{
+                                mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                if(newLatLngRide != null && pastLatLngRide != null){
+                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
+                                    if (!Float.isNaN(rotation)) {
+                                        mMarkerList.getMarker().setRotation(rotation);
+                                    }
                                 }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
+
                             Log.e("onResourceReady","fsdfdsfds");
                         }
 
@@ -67,13 +72,18 @@ public class ZoomIcon {
                     .into(new CustomTarget<Bitmap>(40,76) {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                            mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                            if(newLatLngRide != null && pastLatLngRide != null){
-                                float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                if (!Float.isNaN(rotation)) {
-                                    mMarkerList.getMarker().setRotation(rotation);
+                            try{
+                                mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                if(newLatLngRide != null && pastLatLngRide != null){
+                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
+                                    if (!Float.isNaN(rotation)) {
+                                        mMarkerList.getMarker().setRotation(rotation);
+                                    }
                                 }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
+
                             Log.e("onResourceReady","fsdfdsfds");
                         }
 
@@ -93,13 +103,18 @@ public class ZoomIcon {
                     .into(new CustomTarget<Bitmap>(50,95) {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                            mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                            if(newLatLngRide != null && pastLatLngRide != null){
-                                float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                if (!Float.isNaN(rotation)) {
-                                    mMarkerList.getMarker().setRotation(rotation);
+                            try{
+                                mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                if(newLatLngRide != null && pastLatLngRide != null){
+                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
+                                    if (!Float.isNaN(rotation)) {
+                                        mMarkerList.getMarker().setRotation(rotation);
+                                    }
                                 }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
+
                             Log.e("onResourceReady","fsdfdsfds");
                         }
 
@@ -117,13 +132,18 @@ public class ZoomIcon {
                     .into(new CustomTarget<Bitmap>(60,114) {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                            mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                            if(newLatLngRide != null && pastLatLngRide != null){
-                                float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                if (!Float.isNaN(rotation)) {
-                                    mMarkerList.getMarker().setRotation(rotation);
+                            try{
+                                mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                if(newLatLngRide != null && pastLatLngRide != null){
+                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
+                                    if (!Float.isNaN(rotation)) {
+                                        mMarkerList.getMarker().setRotation(rotation);
+                                    }
                                 }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
+
                             Log.e("onResourceReady","fsdfdsfds");
                         }
 
@@ -150,15 +170,20 @@ public class ZoomIcon {
                     .into(new CustomTarget<Bitmap>(35,67) {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                            if(mMarkerList.getMarker() != null){
-                                mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                if(newLatLngRide != null && pastLatLngRide != null){
-                                    float rotation = getRotation(pastLatLngRide,newLatLngRide);
-                                    if (!Float.isNaN(rotation)) {
-                                        mMarkerList.getMarker().setRotation(rotation);
+                            try{
+                                if(mMarkerList.getMarker() != null){
+                                    mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                    if(newLatLngRide != null && pastLatLngRide != null){
+                                        float rotation = getRotation(pastLatLngRide,newLatLngRide);
+                                        if (!Float.isNaN(rotation)) {
+                                            mMarkerList.getMarker().setRotation(rotation);
+                                        }
                                     }
                                 }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
+
 
                             Log.e("onResourceReady","fsdfdsfds");
                         }
@@ -179,15 +204,20 @@ public class ZoomIcon {
                     .into(new CustomTarget<Bitmap>(40,76) {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                            if(mMarkerList.getMarker() != null) {
-                                mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                if (newLatLngRide != null && pastLatLngRide != null) {
-                                    float rotation = getRotation(pastLatLngRide, newLatLngRide);
-                                    if (!Float.isNaN(rotation)) {
-                                        mMarkerList.getMarker().setRotation(rotation);
+                            try{
+                                if(mMarkerList.getMarker() != null) {
+                                    mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                    if (newLatLngRide != null && pastLatLngRide != null) {
+                                        float rotation = getRotation(pastLatLngRide, newLatLngRide);
+                                        if (!Float.isNaN(rotation)) {
+                                            mMarkerList.getMarker().setRotation(rotation);
+                                        }
                                     }
                                 }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
+
                             Log.e("onResourceReady","fsdfdsfds");
                         }
 
@@ -207,15 +237,20 @@ public class ZoomIcon {
                     .into(new CustomTarget<Bitmap>(50,95) {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                            if(mMarkerList.getMarker() != null) {
-                                mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                if (newLatLngRide != null && pastLatLngRide != null) {
-                                    float rotation = getRotation(pastLatLngRide, newLatLngRide);
-                                    if (!Float.isNaN(rotation)) {
-                                        mMarkerList.getMarker().setRotation(rotation);
+                            try{
+                                if(mMarkerList.getMarker() != null) {
+                                    mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                    if (newLatLngRide != null && pastLatLngRide != null) {
+                                        float rotation = getRotation(pastLatLngRide, newLatLngRide);
+                                        if (!Float.isNaN(rotation)) {
+                                            mMarkerList.getMarker().setRotation(rotation);
+                                        }
                                     }
                                 }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
+
                             Log.e("onResourceReady","fsdfdsfds");
                         }
 
@@ -233,15 +268,20 @@ public class ZoomIcon {
                     .into(new CustomTarget<Bitmap>(60,114) {
                         @Override
                         public void onResourceReady(@NonNull Bitmap resource11, @Nullable Transition<? super Bitmap> transition) {
-                            if(mMarkerList.getMarker() != null) {
-                                mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
-                                if (newLatLngRide != null && pastLatLngRide != null) {
-                                    float rotation = getRotation(pastLatLngRide, newLatLngRide);
-                                    if (!Float.isNaN(rotation)) {
-                                        mMarkerList.getMarker().setRotation(rotation);
+                            try{
+                                if(mMarkerList.getMarker() != null) {
+                                    mMarkerList.getMarker().setIcon(BitmapDescriptorFactory.fromBitmap(resource11));
+                                    if (newLatLngRide != null && pastLatLngRide != null) {
+                                        float rotation = getRotation(pastLatLngRide, newLatLngRide);
+                                        if (!Float.isNaN(rotation)) {
+                                            mMarkerList.getMarker().setRotation(rotation);
+                                        }
                                     }
                                 }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
+
                             Log.e("onResourceReady","fsdfdsfds");
                         }
 

@@ -5855,9 +5855,9 @@ public void ShowMarketingPopup(){
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 800, null);
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 500, null);
             }
-        },800);
+        },500);
 
         btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_location));
     }
@@ -5891,9 +5891,9 @@ public void ShowMarketingPopup(){
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 1000, null);
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 500, null);
             }
-        },1000);
+        },500);
         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
         btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_destination));
     }

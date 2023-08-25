@@ -829,22 +829,18 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         moveCarDestination = new LatLng(destinationLatitude, destinationLongitude);
         mMap.clear();;
 
-        driverLatitude = sourceLatitude;
-        driverLongitude = sourceLongitude;
         mMap.setPadding(10, 0, 0,400);
 
         LatLng driverLatLng = new LatLng(lastEngagementInfo.getCurrentLocationLatitude(),lastEngagementInfo.getCurrentLocationLongitude());
 
         Log.e("markerCreateNew",currentStatus+"");
 
-
         if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
             callApiOpenStreetPolyline("1",driverLatLng,moveCarInitialSource,moveCarDestination,true);
         }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-            moveCarCurrentSource = new LatLng(driverLatitude,driverLongitude);
             clearCustomerMarkers();
             addCustomerMarker(addCustomerPointAArrived(mMap,moveCarInitialSource),"arrivedSource");
-            driverLocationMarker  = getAssignedDriverCarMarkerOptions("1183",moveCarCurrentSource);
+            driverLocationMarker  = getAssignedDriverCarMarkerOptions("1183",driverLatLng);
             addCustomerMarker(driverLocationMarker,"driverMarker");
             //callApiOpenStreetPolyline("2",driverLatLng,moveCarInitialSource,moveCarDestination,true);
         }else{
@@ -958,6 +954,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             sourceLatitude =  lastEngagementInfo.getPickupLatitude();
             sourceLongitude = lastEngagementInfo.getPickupLongitude();
 
+            driverLatitude = lastEngagementInfo.getCurrentLocationLatitude();;
+            driverLongitude = lastEngagementInfo.getCurrentLocationLongitude();;
+
             lblVehiclePlate.setText(lastEngagementInfo.getVehicleName());
             tvPickup2.setText(lastEngagementInfo.getPickupLocationAddress());
 
@@ -978,7 +977,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 public void run() {
                     mapFragment.getMapAsync(ArrvingDriverActivity.this);
                 }
-            },1000);
+            },900);
 
 
             String KEY_EMERGENCY =  Preferences.get(mContext,Preferences.KEY_EMERGENCY);
@@ -1062,8 +1061,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
 
         getArrivingETA();
-
-
 
     }
 
@@ -1500,16 +1497,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
 
                         }catch (Exception e){
-                            tvTest.setText("ERROR");
                             e.printStackTrace();
                         }
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
-                        addTextToTextView("API Failure GetDriverETA: "+t.getMessage());
-                        if (!isDialodShow()){
-                            somethingWentWrongDialog();
-                        }
+
                     }
                 });
             }
