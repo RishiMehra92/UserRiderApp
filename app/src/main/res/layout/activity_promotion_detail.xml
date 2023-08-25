@@ -32,10 +32,10 @@
 
 
         <LinearLayout
+            android:layout_above="@+id/ll_copyCode"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_below="@+id/pdLoading"
-            android:layout_gravity="center_horizontal"
             android:layout_marginTop="@dimen/_20sdp"
             android:clickable="true"
             android:gravity="center_horizontal"
@@ -73,9 +73,9 @@
                 android:layout_marginTop="@dimen/_8sdp"
                 android:fontFamily="@font/ubermovetextbold"
                 android:gravity="center"
-                android:text="20-40 cashbask"
+                android:maxLines="1"
                 android:textColor="@color/black"
-                android:textSize="@dimen/_16sdp"></TextView>
+                android:textSize="@dimen/_20sdp"></TextView>
 
             <TextView
                 android:layoutDirection="locale"
@@ -83,15 +83,52 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_8sdp"
+                android:maxLines="3"
                 android:fontFamily="@font/ubermovetextregular"
-                android:text="20-40 cashbask"
                 android:textColor="@color/black"
-                android:textSize="@dimen/_14sdp">
+                android:textSize="@dimen/_16sdp">
 
             </TextView>
 
 
         </LinearLayout>
+
+        <RelativeLayout
+            android:id="@+id/llNoRegionFound"
+            android:layout_above="@+id/ll_copyCode"
+            android:layout_width="wrap_content"
+            android:layout_height="60dp"
+            android:layout_centerHorizontal="true"
+            android:layout_gravity="top"
+            android:visibility="gone"
+            app:layout_anchorGravity="top">
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingStart="@dimen/_15sdp"
+                android:paddingEnd="@dimen/_15sdp"
+                android:paddingTop="@dimen/_5sdp"
+                android:paddingBottom="@dimen/_5sdp"
+                android:background="@drawable/rounded_dialog_black"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layoutDirection="locale"
+                    android:id="@+id/messagge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerVertical="true"
+                   android:gravity="center"
+                    android:maxLines="1"
+                    android:textColor="@color/white"
+                    android:textSize="18dp"
+                    android:text="Copied"
+                    android:fontFamily="@font/ubermovetextregular" />
+
+            </LinearLayout>
+
+        </RelativeLayout>
 
 
         <LinearLayout
@@ -136,29 +173,35 @@
 
             </TextView>
         </LinearLayout>
-
-
-        <TextView
+        <RelativeLayout
             android:id="@+id/tvInviteFriend"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/_20sdp"
-            android:layout_marginStart="@dimen/_60sdp"
-            android:layout_marginEnd="@dimen/_60sdp"
-            android:layout_weight="1"
-            android:background="@drawable/button_capsule"
-            android:clickable="true"
-            android:fontFamily="@font/ubermovetextbold"
-            android:gravity="center"
+            android:layout_height="60dp"
             android:layout_alignParentBottom="true"
-            android:layoutDirection="locale"
-            android:paddingTop="@dimen/_8sdp"
-            android:paddingBottom="@dimen/_8sdp"
-            android:text="@string/invite_friends"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_16sdp"
-            android:layout_marginBottom="20dp"
-            android:visibility="visible" />
+            android:layout_centerHorizontal="true"
+            android:layout_marginStart="@dimen/_20sdp"
+            android:layout_marginTop="@dimen/_40sdp"
+            android:layout_marginEnd="@dimen/_20sdp"
+            android:layout_marginBottom="@dimen/_20sdp"
+            android:background="@drawable/button_capsule"
+
+            >
+
+            <TextView
+                android:id="@+id/txt_continue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layoutDirection="locale"
+                android:text="@string/invite_friends"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_16sdp"
+                android:visibility="visible" />
+
+
+
+        </RelativeLayout>
 
     </RelativeLayout>
 

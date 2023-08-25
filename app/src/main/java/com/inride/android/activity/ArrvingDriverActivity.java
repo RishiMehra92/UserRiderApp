@@ -460,6 +460,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             public void onClick(View view) {
                 slidingLayoutAssigning.setVisibility(View.VISIBLE);
                 bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                slidingLayoutSafty.setVisibility(View.VISIBLE);
             }
         });
 
@@ -521,7 +522,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 if (KEY_EMERGENCY.equals("0")) {
                     bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
                     bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_COLLAPSED);
-
+                    slidingLayoutEmegrency.setVisibility(View.GONE);
                 }else{
                     EmergencyAlertDisableAPI();
                 }

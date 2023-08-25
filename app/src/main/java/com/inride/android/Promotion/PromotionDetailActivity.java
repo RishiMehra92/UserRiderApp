@@ -11,6 +11,8 @@ import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -18,6 +20,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.multidex.BuildConfig;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
@@ -54,7 +57,9 @@ public class PromotionDetailActivity extends BaseActivity {
     ShimmerFrameLayout shimmerImage;
     TextView tvToolbarTitle;
     LinearLayout ll_copyCode;
-    TextView tvInviteFriend;
+    RelativeLayout tvInviteFriend;
+    RelativeLayout llNoRegionFound;
+    LinearLayout cons_mainTool;
     private BroadcastReceiver mReciever = null;
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
@@ -62,7 +67,7 @@ public class PromotionDetailActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        getCouponsAndPromotions();
+
     }
 
     @Override
@@ -73,6 +78,7 @@ public class PromotionDetailActivity extends BaseActivity {
         mReciever = new MyReceiver(this);
         broadcastIntent();
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
+        cons_mainTool =   findViewById(R.id.cons_mainTool);
         tvToolbarTitle.setText(getIntent().getStringExtra("title"));
         rr_backView = (RelativeLayout) findViewById(R.id.rr_backView);
         tvCouponCode =  findViewById(R.id.tvCouponCode);
@@ -84,8 +90,10 @@ public class PromotionDetailActivity extends BaseActivity {
         relDynamicColor =   findViewById(R.id.relDynamicColor);
         shimmerImage =   findViewById(R.id.shimmerImage);
         ll_copyCode =   findViewById(R.id.ll_copyCode);
-        shimmerImage.startShimmer();
+        llNoRegionFound = findViewById(R.id.llNoRegionFound);
 
+        shimmerImage.startShimmer();
+        rr_backView.setBackgroundResource(0);
         rr_backView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -119,17 +127,31 @@ public class PromotionDetailActivity extends BaseActivity {
         ll_copyCode.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+
                 String coupen = tvCouponCode.getText().toString();
 
                 if (coupen != null && !coupen.equals("") && !coupen.equals("null")) {
-                    ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                    ClipData clip = ClipData.newPlainText("label", tvCouponCode.getText().toString());
-                    clipboard.setPrimaryClip(clip);
-                    Toast.makeText(mContext, "" + tvCouponCode.getText().toString(), Toast.LENGTH_SHORT).show();
+
+                    if (llNoRegionFound.getVisibility()!=View.VISIBLE){
+                        llNoRegionFound.setVisibility(View.VISIBLE);
+                        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        ClipData clip = ClipData.newPlainText("label", tvCouponCode.getText().toString());
+                        clipboard.setPrimaryClip(clip);
+                        llNoRegionFound.postDelayed(new Runnable() {
+                            public void run() {
+                                llNoRegionFound.setVisibility(View.GONE);
+                            }
+                        }, 3000);
+
+                    }
+
+
                 }
 
             }
         });
+
+        getCouponsAndPromotions();
     }
 
     private void getCouponsAndPromotions() {
@@ -173,6 +195,14 @@ public class PromotionDetailActivity extends BaseActivity {
                                 tvTitle.setText(response.body().getGetFreeRides().getTitle());
                                 tvDescription.setText(response.body().getGetFreeRides().getDescription());
                                 relDynamicColor.setBackgroundColor(Color.parseColor(response.body().getGetFreeRides().getBgColor()));
+                                cons_mainTool.setBackgroundColor(Color.parseColor(response.body().getGetFreeRides().getBgColor()));
+                                tvTitle.setTextColor(Color.parseColor(response.body().getGetFreeRides().getFontColor()));
+                                tvDescription.setTextColor(Color.parseColor(response.body().getGetFreeRides().getFontColor()));
+
+                                Window window = getWindow();
+                                window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+                                window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                                window.setStatusBarColor(Color.parseColor(response.body().getGetFreeRides().getBgColor()));
                             }
                         }
                         else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||

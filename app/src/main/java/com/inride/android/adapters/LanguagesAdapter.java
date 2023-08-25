@@ -2,6 +2,8 @@ package com.inride.android.adapters;
 
 import android.content.Context;
 import android.content.Intent;
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,15 +11,36 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 
+import com.inride.android.Account.ChangeLanguageActivity;
+import com.inride.android.Account.EditAccountActivity;
+import com.inride.android.HomeUtil;
+import com.inride.android.LocaleHelper;
+import com.inride.android.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.activity.HomeActivity;
+import com.inride.android.activity.Signup.Gender;
+import com.inride.android.activity.Signup.SignupActivity;
 import com.inride.android.activity.SplashScreenActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.responseModel.changelangugage.LocaleSet;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
+import com.inride.android.retrofit.Constants;
+
+import org.json.JSONObject;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 
 public class LanguagesAdapter extends RecyclerView.Adapter<LanguagesAdapter.MyViewHolder>{
@@ -59,18 +82,8 @@ public class LanguagesAdapter extends RecyclerView.Adapter<LanguagesAdapter.MyVi
         holder.llMaster.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (locales.get(position).getLocale().equals("ar")){
-                    Preferences.save(context, Preferences.KEY_LANGUAGE, "ar");
-                    Intent intent = new Intent(context, SplashScreenActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    context.startActivity(intent);
-                }
-                else if (locales.get(position).getLocale().equals("en")){
-                    Preferences.save(context, Preferences.KEY_LANGUAGE, "en");
-                    Intent intent = new Intent(context, SplashScreenActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    context.startActivity(intent);
-                }
+                ((ChangeLanguageActivity)context).callChangeLanguage(locales.get(position).getLocale());
+
             }
         });
 
@@ -96,6 +109,9 @@ public class LanguagesAdapter extends RecyclerView.Adapter<LanguagesAdapter.MyVi
             llMaster = itemView.findViewById(R.id.llMaster);
         }
     }
+
+
+
 
 
 

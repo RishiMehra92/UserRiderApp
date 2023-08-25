@@ -18,6 +18,7 @@ import android.widget.Toast;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.inride.android.HomeUtil;
 import com.inride.android.LocaleHelper;
@@ -109,7 +110,8 @@ public class ChooseLoginActivity extends BaseActivity {
     public void callDynamicImage( ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                String lang = LocaleHelper.getLanguage(MyApplication.getInstance());
+                String lang =Preferences.get(mContext, Preferences.KEY_LANGUAGE);
+
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 Call<JsonObject> resultCall = apiInterface.getOperatingSetting(lang);
                 resultCall.enqueue(new Callback<JsonObject>() {
@@ -118,6 +120,10 @@ public class ChooseLoginActivity extends BaseActivity {
                         shimmerImage.setVisibility(View.GONE);
                         try{
                             JSONObject jObj = new JSONObject(response.body().toString());
+                            Gson gson = new Gson();
+                            String successResponse = gson.toJson(response.body());
+
+
                             if(jObj.getInt("flag") == 143){
                                 JSONObject mData = jObj.getJSONObject("data");
                                 if(mData.has("operatorData")) {

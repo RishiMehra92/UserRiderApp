@@ -11,14 +11,20 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import com.google.gson.Gson;
 import com.inride.android.Models.ridedetails.Payment;
 import com.inride.android.Promotion.Pmodel.Promotion;
 import com.inride.android.Promotion.PromotionDescriptionActivity;
 import com.inride.android.R;
+import com.inride.android.Utils.DateOperations;
 import com.inride.android.common.Preferences;
 
 public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdapter.ViewHolder>{
@@ -45,11 +51,18 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
         final Promotion promotion = userData.get(position);
 
         holder.tvTitle.setText(promotion.getTitle());
-        holder.tvMaxPromo.setText(" Maximum cashback"+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
+        holder.tvMaxPromo.setText("Maximum cashback "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
         if(promotion.getIsSelected() == 1){
             holder.llApplied.setVisibility(View.VISIBLE);
         }else{
             holder.llApplied.setVisibility(View.GONE);
+        }
+
+        long time =  getCurretDateAndTimeForRide(promotion.getEndOn());
+        if (time==1){
+            holder.txt_time_left.setText(""+time+" day left");
+        } else if (time>1) {
+            holder.txt_time_left.setText(""+time+" days left");
         }
 
 
@@ -85,13 +98,58 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
 
     }
 
+    public long getCurretDateAndTimeForRide(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm:ss.000'Z'", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String start_date = cdate;
+        String end_date =   scheduleDate;
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm:ss.000'Z'");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d1.getTime() - d2.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+
+            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+
+            // Print the date difference in
+            // years, in days, in hours, in
+            // minutes, and in seconds
+
+            return difference_In_Days;
+
+           /* else if (difference_In_Days==0 && difference_In_Hours==0){
+                return difference_In_Minutes;
+            } else if (difference_In_Hours==0) {
+                return difference_In_Minutes;
+            }else{
+
+            }*/
+
+
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
     @Override
     public int getItemCount() {
         return userData.size();
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder{
-        TextView tvTitle,tvMaxPromo;
+        TextView tvTitle,tvMaxPromo,txt_time_left;
         LinearLayout llMaster,llApplied;
 
 
@@ -100,6 +158,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
             llMaster = itemView.findViewById(R.id.llMaster);
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvMaxPromo = itemView.findViewById(R.id.tvMaxPromo);
+            txt_time_left = itemView.findViewById(R.id.txt_time_left);
             llApplied = itemView.findViewById(R.id.llApplied);
         }
     }

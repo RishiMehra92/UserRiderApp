@@ -25,7 +25,9 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.inride.android.HomeUtil;
+import com.inride.android.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
 import com.inride.android.activity.BaseActivity;
@@ -40,6 +42,7 @@ import com.inride.android.responseModel.changelangugage.LocaleSet;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
 import com.inride.android.retrofit.ApiResponseFlags;
+import com.inride.android.retrofit.Constants;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -52,7 +55,7 @@ public class ChangeLanguageActivity extends BaseActivity {
     RecyclerView rvLanguages;
     LanguagesAdapter adapter;
     Context mContext = this;
-    ProgressBar pdLoading;
+    LottieAnimationView pdLoading;
     TextView tvToolbarTitle;
     private BroadcastReceiver mReciever = null;
     public void broadcastIntent() {
@@ -90,7 +93,70 @@ public class ChangeLanguageActivity extends BaseActivity {
 
     }
 
+    public void callChangeLanguage(String selectLanguage) {
+        if(MyApplication.getInstance().isOnline()){
+            pdLoading.setVisibility(View.VISIBLE);
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("updated_locale",selectLanguage);
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put(Constants.KEY_APP_VERSION, String.valueOf(MyApplication.getInstance().appVersion()));
+                params.put(Constants.KEY_DEVICE_TYPE,String.valueOf(0));
+                params.put(Constants.KEY_LOGIN_TYPE, String.valueOf(0));
+                params.put(Constants.KEY_OPERATOR_TOKEN, MyApplication.getInstance().getString(R.string.operator_token));
+                params.put(Constants.KEY_CUSTOMER_PACKAGE_NAME, MyApplication.getInstance().getPackageName());
+                Call<VerifyOTPResponse> resultCall = apiInterface.callSignUpApi(params);
+                resultCall.enqueue(new Callback<VerifyOTPResponse>() {
+                    @Override
+                    public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
 
+                        pdLoading.setVisibility(View.GONE);
+
+                        if (response.body().getFlag() == 200) {
+
+                            if (selectLanguage.equals("ar")){
+                                Preferences.save(mContext, Preferences.KEY_LANGUAGE, "ar");
+                                Intent intent = new Intent(mContext, SplashScreenActivity.class);
+                                intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                                startActivity(intent);
+                            }
+                            else if (selectLanguage.equals("en")){
+                                Preferences.save(mContext, Preferences.KEY_LANGUAGE, "en");
+                                Intent intent = new Intent(mContext, SplashScreenActivity.class);
+                                intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                                startActivity(intent);
+                            }
+
+                        }  else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, ChangeLanguageActivity.this);
+
+                        }
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                    @Override
+                    public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
+                        pdLoading.setVisibility(View.GONE);
+                        Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        } else
+        {
+            pdLoading.setVisibility(View.GONE);
+        }
+    }
 
 
     public void callFetchActiveLanguage( ) {

@@ -27,6 +27,7 @@ import com.google.gson.Gson;
 import org.json.JSONObject;
 
 import java.util.HashMap;
+import java.util.Locale;
 
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.EngagementStatus;
@@ -348,6 +349,25 @@ public class OTPConfirmScreen extends BaseActivity {
                                 String successResponse = gson.toJson(response.body());
                                 Log.i("ResponseLogin - ", successResponse);
                                 Utils.hideKeyboard(OTPConfirmScreen.this);
+
+                                 String myLangguage  = response.body().getData().getLocale();
+                                 if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
+                                     Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
+                                 }else {
+
+                                     String Langguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
+                                     String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
+                                     String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+
+                                     if (current_deviceLanguage.equals(past_Language_of)){
+                                         Preferences.save(mContext, Preferences.KEY_LANGUAGE, Langguage);
+                                     }
+                                     else {
+                                         Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+                                         Preferences.save(mContext, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
+                                     }
+
+                                 }
 
                                 if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
                                     Intent intent = new Intent(mContext, SignupNameActivity.class);

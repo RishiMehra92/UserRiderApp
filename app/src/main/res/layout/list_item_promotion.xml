@@ -8,7 +8,7 @@
     android:layout_height="wrap_content"
     android:layoutDirection="locale"
     android:padding="@dimen/_8sdp"
-    android:background="@drawable/background_black"
+    android:background="@drawable/background_blue"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     >
 
@@ -20,12 +20,12 @@
         android:orientation="vertical">
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tvTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="hello"
-            android:textSize="@dimen/_11sdp"
+            android:text="cashback"
+            android:textSize="@dimen/_12sdp"
             android:textColor="@color/white"
             android:fontFamily="@font/ubermovetextbold"
             >
@@ -33,11 +33,11 @@
         </TextView>
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tvMaxPromo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="hello"
+            android:text="M"
             android:layout_marginTop="@dimen/_5sdp"
             android:textSize="@dimen/_12sdp"
             android:textColor="@color/white"
@@ -79,12 +79,14 @@
 
                 </ImageView>
                 <TextView
-        android:layoutDirection="locale"
+                    android:layoutDirection="locale"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="@dimen/_12sdp"
                     android:layout_marginStart="@dimen/_5sdp"
                     android:textColor="@color/white"
+                    android:fontFamily="@font/ubermovetextregular"
+
                     android:text="Applied">
                 </TextView>
 
@@ -93,14 +95,15 @@
 
 
             <TextView
-        android:layoutDirection="locale"
+                android:id="@+id/txt_time_left"
+                android:layoutDirection="locale"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
+                android:fontFamily="@font/ubermovetextregular"
                 android:gravity="end"
                 android:textColor="@color/white"
-                android:textSize="@dimen/_12sdp"
-                android:text="Just Now">
+                android:textSize="@dimen/_12sdp">
 
             </TextView>
 

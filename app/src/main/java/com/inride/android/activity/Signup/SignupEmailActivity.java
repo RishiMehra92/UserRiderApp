@@ -28,7 +28,9 @@ import com.google.gson.Gson;
 import org.json.JSONObject;
 
 import java.util.HashMap;
+import java.util.Locale;
 
+import com.inride.android.Account.ChangeLanguageActivity;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.android.R;
@@ -37,6 +39,7 @@ import com.inride.android.Utils.Utils;
 import com.inride.android.activity.BaseActivity;
 import com.inride.android.activity.ChooseLoginActivity;
 import com.inride.android.activity.HomeActivity;
+import com.inride.android.activity.SplashScreenActivity;
 import com.inride.android.common.Preferences;
 import com.inride.android.mydialog.DialogPopup;
 import com.inride.android.retrofit.ApiClient;
@@ -222,7 +225,8 @@ public class SignupEmailActivity extends BaseActivity {
                     tvWeSent.setText(R.string.please_enter_valid_email_id);
                     relEmail.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
                 }else{
-                    callApisignUp( name, etEmail.getText().toString().trim(), etReferralCode.getText().toString().trim());
+                    String lang =Preferences.get(mContext, Preferences.KEY_LANGUAGE);
+                    callChangeLanguage(lang);
                 }
 
                 Utils.hideSoftKeyboard(SignupEmailActivity.this, etEmail);
@@ -232,6 +236,67 @@ public class SignupEmailActivity extends BaseActivity {
             }
         });
 
+    }
+
+    public void callChangeLanguage(String selectLanguage) {
+        if(MyApplication.getInstance().isOnline()){
+            pdLoading.setVisibility(View.VISIBLE);
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("updated_locale",selectLanguage);
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put(Constants.KEY_APP_VERSION, String.valueOf(MyApplication.getInstance().appVersion()));
+                params.put(Constants.KEY_DEVICE_TYPE,String.valueOf(0));
+                params.put(Constants.KEY_LOGIN_TYPE, String.valueOf(0));
+                params.put(Constants.KEY_OPERATOR_TOKEN, MyApplication.getInstance().getString(R.string.operator_token));
+                params.put(Constants.KEY_CUSTOMER_PACKAGE_NAME, MyApplication.getInstance().getPackageName());
+                Call<VerifyOTPResponse> resultCall = apiInterface.callSignUpApi(params);
+                resultCall.enqueue(new Callback<VerifyOTPResponse>() {
+                    @Override
+                    public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
+
+
+
+                        if (response.body().getFlag() == 200) {
+
+                            if (selectLanguage.equals("ar")){
+                                Preferences.save(mContext, Preferences.KEY_LANGUAGE, "ar");
+                            }
+                            else if (selectLanguage.equals("en")){
+                                Preferences.save(mContext, Preferences.KEY_LANGUAGE, "en");
+                            }
+                            callApisignUp( name, etEmail.getText().toString().trim(), etReferralCode.getText().toString().trim());
+
+
+                        }  else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                            com.inride.android.Utils.Utils.logoutUser(mContext, SignupEmailActivity.this);
+
+                        }
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                    @Override
+                    public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
+                        pdLoading.setVisibility(View.GONE);
+                        Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        } else
+        {
+            pdLoading.setVisibility(View.GONE);
+        }
     }
 
     public static boolean isValidEmail(CharSequence target) {
@@ -309,6 +374,29 @@ public class SignupEmailActivity extends BaseActivity {
                         Log.i("successResponse", ""+successResponse);
                         try {
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
+
+
+                                //aman language
+                                String myLangguage  = response.body().getData().getLocale();
+
+                                if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
+                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
+                                }else {
+
+                                    String Langguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
+                                    String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
+                                    String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+
+                                    if (current_deviceLanguage.equals(past_Language_of)){
+                                        Preferences.save(mContext, Preferences.KEY_LANGUAGE, Langguage);
+                                    }
+                                    else {
+                                        Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+                                        Preferences.save(mContext, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
+                                    }
+
+                                }
+
 
                                 Utils.hideKeyboard(SignupEmailActivity.this);
 

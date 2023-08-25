@@ -12,9 +12,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-
         <include layout="@layout/topbar"></include>
-
 
         <RelativeLayout
             android:layout_width="match_parent"
@@ -24,22 +22,25 @@
             android:orientation="vertical"
             android:splitMotionEvents="false">
 
-
-            <ProgressBar
-                android:id="@+id/pdLoading"
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_centerHorizontal="true"
-                android:tag="@string/dont_touch_me"
-                android:visibility="visible"
-                android:theme="@style/progressBarBlue"
-                />
-
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvLanguages"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:visibility="visible" />
+
+
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/pdLoading"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_centerInParent="true"
+                android:layout_gravity="center"
+                android:visibility="gone"
+                app:lottie_autoPlay="true"
+                app:lottie_loop="true"
+                app:lottie_rawRes="@raw/pink"/>
+
 
             <RelativeLayout
                 android:id="@+id/rlRestartTimer"
@@ -59,7 +60,7 @@
                     android:visibility="visible">
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/textViewWaiting"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -72,7 +73,7 @@
                         />
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/tvOtpPhoneNumber"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -99,7 +100,7 @@
                     </RelativeLayout>
 
                     <TextView
-        android:layoutDirection="locale"
+                        android:layoutDirection="locale"
                         android:id="@+id/textViewCounter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

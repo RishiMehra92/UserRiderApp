@@ -100,22 +100,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             getWindow().setStatusBarColor(Color.TRANSPARENT);
             getWindow().setNavigationBarColor(Color.WHITE);
         }
-        String myLangguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
-        String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
+
         String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
-
-        if (current_deviceLanguage.equals(past_Language_of)){
-            Preferences.save(this, Preferences.KEY_LANGUAGE, myLangguage);
-        }
-        else {
-            Preferences.save(this, Preferences.KEY_LANGUAGE, current_deviceLanguage);
-            Preferences.save(this, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
-        }
-
-//        if (myLangguage.equals("")){
-//            Preferences.save(this, Preferences.KEY_LANGUAGE, currentLanguage);
-//        }
-
+        Preferences.save(this, Preferences.KEY_LANGUAGE, current_deviceLanguage);
 
         ChangeLang();
         setContentView(R.layout.activity_splash_screen);
@@ -123,9 +110,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         Preferences.save(mContext, Preferences.POPUP_URL, "");
 
 
-          Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
+        //  Preferences.save(this, Preferences.KEY_LANGUAGE, "en");
 
-      //  Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, "AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs");
+        //  Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, "AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs");
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
@@ -346,6 +333,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             if (Preferences.get(mContext, Preferences.ACCESS_TOKEN).equals("")) {
                 if (location.longitude != 0.0) {
                     new Handler().postDelayed(() -> {
+                        String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+                        Preferences.save(this, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+
                         Intent i = new Intent(mContext, ChooseLoginActivity.class);
                         startActivity(i);
                         finish();
@@ -410,6 +400,32 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                 String successResponse = gson.toJson(response.body());
                                 Log.i("ResponseLogin - ", successResponse);
                                 Utils.hideKeyboard(SplashScreenActivity.this);
+
+                                //aman language
+                                String myLangguage  = response.body().getData().getLocale();
+
+                                if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
+                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
+                                }else {
+
+                                    String Langguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
+                                    String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
+                                    String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+
+                                    if (current_deviceLanguage.equals(past_Language_of)){
+                                        Preferences.save(mContext, Preferences.KEY_LANGUAGE, Langguage);
+                                    }
+                                    else {
+                                        Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+                                        Preferences.save(mContext, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
+                                    }
+
+                                }
+
+
+
+
+
 
                                 if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
                                     Intent intent = new Intent(mContext, SignupNameActivity.class);
@@ -527,9 +543,12 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                             }else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
                                 if (isDialodShow){
-                                     somethingWentWrongDialog();
+                                    somethingWentWrongDialog();
                                 }
                             } else {
+                                String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+                                Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+
                                 Intent intent = new Intent(mContext, ChooseLoginActivity.class);
                                 intent.putExtra("no_anim", "yes");
                                 mContext.startActivity(intent);
@@ -552,6 +571,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                     }
                 });
             } catch (Exception e) {
+                String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+                Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+
                 Intent intent = new Intent(mContext, ChooseLoginActivity.class);
                 intent.putExtra("no_anim", "yes");
                 mContext.startActivity(intent);

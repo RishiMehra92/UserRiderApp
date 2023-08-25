@@ -53,6 +53,18 @@ public class Datum {
     @Expose
     private String gender;
 
+    @SerializedName("locale")
+    @Expose
+    private String locale;
+
+    public String getLocale() {
+        return locale;
+    }
+
+    public void setLocale(String locale) {
+        this.locale = locale;
+    }
+
     @SerializedName("popup_data")
     @Expose
     private PopupData popupData;

@@ -608,6 +608,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate);
                     Log.d("rajuuuuu", currentDate);
                     callFetchAddress("2");
+                    ShowMarketingPopup();
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -1156,7 +1157,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }, 3000);
                 }else{
 
-                    if (!isOfferFareShow){
+                  //  if (!isOfferFareShow){
                         isOfferFareShow = true;
                         gofromfindDriver = 1;
                         llNoRegionFound.setVisibility(View.GONE);
@@ -1164,7 +1165,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         // showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
                         showBottomSheetDialog2(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
 
-                    }
+                   // }
                 }
             }
         });
@@ -5215,13 +5216,13 @@ public void ShowMarketingPopup(){
                     com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
                 } else if (slideOffset > 0.5) {
 
-                } else if (slideOffset > 0.4) {
+                } /*else if (slideOffset > 0.4) {
                     com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
 
                 } else if (slideOffset > 0.2) {
                     com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
 
-                } else if (slideOffset == 0.0) {
+                }*/ else if (slideOffset == 0.0) {
                     com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
 
                 }
