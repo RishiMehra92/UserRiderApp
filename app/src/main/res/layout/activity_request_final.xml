@@ -87,7 +87,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="visible"
-        android:background="#95706E6E"/>
+        android:background="#A1BFC0CB"/>
 
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -955,6 +955,7 @@
         android:layout_height="wrap_content"
         android:visibility="visible"
         app:behavior_peekHeight="0dp"
+        app:behavior_hideable="true"
         android:maxHeight="@dimen/_305sdp"
         app:layout_behavior="@string/bottom_sheet_behavior"
         >
@@ -1273,8 +1274,9 @@
         android:id="@+id/slidingLayoutEmegrency"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone"
+        android:visibility="visible"
         app:behavior_peekHeight="0dp"
+        app:behavior_hideable="true"
         android:maxHeight="@dimen/_305sdp"
         app:layout_behavior="@string/bottom_sheet_behavior"
         >

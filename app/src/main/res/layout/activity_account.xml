@@ -50,15 +50,15 @@
                             android:layout_centerHorizontal="true"
                             android:tag="mwar">
 
-                            <com.makeramen.roundedimageview.RoundedImageView
-                                android:id="@+id/nav_imageProfile"
-                                android:layout_width="60dp"
-                                android:layout_height="60dp"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/ic_profile"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toTopOf="parent"
-                                app:riv_oval="true" />
+                                <com.makeramen.roundedimageview.RoundedImageView
+                                    android:id="@+id/nav_imageProfile"
+                                    android:layout_width="60dp"
+                                    android:layout_height="60dp"
+                                    android:scaleType="centerCrop"
+                                    android:src="@drawable/ic_profile"
+                                    app:layout_constraintStart_toStartOf="parent"
+                                    app:layout_constraintTop_toTopOf="parent"
+                                    app:riv_oval="true" />
 
 
 

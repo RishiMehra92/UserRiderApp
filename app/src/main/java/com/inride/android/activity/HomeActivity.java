@@ -582,6 +582,22 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
         // Stop Service if start
+
+      /*  if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME).equals("")) {
+            ShowMarketingPopup();
+        }else{
+            String lastTimeDiff = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME);
+            long timeDiff = getTimeDiffForMarketing(lastTimeDiff);
+            long dayDiff = getDayDiffForMarketing(lastTimeDiff);
+            if (dayDiff>0){
+                ShowMarketingPopup();
+            }else if (timeDiff>=2){
+                ShowMarketingPopup();
+            }
+        }*/
+        ShowMarketingPopup();
+
+
         Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
         stopService(stopForground);
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE).equals("")) {
@@ -591,7 +607,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate);
             Log.d("rajuuuuu", currentDate);
             callFetchAddress("1");
-            ShowMarketingPopup();
         } else {
             try {
                 String lastDate = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE);
@@ -608,7 +623,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate);
                     Log.d("rajuuuuu", currentDate);
                     callFetchAddress("2");
-                    ShowMarketingPopup();
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -1157,15 +1171,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }, 3000);
                 }else{
 
-                  //  if (!isOfferFareShow){
-                        isOfferFareShow = true;
-                        gofromfindDriver = 1;
-                        llNoRegionFound.setVisibility(View.GONE);
-                        //openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
-                        // showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
-                        showBottomSheetDialog2(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                    //  if (!isOfferFareShow){
+                    isOfferFareShow = true;
+                    gofromfindDriver = 1;
+                    llNoRegionFound.setVisibility(View.GONE);
+                    //openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                    // showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                    showBottomSheetDialog2(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
 
-                   // }
+                    // }
                 }
             }
         });
@@ -1294,7 +1308,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
 
             }
-        }); behaviorConfirmButton.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+        });
+        behaviorConfirmButton.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {}
 
@@ -1849,178 +1864,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-//        behaviorInitial.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
-//            @Override
-//            public void onStateChanged(@NonNull View bottomSheet, int newState) {
-//
-//                Log.d("SHUBHAMNEWS", newState + "");
-//                if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-//                    behaviorInitial.setDraggable(true);
-//                    //behaviorInitial.setAllowUserDragging(true);
-//                    isBottomSheetSlide = true;
-//                 //   slidingLayoutInital.animate().alpha(1f).setDuration(100);
-//                    linearRecentView.setVisibility(View.GONE);
-//                    llSearchView.setVisibility(View.GONE);
-//                    if (topBehaviour.getState() == TopSheetBehavior.STATE_EXPANDED) {
-//                        topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
-//                    }
-//                    topBarAnimation.setAlpha(1);
-//                    Utils.hideSoftKeyboard(HomeActivity.this, editTextSearchDestInitial);
-//                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-//                  //  behaviorInitial.setDraggable(false);
-//                    // linearRecentView.setVisibility(View.VISIBLE);
-//                  //  isBottomSheetSlide = false;
-//                    new Handler().postDelayed(new Runnable() {
-//                        @Override
-//                        public void run() {
-//                            if(relativeFindDriver.getVisibility() == View.GONE){
-//                          //      Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
-//                            }
-//                        }
-//                    }, 300);
-//                }
-//            }
-//
-//            @Override
-//            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
-//                int[] locationOnScreen = new int[2];
-//                bottomSheet.getLocationOnScreen(locationOnScreen);
-//                double newvalueWHere = 1.0 - (slideOffset);
-//                double newvalue = 1.0 - (slideOffset + 0.2);
-//                double newvalueForWhere = 1.0 - (slideOffset + 0.7);
-//
-//                bottomSheetOffset = slideOffset;
-//                Log.d(
-//                        "slideOffset",
-//                        slideOffset + "-" + isBottomSheetSlide
-//                );
-//
-//                if (slideOffset > 0.8) {
-//                    if (isBottomSheetSlide) {
-//                        Log.e("setLocation", "2-" + editTextSearchInitial.getText().toString());
-//
-//                        if (editTextSearchInitial.getText().toString().equals("")) {
-//                            editTextSearchInitial.setText(getString(R.string.current_location));
-//                        } else {
-//                            if (editTextSearchInitial.getText().toString().equals(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION))) {
-//                                editTextSearchInitial.setText(getString(R.string.current_location));
-//                            } else if (editTextSearchInitial.getText().toString().equals(getString(R.string.current_location))) {
-//                                editTextSearchInitial.setText(getString(R.string.current_location));
-//                            } else {
-//                                Log.e("setLocation", "2");
-//                                editTextSearchInitial.setText(Preferences.get(mContext, Preferences.KEY_CURRENT_LOCATION));
-//                            }
-//                        }
-//
-//                        Log.d("PRAAAA", "22222");
-//                        //behaviorInitial.setDraggable(false);
-//                        linearRecentView.setVisibility(View.VISIBLE);
-//                        llSearchView.setVisibility(View.GONE);
-//                        setvisibilityRecentList();
-//                        editTextSearchDestInitial.requestFocus();
-//                        //behaviorInitial.setState(BottomSheetBehavior.STATE_EXPANDED);
-//                        //textViewRecentAddresses.setTextColor(getResources().getColor(R.color.greennew));
-//                        behaviorInitial.setDraggable(false);
-//                        //llWhereTo.setAlpha(0.f);
-//                    }
-//                } else if (slideOffset > 0.7) {
-//                    //llWhereTo.setAlpha(0f);
-//                } else if (slideOffset > 0.6) {
-//                    //llWhereTo.setAlpha(0.1f);
-//                } else if (slideOffset > 0.5) {
-//                    //llWhereTo.setAlpha(0.3f);
-//                } else if (slideOffset > 0.4) {
-//                   // llWhereTo.setAlpha(0.5f);
-//                    Log.d("SHUBHAMM0002 0.4", "0.4");
-//                    llSearchView.setAlpha(0);
-//                    linearRecentView.setAlpha(0);
-//                    isBottomSheetSlide = true;
-//                    //llTabs.animate().alpha(0f).setDuration(700);
-//                } else if (slideOffset > 0.2) {
-//
-//                    Log.d("SHUBHAMM0002", "0.2");
-//
-//                    llSearchView.setAlpha(0);
-//                    linearRecentView.setAlpha(0);
-//                    //llTabs.animate().alpha(0f).setDuration(700);
-//                } else if (slideOffset == 0.0) {
-//                    Log.d("SHUBHAMM0002", "0.0");
-//                    //slidingLayoutInital.animate().alpha(1f).setDuration(100);
-//                    //llWhereTo.animate().alpha(1f).setDuration(700);
-//                    linearRecentView.setVisibility(View.GONE);
-//                    llSearchView.setVisibility(View.GONE);
-//                    editTextSearchDestInitial.clearFocus();
-//                    //llTabs.animate().alpha(1f).setDuration(700);
-//
-//                    Utils.hideKeyboard(HomeActivity.this);
-//                    Log.d("AMANA", topBehaviour.getState() + "");
-//
-//                    new Handler().postDelayed(new Runnable() {
-//                        @Override
-//                        public void run() {
-//                            if (bottomSheetOffset == 0.0 && topBehaviour.getPeekHeight() > 0) {
-//                                Log.e("AmanRajhans", "bottomSheetOffset");
-//                                Log.e("Aman new fnction ", String.valueOf(topBehaviour.getPeekHeight()));
-//                                topBehaviour.setPeekHeight((int) 0);
-//                                topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
-//                            }
-//                        }
-//                    }, 500);
-//                } else {
-//                    // llTabs.animate().alpha((float) newvalue).setDuration(700);
-//                    // recyclerRecentHome.animate().alpha((float) newvalue).setDuration(700);
-//                    //rlAddressDest.animate().alpha((float) newvalueWHere ).setDuration(700);
-//                }
-//
-//                if (isBottomSheetSlide) {
-//                    runOnUiThread(new Runnable() {
-//                        @Override
-//                        public void run() {
-//                            int mVal = topBarAnimation.getMeasuredHeight() - (locationOnScreen[1]);
-//                            double calcualtePerce = (screenHeight / 100.0f) * 22;
-//                            double mValWithPlus = mVal + calcualtePerce;
-//
-////                            Log.e("Amanann FINAL+cl_pickup_drop", String.valueOf(topBehaviour.getPeekHeight()));
-////                            Log.e("HomeBehaviour FINAL+locationOnScreen", String.valueOf(locationOnScreen[1]));
-////                            Log.e("HomeBehaviour FINAL+mVal", String.valueOf(mVal));
-////                            Log.e("HomeBehaviour FINAL+calcualtePerce", String.valueOf(calcualtePerce));
-////                            Log.e("HomeBehaviour FINALPEEK+mValWithPlus", String.valueOf(mValWithPlus));
-////                            Log.e("HomeBehaviour FINALPEEK+slidingLayoutInital", String.valueOf(slidingLayoutInital.getMeasuredHeight()));
-//
-//
-//                            //Log.e("Aman HomeBehaviour mValWithPlus", String.valueOf(mValWithPlus));
-//                            if (mValWithPlus > topBarAnimation.getMeasuredHeight()) {
-//                                Log.e("Aman-IN", String.valueOf(mVal));
-//                                //Log.e("AmanRajhans","IF");
-//                                topBehaviour.setPeekHeight((int) topBarAnimation.getMeasuredHeight());
-//                            } else {
-//                                Log.e("Aman-OUT", String.valueOf(mValWithPlus));
-//                                // Log.e("AmanRajhans","ELse");
-//                                // Log.e("AmanCC HomeBehaviour bottomSheetOffset", String.valueOf(bottomSheetOffset));
-//                                topBehaviour.setPeekHeight((int) mValWithPlus);
-//
-//                                new Handler().postDelayed(new Runnable() {
-//                                    @Override
-//                                    public void run() {
-//                                        if (bottomSheetOffset == 0.0 && topBehaviour.getPeekHeight() > 0) {
-//                                            //  Log.e("AmanRajhans","postDelayed");
-//                                            //  Log.e("Aman new fnction ", String.valueOf(topBehaviour.getPeekHeight() ));
-//                                            topBehaviour.setPeekHeight((int) 0);
-//                                            topBehaviour.setState(TopSheetBehavior.STATE_COLLAPSED);
-//                                        }
-//                                    }
-//                                }, 500);
-//                            }
-//
-//                            topBarAnimation.requestLayout();
-//                            bottomSheet.requestLayout();
-//                        }
-//                    });
-//
-//                }
-//            }
-//        });
-
         imageViewBackSearch.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -2032,20 +1875,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
             }
         });
-
-       /* //new Date picker and set 2 hours later time
-        Date currentdate = new Date();
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(currentdate);
-        calendar.add(Calendar.HOUR, 2);
-        Date currentDate = calendar.getTime();
-        final SingleDateAndTimePicker singleDateAndTimePicker = findViewById(R.id.single_day_picker);
-
-        singleDateAndTimePicker.setDefaultDate(currentDate);
-        SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
-                display(displayed, String.valueOf(date));
-
-        singleDateAndTimePicker.addOnDateChangedListener(changeListener);*/
 
         //aman schedule
         ll_schedule.setOnClickListener(v -> {
@@ -2063,45 +1892,130 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         callHandler();
     }
+    //aman time
+    public long getTimeDiffForMarketing(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String start_date = cdate;
+        String end_date =   scheduleDate;
 
-
-public void ShowMarketingPopup(){
-    if (!Preferences.get(mContext, Preferences.POPUP_URL).equals("") &&
-            !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)){
-
-        Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED,true);
-        Dialog dialog=new Dialog(mContext,android.R.style.Theme_Translucent_NoTitleBar);
-        dialog.setContentView(R.layout.popup_from_api);
-        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
-        ImageView imgBack=dialog.findViewById(R.id.imgBack);
-        imagefromAPi.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                String url = Preferences.get(mContext, Preferences.GOTO_URL);
-
-                if (!url.equalsIgnoreCase("")){
-                    Intent intent = new Intent(Intent.ACTION_VIEW);
-                    intent.setData(Uri.parse(url));
-                    startActivity(intent);
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            dialog.dismiss();
-                        }
-                    },600);
-
-
-                }else {
-                    dialog.dismiss();
-                }
-
-            }
-        });
-        Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
-        dialog.show();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d2.getTime() - d1.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+            return difference_In_Hours;
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
     }
-}
+    public long getDayDiffForMarketing(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String start_date = cdate;
+        String end_date =   scheduleDate;
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d2.getTime() - d1.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+            return difference_In_Days;
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+
+    public void ShowMarketingPopup(){
+
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        Preferences.save(mContext, Preferences.KEY_LAST_SYNC_TIME, cdate);
+
+        if (!Preferences.get(mContext, Preferences.POPUP_URL).equals("") &&
+                !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)){
+
+            Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED,true);
+            Dialog dialog=new Dialog(mContext,android.R.style.Theme_Translucent_NoTitleBar);
+            dialog.setContentView(R.layout.popup_from_api);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
+            ImageView imgBack=dialog.findViewById(R.id.imgBack);
+            RoundedImageView nav_imageProfile = dialog.findViewById(R.id.nav_imageProfile);
+            RelativeLayout relativePp = dialog.findViewById(R.id.relativePp);
+
+            //RelativeLayout relative_Popup=dialog.findViewById(R.id.relative_Popup);
+            relativePp.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    String url = Preferences.get(mContext, Preferences.GOTO_URL);
+
+                    if (!url.equalsIgnoreCase("")){
+                        Intent intent = new Intent(Intent.ACTION_VIEW);
+                        intent.setData(Uri.parse(url));
+                        startActivity(intent);
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                dialog.dismiss();
+                            }
+                        },600);
+
+
+                    }else {
+                        dialog.dismiss();
+                    }
+
+                }
+            });nav_imageProfile.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    String url = Preferences.get(mContext, Preferences.GOTO_URL);
+
+                    if (!url.equalsIgnoreCase("")){
+                        Intent intent = new Intent(Intent.ACTION_VIEW);
+                        intent.setData(Uri.parse(url));
+                        startActivity(intent);
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                dialog.dismiss();
+                            }
+                        },600);
+
+
+                    }else {
+                        dialog.dismiss();
+                    }
+
+                }
+            });
+            Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
+            Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
+            dialog.show();
+        }
+    }
 
     public void openScheduleDialog() {
         SchedulebottomSheetDialog = new BottomSheetDialog(this);
@@ -5038,8 +4952,7 @@ public void ShowMarketingPopup(){
         layout_offerfare.setVisibility(View.VISIBLE);
         Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
         EditText etOfferPrice=findViewById(R.id.etOfferPrice_view);
-        etOfferPrice.requestFocus();
-        com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
+
         TextView buttonConfirmRequest= findViewById(R.id.buttonConfirmRequest_v);
         TextView tvLoading= findViewById(R.id.tvLoading);
         TextView tvCurrency= findViewById(R.id.tvCurrency);
@@ -5192,9 +5105,13 @@ public void ShowMarketingPopup(){
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     isOfferFareShow = false;
                     gofromfindDriver = 0;
-                    behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                    com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+
+                    //behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     isOfferFareShow = true;
+                    etOfferPrice.requestFocus();
+                    com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
 
                 }
 
@@ -5204,7 +5121,7 @@ public void ShowMarketingPopup(){
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
 
 
-                if (slideOffset > 0.8) {
+              /*  if (slideOffset > 0.8) {
                     etOfferPrice.requestFocus();
                     com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
                 } else if (slideOffset > 0.7) {
@@ -5216,16 +5133,16 @@ public void ShowMarketingPopup(){
                     com.inride.android.Utils.Utils.showSoftKeyboard(HomeActivity.this,etOfferPrice);
                 } else if (slideOffset > 0.5) {
 
-                } /*else if (slideOffset > 0.4) {
+                } *//*else if (slideOffset > 0.4) {
                     com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
 
                 } else if (slideOffset > 0.2) {
                     com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
 
-                }*/ else if (slideOffset == 0.0) {
+                }*//* else if (slideOffset == 0.0) {
                     com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
 
-                }
+                }*/
             }
         });
 

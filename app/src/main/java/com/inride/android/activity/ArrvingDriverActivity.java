@@ -303,6 +303,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         pdLoadingAnimation = findViewById(R.id.pdLoadingAnimation);
         pdLoading = findViewById(R.id.pdLoading);
 
+        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         nestedscroll.setOnScrollChangeListener(new NestedScrollView.OnScrollChangeListener() {
             @Override
             public void onScrollChange(NestedScrollView v, int scrollX, int scrollY, int oldScrollX, int oldScrollY) {
@@ -439,6 +440,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         });
         bottomSheetBehaviorSAftyy.setDraggable(false);
         bottomSheetBehaviorCallEmergency.setDraggable(false);
+        bottomSheetBehaviorSAftyy.setHideable(true);
+        bottomSheetBehaviorCallEmergency.setHideable(true);
+        bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_HIDDEN);
+        bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_HIDDEN);
         slidingLayoutSafty.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -449,8 +454,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         buttonSafty.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-
-                slidingLayoutAssigning.setVisibility(View.GONE);
+                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                bottomSheetBehavior.setDraggable(false);
+                //  slidingLayoutAssigning.setVisibility(View.GONE);
                 slidingLayoutSafty.setVisibility(View.VISIBLE);
                 bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
             }
@@ -459,8 +465,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             @Override
             public void onClick(View view) {
                 slidingLayoutAssigning.setVisibility(View.VISIBLE);
-                bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_COLLAPSED);
-                slidingLayoutSafty.setVisibility(View.VISIBLE);
+                bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_HIDDEN);
+                bottomSheetBehavior.setDraggable(true);
+                //slidingLayoutSafty.setVisibility(View.VISIBLE);
             }
         });
 
@@ -521,8 +528,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 String KEY_EMERGENCY =  Preferences.get(mContext,Preferences.KEY_EMERGENCY);
                 if (KEY_EMERGENCY.equals("0")) {
                     bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
-                    bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_COLLAPSED);
-                    slidingLayoutEmegrency.setVisibility(View.GONE);
+                    bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_HIDDEN);
+                    // slidingLayoutEmegrency.setVisibility(View.GONE);
                 }else{
                     EmergencyAlertDisableAPI();
                 }
@@ -921,6 +928,23 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
             currentStatus = lastEngagementInfo.getStatus();
             Log.e("onMessageReceivedStatus",currentStatus+"");
+            if(bottomSheetBehavior != null){
+                if (bottomSheetBehaviorSAftyy.getState()==BottomSheetBehavior.STATE_EXPANDED){
+                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                    backgroundTransparent.setAlpha(0f);
+                    nestedscroll.scrollTo(0, 0);
+                }else if (bottomSheetBehaviorCallEmergency.getState()==BottomSheetBehavior.STATE_EXPANDED){
+                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                    backgroundTransparent.setAlpha(0f);
+                    nestedscroll.scrollTo(0, 0);
+                }else{
+                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                    nestedscroll.scrollTo(0, 0);
+                    backgroundTransparent.setAlpha(1f);
+                }
+
+            }
+
 
             if (currentStatus == 2) {
 
@@ -1336,7 +1360,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                                     Preferences.save(mContext,Preferences.KEY_EMERGENCY,"0");
                                     bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
-                                    bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                                    bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_HIDDEN);
 
 
                                 }
@@ -1548,7 +1572,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
                                 if (!isDialodShow()){
-                                  //  somethingWentWrongDialog();
+                                    //  somethingWentWrongDialog();
                                 }
                             }
                             else {
@@ -1580,7 +1604,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
                         if (!isDialodShow()){
-                          //  somethingWentWrongDialog();
+                            //  somethingWentWrongDialog();
                         }
                         addTextToTextView("API FAIL PolylineUpdate -"+t.getMessage());
                     }
