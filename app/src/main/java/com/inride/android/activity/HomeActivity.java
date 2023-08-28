@@ -1177,8 +1177,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llNoRegionFound.setVisibility(View.GONE);
                     //openOfferFareDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
                     // showBottomSheetDialog(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
-                    showBottomSheetDialog2(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
+                    // showBottomSheetDialog2(vehiclesRegionAdapter.getSelectedRegion(), mCurrency);
 
+                    Gson gson = new Gson();
+                    String selectedRegionData = gson.toJson(vehiclesRegionAdapter.getSelectedRegion());
+                    Intent i = new Intent(mContext,OfferYourFareActivity.class);
+                    i.putExtra("latitude", sourceLatitude);
+                    i.putExtra("longitude", sourceLongitude );
+                    i.putExtra("op_drop_latitude", destinationLatitude);
+                    i.putExtra("op_drop_longitude", destinationLongitude);
+                    i.putExtra("currency", mCurrency);
+                    i.putExtra("selectedRegionData", selectedRegionData);
+
+                    startActivity(i);
                     // }
                 }
             }

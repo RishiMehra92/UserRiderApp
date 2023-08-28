@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:background="@color/white"
+    tools:context=".activity.OfferYourFareActivity">
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <RelativeLayout
+            android:id="@+id/rr_one"
+            android:background="@color/white"
+            android:visibility="visible"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <ScrollView
+                android:id="@+id/scrollViewEndRide2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical"
+                        android:visibility="visible"
+                        app:layout_constraintStart_toStartOf="parent">
+                        <RelativeLayout
+                            android:id="@+id/relTopBar"
+                            android:background="@color/white"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+                            <LinearLayout
+                                android:id="@+id/llSetWhereTo"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:clickable="false"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toStartOf="parent">
+
+                                <RelativeLayout
+                                    android:id="@+id/rr_whereTOBackground"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    >
+
+
+
+                                    <ImageView
+                                        android:id="@+id/image_banner"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="200dp"
+                                        android:scaleType="fitXY"
+                                        />
+
+                                    <RelativeLayout
+                                        android:id="@+id/relBackView"
+                                        android:layout_marginTop="10dp"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:orientation="vertical">
+
+                                        <RelativeLayout
+                                            android:id="@+id/llheadview"
+                                            android:animateLayoutChanges="true"
+                                            android:layout_width="match_parent"
+                                            android:layout_height="@dimen/_46sdp"
+                                            android:visibility="visible"
+                                            android:orientation="horizontal"
+                                            android:splitMotionEvents="false">
+
+                                            <ImageView
+                                                android:id="@+id/imgCollepseOfferSheet_new"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:padding="@dimen/_6sdp"
+                                                android:visibility="visible"
+                                                android:layout_alignParentStart="true"
+                                                android:background="@drawable/dialog_cancel_ic"
+                                                android:layout_gravity="center_vertical"
+                                                android:layout_marginStart="@dimen/_9sdp" />
+                                        </RelativeLayout>
+
+                                    </RelativeLayout>
+
+                                </RelativeLayout>
+
+                            </LinearLayout>
+                        </RelativeLayout>
+                        <RelativeLayout
+                            android:layoutDirection="locale"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@color/white">
+                            <RelativeLayout
+
+                                android:id="@+id/linearLayoutInner"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/background_white_rounded"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:orientation="vertical"
+                                android:paddingStart="@dimen/_10sdp"
+                                android:paddingEnd="@dimen/_10sdp"
+                                android:splitMotionEvents="false">
+
+
+
+
+                                <TextView
+                                    android:id="@+id/txtfare"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:layout_centerHorizontal="true"
+                                    android:layout_marginTop="@dimen/_22sdp"
+                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:gravity="center_horizontal"
+                                    android:layoutDirection="locale"
+                                    android:text="@string/offer_your_fare"
+                                    android:textColor="@color/black"
+                                    android:textSize="@dimen/_22sdp" />
+
+                                <LinearLayout
+                                    android:id="@+id/llOfferPrice_new"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_below="@+id/txtfare"
+                                    android:layout_gravity="center"
+                                    android:layout_marginTop="@dimen/_15sdp"
+                                    android:gravity="center"
+                                    android:orientation="horizontal"
+
+                                    >
+
+                                    <TextView
+                                        android:id="@+id/tvCurrency_new"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_gravity="center"
+                                        android:fontFamily="@font/ubermovetextbold"
+                                        android:gravity="center_horizontal"
+                                        android:layoutDirection="locale"
+                                        android:text="Rs."
+                                        android:textColor="@color/black"
+                                        android:textSize="@dimen/_22sdp" />
+
+
+                                    <EditText
+                                        android:id="@+id/etOfferPrice_viewNew"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_gravity="center"
+                                        android:layout_marginStart="@dimen/_3sdp"
+                                        android:background="@null"
+                                        android:completionThreshold="1"
+                                        android:ellipsize="end"
+                                        android:maxLength="5"
+                                        android:focusable="true"
+                                        android:fontFamily="@font/ubermovetextbold"
+                                        android:gravity="center_horizontal"
+                                        android:hint=" 0.00"
+                                        android:inputType="number"
+                                        android:maxLines="1"
+                                        android:textColor="@color/black"
+                                        android:textColorHint="@color/greyview"
+                                        android:textCursorDrawable="@drawable/cursor_black"
+                                        android:textSize="@dimen/_22sdp" />
+
+                                </LinearLayout>
+
+
+                                <View
+                                    android:layout_below="@+id/llOfferPrice_new"
+                                    android:id="@+id/id_view"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="2dp"
+                                    android:layout_marginStart="@dimen/_16sdp"
+                                    android:layout_marginTop="@dimen/_5sdp"
+                                    android:layout_marginEnd="@dimen/_16sdp"
+                                    android:background="@drawable/bg_grey_shape"></View>
+
+
+                                <TextView
+                                    android:id="@+id/lblRecemeded_new"
+                                    android:layout_below="@+id/id_view"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center"
+                                    android:layout_marginStart="@dimen/_15sdp"
+                                    android:layout_centerHorizontal="true"
+                                    android:layout_marginTop="@dimen/_10sdp"
+                                    android:layout_marginEnd="@dimen/_15sdp"
+                                    android:fontFamily="@font/ubermovetextregular"
+                                    android:gravity="center_horizontal"
+                                    android:layoutDirection="locale"
+                                    android:textColor="@color/enter_code"
+                                    android:textSize="@dimen/_16sdp" />
+
+                                <TextView
+                                    android:id="@+id/lblOfferReason_new"
+                                    android:layout_below="@+id/lblRecemeded_new"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_centerHorizontal="true"
+                                    android:layout_marginStart="@dimen/_15sdp"
+
+                                    android:layout_marginTop="@dimen/_3sdp"
+                                    android:layout_marginEnd="@dimen/_15sdp"
+                                    android:fontFamily="@font/ubermovetextregular"
+                                    android:gravity="center_horizontal"
+                                    android:layoutDirection="locale"
+                                    android:textColor="@color/enter_code"
+                                    android:textSize="@dimen/_16sdp" />
+
+
+
+
+                            </RelativeLayout>
+
+
+                        </RelativeLayout>
+                    </LinearLayout>
+
+                </RelativeLayout>
+            </ScrollView>
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:layout_above="@+id/rr_one"
+            android:layout_alignParentBottom="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <TextView
+                android:id="@+id/buttonConfirmRequest_v_new"
+                android:layoutDirection="locale"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="@dimen/_20sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:layout_marginBottom="@dimen/_12sdp"
+                android:background="@drawable/button_capsule"
+                android:clickable="true"
+                android:fontFamily="@font/ubermovetextsemibold"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:layout_marginTop="20dp"
+                android:paddingStart="@dimen/_20sdp"
+                android:text="@string/request_now"
+                android:paddingTop="@dimen/_8sdp"
+                android:paddingEnd="@dimen/_20sdp"
+                android:paddingBottom="@dimen/_11sdp"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_15sdp"
+                android:visibility="visible" />
+
+            <TextView
+                android:id="@+id/tvLoading_new"
+                android:layoutDirection="locale"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="@dimen/_20sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:layout_marginBottom="@dimen/_12sdp"
+                android:background="@drawable/button_capsule"
+                android:clickable="true"
+                android:fontFamily="@font/ubermovetextsemibold"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:layout_marginTop="20dp"
+                android:paddingStart="@dimen/_20sdp"
+                android:text="@string/loading"
+                android:paddingTop="@dimen/_8sdp"
+                android:paddingEnd="@dimen/_20sdp"
+                android:paddingBottom="@dimen/_11sdp"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_15sdp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/btnBackView"
+                android:layoutDirection="locale"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="@dimen/_20sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:layout_marginBottom="@dimen/_12sdp"
+                android:background="@drawable/rounded_dialog_pink_stroke"
+                android:clickable="true"
+                android:fontFamily="@font/ubermovetextsemibold"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:layout_marginTop="20dp"
+                android:paddingStart="@dimen/_20sdp"
+                android:text="@string/back"
+                android:paddingTop="@dimen/_8sdp"
+                android:paddingEnd="@dimen/_20sdp"
+                android:paddingBottom="@dimen/_11sdp"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_15sdp"
+                android:visibility="gone" />
+        </RelativeLayout>
+    </RelativeLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

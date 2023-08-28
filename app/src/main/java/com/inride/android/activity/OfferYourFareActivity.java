@@ -1,0 +1,336 @@
+package com.inride.android.activity;
+
+import androidx.core.content.ContextCompat;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.media.Image;
+import android.net.ConnectivityManager;
+import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
+import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.reflect.TypeToken;
+import com.inride.android.HomeUtil;
+import com.inride.android.Models.regionfare.Region;
+import com.inride.android.Models.settingModel.BiddingText;
+import com.inride.android.Models.verifyOTP.UserCurrentStatus;
+import com.inride.android.R;
+import com.inride.android.Utils.MyApplication;
+import com.inride.android.common.Preferences;
+import com.inride.android.common.Utils;
+import com.inride.android.retrofit.ApiClient;
+import com.inride.android.retrofit.ApiInterface;
+import com.inride.android.retrofit.ApiResponseFlags;
+import com.squareup.picasso.Picasso;
+
+import org.json.JSONObject;
+
+import java.util.HashMap;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class OfferYourFareActivity extends BaseActivity {
+    Context mContext = this;
+
+    double sourceLatitude = 0.0;
+    double destinationLatitude = 0.0;
+    double sourceLongitude = 0.0;
+    double destinationLongitude = 0.0;
+    String mCurrency = "";
+    String selectedRegionData = "";
+    Region regionObj;
+    private BroadcastReceiver mReciever = null;
+    public void broadcastIntent() {
+        registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+    }
+    ImageView image_banner;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_offer_your_fare);
+        broadcastIntent();
+        Window window = getWindow();
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setStatusBarColor(ContextCompat.getColor(mContext,R.color.white));
+        window.setNavigationBarColor(ContextCompat.getColor(mContext,R.color.white));
+
+        sourceLatitude = getIntent().getDoubleExtra("latitude",0.0);
+        sourceLongitude = getIntent().getDoubleExtra("longitude",0.0);
+        destinationLatitude = getIntent().getDoubleExtra("op_drop_latitude",0.0);
+        destinationLongitude = getIntent().getDoubleExtra("op_drop_longitude",0.0);
+        mCurrency = getIntent().getStringExtra("currency");
+        selectedRegionData = getIntent().getStringExtra("selectedRegionData");
+        Gson gson = new GsonBuilder().create();
+        regionObj = gson.fromJson(selectedRegionData, new TypeToken<Region>() {
+        }.getType());
+
+        showBottomSheetDialog2(regionObj, mCurrency);
+
+          image_banner = findViewById(R.id.image_banner);
+        String getBanner_image = regionObj.getBanner_image();
+        if(getBanner_image != null && !getBanner_image .isEmpty()){
+            Picasso.get()
+                    .load(getBanner_image)
+                    .error(R.color.grey_light_text)
+                    .placeholder(R.color.grey_light_text)
+                    .into(image_banner);
+        }else {
+            Picasso.get()
+                    .load(R.drawable.offer_your_fare)
+                    .error(R.color.grey_light_text)
+                    .placeholder(R.color.grey_light_text)
+                    .into(image_banner);
+        }
+    }
+
+    public void showKeyboard(final EditText ettext){
+        ettext.requestFocus();
+        ettext.postDelayed(new Runnable(){
+                               @Override public void run(){
+                                   InputMethodManager keyboard=(InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                                   keyboard.showSoftInput(ettext,0);
+                               }
+                           }
+                ,200);
+    }
+    public void showBottomSheetDialog2(Region mRegionObj, String currency) {
+        EditText etOfferPrice=findViewById(R.id.etOfferPrice_viewNew);
+        showKeyboard(etOfferPrice);
+
+        TextView buttonConfirmRequest= findViewById(R.id.buttonConfirmRequest_v_new);
+        TextView tvLoading= findViewById(R.id.tvLoading_new);
+        TextView tvCurrency= findViewById(R.id.tvCurrency_new);
+        TextView lblRecemeded= findViewById(R.id.lblRecemeded_new);
+        TextView lblOfferReason= findViewById(R.id.lblOfferReason_new);
+        ImageView imgCollepseOfferSheet= findViewById(R.id.imgCollepseOfferSheet_new);
+        LinearLayout llOfferPrice= findViewById(R.id.llOfferPrice_new);
+        Gson gson = new GsonBuilder().create();
+        BiddingText biddingText  = gson.fromJson(Preferences.get(mContext, Preferences.BID_MESAGE), new TypeToken<BiddingText>() {
+        }.getType());
+
+        lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+        lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+        tvCurrency.setText(currency);
+        etOfferPrice.setText(mRegionObj.getMinFare()+"");
+        etOfferPrice.setSelection(etOfferPrice.getText().length());
+
+        imgCollepseOfferSheet.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                com.inride.android.Utils.Utils.hideSoftKeyboard(OfferYourFareActivity.this,etOfferPrice);
+                finish();
+            }
+        });
+        llOfferPrice.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                com.inride.android.Utils.Utils.showSoftKeyboard(OfferYourFareActivity.this,etOfferPrice);
+                etOfferPrice.requestFocus();
+            }
+        });
+        buttonConfirmRequest.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(!etOfferPrice.getText().toString().equals("")){
+                    buttonConfirmRequest.setVisibility(View.GONE);
+                    tvLoading.setVisibility(View.VISIBLE);
+                    double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
+                    if(mRegionObj.getMinFare() <= enteredFare){
+
+                        if(mRegionObj.getMaxFare() < enteredFare){
+                            Log.e("1","1");
+                            // com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
+                            lblRecemeded.setText(biddingText.getMaxFareError().getTitle());
+                            lblOfferReason.setText(biddingText.getMaxFareError().getDesc());
+                            lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
+
+                            buttonConfirmRequest.setVisibility(View.VISIBLE);
+                            tvLoading.setVisibility(View.GONE);
+
+                        }else{
+                            Log.e("1","1");
+                            com.inride.android.Utils.Utils.hideSoftKeyboard(OfferYourFareActivity.this,etOfferPrice);
+                            etOfferPrice.clearFocus();
+
+                            //call aman
+                            if(mRegionObj != null){
+
+                                int cancelTime = 0;
+                                int cancelAmount = 0;
+                                if(mRegionObj.getCancel_threshold_time() != null){
+                                    cancelTime = mRegionObj.getCancel_threshold_time();
+                                }
+                                if(mRegionObj.getCancellation_charges() != null){
+                                    cancelAmount = mRegionObj.getCancellation_charges();
+                                }
+                                if (cancelTime==0){
+                                    Preferences.save(mContext,Preferences.CANCELATION_TIME, "0");
+                                    Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, "0");
+                                }else{
+                                    Preferences.save(mContext,Preferences.CANCELATION_TIME, ""+cancelTime);
+                                    Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, ""+cancelAmount);
+                                }
+                            }
+
+                            callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
+                            //openFareErrorAndRequest(mRegionObj,currency);
+                            lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+                            lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+
+                            lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
+                            lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
+                        }
+
+                    }else{
+
+                        lblRecemeded.setText(biddingText.getMinFareError().getTitle()+" "+mCurrency+""+mRegionObj.getFare());
+                        lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
+
+                        SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                        String greyColor = biddingText.getMinFareError().getDesc();
+                        SpannableString redSpannable= new SpannableString(greyColor);
+                        redSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.enter_code)), 0, greyColor.length(), 0);
+                        builder.append(redSpannable);
+
+                        String pinkNew = " "+mCurrency+""+mRegionObj.getMinFare();
+                        SpannableString whiteSpannable= new SpannableString(pinkNew);
+                        whiteSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pink_new)), 0, pinkNew.length(), 0);
+                        builder.append(whiteSpannable);
+
+                        lblOfferReason.setText(builder, TextView.BufferType.SPANNABLE);
+
+                        buttonConfirmRequest.setVisibility(View.VISIBLE);
+                        tvLoading.setVisibility(View.GONE);
+
+                        Log.e("12","12");
+                        //openFareErrorAndRequest(mRegionObj,currency);
+                    }
+                }
+            }
+        });
+    }
+
+    private void callApiStartBid(Region mRegionObj,Double enteredAmount,TextView buttonConfirmRequest,TextView tvLoading) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", mRegionObj.getRideDistance()+"");
+                params.put("latitude", sourceLatitude + "");
+                params.put("op_drop_latitude", destinationLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                params.put("promo_to_apply", "-1");
+                params.put("ride_time", "20");
+                params.put("op_drop_longitude", destinationLongitude + "");
+                params.put("longitude", sourceLongitude + "");
+                params.put("region_id", mRegionObj.getRegionId() + "");
+                params.put("customer_vat", mRegionObj.getVehicleTax() + "");
+                params.put("fare", enteredAmount + "");
+                params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
+                params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+
+                Call<JsonObject> resultCall = apiInterface.startBid(params);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        buttonConfirmRequest.setVisibility(View.VISIBLE);
+                        tvLoading.setVisibility(View.GONE);
+                        try {
+                            JSONObject jObj = new JSONObject(response.body().toString());
+                            if(jObj.getInt("flag") == 200){
+                                //dialogOffer.dismiss();
+                                JSONObject mJSonObj = jObj.getJSONObject("data");
+                                int   sessionId = mJSonObj.getInt("session_id");
+
+                                Intent i = new Intent(mContext,StartBidActivity.class);
+                                i.putExtra("isFromFindDriver", true);
+                                i.putExtra("sessionId", sessionId);
+                                i.putExtra("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                                i.putExtra("ride_distance", mRegionObj.getRideDistance()+"");
+                                i.putExtra("latitude", sourceLatitude);
+                                i.putExtra("op_drop_latitude", destinationLatitude);
+                                i.putExtra("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                                i.putExtra("promo_to_apply", "-1");
+                                i.putExtra("ride_time", mRegionObj.getRideTime()+"");
+                                i.putExtra("driver_eta_time", mRegionObj.getNearestDriverEta()+"");
+                                i.putExtra("op_drop_longitude", destinationLongitude);
+                                i.putExtra("longitude", sourceLongitude );
+                                i.putExtra("maxFare", ((double) mRegionObj.getMaxFare()) );
+                                i.putExtra("minFare", ((double) mRegionObj.getMinFare()) );
+                                i.putExtra("enteredAmount", enteredAmount );
+                                i.putExtra("fare_interval", mRegionObj.getFareInterval() );
+                                i.putExtra("currency", mCurrency);
+                                i.putExtra("region_id", mRegionObj.getRegionId());
+                                startActivity(i);
+                                finish();
+                                // bottomSheetDialog.dismiss();
+                                Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
+                            }
+
+                            else if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.android.Utils.Utils.logoutUser(mContext, OfferYourFareActivity.this);
+                            }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
+
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        buttonConfirmRequest.setVisibility(View.VISIBLE);
+                        tvLoading.setVisibility(View.GONE);
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                buttonConfirmRequest.setVisibility(View.VISIBLE);
+                tvLoading.setVisibility(View.GONE);
+                e.printStackTrace();
+                if (!isDialodShow()){
+                    somethingWentWrongDialog();
+                }
+
+            }
+        }
+    }
+
+}

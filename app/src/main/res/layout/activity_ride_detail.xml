@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:layoutDirection="locale"
     xmlns:card_view="http://schemas.android.com/apk/res-auto"
-
     android:fitsSystemWindows="true"
     android:background="@color/white"
     tools:context=".RideHistory.RideDetail.RideDetailActivity">
