@@ -348,6 +348,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
     private void callApiStartBid() {
         if (MyApplication.getInstance().isOnline()) {
+
             btnLoading.setVisibility(View.VISIBLE);
             btnRaiseFare.setVisibility(View.GONE);
 
@@ -683,8 +684,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
 
     public void getMoreOfferDialog(){
-
-
+        relative.setVisibility(View.GONE);
         final Handler handler = new Handler(Looper.getMainLooper());
         handler.postDelayed(new Runnable() {
             @Override
@@ -712,15 +712,15 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         TextView btnGetMoreOffer =  getMoreOfferDialog.findViewById(R.id.btnGetMoreOffer);
         TextView btnChangeFare =  getMoreOfferDialog.findViewById(R.id.btnChangeFare);
         TextView btnCancelRequestNew =  getMoreOfferDialog.findViewById(R.id.btnCancelRequestNew);
-
+        getMoreOfferDialog.setCancelable(false);
         btnCancelRequestNew.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 cancelDriverETATime();
-                getMoreOfferDialog.dismiss();
-                getMoreOfferDialog.cancel();
+                // getMoreOfferDialog.dismiss();
+                //  getMoreOfferDialog.cancel();
                 callCancelRequest(5);
-                relative.setVisibility(View.VISIBLE);
+                // relative.setVisibility(View.VISIBLE);
                 mMap.setPadding(150, 290, 150, 600);
                 Log.e("Google-Animater", "11");
                 mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);

@@ -5,61 +5,72 @@ import com.google.gson.annotations.SerializedName;
 
 public class Region {
 
-@SerializedName("region_id")
-@Expose
-private Integer regionId;
-@SerializedName("region_name")
-@Expose
-private String regionName;
-@SerializedName("vehicle_type")
-@Expose
-private Integer vehicleType;
-@SerializedName("images")
-@Expose
-private Images images;
-@SerializedName("max_people")
-@Expose
-private Integer maxPeople;
-@SerializedName("vehicle_tax")
-@Expose
-private Integer vehicleTax;
-@SerializedName("fareRange")
-@Expose
-private Integer fareRange;
-@SerializedName("promo_range_fare")
-@Expose
-private Integer promoRangeFare;
-@SerializedName("fare_interval")
-@Expose
-private Double fareInterval;
-@SerializedName("fare")
-@Expose
-private Integer fare;
-@SerializedName("max_fare")
-@Expose
-private Integer maxFare;
-@SerializedName("min_fare")
-@Expose
-private Double minFare;
-@SerializedName("rideDistance")
-@Expose
-private Double rideDistance;
-@SerializedName("rideTime")
-@Expose
-private Integer rideTime;
+    @SerializedName("region_id")
+    @Expose
+    private Integer regionId;
+    @SerializedName("region_name")
+    @Expose
+    private String regionName;
+    @SerializedName("vehicle_type")
+    @Expose
+    private Integer vehicleType;
+    @SerializedName("images")
+    @Expose
+    private Images images;
+    @SerializedName("max_people")
+    @Expose
+    private Integer maxPeople;
+    @SerializedName("vehicle_tax")
+    @Expose
+    private Integer vehicleTax;
+    @SerializedName("fareRange")
+    @Expose
+    private Integer fareRange;
+    @SerializedName("promo_range_fare")
+    @Expose
+    private Integer promoRangeFare;
+    @SerializedName("fare_interval")
+    @Expose
+    private Double fareInterval;
+    @SerializedName("fare")
+    @Expose
+    private Integer fare;
+    @SerializedName("max_fare")
+    @Expose
+    private Integer maxFare;
+    @SerializedName("min_fare")
+    @Expose
+    private Double minFare;
+    @SerializedName("rideDistance")
+    @Expose
+    private Double rideDistance;
+    @SerializedName("rideTime")
+    @Expose
+    private Integer rideTime;
 
-@SerializedName("nearestDriverEta")
-@Expose
-private Integer nearestDriverEta;
+    @SerializedName("nearestDriverEta")
+    @Expose
+    private Integer nearestDriverEta;
 
-@SerializedName("cancellation_charges")
-@Expose
-private Integer cancellation_charges=0;
+    @SerializedName("cancellation_charges")
+    @Expose
+    private Integer cancellation_charges=0;
 
-@SerializedName("cancel_threshold_time")
-@Expose
-private Integer cancel_threshold_time = 0;
+    @SerializedName("cancel_threshold_time")
+    @Expose
+    private Integer cancel_threshold_time = 0;
 
+    @SerializedName("banner_image")
+    @Expose
+    private String banner_image;
+
+    public String getBanner_image() {
+        return banner_image;
+    }
+
+    public void setBanner_image(String banner_image) {
+        this.banner_image = banner_image;
+    }
 
     public Integer getCancellation_charges() {
         return cancellation_charges;
@@ -78,7 +89,7 @@ private Integer cancel_threshold_time = 0;
     }
 
     private boolean isSelected = false;
-private boolean busy = false;
+    private boolean busy = false;
 
     public boolean getBusy() {
         return busy;
@@ -105,115 +116,115 @@ private boolean busy = false;
     }
 
     public Integer getRegionId() {
-return regionId;
-}
+        return regionId;
+    }
 
-public void setRegionId(Integer regionId) {
-this.regionId = regionId;
-}
+    public void setRegionId(Integer regionId) {
+        this.regionId = regionId;
+    }
 
-public String getRegionName() {
-return regionName;
-}
+    public String getRegionName() {
+        return regionName;
+    }
 
-public void setRegionName(String regionName) {
-this.regionName = regionName;
-}
+    public void setRegionName(String regionName) {
+        this.regionName = regionName;
+    }
 
-public Integer getVehicleType() {
-return vehicleType;
-}
+    public Integer getVehicleType() {
+        return vehicleType;
+    }
 
-public void setVehicleType(Integer vehicleType) {
-this.vehicleType = vehicleType;
-}
+    public void setVehicleType(Integer vehicleType) {
+        this.vehicleType = vehicleType;
+    }
 
-public Images getImages() {
-return images;
-}
+    public Images getImages() {
+        return images;
+    }
 
-public void setImages(Images images) {
-this.images = images;
-}
+    public void setImages(Images images) {
+        this.images = images;
+    }
 
-public Integer getMaxPeople() {
-return maxPeople;
-}
+    public Integer getMaxPeople() {
+        return maxPeople;
+    }
 
-public void setMaxPeople(Integer maxPeople) {
-this.maxPeople = maxPeople;
-}
+    public void setMaxPeople(Integer maxPeople) {
+        this.maxPeople = maxPeople;
+    }
 
-public Integer getVehicleTax() {
-return vehicleTax;
-}
+    public Integer getVehicleTax() {
+        return vehicleTax;
+    }
 
-public void setVehicleTax(Integer vehicleTax) {
-this.vehicleTax = vehicleTax;
-}
+    public void setVehicleTax(Integer vehicleTax) {
+        this.vehicleTax = vehicleTax;
+    }
 
-public Integer getFareRange() {
-return fareRange;
-}
+    public Integer getFareRange() {
+        return fareRange;
+    }
 
-public void setFareRange(Integer fareRange) {
-this.fareRange = fareRange;
-}
+    public void setFareRange(Integer fareRange) {
+        this.fareRange = fareRange;
+    }
 
-public Integer getPromoRangeFare() {
-return promoRangeFare;
-}
+    public Integer getPromoRangeFare() {
+        return promoRangeFare;
+    }
 
-public void setPromoRangeFare(Integer promoRangeFare) {
-this.promoRangeFare = promoRangeFare;
-}
+    public void setPromoRangeFare(Integer promoRangeFare) {
+        this.promoRangeFare = promoRangeFare;
+    }
 
-public Double getFareInterval() {
-return fareInterval;
-}
+    public Double getFareInterval() {
+        return fareInterval;
+    }
 
-public void setFareInterval(Double fareInterval) {
-this.fareInterval = fareInterval;
-}
+    public void setFareInterval(Double fareInterval) {
+        this.fareInterval = fareInterval;
+    }
 
-public Integer getFare() {
-return fare;
-}
+    public Integer getFare() {
+        return fare;
+    }
 
-public void setFare(Integer fare) {
-this.fare = fare;
-}
+    public void setFare(Integer fare) {
+        this.fare = fare;
+    }
 
-public Integer getMaxFare() {
-return maxFare;
-}
+    public Integer getMaxFare() {
+        return maxFare;
+    }
 
-public void setMaxFare(Integer maxFare) {
-this.maxFare = maxFare;
-}
+    public void setMaxFare(Integer maxFare) {
+        this.maxFare = maxFare;
+    }
 
-public Double getMinFare() {
-return minFare;
-}
+    public Double getMinFare() {
+        return minFare;
+    }
 
-public void setMinFare(Double minFare) {
-this.minFare = minFare;
-}
+    public void setMinFare(Double minFare) {
+        this.minFare = minFare;
+    }
 
-public Double getRideDistance() {
-return rideDistance;
-}
+    public Double getRideDistance() {
+        return rideDistance;
+    }
 
-public void setRideDistance(Double rideDistance) {
-this.rideDistance = rideDistance;
-}
+    public void setRideDistance(Double rideDistance) {
+        this.rideDistance = rideDistance;
+    }
 
-public Integer getRideTime() {
-return rideTime;
-}
+    public Integer getRideTime() {
+        return rideTime;
+    }
 
-public void setRideTime(Integer rideTime) {
-this.rideTime = rideTime;
-}
+    public void setRideTime(Integer rideTime) {
+        this.rideTime = rideTime;
+    }
 
 }
