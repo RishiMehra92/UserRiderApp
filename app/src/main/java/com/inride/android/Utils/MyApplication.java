@@ -35,6 +35,8 @@ import com.inride.android.common.Preferences;
 import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
 import com.inride.android.socketcode.SocketManager;
+import com.inride.android.socketcode.SocketRequestManager;
+
 import io.socket.client.Socket;
 
 import retrofit2.Call;
@@ -61,6 +63,8 @@ public class MyApplication extends MultiDexApplication  implements Application.A
     public static boolean appMinimized = false;
     public static String appActivity = "";
 
+    public static SocketRequestManager mSocketRequestManager;
+    public static Socket mSocketRequest;
 
     public Activity getmCurrentActivity() {
         return this.mCurrentActivity;
@@ -99,6 +103,13 @@ public class MyApplication extends MultiDexApplication  implements Application.A
             mSocket = mSocketManager.connectSocket();
         }
 
+
+        if (mSocketRequestManager == null) {
+            mSocketRequestManager = new SocketRequestManager();
+        }
+        if (!mSocketRequestManager.isSocketConnected()) {
+            mSocketRequest = mSocketRequestManager.connectSocket(this);
+        }
 
 
         try {
@@ -190,6 +201,12 @@ public class MyApplication extends MultiDexApplication  implements Application.A
     public SocketManager getSocketManager() {
         Log.i(TAG, "getSocketManager_CONNECT: "+ mSocketManager.isSocketConnected());
         return mSocketManager;
+    }
+
+
+    public SocketRequestManager getSocketRequestManager() {
+        Log.i(TAG, "getSocketManager_CONNECT: "+ mSocketRequestManager.isSocketConnected());
+        return mSocketRequestManager;
     }
 
     public int appVersion() {
