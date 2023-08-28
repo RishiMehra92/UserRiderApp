@@ -1638,7 +1638,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                     TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
                     TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
-                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                }
+                else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
                     TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
                     TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
