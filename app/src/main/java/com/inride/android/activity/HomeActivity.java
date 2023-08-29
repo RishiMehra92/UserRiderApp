@@ -1153,6 +1153,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 whereToInitialScreen();
                 openWhereToBotoomSheet();
                 fromDriver = true;
+                String destinationName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME);
+                editTextSearchDestInitial.setText(destinationName);
+                editTextSearchDestInitial.setSelection(editTextSearchDestInitial.getText().length());
             }
         });
 
@@ -1585,12 +1588,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 }
 
+                if (fromDriver){
+                    openFindADriverScreen();
+                }else{
+                    Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
+                    Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
+                    Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
 
-                Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
-                Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-                Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+                    behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+                }
+                fromDriver= false;
 
-                behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+
+
             }
         });
 
@@ -1643,6 +1653,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+                    fromDriver= false;
                     TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
                     llWhereTo.animate().alpha(1.0f).start();
                     llWhereDestinationForBottom.animate().alpha(0.0f).start();
@@ -1761,6 +1772,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereSourceForBottom.animate().alpha(0f).start();
                     imgCollepseSheet.animate().alpha(0f).start();
                     textScheduleTimeDate.animate().alpha(0f).start();
+                    fromDriver= false;
                 }
             }
         });
@@ -2470,6 +2482,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void whereToInitialScreen() {
         //amnchange
+        fromDriver= false;
         whereToLayout.setVisibility(View.VISIBLE);
         menuImgView.setVisibility(View.VISIBLE);
         txt_main_heading.setVisibility(View.VISIBLE);

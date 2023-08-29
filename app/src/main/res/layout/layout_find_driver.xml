@@ -137,10 +137,6 @@
 
                         </RelativeLayout>
 
-
-
-
-
                     </LinearLayout>
                     <RelativeLayout
                         android:id="@+id/relativeLayoutInitialSearchBarNew"
