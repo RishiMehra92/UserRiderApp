@@ -31,6 +31,7 @@ public class Preferences {
     public static String USER_EMAIL = "userEmail";
     public static String ACCESS_TOKEN = "accessToken";
     public static String USER_PHONE = "userPhone";
+    public static String USER_MOBILE = "mobile";
     public static String EmailVerify = "emailVrify";
     public static String CusetomerSupportNumber = "supportNumber";
     public static String Support_Email = "Support_Email";

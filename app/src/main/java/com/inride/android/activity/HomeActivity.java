@@ -345,6 +345,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     double destinationLongitude = 0.0;
     String rideTime = "";
     String rideDistance = "";
+    boolean fromDriver = false;
 
     RelativeLayout relativeFindDriver;
     PolylineOptions pathToDropLocationPolylineOptions;
@@ -1151,6 +1152,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 rideDistance = "";
                 whereToInitialScreen();
                 openWhereToBotoomSheet();
+                fromDriver = true;
             }
         });
 
@@ -1974,7 +1976,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
             ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
             ImageView imgBack=dialog.findViewById(R.id.imgBack);
-            RoundedImageView nav_imageProfile = dialog.findViewById(R.id.nav_imageProfile);
+         //   RoundedImageView nav_imageProfile = dialog.findViewById(R.id.nav_imageProfile);
             RelativeLayout relativePp = dialog.findViewById(R.id.relativePp);
 
             //RelativeLayout relative_Popup=dialog.findViewById(R.id.relative_Popup);
@@ -2000,7 +2002,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
 
                 }
-            });nav_imageProfile.setOnClickListener(new View.OnClickListener() {
+            });
+
+           /* nav_imageProfile.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
                     String url = Preferences.get(mContext, Preferences.GOTO_URL);
@@ -2022,9 +2026,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
 
                 }
-            });
+            });*/
             Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
-            Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
+         //   Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
             dialog.show();
         }
     }

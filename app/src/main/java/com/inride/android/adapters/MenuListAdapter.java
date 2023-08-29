@@ -56,7 +56,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
         holder.tvMenuTitle.setText(menuList.getName());
         if(menuList.getTag().equals("offers")){
             holder.imgIcon.setImageResource(R.drawable.nav_offer);
-
+            holder.tvMenuTitleNew.setVisibility(View.VISIBLE);
         }else if(menuList.getTag().equals("wallet")){
             holder.imgIcon.setImageResource(R.drawable.ic_nav_wallet);
         }else if(menuList.getTag().equals("history")){
@@ -98,7 +98,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
 
     public class ViewHolder extends RecyclerView.ViewHolder{
         ImageView imgIcon;
-        TextView tvMenuTitle;
+        TextView tvMenuTitle,tvMenuTitleNew;
         LinearLayout llMenuMaster;
 
         public ViewHolder(@NonNull View itemView) {
@@ -106,6 +106,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
             llMenuMaster = itemView.findViewById(R.id.llMenuMaster);
             tvMenuTitle = itemView.findViewById(R.id.tvMenuTitle);
             imgIcon = itemView.findViewById(R.id.imgIcon);
+            tvMenuTitleNew = itemView.findViewById(R.id.tvMenuTitleNew);
         }
     }
 

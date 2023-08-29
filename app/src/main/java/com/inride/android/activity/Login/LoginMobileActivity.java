@@ -142,7 +142,9 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         iv_cancel = (ImageView) findViewById(R.id.iv_cancel);
         pdLoading =   findViewById(R.id.pdLoading);
         imageViewBack = findViewById(R.id.rr_backView);
-
+        String mNumber =  Preferences.get(mContext, Preferences.USER_MOBILE);
+        editTextPhoneNumber.setText(mNumber);
+        editTextPhoneNumber.setSelection(editTextPhoneNumber.getText().length());
 
         imageViewBack.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -364,7 +366,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             intent.putExtra("otp_length", String.valueOf(4));
                             intent.putExtra("mobNumber", mobNumber);
                             startActivity(intent);
-
+                            Preferences.save(mContext, Preferences.USER_MOBILE, ""+mobNumber);
 
                         }
                         else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){

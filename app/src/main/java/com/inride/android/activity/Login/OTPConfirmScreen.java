@@ -104,7 +104,7 @@ public class OTPConfirmScreen extends BaseActivity {
             if (data != null && data.getHost().equalsIgnoreCase(host)) {
                 String otp = data.getQueryParameter("otp");
                 textViewOtpNumber.setText(countryCode+"  "+mobNumber);
-              //  tvOtpPhoneNumber.setText(email);
+                //  tvOtpPhoneNumber.setText(email);
                 if (otp != null && !"".equalsIgnoreCase(otp)) {
                     pinEditTextLayout.setOTPDirectly(otp);
                 }
@@ -344,128 +344,128 @@ public class OTPConfirmScreen extends BaseActivity {
                     public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
 
 
-                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
-                                Gson gson = new Gson();
-                                String successResponse = gson.toJson(response.body());
-                                Log.i("ResponseLogin - ", successResponse);
-                                Utils.hideKeyboard(OTPConfirmScreen.this);
+                        if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
+                            Gson gson = new Gson();
+                            String successResponse = gson.toJson(response.body());
+                            Log.i("ResponseLogin - ", successResponse);
+                            Utils.hideKeyboard(OTPConfirmScreen.this);
 
-                                 String myLangguage  = response.body().getData().getLocale();
-                                 if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
-                                     Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
-                                 }else {
+                            String myLangguage  = response.body().getData().getLocale();
+                            if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
+                                Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
+                            }else {
 
-                                     String Langguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
-                                     String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
-                                     String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+                                String Langguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
+                                String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
+                                String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
 
-                                     if (current_deviceLanguage.equals(past_Language_of)){
-                                         Preferences.save(mContext, Preferences.KEY_LANGUAGE, Langguage);
-                                     }
-                                     else {
-                                         Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
-                                         Preferences.save(mContext, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
-                                     }
+                                if (current_deviceLanguage.equals(past_Language_of)){
+                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, Langguage);
+                                }
+                                else {
+                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+                                    Preferences.save(mContext, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
+                                }
 
-                                 }
+                            }
 
-                                if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
-                                    Intent intent = new Intent(mContext, SignupNameActivity.class);
-                                    intent.putExtra("phoneNumber",response.body().getData().getPhoneNo());
-                                    intent.putExtra("countryCode",response.body().getData().getCountryCode()+"");
-                                    mContext.startActivity(intent);
-                                    finish();
-                                }else{
-                                    String emailVerify = String.valueOf(response.body().getData().getEmailVerificationStatus());
-                                    String userImage = "";
-                                    if (response.body().getData().getUserImage() != null) {
-                                        userImage = response.body().getData().getUserImage();
-                                    }
-                                    String usreName = response.body().getData().getUserName();
-                                    String usreEmail = response.body().getData().getUserEmail();
+                            if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
+                                Intent intent = new Intent(mContext, SignupNameActivity.class);
+                                intent.putExtra("phoneNumber",response.body().getData().getPhoneNo());
+                                intent.putExtra("countryCode",response.body().getData().getCountryCode()+"");
+                                mContext.startActivity(intent);
+                                finish();
+                            }else{
+                                String emailVerify = String.valueOf(response.body().getData().getEmailVerificationStatus());
+                                String userImage = "";
+                                if (response.body().getData().getUserImage() != null) {
+                                    userImage = response.body().getData().getUserImage();
+                                }
+                                String usreName = response.body().getData().getUserName();
+                                String usreEmail = response.body().getData().getUserEmail();
 
-                                    String accessToken = response.body().getData().getAccessToken();
+                                String accessToken = response.body().getData().getAccessToken();
 
-                                    String userPhone = response.body().getData().getPhoneNo();
+                                String userPhone = response.body().getData().getPhoneNo();
 
-                                    //Preferences.save(mContext, Constants.Map_Key, google_key);
-                                    //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));
-                                    Preferences.save(mContext, Constants.Is_login, "1");
-                                    //Preferences.saveInt(mContext, Preferences.KEY_GENDER,response.body().getAutos().getGender());
-                                    Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
-                                    Preferences.save(mContext, Preferences.USER_NAME, usreName);
-                                    Preferences.save(mContext, Preferences.USER_EMAIL, usreEmail);
-                                    Preferences.save(mContext, Preferences.ACCESS_TOKEN, accessToken);
-                                    Preferences.save(mContext, Preferences.USER_PHONE, userPhone);
-                                    Preferences.save(mContext, Preferences.EmailVerify, emailVerify);
-                                    // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
-                                    Preferences.save(OTPConfirmScreen.this, Preferences.USER_IMAGE, userImage);
-                                    Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
+                                //Preferences.save(mContext, Constants.Map_Key, google_key);
+                                //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));
+                                Preferences.save(mContext, Constants.Is_login, "1");
+                                //Preferences.saveInt(mContext, Preferences.KEY_GENDER,response.body().getAutos().getGender());
+                                Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
+                                Preferences.save(mContext, Preferences.USER_NAME, usreName);
+                                Preferences.save(mContext, Preferences.USER_EMAIL, usreEmail);
+                                Preferences.save(mContext, Preferences.ACCESS_TOKEN, accessToken);
+                                Preferences.save(mContext, Preferences.USER_PHONE, userPhone);
+                                Preferences.save(mContext, Preferences.EmailVerify, emailVerify);
+                                // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
+                                Preferences.save(OTPConfirmScreen.this, Preferences.USER_IMAGE, userImage);
+                                Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
 
-                                    Gson gzson = new Gson();
-                                    String json = gzson.toJson(response.body());
-                                    Preferences.save(OTPConfirmScreen.this, Preferences.LOGIN_RESPONSE, json);
+                                Gson gzson = new Gson();
+                                String json = gzson.toJson(response.body());
+                                Preferences.save(OTPConfirmScreen.this, Preferences.LOGIN_RESPONSE, json);
 
-                                    if(response.body().getData().getPopupData()!= null){
-                                        Preferences.save(mContext, Preferences.POPUP_URL,response.body().getData().getPopupData().getPopupUrl());
-                                        if(response.body().getData().getPopupData().getGotoUrl()!= null){
-                                            Preferences.save(mContext, Preferences.GOTO_URL,response.body().getData().getPopupData().getGotoUrl());
-                                        }else{
-                                            Preferences.save(mContext, Preferences.GOTO_URL,"");
-                                        }
+                                if(response.body().getData().getPopupData()!= null){
+                                    Preferences.save(mContext, Preferences.POPUP_URL,response.body().getData().getPopupData().getPopupUrl());
+                                    if(response.body().getData().getPopupData().getGotoUrl()!= null){
+                                        Preferences.save(mContext, Preferences.GOTO_URL,response.body().getData().getPopupData().getGotoUrl());
                                     }else{
                                         Preferences.save(mContext, Preferences.GOTO_URL,"");
-                                        Preferences.save(mContext, Preferences.POPUP_URL,"");
                                     }
+                                }else{
+                                    Preferences.save(mContext, Preferences.GOTO_URL,"");
+                                    Preferences.save(mContext, Preferences.POPUP_URL,"");
+                                }
 
-                                    Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
-                                    if(response.body().getData().getUserCurrentStatus()!= null &&
-                                            response.body().getData().getUserCurrentStatus().getFlag() == 132){
-                                        LastEngagementInfo lastEngagementInfo = response.body().getData().getUserCurrentStatus().getLastEngagementInfo().get(0);
-                                        String mLastEngagmentData = gson.toJson(lastEngagementInfo);
+                                Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
+                                if(response.body().getData().getUserCurrentStatus()!= null &&
+                                        response.body().getData().getUserCurrentStatus().getFlag() == 132){
+                                    LastEngagementInfo lastEngagementInfo = response.body().getData().getUserCurrentStatus().getLastEngagementInfo().get(0);
+                                    String mLastEngagmentData = gson.toJson(lastEngagementInfo);
 
-                                        if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
-                                                EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
-                                                EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
-                                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
-                                            Intent i  = new Intent(mContext, ArrvingDriverActivity.class);
-                                            startActivity(i);
-                                            finishAffinity();
-                                        }else{
-                                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
-                                            new Handler().postDelayed(() -> {
-                                                Intent intent = new Intent(mContext, HomeActivity.class);
-                                                 startActivity(intent);
-                                                finishAffinity();
-                                                overridePendingTransition(R.anim.left_in, R.anim.left_out);
-                                            },1000);
-                                        }
-                                    }else if(response.body().getData().getUserCurrentStatus()!= null &&
-                                            response.body().getData().getUserCurrentStatus().getFlag() == 134){
-
-                                        Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
-                                        LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
-                                        String mLastRideData = gson.toJson(lastRide);
-                                        Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
-
-                                        Intent intent = new Intent(mContext, RatingScreenActivity.class);
-                                         startActivity(intent);
+                                    if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                            EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                            EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+                                        Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
+                                        Intent i  = new Intent(mContext, ArrvingDriverActivity.class);
+                                        startActivity(i);
                                         finishAffinity();
-
                                     }else{
-
                                         Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                         new Handler().postDelayed(() -> {
                                             Intent intent = new Intent(mContext, HomeActivity.class);
-                                             startActivity(intent);
+                                            startActivity(intent);
                                             finishAffinity();
                                             overridePendingTransition(R.anim.left_in, R.anim.left_out);
                                         },1000);
                                     }
+                                }else if(response.body().getData().getUserCurrentStatus()!= null &&
+                                        response.body().getData().getUserCurrentStatus().getFlag() == 134){
+
+                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                    LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
+                                    String mLastRideData = gson.toJson(lastRide);
+                                    Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+
+                                    Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                    startActivity(intent);
+                                    finishAffinity();
+
+                                }else{
+
+                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                    new Handler().postDelayed(() -> {
+                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        startActivity(intent);
+                                        finishAffinity();
+                                        overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                                    },1000);
                                 }
-
-
                             }
+
+
+                        }
                         /*if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
                             Gson gsonz = new Gson();
                             String successResponse = gsonz.toJson(response.body());
@@ -519,24 +519,27 @@ public class OTPConfirmScreen extends BaseActivity {
                             tvError.setText(response.body().getMessage());
                             tvError.setVisibility(View.VISIBLE);
                             pinEditTextLayout.setError();
-                                 pdLoading.setVisibility(View.GONE);
+                            pdLoading.setVisibility(View.GONE);
                         }
-                             else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                 somethingWentWrongDialog();
-                                 pdLoading.setVisibility(View.GONE);
-                             }
+                            tvError.setText(response.body().getMessage());
+                            tvError.setVisibility(View.VISIBLE);
+                            pinEditTextLayout.setError();
+                            pdLoading.setVisibility(View.GONE);
+                        }
                         else {
                             tvError.setText(response.body().getMessage());
                             tvError.setVisibility(View.VISIBLE);
                             pinEditTextLayout.setError();
-                                 pdLoading.setVisibility(View.GONE);
+                            pdLoading.setVisibility(View.GONE);
                         }
                     }
                     @Override
                     public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
                         t.printStackTrace();
                         pdLoading.setVisibility(View.GONE);
+                        somethingWentWrongDialog();
 
                     }
                 });
@@ -544,6 +547,7 @@ public class OTPConfirmScreen extends BaseActivity {
             catch (Exception e) {
                 e.printStackTrace();
                 pdLoading.setVisibility(View.GONE);
+                somethingWentWrongDialog();
             }
         }
     }
