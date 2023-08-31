@@ -3,6 +3,7 @@ package com.inride.android.activity.Login;
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -14,6 +15,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -46,6 +48,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Locale;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -118,13 +121,26 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                         .build();
         Country countryData = Utils.getCountry(this);
 
+
+
         if(countryData != null) {
             tvCountryCode.setText(countryData.getDialCode());
             ivFlag.setImageResource(countryData.getFlag());
+        }else {
+            Country countryDatas = Utils.getCountryLocale(this);
+            if(countryDatas != null) {
+                tvCountryCode.setText(countryData.getDialCode());
+                ivFlag.setImageResource(countryData.getFlag());
+            }
         }
         fetchCurrentLatLong();
 
     }
+
+
+
+
+
 
     private void init(){
         tvToolbarTitle =  findViewById(R.id.tvToolbarTitle);
@@ -142,7 +158,9 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         iv_cancel = (ImageView) findViewById(R.id.iv_cancel);
         pdLoading =   findViewById(R.id.pdLoading);
         imageViewBack = findViewById(R.id.rr_backView);
-
+        String mNumber =  Preferences.get(mContext, Preferences.USER_MOBILE);
+        editTextPhoneNumber.setText(mNumber);
+        editTextPhoneNumber.setSelection(editTextPhoneNumber.getText().length());
 
         imageViewBack.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -364,7 +382,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             intent.putExtra("otp_length", String.valueOf(4));
                             intent.putExtra("mobNumber", mobNumber);
                             startActivity(intent);
-
+                            Preferences.save(mContext, Preferences.USER_MOBILE, ""+mobNumber);
 
                         }
                         else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){

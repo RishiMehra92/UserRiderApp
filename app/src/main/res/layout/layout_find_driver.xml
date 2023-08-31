@@ -71,15 +71,18 @@
 
 
                         <RelativeLayout
+                            android:id="@+id/imgDestinationRight"
                             android:layout_width="wrap_content"
                             android:layout_height="match_parent"
                             android:layout_weight="1"
-                            android:background="@color/white"
+                            android:clickable="true"
+                            android:background="@drawable/destination_right_bg"
                             >
 
                             <RelativeLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:layout_toStartOf="@+id/imgDestinationRight_new"
                                 android:background="@drawable/background_grey_white_find_driver"
                                 >
 
@@ -113,32 +116,26 @@
 
                             </RelativeLayout>
 
+                            <RelativeLayout
+                                android:id="@+id/imgDestinationRight_new"
 
+                                android:layout_alignParentEnd="true"
+                                android:layout_width="@dimen/_40sdp"
+                                android:layout_height="@dimen/_40sdp"
+                                android:background="@drawable/destination_right_bg"
+                                >
+
+                                <ImageView
+
+                                    android:layout_width="@dimen/_17sdp"
+                                    android:layout_height="@dimen/_15sdp"
+                                    android:layout_centerInParent="true"
+                                    android:src="@drawable/ic_pencil_black">
+
+                                </ImageView>
+                            </RelativeLayout>
 
                         </RelativeLayout>
-
-
-
-                        <RelativeLayout
-                            android:id="@+id/imgDestinationRight"
-                            android:clickable="true"
-                            android:layout_width="@dimen/_40sdp"
-                            android:layout_height="@dimen/_40sdp"
-                            android:background="@drawable/destination_right_bg"
-                            >
-
-                            <ImageView
-
-                                android:layout_width="@dimen/_17sdp"
-                                android:layout_height="@dimen/_15sdp"
-                                android:layout_centerInParent="true"
-                                android:src="@drawable/ic_pencil_black">
-
-                            </ImageView>
-                        </RelativeLayout>
-
-
-
 
                     </LinearLayout>
                     <RelativeLayout

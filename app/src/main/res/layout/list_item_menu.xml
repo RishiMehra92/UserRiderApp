@@ -16,6 +16,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="@dimen/_7sdp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageView
@@ -42,6 +43,23 @@
             android:text="Menu1"
             android:textColor="@color/black"
             android:textSize="@dimen/_16sdp" />
+
+        <TextView
+            android:id="@+id/tvMenuTitleNew"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="5dp"
+            android:fontFamily="@font/ubermovetextmedium"
+            android:text="NEW"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:visibility="gone"
+            android:paddingEnd="10dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:background="@drawable/button_capsule_red"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_10sdp" />
 
 
     </LinearLayout>

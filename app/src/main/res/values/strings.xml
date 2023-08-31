@@ -166,9 +166,11 @@
     <string name="nl_forgot_password_help">Please provide your email id or phone number. We will send you the instructions to reset your password.</string>
     <string name="nl_forgot_reset_password">Reset Password</string>
 
-
     <!-- NL Splash screen-->
     <string name="nl_splash_terms">By Signing up you agree to our </string>
+    <string name="my_message">If you are creating a new account, <u>Terms</u> </string>
+    <string name="my_message1"><u>Conditions</u></string>
+    <string name="my_message2">and <u>Privacy Policy</u> will apply.</string>
     <string name="paytm_wallet">Paytm Wallet</string>
     <string name="mpesa_wallet">mPesa Wallet</string>
     <string name="nl_add_paytm_wallet">Add Paytm Wallet</string>

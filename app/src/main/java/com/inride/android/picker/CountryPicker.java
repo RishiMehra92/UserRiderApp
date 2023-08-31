@@ -1,6 +1,7 @@
 package com.inride.android.picker;
 
 import android.content.Context;
+import android.content.res.Resources;
 import android.telephony.TelephonyManager;
 
 import androidx.annotation.NonNull;
@@ -381,8 +382,24 @@ public class CountryPicker
             && telephonyManager.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
       return getCountryByISO(telephonyManager.getSimCountryIso());
     }
+
     return null;
   }
+
+  public  static Country getCountryLocale(@NonNull Context context) {
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+      String current_deviceLanguage = String.valueOf(Resources.getSystem().getConfiguration().getLocales().get(0).getISO3Country().substring(0, 2).toLowerCase());
+      return getCountryByISO(current_deviceLanguage);
+    }else {
+      String locale = context.getResources().getConfiguration().locale.getCountry().substring(0, 2).toLowerCase();;
+      return getCountryByISO(locale);
+    }
+
+  }
+
+
+
+
 
   public Country getCountryByLocale(@NonNull Locale locale) {
     String countryIsoCode = locale.getISO3Country().substring(0, 2).toLowerCase();

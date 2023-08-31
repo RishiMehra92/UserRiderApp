@@ -73,7 +73,7 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical"
                         android:layout_marginStart="@dimen/_12sdp"
-                        android:src="@drawable/flag_sa_new" />
+                         />
 
                     <TextView
                         android:layoutDirection="locale"
@@ -87,7 +87,6 @@
                         android:gravity="center"
                         android:paddingStart="@dimen/_8sdp"
                         android:paddingEnd="@dimen/_10sdp"
-                        android:text="+966"
                         android:textColor="@color/black" />
 
                 </LinearLayout>
@@ -113,8 +112,7 @@
                     android:textColor="@color/black"
                     android:textColorHint="@color/grey_black_light"
                     android:textCursorDrawable="@drawable/cursor_black"
-                    android:textSize="@dimen/_18sdp"
-                    tools:text="9893888812" />
+                    android:textSize="@dimen/_18sdp"/>
 
                 <ImageView
                     android:id="@+id/iv_cancel"
