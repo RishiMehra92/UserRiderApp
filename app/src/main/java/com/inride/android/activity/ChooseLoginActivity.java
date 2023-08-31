@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.BackgroundColorSpan;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.View;
@@ -54,7 +57,7 @@ public class ChooseLoginActivity extends BaseActivity {
     Context mContext = this;
     CircleImageView image_setup;
     ShimmerFrameLayout shimmerImage;
-    TextView tvComfort;
+    TextView tvComfort,tvSTerms;
     TextView tvSetUpProfile;
 
     @Override
@@ -65,6 +68,7 @@ public class ChooseLoginActivity extends BaseActivity {
         MyApplication.getInstance().setmActivity(ChooseLoginActivity.this);
 
         tvComfort = findViewById(R.id.tvComfort);
+        tvSTerms = findViewById(R.id.tvSTerms);
         tvSetUpProfile = findViewById(R.id.tvSetUpProfile);
         btnMobileNumber = findViewById(R.id.btnMobileNumber);
         shimmerImage =   findViewById(R.id.shimmerImage);
@@ -82,12 +86,14 @@ public class ChooseLoginActivity extends BaseActivity {
         termsofUse.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                Intent i = new Intent(ChooseLoginActivity.this, TermaConditionActivity.class);
+                startActivity(i);
                 /*Intent i = new Intent(Intent.ACTION_VIEW);
                 i.setData(Uri.parse(url));
                 startActivity(i);*/
-                BottomSheetCountryDialog bottomSheetCountryDialog = new BottomSheetCountryDialog(mContext, ChooseLoginActivity.this);
+              /*  BottomSheetCountryDialog bottomSheetCountryDialog = new BottomSheetCountryDialog(mContext, ChooseLoginActivity.this);
                 bottomSheetCountryDialog.setCancelable(false);
-                bottomSheetCountryDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
+                bottomSheetCountryDialog.show(getSupportFragmentManager(), "ModalBottomSheet");*/
             }
         });
         Picasso.get()
@@ -96,6 +102,7 @@ public class ChooseLoginActivity extends BaseActivity {
                 .into(image_setup);
 
         callDynamicImage();
+
     }
 
     private int getWindowHeight() {

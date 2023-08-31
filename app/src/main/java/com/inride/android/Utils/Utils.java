@@ -144,6 +144,9 @@ public class Utils {
     public static Country getCountry(Context context){
         Country country = CountryPicker.getCountryFromSIM(context);
         return country;
+    } public static Country getCountryLocale(Context context){
+        Country country = CountryPicker.getCountryLocale(context);
+        return country;
     }
 
     public static String shorAddres(String address) {
