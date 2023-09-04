@@ -135,6 +135,7 @@ import com.inride.android.Utils.MyApplication;
 import com.inride.android.Utils.Utils;
 import com.inride.android.adapters.VehiclesRegionAdapter;
 import com.inride.android.common.Preferences;
+import com.inride.android.common.PushFlags;
 import com.inride.android.database.LocationModel;
 import com.inride.android.fcm.GCMIntentService;
 import com.inride.android.home.movecar.AnimationCarUtils;
@@ -145,6 +146,8 @@ import com.inride.android.retrofit.ApiClient;
 import com.inride.android.retrofit.ApiInterface;
 import com.inride.android.retrofit.ApiResponseFlags;
 import com.inride.android.retrofit.Constants;
+import com.inride.android.socketcode.CustomerArrivedSocket;
+import com.inride.android.socketcode.CustomerRequestSocket;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
 
@@ -1037,7 +1040,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 llCancelRide.setVisibility(View.VISIBLE);
                 //  vvBaseLine4.setVisibility(View.VISIBLE);
-                startShowingETA();
+                // COMMENTED
+                //startShowingETA();
                 Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Arriving");
                 i.putExtra("driverName",driverName);
@@ -1050,7 +1054,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }
             }
             else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
-                startShowingETA();
+                // COMMENTED
+                //startShowingETA();
                 llCancelRide.setVisibility(View.VISIBLE);
                 //   vvBaseLine4.setVisibility(View.VISIBLE);
                 textViewInRideState.setText(getResources().getString(R.string.arrived_at_pickup));
@@ -1064,7 +1069,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
             }
             else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus()) {
-                startShowingETA();
+                // COMMENTED
+                //startShowingETA();
                 Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Started");
                 i.putExtra("driverName",driverName);
@@ -1080,7 +1086,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             else{
                 llCancelRide.setVisibility(View.GONE);
                 //  vvBaseLine4.setVisibility(View.GONE);
-                startShowingETA();
+                // COMMENTED
+                //startShowingETA();
             }
         }
 
@@ -1660,9 +1667,158 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         // homeTabAdapter.notifyDataSetChanged();
     }
 
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(EventCurrentLocation eventCurrentLocation) {
         addTextToTextView("Current location: "+eventCurrentLocation.currentLatitude+","+eventCurrentLocation.currentLongitude);
+    }
+
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(CustomerArrivedSocket data) {
+        android.util.Log.e("DheerajJi-ArrivingScreen",""+data.getMessage());
+        try {
+            JSONObject jObj = new JSONObject(data.getMessage());
+            int flag = jObj.getInt(KEY_FLAG);
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 143) {
+             if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
+                        try {
+                            JSONObject mDataObj = jObj.getJSONObject("data");
+                            int total = (int) Math.ceil(mDataObj.getDouble("ride_time"));
+                            Time_toReac = String.valueOf(total);
+                            if (currentStatus == 1) {
+                                String arrivingETA = getString(R.string.arriving_in_time) +" "+ total+" " + getString(R.string.min);
+                                textViewInRideState.setText(arrivingETA);
+                            } else if (currentStatus == 2) {
+                                String reachingETA = getString(R.string.reaching_in_time) +" "+ total  +" "+ getString(R.string.min);
+                                textViewInRideState.setText(reachingETA);
+                            }
+                            double lat = mDataObj.getDouble("start_latitude");
+                            double lngg = mDataObj.getDouble("start_longitude");
+
+                            driverLatitude = lat;
+                            driverLongitude = lngg;
+
+                            // Accepter
+                            Log.e("CHECKStatus--",mDataObj.getInt("status")+"--"+currentStatus );
+                            if(mDataObj.getInt("status") != currentStatus){
+                                callApiLoginAccessToken(mContext);
+                            }
+                            //tvTest.setText(mDataObj.toString());
+
+                            LatLng updateLatLng = new LatLng(lat, lngg);
+
+                            if (currentLatLong != null && pastLatLong != null) {
+                                pastLatLong = currentLatLong;
+                                currentLatLong = updateLatLng;
+                            } else {
+                                pastLatLong = updateLatLng;
+                                currentLatLong = updateLatLng;
+                            }
+
+                            if(currentLatLong.latitude == pastLatLong.latitude){
+                                numberOfAttempts = numberOfAttempts + 1;
+                            }else{
+                                numberOfAttempts = 0;
+                            }
+                            if(numberOfAttempts == 6){
+
+                                numberOfAttempts = 0;
+                            }
+
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    //animateCamera(pastLatLong);
+                                    if (currentStatus == EngagementStatus.ACCEPTED.getOrdinal()) {
+                                        AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
+                                    } else if (currentStatus == EngagementStatus.STARTED.getOrdinal()) {
+                                        AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
+                                    }else if (currentStatus == EngagementStatus.ARRIVED.getOrdinal()) {
+                                        AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
+                                    }else  if (currentStatus == 3) {
+                                        AnimationCarUtils.updateBusLocation(pastLatLong, currentLatLong, driverLocationMarker);
+                                    }
+                                    new Handler().postDelayed(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            moveCarCurrentSource = updateLatLng;
+
+                                            if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                                                callOpenStreetAnimatePolyline("4",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                            }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
+                                                clearCustomerMarkers();
+                                                addCustomerMarker(addCustomerPointAArrived(mMap,moveCarInitialSource),"arrivedSource");
+                                                driverLocationMarker  = getAssignedDriverCarMarkerOptions("1183",moveCarCurrentSource);
+                                                addCustomerMarker(driverLocationMarker,"driverMarker");
+                                                //callOpenStreetAnimatePolyline("5",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                            }else{
+                                                callOpenStreetAnimatePolyline("6",pastLatLong, currentLatLong,moveCarCurrentSource,moveCarInitialSource,moveCarDestination,true);
+                                            }
+                                        }
+                                    },5000);
+                                }
+                            });
+
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+             else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                            flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                        com.inride.android.Utils.Utils.logoutUser(mContext, ArrvingDriverActivity.this);
+                    }
+             else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+                    }else{
+                        Log.e("cancelETATime","cancelETATime");
+                        cancelETATime();
+                    }
+            }
+
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
+                callApiLoginAccessToken(this);
+            }
+            if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag) {
+                Log.i("GCMIntentServices","DRIVER_ARRIVED :");
+                callApiLoginAccessToken(this);
+            }
+            if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
+                Log.i("GCMIntentServices","RIDE_STARTED :");
+                callApiLoginAccessToken(this);
+            }
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 304) {
+                openUpdateFareDialog(jObj.getString("message"),jObj.getInt("ride_id"),jObj.getString("fare"));
+            }
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 600) {
+                lottiChat.setVisibility(View.VISIBLE);
+            }
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 308) {
+                if (jObj.has("fare")){
+                    fromUpdatefare = true;
+                    String fare = jObj.getString("fare");
+                    textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+fare);
+                }
+            }
+            if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
+                Log.i("GCMIntentServices","RIDE_ENDED :"+jObj.get("total_fare"));
+                Preferences.save(this,Preferences.LAST_ENGAGEMENT_DATA,"");
+                callApiLoginAccessToken(this);
+            }
+            if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
+                Preferences.save(this,Preferences.LAST_ENGAGEMENT_DATA,"");
+                Intent intent  = new Intent(this,HomeActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
     }
 
 

@@ -1,9 +1,13 @@
 package com.inride.android.socketcode;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import com.inride.android.common.Preferences;
+
+import org.greenrobot.eventbus.EventBus;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -56,11 +60,14 @@ public class SocketManager {
             Log.w("SocketManager", "onConnectError: " + args.toString());
         }
     };
-    public Emitter.Listener onRoomListner = new Emitter.Listener() {
+    public Emitter.Listener onGetDriverETA = new Emitter.Listener() {
         @Override
         public void call(Object... args) {
             try {
-                Log.w("Socket UserChat", "onRoomListner: " + args.toString());
+                Log.w("Socket onGetDriverETA", "onGetDriverETA: " + new JSONObject(args[0].toString()));
+                CustomerArrivedSocket customerArrivedSocket = new CustomerArrivedSocket();
+                customerArrivedSocket.setMessage(String.valueOf(new JSONObject(args[0].toString())));
+                EventBus.getDefault().post(customerArrivedSocket);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -81,7 +88,7 @@ public class SocketManager {
     };
 
 
-    public Socket connectSocket() {
+    public Socket connectSocket(Context mContext) {
 
         Log.w("SocketManager", "connectSocket");
         if (mSocket != null) return mSocket;
@@ -101,6 +108,7 @@ public class SocketManager {
             options.callFactory = okHttpClient;
             options.webSocketFactory = okHttpClient;
             options.reconnection = true;
+            options.query = "user_id="+ Preferences.get(mContext,Preferences.KEY_USER_ID)+"&user_type=0&access_token="+Preferences.get(mContext,Preferences.ACCESS_TOKEN);
 
             mSocket = IO.socket(
                     SocketConstant.SERVER_URL,
@@ -114,7 +122,7 @@ public class SocketManager {
             mSocket.on(Socket.EVENT_DISCONNECT, onDisconnect);
             mSocket.on(Socket.EVENT_CONNECT_ERROR, onConnectError);
             mSocket.on(Socket.EVENT_CONNECT_TIMEOUT, onConnectError);
-            mSocket.on("room_listener", onRoomListner);
+            mSocket.on("get_driver_eta", onGetDriverETA);
 
             mSocket.connect();
 

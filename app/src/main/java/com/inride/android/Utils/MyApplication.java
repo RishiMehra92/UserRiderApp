@@ -100,7 +100,7 @@ public class MyApplication extends MultiDexApplication  implements Application.A
             mSocketManager = new SocketManager();
         }
         if (!mSocketManager.isSocketConnected()) {
-            mSocket = mSocketManager.connectSocket();
+            mSocket = mSocketManager.connectSocket(this);
         }
 
 

@@ -6,6 +6,7 @@ import android.util.Log;
 
 import com.inride.android.common.Preferences;
 
+import org.greenrobot.eventbus.EventBus;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -85,11 +86,20 @@ public class SocketRequestManager {
         public void call(Object... args) {
             try {
                 Log.w("Socket onSocketNotification", "onSocketNotification: " + new JSONObject(args[0].toString()));
+                CustomerRequestSocket customerRequestSocket = new CustomerRequestSocket();
+                customerRequestSocket.setMessage(String.valueOf(new JSONObject(args[0].toString())));
+                EventBus.getDefault().post(customerRequestSocket);
+
+                CustomerArrivedSocket customerArrivedSocket = new CustomerArrivedSocket();
+                customerArrivedSocket.setMessage(String.valueOf(new JSONObject(args[0].toString())));
+                EventBus.getDefault().post(customerArrivedSocket);
+
             } catch (Exception e) {
                 e.printStackTrace();
             }
         }
     };
+
 
     
 
