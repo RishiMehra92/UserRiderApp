@@ -225,8 +225,10 @@ public class SignupEmailActivity extends BaseActivity {
                     tvWeSent.setText(R.string.please_enter_valid_email_id);
                     relEmail.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
                 }else{
-                    String lang =Preferences.get(mContext, Preferences.KEY_LANGUAGE);
-                    callChangeLanguage(lang);
+
+                    callApisignUp( name, etEmail.getText().toString().trim(), etReferralCode.getText().toString().trim());
+
+
                 }
 
                 Utils.hideSoftKeyboard(SignupEmailActivity.this, etEmail);
@@ -267,7 +269,6 @@ public class SignupEmailActivity extends BaseActivity {
                             else if (selectLanguage.equals("en")){
                                 Preferences.save(mContext, Preferences.KEY_LANGUAGE, "en");
                             }
-                            callApisignUp( name, etEmail.getText().toString().trim(), etReferralCode.getText().toString().trim());
 
 
                         }  else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -425,7 +426,8 @@ public class SignupEmailActivity extends BaseActivity {
                                 // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
                                 Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
                                 Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
-
+                                String lang =Preferences.get(mContext, Preferences.KEY_LANGUAGE);
+                                callChangeLanguage(lang);
                                 Gson dsds = new Gson();
                                 String json = dsds.toJson(response.body());
                                 Preferences.save(mContext, Preferences.LOGIN_RESPONSE, json);

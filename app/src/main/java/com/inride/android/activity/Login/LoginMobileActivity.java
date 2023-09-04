@@ -126,13 +126,13 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         if(countryData != null) {
             tvCountryCode.setText(countryData.getDialCode());
             ivFlag.setImageResource(countryData.getFlag());
-        }else {
+        }/*else {
             Country countryDatas = Utils.getCountryLocale(this);
             if(countryDatas != null) {
                 tvCountryCode.setText(countryData.getDialCode());
                 ivFlag.setImageResource(countryData.getFlag());
             }
-        }
+        }*/
         fetchCurrentLatLong();
 
     }

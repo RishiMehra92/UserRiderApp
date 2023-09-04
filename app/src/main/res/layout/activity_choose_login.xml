@@ -114,7 +114,7 @@
         android:layout_marginStart="@dimen/_10sdp"
         android:gravity="center"
         android:layoutDirection="locale"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnMobileNumber">
 
@@ -127,13 +127,15 @@
             android:layout_marginTop="@dimen/_20sdp"
             android:fontFamily="@font/ubermovetextregular"
             android:gravity="center"
-            android:text="@string/my_message"
+            android:text="If you are creating a new account,  Terms  &amp;   Conditions and  Privacy Policy will apply."
             android:textColor="@color/greyText"
             android:textSize="@dimen/_13sdp"
+            android:maxLines="2"
             android:textDirection="locale"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/btnMobileNumber" />
+
 
         <TextView
             android:layoutDirection="locale"
