@@ -33,38 +33,38 @@ public class SocketManager {
     public Emitter.Listener onConnected = new Emitter.Listener() {
         @Override
         public void call(Object... args) {
-            Log.w("SocketManager", "onConnected");
+            Log.w("SocketManager5009", "onConnected");
         }
     };
     public Emitter.Listener onPing = new Emitter.Listener() {
         @Override
         public void call(Object... args) {
-            Log.w("SocketManager", "onPing");
+            Log.w("SocketManager5009", "onPing");
         }
     };
     public Emitter.Listener onConnecting = new Emitter.Listener() {
         @Override
         public void call(Object... args) {
-            Log.w("SocketManager", "onConnecting");
+            Log.w("SocketManager5009", "onConnecting");
         }
     };
     public Emitter.Listener onDisconnect = new Emitter.Listener() {
         @Override
         public void call(Object... args) {
-            Log.w("SocketManager", "onDisconnect");
+            Log.w("SocketManager5009", "onDisconnect");
         }
     };
     public Emitter.Listener onConnectError = new Emitter.Listener() {
         @Override
         public void call(Object... args) {
-            Log.w("SocketManager", "onConnectError: " + args.toString());
+            Log.w("SocketManager5009", "onConnectError: " + args.toString());
         }
     };
     public Emitter.Listener onGetDriverETA = new Emitter.Listener() {
         @Override
         public void call(Object... args) {
             try {
-                Log.w("Socket onGetDriverETA", "onGetDriverETA: " + new JSONObject(args[0].toString()));
+                Log.w("SocketManager5009", "onGetDriverETA: " + new JSONObject(args[0].toString()));
                 CustomerArrivedSocket customerArrivedSocket = new CustomerArrivedSocket();
                 customerArrivedSocket.setMessage(String.valueOf(new JSONObject(args[0].toString())));
                 EventBus.getDefault().post(customerArrivedSocket);
@@ -88,9 +88,21 @@ public class SocketManager {
     };
 
 
+    public Emitter.Listener onSocketWelcome = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            try {
+                Log.w("SocketManager5009", "onSocketWelcome2: " + args.toString());
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    };
+
+
     public Socket connectSocket(Context mContext) {
 
-        Log.w("SocketManager", "connectSocket");
+        Log.w("SocketManager 5009", "connectSocket");
         if (mSocket != null) return mSocket;
         try {
             HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
@@ -123,10 +135,12 @@ public class SocketManager {
             mSocket.on(Socket.EVENT_CONNECT_ERROR, onConnectError);
             mSocket.on(Socket.EVENT_CONNECT_TIMEOUT, onConnectError);
             mSocket.on("get_driver_eta", onGetDriverETA);
+            mSocket.on("welcome2", onSocketWelcome);
 
             mSocket.connect();
 
         } catch (Exception e) {
+            e.printStackTrace();
 
         }
         Log.i("asdasdas", "connectSocket: mSocket" + mSocket.id());
@@ -141,6 +155,14 @@ public class SocketManager {
             }
         }
         return false;
+    }
+
+    public void disconnectSocket() {
+        if (mSocket != null) {
+            if (mSocket.connected()) {
+                mSocket.disconnect();
+            }
+        }
     }
 
 

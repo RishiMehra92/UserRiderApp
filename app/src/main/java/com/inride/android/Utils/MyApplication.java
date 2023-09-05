@@ -56,15 +56,15 @@ public class MyApplication extends MultiDexApplication  implements Application.A
 
     private Activity mCurrentActivity;
 
-    public static SocketManager mSocketManager;
-    public static Socket mSocket;
+    public static SocketManager mSocketManager5009;
+    public static Socket mSocket5009;
     public static MyApplication REF_SMART_APPLICATION;
 
     public static boolean appMinimized = false;
     public static String appActivity = "";
 
-    public static SocketRequestManager mSocketRequestManager;
-    public static Socket mSocketRequest;
+    public static SocketRequestManager mSocketManager5012;
+    public static Socket mSocketRequest5012;
 
     public Activity getmCurrentActivity() {
         return this.mCurrentActivity;
@@ -87,7 +87,6 @@ public class MyApplication extends MultiDexApplication  implements Application.A
 //        }
         try {
             mInstance = this;
-
             registerActivityLifecycleCallbacks(this);
         } catch (Exception e) {
             e.printStackTrace();
@@ -96,20 +95,20 @@ public class MyApplication extends MultiDexApplication  implements Application.A
 
         // init socket
         REF_SMART_APPLICATION = this;
-        if (mSocketManager == null) {
-            mSocketManager = new SocketManager();
+        if (mSocketManager5009 == null) {
+            mSocketManager5009 = new SocketManager();
         }
-        if (!mSocketManager.isSocketConnected()) {
-            mSocket = mSocketManager.connectSocket(this);
-        }
+        /*if (!mSocketManager5009.isSocketConnected()) {
+            mSocket5009 = mSocketManager5009.connectSocket(this);
+        }*/
 
 
-        if (mSocketRequestManager == null) {
-            mSocketRequestManager = new SocketRequestManager();
+        if (mSocketManager5012 == null) {
+            mSocketManager5012 = new SocketRequestManager();
         }
-        if (!mSocketRequestManager.isSocketConnected()) {
-            mSocketRequest = mSocketRequestManager.connectSocket(this);
-        }
+        /*if (!mSocketManager5012.isSocketConnected()) {
+            mSocketRequest5012 = mSocketManager5012.connectSocket(this);
+        }*/
 
 
         try {
@@ -199,14 +198,14 @@ public class MyApplication extends MultiDexApplication  implements Application.A
     }
 
     public SocketManager getSocketManager() {
-        Log.i(TAG, "getSocketManager_CONNECT: "+ mSocketManager.isSocketConnected());
-        return mSocketManager;
+        Log.i(TAG, "getSocketManager5009_CONNECT: "+ mSocketManager5009.isSocketConnected());
+        return mSocketManager5009;
     }
 
 
     public SocketRequestManager getSocketRequestManager() {
-        Log.i(TAG, "getSocketManager_CONNECT: "+ mSocketRequestManager.isSocketConnected());
-        return mSocketRequestManager;
+        Log.i(TAG, "getSocketManager5012_CONNECT: "+ mSocketManager5012.isSocketConnected());
+        return mSocketManager5012;
     }
 
     public int appVersion() {
@@ -243,8 +242,6 @@ public class MyApplication extends MultiDexApplication  implements Application.A
     public void setToast(Toast toast) {
         this.toast = toast;
     }
-
-
 
 
     public boolean isOnline() {
@@ -299,13 +296,21 @@ public class MyApplication extends MultiDexApplication  implements Application.A
         Log.e("MyCurretnActvit onActivityResumed",activity.getComponentName().getClassName()+"++"+appMinimized);
         appMinimized= false;
         appActivity = activity.getComponentName().getClassName();
+        //MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
+        //MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
+
     }
 
     @Override
     public void onActivityPaused(@NonNull Activity activity) {
+        Log.e("MyCurretnActvit",""+appMinimized);
         Log.e("MyCurretnActvit onActivityPaused",activity.getComponentName().getClassName()+"++"+appMinimized);
         appMinimized = true;
         appActivity = activity.getComponentName().getClassName();
+
+        //MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
+        //MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
+
     }
 
     @Override

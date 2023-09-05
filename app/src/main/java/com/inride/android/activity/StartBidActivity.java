@@ -432,13 +432,20 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         }
     }
 
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         if (isDriverListShow){
             progressindicator.animate().start();
         }
-
+        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
     }
 
     DriverListAdapter driverListAdapter;
@@ -502,20 +509,32 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         try {
             JSONObject jObj = new JSONObject(data.getMessage());
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
-                RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
-                rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
-                rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));
-                rideRequestDriverList.setDriverName(jObj.getString("driver_name"));
-                rideRequestDriverList.setPickupDistance(jObj.getString("farFrom_pickup_distance"));
-                rideRequestDriverList.setPickupTime(jObj.getString("farFrom_pickup_time"));
-                rideRequestDriverList.setDriverTimer(jObj.getInt("driverTimer"));
-                rideRequestDriverList.setDriverActualTimer(jObj.getInt("driverTimer"));
-                rideRequestDriverList.setModel(jObj.getString("model"));
-                rideRequestDriverList.setBrand(jObj.getString("brand"));
-                rideRequestDriverList.setRating(jObj.getDouble("rating"));
-                rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
-                rideRequestDriverList.setYear(jObj.getInt("year"));
-                rideRequestDriverLists.add(0,rideRequestDriverList);
+                Boolean isAlreadyAvailable = false;
+                if(rideRequestDriverLists != null && rideRequestDriverLists.size() > 0){
+                    for (int i=0;i<rideRequestDriverLists.size();i++){
+                        if(rideRequestDriverLists.get(i).getDriverID() == jObj.getInt("driver_id")){
+                            isAlreadyAvailable = true;
+                            break;
+                        }
+                    }
+                }
+                if(!isAlreadyAvailable){
+                    RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
+                    rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
+                    rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));
+                    rideRequestDriverList.setDriverName(jObj.getString("driver_name"));
+                    rideRequestDriverList.setPickupDistance(jObj.getString("farFrom_pickup_distance"));
+                    rideRequestDriverList.setPickupTime(jObj.getString("farFrom_pickup_time"));
+                    rideRequestDriverList.setDriverTimer(jObj.getInt("driverTimer"));
+                    rideRequestDriverList.setDriverActualTimer(jObj.getInt("driverTimer"));
+                    rideRequestDriverList.setModel(jObj.getString("model"));
+                    rideRequestDriverList.setBrand(jObj.getString("brand"));
+                    rideRequestDriverList.setRating(jObj.getDouble("rating"));
+                    rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
+                    rideRequestDriverList.setYear(jObj.getInt("year"));
+                    rideRequestDriverLists.add(0,rideRequestDriverList);
+                }
+
             }
 
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
@@ -540,7 +559,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
                     GCMIntentService.startRing(this,1);
-
                     RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
                     rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
                     rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));

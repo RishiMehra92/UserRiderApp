@@ -241,8 +241,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-
-
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
         setContentView(R.layout.activity_request_final);
@@ -910,7 +908,21 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     @Override
     protected void onResume() {
         super.onResume();
+        MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
+        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
+        changeScreenAsPerRideStatus();
+        getArrivingETA();
 
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
+        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
+    }
+
+    public void  changeScreenAsPerRideStatus(){
         if(!Preferences.get(mContext,Preferences.LAST_ENGAGEMENT_DATA).equals("")){
             Gson gson = new GsonBuilder().create();
             lastEngagementInfo  = gson.fromJson(Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA), new TypeToken<LastEngagementInfo>() {
@@ -1090,8 +1102,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 //startShowingETA();
             }
         }
-
-        getArrivingETA();
 
     }
 
@@ -2777,6 +2787,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                         EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
                                         EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
+                                    changeScreenAsPerRideStatus();
                                 }else{
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                     new Handler().postDelayed(() -> {
