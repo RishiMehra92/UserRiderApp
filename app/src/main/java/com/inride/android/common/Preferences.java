@@ -12,6 +12,8 @@ public class Preferences {
     public static String KEY_LATITUDE = "KEY_LATITUDE";
     public static String KEY_LONGITUDE = "KEY_LONGITUDE";
     public static String KEY_GENDER = "KEY_GENDER";
+    public static String COUNTRY_FLAG = "COUNTRY_FLAG";
+    public static String COUNTRY_CODE = "COUNTRY_CODE";
     public static String KEY_EMERGENCY = "KEY_EMERGENCY";
     public static String KEY_UNIQUECODE = "KEY_UNIQUECODE";
     public static String KEY_RECENT_SEARCH = "KEY_RECENT_SEARCH";
