@@ -73,6 +73,18 @@ public class Datum {
     @Expose
     private String referralUsed;
 
+    @SerializedName("session_timer")
+    @Expose
+    private Integer session_timer;
+
+    public Integer getSession_timer() {
+        return session_timer;
+    }
+
+    public void setSession_timer(Integer session_timer) {
+        this.session_timer = session_timer;
+    }
+
     @SerializedName("referral_code_used")
     @Expose
     private String referral_code_used;

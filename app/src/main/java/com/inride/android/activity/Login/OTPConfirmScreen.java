@@ -350,6 +350,12 @@ public class OTPConfirmScreen extends BaseActivity {
                             Log.i("ResponseLogin - ", successResponse);
                             Utils.hideKeyboard(OTPConfirmScreen.this);
 
+                            if(response.body().getData().getSession_timer()!= null){
+
+                                Preferences.save(mContext, Preferences.SESSION_TIMER,""+response.body().getData().getSession_timer());
+                            }
+
+
                             String myLangguage  = response.body().getData().getLocale();
                             if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
                                 Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);

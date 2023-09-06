@@ -46,6 +46,7 @@ public class Preferences {
     public static String LOGIN_RESPONSE = "LOGIN_RESPONSE";
     public static String RIDE_DETAIL_RESPONSE = "RIDE_DETAIL_RESPONSE";
     public static String DEFAULT_CITY = "DEFAULT_CITY";
+    public static String SESSION_TIMER = "SESSION_TIMER";
     public static String POPUP_URL = "POPUP_URL";
     public static String GOTO_URL = "GOTO_URL";
     public static String IS_POPUP_DISPLAYED = "IS_POPUP_DISPLAYED";
