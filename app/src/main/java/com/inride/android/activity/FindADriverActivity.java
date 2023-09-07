@@ -351,6 +351,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
         mMap.setMyLocationEnabled(true);
         mMap.getUiSettings().setMyLocationButtonEnabled(false);
         mMap.getUiSettings().setCompassEnabled(false);
+        mMap.getUiSettings().setRotateGesturesEnabled(false);
 
         double currentLatitude = 0.0;
         double currentLongitude = 0.0;
