@@ -662,6 +662,7 @@
                             android:layout_height="wrap_content"
                             android:layout_below="@+id/llRideDetails"
                             android:layout_gravity="center"
+                            android:background="@color/white"
                             android:layout_marginTop="@dimen/_5sdp"
                             app:shimmer_auto_start="true"
                             android:orientation="vertical"

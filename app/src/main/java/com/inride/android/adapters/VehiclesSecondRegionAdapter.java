@@ -54,8 +54,9 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                     regions.get(i).setBusy(false);
                 }
             }
-            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
-            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+           ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
+             ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+
         }
 
         if(Oldregions != null && Oldregions.size()>0){
@@ -77,6 +78,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
         this.mContext = mContext;
         this.currency = currency;
         this.behaviorConfirm = behaviorConfirm;
+
     }
 
 
@@ -140,6 +142,10 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
             holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
           //  holder.imgTime.setVisibility(View.GONE);
             holder.tvETA.setText("Busy");
+            if (region.isSelected()) {
+                ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
+
+            }
             holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
           //  holder.relative_Shedow.setVisibility(View.VISIBLE);
             holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
@@ -157,7 +163,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
                 holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
                 holder.imgSeat.setImageResource(R.drawable.ic_people_new);
-
+                ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
                 Animation move = AnimationUtils.loadAnimation(mContext,R.anim.slide_in_left);
                /* move.setAnimationListener(new Animation.AnimationListener() {
                     @Override
@@ -180,6 +186,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
             }
             else {
+                ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
                 holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
                 holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
                 holder.imageViewTab.setVisibility(View.VISIBLE);
