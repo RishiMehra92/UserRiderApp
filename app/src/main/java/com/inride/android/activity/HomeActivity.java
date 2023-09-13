@@ -1103,8 +1103,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 regions.clear();
                 Oldregions.clear();
                 Secondregions.clear();
-                vehiclesSecondRegionAdapter.notifyDataSetChanged();
-                vehiclesRegionAdapter.notifyDataSetChanged();
+                if (vehiclesRegionAdapter!=null){
+                    vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                    vehiclesRegionAdapter.notifyDataSetChanged();
+                }
 
                 shimmerLayout.setVisibility(View.VISIBLE);
                 shimmer_view_container_car_list.setVisibility(View.VISIBLE);
@@ -1136,8 +1138,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 regions.clear();
                 Oldregions.clear();
                 Secondregions.clear();
-                vehiclesSecondRegionAdapter.notifyDataSetChanged();
-                vehiclesRegionAdapter.notifyDataSetChanged();
+                if (vehiclesRegionAdapter!=null){
+                    vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                    vehiclesRegionAdapter.notifyDataSetChanged();
+                }
+
                 shimmerLayout.setVisibility(View.VISIBLE);
                 shimmer_view_container_car_list.setVisibility(View.VISIBLE);
                 shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
@@ -2288,6 +2293,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             txtfindDriverScheduleTime.setText("");
             txtfindDriverScheduleTime.setVisibility(View.GONE);
 
+        }
+
+        regions.clear();
+        Oldregions.clear();
+        Secondregions.clear();
+        if (vehiclesRegionAdapter!=null){
+            vehiclesSecondRegionAdapter.notifyDataSetChanged();
+            vehiclesRegionAdapter.notifyDataSetChanged();
         }
 
         whereToLayout.setVisibility(View.GONE);
