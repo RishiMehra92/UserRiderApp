@@ -185,8 +185,6 @@ public class PromotionDetailActivity extends BaseActivity {
 
                                 Picasso.get()
                                         .load(response.body().getGetFreeRides().getBgImage())
-                                        .error(R.color.shimmer_placeholder)
-                                        .placeholder(R.color.shimmer_placeholder)
                                         .into(imgCoupon);
                             }
 

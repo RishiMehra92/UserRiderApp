@@ -92,7 +92,7 @@ public class PromotionActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 Intent i = new Intent(mContext,PromotionDetailActivity.class);
-                i.putExtra("title","Get a free ride");
+                i.putExtra("title",getString(R.string.referral_rewards));
                 startActivity(i);
             }
         });

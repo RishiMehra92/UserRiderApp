@@ -428,7 +428,8 @@
     <string name="referrals_tab">REFER &amp; WIN</string>
     <string name="leaderboard">Leaderboard</string>
     <string name="activity">Activity</string>
-    <string name="enter_promo_code">Enter Promocode</string>
+    <string name="enter_promo_code">Enter Promo code</string>
+    <string name="promo_code">Promo code</string>
     <string name="valid_until_format">Valid until %s</string>
     <string name="save">Save</string>
     <string name="old_password">Old Password</string>
@@ -564,6 +565,7 @@
     <string name="recent_locations">Recent</string>
     <string name="saved_locations">Saved Location</string>
     <string name="saved_location">Save Location</string>
+    <string name="add_location">Add Location</string>
     <string name="we_could_not_verify">Sorry, we could not verify through\nmissed call. Please try again.</string>
     <string name="selecting_a_pickup_spot">Selecting a pickup spot will save you time and make it easier to find your driver.</string>
     <string name="no_available_offers">No offers available yet!</string>
@@ -1393,6 +1395,7 @@
     <string name="your_email">Your Email</string>
     <string name="tap_to_copy_code">Tap to copy code</string>
     <string name="your_promo_will_appear_here">Your promotions \nwill appear here</string>
+    <string name="your_upcoming_promo">Stay tuned for upcoming \npromotions and offers.</string>
     <string name="the_promocode_applied">The promo will be applied to your next trip</string>
     <string name="edit_phone_number">Edit Phone Number</string>
 
@@ -1494,6 +1497,7 @@
     <string name="total">Total</string>
     <string name="support_inbox">Support Inbox</string>
     <string name="read_message">Read message</string>
+    <string name="referral_rewards">Referral Rewards</string>
 
 
 </resources>

@@ -69,7 +69,7 @@ public class SavedLocationActivity extends BaseActivity {
         shimmer_view_container.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
 
 
-        tvToolbarTitle.setText(mContext.getString(R.string.saved_location));
+        tvToolbarTitle.setText(mContext.getString(R.string.add_location));
         init();
         rr_backView.setOnClickListener(new View.OnClickListener() {
             @Override

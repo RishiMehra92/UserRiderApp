@@ -3,6 +3,7 @@ package com.inride.android.Account;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.IntentFilter;
+import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.text.Editable;
@@ -20,6 +21,7 @@ import androidx.core.content.ContextCompat;
 
 import java.util.HashMap;
 
+import com.google.android.material.textfield.TextInputEditText;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.PromocodeResponse;
 import com.inride.android.R;
@@ -38,7 +40,8 @@ import retrofit2.Response;
 
 public class EnterPromocodeActivity extends BaseActivity {
     RelativeLayout imageViewBack;
-    EditText etPromocode;
+   // EditText etPromocode;
+    TextInputEditText etPromocode;
     TextView tvWeSent;
     TextView btn_verify;
     String CurrentMail="";
@@ -61,7 +64,7 @@ public class EnterPromocodeActivity extends BaseActivity {
         mReciever = new MyReceiver(this);
         broadcastIntent();
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
-        tvToolbarTitle.setText(mContext.getString(R.string.enter_promo_code));
+        tvToolbarTitle.setText(mContext.getString(R.string.promo_code));
 
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
         pdLoading = (ProgressBar) findViewById(R.id.pdLoading);
@@ -92,9 +95,12 @@ public class EnterPromocodeActivity extends BaseActivity {
                 String promocode= etPromocode.getText().toString();
                 if(promocode.equals("")){
                     tvWeSent.setText(R.string.please_enter_code);
+                    tvWeSent.setTextColor(Color.parseColor("#E00000"));
+
                     relEmail.setBackground(ContextCompat.getDrawable(EnterPromocodeActivity.this, R.drawable.bg_edittext_border_color_red) );
                 }else{
                     tvWeSent.setText(R.string.the_promocode_applied);
+                    tvWeSent.setTextColor(Color.parseColor("#818391"));
                 }
             }
 
@@ -138,6 +144,7 @@ public class EnterPromocodeActivity extends BaseActivity {
                 String promocode= etPromocode.getText().toString();
                 if(promocode.equals("")){
                     tvWeSent.setText(R.string.please_enter_code);
+                    tvWeSent.setTextColor(Color.parseColor("#E00000"));
                     relEmail.setBackground(ContextCompat.getDrawable(EnterPromocodeActivity.this, R.drawable.bg_edittext_border_color_red) );
                 }else{
                     relEmail.setBackground(ContextCompat.getDrawable(EnterPromocodeActivity.this, R.drawable.bg_edittext_border_color) );
@@ -165,7 +172,16 @@ public class EnterPromocodeActivity extends BaseActivity {
                     com.inride.android.Utils.Utils.logoutUser(mContext, EnterPromocodeActivity.this);
                 }else{
                     Log.d("promoresponse",response.message());
-                    tvWeSent.setText(response.body().getMessage());
+
+                    if (response.body().getMessage().equals("referrals.code_unvalid")){
+                        tvWeSent.setText("Invalid Promo code");
+                        tvWeSent.setTextColor(Color.parseColor("#E00000"));
+                        relEmail.setBackground(ContextCompat.getDrawable(EnterPromocodeActivity.this, R.drawable.bg_edittext_border_color_red) );
+
+                    }else{
+                        tvWeSent.setText(response.body().getMessage());
+                        tvWeSent.setTextColor(Color.parseColor("#818391"));
+                    }
                     Utils.hideKeyboard(EnterPromocodeActivity.this);
                 }
 

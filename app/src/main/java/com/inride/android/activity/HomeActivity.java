@@ -584,7 +584,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
         // Stop Service if start
 
-      /*  if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME).equals("")) {
+        if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME).equals("")) {
             ShowMarketingPopup();
         }else{
             String lastTimeDiff = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME);
@@ -595,8 +595,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }else if (timeDiff>=2){
                 ShowMarketingPopup();
             }
-        }*/
-        ShowMarketingPopup();
+        }
+        // ShowMarketingPopup();
 
 
         Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
@@ -1887,7 +1887,59 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         callHandler();
     }
+    //aman time
+    public long getTimeDiffForMarketing(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String start_date = cdate;
+        String end_date =   scheduleDate;
 
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d2.getTime() - d1.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+            return difference_In_Hours;
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+    public long getDayDiffForMarketing(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String start_date = cdate;
+        String end_date =   scheduleDate;
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d2.getTime() - d1.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+            return difference_In_Days;
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
     public void ShowMarketingPopup(){
 
         SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());

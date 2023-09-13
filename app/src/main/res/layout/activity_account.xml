@@ -43,6 +43,13 @@
                         android:background="@color/white"
                         android:tag="@string/dont_touch_me">
                         <!-- user image -->
+                    <RelativeLayout
+                        android:id="@+id/rr_proEdit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerHorizontal="true"
+                        android:background="@color/white"
+                        android:tag="@string/dont_touch_me">
                         <RelativeLayout
                             android:id="@+id/rr_user_image"
                             android:layout_width="wrap_content"
@@ -87,17 +94,17 @@
                             android:layout_centerHorizontal="true"
                             android:layout_marginTop="2dp"
                             android:fontFamily="@font/ubermovetextregular"
-                            android:textColor="@color/enter_code"
+                            android:textColor="@color/icon_tint"
                             android:textSize="@dimen/_16sdp"
                             tools:text="999889989" />
-
+                    </RelativeLayout>
 
                         <RelativeLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:layout_marginTop="25dp"
-                            android:layout_below="@+id/txt_TextUserMobile"
+                            android:layout_below="@+id/rr_proEdit"
                             >
 
                             <RelativeLayout
