@@ -58,6 +58,7 @@ import java.util.Locale;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.analytics.FirebaseAnalytics;
 import com.inride.android.HomeUtil;
 import com.inride.android.Models.IPCountryCheckModel;
 import com.inride.android.Models.LoginResponse;
@@ -100,11 +101,14 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
     TextView tvToolbarTitle;
     RelativeLayout imageViewBack;
 
+    FirebaseAnalytics analytics;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login2);
 
+        analytics  = FirebaseAnalytics.getInstance(this);
         MyApplication.getInstance().setmActivity(LoginMobileActivity.this);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
@@ -344,6 +348,11 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
             public void onClick(View v) {
                /* Intent i = new Intent(LoginMobileActivity.this, OTPConfirmScreen.class);
                 startActivity(i);*/
+
+                //Aman Click event testing
+                Bundle bundle =  new Bundle();
+                bundle.putString("login","Button");
+                analytics.logEvent("Login_screen",bundle);
 
                 Utils.hideSoftKeyboard(LoginMobileActivity.this, editTextPhoneNumber);
                 //   String phoneNumber = editTextPhoneNumber.getText().toString().trim();
