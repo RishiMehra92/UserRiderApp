@@ -118,7 +118,7 @@
                         android:hint="@string/name"
                         android:id="@+id/txt_name"
                         android:layout_toStartOf="@+id/imgCross"
-                        android:textColorHint="@color/grey_dark"
+                        android:textColorHint="@color/icon_tint"
                         app:boxBackgroundMode="none"
                         app:placeholderTextColor="@color/blackupdated">
 
@@ -190,7 +190,7 @@
                         android:layout_marginStart="@dimen/_20sdp"
                         android:layout_marginTop="@dimen/_6sdp"
                         android:text="@string/gender"
-                        android:textColor="@color/grey_dark">
+                        android:textColor="@color/icon_tint">
 
                     </TextView>
 
@@ -223,7 +223,7 @@
                         android:layout_marginTop="10dp"
                         android:layout_marginEnd="12dp"
                         android:hint="@string/phone_num"
-                        android:textColorHint="@color/grey_light"
+                        android:textColorHint="@color/icon_tint"
                         app:boxBackgroundMode="none"
                         app:placeholderTextColor="@color/black">
 
@@ -251,7 +251,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginEnd="@dimen/_12sdp"
                     android:layout_marginBottom="10dp"
-                    android:textColor="@color/grey_light"
+                    android:textColor="@color/icon_tint"
                     android:fontFamily="@font/ubermovetextregular"
                     android:text="Your phone number can't be changed. if you want to link your account to another phone number ,please contact customer support."/>
 

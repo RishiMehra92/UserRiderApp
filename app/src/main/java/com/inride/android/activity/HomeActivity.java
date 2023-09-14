@@ -584,7 +584,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
         // Stop Service if start
 
-      /*  if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME).equals("")) {
+        if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME).equals("")) {
             ShowMarketingPopup();
         }else{
             String lastTimeDiff = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME);
@@ -595,8 +595,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }else if (timeDiff>=2){
                 ShowMarketingPopup();
             }
-        }*/
-        ShowMarketingPopup();
+        }
+        // ShowMarketingPopup();
 
 
         Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
@@ -1100,6 +1100,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
                 Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
                 callCurrentLocation();
+                regions.clear();
+                Oldregions.clear();
+                Secondregions.clear();
+                if (vehiclesRegionAdapter!=null){
+                    vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                    vehiclesRegionAdapter.notifyDataSetChanged();
+                }
+
+                shimmerLayout.setVisibility(View.VISIBLE);
+                shimmer_view_container_car_list.setVisibility(View.VISIBLE);
+                shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
             }
         });
         btnChangeRegion.setOnClickListener(new View.OnClickListener() {
@@ -1123,9 +1134,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 String destinationName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME);
                 editTextSearchDestInitial.setText(destinationName);
                 editTextSearchDestInitial.setSelection(editTextSearchDestInitial.getText().length());
+
+                regions.clear();
+                Oldregions.clear();
+                Secondregions.clear();
+                if (vehiclesRegionAdapter!=null){
+                    vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                    vehiclesRegionAdapter.notifyDataSetChanged();
+                }
+
+                shimmerLayout.setVisibility(View.VISIBLE);
+                shimmer_view_container_car_list.setVisibility(View.VISIBLE);
+                shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
+
             }
         });
-
         buttonConfirmRequest.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1864,7 +1887,59 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         callHandler();
     }
+    //aman time
+    public long getTimeDiffForMarketing(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String start_date = cdate;
+        String end_date =   scheduleDate;
 
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d2.getTime() - d1.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+            return difference_In_Hours;
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+    public long getDayDiffForMarketing(String scheduleDate){
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
+        String cdate = currentdate.format(new Date());
+        String start_date = cdate;
+        String end_date =   scheduleDate;
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a");
+        try {
+            Date d1 = sdf.parse(start_date);
+            Date d2 = sdf.parse(end_date);
+            long difference_In_Time
+                    = d2.getTime() - d1.getTime();
+            // Calculate time difference in
+            // seconds, minutes, hours, years,
+            // and days
+            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
+            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
+            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
+            return difference_In_Days;
+        }
+        catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
     public void ShowMarketingPopup(){
 
         SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
@@ -1880,7 +1955,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
             ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
             ImageView imgBack=dialog.findViewById(R.id.imgBack);
-         //   RoundedImageView nav_imageProfile = dialog.findViewById(R.id.nav_imageProfile);
+            //   RoundedImageView nav_imageProfile = dialog.findViewById(R.id.nav_imageProfile);
             RelativeLayout relativePp = dialog.findViewById(R.id.relativePp);
 
             //RelativeLayout relative_Popup=dialog.findViewById(R.id.relative_Popup);
@@ -1909,7 +1984,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             });
 
             Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
-         //   Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
+            //   Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
             dialog.show();
         }
     }
@@ -2270,6 +2345,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             txtfindDriverScheduleTime.setText("");
             txtfindDriverScheduleTime.setVisibility(View.GONE);
 
+        }
+
+        regions.clear();
+        Oldregions.clear();
+        Secondregions.clear();
+        if (vehiclesRegionAdapter!=null){
+            vehiclesSecondRegionAdapter.notifyDataSetChanged();
+            vehiclesRegionAdapter.notifyDataSetChanged();
         }
 
         whereToLayout.setVisibility(View.GONE);

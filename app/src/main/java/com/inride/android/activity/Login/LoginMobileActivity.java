@@ -16,6 +16,9 @@ import android.content.Intent;
 import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.BitmapDrawable;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +26,7 @@ import android.telephony.PhoneNumberFormattingTextWatcher;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
+import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.widget.EditText;
@@ -46,13 +50,17 @@ import com.google.android.gms.location.LocationSettingsStatusCodes;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.google.firebase.analytics.FirebaseAnalytics;
 import com.inride.android.HomeUtil;
+import com.inride.android.Models.IPCountryCheckModel;
 import com.inride.android.Models.LoginResponse;
 import com.inride.android.R;
 import com.inride.android.Utils.MyApplication;
@@ -79,7 +87,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
     ProgressBar pdLoading_view;
     private ImageView ivFlag,iv_cancel;
     LinearLayout rlCountryCode;
-    private CountryPicker countryPicker;
+  //  private CountryPicker countryPicker;
     private ApiInterface apiInterface;
     LottieAnimationView pdLoading;
     protected LocationManager locationManager;
@@ -93,11 +101,14 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
     TextView tvToolbarTitle;
     RelativeLayout imageViewBack;
 
+    FirebaseAnalytics analytics;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login2);
 
+        analytics  = FirebaseAnalytics.getInstance(this);
         MyApplication.getInstance().setmActivity(LoginMobileActivity.this);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
@@ -115,18 +126,27 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         init();
         clickEvent();
 
-        countryPicker =
-                new CountryPicker.Builder().with(this)
+        /*countryPicker = new CountryPicker.Builder().with(this)
                         .listener(this)
-                        .build();
-        Country countryData = Utils.getCountry(this);
+                        .build();*/
+       // Country countryData = Utils.getCountry(this);
 
 
+        if(!Preferences.get(mContext,Preferences.COUNTRY_FLAG).equals("")){
+            String img = Preferences.get(mContext,Preferences.COUNTRY_FLAG);
+            byte[] imageAsBytes = Base64.decode(img.getBytes(), Base64.DEFAULT);
+            ivFlag.setImageBitmap(BitmapFactory.decodeByteArray(imageAsBytes, 0, imageAsBytes.length));
+            tvCountryCode.setText(Preferences.get(mContext,Preferences.COUNTRY_CODE));
 
-        if(countryData != null) {
+        }else {
+            checkCountry();
+        }
+
+
+       /* if(countryData != null) {
             tvCountryCode.setText(countryData.getDialCode());
             ivFlag.setImageResource(countryData.getFlag());
-        }/*else {
+        }*//*else {
             Country countryDatas = Utils.getCountryLocale(this);
             if(countryDatas != null) {
                 tvCountryCode.setText(countryData.getDialCode());
@@ -139,7 +159,52 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
 
 
 
+    private void checkCountry() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                Call<IPCountryCheckModel> resultCall = apiInterface.getCountry("http://ip-api.com/json");
+                resultCall.enqueue(new Callback<IPCountryCheckModel>() {
+                    @Override
+                    public void onResponse(Call<IPCountryCheckModel> call, Response<IPCountryCheckModel> response) {
+                        if(response.body().getStatus().equals("success")){
 
+                            List<com.mukesh.countrypicker.Country> countries =    com.mukesh.countrypicker.Country.getAllCountries();
+
+                            if(countries != null && countries.size()>0){
+                                for (int i=0;i<countries.size();i++){
+                                    if(countries.get(i).getName().equalsIgnoreCase(response.body().getCountry())){
+
+                                        ivFlag.setImageDrawable(mContext.getDrawable(countries.get(i).getFlag()));
+                                        tvCountryCode.setText(countries.get(i).getDialCode());
+
+                                       // Bitmap bm = BitmapFactory.decodeResource(getResources(), ivFlag.);
+                                        Bitmap bm=((BitmapDrawable)ivFlag.getDrawable()).getBitmap();
+                                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                        bm.compress(Bitmap.CompressFormat.PNG, 100, baos); //bm is the bitmap object
+                                        byte[] b = baos.toByteArray();
+                                        String img_flag = Base64.encodeToString(b, Base64.DEFAULT);
+
+                                        Preferences.save(mContext, Preferences.COUNTRY_FLAG,img_flag);
+                                        Preferences.save(mContext, Preferences.COUNTRY_CODE,countries.get(i).getDialCode());
+
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<IPCountryCheckModel> call, Throwable t) {
+
+                    }
+                });
+            } catch (Exception e) {
+
+            }
+        }
+    }
 
 
     private void init(){
@@ -283,6 +348,11 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
             public void onClick(View v) {
                /* Intent i = new Intent(LoginMobileActivity.this, OTPConfirmScreen.class);
                 startActivity(i);*/
+
+                //Aman Click event testing
+                Bundle bundle =  new Bundle();
+                bundle.putString("login","Button");
+                analytics.logEvent("Login_screen",bundle);
 
                 Utils.hideSoftKeyboard(LoginMobileActivity.this, editTextPhoneNumber);
                 //   String phoneNumber = editTextPhoneNumber.getText().toString().trim();

@@ -21,7 +21,7 @@
         android:layout_height="match_parent"
         android:layout_below="@+id/toolBar"
         android:paddingTop="@dimen/_20sdp"
-          android:orientation="vertical"
+        android:orientation="vertical"
         android:background="@color/white"
         android:paddingStart="@dimen/_15sdp"
         android:paddingEnd="@dimen/_15sdp">
@@ -35,50 +35,55 @@
             android:background="@drawable/bg_edittext_border_color"
             >
 
-            <EditText
-                android:id="@+id/etPromocode"
+            <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:layout_marginEnd="@dimen/_33sdp"
-                android:background="@null"
-                android:fontFamily="@font/ubermovetextbold"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="12dp"
                 android:hint="@string/enter_promo_code"
-                android:inputType="text|textNoSuggestions"
-                android:maxLines="1"
-                android:paddingStart="@dimen/_15sdp"
+                android:id="@+id/etPromocode_type"
+                android:layout_toStartOf="@+id/imgCross"
+                android:textColorHint="@color/icon_tint"
+                app:boxBackgroundMode="none"
+                app:placeholderTextColor="@color/blackupdated">
 
-                android:singleLine="true"
-                android:textColor="@color/black"
-                android:textColorHint="@color/greyText"
-                android:textSize="@dimen/_14sdp" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etPromocode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:paddingTop="5dp"
+                    android:textSize="@dimen/_14sdp"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:inputType="text|textNoSuggestions"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textColor="@color/black" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <ImageView
                 android:id="@+id/imgCross"
                 android:layout_width="@dimen/_18sdp"
                 android:layout_height="@dimen/_18sdp"
+                android:visibility="gone"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:layout_marginEnd="@dimen/_10sdp"
-                android:background="@drawable/ic_cross_internal"
-                >
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:background="@drawable/ic_cross_internal">
 
             </ImageView>
-
         </RelativeLayout>
-
-
-
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tvWeSent"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_15sdp"
             android:fontFamily="@font/ubermovetextregular"
             android:text="@string/the_promocode_applied"
-            android:textColor="@color/editprofile"
+            android:textColor="@color/icon_tint"
             android:textSize="@dimen/_14sdp"
-              />
+            />
 
 
     </LinearLayout>

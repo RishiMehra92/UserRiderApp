@@ -36,7 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_below="@+id/pdLoading"
-            android:layout_marginTop="@dimen/_20sdp"
+            android:layout_marginTop="@dimen/_18sdp"
             android:clickable="true"
             android:gravity="center_horizontal"
             android:orientation="vertical"
@@ -47,8 +47,8 @@
 
             <com.facebook.shimmer.ShimmerFrameLayout
                 android:id="@+id/shimmerImage"
-                android:layout_width="@dimen/_150sdp"
-                android:layout_height="@dimen/_150sdp">
+                android:layout_width="@dimen/_180sdp"
+                android:layout_height="@dimen/_180sdp">
 
                 <include layout="@layout/layout_shimmer_image"></include>
 
@@ -57,11 +57,10 @@
 
             <ImageView
                 android:id="@+id/imgCoupon"
-                android:layout_width="@dimen/_150sdp"
-                android:layout_height="@dimen/_150sdp"
+                android:layout_width="@dimen/_180sdp"
+                android:layout_height="@dimen/_180sdp"
                 android:layout_gravity="center"
                 android:gravity="center"
-                android:src="@color/grey_alpha_50"
                 android:visibility="gone"></ImageView>
 
             <TextView
@@ -73,7 +72,7 @@
                 android:layout_marginTop="@dimen/_8sdp"
                 android:fontFamily="@font/ubermovetextbold"
                 android:gravity="center"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/black"
                 android:textSize="@dimen/_20sdp"></TextView>
 
@@ -82,8 +81,9 @@
                 android:id="@+id/tvDescription"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
+                android:layout_marginTop="@dimen/_12sdp"
                 android:maxLines="3"
+                android:gravity="center"
                 android:fontFamily="@font/ubermovetextregular"
                 android:textColor="@color/black"
                 android:textSize="@dimen/_16sdp">
@@ -136,7 +136,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_above="@+id/tvInviteFriend"
-            android:layout_marginBottom="@dimen/_30sdp"
+            android:layout_marginBottom="10dp"
             android:background="@drawable/background_grey_white_bordered"
             android:padding="@dimen/_15sdp"
             android:orientation="vertical"
@@ -173,6 +173,7 @@
 
             </TextView>
         </LinearLayout>
+
         <RelativeLayout
             android:id="@+id/tvInviteFriend"
             android:layout_width="match_parent"
@@ -180,7 +181,7 @@
             android:layout_alignParentBottom="true"
             android:layout_centerHorizontal="true"
             android:layout_marginStart="@dimen/_20sdp"
-            android:layout_marginTop="@dimen/_40sdp"
+            android:layout_marginTop="@dimen/_10sdp"
             android:layout_marginEnd="@dimen/_20sdp"
             android:layout_marginBottom="@dimen/_20sdp"
             android:background="@drawable/button_capsule"

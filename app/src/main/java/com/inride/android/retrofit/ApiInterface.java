@@ -12,6 +12,7 @@ import com.inride.android.ChangeLocation.EstimateFairModel;
 import com.inride.android.ChangeLocation.LocChangeModel;
 import com.inride.android.Models.FeedCommonResponse;
 import com.inride.android.Models.FetchAddressModel;
+import com.inride.android.Models.IPCountryCheckModel;
 import com.inride.android.Models.LoginResponse;
 import com.inride.android.Models.LogouResponse;
 import com.inride.android.Models.PromocodeResponse;
@@ -59,6 +60,7 @@ import retrofit2.http.Headers;
 import retrofit2.http.POST;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
+import retrofit2.http.Url;
 
 
 public interface ApiInterface {
@@ -67,7 +69,8 @@ public interface ApiInterface {
 //    @FormUrlEncoded
 //    Call<SignupResponse> signup(@FieldMap HashMap<String, String> params);
 
-
+    @GET
+    Call<IPCountryCheckModel> getCountry(@Url String url);
     @FormUrlEncoded
     @POST("/v8/customer/generate_login_otp")
     Call<LoginResponse> generateLoginOtp(@FieldMap Map<String, String> params);

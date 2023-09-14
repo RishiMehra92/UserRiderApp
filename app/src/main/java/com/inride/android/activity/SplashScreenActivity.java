@@ -463,6 +463,10 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                     String json = gzson.toJson(response.body());
                                     Preferences.save(SplashScreenActivity.this, Preferences.LOGIN_RESPONSE, json);
 
+                                    if(response.body().getData().getSession_timer()!= null){
+
+                                        Preferences.save(mContext, Preferences.SESSION_TIMER,""+response.body().getData().getSession_timer());
+                                    }
 
                                     if(response.body().getData().getPopupData()!= null){
                                         Preferences.save(mContext, Preferences.POPUP_URL,response.body().getData().getPopupData().getPopupUrl());

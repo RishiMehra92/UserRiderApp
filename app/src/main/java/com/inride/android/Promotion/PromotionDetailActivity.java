@@ -110,7 +110,7 @@ public class PromotionDetailActivity extends BaseActivity {
                     Intent sendIntent = new Intent();
                     sendIntent.setAction(Intent.ACTION_SEND);
                     sendIntent.putExtra(Intent.EXTRA_TEXT,
-                            "Hey check out InRide app and use this coupon code to get discount  "+coupen +"  download at: https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID);
+                            "Hey check out InRide app and use this coupon code to get discount  *"+coupen+"*  download at: https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID);
                     sendIntent.setType("text/plain");
                     startActivity(sendIntent);
                 }else{
@@ -185,8 +185,6 @@ public class PromotionDetailActivity extends BaseActivity {
 
                                 Picasso.get()
                                         .load(response.body().getGetFreeRides().getBgImage())
-                                        .error(R.color.shimmer_placeholder)
-                                        .placeholder(R.color.shimmer_placeholder)
                                         .into(imgCoupon);
                             }
 

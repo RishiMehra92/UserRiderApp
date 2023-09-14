@@ -376,6 +376,10 @@ public class SignupEmailActivity extends BaseActivity {
                         try {
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
 
+                                if(response.body().getData().getSession_timer()!= null){
+
+                                    Preferences.save(mContext, Preferences.SESSION_TIMER,""+response.body().getData().getSession_timer());
+                                }
 
                                 //aman language
                                 String myLangguage  = response.body().getData().getLocale();

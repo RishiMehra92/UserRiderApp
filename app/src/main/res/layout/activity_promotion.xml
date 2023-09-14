@@ -54,7 +54,7 @@
                 android:fontFamily="@font/ubermovetextmedium"
                 android:gravity="center_vertical"
                 android:layoutDirection="locale"
-                android:text="@string/get_free_ride"
+                android:text="@string/referral_rewards"
                 android:textColor="@color/black"
                 android:textSize="@dimen/_16sdp">
 
@@ -190,7 +190,9 @@
                 android:layout_marginTop="@dimen/_10sdp"
                 android:fontFamily="@font/ubermovetextmedium"
                 android:layoutDirection="locale"
-                android:text="@string/your_promo_will_appear_here"
+                android:textSize="14dp"
+                android:gravity="center"
+                android:text="@string/your_upcoming_promo"
                 android:textColor="@color/black">
 
             </TextView>

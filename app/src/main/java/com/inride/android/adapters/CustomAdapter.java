@@ -1,6 +1,9 @@
 package com.inride.android.adapters;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
+import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,9 +13,11 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 import com.inride.android.R;
 import com.inride.android.activity.SelectCountryActivity;
+import com.inride.android.common.Preferences;
 import com.mukesh.countrypicker.Country;
 //import com.inride.android.picker.Country;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +46,14 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.ViewHolder
         holder.rlCountry.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                // Bitmap bm = BitmapFactory.decodeResource(getResources(), ivFlag.);
+                Bitmap bm=((BitmapDrawable)holder.iv_flag.getDrawable()).getBitmap();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                bm.compress(Bitmap.CompressFormat.PNG, 100, baos); //bm is the bitmap object
+                byte[] b = baos.toByteArray();
+                String img_flag = Base64.encodeToString(b, Base64.DEFAULT);
+                Preferences.save(view.getContext(), Preferences.COUNTRY_FLAG,img_flag);
+                Preferences.save(view.getContext(), Preferences.COUNTRY_CODE,listArrayList.get(position).getDialCode());
                 Intent resultIntent = new Intent();
                 resultIntent.putExtra("countryCode", listArrayList.get(position).getDialCode().toString());
                 resultIntent.putExtra("flag", listArrayList.get(position).getFlag());

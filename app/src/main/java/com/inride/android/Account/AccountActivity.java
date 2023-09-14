@@ -64,7 +64,7 @@ public class AccountActivity extends BaseActivity {
     TextView et_TextEmail;
     TextView buttonVerify;
     RelativeLayout rr_logout,rr_delete;
-    RelativeLayout rr_email_view;
+    RelativeLayout rr_email_view,rr_proEdit;
     RelativeLayout rr_backView;
     private ApiInterface apiInterface;
     ProgressBar pdLoading;
@@ -120,6 +120,7 @@ public class AccountActivity extends BaseActivity {
         imgEdit.setVisibility(View.VISIBLE);
         rr_email_view = (RelativeLayout) findViewById(R.id.rr_email_view);
         rr_backView = (RelativeLayout) findViewById(R.id.rr_backView);
+        rr_proEdit = (RelativeLayout) findViewById(R.id.rr_proEdit);
 
         llChangeLangugae.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -230,6 +231,13 @@ public class AccountActivity extends BaseActivity {
         });
 
         imgEdit.setOnClickListener(new View.OnClickListener() {
+
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(AccountActivity.this, EditAccountActivity.class));
+                overridePendingTransition(R.anim.right_in, R.anim.right_out);
+            }
+        }); rr_proEdit.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {

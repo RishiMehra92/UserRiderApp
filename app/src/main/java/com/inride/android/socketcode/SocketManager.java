@@ -103,7 +103,7 @@ public class SocketManager {
     public Socket connectSocket(Context mContext) {
 
         Log.w("SocketManager 5009", "connectSocket");
-        if (mSocket != null) return mSocket;
+        if (mSocket != null && mSocket.connected())  return mSocket;
         try {
             HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
             httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);

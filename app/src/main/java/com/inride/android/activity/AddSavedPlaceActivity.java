@@ -71,7 +71,7 @@ public class AddSavedPlaceActivity extends BaseActivity {
         mReciever = new MyReceiver(this);
         broadcastIntent();
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
-        tvToolbarTitle.setText(mContext.getString(R.string.saved_locations));
+        tvToolbarTitle.setText(mContext.getString(R.string.add_location));
 
         imgClose = findViewById(R.id.imgClose);
         imgSetOnMap = findViewById(R.id.imgSetOnMap);
@@ -89,7 +89,7 @@ public class AddSavedPlaceActivity extends BaseActivity {
             }
         });
 
-        imgSetOnMap.setOnClickListener(new View.OnClickListener() {
+     /*   imgSetOnMap.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 Intent intent = new PlacePicker.IntentBuilder()
@@ -101,7 +101,7 @@ public class AddSavedPlaceActivity extends BaseActivity {
                 startActivityForResult(intent,2022);
             }
         });
-
+*/
 
         if(getIntent().getStringExtra("address") != null && !getIntent().getStringExtra("address").equals("")){
             etAddress.setText(getIntent().getStringExtra("address"));

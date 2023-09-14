@@ -838,6 +838,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         mMap.clear();;
 
         mMap.setPadding(10, 0, 0,400);
+        mMap.getUiSettings().setRotateGesturesEnabled(false);
 
         LatLng driverLatLng = new LatLng(lastEngagementInfo.getCurrentLocationLatitude(),lastEngagementInfo.getCurrentLocationLongitude());
 

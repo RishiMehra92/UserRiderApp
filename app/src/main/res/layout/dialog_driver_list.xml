@@ -59,8 +59,7 @@
                         android:layout_height="match_parent"
                         android:layout_centerInParent="true"
                         android:background="@drawable/circel_timer_shape"
-                        android:max="30"
-                        android:progress="30"
+
                         android:progressDrawable="@drawable/circel_timer" />
 
                     <TextView

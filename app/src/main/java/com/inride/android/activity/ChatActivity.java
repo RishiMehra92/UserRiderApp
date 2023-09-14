@@ -281,6 +281,19 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
 
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
+
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
+    }
+
     public void sendDirectMessage(String directMsg){
         HashMap<String, String> params = new HashMap<String, String>();
         params.put("sender_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
