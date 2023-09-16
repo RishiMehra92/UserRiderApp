@@ -7,11 +7,11 @@
     <fragment
         android:id="@+id/call_support"
         android:label="Call Support"
-        android:name="com.inride.android.CallSupportFragment"
+        android:name="com.inride.client.CallSupportFragment"
         tools:layout="@layout/fragment_call_support"/>
     <fragment
         android:id="@+id/ticket"
         android:label="Ticket"
-        android:name="com.inride.android.TicketFragment"
+        android:name="com.inride.client.TicketFragment"
         tools:layout="@layout/fragment_ticket"/>
 </navigation>

@@ -1,0 +1,110 @@
+package com.inride.client.adapters;
+
+import android.content.Context;
+import android.content.Intent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.List;
+
+import com.inride.client.Models.settingModel.SideMenu;
+import com.inride.client.Promotion.PromotionActivity;
+import com.inride.client.R;
+import com.inride.client.RideHistory.RideTransactionsActivity;
+import com.inride.client.TicketActivity;
+import com.inride.client.Wallet.WalletBalanceActivity;
+import com.inride.client.activity.HomeActivity;
+import com.inride.client.common.Preferences;
+import com.inride.client.common.Utils;
+
+public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHolder>{
+    List<SideMenu> userData;
+    Context context;
+    DrawerLayout mDrawerLayout;
+
+    public MenuListAdapter(List<SideMenu> userData, Context activity, DrawerLayout mDrawerLayout) {
+        this.userData = userData;
+        this.context = activity;
+        this.mDrawerLayout = mDrawerLayout;
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
+        View view = layoutInflater.inflate(R.layout.list_item_menu,parent,false);
+        ViewHolder viewHolder = new ViewHolder(view);
+        return viewHolder;
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        final SideMenu menuList = userData.get(position);
+        holder.tvMenuTitle.setText(menuList.getName());
+        if(menuList.getTag().equals("offers")){
+            holder.imgIcon.setImageResource(R.drawable.nav_offer);
+            holder.tvMenuTitleNew.setVisibility(View.VISIBLE);
+        }else if(menuList.getTag().equals("wallet")){
+            holder.imgIcon.setImageResource(R.drawable.ic_nav_wallet);
+        }else if(menuList.getTag().equals("history")){
+            holder.imgIcon.setImageResource(R.drawable.nav_ride);
+        }else if(menuList.getTag().equals("call_support")){
+            holder.imgIcon.setImageResource(R.drawable.ic_nav_support);
+        }
+        else if(menuList.getTag().equals("tickets")){
+            holder.imgIcon.setImageResource(R.drawable.nav_ticket);
+           }
+
+
+        holder.llMenuMaster.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                mDrawerLayout.closeDrawers();
+                if(menuList.getTag().equals("offers")){
+                    context.startActivity(new Intent(context, PromotionActivity.class));
+                }else if(menuList.getTag().equals("wallet")){
+                    context.startActivity(new Intent(context, WalletBalanceActivity.class));
+                }else if(menuList.getTag().equals("history")){
+                    context.startActivity(new Intent(context, RideTransactionsActivity.class));
+                }else if(menuList.getTag().equals("call_support")){
+                    String supportNumber =  Preferences.get(context, Preferences.CusetomerSupportNumber);
+                    Utils.openCallIntent((HomeActivity)context,supportNumber);
+                }
+                else if(menuList.getTag().equals("tickets")){
+                    context.startActivity(new Intent(context, TicketActivity.class));
+                }
+            }
+        });
+
+    }
+
+    @Override
+    public int getItemCount() {
+        return userData.size();
+    }
+
+    public class ViewHolder extends RecyclerView.ViewHolder{
+        ImageView imgIcon;
+        TextView tvMenuTitle,tvMenuTitleNew;
+        LinearLayout llMenuMaster;
+
+        public ViewHolder(@NonNull View itemView) {
+            super(itemView);
+            llMenuMaster = itemView.findViewById(R.id.llMenuMaster);
+            tvMenuTitle = itemView.findViewById(R.id.tvMenuTitle);
+            imgIcon = itemView.findViewById(R.id.imgIcon);
+            tvMenuTitleNew = itemView.findViewById(R.id.tvMenuTitleNew);
+        }
+    }
+
+
+
+}

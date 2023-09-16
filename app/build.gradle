@@ -12,7 +12,7 @@ android {
     compileSdk 32
 
     defaultConfig {
-        applicationId "com.inride.android"
+        applicationId "com.inride.client"
         minSdk 21
         targetSdk 33
         versionCode 496

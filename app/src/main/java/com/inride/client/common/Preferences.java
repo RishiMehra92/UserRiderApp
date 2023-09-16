@@ -1,0 +1,123 @@
+package com.inride.client.common;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+public class Preferences {
+
+    private static final String APP_PREF = "iMobilityPreference";
+    private static SharedPreferences sp;
+    public static String KEY_USER_ID = "KEY_USER_ID";
+    public static String KEY_UNIQUE_ID = "KEY_UNIQUE_ID";
+    public static String KEY_LATITUDE = "KEY_LATITUDE";
+    public static String KEY_LONGITUDE = "KEY_LONGITUDE";
+    public static String KEY_GENDER = "KEY_GENDER";
+    public static String COUNTRY_FLAG = "COUNTRY_FLAG";
+    public static String COUNTRY_CODE = "COUNTRY_CODE";
+    public static String KEY_EMERGENCY = "KEY_EMERGENCY";
+    public static String KEY_UNIQUECODE = "KEY_UNIQUECODE";
+    public static String KEY_RECENT_SEARCH = "KEY_RECENT_SEARCH";
+    public static String KEY_HOME_TAB_LIST = "KEY_HOME_TAB_LIST";
+    public static String KEY_LAST_SYNC_DATE = "KEY_LAST_SYNC_DATE";
+    public static String KEY_LAST_SYNC_TIME = "KEY_LAST_SYNC_TIME";
+
+    public static String KEY_CURRENT_LOCATION = "KEY_CURRENT_LOCATION";
+    public static String KEY_NAME = "KEY_NAME";
+    public static String KEY_GOOGLE_MAP_KEY = "KEY_GOOGLE_MAP_KEY";
+    public static String KEY_LANGUAGE = "KEY_LANGUAGE";
+    public static String KEY_DEVICE_LANGUAGE = "KEY_DEVICE_LANGUAGE";
+    public static String KEY_TOKEN = "KEY_TOKEN";
+    public static String KEY_DEVICE_TOKEN = "KEY_DEVICE_TOKEN";
+    public static String USER_IMAGE = "userImage";
+    public static String USER_NAME = "userName";
+    public static String USER_EMAIL = "userEmail";
+    public static String ACCESS_TOKEN = "accessToken";
+    public static String USER_PHONE = "userPhone";
+    public static String USER_MOBILE = "mobile";
+    public static String EmailVerify = "emailVrify";
+    public static String CusetomerSupportNumber = "supportNumber";
+    public static String Support_Email = "Support_Email";
+    public static String Support_Chat = "support_chat";
+    public static String CURRENCY = "CURRENCY";
+    public static String BID_MESAGE = "BID_MESAGE";
+    public static String CANCELATION_REASON = "CANCELATION_REASON";
+    public static String CANCELATION_TIME = "CANCELATION_TIME";
+    public static String CANCELATION_AMOUNT = "CANCELATION_AMOUNT";
+    public static String LOGIN_RESPONSE = "LOGIN_RESPONSE";
+    public static String RIDE_DETAIL_RESPONSE = "RIDE_DETAIL_RESPONSE";
+    public static String DEFAULT_CITY = "DEFAULT_CITY";
+    public static String SESSION_TIMER = "SESSION_TIMER";
+    public static String POPUP_URL = "POPUP_URL";
+    public static String GOTO_URL = "GOTO_URL";
+    public static String IS_POPUP_DISPLAYED = "IS_POPUP_DISPLAYED";
+    public static String SELECTED_DATE = "SELECTED_DATE";
+    public static String SELECTED_PLACE = "SELECTED_PLACE";
+    public static String SELECTED_PLACE_LENGTH = "SELECTED_PLACE_LENGTH";
+
+     public static String KEY_SOURCE_LONG = "KEY_SOURCE_LONG";
+    public static String KEY_SOURCE_LAT = "KEY_SOURCE_LAT";
+    public static String KEY_SOURCE_NAME = "KEY_SOURCE_NAME";
+    public static String KEY_DESTINATION_LAT = "KEY_DESTINATION_LAT";
+    public static String KEY_DESTINATION_LONG = "KEY_DESTINATION_LONG";
+    public static String KEY_DESTINATION_NAME = "KEY_DESTINATION_NAME";
+    public static String PROMOTION_ID = "PROMOTION_ID";
+    public static String LAST_ENGAGEMENT_DATA = "LAST_ENGAGEMENT_DATA";
+    public static String LAST_RIDE_DATA = "LAST_RIDE_DATA";
+    public static String LAST_SESSION_DATA = "LAST_SESSION_ID";
+    public static String KEY_IS_SOURCE_LOCATION_EDIT = "KEY_IS_SOURCE_LOCATION_EDIT";
+    public static String KEY_IS_DEST_LOCATION_EDIT = "KEY_IS_DEST_LOCATION_EDIT";
+
+    public static String KEY_CURRENT_STATE = "KEY_CURRENT_STATE";
+
+
+
+    public static  String SP_LAST_PUSH_RECEIVED_TIME = "last_push_received_time";
+
+    public static void save(Context context, String key, String value) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        SharedPreferences.Editor edit = sp.edit();
+        edit.putString(key, value);
+        edit.commit();
+    }
+
+    public static String get(Context context, String key) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        return sp.getString(key, "");
+    }
+
+    public static void saveInt(Context context, String key, int value) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        SharedPreferences.Editor edit = sp.edit();
+        edit.putInt(key, value);
+        edit.commit();
+    }
+
+    public static int getInt(Context context, String key) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        return sp.getInt(key, 0);
+    }
+
+
+    public static void saveBool(Context context, String key, Boolean value) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        SharedPreferences.Editor edit = sp.edit();
+        edit.putBoolean(key, value);
+        edit.commit();
+    }
+
+    public static Boolean getBool(Context context, String key) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        return sp.getBoolean(key, false);
+    }
+
+    public static void clearPreference(Context context) {
+        sp = context.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE);
+        SharedPreferences.Editor edit = sp.edit();
+        edit.clear();
+        edit.apply();
+    }
+
+
+
+
+}

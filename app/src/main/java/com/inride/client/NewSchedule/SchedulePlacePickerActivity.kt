@@ -1,0 +1,669 @@
+package com.inride.client.NewSchedule;
+
+import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.location.Address
+import android.os.AsyncTask
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.view.WindowManager
+import android.view.animation.OvershootInterpolator
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.cardview.widget.CardView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
+import com.google.android.gms.common.api.Status
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.OnMapReadyCallback
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.android.libraries.places.api.Places
+import com.google.android.libraries.places.api.model.Place
+import com.google.android.libraries.places.widget.AutocompleteSupportFragment
+import com.google.android.libraries.places.widget.listener.PlaceSelectionListener
+import com.google.gson.JsonObject
+import com.inride.client.LocaleHelper
+import com.inride.client.R
+import com.inride.client.Utils.MyApplication
+import com.inride.client.Utils.Utils
+import com.inride.client.activity.HomeActivity
+import com.inride.client.activity.placepicker.AddressData
+import com.inride.client.activity.placepicker.Constants
+import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
+import com.inride.client.common.Preferences
+import com.inride.client.home.placepicker.MapType
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.util.Arrays
+
+
+class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
+
+  companion object {
+    private const val TAG = "PlacePickerActivity"
+  }
+
+  private lateinit var map: GoogleMap
+  private lateinit var placeAutocomplete: AutocompleteSupportFragment
+  private var googleApiKey: String? = null
+  private var SCHEDULE_TIME: String? = null
+  private var searchBarEnable: Boolean = false
+  private var destinationLatitude = Constants.DEFAULT_LATITUDE
+  private var destinationLongitude = Constants.DEFAULT_LONGITUDE
+  private lateinit var markerImage: ImageView
+  private lateinit var markerSadowImageView: ImageView
+  private lateinit var markerShadowImage: ImageView
+  private lateinit var myLocationFab: ImageView
+  private lateinit var placeNameTextView: TextView
+  private lateinit var text_view_Pickupplace_name: TextView
+  private lateinit var textScheduleTimeDate: TextView
+  private lateinit var placeAddressTextView: TextView
+  private lateinit var text_Fare: TextView
+  private lateinit var text_vehicleName: TextView
+  private lateinit var infoLayout: FrameLayout
+  private lateinit var shimmerViewLayout: ConstraintLayout
+  private lateinit var btnConfirmDestination: TextView
+  private lateinit var text_message: TextView
+  private lateinit var txt_Subtext: TextView
+  private lateinit var placeProgressBar: ProgressBar
+  private lateinit var btnBack: ImageView
+  private lateinit var btn_confirm_Regiondestination: Button
+  private lateinit var ll_showLocationRegion: LinearLayout
+  private lateinit var ll_Success: LinearLayout
+
+  private var latitude = Constants.DEFAULT_LATITUDE
+  private var longitude = Constants.DEFAULT_LONGITUDE
+
+  private var initLatitude = Constants.DEFAULT_LATITUDE
+  private var initLongitude = Constants.DEFAULT_LONGITUDE
+
+  private var newLatitude = Constants.DEFAULT_LATITUDE
+  private var newtLongitude = Constants.DEFAULT_LONGITUDE
+
+  private var showLatLong = true
+  private var zoom = Constants.DEFAULT_ZOOM
+  private var sourcezoom = Constants.SOURCE_ZOOM
+  private var addressRequired: Boolean = true
+  private var shortAddress = ""
+  private var fullAddress = ""
+  private var hideMarkerShadow = false
+  private var markerDrawableRes: Int = -1
+  private var markerColorRes: Int = -1
+  private var fabColorRes: Int = -1
+  private var primaryTextColorRes: Int = -1
+  private var secondaryTextColorRes: Int = -1
+  private var bottomViewColorRes: Int = -1
+  private var mapRawResourceStyleRes: Int = -1
+  private var addresses: List<Address>? = null
+  private var mapType: MapType = MapType.NORMAL
+  private var onlyCoordinates: Boolean = false
+  private var hideLocationButton: Boolean = false
+  private var disableMarkerAnimation: Boolean = false
+  private var isSource: Boolean = false
+  private var isEditDestination: Boolean = false
+  private var myaddress: String = ""
+  private var newFullAddress: String = ""
+  private var newshortAddress: String = ""
+
+  fun setStatusBarColor() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+      val window = window
+      window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+      window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+      window.statusBarColor = ContextCompat.getColor(this, R.color.white)
+      getWindow().navigationBarColor = Color.WHITE
+    }
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    setStatusBarColor();
+    super.onCreate(savedInstanceState)
+    setContentView(R.layout.activity_schedule_place_picker)
+    getIntentData()
+
+    if (searchBarEnable) {
+      showSearchBar()
+    }
+
+    bindViews()
+    textScheduleTimeDate.setText(SCHEDULE_TIME)
+    // Obtain the SupportMapFragment and get notified when the map is ready to be used.
+    val mapFragment = supportFragmentManager
+      .findFragmentById(R.id.map) as SupportMapFragment
+    mapFragment.getMapAsync(this)
+
+
+
+
+    myLocationFab.setOnClickListener {
+      if(this::map.isInitialized) {
+        map.animateCamera(
+          CameraUpdateFactory.newLatLngZoom(
+            LatLng(initLatitude, initLongitude),
+            zoom
+          )
+        )
+      }
+    }
+    setIntentCustomization()
+  }
+
+  private fun showSearchBar() {
+    if (!Places.isInitialized()) {
+      Places.initialize(applicationContext, googleApiKey!!)
+    }
+
+    findViewById<CardView>(R.id.search_bar_card_view).visibility = View.VISIBLE
+    placeAutocomplete = supportFragmentManager.findFragmentById(R.id.place_autocomplete)
+            as AutocompleteSupportFragment
+
+    placeAutocomplete.setPlaceFields(
+      Arrays.asList(
+        Place.Field.ID,
+        Place.Field.NAME,
+        Place.Field.LAT_LNG,
+        Place.Field.ADDRESS,
+        Place.Field.ADDRESS_COMPONENTS
+      )
+    )
+    placeAutocomplete.setOnPlaceSelectedListener(object : PlaceSelectionListener {
+      override fun onPlaceSelected(place: Place) {
+        latitude = place.latLng!!.latitude
+        longitude = place.latLng!!.longitude
+        setAddress(latitude, longitude)
+
+        map.clear()
+        map.setOnMapLoadedCallback {
+          setPlaceDetails(latitude, longitude, Utils.shorAddres(shortAddress), fullAddress)
+          if(isSource)
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), sourcezoom))
+          else
+            map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom))
+        }
+      }
+
+      override fun onError(error: Status) {
+        Log.d(TAG, error.toString())
+      }
+    })
+  }
+
+  fun endActivity(){
+    val intent = Intent(applicationContext, HomeActivity::class.java)
+    startActivity(intent)
+  }
+  private fun bindViews() {
+    markerImage = findViewById(R.id.marker_image_view)
+    markerSadowImageView = findViewById(R.id.marker_shadow_image_view)
+    markerShadowImage = findViewById(R.id.marker_shadow_image_view)
+    myLocationFab = findViewById(R.id.my_location_button)
+    placeNameTextView = findViewById(R.id.text_view_place_name)
+    text_view_Pickupplace_name = findViewById(R.id.text_view_Pickupplace_name)
+    textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate)
+    placeAddressTextView = findViewById(R.id.text_view_place_address)
+    text_vehicleName = findViewById(R.id.text_vehicleName)
+    text_Fare = findViewById(R.id.text_Fare)
+    // text_vehicleName.setTypeface(Fonts.quickSandMedium(this))
+    btnConfirmDestination = findViewById(R.id.btn_confirm_destination)
+    text_message = findViewById(R.id.text_message)
+    txt_Subtext = findViewById(R.id.txt_Subtext)
+    btn_confirm_Regiondestination = findViewById(R.id.btn_confirm_Regiondestination)
+    if(isSource)
+      btnConfirmDestination.text = getString(R.string.confirm_location)
+    else
+      btnConfirmDestination.text = getString(R.string.confirm_destination)
+
+    infoLayout = findViewById(R.id.info_layout_View)
+    shimmerViewLayout = findViewById(R.id.shimmer_view_dialog)
+    placeProgressBar = findViewById(R.id.progress_bar_place)
+    btnBack = findViewById(R.id.btnBack)
+    ll_showLocationRegion = findViewById(R.id.ll_showLocationRegion)
+    ll_Success = findViewById(R.id.ll_Success)
+
+    if (!isSource) {
+      markerImage.setImageResource(R.drawable.ic_center_pin_new);
+    }else{
+      markerImage.setImageResource(R.drawable.source_marker);
+    }
+
+    btnBack.setOnClickListener {
+      finish()
+    }
+    btnConfirmDestination.setOnClickListener {
+
+      /*val intent = Intent(this, ScheduleConfirmRequestActivity::class.java)
+      intent.putExtra("P_latitude",newLatitude.toString())
+      intent.putExtra("P_longitude",newtLongitude.toString())
+      startActivity(intent)*/
+      if(isSource){
+        val returnIntent = Intent()
+        returnIntent.putExtra("latitude",latitude)
+        returnIntent.putExtra("longitude",longitude)
+        returnIntent.putExtra("fullAddress",fullAddress)
+        returnIntent.putExtra("shortAddress",Utils.shorAddres(fullAddress))
+        returnIntent.putExtra("isSource","true")
+        setResult(RESULT_OK, returnIntent)
+        finish()
+      }else{
+        val returnIntent = Intent()
+        returnIntent.putExtra("latitude",latitude)
+        returnIntent.putExtra("longitude",longitude)
+        returnIntent.putExtra("fullAddress",newFullAddress)
+        returnIntent.putExtra("shortAddress",Utils.shorAddres(newFullAddress))
+        returnIntent.putExtra("isSource","false")
+        setResult(RESULT_OK, returnIntent)
+        finish()
+      }
+
+
+    }
+  }
+
+  private fun sendOnlyCoordinates() {
+    val addressData = AddressData(latitude, longitude, null)
+    val returnIntent = Intent()
+    returnIntent.putExtra(Constants.ADDRESS_INTENT, addressData)
+    setResult(RESULT_OK, returnIntent)
+    finish()
+  }
+
+
+
+  private fun getIntentData() {
+    latitude = intent.getDoubleExtra(Constants.INITIAL_LATITUDE_INTENT, Constants.DEFAULT_LATITUDE)
+    longitude = intent.getDoubleExtra(Constants.INITIAL_LONGITUDE_INTENT, Constants.DEFAULT_LONGITUDE)
+    initLatitude = latitude
+    initLongitude = longitude
+    showLatLong = intent.getBooleanExtra(Constants.SHOW_LAT_LONG_INTENT, false)
+    addressRequired = intent.getBooleanExtra(Constants.ADDRESS_REQUIRED_INTENT, true)
+    hideMarkerShadow = intent.getBooleanExtra(Constants.HIDE_MARKER_SHADOW_INTENT, false)
+    zoom = intent.getFloatExtra(Constants.INITIAL_ZOOM_INTENT, Constants.DEFAULT_ZOOM)
+    markerDrawableRes = intent.getIntExtra(Constants.MARKER_DRAWABLE_RES_INTENT, -1)
+    markerColorRes = intent.getIntExtra(Constants.MARKER_COLOR_RES_INTENT, -1)
+    fabColorRes = intent.getIntExtra(Constants.FAB_COLOR_RES_INTENT, -1)
+    primaryTextColorRes = intent.getIntExtra(Constants.PRIMARY_TEXT_COLOR_RES_INTENT, -1)
+    secondaryTextColorRes = intent.getIntExtra(Constants.SECONDARY_TEXT_COLOR_RES_INTENT, -1)
+    bottomViewColorRes = intent.getIntExtra(Constants.BOTTOM_VIEW_COLOR_RES_INTENT, -1)
+    mapRawResourceStyleRes = intent.getIntExtra(Constants.MAP_RAW_STYLE_RES_INTENT, -1)
+    mapType = intent.getSerializableExtra(Constants.MAP_TYPE_INTENT) as MapType
+    onlyCoordinates = intent.getBooleanExtra(Constants.ONLY_COORDINATES_INTENT, false)
+    googleApiKey = intent.getStringExtra(Constants.GOOGLE_API_KEY)
+    SCHEDULE_TIME = intent.getStringExtra(Constants.SCHEDULE_TIME)
+    searchBarEnable = intent.getBooleanExtra(Constants.SEARCH_BAR_ENABLE, false)
+    hideLocationButton = intent.getBooleanExtra(Constants.HIDE_LOCATION_BUTTON, false)
+    disableMarkerAnimation = intent.getBooleanExtra(Constants.DISABLE_MARKER_ANIMATION, false)
+    isSource = intent.getBooleanExtra(Constants.IS_SOURCE, false)
+    isEditDestination = intent.getBooleanExtra(Constants.IS_EditDestination, false)
+
+  }
+
+  private fun setIntentCustomization() {
+    markerShadowImage.visibility = if (hideMarkerShadow) View.GONE else View.VISIBLE
+    if (markerColorRes != -1) {
+      markerImage.setColorFilter(ContextCompat.getColor(this, markerColorRes))
+    }
+    if (markerDrawableRes != -1) {
+      markerImage.setImageDrawable(ContextCompat.getDrawable(this, markerDrawableRes))
+    }
+    if (fabColorRes != -1) {
+      myLocationFab.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, fabColorRes))
+    }
+    if (primaryTextColorRes != -1) {
+      placeNameTextView.setTextColor(ContextCompat.getColor(this, primaryTextColorRes))
+    }
+    if (secondaryTextColorRes != -1) {
+      placeAddressTextView.setTextColor(ContextCompat.getColor(this, secondaryTextColorRes))
+    }
+    if (bottomViewColorRes !=-1) {
+      // infoLayout.setBackgroundColor(ContextCompat.getColor(this, bottomViewColorRes))
+    }
+    myLocationFab.visibility = if(hideLocationButton) View.INVISIBLE else View.VISIBLE
+  }
+
+  override fun onMapReady(googleMap: GoogleMap) {
+    map = googleMap
+
+    map.setOnCameraMoveStartedListener {
+      markerSadowImageView.visibility = View.VISIBLE
+      Log.e("MoveMarker","YESSS")
+      if (markerImage.translationY == 0f && !disableMarkerAnimation) {
+        markerImage.animate()
+          .translationY(-75f)
+          .setInterpolator(OvershootInterpolator())
+          .setDuration(250)
+          .start()
+      }
+    }
+
+
+    map.setOnCameraIdleListener {
+      markerSadowImageView.visibility = View.GONE
+      Log.e("MoveMarker","NOOO")
+      if(!disableMarkerAnimation) {
+        markerImage.animate()
+          .translationY(0f)
+          .setInterpolator(OvershootInterpolator())
+          .setDuration(250)
+          .start()
+      }
+
+      showLoadingBottomDetails()
+      val latLng = map.cameraPosition.target
+      latitude = latLng.latitude
+      longitude = latLng.longitude
+      AsyncTask.execute {
+        getAddressForLocation()
+        runOnUiThread { setPlaceDetails(latitude, longitude, shortAddress, fullAddress) }
+      }
+    }
+
+    if(isSource)
+      map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), sourcezoom))
+    else
+      map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), zoom))
+
+    if (mapRawResourceStyleRes != -1) {
+      map.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, mapRawResourceStyleRes))
+    }
+    map.mapType = when(mapType) {
+      MapType.NORMAL -> GoogleMap.MAP_TYPE_NORMAL
+      MapType.SATELLITE -> GoogleMap.MAP_TYPE_SATELLITE
+      MapType.HYBRID -> GoogleMap.MAP_TYPE_HYBRID
+      MapType.TERRAIN -> GoogleMap.MAP_TYPE_TERRAIN
+      MapType.NONE -> GoogleMap.MAP_TYPE_NONE
+      else -> GoogleMap.MAP_TYPE_NORMAL
+    }
+  }
+
+  private fun showLoadingBottomDetails() {
+    placeNameTextView.text = ""
+    placeAddressTextView.text = ""
+    placeProgressBar.visibility = View.VISIBLE
+  }
+
+  private fun setPlaceDetails(
+    latitude: Double,
+    longitude: Double,
+    shortAddress: String,
+    fullAddress: String
+  ) {
+
+    shimmerViewLayout.visibility= View.VISIBLE
+    infoLayout.visibility= View.GONE
+
+    if (latitude == -1.0 || longitude == -1.0) {
+      placeNameTextView.text = ""
+      placeAddressTextView.text = ""
+      placeProgressBar.visibility = View.VISIBLE
+      return
+    }
+    placeProgressBar.visibility = View.INVISIBLE
+
+    placeNameTextView.text = if (shortAddress.isEmpty()) "Dropped Pin" else Utils.shorAddres(shortAddress)
+    placeAddressTextView.text = fullAddress
+    getCurrentCity(latitude, longitude,shortAddress)
+  }
+
+  private fun getAddressForLocation() {
+    setAddress(latitude, longitude)
+  }
+
+  private fun setAddress(
+    latitude: Double,
+    longitude: Double
+  ) {
+    runOnUiThread {
+      callApiOpenStreetGeoCode(LatLng(latitude,longitude));
+    }
+
+    /*val geoCoder = Geocoder(this, Locale.getDefault())
+    try {
+      val addresses = geoCoder.getFromLocation(latitude, longitude, 1)
+      this.addresses = addresses
+      return if (addresses != null && addresses.size != 0) {
+        fullAddress = addresses[0].getAddressLine(
+            0
+        ) // If any additional address line present than only, check with max available address lines by getMaxAddressLineIndex()
+        shortAddress = generateFinalAddress(fullAddress).trim()
+      } else {
+        shortAddress = ""
+        fullAddress = ""
+      }
+    } catch (e: Exception) {
+      //Time Out in getting address
+      e.message?.let { Log.e(TAG, it) }
+      shortAddress = ""
+      fullAddress = ""
+      addresses = null
+    }*/
+  }
+
+  private fun generateFinalAddress(
+    address: String
+  ): String {
+    val s = address.split(",")
+    return if (s.size >= 3) s[1] + "," + s[2] else if (s.size == 2) s[1] else s[0]
+  }
+  private fun callApiOpenStreetGeoCode(currentLatLng: LatLng) {
+
+    text_Fare.visibility = View.GONE
+    text_vehicleName.visibility = View.GONE
+
+
+    placeNameTextView.text = ""
+    text_vehicleName.text = ""
+    placeAddressTextView.visibility=View.VISIBLE
+    placeAddressTextView.text = ""
+    placeAddressTextView.setHint(R.string.getting_address)
+
+    if (MyApplication.getInstance().isOnline) {
+      try {
+        val lat = currentLatLng.latitude.toString()
+        val longt = currentLatLng.longitude.toString()
+        val apiInterface = ApiClient.getOpenStreetClient().create(
+          ApiInterface::class.java
+        )
+        val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+
+        val resultCall = apiInterface.geoCodeNew("json", lat, longt,local)
+        resultCall.enqueue(object : Callback<JsonObject> {
+          override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+            try {
+              val mObj = JSONObject(response.body().toString())
+
+              fullAddress = mObj.getString("display_name")
+              shortAddress = generateFinalAddress(fullAddress).trim()
+
+              setPlaceDetails(currentLatLng.latitude,currentLatLng.longitude,shortAddress,fullAddress)
+
+            } catch (e: java.lang.Exception) {
+              e.printStackTrace()
+            }
+          }
+
+          override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+            Toast.makeText(
+              this@SchedulePlacePickerActivity,
+              getString(R.string.we_are_unable_to_process_your_request),
+              Toast.LENGTH_SHORT
+            ).show()
+          }
+        })
+      } catch (e: java.lang.Exception) {
+        e.printStackTrace()
+      }
+    }
+  }
+
+
+
+
+  fun getCurrentCity(latitude: Double, longitude: Double,  shortAddress: String) {
+    try {
+      destinationLatitude = 0.0
+      destinationLongitude = 0.0
+      if (MyApplication.getInstance().isOnline) {
+
+        try {
+          placeProgressBar.visibility = View.VISIBLE
+
+          val params = HashMap<String, String>()
+          params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN)
+          if(isSource){
+            params[ "to_lat"] = "" + latitude.toString()
+            params[ "to_long"] = "" + longitude.toString()
+          }
+          else{
+            newLatitude = latitude
+            newtLongitude = longitude
+
+            params[ "from_lat"] = "" + initLatitude.toString()
+            params[ "from_long"] = "" + initLongitude.toString()
+            params[ "to_lat"] = "" + latitude.toString()
+            params[ "to_long"] = "" + longitude.toString()
+          }
+
+          Log.d("Params::::", JSONObject(params as Map<*, *>?).toString() + "")
+
+          val apiInterface = ApiClient.getClient().create(
+            ApiInterface::class.java
+          )
+          val resultCall = apiInterface.getCurrentCity(params)
+          resultCall.enqueue(object : Callback<GetCurrenCityModel> {
+            override fun onResponse(call: Call<GetCurrenCityModel>, response: Response<GetCurrenCityModel>) {
+              shimmerViewLayout.visibility= View.GONE
+              infoLayout.visibility= View.VISIBLE
+              placeProgressBar.visibility = View.GONE
+              try {
+                if(response.body()!!.flag == 143){
+
+                  destinationLatitude = latitude
+                  destinationLongitude = longitude
+
+                  ll_showLocationRegion.visibility = View.INVISIBLE
+                  ll_Success.visibility = View.VISIBLE
+                  placeAddressTextView.visibility = View.GONE
+
+                  if (!isSource){
+                    text_Fare.visibility = View.VISIBLE
+                    text_vehicleName.visibility = View.VISIBLE
+                    val fromaddress = response.body()!!.toAddressName
+                    newFullAddress  = fromaddress
+                    newshortAddress  = fromaddress
+                    val currency = response.body()!!.matchCity.currency
+                    text_Fare.text= response.body()!!.eta.fare.toString()+" "+currency
+                    val regionName = response.body()!!.activeCity.get(0).region.get(0).regionName
+                    text_vehicleName.text= regionName
+
+                    try{
+                      val address = response.body()!!.toAddressName
+                      fullAddress = address
+                      placeNameTextView.text=address
+                    }
+                    catch (exception: Exception){
+                      exception.printStackTrace()
+                    }
+                  }
+                  else{
+                    try{
+                      val address = response.body()!!.toAddressName
+                      placeNameTextView.text=address
+                      fullAddress = address
+                    }
+                    catch (exception: Exception){
+                      exception.printStackTrace()
+                    }
+                  }
+                }else if(response.body()!!.flag == 151){
+                  ll_Success.visibility = View.INVISIBLE
+                  ll_showLocationRegion.visibility = View.VISIBLE
+
+                  text_message.text=getString(R.string.bee_not_available)
+
+                  txt_Subtext.text=getString(R.string.bee_select_another_resion)
+                  if (isSource){
+                    markerImage.setImageResource(R.drawable.ic_center_new);
+                    btn_confirm_Regiondestination.text=getString(R.string.confirm_location)
+                  }else{
+                    markerImage.setImageResource(R.drawable.ic_center_pin_big);
+                    btn_confirm_Regiondestination.text=getString(R.string.confirm_destination)
+                  }
+                }else if(response.body()!!.flag == 143){
+                  ll_Success.visibility = View.INVISIBLE
+                  ll_showLocationRegion.visibility = View.VISIBLE
+                  text_message.text=getString(R.string.long_distance)
+                  txt_Subtext.text=getString(R.string.another_location)
+                  if (isSource){
+                    markerImage.setImageResource(R.drawable.ic_center_new);
+                    btn_confirm_Regiondestination.text=getString(R.string.confirm_location)
+                  }else{
+                    markerImage.setImageResource(R.drawable.ic_center_pin_big);
+                    btn_confirm_Regiondestination.text=getString(R.string.confirm_destination)
+                  }
+                }
+
+              } catch (e: java.lang.Exception) {
+                e.printStackTrace()
+                ll_showLocationRegion.visibility = View.VISIBLE
+                ll_Success.visibility = View.INVISIBLE
+                placeProgressBar.visibility = View.GONE
+                text_message.text=getString(R.string.bee_not_available)
+                txt_Subtext.text=getString(R.string.bee_select_another_resion)
+                if (isSource){
+                  markerImage.setImageResource(R.drawable.ic_center_new);
+                  btn_confirm_Regiondestination.text=getString(R.string.confirm_location)
+                }else{
+                  markerImage.setImageResource(R.drawable.ic_center_pin_big);
+                  btn_confirm_Regiondestination.text=getString(R.string.confirm_destination)
+                }
+              }
+            }
+
+            override fun onFailure(call: Call<GetCurrenCityModel>, t: Throwable) {
+              placeProgressBar.visibility = View.GONE
+              Toast.makeText(
+                this@SchedulePlacePickerActivity,
+                getString(R.string.we_are_unable_to_process_your_request),
+                Toast.LENGTH_SHORT
+              ).show()
+            }
+          })
+        } catch (e: java.lang.Exception) {
+          e.printStackTrace()
+        }
+      }
+
+    } catch (e: Exception) {
+      e.printStackTrace()
+      // DialogPopup.dismissLoadingDialog()
+    }
+
+  }
+
+
+
+  /*override fun onEditDropConfirm(
+    dropLatLng: LatLng?,
+    dropAddress: String?,
+    dropName: String?,
+    poolFareId: Int?
+  ) {
+    TODO("Not yet implemented")
+  }*/
+}

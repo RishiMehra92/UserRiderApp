@@ -733,12 +733,13 @@
                                             android:layout_gravity="center_vertical">
 
                                             <ImageView
-                                                android:layout_width="15dp"
-                                                android:layout_height="20dp"
+                                                android:layout_width="30dp"
+                                                android:layout_height="30dp"
                                                 android:layout_alignParentEnd="true"
                                                 android:layout_marginEnd="20px"
-                                                android:background="@drawable/ic_right_arrow"
-                                                android:scaleType="centerInside" />
+                                                android:backgroundTint="@color/black"
+                                                android:background="@drawable/baseline_keyboard_arrow_right_24"
+                                                  />
 
 
                                         </RelativeLayout>
@@ -806,12 +807,14 @@
 
 
                                             <ImageView
-                                                android:layout_width="@dimen/_17sdp"
-                                                android:layout_height="@dimen/_15sdp"
+
+                                                android:layout_width="30dp"
+                                                android:layout_height="30dp"
                                                 android:layout_alignParentEnd="true"
                                                 android:layout_centerVertical="true"
                                                 android:layout_marginEnd="20px"
-                                                android:src="@drawable/ic_right_arrow"
+                                                android:backgroundTint="@color/black"
+                                                android:background="@drawable/baseline_keyboard_arrow_right_24"
                                                 />
 
 
@@ -860,12 +863,13 @@
                                             android:layout_height="wrap_content">
 
                                             <ImageView
-                                                android:layout_width="@dimen/_17sdp"
-                                                android:layout_height="@dimen/_15sdp"
+                                                android:layout_width="30dp"
+                                                android:layout_height="30dp"
                                                 android:layout_alignParentEnd="true"
                                                 android:layout_centerVertical="true"
                                                 android:layout_marginEnd="20px"
-                                                android:src="@drawable/ic_right_arrow"
+                                                android:backgroundTint="@color/black"
+                                                android:background="@drawable/baseline_keyboard_arrow_right_24"
                                                 />
 
 
@@ -913,12 +917,13 @@
                                             android:layout_height="wrap_content">
 
                                             <ImageView
-                                                android:layout_width="@dimen/_17sdp"
-                                                android:layout_height="@dimen/_15sdp"
+                                                android:layout_width="30dp"
+                                                android:layout_height="30dp"
                                                 android:layout_alignParentEnd="true"
                                                 android:layout_centerVertical="true"
                                                 android:layout_marginEnd="20px"
-                                                android:src="@drawable/ic_right_arrow"
+                                                android:backgroundTint="@color/black"
+                                                android:background="@drawable/baseline_keyboard_arrow_right_24"
                                                 />
 
 

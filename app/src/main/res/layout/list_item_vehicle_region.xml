@@ -159,7 +159,7 @@
                         android:visibility="visible"
                         tools:text="23" />
 
-                    <com.inride.android.Utils.DiscountedFareTextView
+                    <com.inride.client.Utils.DiscountedFareTextView
                         android:id="@+id/tvVehicleFareStrike"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

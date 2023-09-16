@@ -1,0 +1,360 @@
+package com.inride.client.retrofit;
+
+
+
+import com.google.gson.JsonObject;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import com.inride.client.Account.ProfileModel;
+import com.inride.client.ChangeLocation.EstimateFairModel;
+import com.inride.client.ChangeLocation.LocChangeModel;
+import com.inride.client.Models.FeedCommonResponse;
+import com.inride.client.Models.FetchAddressModel;
+import com.inride.client.Models.IPCountryCheckModel;
+import com.inride.client.Models.LoginResponse;
+import com.inride.client.Models.LogouResponse;
+import com.inride.client.Models.PromocodeResponse;
+import com.inride.client.Models.RequestETAModel;
+import com.inride.client.Models.RequestRideModel;
+import com.inride.client.Models.RideResponse.RideStatusResponse;
+import com.inride.client.Models.SettleUserDebt;
+import com.inride.client.Models.TicketResponse;
+import com.inride.client.Models.driveNearby.NearDriverModel;
+import com.inride.client.Models.fetchaddress.FetchAddress;
+import com.inride.client.Models.hometab.HomeTabListModel;
+import com.inride.client.Models.regionfare.RegionFareModel;
+import com.inride.client.Models.rideHistory.RideHistoryModel;
+import com.inride.client.Models.ridedetails.RideHistoryDetails;
+import com.inride.client.Models.settingModel.SettingResponse;
+import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
+import com.inride.client.NewSchedule.ScheduleNewModel;
+import com.inride.client.RideHistory.UpcomingRideResponse;
+import com.inride.client.Wallet.AddCardModel;
+import com.inride.client.Wallet.AmountModel.AmountListModel;
+import com.inride.client.Wallet.CardItem;
+import com.inride.client.Wallet.CardItemDelete;
+import com.inride.client.Wallet.CardList;
+import com.inride.client.Wallet.Fund.CardItemForPay;
+import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+import com.inride.client.Wallet.Transaction.Tmodel.TransactionModel;
+import com.inride.client.Wallet.model.StripeCardResponse;
+import com.inride.client.Promotion.Pmodel.PromotionModel;
+import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel;
+import com.inride.client.requestModel.RequestDeleteAddress;
+import com.inride.client.requestModel.RequestRideReasoneModel;
+import com.inride.client.responseModel.changelangugage.ChangeLanguageModel;
+import com.inride.client.responseModel.finddriver.FindADriverResponse;
+import com.inride.client.responseModel.reasonModel.ReasonListModel;
+import com.inride.client.responseModel.rideissue.RideIssueListModel;
+
+import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.FieldMap;
+import retrofit2.http.FormUrlEncoded;
+import retrofit2.http.GET;
+import retrofit2.http.HTTP;
+import retrofit2.http.Headers;
+import retrofit2.http.POST;
+import retrofit2.http.Path;
+import retrofit2.http.Query;
+import retrofit2.http.Url;
+
+
+public interface ApiInterface {
+
+//    @POST("signup")
+//    @FormUrlEncoded
+//    Call<SignupResponse> signup(@FieldMap HashMap<String, String> params);
+
+    @GET
+    Call<IPCountryCheckModel> getCountry(@Url String url);
+    @FormUrlEncoded
+    @POST("/v8/customer/generate_login_otp")
+    Call<LoginResponse> generateLoginOtp(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/verify_otp")
+    Call<VerifyOTPResponse> verifyOtp(@FieldMap HashMap<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/login_using_access_token")
+    Call<VerifyOTPResponse> loginUsingAccessToken(@FieldMap HashMap<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/get_current_user_status")
+    Call<RideStatusResponse> getUserCurrentStatus(@FieldMap HashMap<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/update_user_profile")
+    Call<VerifyOTPResponse> callSignUpApi(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/logout_user")
+    Call<LogouResponse> logoutUser(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/delete_account")
+    Call<LogouResponse> DeleteAccount(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/update_location")
+    Call<JsonObject> UpdateLocationAPI(@FieldMap Map<String, String> params);
+
+
+    @GET("/routed-car/route/v1/driving/{srcLng},{srcLat};{destLng},{destLat}")
+    Call<JsonObject> createPolyLine(@Path("srcLng") String srcLng, @Path("srcLat") String srcLat, @Path("destLng") String destLng, @Path("destLat") String srdestLatcLat,
+                                    @Query("overview") String overview
+            , @Query("geometries") String geometries, @Query("steps") String steps );
+
+
+    @FormUrlEncoded
+    @POST("/get_current_city")
+    Call<GetCurrenCityModel> getCurrentCity(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/get_current_city")
+    Call<JsonObject> getCurrentCitys(@FieldMap Map<String, String> params);
+
+    @GET("maps/api/place/autocomplete/json")
+    Call<JsonObject> getAutoCompleteApi(@Query("input") String input,
+                                        @Query("location") String location,
+                                        @Query("radius") String radius,
+                                        @Query("language") String language,
+                                        @Query("key") String key,
+                                        @Query("locale") String locale);
+
+    @GET("/reverse")
+    Call<JsonObject> geoCodeNew(@Query("format") String val,
+                                @Query("lat") String lat,
+                                @Query("lon") String longt,
+                                @Query("locale") String locale);
+
+      @FormUrlEncoded
+      @POST("/update_user_profile")
+       Call<LogouResponse> updateUserProfile(@FieldMap Map<String, String> params);
+//    void updateUserProfile(@Body MultipartTypedOutput params,
+//                           Callback<SettleUserDebt> callback);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/send_verify_email")
+    Call<LogouResponse> sendVerifyEmail(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/reload_my_profile")
+    Call<ProfileModel> reloadMyProfile(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/emergency/alert")
+    Call<JsonObject> emergencyAlert(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/emergency/disable")
+    Call<JsonObject> emergencyAlertDisable(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/get_coupons_and_promotions")
+    Call<PromotionModel> getCouponsAndPromotions(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v2/customer/find_a_driver")
+    Call<FindADriverResponse> getFindADriver(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/get_region_fare")
+    Call<RegionFareModel> getRegionFare(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/driver_lookup")
+    Call<NearDriverModel> getDriverNearBy(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/insert_pickup_schedule")
+    Call<ScheduleNewModel> scheduleRide(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v2/customer/find_a_driver_mini")
+    Call<FindADriverResponse> getFindADriverMini(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/request_ride")
+    Call<RequestRideModel> requestARide(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/cancel_the_request")
+    Call<FeedCommonResponse> cancelRide(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/fetch_user_address")
+    Call<FetchAddressModel> fetchUserAddress(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/fetch_user_address")
+    Call<FetchAddress> fetchUserAddressNew(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/city/city_address")
+    Call<HomeTabListModel> callHomeTabList(@FieldMap Map<String, String> params);
+
+
+
+    @HTTP(method = "DELETE", path = "/v8/customer/delete_address", hasBody = true)
+    Call<JsonObject> deleteAddress(@Body RequestDeleteAddress requestDeleteAddress);
+
+
+
+    @POST("/v8/customer/rides/get_schedules_ride")
+    Call<UpcomingRideResponse> upcomingRides(@Body RequestTransactionHistoryModel params);
+
+    @POST("/v8/customer/rides/get_ride_history")
+    Call<RideHistoryModel> getRecentRides(@Body RequestTransactionHistoryModel params);
+
+
+    @POST("/v8/customer/payment/get_transaction_history")
+    Call<TransactionModel> getTransactionHistory(@Body RequestTransactionHistoryModel params);
+
+
+    @POST("/v8/customer/rides/get_ride_history")
+    Call<RideHistoryDetails> getRideDetails(@Body RequestTransactionHistoryModel params);
+
+
+    @GET("maps/api/place/details/json?fields=geometry")
+    Call<JsonObject> getGooglePlaceApi(@Query(value = "place_id") String placeId,
+                                       @Query(value = "key") String key);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/save_address")
+    Call<JsonObject> addSavedLocation(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/remove_pickup_schedule")
+    Call<UpcomingRideResponse> deleteScheduleRide(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/get_wallet_info")
+    Call<JsonObject> fetchWalletBalance(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/get-card-list")
+    Call<CardList> getCardList(@FieldMap Map<String, String> params);
+
+    //  @FormUrlEncoded
+    @POST("/hyperpay/card/add")
+    Call<AddCardModel> addCards(@Body CardItem params);
+
+    @POST("/hyperpay/card/update")
+    Call<StripeCardResponse> deleteCardHyperpayNew(@Body CardItemDelete params);
+
+    @POST("/hyperpay/payUsingCard")
+    Call<AddCardModel> payCards(@Body CardItemForPay params);
+
+    @FormUrlEncoded
+    @POST("/get-amountList ")
+    Call<AmountListModel> getAmountList(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/enter_code")
+    Call<PromocodeResponse> enterCode(@FieldMap Map<String, String> params);
+
+//    @POST("/get-tickets")
+//    Call<TicketResponse> getTicket(@Query("reg_as") String overview,@Query("access_token") String accesstoken);
+    @POST("/v8/customer/tickets/get_tickets")
+    Call<TicketResponse> getTicket(@Body RequestTransactionHistoryModel ticketModelClass);
+
+
+    @POST("/v8/customer/support/getRideIssue")
+    Call<RideIssueListModel> getRideSummary(@Body RequestTransactionHistoryModel params);
+
+
+    @Headers("Content-Type: application/json")
+    @POST("/get-driver-eta")
+    Call<JsonObject>  getDriverETA(@Body RequestETAModel mRequestETAModel);
+
+    @FormUrlEncoded
+    @POST("/generate_support_ticket")
+    Call<SettleUserDebt>  generateSupportTicket(@FieldMap Map<String, String> params);
+
+
+    @Headers("Content-Type: application/json")
+    @POST("/get-ride-reason")
+    Call<ReasonListModel> getRideReason(@Body RequestRideReasoneModel mRequestRideReasoneModel );
+
+    @FormUrlEncoded
+    @POST("/rate_the_driver")
+    Call<FeedCommonResponse> rateTheDriver(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/refresh_device_token")
+    Call<JsonObject> refreshDeviceToken(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/cancel_ride_by_customer")
+    Call<SettleUserDebt> cancelRideByCustomer(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/fetch_active_locales")
+    Call<ChangeLanguageModel> getLanguageList(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/get_fare_estimate_with_new_drop_location")
+    Call<EstimateFairModel> fareEstimateWithNewDrop(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/add_drop_location")
+    Call<LocChangeModel> addDropLocation(@FieldMap Map<String, String> params);
+
+    @GET("/v8/general/operater-settings?device_type=1")
+    Call<JsonObject> getOperatingSetting(@Query("locale") String address);
+
+    @FormUrlEncoded
+    @POST("/v8/city/get_settings")
+    Call<SettingResponse> getSetting(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/polyline/add_update")
+    Call<JsonObject> updatePolyLine(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/start_my_bid")
+    Call<JsonObject> startBid(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/decline_driver_fare")
+    Call<JsonObject> decilneDriver(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/accept_driver_fare")
+    Call<JsonObject> acceptDriver(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/cancel_my_bid")
+    Call<JsonObject> cancleRequestBid(@FieldMap HashMap<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/accept_updated_fare")
+    Call<JsonObject> acceptUpdatedFare(@FieldMap HashMap<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/decline_updated_fare")
+    Call<JsonObject> declinedUpdatedFare(@FieldMap HashMap<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/updated_my_fare")
+    Call<JsonObject> updatedMyFare(@FieldMap HashMap<String, String> params);
+
+}
