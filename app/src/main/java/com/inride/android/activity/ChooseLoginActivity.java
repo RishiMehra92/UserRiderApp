@@ -9,8 +9,12 @@ import android.os.Bundle;
 import android.text.Html;
 import android.text.Spannable;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.method.LinkMovementMethod;
 import android.text.style.BackgroundColorSpan;
+import android.text.style.ClickableSpan;
+import android.text.style.ForegroundColorSpan;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.View;
@@ -85,19 +89,15 @@ public class ChooseLoginActivity extends BaseActivity {
                 startActivity(i);
             }
         });
-        termsofUse.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i = new Intent(ChooseLoginActivity.this, TermaConditionActivity.class);
-                startActivity(i);
-                /*Intent i = new Intent(Intent.ACTION_VIEW);
-                i.setData(Uri.parse(url));
-                startActivity(i);*/
-              /*  BottomSheetCountryDialog bottomSheetCountryDialog = new BottomSheetCountryDialog(mContext, ChooseLoginActivity.this);
-                bottomSheetCountryDialog.setCancelable(false);
-                bottomSheetCountryDialog.show(getSupportFragmentManager(), "ModalBottomSheet");*/
-            }
-        });
+
+
+        String tt = "If you are creating a new account, accept Terms & Conditions and  Privacy Policy will apply.";
+        tvSTerms.setText(addClickablePartTextViewResizable(tt,"Terms & Conditions"));
+
+        tvSTerms.setClickable(true);
+        tvSTerms.setMovementMethod(LinkMovementMethod.getInstance());
+
+
         Picasso.get()
                 .load(R.color.grey_light_text)
                 .error(R.color.grey_light_text)
@@ -110,6 +110,35 @@ public class ChooseLoginActivity extends BaseActivity {
 
 
     }
+
+    private SpannableStringBuilder addClickablePartTextViewResizable(final String str, final String spanableText) {
+        SpannableStringBuilder ssb = new SpannableStringBuilder(str);
+        if (str.contains(spanableText)) {
+            ssb.setSpan(new ClickableSpan() {
+                @Override
+                public void onClick(View widget) {
+                    Intent i = new Intent(ChooseLoginActivity.this, TermaConditionActivity.class);
+                    startActivity(i);
+                }
+            }, 42, 60, 0);
+
+            ssb.setSpan(new ClickableSpan() {
+                @Override
+                public void onClick(View widget) {
+                    Intent i = new Intent(ChooseLoginActivity.this, TermaConditionActivity.class);
+                    startActivity(i);
+                }
+            }, 66, 80, 0);
+
+
+            ssb.setSpan(new ForegroundColorSpan(context.getResources().getColor(R.color.colorAccent)),
+                    str.indexOf(spanableText), str.indexOf(spanableText) + spanableText.length(),
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return ssb;
+    }
+
+
 
     private int getWindowHeight() {
         // Calculate window height for fullscreen use

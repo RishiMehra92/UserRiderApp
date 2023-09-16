@@ -224,7 +224,6 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                             regions.clear();
                             regions.addAll(Oldregions);
 
-
                             final Handler handler = new Handler(Looper.getMainLooper());
                             handler.postDelayed(new Runnable() {
                                 @Override
@@ -233,8 +232,6 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                                     ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
                                 }
                             }, 400);
-
-
 
                         }else{
                             regions.remove(region);

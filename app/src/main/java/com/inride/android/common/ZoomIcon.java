@@ -32,6 +32,8 @@ import kotlin.jvm.internal.Intrinsics;
 public class ZoomIcon {
 
     public static void setIconAsPerZoomLevel(Context mContext,int zoomLevel, Driver mMarkerList,LatLng pastLatLngRide,LatLng newLatLngRide){
+
+        Log.e("setIconAsPerZoomLevel",mMarkerList.getDriverId()+","+mMarkerList.getMarker().isVisible()+"");
         if(zoomLevel  <= 12){
             Log.e("zoomLevel 120",zoomLevel+"");
 
@@ -158,7 +160,7 @@ public class ZoomIcon {
 
     public static void setIconAsPerZoomLevelCategory(String type,Context mContext, int zoomLevel, Driver mMarkerList,
                                                      LatLng pastLatLngRide, LatLng newLatLngRide){
-        Log.e("setIconAsPerZoomLevelCategory",type+"");
+        Log.e("setIconAsPerZoomLevelCategory",type+","+mMarkerList.getDriverId()+","+mMarkerList.getMarker().isVisible()+"");
 
         if(zoomLevel  <= 12){
             Log.e("zoomLevel 120",zoomLevel+"");

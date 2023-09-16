@@ -32,6 +32,16 @@ private Double distance;
 @Expose
 private Integer region_id;
 
+private boolean isDriverAvailable = true;
+
+    public boolean isDriverAvailable() {
+        return isDriverAvailable;
+    }
+
+    public void setDriverAvailable(boolean driverAvailable) {
+        isDriverAvailable = driverAvailable;
+    }
+
     public Integer getRegion_id() {
         return region_id;
     }
