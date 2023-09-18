@@ -893,8 +893,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     @Override
     protected void onPause() {
         super.onPause();
-        MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
-        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
+       // MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
+         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
     }
 
     public void  changeScreenAsPerRideStatus(){
@@ -1623,6 +1623,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             EventBus.getDefault().unregister(this);
         }
         cancelETATime();
+        MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
+       // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

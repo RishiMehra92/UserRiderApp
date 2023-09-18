@@ -1353,7 +1353,7 @@
                         android:layout_marginStart="@dimen/_20sdp"
                         android:layout_marginEnd="@dimen/_20sdp"
                         android:layout_marginBottom="@dimen/_12sdp"
-                        android:background="@drawable/button_capsule_gray"
+                        android:background="@drawable/button_capsule"
                         android:clickable="true"
                         android:fontFamily="@font/ubermovetextsemibold"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
