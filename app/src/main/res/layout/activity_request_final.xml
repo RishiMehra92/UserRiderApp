@@ -87,7 +87,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="visible"
-        android:background="#A1BFC0CB"/>
+        android:background="#A1B8BAC6"/>
+
+    <RelativeLayout
+        android:id="@+id/backgroundTransparent_second"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:background="#A1B8BAC6"/>
 
 
     <androidx.constraintlayout.widget.ConstraintLayout

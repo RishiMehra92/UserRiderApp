@@ -1028,13 +1028,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onClick(View view) {
                 rideTime = "";
                 rideDistance = "";
-                whereToInitialScreen();
+
                 if(mDriverList != null && mDriverList.size()>0){
                     mDriverList.clear();
                 }
                 Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
                 Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
                 callCurrentLocation();
+                whereToInitialScreen();
                 regions.clear();
                 Oldregions.clear();
                 Secondregions.clear();
@@ -1046,6 +1047,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 shimmerLayout.setVisibility(View.VISIBLE);
                 shimmer_view_container_car_list.setVisibility(View.VISIBLE);
                 shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
+
+
             }
         });
         btnChangeRegion.setOnClickListener(new View.OnClickListener() {
@@ -2357,7 +2360,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         txt_main_heading.setVisibility(View.VISIBLE);
         relativeFindDriver.setVisibility(View.GONE);
         no_regionDriver_info_layout.setVisibility(View.GONE);
-        new Handler().postDelayed(new Runnable() {
+
+
+        if (pathToDropLocationPolyline != null) {
+            pathToDropLocationPolyline.remove();
+        }
+        clearCustomerMarkers();
+        mMap.clear();
+
+        mMap.setMyLocationEnabled(true);
+
+        if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
+            currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
+            currentLongitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
+        }
+        LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
+        mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
+        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 800, null);
+
+        /*new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
                 if (pathToDropLocationPolyline != null) {
@@ -2375,7 +2396,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
                 mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 800, null);
             }
-        },800);
+        },800);*/
 
     }
 

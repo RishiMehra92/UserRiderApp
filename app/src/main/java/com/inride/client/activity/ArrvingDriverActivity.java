@@ -155,7 +155,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     TextView textViewInRidePromoName, tvTest,textViewInRideState;
     TextView textViewInRideDriverCarNumber, textViewInRideDriverName,textViewFinalDropLocationClick;
     LinearLayout buttonCallDriver,llDriverImage;
-    RelativeLayout llCancelRide,backgroundTransparent;
+    RelativeLayout llCancelRide,backgroundTransparent,backgroundTransparent_second;
 
 
     TextView lblVehiclePlate,tvPickup2,tvDropLoc,textViewPayAmount;
@@ -267,6 +267,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llDriverImage = findViewById(R.id.llDriverImage);
         llCancelRide = findViewById(R.id.llCancelRide);
         backgroundTransparent = findViewById(R.id.backgroundTransparent);
+        backgroundTransparent_second = findViewById(R.id.backgroundTransparent_second);
         // vvBaseLine4 = findViewById(R.id.vvBaseLine4);
         imageViewInRideDriver = findViewById(R.id.imageViewInRideDriver);
         llPaymentMethod = findViewById(R.id.llPaymentMethod);
@@ -434,6 +435,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 //  slidingLayoutAssigning.setVisibility(View.GONE);
                 slidingLayoutSafty.setVisibility(View.VISIBLE);
                 bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
+                backgroundTransparent_second.setVisibility(View.VISIBLE);
+
+                if(bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_EXPANDED){
+                    backgroundTransparent_second.setAlpha(1f);
+                } else if (bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_HIDDEN) {
+                    backgroundTransparent_second.animate().alpha(0f);
+                }
             }
         });
         cancel_button.setOnClickListener(new View.OnClickListener() {
@@ -443,6 +451,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_HIDDEN);
                 bottomSheetBehavior.setDraggable(true);
                 //slidingLayoutSafty.setVisibility(View.VISIBLE);
+
+                if(bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_EXPANDED){
+                    backgroundTransparent_second.setAlpha(1f);
+                } else if (bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_HIDDEN) {
+                    backgroundTransparent_second.animate().alpha(0f);
+                }
+
+                backgroundTransparent_second.setVisibility(View.GONE);
+
             }
         });
 
@@ -1020,7 +1037,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
                 slidingLayoutEmegrency.setVisibility(View.VISIBLE);
                 bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_EXPANDED);
+                backgroundTransparent_second.setVisibility(View.VISIBLE);
 
+                if(bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_EXPANDED){
+                    backgroundTransparent_second.setAlpha(1f);
+                } else if (bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_HIDDEN) {
+                    backgroundTransparent_second.animate().alpha(0f);
+                }
 
             }
 
