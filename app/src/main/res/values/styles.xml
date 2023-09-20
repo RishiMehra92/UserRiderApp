@@ -11,7 +11,8 @@
 
     <style name="progressBarBlue" parent="@style/Theme.AppCompat">
         <item name="colorAccent">@color/pink_new</item>
-    </style> <style name="progressBarWhite" parent="@style/Theme.AppCompat">
+    </style>
+    <style name="progressBarWhite" parent="@style/Theme.AppCompat">
         <item name="colorAccent">@color/white</item>
 
     </style>

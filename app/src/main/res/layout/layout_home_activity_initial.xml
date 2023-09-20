@@ -289,6 +289,49 @@
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <RelativeLayout
+        android:id="@+id/llRideCancelledStatus"
+        android:layout_marginBottom="@dimen/_310sdp"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:focusable="false"
+        android:layout_gravity="bottom"
+        android:gravity="bottom"
+        android:layout_centerHorizontal="true"
+        android:layout_marginStart="@dimen/_15sdp"
+        android:layout_marginEnd="@dimen/_15sdp"
+        android:background="@drawable/rounded_dialog_black"
+        android:visibility="gone"
+        >
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:focusable="true"
+            android:paddingStart="@dimen/_15sdp"
+            android:gravity="center_vertical"
+            android:paddingEnd="@dimen/_15sdp"
+            android:paddingTop="@dimen/_5sdp"
+            android:paddingBottom="@dimen/_5sdp"
+            android:background="@drawable/rounded_dialog_black"
+            android:orientation="vertical">
+
+            <TextView
+                android:layoutDirection="locale"
+                android:id="@+id/messagge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:maxLines="1"
+                android:textColor="@color/white"
+                android:textSize="18dp"
+                android:text="Ride cancelled"
+                android:fontFamily="@font/ubermovetextregular" />
+
+        </LinearLayout>
+
+    </RelativeLayout>
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/slidingLayoutInital"
         android:layout_width="match_parent"

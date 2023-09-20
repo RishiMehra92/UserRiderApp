@@ -28,6 +28,8 @@ import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -326,16 +328,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     // Place Picker Layout
     ConstraintLayout llPlacePickerMain;
     AutocompleteSupportFragment placeAutocomplete;
-    ConstraintLayout shimmer_view_dialogFindDriverConfirm;
+    ConstraintLayout shimmer_view_dialogFindDriverConfirm,shimmer_view_dialog;
     FrameLayout no_regionDriver_info_layout;
     FrameLayout info_layout;
     TextView tvNodriver_Title;
     TextView btnChangeRegion;
-    TextView tvPlaceNameOnSetOnMap, tvPlaceAddressOnSetOnMap;
+    TextView tvPlaceNameOnSetOnMap,tvPlaceAddressOnSetOnMapText, tvPlaceAddressOnSetOnMap;
     TextView btnConfirmDestinationOnSetOnMap;
     TextView btnConfirmNoRegionOnSetOnMap;
     RelativeLayout llDataFounOnSetOnMap, llNoLocationOnSetOnMap;
-    RelativeLayout rr_blur_toolbar;
+    RelativeLayout rr_blur_toolbar,llRideCancelledStatus;
     ImageView btnMyLocationOnSetOnMap;
     RelativeLayout btnBackOnSetOnMap;
     TextView tvNoPlaceFoundTitle, tvNoPlaceFoundSubTitle;
@@ -506,6 +508,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             }
         });
+        llRideCancelledStatus = findViewById(R.id.llRideCancelledStatus);
+        //Ride Cancel
+        String rideCancel = getIntent().getStringExtra("RideCancel");
+        if (rideCancel != null && !rideCancel.equalsIgnoreCase("")){
+            llRideCancelledStatus.setVisibility(View.VISIBLE);
+            llRideCancelledStatus.postDelayed(new Runnable() {
+                public void run() {
+                    llRideCancelledStatus.setVisibility(View.GONE);
+                }
+            }, 3000);
+        }
 
         if (getIntent().getBooleanExtra("isFromSignup", false)) {
             if (this.getIntent().getExtras() != null && this.getIntent().getExtras().containsKey("referralCode")) {
@@ -754,8 +767,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         info_layout = findViewById(R.id.info_layout);
         tvNodriver_Title = findViewById(R.id.tvNodriver_Title);
         btnChangeRegion = findViewById(R.id.btnChangeRegion);
+        shimmer_view_dialog = findViewById(R.id.shimmer_view_dialog);
         shimmer_view_dialogFindDriverConfirm = findViewById(R.id.shimmer_view_dialogFindDriverConfirm);
         tvPlaceNameOnSetOnMap = findViewById(R.id.tvPlaceNameOnSetOnMap);
+        tvPlaceAddressOnSetOnMapText = findViewById(R.id.tvPlaceAddressOnSetOnMapText);
         tvPlaceAddressOnSetOnMap = findViewById(R.id.tvPlaceAddressOnSetOnMap);
         btnConfirmDestinationOnSetOnMap = findViewById(R.id.btnConfirmDestinationOnSetOnMap);
         btnConfirmNoRegionOnSetOnMap = findViewById(R.id.btnConfirmNoRegionOnSetOnMap);
@@ -763,6 +778,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llNoLocationOnSetOnMap = findViewById(R.id.llNoLocationOnSetOnMap);
         btnMyLocationOnSetOnMap = findViewById(R.id.btnMyLocationOnSetOnMap);
         rr_blur_toolbar = findViewById(R.id.rr_blur_toolbar);
+
+
         btnBackOnSetOnMap = findViewById(R.id.btnBackSetOnMap);
         tvNoPlaceFoundTitle = findViewById(R.id.tvNoPlaceFoundTitle);
         tvNoPlaceFoundSubTitle = findViewById(R.id.tvNoPlaceFoundSubTitle);
@@ -837,6 +854,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         btnConfirmDestinationOnSetOnMap.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                tvPlaceNameOnSetOnMap.setText("");
+                tvPlaceAddressOnSetOnMapText.setText("");
+
                 if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE){
                     llPlacePickerMain.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.VISIBLE);
@@ -4959,11 +4979,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             if(isPickUp){
                                 markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
                                 String[] addressTitle = response.body().getToAddressName().split(",");
-                                tvPlaceNameOnSetOnMap.setText(addressTitle[0]);
+                                // tvPlaceNameOnSetOnMap.setText(addressTitle[0]);
+                                tvPlaceNameOnSetOnMap.setText("Confirm Pickup Location");
+                                tvPlaceAddressOnSetOnMapText.setText("Pick up location");
                                 tvPlaceAddressOnSetOnMap.setText(response.body().getToAddressName());
                             }else{
                                 markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
-                                tvPlaceNameOnSetOnMap.setText(response.body().getFromAddressName());
+                              //  tvPlaceNameOnSetOnMap.setText(response.body().getFromAddressName());
+                                tvPlaceNameOnSetOnMap.setText("Confirm DropOff Location");
+                                tvPlaceAddressOnSetOnMapText.setText("Destination");
                                 tvPlaceAddressOnSetOnMap.setText(response.body().getFromAddressName());
                             }
                         }else if(response.body().getFlag() == 151){

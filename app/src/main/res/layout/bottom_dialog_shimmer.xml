@@ -6,7 +6,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:background="@color/white"
     android:layoutDirection="locale"
-    android:layout_gravity="center"
     android:layout_height="250dp">
 
     <com.facebook.shimmer.ShimmerFrameLayout
@@ -191,6 +190,7 @@
                 android:visibility="invisible"
                 style="?android:attr/progressBarStyle"
                 />
+
 
         </FrameLayout>
     </com.facebook.shimmer.ShimmerFrameLayout>

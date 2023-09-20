@@ -318,8 +318,9 @@ public class RideCancellationActivity extends BaseActivity {
 							if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
 								Toast.makeText(activity, "Something went wrong", Toast.LENGTH_SHORT).show();
 							} else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
-								Toast.makeText(mContext, "Ride has been cancelled", Toast.LENGTH_SHORT).show();
+								//Toast.makeText(mContext, "Ride has been cancelled", Toast.LENGTH_SHORT).show();
 								Intent in = new Intent(mContext, HomeActivity.class);
+								in.putExtra("RideCancel","Yes");
 								startActivity(in);
 								finishAffinity();
 							} else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -335,6 +336,7 @@ public class RideCancellationActivity extends BaseActivity {
 								Intent in = new Intent(mContext, HomeActivity.class);
 								startActivity(in);
 								finishAffinity();
+								in.putExtra("RideCancel","Yes");
 							}
 						} catch (JSONException e) {
 							e.printStackTrace();
