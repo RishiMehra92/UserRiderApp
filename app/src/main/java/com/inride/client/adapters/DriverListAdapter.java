@@ -8,11 +8,13 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.inride.client.Models.startbid.RideRequestDriverList;
 import com.inride.client.R;
 import com.inride.client.activity.StartBidActivity;
+import com.inride.client.common.Preferences;
 import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
@@ -78,10 +80,14 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
         holder.tvBrandName.setText(rideRequestDriverLists.get(position).getModel());
         holder.tvDriverName.setText(rideRequestDriverLists.get(position).getDriverName());
         holder.tvRating.setText(rideRequestDriverLists.get(position).getRating()+"");
-        holder.tvPriceName.setText(rideRequestDriverLists.get(position).getDriverFare()+"");
+        holder.tvPriceName.setText(rideRequestDriverLists.get(position).getDriverFare()+" "+Preferences.get(context, Preferences.CURRENCY));
         holder.tvTime.setText(rideRequestDriverLists.get(position).getPickupTime());
         holder.tvDistance.setText(rideRequestDriverLists.get(position).getPickupDistance());
         holder.progressLine.setMax(rideRequestDriverLists.get(position).getDriverTimer());
+
+        if (rideRequestDriverLists.get(position).isSamePrice()){
+            holder.tvPriceName.setTextColor(ContextCompat.getColor(context, R.color.green));
+        }
 
         if(rideRequestDriverLists.get(position).getDriverImage() != null && !rideRequestDriverLists.get(position).getDriverImage().equals("")){
             Picasso.get()

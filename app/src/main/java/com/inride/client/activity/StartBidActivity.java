@@ -112,7 +112,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     String currency = "";
     ApiInterface apiInterface;
     SupportMapFragment mapFragment;
-    Double minFare,fare_interval,enteredAmount,maxFare;
+   public Double minFare,fare_interval,enteredAmount,maxFare;
     TextView tvIncrease,tvDecrease,tvMinFare;
     RelativeLayout relDecrease,relIncrease;
     Integer region_id;
@@ -230,6 +230,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             rideRequestDriverList.setRating(jObj.getDouble("rating"));
                             rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                             rideRequestDriverList.setYear(jObj.getInt("year"));
+
+                            if (jObj.getDouble("driver_fare") == enteredAmount){
+                                rideRequestDriverList.setSamePrice(true);
+                            }
+
                             rideRequestDriverLists.add(0,rideRequestDriverList);
                         }
                     }catch (Exception e){
@@ -552,6 +557,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     rideRequestDriverList.setRating(jObj.getDouble("rating"));
                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                     rideRequestDriverList.setYear(jObj.getInt("year"));
+
+                    if (jObj.getDouble("driver_fare") == enteredAmount){
+                        rideRequestDriverList.setSamePrice(true);
+                    }
+
                     rideRequestDriverLists.add(0,rideRequestDriverList);
                 }
 
@@ -592,6 +602,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     rideRequestDriverList.setRating(jObj.getDouble("rating"));
                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                     rideRequestDriverList.setYear(jObj.getInt("year"));
+
+                    if (jObj.getDouble("driver_fare") == enteredAmount){
+                        rideRequestDriverList.setSamePrice(true);
+                    }
+
                     rideRequestDriverLists.add(0,rideRequestDriverList);
                 }
             }catch (Exception e){
