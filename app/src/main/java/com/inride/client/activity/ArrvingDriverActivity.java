@@ -903,7 +903,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
         changeScreenAsPerRideStatus();
-        getArrivingETA();
+        //getArrivingETA();
 
     }
 
@@ -1241,7 +1241,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                             RequestETAModel mRequestETAModel = new RequestETAModel();
                             mRequestETAModel.setEngagementId(engagementID);
-                            getArrivingETA();
+                           // getArrivingETA();
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
