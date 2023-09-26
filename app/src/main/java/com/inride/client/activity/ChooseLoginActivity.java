@@ -1,10 +1,16 @@
 package com.inride.client.activity;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Paint;
+import android.graphics.drawable.ColorDrawable;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.method.LinkMovementMethod;
@@ -12,7 +18,10 @@ import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.util.DisplayMetrics;
 import android.view.View;
+import android.view.Window;
 import android.widget.TextView;
+
+import androidx.core.app.ActivityCompat;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.gson.Gson;
@@ -65,8 +74,46 @@ public class ChooseLoginActivity extends BaseActivity {
         btnMobileNumber.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent i = new Intent(ChooseLoginActivity.this, LoginMobileActivity.class);
-                startActivity(i);
+
+
+                if (ActivityCompat.checkSelfPermission(ChooseLoginActivity.this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(ChooseLoginActivity.this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    // TODO: Consider calling
+                    //    ActivityCompat#requestPermissions
+                    // here to request the missing permissions, and then overriding
+                    //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                    //                                          int[] grantResults)
+                    // to handle the case where the user grants the permission. See the documentation
+                    // for ActivityCompat#requestPermissions for more details.
+                    requiredPermission();
+
+                    /*if (permissionsRejected.size() > 0) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            if (shouldShowRequestPermissionRationale((String) permissionsRejected.get(0))) {
+                                requiredPermission();
+                            *//*showMessageOKCancel("These permissions are mandatory for the application. Please allow access.",
+                                    new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface dialog, int which) {
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                                requestPermissions((String[]) permissionsRejected.toArray(new String[permissionsRejected.size()]), ALL_PERMISSIONS_RESULT);
+                                            }
+                                        }
+                                    });
+                            return;*//*
+                            }
+                        }
+                    } else {
+
+                        showLocation();
+                        //fetchCurrentLatLong();
+                    }*/
+
+                }else {
+                    Intent i = new Intent(ChooseLoginActivity.this, LoginMobileActivity.class);
+                    startActivity(i);
+                }
+
+
             }
         });
 
@@ -91,6 +138,45 @@ public class ChooseLoginActivity extends BaseActivity {
 
     }
 
+    private void requiredPermission() {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_user_logout);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView btnBack = dialog.findViewById(R.id.btnBack);
+        TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
+        TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
+        lblCancelRequest.setText("Permission Required");
+        tvCancelRequestMessage.setText("These permissions are mandatory for the application. Please allow access.");
+        btnBack.setText(getString(R.string.cancel));
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                finish();
+            }
+        });
+
+        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
+        brnCancel.setText(getString(R.string.settings));
+        brnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                Uri uri = Uri.fromParts("package", getPackageName(), null);
+                intent.setData(uri);
+                startActivity(intent);
+               /* if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    requestPermissions((String[]) permissionsRejected.toArray(new String[permissionsRejected.size()]), ALL_PERMISSIONS_RESULT);
+                }*/
+            }
+        });
+
+        dialog.show();
+    }
+
     private SpannableStringBuilder addClickablePartTextViewResizable(final String str, final String spanableText) {
         SpannableStringBuilder ssb = new SpannableStringBuilder(str);
         if (str.contains(spanableText)) {
@@ -98,6 +184,7 @@ public class ChooseLoginActivity extends BaseActivity {
                 @Override
                 public void onClick(View widget) {
                     Intent i = new Intent(ChooseLoginActivity.this, TermaConditionActivity.class);
+                    i.putExtra("Heading" ,"Terms");
                     startActivity(i);
                 }
             }, 42, 60, 0);
@@ -106,6 +193,7 @@ public class ChooseLoginActivity extends BaseActivity {
                 @Override
                 public void onClick(View widget) {
                     Intent i = new Intent(ChooseLoginActivity.this, TermaConditionActivity.class);
+                    i.putExtra("Heading" ,"Policy");
                     startActivity(i);
                 }
             }, 66, 80, 0);

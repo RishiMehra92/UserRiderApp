@@ -88,10 +88,10 @@
 
                                     <ImageView
                                         android:id="@+id/imageViewProductType"
-                                        android:layout_width="@dimen/_35sdp"
-                                        android:layout_height="@dimen/_35sdp"
+                                        android:layout_width="@dimen/_18sdp"
+                                        android:layout_height="@dimen/_18sdp"
                                         android:layout_centerVertical="true"
-                                        android:src="@drawable/ic_supportcase"
+                                        android:background="@drawable/inbox_support_icon_ic"
                                         android:tag="mwar" />
                                 </RelativeLayout>
 

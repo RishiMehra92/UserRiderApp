@@ -181,45 +181,58 @@
 
 
 
-            <TextView
-                android:id="@+id/btnDone"
+            <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_20sdp"
                 android:layout_marginStart="@dimen/_60sdp"
-                android:layout_marginEnd="@dimen/_60sdp"
-                android:layout_weight="1"
-                android:background="@drawable/button_capsule"
-                android:clickable="true"
-                android:fontFamily="@font/ubermovetextbold"
-                android:gravity="center"
-                android:layoutDirection="locale"
-                android:paddingTop="@dimen/_8sdp"
-                android:paddingBottom="@dimen/_8sdp"
-                android:text="@string/done"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_16sdp"
-                android:visibility="gone" />
+                android:layout_marginEnd="@dimen/_60sdp">
+                <TextView
+                    android:id="@+id/btnDone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/button_capsule"
+                    android:clickable="true"
+                    android:fontFamily="@font/ubermovetextbold"
+                    android:gravity="center"
+                    android:layoutDirection="locale"
+                    android:paddingTop="@dimen/_8sdp"
+                    android:paddingBottom="@dimen/_8sdp"
+                    android:text="@string/done"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_16sdp"
+                    android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/btnLoading"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_20sdp"
-                android:layout_marginStart="@dimen/_60sdp"
-                android:layout_marginEnd="@dimen/_60sdp"
-                android:layout_weight="1"
-                android:background="@drawable/button_capsule_gray"
-                android:clickable="true"
-                android:fontFamily="@font/ubermovetextbold"
-                android:gravity="center"
-                android:layoutDirection="locale"
-                android:paddingTop="@dimen/_8sdp"
-                android:paddingBottom="@dimen/_8sdp"
-                android:text="@string/done"
-                android:textColor="@color/white"
-                android:textSize="@dimen/_16sdp"
-                android:visibility="visible" />
+                <TextView
+                    android:id="@+id/btnLoading"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/button_capsule_gray"
+                    android:clickable="true"
+                    android:fontFamily="@font/ubermovetextbold"
+                    android:gravity="center"
+                    android:layoutDirection="locale"
+                    android:paddingTop="@dimen/_8sdp"
+                    android:paddingBottom="@dimen/_8sdp"
+                    android:text="@string/done"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_16sdp"
+                    android:visibility="visible" />
+
+                <ProgressBar
+                    android:id="@+id/pdLoading_view"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:foregroundGravity="center"
+                    android:visibility="gone"
+                    android:theme="@style/progressBarWhite"
+                    android:layout_centerInParent="true"/>
+
+            </RelativeLayout>
+
+
 
 
             <View

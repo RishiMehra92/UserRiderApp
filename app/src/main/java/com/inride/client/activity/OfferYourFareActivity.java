@@ -18,6 +18,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.google.gson.Gson;
@@ -54,6 +55,7 @@ public class OfferYourFareActivity extends BaseActivity {
     String selectedRegionData = "";
     Region regionObj;
     private BroadcastReceiver mReciever = null;
+    ProgressBar pdLoading_view;
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
@@ -82,6 +84,7 @@ public class OfferYourFareActivity extends BaseActivity {
         showBottomSheetDialog2(regionObj, mCurrency);
 
           image_banner = findViewById(R.id.image_banner);
+        pdLoading_view = findViewById(R.id.pdLoading_view);
         String getBanner_image = regionObj.getBanner_image();
         if(getBanner_image != null && !getBanner_image .isEmpty()){
             Picasso.get()
@@ -149,6 +152,7 @@ public class OfferYourFareActivity extends BaseActivity {
                 if(!etOfferPrice.getText().toString().equals("")){
                     buttonConfirmRequest.setVisibility(View.GONE);
                     tvLoading.setVisibility(View.VISIBLE);
+                    pdLoading_view.setVisibility(View.VISIBLE);
                     double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
                     if(mRegionObj.getMinFare() <= enteredFare){
 
@@ -161,6 +165,7 @@ public class OfferYourFareActivity extends BaseActivity {
 
                             buttonConfirmRequest.setVisibility(View.VISIBLE);
                             tvLoading.setVisibility(View.GONE);
+                            pdLoading_view.setVisibility(View.GONE);
 
                         }else{
                             Log.e("1","1");
@@ -217,6 +222,7 @@ public class OfferYourFareActivity extends BaseActivity {
 
                         buttonConfirmRequest.setVisibility(View.VISIBLE);
                         tvLoading.setVisibility(View.GONE);
+                        pdLoading_view.setVisibility(View.GONE);
 
                         Log.e("12","12");
                         //openFareErrorAndRequest(mRegionObj,currency);
@@ -257,8 +263,8 @@ public class OfferYourFareActivity extends BaseActivity {
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        buttonConfirmRequest.setVisibility(View.VISIBLE);
-                        tvLoading.setVisibility(View.GONE);
+
+
                         try {
                             JSONObject jObj = new JSONObject(response.body().toString());
                             if(jObj.getInt("flag") == 200){
@@ -288,7 +294,7 @@ public class OfferYourFareActivity extends BaseActivity {
                                 startActivity(i);
                                 finish();
                                 // bottomSheetDialog.dismiss();
-                                Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
+
                             }
 
                             else if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -297,6 +303,9 @@ public class OfferYourFareActivity extends BaseActivity {
                                 com.inride.client.Utils.Utils.logoutUser(mContext, OfferYourFareActivity.this);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                buttonConfirmRequest.setVisibility(View.VISIBLE);
+                                tvLoading.setVisibility(View.GONE);
+                                pdLoading_view.setVisibility(View.GONE);
                                 if (!isDialodShow()){
                                     somethingWentWrongDialog();
                                 }
@@ -311,6 +320,7 @@ public class OfferYourFareActivity extends BaseActivity {
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         buttonConfirmRequest.setVisibility(View.VISIBLE);
                         tvLoading.setVisibility(View.GONE);
+                        pdLoading_view.setVisibility(View.GONE);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -321,6 +331,7 @@ public class OfferYourFareActivity extends BaseActivity {
             } catch (Exception e) {
                 buttonConfirmRequest.setVisibility(View.VISIBLE);
                 tvLoading.setVisibility(View.GONE);
+                pdLoading_view.setVisibility(View.GONE);
                 e.printStackTrace();
                 if (!isDialodShow()){
                     somethingWentWrongDialog();

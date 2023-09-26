@@ -16,6 +16,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.location.Criteria;
 import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -52,6 +53,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 
+import com.inride.client.Account.AccountActivity;
 import com.inride.client.HomeUtil;
 import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.verifyOTP.LastEngagementInfo;
@@ -160,6 +162,13 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
 
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+    }
+
     private void ChangeLang(){
         String languageToLoad  = Preferences.get(mContext,Preferences.KEY_LANGUAGE);
         Locale locale = new Locale(languageToLoad);
@@ -206,10 +215,21 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                     }
                 }
 
-                if (permissionsRejected.size() > 0) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        if (shouldShowRequestPermissionRationale((String) permissionsRejected.get(0))) {
-                            showMessageOKCancel("These permissions are mandatory for the application. Please allow access.",
+                if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                    // TODO: Consider calling
+                    //    ActivityCompat#requestPermissions
+                    // here to request the missing permissions, and then overriding
+                    //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                    //                                          int[] grantResults)
+                    // to handle the case where the user grants the permission. See the documentation
+                    // for ActivityCompat#requestPermissions for more details.
+                    requiredPermission();
+
+                    /*if (permissionsRejected.size() > 0) {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            if (shouldShowRequestPermissionRationale((String) permissionsRejected.get(0))) {
+                                requiredPermission();
+                            *//*showMessageOKCancel("These permissions are mandatory for the application. Please allow access.",
                                     new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
@@ -218,22 +238,70 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                             }
                                         }
                                     });
-                            return;
+                            return;*//*
+                            }
                         }
-                    }
-                } else {
+                    } else {
 
+                        showLocation();
+                        //fetchCurrentLatLong();
+                    }*/
+
+                }else {
                     showLocation();
-                    //fetchCurrentLatLong();
-                }
+                  }
+
 
                 break;
 
         }
     }
 
+
+    private void requiredPermission() {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_user_logout);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView btnBack = dialog.findViewById(R.id.btnBack);
+        TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
+        TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
+        lblCancelRequest.setText("Permission Required");
+        tvCancelRequestMessage.setText("These permissions are mandatory for the application. Please allow access.");
+        btnBack.setText(getString(R.string.cancel));
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                startActivity(i);
+                finish();
+                overridePendingTransition(R.anim.left_in, R.anim.left_out);
+            }
+        });
+
+        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
+        brnCancel.setText(getString(R.string.settings));
+        brnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                Uri uri = Uri.fromParts("package", getPackageName(), null);
+                intent.setData(uri);
+                startActivity(intent);
+               /* if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    requestPermissions((String[]) permissionsRejected.toArray(new String[permissionsRejected.size()]), ALL_PERMISSIONS_RESULT);
+                }*/
+            }
+        });
+
+        dialog.show();
+    }
+
     private void showMessageOKCancel(String message, DialogInterface.OnClickListener okListener) {
-        new AlertDialog.Builder(mContext)
+        new AlertDialog.Builder(mContext,R.style.AlertDialog)
                 .setMessage(message)
                 .setPositiveButton("OK", okListener)
                 .setNegativeButton("Cancel", null)
@@ -684,6 +752,10 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             //                                          int[] grantResults)
             // to handle the case where the user grants the permission. See the documentation
             // for ActivityCompat#requestPermissions for more details.
+            Intent i = new Intent(mContext, ChooseLoginActivity.class);
+            startActivity(i);
+            finish();
+            overridePendingTransition(R.anim.left_in, R.anim.left_out);
             return;
         }
         fusedLocationClient.getLastLocation().addOnSuccessListener(this, location -> {

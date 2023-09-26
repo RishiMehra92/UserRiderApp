@@ -7,6 +7,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RatingBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -79,6 +80,7 @@ public class RatingScreenActivity extends BaseActivity {
     String driverName = "";
     String driverImage = "";
     TextView btnDone,btnLoading;
+    ProgressBar pdLoading_view;
      private GoogleMap mMap;
     int totalSlidinghgt = 0;
     ImageView imgDriver;
@@ -101,6 +103,7 @@ public class RatingScreenActivity extends BaseActivity {
         gridViewRSFeedbackReasons=findViewById(R.id.gridViewRSFeedbackReasons);
 
         btnDone=findViewById(R.id.btnDone);
+        pdLoading_view=findViewById(R.id.pdLoading_view);
         btnLoading=findViewById(R.id.btnLoading);
         view_line=findViewById(R.id.view_line);
         llRideEndTotalFareToBEPaid=findViewById(R.id.llRideEndTotalFareToBEPaid);
@@ -345,9 +348,10 @@ public class RatingScreenActivity extends BaseActivity {
     public void submitFeedbackToDriverAsync(final int givenRating) {
         try {
             if (MyApplication.getInstance().isOnline()) {
-                btnDone.setVisibility(View.GONE);
-                btnLoading.setText(getString(R.string.loading));
-                btnLoading.setVisibility(View.VISIBLE);
+                btnDone.setText("");
+                pdLoading_view.setVisibility(View.VISIBLE);
+                //btnLoading.setText(getString(R.string.loading));
+                //btnLoading.setVisibility(View.VISIBLE);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
                 params.put("given_rating", String.valueOf(givenRating));
@@ -372,9 +376,8 @@ public class RatingScreenActivity extends BaseActivity {
                 resultCall.enqueue(new Callback<FeedCommonResponse>() {
                     @Override
                     public void onResponse(Call<FeedCommonResponse> call, Response<FeedCommonResponse> response) {
-                        btnDone.setVisibility(View.VISIBLE);
-                        btnLoading.setVisibility(View.GONE);
-
+                       // btnDone.setVisibility(View.VISIBLE);
+                        //btnLoading.setVisibility(View.GONE);
                         try {
                             if (response.body().getFlag() == 143) {
                                 Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
@@ -391,6 +394,7 @@ public class RatingScreenActivity extends BaseActivity {
                                 intent.putExtra("isFromRatingScreen",true);
                                 startActivity(intent);
                                 finish();
+
                              } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
@@ -398,12 +402,18 @@ public class RatingScreenActivity extends BaseActivity {
                             }
                             else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
                                 somethingWentWrongDialog();
+                                btnDone.setText(getString(R.string.done));
+                                pdLoading_view.setVisibility(View.GONE);
                             }else{
+                                btnDone.setText(getString(R.string.done));
+                                pdLoading_view.setVisibility(View.GONE);
                                 Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
                             somethingWentWrongDialog();
+                            btnDone.setText(getString(R.string.done));
+                            pdLoading_view.setVisibility(View.GONE);
                         }
                     }
 
@@ -411,16 +421,21 @@ public class RatingScreenActivity extends BaseActivity {
                     public void onFailure(Call<FeedCommonResponse> call, Throwable t) {
                         btnDone.setVisibility(View.VISIBLE);
                         btnLoading.setVisibility(View.GONE);
+                        pdLoading_view.setVisibility(View.GONE);
                         t.printStackTrace();
                         Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                     }
                 });
             } else {
                 Toast.makeText(mContext, getString(R.string.no_internet_connection), Toast.LENGTH_SHORT).show();
+                btnDone.setText(getString(R.string.done));
+                pdLoading_view.setVisibility(View.GONE);
             }
         } catch (Exception e) {
             btnDone.setVisibility(View.VISIBLE);
             btnLoading.setVisibility(View.GONE);
+            btnDone.setText(getString(R.string.done));
+            pdLoading_view.setVisibility(View.GONE);
             e.printStackTrace();
         }
 
