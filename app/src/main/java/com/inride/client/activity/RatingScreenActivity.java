@@ -62,17 +62,17 @@ public class RatingScreenActivity extends BaseActivity {
     LinearLayout llRideEndTotalFareToBEPaid;
     TextView textViewRSCashPaidValueToBEPaid;
     //SquareRatingView ratingBarRSFeedback;
-     RatingBar ratingBarRSFeedback;
+    RatingBar ratingBarRSFeedback;
 
     RecyclerView gridViewRSFeedbackReasons;
     LinearLayout linearLayoutRideSummary,llFeedbackMain;
-     Context mContext = this;
+    Context mContext = this;
 
     RatingReasonAdapter ratingReasonAdapter;
     RelativeLayout rr_ratingview;
     LastRide lastRide;
-     ArrayList<MoreReason> mReasonModelList;
-     String feedbackReason = "";
+    ArrayList<MoreReason> mReasonModelList;
+    String feedbackReason = "";
     String feedbackMoreReason = "";
     String feedbackMoreReasonItem = "";
     String engagementId = "";
@@ -81,7 +81,7 @@ public class RatingScreenActivity extends BaseActivity {
     String driverImage = "";
     TextView btnDone,btnLoading;
     ProgressBar pdLoading_view;
-     private GoogleMap mMap;
+    private GoogleMap mMap;
     int totalSlidinghgt = 0;
     ImageView imgDriver;
     TextView tvDriverName;
@@ -93,13 +93,13 @@ public class RatingScreenActivity extends BaseActivity {
         setContentView(R.layout.activity_rating);
 
         tvDriverName=findViewById(R.id.tvDriverName);
-         imgDriver=findViewById(R.id.imgDriver);
+        imgDriver=findViewById(R.id.imgDriver);
         linearLayoutRideSummary=findViewById(R.id.linearLayoutRideSummary);
         llFeedbackMain=findViewById(R.id.llFeedbackMain);
 
         textViewRSCashPaidValue=findViewById(R.id.textViewRSCashPaidValue);
         textViewRSCashPaidValueToBEPaid=findViewById(R.id.textViewRSCashPaidValueToBEPaid);
-         ratingBarRSFeedback=findViewById(R.id.ratingBarRSFeedback);
+        ratingBarRSFeedback=findViewById(R.id.ratingBarRSFeedback);
         gridViewRSFeedbackReasons=findViewById(R.id.gridViewRSFeedbackReasons);
 
         btnDone=findViewById(R.id.btnDone);
@@ -109,18 +109,18 @@ public class RatingScreenActivity extends BaseActivity {
         llRideEndTotalFareToBEPaid=findViewById(R.id.llRideEndTotalFareToBEPaid);
 
 
-      //  rr_ratingview.setRotation(180);
+        //  rr_ratingview.setRotation(180);
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         gridViewRSFeedbackReasons.setLayoutManager(mLayoutManager);
 
-         ratingBarRSFeedback.setOnRatingBarChangeListener(new RatingBar.OnRatingBarChangeListener() {
+        ratingBarRSFeedback.setOnRatingBarChangeListener(new RatingBar.OnRatingBarChangeListener() {
             @Override
             public void onRatingChanged(RatingBar ratingBar, float v, boolean b) {
                 if(v > 6){
                     llFeedbackMain.setVisibility(View.GONE);
                     btnLoading.setVisibility(View.GONE);
                     btnDone.setVisibility(View.VISIBLE);
-                 }else{
+                }else{
                     llFeedbackMain.setVisibility(View.VISIBLE);
                     if(v>0){
                         btnLoading.setVisibility(View.GONE);
@@ -129,7 +129,7 @@ public class RatingScreenActivity extends BaseActivity {
                         btnLoading.setVisibility(View.VISIBLE);
                         btnDone.setVisibility(View.GONE);
                     }
-                 }
+                }
             }
         });
         btnDone.setOnClickListener(new View.OnClickListener() {
@@ -144,7 +144,7 @@ public class RatingScreenActivity extends BaseActivity {
                         DialogPopup.alertPopup(RatingScreenActivity.this, "", getString(R.string.we_take_your_feedback_seriously));
                     } else {
 
-                      submitFeedbackToDriverAsync(rating);
+                        submitFeedbackToDriverAsync(rating);
                     }
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -206,7 +206,7 @@ public class RatingScreenActivity extends BaseActivity {
             }
 
             double amountToPay = lastRide.getToPay();
-             textViewRSCashPaidValue.setText(lastRide.getCurrency()+""+String.format("%.2f", fare));
+            textViewRSCashPaidValue.setText(lastRide.getCurrency()+""+String.format("%.2f", fare));
             textViewRSCashPaidValueToBEPaid.setText(lastRide.getCurrency()+""+String.format("%.2f", amountToPay));
 
             if (amountToPay==fare){
@@ -255,7 +255,7 @@ public class RatingScreenActivity extends BaseActivity {
                     public void onResponse(Call<ReasonListModel> call, Response<ReasonListModel> response) {
                         try {
                             if (response.body().getFlag() == 143) {
-                                 mReasonModelList = (ArrayList<MoreReason>) response.body().getData().getMoreReasons();
+                                mReasonModelList = (ArrayList<MoreReason>) response.body().getData().getMoreReasons();
                                 ratingReasonAdapter = new RatingReasonAdapter(mContext,mReasonModelList);
                                 gridViewRSFeedbackReasons.setAdapter(ratingReasonAdapter);
                             }
@@ -376,7 +376,7 @@ public class RatingScreenActivity extends BaseActivity {
                 resultCall.enqueue(new Callback<FeedCommonResponse>() {
                     @Override
                     public void onResponse(Call<FeedCommonResponse> call, Response<FeedCommonResponse> response) {
-                       // btnDone.setVisibility(View.VISIBLE);
+                        // btnDone.setVisibility(View.VISIBLE);
                         //btnLoading.setVisibility(View.GONE);
                         try {
                             if (response.body().getFlag() == 143) {
@@ -395,7 +395,7 @@ public class RatingScreenActivity extends BaseActivity {
                                 startActivity(intent);
                                 finish();
 
-                             } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                            } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
                                 com.inride.client.Utils.Utils.logoutUser(mContext, RatingScreenActivity.this);
@@ -469,14 +469,14 @@ public class RatingScreenActivity extends BaseActivity {
                         try {
                             jObj = new JSONObject(response.body().toString());
 
-                              if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                            if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
                                 com.inride.client.Utils.Utils.logoutUser(mContext, RatingScreenActivity.this);
                             }else {
-                                  LocationModel locationModel = new LocationModel(mContext);
-                                  locationModel.deleteLocationData();
-                              }
+                                LocationModel locationModel = new LocationModel(mContext);
+                                locationModel.deleteLocationData();
+                            }
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
                         }

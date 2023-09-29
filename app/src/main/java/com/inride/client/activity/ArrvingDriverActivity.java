@@ -998,13 +998,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
 
 
-            if (lastEngagementInfo.getVehicle_brand()!= null && lastEngagementInfo.getVehicle_brand().equalsIgnoreCase("null")){
+            if (lastEngagementInfo.getVehicle_brand()!= null && !lastEngagementInfo.getVehicle_brand().equals("null") && !lastEngagementInfo.getVehicle_brand().equals("")){
                 lblVehiclePlate.setText(lastEngagementInfo.getVehicle_brand() );
             }
-            if (lastEngagementInfo.getVehicle_model()!= null && lastEngagementInfo.getVehicle_brand().equalsIgnoreCase("null")){
+            if (lastEngagementInfo.getVehicle_model()!= null && !lastEngagementInfo.getVehicle_model().equals("null") && !lastEngagementInfo.getVehicle_model().equals("")){
                 lblVehicle_Model.setText(""+lastEngagementInfo.getVehicle_model());
             }
-            if (lastEngagementInfo.getVehicle_color()!= null && lastEngagementInfo.getVehicle_brand().equalsIgnoreCase("null")){
+            if (lastEngagementInfo.getVehicle_color()!= null && !lastEngagementInfo.getVehicle_color().equals("null") && !lastEngagementInfo.getVehicle_color().equals("")){
                 lblVehicleColor.setText(", "+lastEngagementInfo.getVehicle_color());
             }
 
