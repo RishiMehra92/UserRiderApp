@@ -9,6 +9,10 @@
 
     </style>
 
+    <style name="AlertDialog" parent="Base.Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+
     <style name="progressBarBlue" parent="@style/Theme.AppCompat">
         <item name="colorAccent">@color/pink_new</item>
     </style>

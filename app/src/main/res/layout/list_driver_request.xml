@@ -79,7 +79,7 @@
                         android:gravity="center"
                         android:text="SAR 300"
                         android:textColor="@color/text_color"
-                        android:textSize="@dimen/_14sdp" />
+                        android:textSize="@dimen/_15sdp" />
 
                 </LinearLayout>
 
@@ -109,11 +109,11 @@
                         android:id="@+id/tvTime"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/ubermovetextbold"
                         android:gravity="center"
                         android:text="4 Min"
                         android:textColor="@color/text_color"
-                        android:textSize="@dimen/_14sdp" />
+                        android:textSize="@dimen/_15sdp" />
 
                 </LinearLayout>
 
@@ -150,11 +150,11 @@
                         android:id="@+id/tvDistance"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/ubermovetextbold"
                         android:gravity="center"
                         android:text="4 KM"
                         android:textColor="@color/text_color"
-                        android:textSize="@dimen/_14sdp" />
+                        android:textSize="@dimen/_15sdp" />
 
                 </LinearLayout>
 
@@ -186,7 +186,7 @@
                 android:layout_gravity="center"
                 android:background="@drawable/rounded_dialog_grey_stroke"
                 android:clickable="true"
-                android:elevation="20dp"
+
                 android:fontFamily="@font/ubermovetextsemibold"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:gravity="center"
@@ -207,7 +207,7 @@
                 android:background="@drawable/rounded_dialog_pink_filled"
                 android:clickable="true"
                 android:layout_weight="1"
-                android:elevation="20dp"
+
                 android:fontFamily="@font/ubermovetextsemibold"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:gravity="center"

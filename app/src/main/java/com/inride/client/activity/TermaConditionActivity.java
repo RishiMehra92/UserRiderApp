@@ -41,9 +41,19 @@ public class TermaConditionActivity extends BaseActivity {
         relSearching = findViewById(R.id.relSearching);
 
         rr_fullview = findViewById(R.id.rr_fullview);
-        txt_heading.setText("Policy");
 
-        url = "http://www.bee-ride.com/";
+
+        String heading =  getIntent().getStringExtra("Heading");
+        if (heading.equals("Terms")){
+            txt_heading.setText("Terms & Conditions");
+            url = "https://website.riyadhappdev.com/public/index.php/site/terms";
+        }
+        else {
+            txt_heading.setText("Privacy Policy");
+            url = "https://website.riyadhappdev.com/public/index.php/privacy-policy.php";
+        }
+
+
 
         rr_back.setOnClickListener(new View.OnClickListener() {
             @Override

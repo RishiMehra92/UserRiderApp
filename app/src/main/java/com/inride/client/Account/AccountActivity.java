@@ -410,8 +410,13 @@ public class AccountActivity extends BaseActivity {
 
             HashMap<String, String> params = new HashMap<>();
             params.put("access_token", access_token);
+            params.put("client_id", "EEBUOvQq7RRJBxJm");
             params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+            params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+            params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
 
+
+            new HomeUtil().putDefaultParams(params);
             Call<LogouResponse> resultCall = apiInterface.DeleteAccount(params);
             resultCall.enqueue(new Callback<LogouResponse>() {
                 @Override

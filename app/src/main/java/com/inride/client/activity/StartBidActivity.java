@@ -112,7 +112,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     String currency = "";
     ApiInterface apiInterface;
     SupportMapFragment mapFragment;
-    Double minFare,fare_interval,enteredAmount,maxFare;
+   public Double minFare,fare_interval,enteredAmount,maxFare;
     TextView tvIncrease,tvDecrease,tvMinFare;
     RelativeLayout relDecrease,relIncrease;
     Integer region_id;
@@ -120,6 +120,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     Integer sessionId = 0;
     Integer session_started = 0;
     TextView btnRaiseFare,btnCancelRequest,btnLoading;
+    ProgressBar pdLoading_view_cancel,pdLoading_view_RaisFare;
     Boolean isFromFindDriver = false;
     ArrayList<RideRequestDriverList> rideRequestDriverLists = new ArrayList<>();
     Timer timerDriver;
@@ -158,6 +159,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
         btnCancelRequest = findViewById(R.id.btnCancelRequest);
         btnRaiseFare = findViewById(R.id.btnRaiseFare);
+        pdLoading_view_RaisFare = findViewById(R.id.pdLoading_view_RaisFare);
+        pdLoading_view_cancel = findViewById(R.id.pdLoading_view_cancel);
         btnLoading = findViewById(R.id.btnLoading);
         relIncrease = findViewById(R.id.relIncrease);
         relDecrease = findViewById(R.id.relDecrease);
@@ -230,6 +233,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             rideRequestDriverList.setRating(jObj.getDouble("rating"));
                             rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                             rideRequestDriverList.setYear(jObj.getInt("year"));
+
+                            if (jObj.getDouble("driver_fare") == enteredAmount){
+                                rideRequestDriverList.setSamePrice(true);
+                            }
+
                             rideRequestDriverLists.add(0,rideRequestDriverList);
                         }
                     }catch (Exception e){
@@ -285,7 +293,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             @Override
             public void onClick(View view) {
                 if(btnCancelRequest.getText().equals(getString(R.string.cancel_request))){
-                    btnCancelRequest.setText(getString(R.string.loading));
+                    btnCancelRequest.setText("");
+                    pdLoading_view_cancel.setVisibility(View.VISIBLE);
                     callCancelRequest(1);
                 }
             }
@@ -367,6 +376,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         if (MyApplication.getInstance().isOnline()) {
 
             btnLoading.setVisibility(View.VISIBLE);
+            pdLoading_view_RaisFare.setVisibility(View.VISIBLE);
             btnRaiseFare.setVisibility(View.GONE);
 
             try {
@@ -399,8 +409,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        btnLoading.setVisibility(View.GONE);
-                        btnRaiseFare.setVisibility(View.VISIBLE);
+
                         try {
                             JSONObject jObj = new JSONObject(response.body().toString());
                             if(jObj.getInt("flag") == 200){
@@ -409,21 +418,30 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 isGetMoreDriverVisibleTimerCountDown=  initialTimer;
 
                                 displayDriverDialog();
-                                Toast.makeText(mContext, "Request has been sent", Toast.LENGTH_SHORT).show();
-
+                                btnLoading.setVisibility(View.GONE);
+                                pdLoading_view_RaisFare.setVisibility(View.GONE);
+                                btnRaiseFare.setVisibility(View.VISIBLE);
                             }
                             else if(jObj.getInt("flag")==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-
+                                btnLoading.setVisibility(View.GONE);
+                                pdLoading_view_RaisFare.setVisibility(View.GONE);
+                                btnRaiseFare.setVisibility(View.VISIBLE);
                                 com.inride.client.Utils.Utils.logoutUser(mContext, StartBidActivity.this);
                             }
                             else  if(jObj.getInt("flag") == 603){
                                 logoutUser();
+                                btnLoading.setVisibility(View.GONE);
+                                pdLoading_view_RaisFare.setVisibility(View.GONE);
+                                btnRaiseFare.setVisibility(View.VISIBLE);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
                                 if (!isDialodShow()){
                                     somethingWentWrongDialog();
+                                    btnLoading.setVisibility(View.GONE);
+                                    pdLoading_view_RaisFare.setVisibility(View.GONE);
+                                    btnRaiseFare.setVisibility(View.VISIBLE);
                                 }
                             }
                         } catch (Exception e) {
@@ -435,6 +453,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         btnLoading.setVisibility(View.GONE);
                         btnRaiseFare.setVisibility(View.VISIBLE);
+                        pdLoading_view_RaisFare.setVisibility(View.GONE);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -444,6 +463,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             } catch (Exception e) {
                 btnLoading.setVisibility(View.GONE);
                 btnRaiseFare.setVisibility(View.VISIBLE);
+                pdLoading_view_RaisFare.setVisibility(View.GONE);
                 e.printStackTrace();
             }
         }
@@ -552,6 +572,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     rideRequestDriverList.setRating(jObj.getDouble("rating"));
                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                     rideRequestDriverList.setYear(jObj.getInt("year"));
+
+                    if (jObj.getDouble("driver_fare") == enteredAmount || jObj.getDouble("driver_fare") < enteredAmount){
+                        rideRequestDriverList.setSamePrice(true);
+                    }
+
                     rideRequestDriverLists.add(0,rideRequestDriverList);
                 }
 
@@ -592,6 +617,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     rideRequestDriverList.setRating(jObj.getDouble("rating"));
                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                     rideRequestDriverList.setYear(jObj.getInt("year"));
+
+                    if (jObj.getDouble("driver_fare") == enteredAmount){
+                        rideRequestDriverList.setSamePrice(true);
+                    }
+
                     rideRequestDriverLists.add(0,rideRequestDriverList);
                 }
             }catch (Exception e){
@@ -1018,8 +1048,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         cancelDriverETATime();
                         Preferences.save(mContext,Preferences.LAST_SESSION_DATA,"");
                         finish();
+                        pdLoading_view_cancel.setVisibility(View.GONE);
                         if(tpye == 1){
-                            btnCancelRequest.setText(getString(R.string.cancel_request));
+                          //  btnCancelRequest.setText(getString(R.string.cancel_request));
+                            pdLoading_view_cancel.setVisibility(View.GONE);
                         }else{
                             if(driverListDialog != null && driverListDialog.isShowing()){
                                 driverListDialog.dismiss();

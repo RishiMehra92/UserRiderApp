@@ -49,7 +49,44 @@
         </RelativeLayout>
 
     </ScrollView>
+    <RelativeLayout
+        android:id="@+id/llNoRegionFound"
+        android:layout_above="@+id/ll_copyCode"
+        android:layout_width="wrap_content"
+        android:layout_height="55dp"
+        android:layout_centerHorizontal="true"
+        android:layout_marginTop="@dimen/_25sdp"
+        android:layout_gravity="top"
+        android:visibility="gone"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        app:layout_anchorGravity="top">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingStart="@dimen/_15sdp"
+            android:paddingEnd="@dimen/_15sdp"
+            android:paddingTop="@dimen/_5sdp"
+            android:gravity="center_vertical"
+            android:paddingBottom="@dimen/_5sdp"
+            android:background="@drawable/rounded_dialog_black"
+            android:orientation="vertical">
 
+            <TextView
+                android:layoutDirection="locale"
+                android:id="@+id/messagge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:maxLines="1"
+                android:textColor="@color/white"
+                android:textSize="15dp"
+                android:text=""
+                android:fontFamily="@font/ubermovetextregular"/>
+
+        </LinearLayout>
+
+    </RelativeLayout>
 
     <ImageView
         android:id="@+id/google_logo"
@@ -592,7 +629,7 @@
                                                 android:layout_gravity="center_vertical"
                                                 android:layout_marginStart="20dp"
                                                 android:paddingStart="10dp"
-                                                android:fontFamily="@font/ubermovetextregular"
+                                                android:fontFamily="@font/ubermovetextmedium"
                                                 android:layoutDirection="locale"
                                                 android:maxLines="1"
                                                 android:singleLine="true"
@@ -646,8 +683,8 @@
                                             android:layout_width="20dp"
                                             android:layout_height="20dp"
                                             android:layout_gravity="center_vertical"
-                                            android:background="@drawable/icon_cash"
-                                            android:scaleType="centerInside" />
+                                            android:background="@drawable/cash_icon_ic"
+                                            android:scaleType="fitXY" />
 
                                         <TextView
                                             android:id="@+id/textViewIRPaymentOptionValue"
@@ -717,7 +754,7 @@
                                             android:layout_width="20dp"
                                             android:layout_height="20dp"
                                             android:layout_gravity="center_vertical"
-                                            android:background="@drawable/ic_share_detail"
+                                            android:background="@drawable/update_fare_icon_ic"
                                             android:scaleType="centerInside" />
 
                                         <TextView
@@ -774,8 +811,8 @@
                                             android:layout_width="20dp"
                                             android:layout_height="20dp"
                                             android:layout_gravity="center_vertical"
-                                            android:background="@drawable/ic_share_detail"
-                                            android:scaleType="centerInside" />
+                                            android:background="@drawable/share_ride_icon_ic"
+                                            android:scaleType="fitXY" />
 
                                         <TextView
                                             android:id="@+id/textViewShare"
@@ -846,8 +883,8 @@
                                             android:layout_width="20dp"
                                             android:layout_height="20dp"
                                             android:layout_gravity="center_vertical"
-                                            android:background="@drawable/ic_driver_call"
-                                            android:scaleType="centerInside" />
+                                            android:background="@drawable/contact_icon_ic"
+                                            android:scaleType="fitXY" />
 
                                         <TextView
                                             android:id="@+id/textDriverContact"
@@ -902,7 +939,7 @@
                                             android:layout_height="20dp"
                                             android:layout_gravity="center_vertical"
                                             android:background="@drawable/ic_ride_cancel"
-                                            android:scaleType="centerInside" />
+                                            android:scaleType="fitXY" />
 
                                         <TextView
                                             android:layout_width="wrap_content"
@@ -1107,7 +1144,7 @@
                                             android:layout_width="@dimen/_35sdp"
                                             android:layout_height="@dimen/_35sdp"
                                             android:layout_centerVertical="true"
-                                            android:src="@drawable/ic_supportcase"
+                                            android:src="@drawable/help_icon_ic_new"
                                             android:tag="mwar" />
                                     </RelativeLayout>
 
@@ -1205,7 +1242,7 @@
                                             android:layout_width="@dimen/_35sdp"
                                             android:layout_height="@dimen/_35sdp"
                                             android:layout_centerVertical="true"
-                                            android:src="@drawable/ic_supportcase"
+                                            android:src="@drawable/share_new_ic_icon"
                                             android:tag="mwar" />
                                     </RelativeLayout>
 

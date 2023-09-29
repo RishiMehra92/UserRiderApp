@@ -8,6 +8,8 @@ import static java.lang.Math.atan;
 
 import android.app.ActivityManager;
 import android.app.Dialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -150,6 +152,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     Polyline pathToDropLocationPolyline;
     int screenHeight = 0;
 
+    RelativeLayout llNoRegionFound;
+    TextView messagge;
     View vvCouponCode;
     RelativeLayout relativeLayoutInRideCoupon;
     TextView textViewInRidePromoName, tvTest,textViewInRideState;
@@ -258,6 +262,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         cancel_button_emergency = findViewById(R.id.cancel_button_emergency);
         vvCouponCode = findViewById(R.id.vvCouponCode);
         relativeLayoutInRideCoupon = findViewById(R.id.relativeLayoutInRideCoupon);
+        llNoRegionFound = findViewById(R.id.llNoRegionFound);
+        messagge = findViewById(R.id.messagge);
         textViewInRidePromoName = findViewById(R.id.textViewInRidePromoName);
         tvTest = findViewById(R.id.tvTest);
         textViewInRideState = findViewById(R.id.textViewInRideState);
@@ -903,7 +909,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
         changeScreenAsPerRideStatus();
-        getArrivingETA();
+        //getArrivingETA();
 
     }
 
@@ -1241,7 +1247,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                             RequestETAModel mRequestETAModel = new RequestETAModel();
                             mRequestETAModel.setEngagementId(engagementID);
-                            getArrivingETA();
+                           // getArrivingETA();
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
@@ -2109,7 +2115,16 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             JSONObject jObj = new JSONObject(response.body().toString());
                             int flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
-                                Toast.makeText(mContext, jObj.getString("message"), Toast.LENGTH_SHORT).show();
+                                  messagge.setText(""+jObj.getString("message"));
+                                if (llNoRegionFound.getVisibility()!=View.VISIBLE){
+                                    llNoRegionFound.setVisibility(View.VISIBLE);
+                                    llNoRegionFound.postDelayed(new Runnable() {
+                                        public void run() {
+                                            llNoRegionFound.setVisibility(View.GONE);
+                                        }
+                                    }, 3000);
+
+                                }
                                 if(bottomSheetDialog != null){
                                     bottomSheetDialog.dismiss();
                                 }

@@ -16,6 +16,16 @@ public class RideRequestDriverList {
      double rating = 0;
     boolean isAcceptclick = false;
 
+    boolean isSamePrice = false;
+
+    public boolean isSamePrice() {
+        return isSamePrice;
+    }
+
+    public void setSamePrice(boolean samePrice) {
+        isSamePrice = samePrice;
+    }
+
     public boolean isAcceptclick() {
         return isAcceptclick;
     }
