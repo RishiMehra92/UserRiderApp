@@ -2043,7 +2043,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         etOfferPrice.requestFocus();
         TextView txtfare=bottomSheetDialog.findViewById(R.id.txtfare);
         txtfare.setText(getString(R.string.update_fare));
-
+        tvCurrency.setText(lastEngagementInfo.getCurrency());
 
         bottomSheetDialog.show();
         bottomSheetDialog.getBehavior().setDraggable(false);
