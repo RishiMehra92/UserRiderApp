@@ -1919,7 +1919,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             JSONObject jObj = new JSONObject(response.body().toString());
                             int flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
-                                Toast.makeText(mContext, jObj.getString("message"), Toast.LENGTH_SHORT).show();
                                 if(dialogOffer != null){
                                     dialogOffer.dismiss();
                                     textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+fare);
@@ -1984,7 +1983,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             JSONObject jObj = new JSONObject(response.body().toString());
                             int  flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
-                                Toast.makeText(mContext, jObj.getString("message"), Toast.LENGTH_SHORT).show();
                                 if(dialogOffer != null){
                                     dialogOffer.dismiss();
                                 }
