@@ -290,18 +290,45 @@
                                     android:layout_below="@+id/textViewInRideState"
                                     android:layout_marginTop="10dp">
 
-                                    <TextView
-                                        android:id="@+id/lblVehiclePlate"
-                                        android:layout_width="wrap_content"
+                                    <LinearLayout
+                                        android:id="@+id/rr_vehicel"
+                                        android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
-                                        android:fontFamily="@font/ubermovetextregular"
-                                        android:layout_centerVertical="true"
-                                        android:layoutDirection="locale"
-                                        android:paddingStart="@dimen/_10sdp"
-                                        android:text="@string/vehicle_plate"
-                                        android:textColor="@color/text_color"
-                                        android:textSize="@dimen/_14sdp" />
+                                        android:layout_toStartOf="@+id/textViewInRideDriverCarNumber">
+                                        <TextView
+                                            android:id="@+id/lblVehiclePlate"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="@font/ubermovetextregular"
+                                            android:layout_centerVertical="true"
+                                            android:layoutDirection="locale"
+                                            android:paddingStart="@dimen/_10sdp"
 
+                                            android:textColor="@color/text_color"
+                                            android:textSize="@dimen/_14sdp" />
+                                        <TextView
+                                            android:id="@+id/lblVehicle_Model"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="@font/ubermovetextregular"
+                                            android:layout_centerVertical="true"
+                                            android:layoutDirection="locale"
+                                            android:layout_marginStart="5dp"
+
+                                            android:textColor="@color/text_color"
+                                            android:textSize="@dimen/_14sdp" />
+                                        <TextView
+                                            android:id="@+id/lblVehicleColor"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="@font/ubermovetextregular"
+                                            android:layout_centerVertical="true"
+                                            android:layoutDirection="locale"
+                                            android:layout_marginEnd="5dp"
+
+                                            android:textColor="@color/text_color"
+                                            android:textSize="@dimen/_14sdp" />
+                                    </LinearLayout>
 
                                     <TextView
                                         android:id="@+id/textViewInRideDriverCarNumber"
@@ -783,7 +810,7 @@
                                                 android:layout_marginEnd="20px"
                                                 android:backgroundTint="@color/black"
                                                 android:background="@drawable/baseline_keyboard_arrow_right_24"
-                                                  />
+                                                />
 
 
                                         </RelativeLayout>

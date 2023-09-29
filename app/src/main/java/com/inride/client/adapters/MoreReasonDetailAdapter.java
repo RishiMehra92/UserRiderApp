@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 
 import com.inride.client.R;
+import com.inride.client.mydialog.BottomSheetIssueDetailDialog;
 import com.inride.client.responseModel.reasonModel.Iteam;
 
 
@@ -20,10 +21,15 @@ public class MoreReasonDetailAdapter extends  RecyclerView.Adapter<MoreReasonDet
 
     private Context context;
     private ArrayList<Iteam> feedbackReasons;
+    TextView btnDone ;
+    TextView btn_nonSelect ;
+    boolean isCdheck = false;
 
-    public MoreReasonDetailAdapter(Context context, ArrayList<Iteam> feedbackReasons) {
+    public MoreReasonDetailAdapter(Context context, ArrayList<Iteam> feedbackReasons,TextView btnDone,TextView btn_nonSelect) {
         this.context = context;
         this.feedbackReasons = feedbackReasons;
+        this.btnDone = btnDone;
+        this.btn_nonSelect = btn_nonSelect;
     }
 
 
@@ -60,9 +66,9 @@ public class MoreReasonDetailAdapter extends  RecyclerView.Adapter<MoreReasonDet
                         currentList.get(position).setChecked(true);
                     }
                     notifyDataSetChanged();
-
+                    BottomSheetIssueDetailDialog addToQueueDialog = new BottomSheetIssueDetailDialog();
+                    addToQueueDialog.showButton(btnDone,btn_nonSelect, feedbackReasons);
                     //feedbackReasonsListEventHandler.onLastItemSelected(isLastSelected(), currentList.get(position).getReasonText());
-
                 } catch (Exception e) {
                     e.printStackTrace();
                 }

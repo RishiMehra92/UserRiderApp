@@ -232,6 +232,60 @@ public class LastEngagementInfo {
     @Expose
     private String final_settled_fare;
 
+
+    @SerializedName("vehicle_brand")
+    @Expose
+    private String vehicle_brand;
+
+    @SerializedName("vehicle_model")
+    @Expose
+    private String vehicle_model;
+
+    @SerializedName("vehicle_color")
+    @Expose
+    private String vehicle_color;
+
+
+    public Integer getTotal_messages() {
+        return total_messages;
+    }
+
+    public void setTotal_messages(Integer total_messages) {
+        this.total_messages = total_messages;
+    }
+
+    public Boolean getCorporateRide() {
+        return isCorporateRide;
+    }
+
+    public void setCorporateRide(Boolean corporateRide) {
+        isCorporateRide = corporateRide;
+    }
+
+    public String getVehicle_brand() {
+        return vehicle_brand;
+    }
+
+    public void setVehicle_brand(String vehicle_brand) {
+        this.vehicle_brand = vehicle_brand;
+    }
+
+    public String getVehicle_model() {
+        return vehicle_model;
+    }
+
+    public void setVehicle_model(String vehicle_model) {
+        this.vehicle_model = vehicle_model;
+    }
+
+    public String getVehicle_color() {
+        return vehicle_color;
+    }
+
+    public void setVehicle_color(String vehicle_color) {
+        this.vehicle_color = vehicle_color;
+    }
+
     public String getFinal_settled_fare() {
         return final_settled_fare;
     }

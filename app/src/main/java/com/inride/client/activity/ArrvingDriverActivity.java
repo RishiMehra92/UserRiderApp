@@ -162,7 +162,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     RelativeLayout llCancelRide,backgroundTransparent,backgroundTransparent_second;
 
 
-    TextView lblVehiclePlate,tvPickup2,tvDropLoc,textViewPayAmount;
+    TextView lblVehiclePlate,lblVehicle_Model,lblVehicleColor,tvPickup2,tvDropLoc,textViewPayAmount;
 
     CircleImageView imageViewInRideDriver;
     String driverNumber = "";
@@ -246,6 +246,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         tvDropLoc.setTypeface(typeface);
         tvPickup2 = findViewById(R.id.tvPickup2);
         lblVehiclePlate = findViewById(R.id.lblVehiclePlate);
+        lblVehicle_Model = findViewById(R.id.lblVehicle_Model);
+        lblVehicleColor = findViewById(R.id.lblVehicleColor);
         sos_pdLoadingDisable = findViewById(R.id.sos_pdLoadingDisable);
         txt_call_number = findViewById(R.id.txt_call_number);
 
@@ -834,7 +836,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         moveCarDestination = new LatLng(destinationLatitude, destinationLongitude);
         mMap.clear();;
 
-        mMap.setPadding(10, 0, 0,400);
+        mMap.setPadding(10, 0, 0,200);
         mMap.getUiSettings().setRotateGesturesEnabled(false);
 
         LatLng driverLatLng = new LatLng(lastEngagementInfo.getCurrentLocationLatitude(),lastEngagementInfo.getCurrentLocationLongitude());
@@ -994,7 +996,20 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             driverLatitude = lastEngagementInfo.getCurrentLocationLatitude();;
             driverLongitude = lastEngagementInfo.getCurrentLocationLongitude();;
 
-            lblVehiclePlate.setText(lastEngagementInfo.getVehicleName());
+
+
+            if (lastEngagementInfo.getVehicle_brand()!= null && !lastEngagementInfo.getVehicle_brand().equals("null") && !lastEngagementInfo.getVehicle_brand().equals("")){
+                lblVehiclePlate.setText(lastEngagementInfo.getVehicle_brand() );
+            }
+            if (lastEngagementInfo.getVehicle_model()!= null && !lastEngagementInfo.getVehicle_model().equals("null") && !lastEngagementInfo.getVehicle_model().equals("")){
+                lblVehicle_Model.setText(""+lastEngagementInfo.getVehicle_model());
+            }
+            if (lastEngagementInfo.getVehicle_color()!= null && !lastEngagementInfo.getVehicle_color().equals("null") && !lastEngagementInfo.getVehicle_color().equals("")){
+                lblVehicleColor.setText(", "+lastEngagementInfo.getVehicle_color());
+            }
+
+
+
             tvPickup2.setText(lastEngagementInfo.getPickupLocationAddress());
 
             if (!islocationUpdate){
@@ -1904,7 +1919,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             JSONObject jObj = new JSONObject(response.body().toString());
                             int flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
-                                Toast.makeText(mContext, jObj.getString("message"), Toast.LENGTH_SHORT).show();
                                 if(dialogOffer != null){
                                     dialogOffer.dismiss();
                                     textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+fare);
@@ -1969,7 +1983,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             JSONObject jObj = new JSONObject(response.body().toString());
                             int  flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
-                                Toast.makeText(mContext, jObj.getString("message"), Toast.LENGTH_SHORT).show();
                                 if(dialogOffer != null){
                                     dialogOffer.dismiss();
                                 }
@@ -2028,7 +2041,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         etOfferPrice.requestFocus();
         TextView txtfare=bottomSheetDialog.findViewById(R.id.txtfare);
         txtfare.setText(getString(R.string.update_fare));
-
+        tvCurrency.setText(lastEngagementInfo.getCurrency());
 
         bottomSheetDialog.show();
         bottomSheetDialog.getBehavior().setDraggable(false);
