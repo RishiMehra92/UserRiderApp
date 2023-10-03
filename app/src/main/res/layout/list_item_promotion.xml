@@ -7,6 +7,8 @@
     android:orientation="vertical"
     android:layout_height="wrap_content"
     android:layoutDirection="locale"
+    android:layout_marginTop="@dimen/_5sdp"
+    android:layout_marginBottom="@dimen/_5sdp"
     android:padding="@dimen/_8sdp"
     android:background="@drawable/background_blue"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -70,6 +72,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:gravity="center"
+                android:visibility="gone"
                 android:orientation="horizontal">
 
                 <ImageView
@@ -79,6 +82,7 @@
 
                 </ImageView>
                 <TextView
+                    android:id="@+id/txt_applystatus"
                     android:layoutDirection="locale"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
