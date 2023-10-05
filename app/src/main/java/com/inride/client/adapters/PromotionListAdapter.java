@@ -48,11 +48,6 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
 
         holder.tvTitle.setText(promotion.getTitle());
         holder.tvMaxPromo.setText("Maximum cashback "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
-        if(promotion.getIsSelected() == 1){
-            holder.llApplied.setVisibility(View.VISIBLE);
-        }else{
-            holder.llApplied.setVisibility(View.GONE);
-        }
 
         long time =  getCurretDateAndTimeForRide(promotion.getEndOn());
         if (time==1){
@@ -60,6 +55,19 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
         } else if (time>1) {
             holder.txt_time_left.setText(""+time+" days left");
         }
+
+        try {
+            if(promotion.getIsSelected() == 1){
+                holder.llApplied.setVisibility(View.VISIBLE);
+            }else{
+                holder.llApplied.setVisibility(View.GONE);
+            }
+        }catch (Exception e){
+
+        }
+
+
+
 
 
         holder.llMaster.setOnClickListener(new View.OnClickListener() {
@@ -105,7 +113,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
             Date d1 = sdf.parse(start_date);
             Date d2 = sdf.parse(end_date);
             long difference_In_Time
-                    = d1.getTime() - d2.getTime();
+                    = d2.getTime() - d1.getTime();
             // Calculate time difference in
             // seconds, minutes, hours, years,
             // and days

@@ -148,7 +148,7 @@ public class ChooseLoginActivity extends BaseActivity {
         TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
         TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
         lblCancelRequest.setText("Permission Required");
-        tvCancelRequestMessage.setText("These permissions are mandatory for the application. Please allow access.");
+        tvCancelRequestMessage.setText("Allow your location and let us know where you are, so we can pick you up at the right spot and find nearby vehicles around you.");
         btnBack.setText(getString(R.string.cancel));
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override

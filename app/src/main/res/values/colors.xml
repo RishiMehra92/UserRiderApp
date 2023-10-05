@@ -20,7 +20,7 @@
     <color name="grey_light">#CCC3C3</color>
     <color name="icon_tint">#818391</color>
     <color name="white_dark1">#EFEFEF</color>
-    <color name="blue_light_new">#523BE4</color>
+    <color name="blue_light_new">#5B68F6</color>
     <color name="text_color_light">#A4A4A4</color>
     <color name="greyText">#595968</color>
     <color name="grey_text">#F4F4F4</color>
@@ -77,7 +77,7 @@
 
     <color name="feed_grey_background_light">#f7f7f7</color>
     <color name="grey_alpha_66">#44666666</color>
-    <color name="blue_new">#523BE4</color>
+    <color name="blue_new">#5B68F6</color>
     <color name="blue_new_disable">#6D5BDD</color>
 
     <color name="grey_text_driver">#7f7f7f</color>
