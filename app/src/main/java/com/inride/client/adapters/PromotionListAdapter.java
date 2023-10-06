@@ -27,7 +27,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
     List<Promotion> userData;
     Context context;
 
-
+    boolean daysLedt = false;
     public PromotionListAdapter(List<Promotion> userData, Context activity) {
         this.userData = userData;
         this.context = activity;
@@ -48,13 +48,20 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
 
         holder.tvTitle.setText(promotion.getTitle());
         holder.tvMaxPromo.setText("Maximum cashback "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
-
+        daysLedt = false;
         long time =  getCurretDateAndTimeForRide(promotion.getEndOn());
-        if (time==1){
-            holder.txt_time_left.setText(""+time+" day left");
-        } else if (time>1) {
-            holder.txt_time_left.setText(""+time+" days left");
+        if (daysLedt){
+            if (time==1){
+                holder.txt_time_left.setText(""+time+" day left");
+            } else if (time>1) {
+                holder.txt_time_left.setText(""+time+" days left");
+            }
+        }else{
+            holder.txt_time_left.setText(""+time+" hours left");
         }
+
+
+
 
         try {
             if(promotion.getIsSelected() == 1){
@@ -130,7 +137,15 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
             // years, in days, in hours, in
             // minutes, and in seconds
 
-            return difference_In_Days;
+            if (difference_In_Days==0){
+                daysLedt = false;
+                return difference_In_Hours;
+            }else{
+                daysLedt = true;
+                return difference_In_Days;
+
+            }
+
 
            /* else if (difference_In_Days==0 && difference_In_Hours==0){
                 return difference_In_Minutes;

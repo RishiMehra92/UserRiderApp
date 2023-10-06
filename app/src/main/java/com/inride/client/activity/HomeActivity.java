@@ -67,6 +67,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 import android.view.animation.BounceInterpolator;
 import android.view.animation.Interpolator;
 import android.view.inputmethod.InputMethodManager;
@@ -133,6 +135,7 @@ import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.Models.settingModel.SideMenu;
+import com.inride.client.Promotion.PromotionActivity;
 import com.inride.client.R;
 import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.MyApplication;
@@ -164,6 +167,7 @@ import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
+import com.zerobranch.layout.SwipeLayout;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -313,6 +317,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ArrayList<Driver> mDriverList = new ArrayList<>();
     Dialog dialogOffer;
     BottomSheetDialog bottomSheetDialog;
+
+    //Cashback view
+    RelativeLayout llCashBack;
+    SwipeLayout swipe_layout;
+    TextView txt_description,txt_cashbackTitle,txt_ride_left;
     BottomSheetDialog  SchedulebottomSheetDialog;;
     Dialog dialogSchedule;
     ImageView imgDimmer;
@@ -718,6 +727,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         fetcurrentLocation();
         imgDimmer = findViewById(R.id.imgDimmer);
         tvCouponCode = findViewById(R.id.tvCouponCode);
+        //cashback view
+        llCashBack = findViewById(R.id.llCashBack);
+        swipe_layout = findViewById(R.id.swipe_layout);
+        txt_cashbackTitle = findViewById(R.id.txt_cashbackTitle);
+        txt_description = findViewById(R.id.txt_description);
+        txt_ride_left = findViewById(R.id.txt_ride_left);
+
+        llCashBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent i = new Intent(mContext, PromotionActivity.class);
+                startActivity(i);
+            }
+        });
+
         vvCouponCodeConfirm = findViewById(R.id.vvCouponCodeConfirm);
         relativeCouponCode = findViewById(R.id.relativeLayoutPoolInfoBarConfirm);
         imgDestinationBack = findViewById(R.id.imgDestinationBack);
@@ -2535,6 +2559,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         callGetSetting();
         callApiWhereToNearMe();
 
+
+
+
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -2651,6 +2678,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
     }
+
+
 
 
     private void setMarkerBounce(final Marker marker) {
@@ -3783,6 +3812,38 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             if (response.body().getFlag() == 200) {
                                 int zoomLevel = (int) mMap.getCameraPosition().zoom;
 
+// amn cashback
+                                if (response.body().getCashback()!= null){
+                                    if (response.body().getCashback().getTitle()!= null){
+                                        swipe_layout.setVisibility(View.VISIBLE);
+                                        llCashBack.setVisibility(View.VISIBLE);
+                                        txt_cashbackTitle.setText(response.body().getCashback().getTitle());
+                                        txt_description.setText(response.body().getCashback().getSubDesc());
+
+                                        if (response.body().getCashback().getCashbackeyList().size()>0){
+                                            for (int i = 0; i <response.body().getCashback().getCashbackeyList().size() ; i++) {
+                                                if (response.body().getCashback().getCashbackeyList().get(i).getKey().equals("Ride Left")){
+                                                    txt_ride_left.setText(response.body().getCashback().getCashbackeyList().get(i).getValues());
+                                                }
+                                            }
+                                        }
+
+                                    }else {
+                                        swipe_layout.setVisibility(View.GONE);
+                                        llCashBack.setVisibility(View.GONE);
+                                        txt_cashbackTitle.setText("");
+                                        txt_description.setText("");
+                                        txt_ride_left.setText("");
+                                    }
+                                }else{
+                                    swipe_layout.setVisibility(View.GONE);
+                                    llCashBack.setVisibility(View.GONE);
+                                    txt_cashbackTitle.setText("");
+                                    txt_description.setText("");
+                                    txt_ride_left.setText("");
+                                }
+
+
                                 if (mDriverList!= null && mDriverList.size() == 0) {
                                     ArrayList<Driver> mDriverListTemp = (ArrayList<Driver>) response.body().getDrivers();
                                     for (int i = 0; i < mDriverListTemp.size(); i++) {
@@ -4059,6 +4120,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 recyclerViewVehicle.setVisibility(View.GONE);
                                 recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                                 rr_paymentView.setVisibility(View.VISIBLE);
+
+
+
 
                                 if (response.body().getRegions().size()>0){
 
