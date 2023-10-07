@@ -218,19 +218,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
         setContentView(R.layout.activity_request_final);
-
         screenHeight = displayMetrics.heightPixels;
-
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
         Log.e("BEEANIIIII","dsdsds");
-
-
         txt_rideAddress = findViewById(R.id.txt_rideAddress);
         car_details_txt = findViewById(R.id.car_details_txt);
         btnPhoneEmergency = findViewById(R.id.btnPhoneEmergency);
@@ -250,7 +245,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         lblVehicleColor = findViewById(R.id.lblVehicleColor);
         sos_pdLoadingDisable = findViewById(R.id.sos_pdLoadingDisable);
         txt_call_number = findViewById(R.id.txt_call_number);
-
         vvBaseLine2 = findViewById(R.id.vvBaseLine2);
         buttonSafty = findViewById(R.id.buttonSafty);
         slidingLayoutAssigning = findViewById(R.id.slidingLayoutAssigning);

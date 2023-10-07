@@ -2,6 +2,8 @@ package com.inride.client.adapters;
 
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -61,26 +64,35 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
         }
         else if(menuList.getTag().equals("tickets")){
             holder.imgIcon.setImageResource(R.drawable.nav_ticket);
-           }
+        }
 
 
         holder.llMenuMaster.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mDrawerLayout.closeDrawers();
-                if(menuList.getTag().equals("offers")){
-                    context.startActivity(new Intent(context, PromotionActivity.class));
-                }else if(menuList.getTag().equals("wallet")){
-                    context.startActivity(new Intent(context, WalletBalanceActivity.class));
-                }else if(menuList.getTag().equals("history")){
-                    context.startActivity(new Intent(context, RideTransactionsActivity.class));
-                }else if(menuList.getTag().equals("call_support")){
-                    String supportNumber =  Preferences.get(context, Preferences.CusetomerSupportNumber);
-                    Utils.openCallIntent((HomeActivity)context,supportNumber);
-                }
-                else if(menuList.getTag().equals("tickets")){
-                    context.startActivity(new Intent(context, TicketActivity.class));
-                }
+                mDrawerLayout.closeDrawer(GravityCompat.START);
+
+
+                final Handler handler = new Handler(Looper.getMainLooper());
+                handler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if(menuList.getTag().equals("offers")){
+                            context.startActivity(new Intent(context, PromotionActivity.class));
+                        }else if(menuList.getTag().equals("wallet")){
+                            context.startActivity(new Intent(context, WalletBalanceActivity.class));
+                        }else if(menuList.getTag().equals("history")){
+                            context.startActivity(new Intent(context, RideTransactionsActivity.class));
+                        }else if(menuList.getTag().equals("call_support")){
+                            String supportNumber =  Preferences.get(context, Preferences.CusetomerSupportNumber);
+                            Utils.openCallIntent((HomeActivity)context,supportNumber);
+                        }
+                        else if(menuList.getTag().equals("tickets")){
+                            context.startActivity(new Intent(context, TicketActivity.class));
+                        }
+                    }
+                }, 180);
+
             }
         });
 

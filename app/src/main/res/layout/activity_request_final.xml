@@ -378,6 +378,7 @@
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:layout_gravity="center"
+                                        android:layout_marginTop="@dimen/_5sdp"
                                         android:layout_weight="1"
                                         android:gravity="center"
                                         android:orientation="vertical">
@@ -428,25 +429,18 @@
                                         android:layout_gravity="center"
                                         android:layout_weight="1"
                                         android:gravity="center"
+                                        android:layout_marginTop="@dimen/_5sdp"
                                         android:orientation="vertical">
 
                                         <RelativeLayout
-                                            android:layout_width="@dimen/_35sdp"
-                                            android:layout_height="@dimen/_35sdp"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
                                             android:layout_weight="1"
                                             android:layout_gravity="center"
                                             android:gravity="center"
                                             >
 
-                                            <com.airbnb.lottie.LottieAnimationView
-                                                android:id="@+id/lottiChat"
-                                                android:layout_width="@dimen/_20sdp"
-                                                android:layout_height="@dimen/_20sdp"
-                                                app:lottie_autoPlay="true"
-                                                app:lottie_loop="true"
-                                                android:layout_alignParentRight="true"
-                                                android:elevation="10000dp"
-                                                app:lottie_rawRes="@raw/dot"/>
+
 
 
                                             <ImageView
@@ -456,7 +450,16 @@
                                                 android:layout_height="@dimen/_35sdp"
                                                 android:src="@drawable/ic_chat_icon" />
 
-
+                                            <com.airbnb.lottie.LottieAnimationView
+                                                android:id="@+id/lottiChat"
+                                                android:layout_width="@dimen/_15sdp"
+                                                android:layout_height="@dimen/_15sdp"
+                                                app:lottie_autoPlay="true"
+                                                app:lottie_loop="true"
+                                                android:layout_marginStart="-11dp"
+                                                android:layout_toEndOf="@+id/imgChat"
+                                                android:elevation="10000dp"
+                                                app:lottie_rawRes="@raw/dot"/>
                                         </RelativeLayout>
 
 
@@ -485,6 +488,7 @@
                                         android:layout_gravity="center"
                                         android:layout_weight="1"
                                         android:gravity="center"
+                                        android:layout_marginTop="@dimen/_5sdp"
                                         android:orientation="vertical">
 
 
