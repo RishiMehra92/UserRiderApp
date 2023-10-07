@@ -4998,6 +4998,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private void callGetCityApiOnSetOnMap(Double selectedLat,Double selectLong) {
         selectedLatSetOnMap = selectedLat;
         selectedLongSetOnMap = selectLong;
+        shimmer_view_dialog.setVisibility(View.VISIBLE);
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -5036,6 +5037,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         Gson gson = new Gson();
                         String successResponse = gson.toJson(response.body());
+                        shimmer_view_dialog.setVisibility(View.GONE);
                         if(response.body().getFlag() == 143){
                             selectedPlaceSetOnMap = response.body().getToAddressName();
                             llDataFounOnSetOnMap.setVisibility(View.VISIBLE);

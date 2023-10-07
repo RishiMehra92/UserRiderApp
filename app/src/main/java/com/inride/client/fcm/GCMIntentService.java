@@ -75,7 +75,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 	String TO_PAY = "to_pay";
 	String KEY_TITLE = "title";
 	String KEY_ERROR = "error";
-	public static final int NOTIFICATION_BIG_ICON = R.mipmap.ic_launcher;
+	public static final int NOTIFICATION_BIG_ICON = R.drawable.ic_launcher;
 	public static final int NOTIFICATON_SMALL_ICON = R.mipmap.ic_launcher;
 	private static final long WAKELOCK_TIMEOUT = 5000;
 
@@ -312,7 +312,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
 			setPlaySound(builder, playSound);
 			builder.setWhen(when);
-			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.new_notification_ic));
+			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
 			builder.setSmallIcon(R.mipmap.new_notification_ic);
 			builder.setContentIntent(intent);
 			if(Build.VERSION.SDK_INT >= 16){
@@ -479,7 +479,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			String title = jObj.optString(NotificationConstant.KEY_TITLE, "InRide");
 			String titleMessage = jObj.optString(NotificationConstant.KEY_MESSAGE, "InRide");
 
- 			Log.v("SHUBHAMmessage", "," + MyApplication.appActivity);
+			Log.v("SHUBHAMmessage", "," + MyApplication.appActivity);
 			Intent notificationIntent = new Intent(context, ArrvingDriverActivity.class);
 			notificationIntent.putExtra("messageJson",message);
 			PendingIntent intent;
@@ -502,10 +502,13 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			}
 
 			builder.setWhen(when);
-			builder.setLargeIcon(BitmapFactory.decodeResource(context.getResources(),NOTIFICATION_BIG_ICON));
-			if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+
+
+			 builder.setLargeIcon(BitmapFactory.decodeResource(context.getResources(),NOTIFICATION_BIG_ICON));
+
+			 if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 				builder.setSmallIcon(GCMIntentService.NOTIFICATON_SMALL_ICON);
-				builder.setColor(context.getResources().getColor(R.color.blue_light_new));
+				builder.setColor(context.getResources().getColor(R.color.pink_new));
 			} else {
 				builder.setSmallIcon(GCMIntentService.NOTIFICATON_SMALL_ICON);
 			}
@@ -882,7 +885,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 					@Override
 					public void onFailure(Call<RideStatusResponse> call, Throwable t) {
 						t.printStackTrace();
-					//	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+						//	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 					}
 				});
 			}
