@@ -8,7 +8,7 @@
 
 
     <!-- \n\nPeople with autos can offer rides to users who find taxis a bit too expensive. -->
-
+    <string name="no_internet">No internet connection.</string>
 
     <string name="app_name">InRide</string>
     <string name="password">Password</string>

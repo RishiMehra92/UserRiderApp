@@ -5,8 +5,10 @@ import static com.inride.client.fcm.NotificationConstant.KEY_MESSAGE;
 
 import android.app.Dialog;
 import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -14,6 +16,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -22,6 +25,7 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -69,6 +73,9 @@ import com.inride.client.Utils.Utils;
 import com.inride.client.adapters.DriverListAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
+import com.inride.client.interfacee.Internetchange;
+import com.inride.client.receiver.MyInternetReceiver;
+import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -92,7 +99,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class StartBidActivity extends BaseActivity implements OnMapReadyCallback {
+public class StartBidActivity extends BaseActivity implements OnMapReadyCallback  , Internetchange  {
     Context mContext = this;
     private GoogleMap mMap;
     MapRipple mapRipple;
@@ -112,7 +119,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     String currency = "";
     ApiInterface apiInterface;
     SupportMapFragment mapFragment;
-   public Double minFare,fare_interval,enteredAmount,maxFare;
+    public Double minFare,fare_interval,enteredAmount,maxFare;
     TextView tvIncrease,tvDecrease,tvMinFare;
     RelativeLayout relDecrease,relIncrease;
     Integer region_id;
@@ -138,18 +145,27 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     TextView tvTostTitle;
     RelativeLayout relative,rr_dimmerImage;
 
+    private BroadcastReceiver mReciever = null;
+    public void broadcastIntent() {
+        registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+    }
+RelativeLayout relativeLayoutConfirmRequest;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
         setContentView(R.layout.activity_start_bid);
-
+        relativeLayoutConfirmRequest =  findViewById(R.id.relativeLayoutConfirmRequest);
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
         mapFragment.getMapAsync(this);
         timerDriver = new Timer();
+
+        mReciever = new MyInternetReceiver(this);
+        broadcastIntent();
+
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -198,7 +214,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
 
             String timer = Preferences.get(mContext, Preferences.SESSION_TIMER);
-              initialTimer = Integer.valueOf(timer);
+            initialTimer = Integer.valueOf(timer);
             if (session_started<initialTimer){
                 isGetMoreDriverVisibleTimerCountDown= initialTimer - session_started;
             }
@@ -266,7 +282,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             rideTime = getIntent().getStringExtra("ride_time");
             driverEta = getIntent().getStringExtra("driver_eta_time");
             String timer = Preferences.get(mContext, Preferences.SESSION_TIMER);
-              initialTimer = Integer.valueOf(timer);
+            initialTimer = Integer.valueOf(timer);
             isGetMoreDriverVisibleTimerCountDown=  initialTimer;
             if(isFromFindDriver){
 
@@ -479,6 +495,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     @Override
     protected void onResume() {
         super.onResume();
+      //  mReciever = new MyInternetReceiver(this);
+      //  broadcastIntent();
         if (isDriverListShow){
             progressindicator.animate().start();
         }
@@ -528,7 +546,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         if(mapRipple != null)
             setMapRipple();
         driverListDialog.show();
-       // rr_dimmerImage.setVisibility(View.GONE);
+        // rr_dimmerImage.setVisibility(View.GONE);
 
 
 
@@ -659,7 +677,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             else if (isGetMoreDriverVisibleTimerCountDown == 0) {
                                 progressBartxt_timer.setText("" + isGetMoreDriverVisibleTimerCountDown);
                                 progressBar.setProgress(isGetMoreDriverVisibleTimerCountDown);
-                            //    rr_dimmerImage.setVisibility(View.VISIBLE);
+                                //    rr_dimmerImage.setVisibility(View.VISIBLE);
                                 rr_timerView.setVisibility(View.GONE);
 
 
@@ -792,7 +810,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
 
     public void getMoreOfferDialog(){
-     //   rr_dimmerImage.setVisibility(View.VISIBLE);
+        //   rr_dimmerImage.setVisibility(View.VISIBLE);
         relative.setVisibility(View.GONE);
         final Handler handler = new Handler(Looper.getMainLooper());
         handler.postDelayed(new Runnable() {
@@ -825,45 +843,54 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         btnCancelRequestNew.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                cancelDriverETATime();
-                // getMoreOfferDialog.dismiss();
-                //  getMoreOfferDialog.cancel();
-                callCancelRequest(5);
-                // relative.setVisibility(View.VISIBLE);
-                mMap.setPadding(150, 290, 150, 600);
-                Log.e("Google-Animater", "11");
-                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                if (MyApplication.getInstance().isOnline()) {
+                    cancelDriverETATime();
+                    // getMoreOfferDialog.dismiss();
+                    //  getMoreOfferDialog.cancel();
+                    callCancelRequest(5);
+                    // relative.setVisibility(View.VISIBLE);
+                    mMap.setPadding(150, 290, 150, 600);
+                    Log.e("Google-Animater", "11");
+                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                }else{
+                    Toast.makeText(mContext, "No Internet Connection", Toast.LENGTH_SHORT).show();
 
+                }
             }
         });
-
-
         btnGetMoreOffer.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                cancelDriverETATime();
-                getMoreOfferDialog.dismiss();
-                getMoreOfferDialog.cancel();
-                callApiStartBid();
+                if (MyApplication.getInstance().isOnline()) {
+                    cancelDriverETATime();
+                    getMoreOfferDialog.dismiss();
+                    getMoreOfferDialog.cancel();
+                    callApiStartBid();
+                }else{
+                    Toast.makeText(mContext, "No Internet Connection", Toast.LENGTH_SHORT).show();
+                }
+
             }
         });
 
         btnChangeFare.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                cancelDriverETATime();
-                getMoreOfferDialog.dismiss();
-                getMoreOfferDialog.cancel();
-                relative.setVisibility(View.VISIBLE);
-                if (mMap!=null){
-
-
-                    mMap.setPadding(150, 290, 150, 600);
-                    Log.e("Google-Animater", "11");
-                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
-
-
+                if (MyApplication.getInstance().isOnline()) {
+                    cancelDriverETATime();
+                    getMoreOfferDialog.dismiss();
+                    getMoreOfferDialog.cancel();
+                    relative.setVisibility(View.VISIBLE);
+                    if (mMap != null) {
+                        mMap.setPadding(150, 290, 150, 600);
+                        Log.e("Google-Animater", "11");
+                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                    }
+                }else{
+                    Toast.makeText(mContext, "No Internet Connection", Toast.LENGTH_SHORT).show();
                 }
+
+
                 //callApiStartBid();
             }
         });
@@ -1050,7 +1077,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         finish();
                         pdLoading_view_cancel.setVisibility(View.GONE);
                         if(tpye == 1){
-                          //  btnCancelRequest.setText(getString(R.string.cancel_request));
+                            //  btnCancelRequest.setText(getString(R.string.cancel_request));
                             pdLoading_view_cancel.setVisibility(View.GONE);
                         }else{
                             if(driverListDialog != null && driverListDialog.isShowing()){
@@ -1545,5 +1572,13 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     }
 
 
+    @Override
+    public void onInternetStateChange(Boolean status) {
+        if (status){
+
+        }else {
+
+        }
+    }
 
 }
