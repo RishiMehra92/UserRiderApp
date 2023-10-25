@@ -1316,5 +1316,7 @@
     <string name="total">المجموع</string>
     <string name="support_inbox">دعم البريد الوارد</string>
     <string name="read_message">اقرأ الرساله</string>
-    <string name="referral_rewards">Referral Rewards</string>
+    <string name="referral_rewards">مكافآت الإحالة</string>
+    <string name="no_internet">لا يوجد اتصال بالإنترنت.</string>
+
 </resources>

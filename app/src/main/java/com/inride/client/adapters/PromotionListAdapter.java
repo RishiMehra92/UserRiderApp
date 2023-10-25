@@ -94,6 +94,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
                 i.putExtra("rideArea",promotion.getRideArea());
                 i.putExtra("bg_color",promotion.getBgColor());
                 i.putExtra("font_color",promotion.getFontColor());
+                i.putExtra("terms_n_conds",promotion.getTermsNConds());
 
                 if (promotion.getCashbackeyList().size()>0){
                     String json = new Gson().toJson(promotion.getCashbackeyList());

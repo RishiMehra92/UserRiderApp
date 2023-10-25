@@ -30,6 +30,7 @@ public class PromotionDescriptionActivity extends BaseActivity {
     ImageView imgCoupon;
     TextView tvTitle;
     TextView tvDescription;
+    TextView tvterms_cond;
     private Context mContext = this;
     RelativeLayout rr_backView;
     RelativeLayout relMaster;
@@ -58,6 +59,7 @@ public class PromotionDescriptionActivity extends BaseActivity {
         String bg_color = in.getStringExtra("bg_color");
         String font_color = in.getStringExtra("font_color");
         String cashbackList = in.getStringExtra("cashBackList");
+        String terms_n_conds = in.getStringExtra("terms_n_conds");
         int perUserLimit = in.getIntExtra("perUserLimit",0);
 
 
@@ -74,6 +76,7 @@ public class PromotionDescriptionActivity extends BaseActivity {
             promotionRecycler.setLayoutManager(new LinearLayoutManager(mContext));
             adapter = new PromotionCashbackAdapter(cashbackeyArrayList,mContext,font_color);
             promotionRecycler.setAdapter(adapter);
+            promotionRecycler.setNestedScrollingEnabled(false);
             promotionRecycler.setNestedScrollingEnabled(false);
 
 
@@ -92,11 +95,12 @@ public class PromotionDescriptionActivity extends BaseActivity {
         }
         tvTitle.setText(title);
         tvDescription.setText(description);
-
+        tvterms_cond.setText("T&C : "+terms_n_conds);
         relMaster.setBackgroundColor(Color.parseColor(bg_color));
         ll_promocashback.setBackgroundColor(Color.parseColor(bg_color));
         tvTitle.setTextColor(Color.parseColor(font_color));
         tvDescription.setTextColor(Color.parseColor(font_color));
+        tvterms_cond.setTextColor(Color.parseColor(font_color));
         setGradientColors(Color.parseColor(font_color));
 
     }
@@ -116,6 +120,7 @@ public class PromotionDescriptionActivity extends BaseActivity {
         ll_promocashback = findViewById(R.id.ll_promocashback);
         relMaster = findViewById(R.id.relMaster);
         imgCoupon = findViewById(R.id.imgCoupon);
+        tvterms_cond = findViewById(R.id.tvterms_cond);
         tvTitle = findViewById(R.id.tvTitle);
         tvDescription = findViewById(R.id.tvDescription);
         rr_backView = findViewById(R.id.rr_backView);

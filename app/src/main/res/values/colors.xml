@@ -12,6 +12,7 @@
     <color name="black_60">#99000000</color>
     <color name="nl_white_dark">#E0E0E0</color>
     <color name="white">#FFFFFF</color>
+    <color name="green_status">#2EA058</color>
     <color name="dim_background">#28292f</color>
     <color name="greyview">#CDCED8</color>
     <color name="greyview_transparent">#60D3D4DC</color>

@@ -31,6 +31,9 @@ import com.inride.client.Models.settingModel.BiddingText;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.common.Preferences;
+import com.inride.client.interfacee.Internetchange;
+import com.inride.client.receiver.MyInternetReceiver;
+import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -44,7 +47,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class OfferYourFareActivity extends BaseActivity {
+public class OfferYourFareActivity extends BaseActivity implements Internetchange {
     Context mContext = this;
 
     double sourceLatitude = 0.0;
@@ -56,6 +59,7 @@ public class OfferYourFareActivity extends BaseActivity {
     Region regionObj;
     private BroadcastReceiver mReciever = null;
     ProgressBar pdLoading_view;
+
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
@@ -64,6 +68,7 @@ public class OfferYourFareActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_offer_your_fare);
+        mReciever = new MyInternetReceiver(this);
         broadcastIntent();
         Window window = getWindow();
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
@@ -83,7 +88,7 @@ public class OfferYourFareActivity extends BaseActivity {
 
         showBottomSheetDialog2(regionObj, mCurrency);
 
-          image_banner = findViewById(R.id.image_banner);
+        image_banner = findViewById(R.id.image_banner);
         pdLoading_view = findViewById(R.id.pdLoading_view);
         String getBanner_image = regionObj.getBanner_image();
         if(getBanner_image != null && !getBanner_image .isEmpty()){
@@ -340,5 +345,15 @@ public class OfferYourFareActivity extends BaseActivity {
             }
         }
     }
+
+    @Override
+    public void onInternetStateChange(Boolean status) {
+        if (status){
+
+        }else{
+
+        }
+    }
+
 
 }
