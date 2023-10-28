@@ -1069,7 +1069,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 llCancelRide.setVisibility(View.VISIBLE);
                 //  vvBaseLine4.setVisibility(View.VISIBLE);
                 // COMMENTED
-                //startShowingETA();
+                if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
+                   // Perform action if required
+                }else{
+                    startShowingETA();
+                }
+
                 Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Arriving");
                 i.putExtra("driverName",driverName);
@@ -1083,7 +1088,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
             else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 // COMMENTED
-                //startShowingETA();
+                if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
+                    // Perform action if required
+                }else{
+                    startShowingETA();
+                }
                 llCancelRide.setVisibility(View.VISIBLE);
                 //   vvBaseLine4.setVisibility(View.VISIBLE);
                 textViewInRideState.setText(getResources().getString(R.string.arrived_at_pickup));
@@ -1098,7 +1107,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
             else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 // COMMENTED
-                //startShowingETA();
+                if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
+                    // Perform action if required
+                }else{
+                    startShowingETA();
+                }
                 Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Started");
                 i.putExtra("driverName",driverName);
@@ -1115,7 +1128,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 llCancelRide.setVisibility(View.GONE);
                 //  vvBaseLine4.setVisibility(View.GONE);
                 // COMMENTED
-                //startShowingETA();
+                if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
+                    // Perform action if required
+                }else{
+                    startShowingETA();
+                }
             }
         }
 
@@ -1259,7 +1276,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                             RequestETAModel mRequestETAModel = new RequestETAModel();
                             mRequestETAModel.setEngagementId(engagementID);
-                           // getArrivingETA();
+                            if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
+                                // Perform action if required
+                            }else{
+                                getArrivingETA();
+                            }
+
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
