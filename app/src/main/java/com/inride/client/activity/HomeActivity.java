@@ -1611,7 +1611,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     fromDriver= false;
-                    isFromDriver = false;
+
                     TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
                     llWhereTo.animate().alpha(1.0f).start();
                     llWhereDestinationForBottom.animate().alpha(0.0f).start();
@@ -1727,7 +1727,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     imgCollepseSheet.animate().alpha(0f).start();
                     textScheduleTimeDate.animate().alpha(0f).start();
                     fromDriver= false;
-                    isFromDriver = false;
+
                 }
             }
         });
