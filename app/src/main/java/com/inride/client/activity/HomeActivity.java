@@ -1136,7 +1136,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onClick(View view) {
                 // Note that this is not the Android LatLng
                 //setConfirmPickupScreenOpen();
-                if(vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta()==0){
+                if(vehiclesRegionAdapter.getSelectedRegion() != null && vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta()==0){
                     String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " "+getString(R.string.cars_busy);;
                     tvNoRegionTitle.setText(title);
 
@@ -2763,7 +2763,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
 
-    private final Marker addCarMarkerAndGet(LatLng latLng) {
+    private Marker addCarMarkerAndGet(LatLng latLng) {
         BitmapDescriptor var10000 = BitmapDescriptorFactory.fromBitmap(MapUtils.INSTANCE.getCarBitmap((Context)this));
         Intrinsics.checkNotNullExpressionValue(var10000, "BitmapDescriptorFactory.…Utils.getCarBitmap(this))");
         BitmapDescriptor bitmapDescriptor = var10000;
@@ -3794,6 +3794,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
     private void callApiWhereToNearMe() {
+        Log.w("IMRAN", "callApiWhereToNearMe");
         mMap.clear();
         clearCustomerMarkers();
 
@@ -3928,6 +3929,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     private void callApiWhereToNearMeLoop() {
+        Log.w("IMRAN", "callApiWhereToNearMeLoop");
+
         //mMap.clear();
         clearCustomerMarkers();
 
@@ -3956,6 +3959,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<RegionFareModel>() {
                     @Override
                     public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
+
+
                         int zoomLevel = (int) mMap.getCameraPosition().zoom;
 
                         try {
@@ -4077,6 +4082,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private void callApiGetRegionFare()  {
         //mMap.clear();
         //clearCustomerMarkers();
+        Log.w("IMRAN", "callApiGetRegionFare");
 
         if (MyApplication.getInstance().isOnline()) {
             shimmerLayout.setVisibility(View.VISIBLE);
@@ -4344,6 +4350,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     private void callGetRegionFareLoop()  {
+        Log.w("IMRAN", "callGetRegionFareLoop");
 
         if (MyApplication.getInstance().isOnline()) {
             try {

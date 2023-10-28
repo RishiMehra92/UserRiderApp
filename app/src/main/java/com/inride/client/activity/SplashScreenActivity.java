@@ -512,6 +512,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                     String accessToken = response.body().getData().getAccessToken();
 
                                     String userPhone = response.body().getData().getPhoneNo();
+                                    Preferences.saveBool(mContext, Preferences.KEY_IS_SOCKET, response.body().getData().getIs_socket());
 
                                     //Preferences.save(mContext, Constants.Map_Key, google_key);
                                     //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));

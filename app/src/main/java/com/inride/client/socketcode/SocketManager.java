@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import com.inride.client.Utils.MyApplication;
 import com.inride.client.common.Preferences;
 
 import org.greenrobot.eventbus.EventBus;
@@ -63,10 +64,15 @@ public class SocketManager {
         @Override
         public void call(Object... args) {
             try {
-                Log.w("SocketManager5009", "onGetDriverETA: " + new JSONObject(args[0].toString()));
-                CustomerArrivedSocket customerArrivedSocket = new CustomerArrivedSocket();
-                customerArrivedSocket.setMessage(String.valueOf(new JSONObject(args[0].toString())));
-                EventBus.getDefault().post(customerArrivedSocket);
+                if(Preferences.getBool(MyApplication.getInstance(), Preferences.KEY_IS_SOCKET)){
+                    Log.w("SocketManager5009", "onGetDriverETA: " + new JSONObject(args[0].toString()));
+                    CustomerArrivedSocket customerArrivedSocket = new CustomerArrivedSocket();
+                    customerArrivedSocket.setMessage(String.valueOf(new JSONObject(args[0].toString())));
+                    EventBus.getDefault().post(customerArrivedSocket);
+                }else{
+                    mSocket.off("get_driver_eta");
+                }
+
             } catch (Exception e) {
                 e.printStackTrace();
             }

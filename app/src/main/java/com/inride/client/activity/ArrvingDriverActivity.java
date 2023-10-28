@@ -905,8 +905,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
         changeScreenAsPerRideStatus();
-        //getArrivingETA();
+        if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
 
+        }else{
+            getArrivingETA();
+        }
     }
 
     @Override

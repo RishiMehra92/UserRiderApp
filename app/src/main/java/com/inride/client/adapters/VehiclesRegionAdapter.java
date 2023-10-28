@@ -16,6 +16,7 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.inride.client.Models.regionfare.Region;
 import com.inride.client.activity.HomeActivity;
 import com.squareup.picasso.Picasso;
 
@@ -280,7 +281,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             }
             return regions.get(0);
         }else{
-            return regions.get(0);
+            return new Region();
         }
     }
 

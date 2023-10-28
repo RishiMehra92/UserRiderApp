@@ -9,9 +9,13 @@ public class Datum {
 
 
 
+    @SerializedName("is_socket")
+    @Expose
+    private Boolean is_socket = false;
     @SerializedName("user_name")
     @Expose
     private String userName;
+
     @SerializedName("country_code")
     @Expose
     private Integer countryCode;
@@ -232,5 +236,13 @@ public class Datum {
 
     public void setPopupData(PopupData popupData) {
         this.popupData = popupData;
+    }
+
+    public Boolean getIs_socket() {
+        return is_socket;
+    }
+
+    public void setIs_socket(Boolean is_socket) {
+        this.is_socket = is_socket;
     }
 }
