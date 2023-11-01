@@ -3658,9 +3658,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     if (response.code() == 400) {
                                         JSONObject mObj = new JSONObject(response.errorBody().string());
                                         if (mObj.getString("code").equals("NoRoute")) {
-                                            BottomSheetNoRegionDialog bottomSheetNoRegionDialog = new BottomSheetNoRegionDialog(mContext, HomeActivity.this);
-                                            bottomSheetNoRegionDialog.setCancelable(false);
-                                            bottomSheetNoRegionDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
+                                           // BottomSheetNoRegionDialog bottomSheetNoRegionDialog = new BottomSheetNoRegionDialog(mContext, HomeActivity.this);
+                                           // bottomSheetNoRegionDialog.setCancelable(false);
+                                          //  bottomSheetNoRegionDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
                                         } else {
                                             Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
                                         }
