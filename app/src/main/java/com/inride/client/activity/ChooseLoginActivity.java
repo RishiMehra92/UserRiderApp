@@ -19,6 +19,7 @@ import android.text.style.ForegroundColorSpan;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.Window;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.core.app.ActivityCompat;
@@ -54,6 +55,7 @@ public class ChooseLoginActivity extends BaseActivity {
     ShimmerFrameLayout shimmerImage;
     TextView tvComfort,tvSTerms;
     TextView tvSetUpProfile;
+    ImageView image_sample;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,6 +71,7 @@ public class ChooseLoginActivity extends BaseActivity {
         shimmerImage =   findViewById(R.id.shimmerImage);
         shimmerImage.startShimmer();
         termsofUse=findViewById(R.id.terms_of_use);
+        image_sample=findViewById(R.id.image_sample);
         image_setup=findViewById(R.id.image_setup);
         termsofUse.setPaintFlags(termsofUse.getPaintFlags() |   Paint.UNDERLINE_TEXT_FLAG);
         btnMobileNumber.setOnClickListener(new View.OnClickListener() {
@@ -246,6 +249,13 @@ public class ChooseLoginActivity extends BaseActivity {
                                             .error(R.color.grey_light_text)
                                             .placeholder(R.color.grey_light_text)
                                             .into(image_setup);
+                                    image_setup.setVisibility(View.GONE);
+                                    image_sample.setVisibility(View.VISIBLE);
+                                    Picasso.get()
+                                            .load(mDataOperatorParam.getString("param_value"))
+                                            .into(image_sample);
+
+
                                     tvComfort.setText(mDataOperatorParam.getString("comments"));
                                     tvSetUpProfile.setText(mDataOperatorParam.getString("label"));
                                 }else{

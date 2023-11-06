@@ -62,7 +62,16 @@
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:tag="@string/dont_touch_me"
-            android:visibility="visible" />
+            android:visibility="visible"></de.hdodenhof.circleimageview.CircleImageView>
+
+        <ImageView
+            android:id="@+id/image_sample"
+            android:visibility="gone"
+            android:layout_width="@dimen/_230sdp"
+            android:layout_height="@dimen/_230sdp"
+            android:layout_centerInParent="true"
+            android:scaleType="fitCenter"/>
+
     </RelativeLayout>
     <TextView
         android:layoutDirection="locale"

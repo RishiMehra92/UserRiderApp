@@ -661,7 +661,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         rr_becomeDriverView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://bee-ride.com/site/step1"));
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://web.in-ride.com/site/step1"));
                 startActivity(browserIntent);
             }
         });
