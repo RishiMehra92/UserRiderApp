@@ -42,7 +42,9 @@ import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.location.Address;
 import android.location.Criteria;
+import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationManager;
 import android.net.ConnectivityManager;
@@ -175,6 +177,7 @@ import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -202,7 +205,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private final static int ALL_PERMISSIONS_RESULT = 101;
     Context mContext = this;
     private GoogleMap mMap;
-    int previousZoomLevel = 14;
+    int previousZoomLevel = 16;
     TouchableMapFragment mapTouchFragment;
     boolean isFromMarkerClick = false;
 
@@ -2434,7 +2437,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
         LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
         mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
-        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 800, null);
+        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null);
 
         /*new Handler().postDelayed(new Runnable() {
             @Override
@@ -2472,7 +2475,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
         LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
         if(isPickUp){
-            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14));
+            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16));
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 800, null);
             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
             btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_location));
@@ -2559,7 +2562,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
         //mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
 
-        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 900, null);
+        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 900, null);
 
         mMap.getUiSettings().setMyLocationButtonEnabled(false);
         mMap.getUiSettings().setCompassEnabled(false);
@@ -2686,6 +2689,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if(llPlacePickerMain.getVisibility() == View.VISIBLE){
                     markerSadowImageView.setVisibility(View.GONE);
                     LatLng latLng = mMap.getCameraPosition().target;
+
                     callGetCityApiOnSetOnMap(latLng.latitude,latLng.longitude);
                     Utils.vibration(mContext);
                 }
@@ -3266,7 +3270,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         if (isOfferFareShow){
             //dialogOffer.dismiss();
-            bottomSheetDialog.dismiss();
+            if (bottomSheetDialog!=null){
+                bottomSheetDialog.dismiss();
+
+            }
             isOfferFareShow= false;
         }
         if(relativeFindDriver.getVisibility() == View.VISIBLE){
@@ -3452,7 +3459,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
 
                     LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
-                    mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 900, null);
+                    mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 900, null);
                     //mapFragment.getMapAsync(this);
                 } else {
                     Toast.makeText(mContext, "Unable to fetch your location", Toast.LENGTH_SHORT).show();
@@ -4814,7 +4821,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         poolMarkerOptionEnd.zIndex(2.0f);
         // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
         poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
-                getArriveTextBitmapSvg(mContext, "Arrived by "+time, 15)));
+                getArriveTextBitmapSvg(mContext, mContext.getString(R.string.arrived_by)+""+time, 15)));
 
         return map.addMarker(poolMarkerOptionEnd);
     }
@@ -5046,7 +5053,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private void callGetCityApiOnSetOnMap(Double selectedLat,Double selectLong) {
         selectedLatSetOnMap = selectedLat;
         selectedLongSetOnMap = selectLong;
-        shimmer_view_dialog.setVisibility(View.VISIBLE);
+
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -5087,21 +5094,52 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         String successResponse = gson.toJson(response.body());
                         shimmer_view_dialog.setVisibility(View.GONE);
                         if(response.body().getFlag() == 143){
-                            selectedPlaceSetOnMap = response.body().getToAddressName();
+
+                            if(isPickUp){
+
+                                Geocoder geocoder;
+                                List<Address> addresses;
+                                geocoder = new Geocoder(HomeActivity.this, Locale.getDefault());
+                                try {
+                                    addresses = geocoder.getFromLocation(selectedLat, selectLong, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
+                                String address = addresses.get(0).getAddressLine(0);
+                                selectedPlaceSetOnMap = address;
+
+                            }else{
+
+                                Geocoder geocoder;
+                                List<Address> addresses;
+                                geocoder = new Geocoder(HomeActivity.this, Locale.getDefault());
+                                try {
+                                    addresses = geocoder.getFromLocation(selectedLat, selectLong, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
+                                String address = addresses.get(0).getAddressLine(0);
+                                selectedPlaceSetOnMap = address;
+
+
+                            }
+
+
+
                             llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
                             llNoLocationOnSetOnMap.setVisibility(View.GONE);
                             if(isPickUp){
                                 markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
                                 String[] addressTitle = response.body().getToAddressName().split(",");
                                 // tvPlaceNameOnSetOnMap.setText(addressTitle[0]);
-                                tvPlaceNameOnSetOnMap.setText("Confirm Pickup Location");
-                                tvPlaceAddressOnSetOnMapText.setText("Pick up location");
+                                tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
+                                tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
                                 tvPlaceAddressOnSetOnMap.setText(response.body().getToAddressName());
                             }else{
                                 markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
                               //  tvPlaceNameOnSetOnMap.setText(response.body().getFromAddressName());
-                                tvPlaceNameOnSetOnMap.setText("Confirm DropOff Location");
-                                tvPlaceAddressOnSetOnMapText.setText("Destination");
+                                tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
+                                tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
                                 tvPlaceAddressOnSetOnMap.setText(response.body().getFromAddressName());
                             }
                         }else if(response.body().getFlag() == 151){

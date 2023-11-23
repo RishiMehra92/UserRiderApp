@@ -76,16 +76,16 @@
         </activity>
         <activity
             android:name="com.inride.client.activity.SelectCountryActivity"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.inride.client.activity.SessionExpiredActivity"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait" />
 
         <receiver
             android:name="com.inride.client.Hyper.receiver.CheckoutBroadcastReceiver"
-            android:exported="false" />
+            android:exported="true" />
 
         <activity
             android:name="com.inride.client.Hyper.activity.CustomUIActivity"
@@ -103,7 +103,7 @@
         </activity>
         <activity
             android:name="com.inride.client.TicketActivity"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait">
             <meta-data
                 android:name="android.app.lib_name"
@@ -112,11 +112,11 @@
         <activity
             android:name="com.inride.TicketListActivity"
             android:clearTaskOnLaunch="true"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait"></activity>
         <activity
             android:name="com.inride.client.TicketDetailsActivity"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait"></activity>
         <activity
             android:name="com.inride.client.Account.AccountActivity"
@@ -156,11 +156,11 @@
             android:name="com.inride.client.activity.HomeActivity"
             android:clearTaskOnLaunch="true"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.inride.client.activity.LoginActivity"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait" />
 
         <meta-data
@@ -169,8 +169,8 @@
 
         <activity
             android:name="com.inride.client.Account.EditAccountActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
+
+            android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
@@ -186,7 +186,7 @@
         <activity
             android:name="com.inride.client.Promotion.PromotionActivity"
             android:clearTaskOnLaunch="true"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
@@ -197,7 +197,7 @@
         <activity
             android:name="com.inride.client.RideHistory.RideTransactionsActivity"
             android:clearTaskOnLaunch="true"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.inride.client.activity.placepicker.PlacePickerActivity"
@@ -263,7 +263,7 @@
         <activity
             android:name="com.inride.client.activity.ArrvingDriverActivity"
             android:clearTaskOnLaunch="true"
-            android:exported="false"
+            android:exported="true"
             android:screenOrientation="portrait" />
         <activity
             android:name="com.inride.client.RideHistory.RideDetail.RideDetailActivity"

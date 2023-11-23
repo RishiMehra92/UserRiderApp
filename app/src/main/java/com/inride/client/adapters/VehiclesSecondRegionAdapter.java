@@ -108,7 +108,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 .into(holder.imageViewTab_new);
 
         holder.textViewVehicleName.setText(region.getRegionName());
-        holder.tvSeatsValue.setText(region.getMaxPeople()+" People");
+        holder.tvSeatsValue.setText(" "+region.getMaxPeople());
 
         holder.tvVehicleFare.setText(currency+" "+region.getMinFare()+"");
 
@@ -139,7 +139,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
             holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
             holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
           //  holder.imgTime.setVisibility(View.GONE);
-            holder.tvETA.setText("Busy");
+            holder.tvETA.setText(mContext.getString(R.string.busy));
             if (region.isSelected()) {
                 ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
 

@@ -1036,7 +1036,7 @@
 
     <!-- Schedule Rides -->
     <string name="select_a_pickup_date_and_time">حدد تاريخ ووقت الإنطلاق </string>
-    <string name="select">تحديد</string>
+    <string name="select">اختار</string>
     <string name="schedule_a_ride">جدولة رحلة</string>
     <string name="confirm_ride">تأكيد الرحلة</string>
     <string name="please_select_vehicle">من فضلك حدد مركبة</string>
@@ -1215,6 +1215,7 @@
     <string name="delete_account">حذف الحساب</string>
     <string name="legal">الشروط و الأحكام</string>
     <string name="add_card_mada">مدى</string>
+    <string name="add_location">إضافة الموقع المفضل</string>
     <string name="perm_contacts">%s تحتاج الوصول الى جهات الإتصال الخاصة بك</string>
     <string name="perm_contacts_rational">هذا الخيار سيمنحك الإمكانية لإضافة ارقام طوارئ. سنقوم بتخزين جهات الإتصال وذلك لخدمتكم بشكل أسرع</string>
     <string name="select_pickup_amp_drop_address">حدد عنوان الانطلاق والوصول</string>
@@ -1264,7 +1265,7 @@
     <string name="pay_with_stc">الدفع بواسطة STCPAY </string>
     <string name="add_more_option">إضافة المزيد</string>
 
-    <string name="delete_account_ask">هل تريد حذف حساب Bee الخاص بك بشكل دائم؟</string>
+    <string name="delete_account_ask">هل تريد حذف حساب ان رايد الخاص بك بشكل دائم؟</string>
     <string name="Now">الآن</string>
     <string name="confirm_location">تأكيد الاستلام</string>
     <string name="bee_not_available">النحل غير متوفر في هذه المنطقة</string>
@@ -1318,5 +1319,16 @@
     <string name="read_message">اقرأ الرساله</string>
     <string name="referral_rewards">مكافآت الإحالة</string>
     <string name="no_internet">لا يوجد اتصال بالإنترنت.</string>
+    <string name="english_gb">العربية(المملكة العربية سعودية)</string>
+    <string name="busy">مشغول</string>
+    <string name="arrived_by">" الوصول من قبل "</string>
+    <string name="offer_your_fare">عرض الأجرة الخاصة بك</string>
+    <string name="request_now">اطلب الان</string>
+    <string name="you_ll_lose_your_data_and_ride_n_history_from_inride_app">ستفقد جميع بياناتك وسجل الرحلات من تطبيق ان رايد</string>
+    <string name="conf_pickup_loc">تأكيد موقع الالتقاط</string>
+    <string name="pick_uploc">موقع الالتقاط</string>
+    <string name="cnf_drop">تأكيد موقع التسليم</string>
+    <string name="destination">حدد الوجهة</string>
+
 
 </resources>
