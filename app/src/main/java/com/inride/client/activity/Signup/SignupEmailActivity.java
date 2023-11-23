@@ -418,6 +418,8 @@ public class SignupEmailActivity extends BaseActivity {
                                 //Preferences.save(mContext, Constants.Map_Key, google_key);
                                 //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));
                                 Preferences.save(mContext, Constants.Is_login, "1");
+                                Preferences.save(mContext, Preferences.KEY_INVITE_MESSAGE, response.body().getData().getInvite_message());
+
                                 Preferences.saveBool(mContext, Preferences.KEY_IS_SOCKET, response.body().getData().getIs_socket());
                                 //Preferences.saveInt(mContext, Preferences.KEY_GENDER,response.body().getAutos().getGender());
                                 Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
@@ -576,6 +578,8 @@ public class SignupEmailActivity extends BaseActivity {
                             //Preferences.save(mContext, Constants.Map_Key, google_key);
                             //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));
                             Preferences.save(mContext, Constants.Is_login, "1");
+                            Preferences.save(mContext, Preferences.KEY_INVITE_MESSAGE, response.body().getData().getInvite_message());
+
                             Preferences.saveBool(mContext, Preferences.KEY_IS_SOCKET, response.body().getData().getIs_socket());
                             //Preferences.saveInt(mContext, Preferences.KEY_GENDER,response.body().getAutos().getGender());
                             Preferences.save(mContext, Preferences.USER_IMAGE,userImage);

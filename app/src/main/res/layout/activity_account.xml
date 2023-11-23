@@ -477,7 +477,7 @@
                                 android:layout_marginEnd="@dimen/_10sdp"
                                 android:layout_toStartOf="@+id/img_arrow"
                                 android:fontFamily="@font/ubermovetextregular"
-                                android:text="English - GB"
+                                android:text="@string/english_gb"
                                 android:layout_marginTop="@dimen/_3sdp"
                                 android:textColor="@color/editprofile"
                                 android:textDirection="locale"

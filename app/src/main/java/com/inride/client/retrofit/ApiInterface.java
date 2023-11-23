@@ -117,9 +117,7 @@ public interface ApiInterface {
     @POST("/get_current_city")
     Call<GetCurrenCityModel> getCurrentCity(@FieldMap Map<String, String> params);
 
-    @FormUrlEncoded
-    @POST("/get_current_city")
-    Call<JsonObject> getCurrentCitys(@FieldMap Map<String, String> params);
+
 
     @GET("maps/api/place/autocomplete/json")
     Call<JsonObject> getAutoCompleteApi(@Query("input") String input,

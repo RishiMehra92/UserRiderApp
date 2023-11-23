@@ -16,6 +16,18 @@ public class Datum {
     @Expose
     private String userName;
 
+    @SerializedName("invite_message")
+    @Expose
+    private String invite_message;
+
+    public String getInvite_message() {
+        return invite_message;
+    }
+
+    public void setInvite_message(String invite_message) {
+        this.invite_message = invite_message;
+    }
+
     @SerializedName("country_code")
     @Expose
     private Integer countryCode;

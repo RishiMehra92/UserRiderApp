@@ -104,19 +104,20 @@ public class PromotionDetailActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 String coupen = tvCouponCode.getText().toString();
+                String message =  Preferences.get(mContext, Preferences.KEY_INVITE_MESSAGE);
 
                 if (coupen != null && !coupen.equals("") && !coupen.equals("null")) {
                     Intent sendIntent = new Intent();
                     sendIntent.setAction(Intent.ACTION_SEND);
                     sendIntent.putExtra(Intent.EXTRA_TEXT,
-                            "Hey check out InRide app and use this coupon code to get discount  *"+coupen+"*  download at: https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID);
+                            ""+message);
                     sendIntent.setType("text/plain");
                     startActivity(sendIntent);
                 }else{
                     Intent sendIntent = new Intent();
                     sendIntent.setAction(Intent.ACTION_SEND);
                     sendIntent.putExtra(Intent.EXTRA_TEXT,
-                            "Hey check out InRide app  at: https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID);
+                           ""+ message);
                     sendIntent.setType("text/plain");
                     startActivity(sendIntent);
                 }
@@ -151,6 +152,9 @@ public class PromotionDetailActivity extends BaseActivity {
         });
 
         getCouponsAndPromotions();
+
+
+
     }
 
     private void getCouponsAndPromotions() {

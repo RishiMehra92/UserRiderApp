@@ -115,7 +115,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                 .into(holder.imageViewTab_new);
 
         holder.textViewVehicleName.setText(region.getRegionName());
-        holder.tvSeatsValue.setText(region.getMaxPeople()+" People");
+        holder.tvSeatsValue.setText(" "+region.getMaxPeople());
 
         holder.tvVehicleFare.setText(currency+" "+region.getMinFare()+"");
 
@@ -146,7 +146,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
             holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
             //  holder.imgTime.setVisibility(View.GONE);
-            holder.tvETA.setText("Busy");
+            holder.tvETA.setText(mContext.getString(R.string.busy));
             holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
             //  holder.relative_Shedow.setVisibility(View.VISIBLE);
             holder.imgSeat.setImageResource(R.drawable.ic_seat_new);

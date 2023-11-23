@@ -79,17 +79,19 @@
                         android:textSize="@dimen/_16sdp" />
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical"
+                        android:layoutDirection="locale"
                         android:layout_marginTop="@dimen/_5sdp"
-                        android:gravity="center_vertical"
+                        android:gravity="center_vertical|start"
                         android:orientation="horizontal">
 
                         <ImageView
                             android:id="@+id/imgTime"
                             android:layout_width="@dimen/_10sdp"
                             android:layout_height="@dimen/_10sdp"
+                            android:layoutDirection="locale"
                             android:src="@drawable/ic_time_pink_new">
 
                         </ImageView>
@@ -102,6 +104,7 @@
                             android:fontFamily="@font/ubermovetextregular"
                             android:gravity="center"
                             android:layoutDirection="locale"
+                            android:textDirection="locale"
                             android:textColor="@color/text_color"
                             android:textSize="@dimen/_12sdp"
                             android:visibility="visible"
@@ -112,6 +115,7 @@
                             android:layout_width="@dimen/_10sdp"
                             android:layout_height="@dimen/_10sdp"
                             android:layout_marginStart="6dp"
+                            android:layoutDirection="locale"
                             android:src="@drawable/ic_people_new">
 
                         </ImageView>
@@ -124,6 +128,7 @@
                             android:fontFamily="@font/ubermovetextregular"
                             android:gravity="center"
                             android:layoutDirection="locale"
+                            android:textDirection="locale"
                             android:text="4 seats"
                             android:textColor="@color/text_color"
                             android:textSize="@dimen/_12sdp"

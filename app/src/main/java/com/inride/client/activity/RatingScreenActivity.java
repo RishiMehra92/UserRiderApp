@@ -254,6 +254,10 @@ public class RatingScreenActivity extends BaseActivity {
                     @Override
                     public void onResponse(Call<ReasonListModel> call, Response<ReasonListModel> response) {
                         try {
+                            Gson gson = new Gson();
+                            String successResponse = gson.toJson(response.body());
+
+
                             if (response.body().getFlag() == 143) {
                                 mReasonModelList = (ArrayList<MoreReason>) response.body().getData().getMoreReasons();
                                 ratingReasonAdapter = new RatingReasonAdapter(mContext,mReasonModelList);

@@ -566,6 +566,7 @@
     <string name="saved_locations">Saved Location</string>
     <string name="saved_location">Save Location</string>
     <string name="add_location">Add Location</string>
+
     <string name="we_could_not_verify">Sorry, we could not verify through\nmissed call. Please try again.</string>
     <string name="selecting_a_pickup_spot">Selecting a pickup spot will save you time and make it easier to find your driver.</string>
     <string name="no_available_offers">No offers available yet!</string>
@@ -1338,6 +1339,8 @@
     <string name="activate_code">ACTIVATE CODE</string>
     <string name="add_promocode">Add Promocode</string>
     <string name="busy">Busy</string>
+    <string name="destination">Destination</string>
+
     <string name="confirm_destination">Confirm Destination</string>
     <string name="long_distance">Distance is too long</string>
     <string name="another_location">Please select another location.</string>
@@ -1429,6 +1432,9 @@
     <string name="get_free_ride">Get free rides</string>
     <string name="your_promotion">Your promotions</string>
     <string name="ride_issue">Ride issues</string>
+    <string name="conf_pickup_loc">Confirm Pickup Location</string>
+    <string name="pick_uploc">Pick up location</string>
+    <string name="cnf_drop">Confirm DropOff Location</string>
 
 
     <!--//hyper-->
@@ -1498,6 +1504,9 @@
     <string name="support_inbox">Support Inbox</string>
     <string name="read_message">Read message</string>
     <string name="referral_rewards">Referral Rewards</string>
+    <string name="english_gb">English - GB</string>
+    <string name="arrived_by">"Arrived by "</string>
+    <string name="you_ll_lose_your_data_and_ride_n_history_from_inride_app">You\'ll lose your data and ride \n history from InRide app.</string>
 
 
 </resources>

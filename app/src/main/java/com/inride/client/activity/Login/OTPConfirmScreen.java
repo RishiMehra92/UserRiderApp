@@ -403,6 +403,7 @@ public class OTPConfirmScreen extends BaseActivity {
                                 //Preferences.save(mContext, Constants.cityID, String.valueOf(cityID));
                                 Preferences.save(mContext, Constants.Is_login, "1");
                                 Preferences.saveBool(mContext, Preferences.KEY_IS_SOCKET, response.body().getData().getIs_socket());
+                                Preferences.save(mContext, Preferences.KEY_INVITE_MESSAGE, response.body().getData().getInvite_message());
                                 //Preferences.saveInt(mContext, Preferences.KEY_GENDER,response.body().getAutos().getGender());
                                 Preferences.save(mContext, Preferences.USER_IMAGE, userImage);
                                 Preferences.save(mContext, Preferences.USER_NAME, usreName);

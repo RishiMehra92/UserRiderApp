@@ -581,6 +581,7 @@
                                         android:layout_alignParentEnd="true"
                                         android:layout_centerVertical="true"
                                         android:layout_marginEnd="5dp"
+                                        android:visibility="gone"
                                         android:background="@drawable/button_base_background_white"
                                         android:orientation="horizontal">
                                         <ImageView

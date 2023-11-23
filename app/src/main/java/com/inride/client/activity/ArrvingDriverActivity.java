@@ -2228,7 +2228,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions.anchor(0.5f, 0.5f);
         markerOptions.zIndex(2.0f);
         markerOptions.icon(BitmapDescriptorFactory.fromBitmap(
-                getArriveTextBitmapSvg(mContext, "Arrived by "+Time_toReac+" min", 15)));
+                getArriveTextBitmapSvg(mContext, mContext.getString(R.string.arrived_by)+" "+Time_toReac+mContext.getString(R.string.mins), 15)));
         // markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_destination_marler));
         return map.addMarker(markerOptions);
     }
