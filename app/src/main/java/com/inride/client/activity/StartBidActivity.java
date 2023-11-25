@@ -149,7 +149,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
-RelativeLayout relativeLayoutConfirmRequest;
+    RelativeLayout relativeLayoutConfirmRequest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -281,6 +281,8 @@ RelativeLayout relativeLayoutConfirmRequest;
             isFromFindDriver = getIntent().getBooleanExtra("isFromFindDriver",false);
             rideTime = getIntent().getStringExtra("ride_time");
             driverEta = getIntent().getStringExtra("driver_eta_time");
+            Preferences.save(mContext,Preferences.DRIVER_ETA, rideTime);
+            Preferences.save(mContext,Preferences.RIDE_TIME, driverEta);
             String timer = Preferences.get(mContext, Preferences.SESSION_TIMER);
             initialTimer = Integer.valueOf(timer);
             isGetMoreDriverVisibleTimerCountDown=  initialTimer;
@@ -378,10 +380,12 @@ RelativeLayout relativeLayoutConfirmRequest;
         mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16));
+        String timeRide  =  Preferences.get(mContext,Preferences.DRIVER_ETA);
+        String driverETA  =  Preferences.get(mContext,Preferences.RIDE_TIME);
 
-        addCustomerMarker(addCustomerPointB(mMap,new LatLng(destinationLatitude,destinationLongitude),rideTime));
+        addCustomerMarker(addCustomerPointB(mMap,new LatLng(destinationLatitude,destinationLongitude),timeRide));
 
-        addCustomerMarker(addCustomerPointA(mMap,new LatLng(sourceLatitude,sourceLongitude),driverEta));
+        addCustomerMarker(addCustomerPointA(mMap,new LatLng(sourceLatitude,sourceLongitude),driverETA));
 
 
     }
@@ -495,8 +499,8 @@ RelativeLayout relativeLayoutConfirmRequest;
     @Override
     protected void onResume() {
         super.onResume();
-      //  mReciever = new MyInternetReceiver(this);
-      //  broadcastIntent();
+        //  mReciever = new MyInternetReceiver(this);
+        //  broadcastIntent();
         if (isDriverListShow){
             progressindicator.animate().start();
         }
@@ -823,7 +827,7 @@ RelativeLayout relativeLayoutConfirmRequest;
 
                 }
             }
-        }, 3000);
+        }, 5000);
 
         relative.setVisibility(View.GONE);
         getMoreOfferDialog = new Dialog(mContext, R.style.Theme_DialogNew);
@@ -849,9 +853,12 @@ RelativeLayout relativeLayoutConfirmRequest;
                     //  getMoreOfferDialog.cancel();
                     callCancelRequest(5);
                     // relative.setVisibility(View.VISIBLE);
-                    mMap.setPadding(150, 290, 150, 600);
-                    Log.e("Google-Animater", "11");
-                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                    if (mMap!=null){
+                        mMap.setPadding(150, 290, 150, 600);
+                        Log.e("Google-Animater", "11");
+                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+
+                    }
                 }else{
                     Toast.makeText(mContext, "No Internet Connection", Toast.LENGTH_SHORT).show();
 
@@ -1136,7 +1143,10 @@ RelativeLayout relativeLayoutConfirmRequest;
             mapRipple.stopRippleMapAnimation();
         }
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
-        mapRipple = new MapRipple(mMap, currentLocation, mContext);
+        if (mMap!=null){
+            mapRipple = new MapRipple(mMap, currentLocation, mContext);
+
+        }
         mapRipple.withNumberOfRipples(2);
         mapRipple.withFillColor(getColor(R.color.light_pink_new));
         mapRipple.withStrokeColor(getColor(R.color.light_pink_new));
@@ -1276,20 +1286,23 @@ RelativeLayout relativeLayoutConfirmRequest;
                                                 if (pathToDropLocationPolyline != null) {
                                                     pathToDropLocationPolyline.remove();
                                                 }
-                                                pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+                                                if (mMap!=null) {
+                                                    pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+                                                }
+
 
                                                 builder = new LatLngBounds.Builder();
                                                 builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
                                                 int bottom = 50;
-                                                mMap.setPadding(150, 290, 150, bottom);
-
-                                                Log.e("Google-Animater", "11");
-                                                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
-                                                mMap.getUiSettings().setAllGesturesEnabled(false);
-                                                mMap.getUiSettings().setZoomControlsEnabled(false);
-                                                mMap.getUiSettings().setZoomGesturesEnabled(false);
-
+                                                if (mMap!=null) {
+                                                    mMap.setPadding(150, 290, 150, bottom);
+                                                    Log.e("Google-Animater", "11");
+                                                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                                                    mMap.getUiSettings().setAllGesturesEnabled(false);
+                                                    mMap.getUiSettings().setZoomControlsEnabled(false);
+                                                    mMap.getUiSettings().setZoomGesturesEnabled(false);
+                                                }
                                             } catch (Exception e) {
                                                 e.printStackTrace();
                                             }
@@ -1329,14 +1342,24 @@ RelativeLayout relativeLayoutConfirmRequest;
        /* poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
                 getArriveTextBitmap(
                         StartBidActivity.this, "Arrived by "+time, 15))); */
-        if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
+
+       /* if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
             poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, "B", 12)));
 
         }else{
             poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
                     getArriveTextBitmapSvg(
                             StartBidActivity.this, "Arrived by "+time, 15)));
-        }
+        }*/
+
+
+
+
+
+
+        poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
+                getArriveTextBitmapSvg(
+                        StartBidActivity.this, "Arrived by "+time, 15)));
 
 
         return map.addMarker(poolMarkerOptionEnd);
@@ -1347,12 +1370,14 @@ RelativeLayout relativeLayoutConfirmRequest;
         poolMarkerOptionStart.title("Pickup location");
         poolMarkerOptionStart.position(latLng);
         poolMarkerOptionStart.zIndex(2.0f);
+
         //  poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 12)));
-        if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
+       /* if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
             poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, "A", 12)));
         }else{
             poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(time)));
-        }
+        }*/
+        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(time)));
 
 
         return map.addMarker(poolMarkerOptionStart);

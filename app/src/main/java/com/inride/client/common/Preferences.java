@@ -64,6 +64,8 @@ public class Preferences {
     public static String LAST_ENGAGEMENT_DATA = "LAST_ENGAGEMENT_DATA";
     public static String LAST_RIDE_DATA = "LAST_RIDE_DATA";
     public static String LAST_SESSION_DATA = "LAST_SESSION_ID";
+    public static String DRIVER_ETA = "DRIVER_ETA";
+    public static String RIDE_TIME = "RIDE_TIME";
     public static String KEY_IS_SOURCE_LOCATION_EDIT = "KEY_IS_SOURCE_LOCATION_EDIT";
     public static String KEY_IS_DEST_LOCATION_EDIT = "KEY_IS_DEST_LOCATION_EDIT";
     public static String KEY_IS_SOCKET = "KEY_IS_SOCKET";
