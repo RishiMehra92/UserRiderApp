@@ -1389,7 +1389,7 @@
     <string name="profile_updated">Profile has been updated</string>
     <string name="verify_email_message">We\'ll send an email to verify your address.</string>
 
-    <string name="verify_email_message_success">We sent an email to verify this address. Please check your inbox.</string>
+    <string name="verify_email_message_success">We have sent you an email.please check your inbox and verify.</string>
     <string name="edit_profile">Edit Profile</string>
 
     <string name="fullname">Full Name</string>

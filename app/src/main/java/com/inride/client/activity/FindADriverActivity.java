@@ -784,8 +784,9 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
 
                                 changeTimeInMarkerRegion(response.body().getRegions(),0);
 
-                                Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                                        R.drawable.ic_car_marker);
+                               /* Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                                        R.drawable.ic_car_marker);*/
+                                Bitmap bmp = null;
 
                                 if (mDriverList!= null && mDriverList.size() == 0) {
                                     mDriverList = (ArrayList<Driver>) response.body().getDrivers();
@@ -1041,8 +1042,9 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
     public void updateDriverMarker(){
         if(vehiclesRegionAdapter != null){
             com.inride.client.Models.regionfare.Region selectedRegion = vehiclesRegionAdapter.getSelectedRegion();
-            Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
-                    R.drawable.ic_car_marker);
+          /*  Bitmap bmp = BitmapFactory.decodeResource(mContext.getResources(),
+                    R.drawable.ic_car_marker);*/
+            Bitmap bmp = null;
 
             if(mDriverList.size()>0 && selectedRegion.getRegionName() != null){
                 for (int i = 0; i < mDriverList.size(); i++) {

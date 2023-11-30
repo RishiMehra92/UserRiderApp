@@ -39,6 +39,7 @@ public class Preferences {
     public static String Support_Email = "Support_Email";
     public static String Support_Chat = "support_chat";
     public static String CURRENCY = "CURRENCY";
+    public static String SharingUrl = "SharingUrl";
     public static String BID_MESAGE = "BID_MESAGE";
     public static String CANCELATION_REASON = "CANCELATION_REASON";
     public static String CANCELATION_TIME = "CANCELATION_TIME";

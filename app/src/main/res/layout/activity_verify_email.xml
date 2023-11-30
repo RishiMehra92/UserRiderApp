@@ -44,7 +44,7 @@
                 android:inputType="text|textNoSuggestions"
                 android:maxLines="1"
                 android:paddingStart="@dimen/_15sdp"
-android:visibility="gone"
+                android:visibility="gone"
                 android:singleLine="true"
                 android:textColor="@color/black"
                 android:textColorHint="@color/greyText"
@@ -112,7 +112,7 @@ android:visibility="gone"
                 android:visibility="visible" />
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
@@ -123,7 +123,7 @@ android:visibility="gone"
         </LinearLayout>
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tvWeSent"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -131,6 +131,29 @@ android:visibility="gone"
             android:fontFamily="@font/ubermovetextregular"
             android:text="@string/verify_email_message"
             android:textColor="@color/editprofile"
+            android:textSize="@dimen/_14sdp" />
+        <TextView
+            android:layoutDirection="locale"
+            android:id="@+id/tvdontReceived"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:visibility="gone"
+            android:fontFamily="@font/ubermovetextregular"
+            android:text="Didn’t receive email? "
+            android:textColor="@color/editprofile"
+            android:textSize="@dimen/_14sdp" />
+        <TextView
+            android:layoutDirection="locale"
+            android:id="@+id/tc_sendAgain"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:visibility="gone"
+            android:fontFamily="@font/ubermovetextregular"
+            android:text="Send again"
+            android:padding="5dp"
+            android:textColor="@color/greennew"
             android:textSize="@dimen/_14sdp" />
 
 
@@ -168,4 +191,44 @@ android:visibility="gone"
         android:layout_gravity="center"
         android:theme="@style/progressBarBlue"
         />
+
+    <RelativeLayout
+        android:id="@+id/llNoRegionFound"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_centerHorizontal="true"
+        android:layout_gravity="top"
+        android:layout_marginLeft="@dimen/_10sdp"
+        android:layout_marginRight="@dimen/_10sdp"
+        android:layout_alignParentBottom="true"
+        android:layout_marginBottom="@dimen/_15sdp"
+        android:visibility="gone"
+        app:layout_anchorGravity="top">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:paddingStart="@dimen/_15sdp"
+            android:paddingEnd="@dimen/_15sdp"
+            android:paddingTop="@dimen/_5sdp"
+            android:paddingBottom="@dimen/_5sdp"
+            android:background="@drawable/rounded_dialog_black"
+            android:orientation="vertical">
+
+            <TextView
+                android:layoutDirection="locale"
+                android:id="@+id/messagge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:gravity="center"
+                android:maxLines="1"
+                android:textColor="@color/white"
+                android:textSize="18dp"
+                android:text="A new email sent"
+                android:fontFamily="@font/ubermovetextregular" />
+
+        </LinearLayout>
+
+    </RelativeLayout>
 </RelativeLayout>

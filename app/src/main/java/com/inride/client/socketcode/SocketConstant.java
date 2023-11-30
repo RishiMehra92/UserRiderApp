@@ -3,7 +3,7 @@ package com.inride.client.socketcode;
 
 public class SocketConstant {
    // public static final String SERVER_URL = "http://live.riyadhappdev.com:5009/";
-    public static final String SERVER_URL = "https://live.in-ride.com:5009/";
+    public static final String SERVER_URL = "http://live.in-ride.com:5009";
     public static final String CHANNEL_NAME_WHILE_RIDE = "update_customer_ride_location";
     public static final String CHANNEL_NAME = "update_driver_location";
     public static final String CHANNEL_NAME_SEND_MESSAGE  = "send_message";

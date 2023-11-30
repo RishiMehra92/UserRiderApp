@@ -16,6 +16,10 @@ public class Data {
     @SerializedName("mapKey")
     @Expose
     private String mapKey;
+
+    @SerializedName("sharingUrl")
+    @Expose
+    private String sharingUrl;
     @SerializedName("cityData")
     @Expose
     private CityData cityData;
@@ -30,6 +34,14 @@ public class Data {
     @SerializedName("regionImages")
     @Expose
     private List<RegionImage> regionImages;
+
+    public String getSharingUrl() {
+        return sharingUrl;
+    }
+
+    public void setSharingUrl(String sharingUrl) {
+        this.sharingUrl = sharingUrl;
+    }
 
     public Cancellation_alert getCancellation_alert() {
         return cancellation_alert;

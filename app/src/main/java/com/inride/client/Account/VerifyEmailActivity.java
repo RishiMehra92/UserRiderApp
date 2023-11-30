@@ -2,8 +2,11 @@ package com.inride.client.Account;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.IntentFilter;
+import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.text.Editable;
@@ -21,6 +24,7 @@ import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.Gson;
 
@@ -43,8 +47,9 @@ import retrofit2.Response;
 
 public class VerifyEmailActivity extends BaseActivity {
     RelativeLayout imageViewBack;
+    RelativeLayout llNoRegionFound;
     TextInputEditText et_Email;
-    TextView tvWeSent;
+    TextView tvWeSent,tvdontReceived,tc_sendAgain;
     LinearLayout ll_verifiedMail_View;
     TextView btn_verify;
     String CurrentMail="";
@@ -78,8 +83,11 @@ public class VerifyEmailActivity extends BaseActivity {
         et_Email = findViewById(R.id.et_Email);
         imgCross = findViewById(R.id.imgCross);
         relEmail = findViewById(R.id.relEmail);
+        llNoRegionFound = findViewById(R.id.llNoRegionFound);
 
         tvWeSent = findViewById(R.id.tvWeSent);
+        tvdontReceived = findViewById(R.id.tvdontReceived);
+        tc_sendAgain = findViewById(R.id.tc_sendAgain);
         ll_verifiedMail_View = findViewById(R.id.ll_verifiedMail_View);
         String userEmail =  Preferences.get(this, Preferences.USER_EMAIL);
 
@@ -132,12 +140,16 @@ public class VerifyEmailActivity extends BaseActivity {
                         btn_verify.setVisibility(View.VISIBLE);
                         tvWeSent.setText(R.string.verify_email_message);
                         tvWeSent.setVisibility(View.VISIBLE);
+                        tvdontReceived.setVisibility(View.GONE);
+                        tc_sendAgain.setVisibility(View.GONE);
                         relEmail.setBackground(ContextCompat.getDrawable(VerifyEmailActivity.this, R.drawable.bg_edittext_border_color) );
                     }else{
                         ll_verifiedMail_View.setVisibility(View.GONE);
                         btn_verify.setVisibility(View.GONE);
                         tvWeSent.setText(R.string.please_enter_valid_email_id);
                         tvWeSent.setVisibility(View.VISIBLE);
+                        tvdontReceived.setVisibility(View.GONE);
+                        tc_sendAgain.setVisibility(View.GONE);
                         relEmail.setBackground(ContextCompat.getDrawable(VerifyEmailActivity.this, R.drawable.bg_edittext_border_color_red) );
                     }
 
@@ -187,10 +199,28 @@ public class VerifyEmailActivity extends BaseActivity {
                 String mailID= et_Email.getText().toString();
                 boolean isMail = isValidEmail(mailID);
                 if (isMail){
-                    sendVerifyEmail(VerifyEmailActivity.this,mailID);
+                    sendVerifyEmail(VerifyEmailActivity.this,mailID,"0");
                     relEmail.setBackground(ContextCompat.getDrawable(VerifyEmailActivity.this, R.drawable.bg_edittext_border_color) );
                 }else{
                     tvWeSent.setText(R.string.please_enter_valid_email_id);
+                    tvdontReceived.setVisibility(View.GONE);
+                    tc_sendAgain.setVisibility(View.GONE);
+                    relEmail.setBackground(ContextCompat.getDrawable(VerifyEmailActivity.this, R.drawable.bg_edittext_border_color_red) );
+
+                }
+            }
+        });  tc_sendAgain.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                String mailID= et_Email.getText().toString();
+                boolean isMail = isValidEmail(mailID);
+                if (isMail){
+                    sendVerifyEmail(VerifyEmailActivity.this,mailID,"1");
+                    relEmail.setBackground(ContextCompat.getDrawable(VerifyEmailActivity.this, R.drawable.bg_edittext_border_color) );
+                }else{
+                    tvWeSent.setText(R.string.please_enter_valid_email_id);
+                    tvdontReceived.setVisibility(View.GONE);
+                    tc_sendAgain.setVisibility(View.GONE);
                     relEmail.setBackground(ContextCompat.getDrawable(VerifyEmailActivity.this, R.drawable.bg_edittext_border_color_red) );
 
                 }
@@ -200,7 +230,7 @@ public class VerifyEmailActivity extends BaseActivity {
     public static boolean isValidEmail(CharSequence target) {
         return (!TextUtils.isEmpty(target) && Patterns.EMAIL_ADDRESS.matcher(target).matches());
     }
-    public void sendVerifyEmail(final Activity activity, String mailID) {
+    public void sendVerifyEmail(final Activity activity, String mailID,String type) {
 
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -222,15 +252,32 @@ public class VerifyEmailActivity extends BaseActivity {
                         Gson gson = new Gson();
                         String successResponse = gson.toJson(response.body());
                         Log.i("Verifyparams", "" + successResponse);
-                         if (response.isSuccessful()) {
+                        if (response.isSuccessful()) {
                             tvWeSent.setText(R.string.verify_email_message_success);
                             tvWeSent.setVisibility(View.VISIBLE);
                             ll_verifiedMail_View.setVisibility(View.GONE);
+                            btn_verify.setVisibility(View.GONE);
                             Preferences.save(VerifyEmailActivity.this, Preferences.EmailVerify,"0");
-                        }else{
-                             Toast.makeText(activity,  "Error while we sent the email", Toast.LENGTH_SHORT).show();
 
-                         }
+                            tvdontReceived.setVisibility(View.VISIBLE);
+                            tc_sendAgain.setVisibility(View.VISIBLE);
+
+                            if (type.equalsIgnoreCase("1")){
+                                if (llNoRegionFound.getVisibility()!=View.VISIBLE){
+                                    llNoRegionFound.setVisibility(View.VISIBLE);
+                                    llNoRegionFound.postDelayed(new Runnable() {
+                                        public void run() {
+                                            llNoRegionFound.setVisibility(View.GONE);
+                                        }
+                                    }, 3000);
+
+                                }
+                            }
+
+                        }else{
+                            Toast.makeText(activity,  "Error while we sent the email", Toast.LENGTH_SHORT).show();
+
+                        }
                     }
                     @Override
                     public void onFailure(Call<LogouResponse> call, Throwable t) {
@@ -248,4 +295,5 @@ public class VerifyEmailActivity extends BaseActivity {
         }
 
     }
+
 }

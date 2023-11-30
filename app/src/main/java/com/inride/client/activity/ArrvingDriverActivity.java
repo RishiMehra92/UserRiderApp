@@ -503,11 +503,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             @Override
             public void onClick(View view) {
                 try {
+
+                   String url =  Preferences.get(mContext,Preferences.SharingUrl);
+
                     Intent shareIntent = new Intent(Intent.ACTION_SEND);
                     shareIntent.setType("text/plain");
                     shareIntent.putExtra(Intent.EXTRA_SUBJECT, "InRide");
-                    String shareMessage= "\nLet me recommend you this application\n\n";
-                    shareMessage = shareMessage + "https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID +"\n\n";
+                    String shareMessage= url;
+                  //  shareMessage = shareMessage + "https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID +"\n\n";
                     shareIntent.putExtra(Intent.EXTRA_TEXT, shareMessage);
                     startActivity(Intent.createChooser(shareIntent, "choose one"));
                 } catch(Exception e) {
@@ -637,10 +640,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         rr_shareRideDetails.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                String url =  Preferences.get(mContext,Preferences.SharingUrl);
+
                 Intent sendIntent = new Intent();
                 sendIntent.setAction(Intent.ACTION_SEND);
-                sendIntent.putExtra(Intent.EXTRA_TEXT,
-                        "Hey check out InRide app at: https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID);
+                sendIntent.putExtra(Intent.EXTRA_TEXT, url+engagementID);
                 sendIntent.setType("text/plain");
                 startActivity(sendIntent);
             }
