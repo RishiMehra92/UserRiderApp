@@ -85,6 +85,10 @@ public interface ApiInterface {
     Call<VerifyOTPResponse> loginUsingAccessToken(@FieldMap HashMap<String, String> params);
 
     @FormUrlEncoded
+    @POST("/v8/customer/login_using_access_token")
+    Call<JsonObject> loginUsingAccessTokens(@FieldMap HashMap<String, String> params);
+
+    @FormUrlEncoded
     @POST("/get_current_user_status")
     Call<RideStatusResponse> getUserCurrentStatus(@FieldMap HashMap<String, String> params);
 

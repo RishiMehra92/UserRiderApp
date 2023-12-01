@@ -110,6 +110,18 @@ public class UserCurrentStatus {
     private Integer customer_vat;
 
 
+    @SerializedName("activeBids")
+    @Expose
+    private List<ActiveBid> activeBids;
+
+    public List<ActiveBid> getActiveBids() {
+        return activeBids;
+    }
+
+    public void setActiveBids(List<ActiveBid> activeBids) {
+        this.activeBids = activeBids;
+    }
+
     public Integer getCustomer_vat() {
         return customer_vat;
     }

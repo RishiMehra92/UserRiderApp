@@ -3103,6 +3103,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     recyclerMenuList.setAdapter(menuListAdapter);
                                 }
                                 Preferences.save(mContext,Preferences.CURRENCY,response.body().getData().getCityData().getCurrency());
+                                Preferences.save(mContext,Preferences.SharingUrl,response.body().getData().getSharingUrl());
                                 Gson gson = new Gson();
                                 String bidMessage = gson.toJson(response.body().getData().getBiddingText());
                                 Preferences.save(mContext,Preferences.BID_MESAGE, bidMessage);
@@ -3840,6 +3841,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             try {
                                 if (response.body().getFlag() == 200) {
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
+                                    Log.i("HistoryICn", "" +response.body().getDrivers().get(0).getHistoryIcon());
 
 // amn cashback
                                     if (response.body().getCashback() != null) {

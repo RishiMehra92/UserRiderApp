@@ -140,6 +140,7 @@ public class RideCancellationActivity extends BaseActivity {
 					if ("".equalsIgnoreCase(cancelReasonsStr)) {
 						Toast.makeText(RideCancellationActivity.this, getString(R.string.please_select_one_reason), Toast.LENGTH_SHORT).show();
 					} else {
+
 						cancelRideAPI(RideCancellationActivity.this, cancelReasonsStr, "");
 					}
 				}
@@ -296,6 +297,7 @@ public class RideCancellationActivity extends BaseActivity {
 		if (MyApplication.getInstance().isOnline()) {
 			try {
 				String access_token =    Preferences.get(this, Preferences.ACCESS_TOKEN);
+				buttonCancelRide.setText("");
 				pdLoading.setVisibility(View.VISIBLE);
 				HashMap<String, String> params = new HashMap<>();
 				params.put("access_token", access_token);
@@ -307,7 +309,7 @@ public class RideCancellationActivity extends BaseActivity {
 				resultCall.enqueue(new Callback<SettleUserDebt>() {
 					@Override
 					public void onResponse(Call<SettleUserDebt> call, Response<SettleUserDebt> response) {
-						pdLoading.setVisibility(View.GONE);
+
 						Gson gson = new Gson();
 						String successResponse = gson.toJson(response.body());
 						Log.i("OTPparams", "" + successResponse);
@@ -316,6 +318,7 @@ public class RideCancellationActivity extends BaseActivity {
 							JSONObject jObj = new JSONObject(successResponse);
 							flag = jObj.getInt("flag");
 							if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
+								pdLoading.setVisibility(View.GONE);
 								Toast.makeText(activity, "Something went wrong", Toast.LENGTH_SHORT).show();
 							} else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
 								//Toast.makeText(mContext, "Ride has been cancelled", Toast.LENGTH_SHORT).show();
@@ -323,33 +326,42 @@ public class RideCancellationActivity extends BaseActivity {
 								in.putExtra("RideCancel","Yes");
 								startActivity(in);
 								finishAffinity();
+								pdLoading.setVisibility(View.GONE);
 							} else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
 									response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-
+								buttonCancelRide.setText(getString(R.string.cancel_ride));
+								pdLoading.setVisibility(View.GONE);
 								com.inride.client.Utils.Utils.logoutUser(mContext, RideCancellationActivity.this);
 							}
 							else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
+								buttonCancelRide.setText(getString(R.string.cancel_ride));
 								somethingWentWrongDialog();
+								pdLoading.setVisibility(View.GONE);
 							}
 							else {
 								Intent in = new Intent(mContext, HomeActivity.class);
 								startActivity(in);
 								finishAffinity();
 								in.putExtra("RideCancel","Yes");
+								pdLoading.setVisibility(View.GONE);
 							}
 						} catch (JSONException e) {
 							e.printStackTrace();
+							pdLoading.setVisibility(View.GONE);
 						}
 					}
 					@Override
 					public void onFailure(Call<SettleUserDebt> call, Throwable t) {
 						pdLoading.setVisibility(View.GONE);
+						buttonCancelRide.setText(getString(R.string.cancel_ride));
+
 						somethingWentWrongDialog();	}
 				});
 			}
 			catch (Exception e) {
 				e.printStackTrace();
+				buttonCancelRide.setText(getString(R.string.cancel_ride));
+
 				Toast.makeText(mContext, "Exception", Toast.LENGTH_SHORT).show();
 			}
 		}

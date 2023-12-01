@@ -25,15 +25,18 @@ import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -53,6 +56,7 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -65,6 +69,7 @@ import com.inride.client.Models.RideResponse.LastEngagementInfo;
 import com.inride.client.Models.RideResponse.LastRide;
 import com.inride.client.Models.RideResponse.RideStatusResponse;
 import com.inride.client.Models.startbid.RideRequestDriverList;
+import com.inride.client.Models.verifyOTP.ActiveBid;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.R;
 import com.inride.client.Utils.ASSL;
@@ -75,7 +80,6 @@ import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.receiver.MyInternetReceiver;
-import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -137,6 +141,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     int initialTimer = 0;
     Dialog getMoreOfferDialog;
     UserCurrentStatus userCurrentStatus;
+    ArrayList<ActiveBid> activeBid = new ArrayList<>();
 
     String rideTime,driverEta;
 
@@ -149,7 +154,17 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
-RelativeLayout relativeLayoutConfirmRequest;
+    RelativeLayout relativeLayoutConfirmRequest;
+
+
+    LinearLayout ll_onlineStatus;
+    CoordinatorLayout coord_Offline;
+    ConstraintLayout slidingLayoutSafty ;
+    BottomSheetBehavior bottomSheetBehaviorChangeStatus ;
+    TextView btn_ok;
+    TextView btnBack;
+    ProgressBar progressChangeStatus;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -160,6 +175,10 @@ RelativeLayout relativeLayoutConfirmRequest;
         relativeLayoutConfirmRequest =  findViewById(R.id.relativeLayoutConfirmRequest);
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
+
+        //bottom sheet
+
+
         mapFragment.getMapAsync(this);
         timerDriver = new Timer();
 
@@ -196,6 +215,7 @@ RelativeLayout relativeLayoutConfirmRequest;
             }.getType());
 
             sourceLatitude = userCurrentStatus.getLatitude();
+            activeBid = (ArrayList<ActiveBid>) userCurrentStatus.getActiveBids();
             sourceLongitude = userCurrentStatus.getLongitude();
             destinationLatitude = userCurrentStatus.getOpDropLatitude();
             destinationLongitude = userCurrentStatus.getOpDropLongitude();
@@ -232,35 +252,66 @@ RelativeLayout relativeLayoutConfirmRequest;
             else  if(userCurrentStatus.getFlag() == 105){
 
 
-                if(getIntent().getBooleanExtra("fromStartBid",false) &&  getIntent().getStringExtra("messageJson") != null) {
-                    try{
-                        JSONObject jObj = new JSONObject(getIntent().getStringExtra("messageJson"));
-                        if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
-                            RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
-                            rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
-                            rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));
-                            rideRequestDriverList.setDriverName(jObj.getString("driver_name"));
-                            rideRequestDriverList.setPickupDistance(jObj.getString("farFrom_pickup_distance"));
-                            rideRequestDriverList.setPickupTime(jObj.getString("farFrom_pickup_time"));
-                            rideRequestDriverList.setDriverTimer(jObj.getInt("driverTimer"));
-                            rideRequestDriverList.setDriverActualTimer(jObj.getInt("driverTimer"));
-                            rideRequestDriverList.setModel(jObj.getString("model"));
-                            rideRequestDriverList.setBrand(jObj.getString("brand"));
-                            rideRequestDriverList.setRating(jObj.getDouble("rating"));
-                            rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
-                            rideRequestDriverList.setYear(jObj.getInt("year"));
+                    if(getIntent().getBooleanExtra("fromStartBid",false)
+                            &&  getIntent().getStringExtra("messageJson") != null) {
+                        try{
+                            JSONObject jObj = new JSONObject(getIntent().getStringExtra("messageJson"));
+                            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                                RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
+                                rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
+                                rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));
+                                rideRequestDriverList.setDriverName(jObj.getString("driver_name"));
+                                rideRequestDriverList.setPickupDistance(jObj.getString("farFrom_pickup_distance"));
+                                rideRequestDriverList.setPickupTime(jObj.getString("farFrom_pickup_time"));
+                                rideRequestDriverList.setDriverTimer(jObj.getInt("driverTimer"));
+                                rideRequestDriverList.setDriverActualTimer(jObj.getInt("driverTimer"));
+                                rideRequestDriverList.setModel(jObj.getString("model"));
+                                rideRequestDriverList.setBrand(jObj.getString("brand"));
+                                rideRequestDriverList.setRating(jObj.getDouble("rating"));
+                                rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
+                                rideRequestDriverList.setYear(jObj.getInt("year"));
 
-                            if (jObj.getDouble("driver_fare") == enteredAmount){
-                                rideRequestDriverList.setSamePrice(true);
+                                if (jObj.getDouble("driver_fare") == enteredAmount){
+                                    rideRequestDriverList.setSamePrice(true);
+                                }
+
+                                rideRequestDriverLists.add(0,rideRequestDriverList);
+                            }
+                        }catch (Exception e){
+                            e.printStackTrace();
+                        }
+                    }else if (activeBid.size()>0){
+
+                        for (int i = 0; i <activeBid.size() ; i++) {
+
+                            String notification_tag = activeBid.get(i).getNotificationLog();
+                            try{
+                                JSONObject jObj = new JSONObject(notification_tag);
+                                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                                    RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
+                                    rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
+                                    rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));
+                                    rideRequestDriverList.setDriverName(jObj.getString("driver_name"));
+                                    rideRequestDriverList.setPickupDistance(jObj.getString("farFrom_pickup_distance"));
+                                    rideRequestDriverList.setPickupTime(jObj.getString("farFrom_pickup_time"));
+                                    rideRequestDriverList.setDriverTimer(activeBid.get(i).getSessionStarted());
+                                    rideRequestDriverList.setDriverActualTimer(jObj.getInt("driverTimer"));
+                                    rideRequestDriverList.setModel(jObj.getString("model"));
+                                    rideRequestDriverList.setBrand(jObj.getString("brand"));
+                                    rideRequestDriverList.setRating(jObj.getDouble("rating"));
+                                    rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
+                                    rideRequestDriverList.setYear(jObj.getInt("year"));
+                                    if (jObj.getDouble("driver_fare") == enteredAmount){
+                                        rideRequestDriverList.setSamePrice(true);
+                                    }
+                                    rideRequestDriverLists.add(0,rideRequestDriverList);
+                                }
+                            }catch (Exception e){
+                                e.printStackTrace();
                             }
 
-                            rideRequestDriverLists.add(0,rideRequestDriverList);
                         }
-                    }catch (Exception e){
-                        e.printStackTrace();
                     }
-                }
-
                 displayDriverDialog();
             }
         }else{
@@ -281,6 +332,8 @@ RelativeLayout relativeLayoutConfirmRequest;
             isFromFindDriver = getIntent().getBooleanExtra("isFromFindDriver",false);
             rideTime = getIntent().getStringExtra("ride_time");
             driverEta = getIntent().getStringExtra("driver_eta_time");
+            Preferences.save(mContext,Preferences.DRIVER_ETA, rideTime);
+            Preferences.save(mContext,Preferences.RIDE_TIME, driverEta);
             String timer = Preferences.get(mContext, Preferences.SESSION_TIMER);
             initialTimer = Integer.valueOf(timer);
             isGetMoreDriverVisibleTimerCountDown=  initialTimer;
@@ -309,9 +362,15 @@ RelativeLayout relativeLayoutConfirmRequest;
             @Override
             public void onClick(View view) {
                 if(btnCancelRequest.getText().equals(getString(R.string.cancel_request))){
+
                     btnCancelRequest.setText("");
                     pdLoading_view_cancel.setVisibility(View.VISIBLE);
                     callCancelRequest(1);
+
+
+
+
+
                 }
             }
         });
@@ -378,10 +437,12 @@ RelativeLayout relativeLayoutConfirmRequest;
         mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16));
+        String timeRide  =  Preferences.get(mContext,Preferences.DRIVER_ETA);
+        String driverETA  =  Preferences.get(mContext,Preferences.RIDE_TIME);
 
-        addCustomerMarker(addCustomerPointB(mMap,new LatLng(destinationLatitude,destinationLongitude),rideTime));
+        addCustomerMarker(addCustomerPointB(mMap,new LatLng(destinationLatitude,destinationLongitude),timeRide));
 
-        addCustomerMarker(addCustomerPointA(mMap,new LatLng(sourceLatitude,sourceLongitude),driverEta));
+        addCustomerMarker(addCustomerPointA(mMap,new LatLng(sourceLatitude,sourceLongitude),driverETA));
 
 
     }
@@ -495,8 +556,8 @@ RelativeLayout relativeLayoutConfirmRequest;
     @Override
     protected void onResume() {
         super.onResume();
-      //  mReciever = new MyInternetReceiver(this);
-      //  broadcastIntent();
+        //  mReciever = new MyInternetReceiver(this);
+        //  broadcastIntent();
         if (isDriverListShow){
             progressindicator.animate().start();
         }
@@ -512,8 +573,9 @@ RelativeLayout relativeLayoutConfirmRequest;
     LottieAnimationView loadingAnimation ;
 
     public void displayDriverDialog(){
-
+//aman change
         relative.setVisibility(View.GONE);
+
         driverListDialog = new Dialog(mContext, R.style.Theme_Dialog_new_one);
         driverListDialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         driverListDialog.setContentView(R.layout.dialog_driver_list);
@@ -539,7 +601,16 @@ RelativeLayout relativeLayoutConfirmRequest;
         tvCancelRequestRide.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                callCancelRequest(2);
+
+                btn_ok.setText("Yes");
+                bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_EXPANDED);
+                if(bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED){
+                    coord_Offline.setBackgroundColor(ContextCompat.getColor(mContext, R.color.dim));
+                }
+                ll_onlineStatus.setVisibility(View.VISIBLE);
+
+
+
             }
         });
 
@@ -558,11 +629,97 @@ RelativeLayout relativeLayoutConfirmRequest;
         checkDriverList();
 
 
+
+
+
+        slidingLayoutSafty = driverListDialog.findViewById(R.id.slidingLayoutSafty);
+        coord_Offline = driverListDialog.findViewById(R.id.coord_Offline);
+        ll_onlineStatus = driverListDialog.findViewById(R.id.ll_onlineStatus);
+        bottomSheetBehaviorChangeStatus = BottomSheetBehavior.from(slidingLayoutSafty);
+        bottomSheetBehaviorChangeStatus.setDraggable(false);
+        bottomSheetBehaviorChangeStatus.setHideable(true);
+        bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
+        btn_ok=  driverListDialog.findViewById(R.id.btn_okk);
+        btnBack=  driverListDialog.findViewById(R.id.btnBackStatus);
+        progressChangeStatus=  driverListDialog.findViewById(R.id.progressChangeStatus);
+
+        if(bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED){
+            //coord_Offline.setAlpha(1f);
+            coord_Offline.setBackgroundColor(ContextCompat.getColor(mContext, R.color.dim));
+        } else if (bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_HIDDEN) {
+            //coord_Offline.animate().alpha(0f);
+            coord_Offline.setBackground(null);
+        }
+        bottomSheetBehaviorChangeStatus.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
+            @Override
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+
+            }
+
+            @Override
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+                if (slideOffset > 0.8) {
+                } else if (slideOffset > 0.7) {
+                    coord_Offline.setBackgroundColor(ContextCompat.getColor(mContext, R.color.dim));
+
+                } else if (slideOffset > 0.6) {
+                    coord_Offline.setBackgroundColor(ContextCompat.getColor(mContext, R.color.dim));
+                    // backgroundTransparent.setAlpha(0.7f);
+
+                } else if (slideOffset > 0.5) {
+                    // backgroundTransparent.setAlpha(0.5f);
+                    coord_Offline.setBackgroundColor(ContextCompat.getColor(mContext, R.color.dim));
+                } else if (slideOffset > 0.4) {
+                    //  backgroundTransparent.setAlpha(0.3f);
+                    coord_Offline.setBackgroundColor(ContextCompat.getColor(mContext, R.color.dim));
+                } else if (slideOffset > 0.2) {
+                    //  backgroundTransparent.setAlpha(0.2f);
+                    coord_Offline.setBackground(null);
+                } else if (slideOffset == 0.0) {
+                    coord_Offline.setBackground(null);
+
+                }
+            }
+        });
+
+
+        btn_ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                btnBack.setClickable(false);
+                btnBack.setEnabled(false);
+                btn_ok.setClickable(false);
+                btn_ok.setEnabled(false);
+                // changeStatusSheet.dismiss();
+                progressChangeStatus.setVisibility(View.VISIBLE);
+                btn_ok.setText("");
+                callCancelRequest(2);
+
+               /* if (bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED){
+                    bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
+                   // progressChangeStatus.setVisibility(View.GONE);
+                }*/
+
+
+
+            }
+        });
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
+                // coord_Offline.setBackground(null);
+            }
+        });
+
+
+
+
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(CustomerRequestSocket data) {
-        android.util.Log.e("DheerajJi-Socket",""+data.getMessage());
+        android.util.Log.e("DheerajJi-Socket","Aman"+data.getMessage());
 
         try {
             JSONObject jObj = new JSONObject(data.getMessage());
@@ -823,9 +980,10 @@ RelativeLayout relativeLayoutConfirmRequest;
 
                 }
             }
-        }, 3000);
+        }, 5000);
 
         relative.setVisibility(View.GONE);
+        //  bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
         getMoreOfferDialog = new Dialog(mContext, R.style.Theme_DialogNew);
         getMoreOfferDialog.setContentView(R.layout.more_offer_dialog);
 
@@ -849,9 +1007,12 @@ RelativeLayout relativeLayoutConfirmRequest;
                     //  getMoreOfferDialog.cancel();
                     callCancelRequest(5);
                     // relative.setVisibility(View.VISIBLE);
-                    mMap.setPadding(150, 290, 150, 600);
-                    Log.e("Google-Animater", "11");
-                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                    if (mMap!=null){
+                        mMap.setPadding(150, 290, 150, 600);
+                        Log.e("Google-Animater", "11");
+                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+
+                    }
                 }else{
                     Toast.makeText(mContext, "No Internet Connection", Toast.LENGTH_SHORT).show();
 
@@ -1014,8 +1175,6 @@ RelativeLayout relativeLayoutConfirmRequest;
                             if(jObj.getInt("flag") == 200){
 
                             }
-
-
                             if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
@@ -1075,6 +1234,14 @@ RelativeLayout relativeLayoutConfirmRequest;
                         cancelDriverETATime();
                         Preferences.save(mContext,Preferences.LAST_SESSION_DATA,"");
                         finish();
+                        btnBack.setClickable(true);
+                        btnBack.setEnabled(true);
+                        btn_ok.setClickable(true);
+                        btn_ok.setEnabled(true);
+                        if (bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED){
+                            bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
+                            progressChangeStatus.setVisibility(View.GONE);
+                        }
                         pdLoading_view_cancel.setVisibility(View.GONE);
                         if(tpye == 1){
                             //  btnCancelRequest.setText(getString(R.string.cancel_request));
@@ -1136,7 +1303,10 @@ RelativeLayout relativeLayoutConfirmRequest;
             mapRipple.stopRippleMapAnimation();
         }
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
-        mapRipple = new MapRipple(mMap, currentLocation, mContext);
+        if (mMap!=null){
+            mapRipple = new MapRipple(mMap, currentLocation, mContext);
+
+        }
         mapRipple.withNumberOfRipples(2);
         mapRipple.withFillColor(getColor(R.color.light_pink_new));
         mapRipple.withStrokeColor(getColor(R.color.light_pink_new));
@@ -1276,20 +1446,23 @@ RelativeLayout relativeLayoutConfirmRequest;
                                                 if (pathToDropLocationPolyline != null) {
                                                     pathToDropLocationPolyline.remove();
                                                 }
-                                                pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+                                                if (mMap!=null) {
+                                                    pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+                                                }
+
 
                                                 builder = new LatLngBounds.Builder();
                                                 builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
                                                 int bottom = 50;
-                                                mMap.setPadding(150, 290, 150, bottom);
-
-                                                Log.e("Google-Animater", "11");
-                                                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
-                                                mMap.getUiSettings().setAllGesturesEnabled(false);
-                                                mMap.getUiSettings().setZoomControlsEnabled(false);
-                                                mMap.getUiSettings().setZoomGesturesEnabled(false);
-
+                                                if (mMap!=null) {
+                                                    mMap.setPadding(150, 290, 150, bottom);
+                                                    Log.e("Google-Animater", "11");
+                                                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                                                    mMap.getUiSettings().setAllGesturesEnabled(false);
+                                                    mMap.getUiSettings().setZoomControlsEnabled(false);
+                                                    mMap.getUiSettings().setZoomGesturesEnabled(false);
+                                                }
                                             } catch (Exception e) {
                                                 e.printStackTrace();
                                             }
@@ -1329,14 +1502,24 @@ RelativeLayout relativeLayoutConfirmRequest;
        /* poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
                 getArriveTextBitmap(
                         StartBidActivity.this, "Arrived by "+time, 15))); */
-        if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
+
+       /* if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
             poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, "B", 12)));
 
         }else{
             poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
                     getArriveTextBitmapSvg(
                             StartBidActivity.this, "Arrived by "+time, 15)));
-        }
+        }*/
+
+
+
+
+
+
+        poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
+                getArriveTextBitmapSvg(
+                        StartBidActivity.this, "Arrived by "+time, 15)));
 
 
         return map.addMarker(poolMarkerOptionEnd);
@@ -1347,12 +1530,14 @@ RelativeLayout relativeLayoutConfirmRequest;
         poolMarkerOptionStart.title("Pickup location");
         poolMarkerOptionStart.position(latLng);
         poolMarkerOptionStart.zIndex(2.0f);
+
         //  poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 12)));
-        if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
+       /* if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")) {
             poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, "A", 12)));
         }else{
             poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(time)));
-        }
+        }*/
+        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(time)));
 
 
         return map.addMarker(poolMarkerOptionStart);
@@ -1489,6 +1674,8 @@ RelativeLayout relativeLayoutConfirmRequest;
                                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     startActivity(i);
+                                    activeBid.clear();
+                                    rideRequestDriverLists.clear();
 
                                 }else{
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
