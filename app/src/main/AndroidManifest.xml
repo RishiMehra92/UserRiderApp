@@ -405,6 +405,9 @@
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="location" />
+
+        <service android:name=".Utils.AppKillService" />
+
     </application>
 
 </manifest>

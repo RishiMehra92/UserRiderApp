@@ -140,6 +140,7 @@ import com.inride.client.Models.settingModel.SideMenu;
 import com.inride.client.Promotion.PromotionActivity;
 import com.inride.client.R;
 import com.inride.client.Utils.ASSL;
+import com.inride.client.Utils.AppKillService;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.Models.settingModel.RegionImage;
@@ -372,7 +373,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
+// Start the service
+        startService(new Intent(this, AppKillService.class));
         if (!Preferences.get(mContext, Preferences.LAST_SESSION_DATA).equals("")) {
             Intent i = new Intent(mContext, StartBidActivity.class);
             startActivity(i);
