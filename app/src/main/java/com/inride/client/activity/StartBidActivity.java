@@ -16,6 +16,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.media.MediaPlayer;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -730,6 +731,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         try {
             JSONObject jObj = new JSONObject(data.getMessage());
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                MediaPlayer mp = MediaPlayer.create(this, R.raw.clientnotification);
+                mp.start();
+              //  timerDriver.;
                 Boolean isAlreadyAvailable = false;
                 if(rideRequestDriverLists != null && rideRequestDriverLists.size() > 0){
                     for (int i=0;i<rideRequestDriverLists.size();i++){
@@ -1068,7 +1072,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     }
 
 
-    public void callDeclinedApi(long driver_id) {
+    public void callDeclinedApi(long driver_id,double fare_) {
         clearNotification(driver_id);
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -1089,7 +1093,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("longitude", sourceLongitude + "");
                 params.put("region_id", region_id + "");
                 params.put("customer_vat", customer_vat + "");
-                params.put("fare", enteredAmount + "");
+                params.put("fare", fare_ + "");
+                params.put("customer_base_fare", enteredAmount+"");
                 params.put("driver_id", driver_id + "");
                 params.put("session_id", sessionId + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
@@ -1249,10 +1254,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             btn_ok.setEnabled(true);
                         }
 
-
-                        if (bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED){
-                            bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
-                            progressChangeStatus.setVisibility(View.GONE);
+                        if (bottomSheetBehaviorChangeStatus!=null) {
+                            if (bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED) {
+                                bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
+                                progressChangeStatus.setVisibility(View.GONE);
+                            }
                         }
                         pdLoading_view_cancel.setVisibility(View.GONE);
                         if(tpye == 1){

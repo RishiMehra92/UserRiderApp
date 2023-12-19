@@ -144,6 +144,9 @@ ConstraintLayout slidingLayoutAssigning;
         ll_recharge.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
+              /*  Intent in = new Intent(WalletBalanceActivity.this, PayActivity.class);
+                startActivity(in);*/
+
 //                 Intent in = new Intent(WalletBalanceActivity.this, AddFundsActivity.class);
 //                startActivity(in);
 

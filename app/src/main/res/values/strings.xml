@@ -1398,7 +1398,7 @@
     <string name="your_email">Your Email</string>
     <string name="tap_to_copy_code">Tap to copy code</string>
     <string name="your_promo_will_appear_here">Your promotions \nwill appear here</string>
-    <string name="your_upcoming_promo">Stay tuned for upcoming \npromotions and offers.</string>
+    <string name="your_upcoming_promo">Stay tuned for upcoming \n promotions and offers.</string>
     <string name="the_promocode_applied">The promo will be applied to your next trip</string>
     <string name="edit_phone_number">Edit Phone Number</string>
 
@@ -1507,6 +1507,10 @@
     <string name="english_gb">English - GB</string>
     <string name="arrived_by">"Arrived by "</string>
     <string name="you_ll_lose_your_data_and_ride_n_history_from_inride_app">You\'ll lose your data and ride \n history from InRide app.</string>
+    <string name="are_you_sure_you_want_to_cancel_ride">Are you sure you want to cancel ride ?</string>
+    <string name="trms">If you are creating a new account, Terms &amp; Conditions and Privacy Policy will apply.</string>
+    <string name="become_a_driver">Become a driver</string>
+    <string name="earn_money_on_your_schedule">Earn money on your schedule</string>
 
 
 </resources>

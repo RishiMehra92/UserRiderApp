@@ -39,7 +39,6 @@ import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.HomeActivity
-import com.inride.client.activity.placepicker.AddressData
 import com.inride.client.activity.placepicker.Constants
 import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
 import com.inride.client.common.Preferences
@@ -276,11 +275,11 @@ class SchedulePlacePickerActivity : AppCompatActivity(), OnMapReadyCallback{
   }
 
   private fun sendOnlyCoordinates() {
-    val addressData = AddressData(latitude, longitude, null)
+   /* val addressData = AddressData(latitude, longitude, null)
     val returnIntent = Intent()
     returnIntent.putExtra(Constants.ADDRESS_INTENT, addressData)
     setResult(RESULT_OK, returnIntent)
-    finish()
+    finish()*/
   }
 
 

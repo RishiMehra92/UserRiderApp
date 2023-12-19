@@ -141,6 +141,7 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/ubermovetextregular"
                         android:text="4.9"
+                        android:maxLength="3"
                         android:textColor="@color/text_color"
                         android:textSize="@dimen/_14sdp"
                         android:visibility="visible" />

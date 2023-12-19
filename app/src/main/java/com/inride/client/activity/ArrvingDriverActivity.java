@@ -215,6 +215,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     RelativeLayout rr_shareDetailsRide,btnPhoneEmergency;
 
     TextView txt_rideAddress,car_details_txt;
+    ImageView imgChat;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -229,6 +230,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         txt_rideAddress = findViewById(R.id.txt_rideAddress);
         car_details_txt = findViewById(R.id.car_details_txt);
         btnPhoneEmergency = findViewById(R.id.btnPhoneEmergency);
+        imgChat = findViewById(R.id.imgChat);
         lottiChat = findViewById(R.id.lottiChat);
         scView = findViewById(R.id.scView);
         tvLogs = findViewById(R.id.tvLogs);
@@ -331,6 +333,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }
             }
         });
+
+        imgChat.setBackgroundResource(R.drawable.ic_chat_icon);
 
         buttonCallDriver.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -1727,6 +1731,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         addTextToTextView("Current location: "+eventCurrentLocation.currentLatitude+","+eventCurrentLocation.currentLongitude);
     }
 
+    //aman check
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(CustomerArrivedSocket data) {

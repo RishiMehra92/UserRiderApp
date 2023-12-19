@@ -3,9 +3,8 @@ package com.inride.client.activity.placepicker;
 
 import android.location.Address
 import android.os.Parcelable
-import kotlinx.android.parcel.Parcelize
 
-@Parcelize
+/*
 data class AddressData(
   var latitude: Double,
   var longitude: Double,
@@ -20,4 +19,4 @@ data class AddressData(
     addressList?.let { if(it.isNotEmpty()) return it[0].getAddressLine(0)}
     return ""
   }
-}
+}*/

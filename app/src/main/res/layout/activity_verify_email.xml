@@ -74,6 +74,7 @@
                     android:background="@null"
                     android:paddingTop="5dp"
                     android:maxLines="1"
+                    android:textSelectHandle="@color/pink_new"
                     android:textCursorDrawable="@drawable/cursor_black"
                     android:singleLine="true"
                     android:maxLength="50"
@@ -106,9 +107,9 @@
 
             <ImageView
                 android:id="@+id/imgVerified"
-                android:layout_width="@dimen/_15sdp"
-                android:layout_height="@dimen/_15sdp"
-                android:src="@drawable/verified"
+                android:layout_width="@dimen/_20sdp"
+                android:layout_height="@dimen/_20sdp"
+                android:src="@drawable/ic_verified_blue"
                 android:visibility="visible" />
 
             <TextView

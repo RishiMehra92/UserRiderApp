@@ -8,7 +8,7 @@ import android.util.Log;
 import android.widget.Toast;
 
 public class AppKillService extends Service {
-    private Handler handler;
+
     private static final String TAG = "MyService";
 
     @Override
@@ -29,21 +29,13 @@ public class AppKillService extends Service {
         super.onTaskRemoved(rootIntent);
         Log.d(TAG, "App removed from recent tasks");
         // Use a handler to post a runnable on the main thread
-        handler.post(new Runnable() {
-            @Override
-            public void run() {
-                showToast("App removed from recent tasks");
-            }
-        });
 
 
         // Your code to handle the app being removed goes here, such as making an API call
         // Note: This method is not guaranteed to be called on all devices or in all scenarios
     }
 
-    private void showToast(String message) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
-    }
+
 
     @Override
     public void onDestroy() {

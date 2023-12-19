@@ -208,7 +208,7 @@
                         android:layout_marginStart="40px"
                         android:layout_marginEnd="40px"
                         android:fontFamily="@font/ubermovetextbold"
-                        android:text="Become a driver"
+                        android:text="@string/become_a_driver"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_14sdp" />
 
@@ -220,7 +220,7 @@
                         android:layout_marginEnd="40px"
                         android:layout_marginTop="@dimen/_5sdp"
                         android:fontFamily="@font/ubermovetextmedium"
-                        android:text="Earn money on your schedule"
+                        android:text="@string/earn_money_on_your_schedule"
                         android:textColor="@color/white"
                         android:textSize="@dimen/_12sdp" />
                 </LinearLayout>

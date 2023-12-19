@@ -666,7 +666,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         rr_becomeDriverView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://web.in-ride.com/site/step1"));
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://inride-driver.onelink.me/0wDs/1qgxifc9"));
                 startActivity(browserIntent);
             }
         });
@@ -2693,7 +2693,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     LatLng latLng = mMap.getCameraPosition().target;
 
                     callGetCityApiOnSetOnMap(latLng.latitude,latLng.longitude);
-                    Utils.vibration(mContext);
+                   // Utils.vibration(mContext);
                 }
             }
         });
