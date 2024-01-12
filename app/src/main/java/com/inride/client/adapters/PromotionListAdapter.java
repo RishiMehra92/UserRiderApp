@@ -47,17 +47,17 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
         final Promotion promotion = userData.get(position);
 
         holder.tvTitle.setText(promotion.getTitle());
-        holder.tvMaxPromo.setText("Maximum cashback "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
+        holder.tvMaxPromo.setText(context.getString(R.string.maximum_cashback)+" "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
         daysLedt = false;
         long time =  getCurretDateAndTimeForRide(promotion.getEndOn());
         if (daysLedt){
             if (time==1){
-                holder.txt_time_left.setText(""+time+" day left");
+                holder.txt_time_left.setText(""+time+" "+context.getString(R.string.day_left));
             } else if (time>1) {
-                holder.txt_time_left.setText(""+time+" days left");
+                holder.txt_time_left.setText(""+time+" "+context.getString(R.string.day_left));
             }
         }else{
-            holder.txt_time_left.setText(""+time+" hours left");
+            holder.txt_time_left.setText(""+time+" "+context.getString(R.string.hours_left));
         }
 
 
@@ -93,7 +93,12 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
                 i.putExtra("perUserLimit",promotion.getPerUserLimit());
                 i.putExtra("rideArea",promotion.getRideArea());
                 i.putExtra("bg_color",promotion.getBgColor());
-                i.putExtra("font_color",promotion.getFontColor());
+                if (promotion.getFontColor() != null) {
+                    i.putExtra("font_color",promotion.getFontColor());
+                }else{
+                    i.putExtra("font_color","#2F313E");
+
+                }
                 i.putExtra("terms_n_conds",promotion.getTermsNConds());
 
                 if (promotion.getCashbackeyList().size()>0){

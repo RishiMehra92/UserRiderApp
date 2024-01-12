@@ -20,11 +20,11 @@ public class WalletDataListAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     private static final int TYPE_FOOTER = 2;
     private static final int TYPE_ITEM = 1;
     private Context context;
-    private ArrayList<com.inride.client.Wallet.Transaction.Tmodel.Datum__2> transactionInfoList;
+    private ArrayList<com.inride.client.Wallet.Transaction.Tmodel.Datum__1> transactionInfoList;
     private Gson gson;
     private WalletTransactionsAdapter.Callback callback;
 
-    public WalletDataListAdapter(Context context, ArrayList<com.inride.client.Wallet.Transaction.Tmodel.Datum__2> transactionInfoList,
+    public WalletDataListAdapter(Context context, ArrayList<com.inride.client.Wallet.Transaction.Tmodel.Datum__1> transactionInfoList,
                                  WalletTransactionsAdapter.Callback callback) {
         this.context = context;
         this.transactionInfoList = transactionInfoList;
@@ -50,13 +50,13 @@ public class WalletDataListAdapter extends RecyclerView.Adapter<RecyclerView.Vie
     public void onBindViewHolder(RecyclerView.ViewHolder viewholder, int position) {
         if(viewholder instanceof ViewHolder) {
             ViewHolder holder = (ViewHolder) viewholder;
-            com.inride.client.Wallet.Transaction.Tmodel.Datum__2 transactionInfo = transactionInfoList.get(position);
+            com.inride.client.Wallet.Transaction.Tmodel.Datum__1 transactionInfo = transactionInfoList.get(position);
 
             String currency = transactionInfo.getCurrency();
             holder.textViewTransactionDate.setText(transactionInfo.getTxnDate());
 
             holder.textViewTransactionTime.setText(transactionInfo.getTxnTime());
-             String resion  = transactionInfo.getReason();
+             String resion  = transactionInfo.getData2().get(0).getReason();
            /* if (resion != null){
                 holder.textViewTransactionMode.setVisibility(View.VISIBLE);
             }
@@ -64,21 +64,26 @@ public class WalletDataListAdapter extends RecyclerView.Adapter<RecyclerView.Vie
                 holder.textViewTransactionMode.setVisibility(View.GONE);
             }*/
             if (resion != null && !resion.isEmpty() && !resion.equals("null")){
-                holder.textViewTransactionType.setText(transactionInfo.getReason()+" #"+transactionInfo.getTxnId());
+                holder.textViewTransactionType.setText(transactionInfo.getData2().get(0).getReason()+" #"+transactionInfo.getData2().get(0).getTxnId());
 
             }else{
-                holder.textViewTransactionType.setText(" #"+transactionInfo.getTxnId());
+                holder.textViewTransactionType.setText(" #"+transactionInfo.getData2().get(0).getTxnId());
 
             }
 
-            if (transactionInfo.getTxnType()==2){
+            if (transactionInfo.getData2().get(0).getTxnType()==2){
 
                 holder.textViewTransactionAmount.setTextColor(context.getColor(R.color.red_new));
-                holder.textViewTransactionAmount.setText("-"+currency+""+transactionInfo.getAmount());
+                holder.textViewTransactionAmount.setText("-"+currency+""+transactionInfo.getData2().get(0).getAmount());
+
+            }else if (transactionInfo.getData2().get(0).getTxnType()==9){
+
+                holder.textViewTransactionAmount.setTextColor(context.getColor(R.color.red_new));
+                holder.textViewTransactionAmount.setText(context.getString(R.string.payfail));
 
             }else{
                 holder.textViewTransactionAmount.setTextColor(context.getColor(R.color.greennew));
-                holder.textViewTransactionAmount.setText(currency+""+transactionInfo.getAmount());
+                holder.textViewTransactionAmount.setText(currency+""+transactionInfo.getData2().get(0).getAmount());
 
             }
 
@@ -122,7 +127,7 @@ public class WalletDataListAdapter extends RecyclerView.Adapter<RecyclerView.Vie
         return position == transactionInfoList.size();
     }
 
-    private com.inride.client.Wallet.Transaction.Tmodel.Datum__2 getItem(int position){
+    private com.inride.client.Wallet.Transaction.Tmodel.Datum__1 getItem(int position){
         if(isPositionFooter(position)){
             return null;
         }

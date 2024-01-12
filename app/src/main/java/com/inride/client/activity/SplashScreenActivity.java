@@ -103,7 +103,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             getWindow().setNavigationBarColor(Color.WHITE);
         }
 
-        String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+       String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+         //String current_deviceLanguage  = "ar" ;// Device language
         Preferences.save(this, Preferences.KEY_LANGUAGE, current_deviceLanguage);
 
         ChangeLang();
@@ -249,7 +250,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
                 }else {
                     showLocation();
-                  }
+                }
 
 
                 break;
@@ -267,8 +268,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         TextView btnBack = dialog.findViewById(R.id.btnBack);
         TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
         TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
-        lblCancelRequest.setText("Use your location");
-        tvCancelRequestMessage.setText("We use your device's location data in the background to offer location-based services, so we can pick you up at the right spot and find nearby drivers around you.");
+        lblCancelRequest.setText(R.string.use_your_location);
+        tvCancelRequestMessage.setText(R.string.location_desc);
+
         btnBack.setText(getString(R.string.cancel));
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override

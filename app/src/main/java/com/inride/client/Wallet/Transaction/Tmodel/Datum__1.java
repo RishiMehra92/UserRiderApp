@@ -25,6 +25,9 @@ public class Datum__1 {
     @SerializedName("data")
     @Expose
     private List<Datum__2> data;
+    @SerializedName("tnx_type")
+    @Expose
+    private String tnxType;
 
     public Integer getKey() {
         return key;
@@ -66,12 +69,20 @@ public class Datum__1 {
         this.totalAmount = totalAmount;
     }
 
-    public List<Datum__2> getData() {
+    public List<Datum__2> getData2() {
         return data;
     }
 
     public void setData(List<Datum__2> data) {
         this.data = data;
+    }
+
+    public String getTnxType() {
+        return tnxType;
+    }
+
+    public void setTnxType(String tnxType) {
+        this.tnxType = tnxType;
     }
 
 }

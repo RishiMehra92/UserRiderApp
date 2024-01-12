@@ -7,6 +7,7 @@ public class RideRequestDriverList {
     String pickupDistance = "";
     String model = "";
     String pickupTime = "";
+    String provider_name = "";
     int year = 0;
     String brand = "";
      int driverActualTimer = 0;
@@ -17,6 +18,14 @@ public class RideRequestDriverList {
     boolean isAcceptclick = false;
 
     boolean isSamePrice = false;
+
+    public String getProvider_name() {
+        return provider_name;
+    }
+
+    public void setProvider_name(String provider_name) {
+        this.provider_name = provider_name;
+    }
 
     public boolean isSamePrice() {
         return isSamePrice;

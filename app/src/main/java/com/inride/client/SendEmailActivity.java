@@ -37,7 +37,7 @@ public class SendEmailActivity extends BaseActivity {
         mReciever = new MyReceiver(this);
         rr_backView = findViewById(R.id.rr_backView);
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
-        tvToolbarTitle.setText("Email Support");
+        tvToolbarTitle.setText(R.string.email_support);
         editTextMessage = findViewById(R.id.editTextMessage);
         textViewRSOtherError = findViewById(R.id.textViewRSOtherError);
         textViewRSOtherError.setVisibility(View.GONE);

@@ -226,6 +226,8 @@ public class MyApplication extends MultiDexApplication  implements Application.A
         return getResources().getConfiguration().locale.getDisplayCountry(Locale.getDefault());
     }
 
+
+
     public String deviceName() {
         return Build.MANUFACTURER + Build.MODEL;
     }

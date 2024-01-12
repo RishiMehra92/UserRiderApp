@@ -125,7 +125,7 @@
                     android:maxLines="1"
                     android:textColor="@color/white"
                     android:textSize="18dp"
-                    android:text="Copied"
+                    android:text="@string/copied"
                     android:fontFamily="@font/ubermovetextregular" />
 
             </LinearLayout>

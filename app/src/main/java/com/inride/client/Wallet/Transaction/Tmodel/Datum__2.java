@@ -14,7 +14,7 @@ public class Datum__2 {
     private Integer txnType;
     @SerializedName("amount")
     @Expose
-    private Double amount;
+    private Integer amount;
     @SerializedName("client_id")
     @Expose
     private String clientId;
@@ -45,15 +45,33 @@ public class Datum__2 {
     @SerializedName("event")
     @Expose
     private Integer event;
-    @SerializedName("currency")
-    @Expose
-    private String currency;
-    @SerializedName("month")
-    @Expose
-    private String month;
     @SerializedName("reason")
     @Expose
     private String reason;
+    @SerializedName("currency")
+    @Expose
+    private String currency;
+    @SerializedName("utc_offset")
+    @Expose
+    private String utcOffset;
+    @SerializedName("city_id")
+    @Expose
+    private Integer cityId;
+    @SerializedName("last_wallet_balance")
+    @Expose
+    private Integer lastWalletBalance;
+    @SerializedName("after_tnx")
+    @Expose
+    private Integer afterTnx;
+    @SerializedName("month")
+    @Expose
+    private String month;
+    @SerializedName("other_reason")
+    @Expose
+    private String otherReason;
+    @SerializedName("invoice_number")
+    @Expose
+    private String invoiceNumber;
 
     public Integer getTxnId() {
         return txnId;
@@ -71,11 +89,11 @@ public class Datum__2 {
         this.txnType = txnType;
     }
 
-    public Double getAmount() {
+    public Integer getAmount() {
         return amount;
     }
 
-    public void setAmount(Double amount) {
+    public void setAmount(Integer amount) {
         this.amount = amount;
     }
 
@@ -159,12 +177,52 @@ public class Datum__2 {
         this.event = event;
     }
 
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
     public String getCurrency() {
         return currency;
     }
 
     public void setCurrency(String currency) {
         this.currency = currency;
+    }
+
+    public String getUtcOffset() {
+        return utcOffset;
+    }
+
+    public void setUtcOffset(String utcOffset) {
+        this.utcOffset = utcOffset;
+    }
+
+    public Integer getCityId() {
+        return cityId;
+    }
+
+    public void setCityId(Integer cityId) {
+        this.cityId = cityId;
+    }
+
+    public Integer getLastWalletBalance() {
+        return lastWalletBalance;
+    }
+
+    public void setLastWalletBalance(Integer lastWalletBalance) {
+        this.lastWalletBalance = lastWalletBalance;
+    }
+
+    public Integer getAfterTnx() {
+        return afterTnx;
+    }
+
+    public void setAfterTnx(Integer afterTnx) {
+        this.afterTnx = afterTnx;
     }
 
     public String getMonth() {
@@ -175,12 +233,20 @@ public class Datum__2 {
         this.month = month;
     }
 
-    public String getReason() {
-        return reason;
+    public String getOtherReason() {
+        return otherReason;
     }
 
-    public void setReason(String reason) {
-        this.reason = reason;
+    public void setOtherReason(String otherReason) {
+        this.otherReason = otherReason;
+    }
+
+    public String getInvoiceNumber() {
+        return invoiceNumber;
+    }
+
+    public void setInvoiceNumber(String invoiceNumber) {
+        this.invoiceNumber = invoiceNumber;
     }
 
 }

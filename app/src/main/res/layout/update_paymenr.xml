@@ -1,0 +1,81 @@
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@android:color/white"
+    android:layout_width="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_height="match_parent">
+    <RelativeLayout
+        android:id="@+id/rr_payment"
+        android:visibility="gone"
+        android:layout_centerInParent="true"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <TextView
+            android:id="@+id/txt_status"
+            android:layout_centerHorizontal="true"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/ubermovetextregular"
+            android:textColor="@color/black"
+            android:layout_marginTop="@dimen/_15sdp"
+            android:visibility="visible"
+            android:text="@string/transaction_successful"
+            android:textSize="@dimen/_20sdp"/>
+
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/lottie_annimation"
+            android:layout_below="@+id/txt_status"
+            android:layout_width="@dimen/_200sdp"
+            android:layout_height="@dimen/_200sdp"
+            android:layout_marginTop="@dimen/_15sdp"
+            android:visibility="visible"
+            android:layout_centerHorizontal="true"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"/>
+        <TextView
+            android:id="@+id/txt_payment"
+            android:layout_below="@+id/lottie_annimation"
+            android:layout_centerHorizontal="true"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/ubermovetextregular"
+            android:textColor="@color/black"
+            android:layout_marginTop="@dimen/_15sdp"
+            android:layout_marginStart="@dimen/_5sdp"
+            android:layout_marginEnd="@dimen/_5sdp"
+            android:textSize="@dimen/_20sdp"/>
+    </RelativeLayout>
+
+    <TextView
+        android:id="@+id/txt_done"
+        android:layout_width="150dp"
+        android:layout_height="55dp"
+        android:layout_alignParentBottom="true"
+        android:layout_centerInParent="true"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="@dimen/_15sdp"
+        android:background="@drawable/button_capsule"
+        android:clickable="true"
+        android:fontFamily="@font/ubermovetextmedium"
+        android:gravity="center"
+        android:layoutDirection="locale"
+        android:text="Done"
+        android:textColor="@color/white"
+        android:textSize="@dimen/_16sdp"
+        android:visibility="gone" />
+
+    <ProgressBar
+        android:id="@+id/pdLoading"
+        android:layout_width="55dp"
+        android:layout_height="55dp"
+        android:layout_centerInParent="true"
+        android:tag="@string/dont_touch_me"
+        android:visibility="gone"
+        android:theme="@style/progressBarBlue"
+        />
+
+</RelativeLayout>

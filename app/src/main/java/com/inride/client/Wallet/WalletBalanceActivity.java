@@ -42,6 +42,7 @@ import com.inride.client.Hyper.receiver.CheckoutBroadcastReceiver;
 import com.inride.client.Hyper.task.PaymentStatusRequestListener;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
+import com.inride.client.Wallet.Fund.AddFundsActivity;
 import com.inride.client.Wallet.model.StripeCardResponse;
 import com.inride.client.common.Preferences;
 import com.inride.client.receiver.MyReceiver;
@@ -57,7 +58,7 @@ import retrofit2.Response;
 
 
 public class WalletBalanceActivity extends BasePaymentActivity implements PaymentStatusRequestListener {
-ConstraintLayout slidingLayoutAssigning;
+    ConstraintLayout slidingLayoutAssigning;
     RelativeLayout rr_backView;
     LinearLayout ll_recharge,llAddFund,buttonAddLocationFev,ll_NoCardview,llAddCard,ll_cash,ll_addCard;
     RecyclerView recyclerView;
@@ -80,7 +81,7 @@ ConstraintLayout slidingLayoutAssigning;
         slidingLayoutAssigning.setVisibility(View.GONE);
         // HomeActivity.checkForAccessTokenChange(this);
         getBalance(true);
-       // getCardList();
+        // getCardList();
 
     }
 
@@ -137,23 +138,26 @@ ConstraintLayout slidingLayoutAssigning;
 
             @Override
             public void onClick(View v) {
-             Intent in = new Intent(WalletBalanceActivity.this,WalletTransactionActivity.class);
-                 startActivity(in);
+                Intent in = new Intent(WalletBalanceActivity.this,WalletTransactionActivity.class);
+                startActivity(in);
             }
         });
         ll_recharge.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-              /*  Intent in = new Intent(WalletBalanceActivity.this, PayActivity.class);
-                startActivity(in);*/
+               /* Intent in = new Intent(WalletBalanceActivity.this, PayActivity.class);
+                startActivity(in);
+*/
+               /*  Intent in = new Intent(WalletBalanceActivity.this, AddFundsActivity.class);
+               startActivity(in);*/
 
-//                 Intent in = new Intent(WalletBalanceActivity.this, AddFundsActivity.class);
-//                startActivity(in);
+               Intent in = new Intent(WalletBalanceActivity.this, RechargeWalletActivity.class);
+                startActivity(in);
 
                 //navigateToHyperPay("123456789");
-               // slidingLayoutAssigning.setVisibility(View.VISIBLE);
-              //  ShowAddCards();
-                openCardDialog();
+                // slidingLayoutAssigning.setVisibility(View.VISIBLE);
+               // ShowAddCards();
+               // openCardDialog();
 
             }
         });
@@ -186,7 +190,7 @@ ConstraintLayout slidingLayoutAssigning;
 
         startActivity(new Intent(this, RechargeWalletActivity.class));
 
-       // requestCheckoutId(getString(R.string.checkout_ui_callback_scheme),orderId,"100","INR");
+        // requestCheckoutId(getString(R.string.checkout_ui_callback_scheme),orderId,"100","INR");
     }
 
     @Override
@@ -209,7 +213,7 @@ ConstraintLayout slidingLayoutAssigning;
 
     public void getCardList(){
         if(MyApplication.getInstance().isOnline()) {
-          //  pdLoading.setVisibility(View.VISIBLE);
+            //  pdLoading.setVisibility(View.VISIBLE);
 
             String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
 
@@ -222,7 +226,7 @@ ConstraintLayout slidingLayoutAssigning;
                 @Override
                 public void onResponse(Call<CardList> call, Response<CardList> response) {
                     try {
-                       // pdLoading.setVisibility(View.GONE);
+                        // pdLoading.setVisibility(View.GONE);
                         Gson gson = new Gson();
                         String successResponse = gson.toJson(response.body());
                         Log.i("OTPparams", "" +successResponse);
@@ -271,7 +275,7 @@ ConstraintLayout slidingLayoutAssigning;
 
                 @Override
                 public void onFailure(Call<CardList> call, Throwable t) {
-                  //  pdLoading.setVisibility(View.GONE);
+                    //  pdLoading.setVisibility(View.GONE);
                     somethingWentWrongDialog();
                 }
             });

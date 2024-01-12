@@ -19,7 +19,7 @@
         android:textStyle="bold"
         android:gravity="center"
         android:fontFamily="@font/ubermovetextbold"
-        android:text="Thanks"/>
+        android:text="@string/thanks"/>
 
     <TextView
         android:layoutDirection="locale"
@@ -32,7 +32,7 @@
         android:gravity="center"
         android:textSize="@dimen/_13sdp"
         android:textColor="@color/grey_icon_color"
-        android:text="We have received your request and will send a message to your support inbox soon"
+        android:text="@string/we_have_received_"
         >
 
     </TextView>

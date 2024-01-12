@@ -134,9 +134,9 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
 
         message = new ArrayList<>();
         message.add("\uD83D\uDC4B");
-        message.add("I'm here");
-        message.add("i'm on my way");
-        message.add("Where are you?");
+        message.add(getString(R.string.i_m_here));
+        message.add(getString(R.string.i_m_on_my_way));
+        message.add(getString(R.string.where_are_you));
 
         // FlexboxLayoutManager layoutManager = new FlexboxLayoutManager(getApplicationContext());
         //  layoutManager.setFlexDirection(FlexDirection.ROW);

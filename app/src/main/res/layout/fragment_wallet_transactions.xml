@@ -113,7 +113,7 @@
             android:textSize="@dimen/_14sdp"
             android:padding="5dp"
             android:fontFamily="@font/ubermovetextmedium"
-            android:text="Loading . . ."/>
+            android:text="@string/loading_view"/>
 
         <ProgressBar
             android:id="@+id/pdLoading"

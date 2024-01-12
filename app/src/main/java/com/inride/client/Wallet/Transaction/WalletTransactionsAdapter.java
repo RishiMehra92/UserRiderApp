@@ -64,7 +64,7 @@ public class WalletTransactionsAdapter extends RecyclerView.Adapter<RecyclerView
                 holder.txt_Month.setVisibility(View.GONE);
             }
 
-            WalletDataListAdapter walletDataListAdapter = new WalletDataListAdapter(context,(ArrayList<com.inride.client.Wallet.Transaction.Tmodel.Datum__2>) transactionInfo.getData(),callback);
+            WalletDataListAdapter walletDataListAdapter = new WalletDataListAdapter(context,(ArrayList<com.inride.client.Wallet.Transaction.Tmodel.Datum__1>) transactionInfoList.get(position).getData1(),callback);
             holder.recyclerInsideTrans.setAdapter(walletDataListAdapter);
 
         }

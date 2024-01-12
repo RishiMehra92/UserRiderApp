@@ -43,7 +43,7 @@ public class RideCancelIssueActivity extends BaseActivity {
         textViewTitle = findViewById(R.id.textViewTitle);
         tvToolbarTitle = findViewById(R.id.tvToolbarTitle);
         recyclerViewSupportFaq = findViewById(R.id.recyclerViewSupportFaq);
-        tvToolbarTitle.setText(getResources().getString(R.string.how_can_help));
+        tvToolbarTitle.setText(getResources().getString(R.string.support_main_title));
 
 
 
