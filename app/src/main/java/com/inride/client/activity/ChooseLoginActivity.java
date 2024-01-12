@@ -121,12 +121,19 @@ public class ChooseLoginActivity extends BaseActivity {
         });
 
 
-        String tt = "If you are creating a new account, accept Terms & Conditions and  Privacy Policy will apply.";
-        tvSTerms.setText(addClickablePartTextViewResizable(tt,"Terms & Conditions"));
+        String tt = getString(R.string.if_you_are_creating_a_);
+        tvSTerms.setText(addClickablePartTextViewResizable(tt,getString(R.string.terms_conditions)));
 
         tvSTerms.setClickable(true);
         tvSTerms.setMovementMethod(LinkMovementMethod.getInstance());
-
+        tvSTerms.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent i = new Intent(ChooseLoginActivity.this, TermaConditionActivity.class);
+                i.putExtra("Heading" ,"Terms");
+                startActivity(i);
+            }
+        });
 
         Picasso.get()
                 .load(R.color.grey_light_text)
@@ -150,8 +157,8 @@ public class ChooseLoginActivity extends BaseActivity {
         TextView btnBack = dialog.findViewById(R.id.btnBack);
         TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
         TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
-        lblCancelRequest.setText("Use your location");
-        tvCancelRequestMessage.setText("We use your device's location data in the background to offer location-based services, so we can pick you up at the right spot and find nearby drivers around you.");
+        lblCancelRequest.setText(R.string.use_your_location);
+        tvCancelRequestMessage.setText(R.string.location_desc);
         btnBack.setText(getString(R.string.cancel));
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override

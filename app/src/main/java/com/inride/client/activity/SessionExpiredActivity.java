@@ -18,8 +18,6 @@ public class SessionExpiredActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_session_expired);
-
-
         /*ActionBar actionBar = getSupportActionBar();
         actionBar.hide();*/
         txt_heading = findViewById(R.id.txt_heading);

@@ -62,7 +62,6 @@
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:fontFamily="@font/ubermovetextmedium"
-                    android:text="100"
                     android:textColor="@color/text_color"
                     android:textSize="@dimen/_14sdp" />
             </RelativeLayout>
@@ -110,6 +109,8 @@
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:layout_marginStart="5dp"
+                    android:text="abcd"
+                    android:gravity="end"
                     android:maxLines="1"
                     android:fontFamily="@font/ubermovetextmedium"
                     android:visibility="visible"

@@ -363,4 +363,12 @@ public interface ApiInterface {
     @POST("/v8/customer/rides/updated_my_fare")
     Call<JsonObject> updatedMyFare(@FieldMap HashMap<String, String> params);
 
+    @FormUrlEncoded
+    @POST("/v8/payment/init")
+    Call<JsonObject> getTransactionID(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/payment/updated_payment")
+    Call<JsonObject> updatePayment(@FieldMap Map<String, String> params);
+
 }

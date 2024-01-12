@@ -12,7 +12,7 @@ public class Datum {
     private String key;
     @SerializedName("data")
     @Expose
-    private List<Datum__2> data;
+    private List<Datum__1> data;
 
     public String getKey() {
         return key;
@@ -22,11 +22,11 @@ public class Datum {
         this.key = key;
     }
 
-    public List<Datum__2> getData() {
+    public List<Datum__1> getData1() {
         return data;
     }
 
-    public void setData(List<Datum__2> data) {
+    public void setData(List<Datum__1> data) {
         this.data = data;
     }
 

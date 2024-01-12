@@ -106,7 +106,7 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
             relativeLayoutCallDriver.setVisibility(View.GONE);
 
         }
-        tvToolbarTitle.setText(getString(R.string.how_can_help));
+        tvToolbarTitle.setText(getString(R.string.support_main_title));
         textViewSubtitle.setText(IssueHeading);
         textViewDescription.setText(subHeading);
         relativeLayoutCallDriver.setOnClickListener(new View.OnClickListener() {

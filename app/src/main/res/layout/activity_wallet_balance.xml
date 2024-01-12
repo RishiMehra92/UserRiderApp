@@ -450,11 +450,11 @@
                     android:layout_height="match_parent">
 
                     <ImageView
-                        android:layout_width="25dp"
-                        android:layout_height="25dp"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
-                        android:background="@drawable/ic_pay_methodselect"
+                        android:background="@drawable/baseline_keyboard_arrow_right_24"
                         android:scaleType="centerInside" />
 
 
@@ -467,6 +467,7 @@
                 android:id="@+id/imageViewSep"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
+                android:visibility="gone"
                 android:layout_below="@+id/ll_recharge"
                 android:layout_marginTop="@dimen/_12sdp"
                 android:background="@color/greyview" />
@@ -476,6 +477,7 @@
                 android:id="@+id/ll_cash"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
+                android:visibility="gone"
                 android:layout_below="@+id/imageViewSep"
                 android:layout_marginTop="@dimen/_12sdp"
                 android:orientation="horizontal">
@@ -523,6 +525,7 @@
                 android:id="@+id/imageViewSep1"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
+                android:visibility="gone"
                 android:layout_below="@+id/ll_cash"
                 android:layout_marginTop="@dimen/_12sdp"
                 android:background="@color/greyview" />
@@ -532,6 +535,7 @@
                 android:id="@+id/ll_addCard"
                 android:layout_width="match_parent"
                 android:layout_height="40dp"
+                android:visibility="gone"
                 android:layout_below="@+id/imageViewSep1"
                 android:layout_marginTop="@dimen/_12sdp"
                 android:orientation="horizontal">

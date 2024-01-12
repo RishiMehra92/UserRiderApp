@@ -271,6 +271,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             rideRequestDriverList.setRating(jObj.getDouble("rating"));
                             rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                             rideRequestDriverList.setYear(jObj.getInt("year"));
+                            rideRequestDriverList.setProvider_name(jObj.getString("provider_name"));
 
                             if (jObj.getDouble("driver_fare") == enteredAmount){
                                 rideRequestDriverList.setSamePrice(true);
@@ -305,6 +306,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                     rideRequestDriverList.setBrand(jObj.getString("brand"));
                                     rideRequestDriverList.setRating(jObj.getDouble("rating"));
                                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
+                                    rideRequestDriverList.setProvider_name(jObj.getString("provider_name"));
                                     rideRequestDriverList.setYear(jObj.getInt("year"));
                                     if (jObj.getDouble("driver_fare") == enteredAmount){
                                         rideRequestDriverList.setSamePrice(true);
@@ -756,6 +758,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     rideRequestDriverList.setBrand(jObj.getString("brand"));
                     rideRequestDriverList.setRating(jObj.getDouble("rating"));
                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
+                    rideRequestDriverList.setProvider_name(jObj.getString("provider_name"));
                     rideRequestDriverList.setYear(jObj.getInt("year"));
 
                     if (jObj.getDouble("driver_fare") == enteredAmount || jObj.getDouble("driver_fare") < enteredAmount){
@@ -801,6 +804,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     rideRequestDriverList.setBrand(jObj.getString("brand"));
                     rideRequestDriverList.setRating(jObj.getDouble("rating"));
                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
+                    rideRequestDriverList.setProvider_name(jObj.getString("provider_name"));
                     rideRequestDriverList.setYear(jObj.getInt("year"));
 
                     if (jObj.getDouble("driver_fare") == enteredAmount){

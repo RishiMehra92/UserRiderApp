@@ -376,6 +376,10 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             // editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));
                         } else {
                             String  phoneNumberOnly = phoneNumber;
+                            if (phoneNumber.length() > 0 && phoneNumber.charAt(0) == '0') {
+                                // Remove the first character
+                                phoneNumber = phoneNumber.substring(1);
+                            }
                             phoneNumber = getCountryCodeSelected() + phoneNumber;
 
                             apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected(),phoneNumberOnly,mobNumber);

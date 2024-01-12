@@ -3,6 +3,7 @@ package com.inride.client.retrofit;
 public class Constants {
     //public static final  String BASE_URL = "https://live.riyadhappdev.com:5012/";
     public static final  String BASE_URL = "https://engagement.in-ride.com/";
+    // public static final  String BASE_URL = "https://dev-engagement.in-ride.com/";
     public static final  String DEVSMP_URL = "https://devsmp.bee-ride.com/";
     public static final  String OPEN_STREET_URL = "https://nominatim.openstreetmap.org/";
     public static final  String OPEN_STREET_POLYLINE_URL = "https://routing.openstreetmap.de/";

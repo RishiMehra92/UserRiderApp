@@ -1511,6 +1511,38 @@
     <string name="trms">If you are creating a new account, Terms &amp; Conditions and Privacy Policy will apply.</string>
     <string name="become_a_driver">Become a driver</string>
     <string name="earn_money_on_your_schedule">Earn money on your schedule</string>
+    <string name="use_your_location">Use your location</string>
+    <string name="location_desc">We use your device\'s location data in the background to offer location-based services, so we can pick you up at the right spot and find nearby drivers around you.</string>
+    <string name="if_you_are_creating_a_">If you are creating a new account, accept Terms &amp; Conditions and  Privacy Policy will apply.</string>
+    <string name="terms_conditions">Terms &amp; Conditions></string>
+    <string name="terms_conditions_new">Terms &amp; Conditions></string>
+    <string name="privacy_policy_new">Privacy Policy</string>
+    <string name="email_verified">Email verified</string>
+    <string name="maximum_cashback">"Maximum cashback "</string>
+    <string name="day_left">" day left"</string>
+    <string name="hours_left">" hours left"</string>
+    <string name="loading_view">Loading . . .</string>
+    <string name="support_case">Support case</string>
+    <string name="get_help_with_recent_ride">Get help with recent ride</string>
+    <string name="select_an_older_ride">Select an older ride</string>
+    <string name="chat_with_us_via_whatsapp">Chat with us (via WhatsApp)</string>
+    <string name="e_mail_support">E-mail Support</string>
+    <string name="thanks">Thanks</string>
+    <string name="we_have_received_">We have received your request and will send a message to your support inbox soon</string>
+    <string name="email_support">Email Support</string>
+    <string name="send_us_an_email">Send us an email</string>
+    <string name="send_e_mail">Send E-mail</string>
+    <string name="change_drop_location">Change drop location ?</string>
+    <string name="your_current_drop_location_will_be_change">Your current drop location will be change.</string>
+    <string name="i_m_here">I\'m here</string>
+    <string name="i_m_on_my_way">i\'m on my way</string>
+    <string name="where_are_you">Where are you?</string>
+    <string name="please_enter_valid_amount">Please enter valid amount</string>
+    <string name="incorrect_number">Incorrect number</string>
+    <string name="updated_wallet_balance">"Updated wallet balance : "</string>
+    <string name="provided_by">Provided By:</string>
+    <string name="payfail">Payment Failed</string>
+
 
 
 </resources>

@@ -41,7 +41,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
 
     public static class HomePlaceHolder extends RecyclerView.ViewHolder {
 
-        TextView tvBrandName, tvDriverName,tvRating,tvPriceName,tvTime,tvDistance;
+        TextView tvBrandName, tvDriverName,tvRating,tvPriceName,tvTime,tvDistance,txt_profiver;
         CircleImageView imageViewTab;
         TextView btnDeclined,btnAccept,btnLoading;
         ProgressBar progressLine;
@@ -60,6 +60,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
             btnAccept = v.findViewById(R.id.btnAccept);
             progressLine = v.findViewById(R.id.progressLine);
             btnLoading = v.findViewById(R.id.btnLoading);
+            txt_profiver = v.findViewById(R.id.txt_profiver);
 
         }
 
@@ -116,6 +117,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
         holder.progressLine.setMax(rideRequestDriverLists.get(position).getDriverActualTimer());
         holder.progressLine.setProgress(rideRequestDriverLists.get(position).getDriverTimer());
 
+        holder.txt_profiver.setText(context.getString(R.string.provided_by)+" "+rideRequestDriverLists.get(position).getProvider_name());
 
         holder.btnDeclined.setOnClickListener(new View.OnClickListener() {
             @Override

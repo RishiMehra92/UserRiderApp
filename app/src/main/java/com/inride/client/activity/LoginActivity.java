@@ -17,7 +17,7 @@ import com.squareup.picasso.Picasso;
 import de.hdodenhof.circleimageview.CircleImageView;
 
 
-public class LoginActivity extends AppCompatActivity {
+public class      LoginActivity extends AppCompatActivity {
     CircleImageView circleImageView;
     @Override
     protected void onCreate(Bundle savedInstanceState) {

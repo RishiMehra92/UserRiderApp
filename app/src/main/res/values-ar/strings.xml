@@ -4,11 +4,12 @@
     <string name="app_name">أن را يد</string>
 
     <string name="looking_for_driver">جاري البحث عن سائق</string>
+    <string name="vehicle_plate">رقم اللوحة</string>
     <string name="rupee">&currency;</string>
 
     <string name="rupee_0">&currency;0</string>
     <string name="no_internet_connection_message">Couldn\'t connect with Internet. Make sure device wifi or mobile data is turned on. </string>
-    <string name="send_code">Send Code</string>
+    <string name="send_code">Resend Code</string>
     <string name="safty">أمان</string>
     <!-- \n\nPeople with autos can offer rides to users who find taxis a bit too expensive. -->
     <string name="looking_for_drivers">أبحث عن سائق</string>
@@ -29,7 +30,7 @@
     <string name="confirm">تأكيد</string>
     <string name="confirm_request">تأكيد الطلب</string>
 
-    <string name="enter_code">إدخل الكود</string>
+    <string name="enter_code">أدخل كود الإحالة</string>
     <string name="done">تأكيد</string>
     <string name="done_schedule">تأكيد</string>
 
@@ -62,7 +63,7 @@
 
     <string name="submit">إرسال</string>
 
-    <string name="your_login_session_expired">انتهت صلاحية جلسة تسجيل الدخول الخاصة بك. الرجاء الدخول على الحساب من جديد.</string>
+    <string name="your_login_session_expired">لقد تم تسجيل خروجك من هذا الجهاز وتسجيل دخولك على جهاز آخر</string>
 
     <string name="alert">تنبيه</string>
 
@@ -100,7 +101,11 @@
     <string name="thanks_for_ordering_with_us">شكراً لك لطلب خدماتنا</string>
 
 
+    <string name="jugnoo_jeanie"> %s UVA</string>
+
     <!-- Account Settings Strings -->
+    <string name="add_home">إضافة منزل</string>
+    <string name="add_work">إضافة عمل</string>
     <string name="home">منزل</string>
     <string name="work">عمل</string>
 
@@ -114,11 +119,14 @@
     <!-- Ride Summary New Strings -->
     <string name="total_fare">الأجرة الكلية</string>
     <string name="total_fare_colon">الأجرة الكلية: </string>
+    <string name="Cash_to_be_paid">المبلغ المطلوب</string>
+    <string name="view_invoice">عرض الفاتورة</string>
     <string name="submit_feedback_caps">إرسال التقييم</string>
     <string name="skip">تخطي</string>
     <string name="star_required">* مطلوب</string>
     <string name="leave_a_comment">ترك تقييم</string>
     <string name="what_could_we_improve">ما المشكلة التي واجهتك</string>
+    <string name="rupees_value_format">&currency; %s</string>
     <string name="we_take_your_feedback_seriously">نحن نأخذ ملاحظاتك على محمل الجد. يرجى إعطاءنا تقييم</string>
     <string name="review_must_be_in">يجب أن يكون التقييم في حدود 300 حرف.</string>
 
@@ -126,8 +134,17 @@
 
 
     <!-- Share Activity-->
+    <string name="number_of_downloads">عدد \n التنزيلات</string>
+    <string name="number_of_first_rides">عدد \n الرحلات الأولي </string>
+    <string name="money_earned">مجموع الأموال المكتسبة \n من الإحالات</string>
+    <string name="data_effective_format">*بيانات فعالة من  %s</string>
 
     <!-- Share Leaderboard-->
+    <string name="daily_leaderboard">يومياً</string>
+    <string name="weekly_leaderboard">أسبوعياً</string>
+    <string name="lb_rank">التصنيف</string>
+    <string name="lb_name">الاسم</string>
+    <string name="lb_no_downloads">التنزيلات</string>
 
     <!-- Priority Tip -->
     <string name="priority_tip">أولوية الزيادة بالسعر</string>
@@ -622,7 +639,7 @@
     <string name="get_free_discount_coupons">احصل على خصم مجاني \nكوبونات</string>
     <string name="complete_your_profile_and_get_free_coupons">أكمل ملفك الشخصي واحصل على كوبونات مجانية!</string>
     <string name="claim_coupon">المطالبة بالكوبون</string>
-    <string name="enter_referral_code">أدخل كود الإحالة</string>
+    <string name="enter_referral_code">إدخل كود الإحالة</string>
     <string name="complete_your_profile_and_earn_cashback">أكمل ملفك الشخصي واربح قسيمة استرداد نقدي بنسبة 10٪ على معاملتك التالية.</string>
     <string name="link_social_account">ربط الحساب الإجتماعي</string>
     <string name="pro_tip">نصيحة هامة</string>
@@ -682,7 +699,7 @@
     <string name="service_charges">تغييرات الخدمة</string>
     <string name="resend_code_in">أعد إرسال الرمز في  %s</string>
     <string name="call_me_in">اتصل بي في  %s </string>
-    <string name="resend_code">إعادة إرسال الكود</string>
+    <string name="resend_code">إعادة إرسال الرمز</string>
     <string name="call_me">إتصل بي</string>
     <string name="all">كل</string>
     <string name="can_be_used_format">يمكن استخدامها  %s من المرات</string>
@@ -837,7 +854,7 @@
     <string name="_00_00_am">00:00 AM</string>
     <string name="sector_37_chandigarh_nindia">قطاع 37، شانديغار الهند</string>
     <string name="sector_28_chandigarh_nindia">قطاع 28 ، شانديغار الهند</string>
-    <string name="support">الدعم</string>
+    <string name="support">الدعم الفني</string>
     <string name="hyphen">-</string>
     <string name="min_caps">دقيقة</string>
     <string name="your_treat_to_beat_heat_nis_on_the_way">علاجك للتغلب على الحرارة في الطريق.</string>
@@ -865,7 +882,7 @@
     <string name="enter_your_email_id_or_phone_number">أدخل معرف البريد الإلكتروني الخاص بك أو رقم الهاتف</string>
     <string name="hello">مرحبا</string>
     <string name="wallet_transactions_caps">معاملات المحفظة</string>
-    <string name="no_transactions_currently_camel_case">لا توجد أي معاملات حالياً! </string>
+    <string name="no_transactions_currently_camel_case">!لا توجد أي معاملات حالياً</string>
     <string name="_1234">1234</string>
     <string name="_15_aug_2016_05_30pm_8_5_km">15 Aug 2016, 05:30PM, 8.5 Km</string>
     <string name="rate_us_on_play_store">قيمنا على متجر التطبيقات</string>
@@ -1206,20 +1223,20 @@
     <string name="continue_with_phone">الإستمرار برقم الهاتف</string>
     <string name="set_up_your_profile">إعداد ملف التعريف الخاص بك</string>
     <string name="enter_your_info">أدخل معلوماتك</string>
-    <string name="referral_code_optional">كود الإحالة (إختياري)</string>
+    <string name="referral_code_optional">كود الإحالة (إختياري) </string>
     <string name="comfort_affordable_amp_n_fast_rides">رحلة سريعة و مريحة و بأسعار معقولة></string>
     <string name="enter_destination_location">أدخل الوجهة</string>
     <string name="you_might_have_to_wait_longer_if_you_cancel">قد تضطر إلى الانتظار لفترة أطول إذا قمت بالإلغاء.</string>
     <string name="including_vat">شامل ضريبة القيمة المضافة</string>
     <string name="your_driver_information_will_appear_soon">معلومات السائق ستظهر لك قريبا</string>
-    <string name="change_destination">تغير الوجهة</string>
+    <string name="change_destination">غيّر الوجهة </string>
     <string name="arriving_in">السائق سيصل خلال %s دقائق</string>
     <string name="reaching_in">ستصل وجهتك خلال %s دقائق</string>
     <string name="reaching_in_time">ستصل وجهتك خلال </string>
 
     <string name="current_location">الموقع الحالي</string>
     <string name="your_email">بريدك الالكتروني</string>
-    <string name="fullname">أدخل كود الإحالة</string>
+    <string name="fullname">الإسم بالكامل</string>
     <string name="arriving_in_time">السائق سيصل خلال </string>
     <string name="no_ticket">لا توجد مشكلة لعرضها هنا، نحن سعداء أن كل شيء على ما يرام</string>
     <string name="set_your_pickup_time">حدد وقت الالتقاط</string>
@@ -1261,7 +1278,7 @@
     <string name="get_free_ride">احصل على مشاوير مجانية</string>
     <string name="your_promotion">الترقيات الخاصة بك</string>
     <string name="the_promocode_applied">سيتم تطبيق العرض الترويجي على رحلتك القادمة</string>
-    <string name="get_help">احصل على مساعدة</string>
+    <string name="get_help">اطلب المساعدة</string>
     <string name="issue_journey">مشاكل الرحلة</string>
     <string name="issue_info">تصفح المشكلات الشائعة المتعلقة بالرحلة وتواصل مع فريق الدعم أدناه</string>
     <string name="add_favourite_location">إضافة الموقع المفضل</string>
@@ -1280,23 +1297,23 @@
     <string name="recent_ride">الرحلات الأخيرة</string>
     <string name="schedule_rides">الرحلات المجدولة</string>
     <string name="myride">رحلاتي</string>
-    <string name="please_select_another_destination">الرجاء تحديد وجهة أخرى</string>
+    <string name="please_select_another_destination">برجاء تحديد وجهة أخرى</string>
     <string name="change_destinations"> تغيير الوجهة</string>
     <string name="manage_saved_location">إدارة المواقع المحفوظة</string>
     <string name="type_your_message">اكتب رسالتك</string>
     <string name="edit_destination">تعديل الوجهة</string>
-    <string name="search_for_a_country">اختر دولة</string>
-    <string name="select_forur_a_country">اختر بلدك</string>
+    <string name="search_for_a_country">رمز البلد</string>
+    <string name="select_forur_a_country">رمز البلد</string>
     <string name="enter_your_number">أدخل رقمك</string>
-    <string name="we_will_send_an_sms_code_to_verify_your_number">سنقوم بإرسال رمز للتحقق من رقمك</string>
+    <string name="we_will_send_an_sms_code_to_verify_your_number">سنرسل لك رمز للتحقق من رقمك</string>
     <string name="a_code_was_sent_to">تم إرسال رمز إلى</string>
-    <string name="edit_phone_number">أدخل رقمك</string>
+    <string name="edit_phone_number">تعديل رقم الهاتف</string>
     <string name="ride_fare">أجرة الرحلة</string>
     <string name="amount_to_be_paid">المبلغ المستحق للدفع</string>
-    <string name="you_have_no_ride">لم تأخذ أي رحلة</string>
-    <string name="lets_ride">لنفعل شيئ حيال ذلك</string>
-    <string name="you_have_no_scheduleride">لم تقم بأي رحلات لا تتركها فارغة! اطلب رحلتك الحين</string>
-    <string name="lets_schedule_ride">دعنا نحدد رحلة</string>
+    <string name="you_have_no_ride">!لم تقم بأي رحلات لا تتركها فارغة</string>
+    <string name="lets_ride">اطلب رحلتك الحين</string>
+    <string name="you_have_no_scheduleride">!لا توجد أي رحلات مُجدوّلة هنا لا تتركها فارغة</string>
+    <string name="lets_schedule_ride">جدوّل رحلتك الحين</string>
     <string name="total">المجموع</string>
     <string name="support_inbox">دعم البريد الوارد</string>
     <string name="read_message">اقرأ الرساله</string>
@@ -1312,11 +1329,56 @@
     <string name="pick_uploc">موقع الالتقاط</string>
     <string name="cnf_drop">تأكيد موقع التسليم</string>
     <string name="destination">حدد الوجهة</string>
-    <string name="your_upcoming_promo">خلّك قريب ، وانتظر العروض الترويجية والمكافآت القادمة</string>
     <string name="are_you_sure_you_want_to_cancel_ride">هل أنت متأكد أنك تريد إلغاء الرحلة؟</string>
     <string name="trms">إذا كنت تقوم بإنشاء حساب جديد، تأكد من قبول الشروط والأحكام و سياسة الخصوصية </string>
-    <string name="become_a_driver">كن سائقاً </string>
-    <string name="earn_money_on_your_schedule">زوّد دخلك في المواعيد اللي تناسبك </string>
+    <string name="if_you_are_creating_a_">إذا كنت تقوم بإنشاء حساب جديد، تأكد من قبول الشروط والأحكام و سياسة الخصوصية</string>
 
+    <string name="use_your_location">استخدم موقعك الحالي</string>
+    <string name="location_desc">نحن نستخدم بيانات موقع جهازك ، حتى نتمكن من الوصول إليك في المكان المناسب والعثور على السائقين القريبين منك.</string>
+    <string name="terms_conditions_new">الشروط والأحكام></string>
+    <string name="terms_conditions">الشروط والأحكام></string>
+    <string name="privacy_policy_new">سياسات الخصوصية</string>
+    <string name="become_a_driver">خلّك كابتن</string>
+    <string name="earn_money_on_your_schedule">زوّد دخلك في المواعيد اللي تناسبك </string>
+    <string name="email_verified">تم تأكيد البريد الإلكتروني</string>
+    <string name="tap_to_copy_code">اضغط لنسخ الرمز</string>
+    <string name="your_promo_will_appear_here">خلّك قريب ،عروض الترويجية تظهر هنا </string>
+    <string name="your_upcoming_promo">خلّك قريب ، وانتظر العروض الترويجية والمكافآت القادمة .</string>
+    <string name="maximum_cashback">"الحد الأقصى للكاش باك "</string>
+    <string name="day_left">" متبقي يوم واحد فقط"</string>
+    <string name="hours_left">" متبقي ساعات"</string>
+    <string name="loading_view">جاري التحميل . . .</string>
+    <string name="support_case">حالة الدعم</string>
+    <string name="get_help_with_recent_ride">احصل على مساعدة في رحلتك الحالية</string>
+    <string name="select_an_older_ride">حدد رحلة قديمة</string>
+    <string name="chat_with_us_via_whatsapp">تواصل معنا (عبر الواتساب) </string>
+    <string name="e_mail_support">دعم البريد الإلكتروني</string>
+    <string name="thanks">شكراً لك!</string>
+    <string name="ride_issue">مشاكل الرحلة</string>
+    <string name="we_have_received_">لقد تلقينا طلبك وسنرسل لك رسالة إلى صندوق بريد الدعم الخاص بك قريبًا </string>
+    <string name="email_support">دعم البريد الإلكتروني</string>
+    <string name="send_us_an_email">ارسل لنا بريد إلكتروني</string>
+    <string name="send_e_mail">ارسل بريد إلكتروني</string>
+    <string name="current_fare">Current Fare</string>
+    <string name="didnt_find">لم تجد عرض يناسبك؟</string>
+    <string name="recemmend_try_again">نقترح عليك زيادة الأجرة والمحاولة مرة ثانية!</string>
+    <string name="get_more_offer">احصل على عروض أكثر!</string>
+    <string name="changes_fare">تعديل الأجرة</string>
+    <string name="edit_destin">تعديل الوجهات</string>
+    <string name="share_detail">شارك تفاصيل رحلاتك</string>
+    <string name="update_fare">تحديث الأجرة</string>
+    <string name="change_drop_location">هل ترغب في تغيير الموقع؟</string>
+    <string name="your_current_drop_location_will_be_change">سوف يتم تغيير الموقع الحالي.</string>
+    <string name="i_m_here">أنا هنا!</string>
+    <string name="i_m_on_my_way">أنا في الطريق</string>
+    <string name="where_are_you">أين أنت؟</string>
+    <string name="whatwecanimprove">ما الذي يمكننا تحسينه ؟</string>
+    <string name="select_one_issue">حدد مشكلة واحدة أو أكثر!</string>
+
+    <string name="please_enter_valid_amount">Please enter valid amount</string>
+    <string name="incorrect_number">Incorrect number</string>
+    <string name="updated_wallet_balance">"Updated wallet balance : "</string>
+    <string name="provided_by">مُقدم من :</string>
+    <string name="payfail">عملية الدفع فشلت</string>
 
 </resources>
