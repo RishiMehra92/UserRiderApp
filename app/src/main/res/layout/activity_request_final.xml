@@ -371,7 +371,7 @@
                                     android:layout_marginStart="@dimen/_8sdp"
                                     android:layout_marginTop="@dimen/_15sdp"
                                     android:layout_marginEnd="@dimen/_8sdp"
-
+                                    android:layoutDirection="locale"
                                     android:orientation="horizontal">
 
                                     <LinearLayout
@@ -429,26 +429,22 @@
                                         android:layout_gravity="center"
                                         android:layout_weight="1"
                                         android:gravity="center"
+                                        android:layoutDirection="locale"
                                         android:layout_marginTop="@dimen/_5sdp"
                                         android:orientation="vertical">
 
-                                        <RelativeLayout
+                                        <LinearLayout
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:layout_weight="1"
                                             android:layout_gravity="center"
                                             android:gravity="center"
                                             >
-
-
-
-
                                             <ImageView
                                                 android:id="@+id/imgChat"
-                                                android:layout_centerHorizontal="true"
+                                                android:layout_centerInParent="true"
                                                 android:layout_width="@dimen/_35sdp"
                                                 android:layout_height="@dimen/_35sdp"
-                                                android:src="@drawable/ic_chat_icon" />
+                                                android:background="@drawable/ic_chat_icon" />
 
                                             <com.airbnb.lottie.LottieAnimationView
                                                 android:id="@+id/lottiChat"
@@ -456,11 +452,12 @@
                                                 android:layout_height="@dimen/_15sdp"
                                                 app:lottie_autoPlay="true"
                                                 app:lottie_loop="true"
+                                                android:visibility="visible"
+                                                android:layout_marginTop="-14dp"
                                                 android:layout_marginStart="-11dp"
-                                                android:layout_toEndOf="@+id/imgChat"
                                                 android:elevation="10000dp"
                                                 app:lottie_rawRes="@raw/dot"/>
-                                        </RelativeLayout>
+                                        </LinearLayout>
 
 
 
@@ -472,6 +469,7 @@
                                             android:layout_marginTop="5dp"
                                             android:contentDescription="@string/driver_mode"
                                             android:text="@string/chat"
+                                            android:textDirection="locale"
                                             android:layout_gravity="center"
                                             android:gravity="center"
                                             android:layout_centerHorizontal="true"
@@ -743,6 +741,7 @@
                                             android:fontFamily="@font/ubermovetextsemibold"
                                             android:gravity="end|top"
                                             android:maxLines="1"
+                                            android:textDirection="locale"
                                             android:layout_gravity="center_vertical"
                                             android:singleLine="true"
                                             android:text="SAR 00.00"

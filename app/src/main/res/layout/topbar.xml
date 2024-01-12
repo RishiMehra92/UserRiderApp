@@ -47,19 +47,18 @@
             android:layout_marginTop="@dimen/_10sdp"
             android:layout_gravity="center_vertical"
             android:gravity="center_vertical"
-            android:layout_marginStart="@dimen/_10sdp"
             android:background="@color/transparent"
             android:splitMotionEvents="false">
 
             <RelativeLayout
                 android:id="@+id/rr_backView"
-                android:layout_width="@dimen/_40sdp"
-                android:layout_height="@dimen/_40sdp"
+                android:layout_width="@dimen/_43sdp"
+                android:layout_height="@dimen/_43sdp"
                 android:layout_centerVertical="true"
                 android:background="@drawable/ripple_circler"
                 android:clickable="true"
                 android:gravity="center_vertical"
-                android:padding="@dimen/_2sdp">
+               >
 
                 <ImageView
                     android:id="@+id/imageViewBack"

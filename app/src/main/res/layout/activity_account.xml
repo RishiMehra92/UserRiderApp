@@ -166,13 +166,13 @@
 
                                 <ImageView
                                     android:id="@+id/imgVerified"
-                                    android:layout_width="@dimen/_15sdp"
-                                    android:layout_height="@dimen/_15sdp"
+                                    android:layout_width="@dimen/_20sdp"
+                                    android:layout_height="@dimen/_20sdp"
                                     android:layout_alignParentEnd="true"
                                     android:layout_centerVertical="true"
                                     android:layout_gravity="center_horizontal"
                                     android:layout_marginEnd="@dimen/_7sdp"
-                                    android:src="@drawable/verified"
+                                    android:src="@drawable/ic_verified_blue"
                                     android:visibility="gone" />
 
                             </RelativeLayout>

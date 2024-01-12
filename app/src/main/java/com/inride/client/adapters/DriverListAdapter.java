@@ -121,7 +121,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
             @Override
             public void onClick(View view) {
                 rideRequestDriverLists.get(position).setDriverTimer(0);
-                ((StartBidActivity)context).callDeclinedApi(rideRequestDriverLists.get(position).getDriverID());
+                ((StartBidActivity)context).callDeclinedApi(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
             }
         });
 

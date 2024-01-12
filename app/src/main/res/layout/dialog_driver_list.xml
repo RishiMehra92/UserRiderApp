@@ -58,8 +58,8 @@
                         style="?android:attr/progressBarStyleHorizontal"
                         android:layout_width="40dp"
                         android:layout_height="match_parent"
-                        android:layout_centerInParent="true"
 
+                        android:layout_centerInParent="true"
                         android:background="@drawable/circel_timer_shape"
                         android:progressDrawable="@drawable/circel_timer" />
 

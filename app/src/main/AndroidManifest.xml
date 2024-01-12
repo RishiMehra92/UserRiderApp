@@ -21,7 +21,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
-        android:name="com.inride.client.Utils.MyApplication"
+        android:name=".Utils.MyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -33,35 +33,42 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Bee"
-        tools:targetApi="31">
+        tools:targetApi="31"
+        tools:replace="android:allowBackup,android:fullBackupContent">
+        <activity
+            android:name=".Wallet.PayToWallet"
+            android:exported="false" />
+        <activity
+            android:name=".Wallet.PayActivity"
+            android:exported="true"
+            android:screenOrientation="portrait" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_launcher" />
 
-
         <activity
-            android:name="com.inride.client.activity.OfferYourFareActivity"
+            android:name=".activity.OfferYourFareActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name="com.inride.client.SendEmailActivity"
+            android:name=".SendEmailActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.ChangeLocation.PickupDropAddSelectActivity"
+            android:name=".ChangeLocation.PickupDropAddSelectActivity"
             android:exported="false" />
         <activity
-            android:name="com.inride.client.ChangeLocation.ChangeDropLocationActivity"
+            android:name=".ChangeLocation.ChangeDropLocationActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan|adjustResize" />
         <activity
-            android:name="com.inride.client.activity.ChatActivity"
+            android:name=".activity.ChatActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible">
@@ -75,20 +82,20 @@
             -->
         </activity>
         <activity
-            android:name="com.inride.client.activity.SelectCountryActivity"
+            android:name=".activity.SelectCountryActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.SessionExpiredActivity"
+            android:name=".activity.SessionExpiredActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
 
         <receiver
-            android:name="com.inride.client.Hyper.receiver.CheckoutBroadcastReceiver"
+            android:name=".Hyper.receiver.CheckoutBroadcastReceiver"
             android:exported="true" />
 
         <activity
-            android:name="com.inride.client.Hyper.activity.CustomUIActivity"
+            android:name=".Hyper.activity.CustomUIActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait">
@@ -102,7 +109,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.inride.client.TicketActivity"
+            android:name=".TicketActivity"
             android:exported="true"
             android:screenOrientation="portrait">
             <meta-data
@@ -113,32 +120,32 @@
             android:name="com.inride.TicketListActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
-            android:screenOrientation="portrait"></activity>
+            android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.TicketDetailsActivity"
+            android:name=".TicketDetailsActivity"
             android:exported="true"
-            android:screenOrientation="portrait"></activity>
+            android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.Account.AccountActivity"
+            android:name=".Account.AccountActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.client.activity.Login.OTPConfirmScreen"
+            android:name=".activity.Login.OTPConfirmScreen"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.Login.LoginMobileActivity"
+            android:name=".activity.Login.LoginMobileActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.client.activity.Signup.SignupActivity"
+            android:name=".activity.Signup.SignupActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.SplashScreenActivity"
+            android:name=".activity.SplashScreenActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
@@ -149,17 +156,17 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.inride.client.activity.ChooseLoginActivity"
+            android:name=".activity.ChooseLoginActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.HomeActivity"
+            android:name=".activity.HomeActivity"
             android:clearTaskOnLaunch="true"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.LoginActivity"
+            android:name=".activity.LoginActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
 
@@ -168,13 +175,12 @@
             android:value="@string/google_maps_api_key" />
 
         <activity
-            android:name="com.inride.client.Account.EditAccountActivity"
-
+            android:name=".Account.EditAccountActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.client.Account.VerifyEmailActivity"
+            android:name=".Account.VerifyEmailActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
@@ -184,119 +190,120 @@
             android:screenOrientation="portrait"
             android:theme="@style/Base.Theme.AppCompat" />
         <activity
-            android:name="com.inride.client.Promotion.PromotionActivity"
+            android:name=".Promotion.PromotionActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.client.Promotion.PromotionDescriptionActivity"
+            android:name=".Promotion.PromotionDescriptionActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.RideHistory.RideTransactionsActivity"
+            android:name=".RideHistory.RideTransactionsActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.placepicker.PlacePickerActivity"
+            android:name=".activity.placepicker.PlacePickerActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.client.activity.placepicker.ConfirmPickupPickerActivity"
+            android:name=".activity.placepicker.ConfirmPickupPickerActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.client.activity.FindADriverActivity"
+            android:name=".activity.FindADriverActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan" />
         <activity
-            android:name="com.inride.client.activity.LookingForDriverActivity"
+            android:name=".activity.LookingForDriverActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.AddPlaceActivity"
+            android:name=".activity.AddPlaceActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.client.RideHistory.Detail.ScheduleRideDetailsActivity"
+            android:name=".RideHistory.Detail.ScheduleRideDetailsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.Wallet.WalletBalanceActivity"
+            android:name=".Wallet.WalletBalanceActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.Wallet.WebViewAddCArdActivity"
+            android:name=".Wallet.WebViewAddCArdActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.Wallet.Fund.AddFundsActivity"
+            android:name=".Wallet.Fund.AddFundsActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.Wallet.WalletTransactionActivity"
+            android:name=".Wallet.WalletTransactionActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.Wallet.AddCardsActivity"
+            android:name=".Wallet.AddCardsActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.Wallet.RechargeWalletActivity"
+            android:name=".Wallet.RechargeWalletActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.ArrvingDriverActivity"
+            android:name=".activity.ArrvingDriverActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.RideHistory.RideDetail.RideDetailActivity"
+            android:name=".RideHistory.RideDetail.RideDetailActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.RideIssueSupport.SupportRideIssuesActivity"
+            android:name=".RideIssueSupport.SupportRideIssuesActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.RideIssueSupport.RideSuccessIssueSupportActivity"
+            android:name=".RideIssueSupport.RideSuccessIssueSupportActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.RideIssueSupport.RideCancelIssue.RideCancelIssueActivity"
+            android:name=".RideIssueSupport.RideCancelIssue.RideCancelIssueActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.RatingScreenActivity"
+            android:name=".activity.RatingScreenActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
-            android:screenOrientation="portrait" />   <activity
-            android:name="com.inride.client.activity.TermaConditionActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".activity.TermaConditionActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <service
-            android:name="com.inride.client.fcm.GCMIntentService"
+            android:name=".fcm.GCMIntentService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
@@ -308,88 +315,88 @@
             android:value="default_010" />
 
         <activity
-            android:name="com.inride.client.RdieCancel.RideCancellationActivity"
+            android:name=".RdieCancel.RideCancellationActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.NewSchedule.ScheduleSearchPickupPlaceActivity"
+            android:name=".NewSchedule.ScheduleSearchPickupPlaceActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan|stateVisible" />
         <activity
-            android:name="com.inride.client.NewSchedule.SchedulePlacePickerActivity"
+            android:name=".NewSchedule.SchedulePlacePickerActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.NewSchedule.ScheduleConfirmRequestActivity"
+            android:name=".NewSchedule.ScheduleConfirmRequestActivity"
             android:exported="false" />
         <activity
-            android:name="com.inride.client.activity.AddSavedPlaceActivity"
+            android:name=".activity.AddSavedPlaceActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.client.Account.SavedLocationActivity"
+            android:name=".Account.SavedLocationActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.client.Account.ChangeLanguageActivity"
+            android:name=".Account.ChangeLanguageActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.client.ChangeLocation.EditLocationSearchPickupPlaceActivity"
+            android:name=".ChangeLocation.EditLocationSearchPickupPlaceActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.client.Promotion.PromotionDetailActivity"
+            android:name=".Promotion.PromotionDetailActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.client.Account.EnterPromocodeActivity"
+            android:name=".Account.EnterPromocodeActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.client.activity.Signup.SignupNameActivity"
+            android:name=".activity.Signup.SignupNameActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.client.activity.Signup.SignupEmailActivity"
+            android:name=".activity.Signup.SignupEmailActivity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name="com.inride.client.activity.StartBidActivity"
+            android:name=".activity.StartBidActivity"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
         <activity
-            android:name="com.inride.client.activity.NoInternetActivity"
+            android:name=".activity.NoInternetActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.activity.WebViewActivity"
+            android:name=".activity.WebViewActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
-            android:name="com.inride.client.database.AndroidDatabaseManager"
+            android:name=".database.AndroidDatabaseManager"
             android:exported="true"
             android:screenOrientation="landscape" />
 
         <receiver
-            android:name="com.inride.client.receiver.MyReceiver"
+            android:name=".receiver.MyReceiver"
             android:exported="true"
             tools:ignore="Instantiatable">
             <intent-filter>
@@ -401,10 +408,11 @@
         </receiver>
 
         <service
-            android:name="com.inride.client.locationservuce.ForegroundLocationService"
+            android:name=".locationservuce.ForegroundLocationService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="location" />
+        <service android:name=".Utils.AppKillService" />
     </application>
 
 </manifest>

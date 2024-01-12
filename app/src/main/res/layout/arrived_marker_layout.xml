@@ -20,7 +20,8 @@
         android:gravity="center"
         android:layout_centerHorizontal="true"
         android:textColor="@color/white"
-        android:textSize="15dp"
+        android:textSize="14dp"
+        android:text="Arrived by 44 min"
         android:layout_marginTop="3dp"
        android:textStyle="bold"/>
 

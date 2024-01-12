@@ -327,13 +327,13 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
 
   }
 
-  private fun sendOnlyCoordinates() {
+ /* private fun sendOnlyCoordinates() {
     val addressData = AddressData(latitude, longitude, null)
     val returnIntent = Intent()
     returnIntent.putExtra(Constants.ADDRESS_INTENT, addressData)
     setResult(RESULT_OK, returnIntent)
     finish()
-  }
+  }*/
 
 
 

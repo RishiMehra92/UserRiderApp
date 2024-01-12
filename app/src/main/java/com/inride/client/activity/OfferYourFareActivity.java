@@ -7,8 +7,10 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
+import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.View;
@@ -59,7 +61,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
     Region regionObj;
     private BroadcastReceiver mReciever = null;
     ProgressBar pdLoading_view;
-
+    int length;
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
@@ -131,12 +133,41 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         BiddingText biddingText  = gson.fromJson(Preferences.get(mContext, Preferences.BID_MESAGE), new TypeToken<BiddingText>() {
         }.getType());
 
-        lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
-        lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
-        tvCurrency.setText(currency);
+        if (biddingText.getRecommendedFare().getTitle() != null) {
+            lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+            lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+        }
+
+        tvCurrency.setText(currency+" ");
         etOfferPrice.setText(mRegionObj.getMinFare()+"");
+        etOfferPrice.setHint(mRegionObj.getMinFare()+"");
         etOfferPrice.setSelection(etOfferPrice.getText().length());
 
+
+          length = etOfferPrice.getText().length();
+        etOfferPrice.addTextChangedListener(new TextWatcher() {
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start,
+                                          int count, int after) {
+                length = etOfferPrice.getText().length();
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start,
+                                      int before, int count) {
+                if (length>s.length()){
+                    etOfferPrice.setText("");
+                }
+
+                if(s.length() == 0)
+                    etOfferPrice.setSelection(0);
+
+            }
+        });
         imgCollepseOfferSheet.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

@@ -1303,7 +1303,7 @@
                         android:layout_marginStart="@dimen/_25sdp"
                         android:layout_marginEnd="@dimen/_25sdp"
                         android:layout_marginTop="@dimen/_15sdp"
-                        android:background="@drawable/no_add_found_ic"
+                        android:background="@drawable/distan_too_long"
                         />
 
 

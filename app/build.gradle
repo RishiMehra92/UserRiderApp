@@ -3,20 +3,19 @@ plugins {
     id 'kotlin-android'
     id 'com.google.gms.google-services'
     id 'com.google.firebase.crashlytics'
-    id 'kotlin-android-extensions'
 
 }
 
 android {
 
-    compileSdk 33
+    compileSdk 34
 
     defaultConfig {
         applicationId "com.inride.client"
         minSdk 21
-        targetSdk 33
-        versionCode 509
-        versionName "1.0.9"
+        targetSdk 34
+        versionCode 510
+        versionName "1.0.10"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,6 +35,17 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+
+    kotlinOptions {
+        jvmTarget = '11'
+    }
+    configurations.configureEach {
+        resolutionStrategy {
+            exclude group: "org.jetbrains.kotlinx", module: "kotlinx-coroutines-debug"
+        }
+    }
+
+
 }
 
 dependencies {
@@ -74,7 +84,6 @@ dependencies {
     implementation 'com.google.firebase:firebase-core:21.1.1'
     implementation 'com.google.android.libraries.places:places:3.0.0'
     implementation 'androidx.multidex:multidex:2.0.1'
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.10"
     implementation 'com.github.florent37:singledateandtimepicker:2.2.7'
     implementation 'com.theartofdev.edmodo:android-image-cropper:2.8.0'
     implementation 'com.facebook.shimmer:shimmer:0.5.0@aar'
@@ -111,6 +120,7 @@ dependencies {
     implementation 'androidx.fragment:fragment:1.3.0'
     implementation 'androidx.webkit:webkit:1.3.0'
     implementation 'com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava'
+    implementation 'com.google.guava:guava:27.0.1-android'
     implementation 'io.github.inflationx:calligraphy3:3.1.1'
     implementation 'io.github.inflationx:viewpump:2.0.3'
    // implementation 'com.hbb20:ccp:2.5.0'
@@ -121,9 +131,10 @@ dependencies {
     }
 
     implementation 'com.github.zerobranch:SwipeLayout:1.3.1'
-
     implementation 'com.github.ashokslsk:SquareRatingView:1.2'
     implementation 'com.github.aids61517:EasyRatingView:1.1.0'
     implementation "androidx.startup:startup-runtime:1.1.1"
     implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:3.0.0-RC2'
+    implementation 'com.paytabs:payment-sdk:6.5.2'
+
 }

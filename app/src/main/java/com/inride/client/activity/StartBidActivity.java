@@ -16,6 +16,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.media.MediaPlayer;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -252,35 +253,39 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             else  if(userCurrentStatus.getFlag() == 105){
 
 
-                    if(getIntent().getBooleanExtra("fromStartBid",false)
-                            &&  getIntent().getStringExtra("messageJson") != null) {
-                        try{
-                            JSONObject jObj = new JSONObject(getIntent().getStringExtra("messageJson"));
-                            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
-                                RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
-                                rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
-                                rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));
-                                rideRequestDriverList.setDriverName(jObj.getString("driver_name"));
-                                rideRequestDriverList.setPickupDistance(jObj.getString("farFrom_pickup_distance"));
-                                rideRequestDriverList.setPickupTime(jObj.getString("farFrom_pickup_time"));
-                                rideRequestDriverList.setDriverTimer(jObj.getInt("driverTimer"));
-                                rideRequestDriverList.setDriverActualTimer(jObj.getInt("driverTimer"));
-                                rideRequestDriverList.setModel(jObj.getString("model"));
-                                rideRequestDriverList.setBrand(jObj.getString("brand"));
-                                rideRequestDriverList.setRating(jObj.getDouble("rating"));
-                                rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
-                                rideRequestDriverList.setYear(jObj.getInt("year"));
+                if(getIntent().getBooleanExtra("fromStartBid",false)
+                        &&  getIntent().getStringExtra("messageJson") != null) {
+                    try{
+                        JSONObject jObj = new JSONObject(getIntent().getStringExtra("messageJson"));
+                        if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                            RideRequestDriverList rideRequestDriverList = new RideRequestDriverList();
+                            rideRequestDriverList.setDriverFare(jObj.getDouble("driver_fare"));
+                            rideRequestDriverList.setDriverImage(jObj.getString("driver_image"));
+                            rideRequestDriverList.setDriverName(jObj.getString("driver_name"));
+                            rideRequestDriverList.setPickupDistance(jObj.getString("farFrom_pickup_distance"));
+                            rideRequestDriverList.setPickupTime(jObj.getString("farFrom_pickup_time"));
+                            rideRequestDriverList.setDriverTimer(jObj.getInt("driverTimer"));
+                            rideRequestDriverList.setDriverActualTimer(jObj.getInt("driverTimer"));
+                            rideRequestDriverList.setModel(jObj.getString("model"));
+                            rideRequestDriverList.setBrand(jObj.getString("brand"));
+                            rideRequestDriverList.setRating(jObj.getDouble("rating"));
+                            rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
+                            rideRequestDriverList.setYear(jObj.getInt("year"));
 
-                                if (jObj.getDouble("driver_fare") == enteredAmount){
-                                    rideRequestDriverList.setSamePrice(true);
-                                }
-
-                                rideRequestDriverLists.add(0,rideRequestDriverList);
+                            if (jObj.getDouble("driver_fare") == enteredAmount){
+                                rideRequestDriverList.setSamePrice(true);
                             }
-                        }catch (Exception e){
-                            e.printStackTrace();
+
+                            rideRequestDriverLists.add(0,rideRequestDriverList);
                         }
-                    }else if (activeBid.size()>0){
+                    }catch (Exception e){
+                        e.printStackTrace();
+                    }
+                }
+                else  if (activeBid!=null){
+
+
+                    if (activeBid.size()>0){
 
                         for (int i = 0; i <activeBid.size() ; i++) {
 
@@ -312,6 +317,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
                         }
                     }
+
+                }
                 displayDriverDialog();
             }
         }else{
@@ -724,6 +731,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         try {
             JSONObject jObj = new JSONObject(data.getMessage());
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
+                MediaPlayer mp = MediaPlayer.create(this, R.raw.clientnotification);
+                mp.start();
+              //  timerDriver.;
                 Boolean isAlreadyAvailable = false;
                 if(rideRequestDriverLists != null && rideRequestDriverLists.size() > 0){
                     for (int i=0;i<rideRequestDriverLists.size();i++){
@@ -1062,7 +1072,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     }
 
 
-    public void callDeclinedApi(long driver_id) {
+    public void callDeclinedApi(long driver_id,double fare_) {
         clearNotification(driver_id);
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -1083,7 +1093,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("longitude", sourceLongitude + "");
                 params.put("region_id", region_id + "");
                 params.put("customer_vat", customer_vat + "");
-                params.put("fare", enteredAmount + "");
+                params.put("fare", fare_ + "");
+                params.put("customer_base_fare", enteredAmount+"");
                 params.put("driver_id", driver_id + "");
                 params.put("session_id", sessionId + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
@@ -1234,13 +1245,20 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         cancelDriverETATime();
                         Preferences.save(mContext,Preferences.LAST_SESSION_DATA,"");
                         finish();
-                        btnBack.setClickable(true);
-                        btnBack.setEnabled(true);
-                        btn_ok.setClickable(true);
-                        btn_ok.setEnabled(true);
-                        if (bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED){
-                            bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
-                            progressChangeStatus.setVisibility(View.GONE);
+                        if (btnBack!=null){
+                            btnBack.setClickable(true);
+                            btnBack.setEnabled(true);
+                        }
+                        if (btn_ok!=null){
+                            btn_ok.setClickable(true);
+                            btn_ok.setEnabled(true);
+                        }
+
+                        if (bottomSheetBehaviorChangeStatus!=null) {
+                            if (bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED) {
+                                bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_HIDDEN);
+                                progressChangeStatus.setVisibility(View.GONE);
+                            }
                         }
                         pdLoading_view_cancel.setVisibility(View.GONE);
                         if(tpye == 1){
