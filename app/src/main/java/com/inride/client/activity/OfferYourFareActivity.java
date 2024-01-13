@@ -139,9 +139,10 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         }
 
         tvCurrency.setText(currency+" ");
-        int fare = (int)Math.round(mRegionObj.getMinFare());
+        int fare = (int)Math.round(mRegionObj.getFare());
+        int minFare = (int)Math.round(mRegionObj.getMinFare());
         etOfferPrice.setText(fare+"");
-        etOfferPrice.setHint(fare+"");
+        etOfferPrice.setHint(minFare+"");
         etOfferPrice.setSelection(etOfferPrice.getText().length());
 
 
