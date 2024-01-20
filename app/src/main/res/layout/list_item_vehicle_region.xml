@@ -145,14 +145,15 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_vertical"
                     android:layout_marginEnd="@dimen/_8sdp"
-                    android:gravity="center_vertical"
+                    android:gravity="center"
+
                     android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/tvVehicleFare"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center"
+                        android:layout_gravity="end"
                         android:ellipsize="end"
                         android:fontFamily="@font/ubermovetextbold"
                         android:gravity="center_horizontal"
@@ -163,6 +164,27 @@
                         android:textSize="@dimen/_16sdp"
                         android:visibility="visible"
                         tools:text="23" />
+
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/txt_fareAdjustable"
+                        android:layout_gravity="end"
+                        android:visibility="gone"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentBottom="true"
+                        android:background="@drawable/button_capsule"
+                        android:clickable="true"
+                        android:fontFamily="@font/ubermovetextlight"
+                        android:gravity="center"
+                        android:text="Fare Adjustable"
+                        android:paddingStart="5dp"
+                        android:paddingEnd="5dp"
+                        android:paddingTop="2dp"
+                        android:paddingBottom="2dp"
+                        android:textColor="@color/white"
+                        android:textSize="@dimen/_8sdp"/>
+
 
                     <com.inride.client.Utils.DiscountedFareTextView
                         android:id="@+id/tvVehicleFareStrike"
