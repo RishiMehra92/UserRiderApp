@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ProgressBar;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -46,7 +47,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
         TextView btnDeclined,btnAccept,btnLoading;
         ProgressBar progressLine;
 
-
+        RelativeLayout rr_provider;
         public HomePlaceHolder(View v) {
             super(v);
             tvBrandName = v.findViewById(R.id.tvBrandName);
@@ -60,6 +61,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
             btnAccept = v.findViewById(R.id.btnAccept);
             progressLine = v.findViewById(R.id.progressLine);
             btnLoading = v.findViewById(R.id.btnLoading);
+            rr_provider = v.findViewById(R.id.rr_provider);
             txt_profiver = v.findViewById(R.id.txt_profiver);
 
         }
@@ -117,7 +119,14 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
         holder.progressLine.setMax(rideRequestDriverLists.get(position).getDriverActualTimer());
         holder.progressLine.setProgress(rideRequestDriverLists.get(position).getDriverTimer());
 
-        holder.txt_profiver.setText(context.getString(R.string.provided_by)+" "+rideRequestDriverLists.get(position).getProvider_name());
+
+        if (rideRequestDriverLists.get(position).getProvider_name().equals("")){
+            holder.rr_provider.setVisibility(View.GONE);
+        }else{
+            holder.rr_provider.setVisibility(View.VISIBLE);
+            holder.txt_profiver.setText(context.getString(R.string.provided_by)+" "+rideRequestDriverLists.get(position).getProvider_name());
+
+        }
 
         holder.btnDeclined.setOnClickListener(new View.OnClickListener() {
             @Override

@@ -160,6 +160,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
             holder.relative_Shedow.setVisibility(View.GONE);
            // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
             if (region.isSelected()) {
+                holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
                 holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
                 holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
                 holder.imgSeat.setImageResource(R.drawable.ic_people_new);
@@ -186,6 +187,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
             }
             else {
+                holder.txt_fareAdjustable.setVisibility(View.GONE);
                 ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
                 holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
                 holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
@@ -324,12 +326,12 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
         public TextView tvETA, textViewVehicleName, tvVehicleFare, tvOfferTag;
         public DiscountedFareTextView tvVehicleFareStrike;
         ImageView imgSeat,imgTime;
-        TextView tvSeatsValue;
-
+        TextView tvSeatsValue,txt_fareAdjustable;
 
         public ViewHolder(View itemView) {
             super(itemView);
             imgSeat =  itemView.findViewById(R.id.imgSeat);
+            txt_fareAdjustable =  itemView.findViewById(R.id.txt_fareAdjustable);
             imgTime =  itemView.findViewById(R.id.imgTime);
             tvSeatsValue =  itemView.findViewById(R.id.tvSeatsValue);
             relOfferFare =  itemView.findViewById(R.id.relOfferFare);

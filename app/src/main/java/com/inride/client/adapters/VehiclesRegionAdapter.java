@@ -162,6 +162,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             holder.relative_Shedow.setVisibility(View.GONE);
             // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
             if (region.isSelected()) {
+                holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
                 holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
                 holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
                 holder.imgSeat.setImageResource(R.drawable.ic_people_new);
@@ -188,6 +189,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
             }
             else {
+                holder.txt_fareAdjustable.setVisibility(View.GONE);
                 holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
                 holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
                 holder.imageViewTab.setVisibility(View.VISIBLE);
@@ -232,7 +234,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
                             ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
                         }
-
+                      //  holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
                         notifyDataSetChanged();
 
                         Secondregions.clear();
@@ -297,11 +299,12 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
         public TextView tvETA, textViewVehicleName, tvVehicleFare, tvOfferTag;
         public DiscountedFareTextView tvVehicleFareStrike;
         ImageView imgSeat,imgTime;
-        TextView tvSeatsValue;
+        TextView tvSeatsValue,txt_fareAdjustable;
 
 
         public ViewHolder(View itemView) {
             super(itemView);
+            txt_fareAdjustable =  itemView.findViewById(R.id.txt_fareAdjustable);
             imgSeat =  itemView.findViewById(R.id.imgSeat);
             imgTime =  itemView.findViewById(R.id.imgTime);
             tvSeatsValue =  itemView.findViewById(R.id.tvSeatsValue);
