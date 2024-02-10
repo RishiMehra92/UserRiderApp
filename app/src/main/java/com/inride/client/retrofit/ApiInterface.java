@@ -70,6 +70,9 @@ public interface ApiInterface {
 
     @GET
     Call<IPCountryCheckModel> getCountry(@Url String url);
+
+
+
     @FormUrlEncoded
     @POST("/v8/customer/generate_login_otp")
     Call<LoginResponse> generateLoginOtp(@FieldMap Map<String, String> params);
@@ -370,5 +373,9 @@ public interface ApiInterface {
     @FormUrlEncoded
     @POST("/v8/payment/updated_payment")
     Call<JsonObject> updatePayment(@FieldMap Map<String, String> params);
+
+    @GET
+    Call<JsonObject> getGoogleDirection(@Url String url);
+
 
 }

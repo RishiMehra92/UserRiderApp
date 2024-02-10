@@ -531,7 +531,7 @@
 
                                 <RelativeLayout
                                     android:id="@+id/rlAddressDest"
-                                    android:layout_width="wrap_content"
+                                    android:layout_width="match_parent"
                                     android:layout_height="match_parent"
                                     android:layout_gravity="center_horizontal"
                                     android:layout_marginStart="@dimen/_10sdp"
@@ -574,6 +574,7 @@
                                         android:layout_alignParentEnd="true"
                                         android:layout_centerVertical="true"
                                         android:gravity="center"
+                                        android:visibility="gone"
                                         android:layout_marginEnd="5dp"
                                         android:orientation="horizontal">
 
@@ -583,7 +584,7 @@
                                         android:layout_alignParentEnd="true"
                                         android:layout_centerVertical="true"
                                         android:layout_marginEnd="5dp"
-                                        android:visibility="gone"
+                                        android:visibility="visible"
                                         android:background="@drawable/button_base_background_white"
                                         android:orientation="horizontal">
                                         <ImageView

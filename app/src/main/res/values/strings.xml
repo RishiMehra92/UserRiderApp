@@ -1082,7 +1082,7 @@
     <string name="select_a_pickup_date_and_time">Select a pickup date &amp; time</string>
     <string name="select">Select</string>
     <string name="done_schedule">DONE</string>
-    <string name="schedule_a_ride">SCHEDULE A RIDE</string>
+    <string name="schedule_a_ride">Schedule a ride</string>
     <string name="confirm_ride">Confirm Ride</string>
     <string name="please_select_vehicle">Please select vehicle</string>
     <string name="cd_schedule_ride">Press here to Schedule a ride</string>
@@ -1375,7 +1375,8 @@
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
-    <string name="google_maps_api_key">AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs</string>
+   <!-- <string name="google_maps_api_key">AIzaSyBa6Sfh7UbFlueqmLXSJbWEEoIYoeIpEXs</string>-->
+    <string name="google_maps_api_key">AIzaSyA--YwmOKPe9DGkqeceacWZz1S9Z27WM0E</string>
     <string name="addbalance">Add Balance</string>
     <string name="tranactions">Transactions</string>
     <string name="view_tranactions">View Transactions </string>
