@@ -79,7 +79,7 @@ public class MyApplication extends MultiDexApplication  implements Application.A
         /**
          Edited by Parminder Singh on 1/30/17 at 3:47 PM
          **/
-      //  Mint.initAndStartSession(this, "14115934");
+        //  Mint.initAndStartSession(this, "14115934");
         super.onCreate();
         Foreground.init(this);
 //        if (getApplicationContext() != null) {
@@ -125,12 +125,14 @@ public class MyApplication extends MultiDexApplication  implements Application.A
             FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
                 @Override
                 public void onComplete(@NonNull Task<String> task) {
-                    if (task.isComplete()) {
-                        token[0] = task.getResult();
-                        Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
-                        Preferences.save(mInstance, Preferences.KEY_DEVICE_TOKEN, token[0]);
-                        if(!Preferences.get(mInstance,Preferences.ACCESS_TOKEN).equals("")){
-                            refreshDeviceToken();
+                    if (task.isSuccessful()){
+                        if (task.isComplete()) {
+                            token[0] = task.getResult();
+                            Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
+                            Preferences.save(mInstance, Preferences.KEY_DEVICE_TOKEN, token[0]);
+                            if(!Preferences.get(mInstance,Preferences.ACCESS_TOKEN).equals("")){
+                                refreshDeviceToken();
+                            }
                         }
                     }
                 }
@@ -141,30 +143,30 @@ public class MyApplication extends MultiDexApplication  implements Application.A
     public void refreshDeviceToken() {
         try {
             if (MyApplication.getInstance().isOnline()) {
-                    try {
-                        ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-                        final HashMap<String, String> params = new HashMap<>();
-                        params.put("access_token", Preferences.get(this,Preferences.ACCESS_TOKEN));
-                        params.put("device_token", Preferences.get(this,Preferences.KEY_DEVICE_TOKEN));
-                        new HomeUtil().putDefaultParams(params);
-                        Log.i("callAddAddress-Prams", "" + new JSONObject(params));
+                try {
+                    ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                    final HashMap<String, String> params = new HashMap<>();
+                    params.put("access_token", Preferences.get(this,Preferences.ACCESS_TOKEN));
+                    params.put("device_token", Preferences.get(this,Preferences.KEY_DEVICE_TOKEN));
+                    new HomeUtil().putDefaultParams(params);
+                    Log.i("callAddAddress-Prams", "" + new JSONObject(params));
 
-                        Call<JsonObject> resultCall = apiInterface.refreshDeviceToken(params);
-                        resultCall.enqueue(new Callback<JsonObject>() {
-                            @Override
-                            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    Call<JsonObject> resultCall = apiInterface.refreshDeviceToken(params);
+                    resultCall.enqueue(new Callback<JsonObject>() {
+                        @Override
+                        public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
 
-                            }
-                            @Override
-                            public void onFailure(Call<JsonObject> call, Throwable t) {
-                                t.printStackTrace();
-                              //  Toast.makeText(MyApplication.getInstance(),   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                            }
-                        });
-                    }
-                    catch (Exception e) {
-                        e.printStackTrace();
-                    }
+                        }
+                        @Override
+                        public void onFailure(Call<JsonObject> call, Throwable t) {
+                            t.printStackTrace();
+                            //  Toast.makeText(MyApplication.getInstance(),   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+                catch (Exception e) {
+                    e.printStackTrace();
+                }
 
             }
         } catch (Exception e) {
@@ -266,7 +268,7 @@ public class MyApplication extends MultiDexApplication  implements Application.A
         return false;
     }
 
-   // private AppEventsLogger appEventsLogger;
+    // private AppEventsLogger appEventsLogger;
 
    /* public AppEventsLogger getAppEventsLogger() {
         if (appEventsLogger == null) {

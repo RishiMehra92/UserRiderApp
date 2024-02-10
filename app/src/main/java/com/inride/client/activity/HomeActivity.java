@@ -1140,34 +1140,36 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 // Note that this is not the Android LatLng
-                //setConfirmPickupScreenOpen();
-                if(vehiclesRegionAdapter.getSelectedRegion() != null && vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta()==0){
-                    String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " "+getString(R.string.cars_busy);;
-                    tvNoRegionTitle.setText(title);
+                //setConfirmPickupScreenOpen();  
+                if (vehiclesRegionAdapter!=null){
+                    if(vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta()==0 && vehiclesRegionAdapter.getSelectedRegion() != null){
+                        String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " "+getString(R.string.cars_busy);;
+                        tvNoRegionTitle.setText(title);
 
-                    llNoRegionFound.setVisibility(View.VISIBLE);
-                    llNoRegionFound.postDelayed(new Runnable() {
-                        public void run() {
-                            llNoRegionFound.setVisibility(View.GONE);
-                        }
-                    }, 3000);
-                }else{
+                        llNoRegionFound.setVisibility(View.VISIBLE);
+                        llNoRegionFound.postDelayed(new Runnable() {
+                            public void run() {
+                                llNoRegionFound.setVisibility(View.GONE);
+                            }
+                        }, 3000);
+                    }else{
 
-                    //  if (!isOfferFareShow){
-                    isOfferFareShow = true;
-                    gofromfindDriver = 1;
-                    llNoRegionFound.setVisibility(View.GONE);
-                    Gson gson = new Gson();
-                    String selectedRegionData = gson.toJson(vehiclesRegionAdapter.getSelectedRegion());
-                    Intent i = new Intent(mContext,OfferYourFareActivity.class);
-                    i.putExtra("latitude", sourceLatitude);
-                    i.putExtra("longitude", sourceLongitude );
-                    i.putExtra("op_drop_latitude", destinationLatitude);
-                    i.putExtra("op_drop_longitude", destinationLongitude);
-                    i.putExtra("currency", mCurrency);
-                    i.putExtra("selectedRegionData", selectedRegionData);
-                    startActivity(i);
-                    // }
+                        //  if (!isOfferFareShow){
+                        isOfferFareShow = true; 
+                        gofromfindDriver = 1;
+                        llNoRegionFound.setVisibility(View.GONE);
+                        Gson gson = new Gson();
+                        String selectedRegionData = gson.toJson(vehiclesRegionAdapter.getSelectedRegion());
+                        Intent i = new Intent(mContext,OfferYourFareActivity.class);
+                        i.putExtra("latitude", sourceLatitude);
+                        i.putExtra("longitude", sourceLongitude );
+                        i.putExtra("op_drop_latitude", destinationLatitude);
+                        i.putExtra("op_drop_longitude", destinationLongitude);
+                        i.putExtra("currency", mCurrency);
+                        i.putExtra("selectedRegionData", selectedRegionData);
+                        startActivity(i);
+                        // }
+                    }
                 }
             }
         });
@@ -2693,7 +2695,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     LatLng latLng = mMap.getCameraPosition().target;
 
                     callGetCityApiOnSetOnMap(latLng.latitude,latLng.longitude);
-                   // Utils.vibration(mContext);
+                    // Utils.vibration(mContext);
                 }
             }
         });
@@ -3668,9 +3670,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     if (response.code() == 400) {
                                         JSONObject mObj = new JSONObject(response.errorBody().string());
                                         if (mObj.getString("code").equals("NoRoute")) {
-                                           // BottomSheetNoRegionDialog bottomSheetNoRegionDialog = new BottomSheetNoRegionDialog(mContext, HomeActivity.this);
-                                           // bottomSheetNoRegionDialog.setCancelable(false);
-                                          //  bottomSheetNoRegionDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
+                                            // BottomSheetNoRegionDialog bottomSheetNoRegionDialog = new BottomSheetNoRegionDialog(mContext, HomeActivity.this);
+                                            // bottomSheetNoRegionDialog.setCancelable(false);
+                                            //  bottomSheetNoRegionDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
                                         } else {
                                             Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
                                         }
@@ -5141,7 +5143,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 tvPlaceAddressOnSetOnMap.setText(response.body().getToAddressName());
                             }else{
                                 markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
-                              //  tvPlaceNameOnSetOnMap.setText(response.body().getFromAddressName());
+                                //  tvPlaceNameOnSetOnMap.setText(response.body().getFromAddressName());
                                 tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
                                 tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
                                 tvPlaceAddressOnSetOnMap.setText(response.body().getFromAddressName());
