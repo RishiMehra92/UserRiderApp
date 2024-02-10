@@ -36,13 +36,15 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     private boolean showRegionFares;
     Context mContext;
     String currency;
+    boolean isScheduleON;
     BottomSheetBehavior behaviorConfirm;
     VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter;
     public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.client.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm
-            , ArrayList<com.inride.client.Models.regionfare.Region> Oldregions , ArrayList<com.inride.client.Models.regionfare.Region> Secondregions , VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter ) {
+            , ArrayList<com.inride.client.Models.regionfare.Region> Oldregions , ArrayList<com.inride.client.Models.regionfare.Region> Secondregions , VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter ,boolean isScheduleON) {
         this.regions = regions;
         this.Oldregions = Oldregions;
         this.Secondregions = Secondregions;
+        this.isScheduleON = isScheduleON;
         this.vehiclesSecondRegionAdapter = vehiclesSecondRegionAdapter;
         if(regions != null && regions.size()>0){
             for (int i=0; i<regions.size();i++){
@@ -122,24 +124,30 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
 
 
-        if (region.isSelected()) {
-            holder.tvSeatsValue.setVisibility(View.VISIBLE);
-            holder.imgSeat.setVisibility(View.VISIBLE);
-            if (region.getBusy()) {
-                holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected));
-                holder.relative_Shedow.setVisibility(View.VISIBLE);
-            }else{
-                holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
-            }
-            //  holder.relOfferFare.setVisibility(View.VISIBLE);
-        } else {
-            // holder.tvSeatsValue.setVisibility(View.GONE);
-            //  holder.imgSeat.setVisibility(View.GONE);
-            holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
-            holder.relative_Shedow.setVisibility(View.GONE);
+            if (region.isSelected()) {
+               // if (!isScheduleON) {
+                    holder.tvSeatsValue.setVisibility(View.VISIBLE);
+                    holder.imgSeat.setVisibility(View.VISIBLE);
+                    if (region.getBusy()) {
+                        holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected));
+                        holder.relative_Shedow.setVisibility(View.VISIBLE);
+                    } else {
+                        holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
+                    //}
+                }/*else{
+                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
+                }*/
+                //  holder.relOfferFare.setVisibility(View.VISIBLE);
+            } else {
+                // holder.tvSeatsValue.setVisibility(View.GONE);
+                //  holder.imgSeat.setVisibility(View.GONE);
+                holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
+                holder.relative_Shedow.setVisibility(View.GONE);
 
-            //   holder.relOfferFare.setVisibility(View.GONE);
-        }
+                //   holder.relOfferFare.setVisibility(View.GONE);
+            }
+
+
 
 
         if (region.getBusy()) {
@@ -234,7 +242,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
                             ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
                         }
-                      //  holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
+                        //  holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
                         notifyDataSetChanged();
 
                         Secondregions.clear();

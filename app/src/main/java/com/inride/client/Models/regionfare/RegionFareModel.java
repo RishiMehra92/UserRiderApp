@@ -23,6 +23,19 @@ public class RegionFareModel {
     @SerializedName("distance_unit")
     @Expose
     private String distanceUnit;
+
+    @SerializedName("working_thirldparty_map")
+    @Expose
+    private String working_thirldparty_map;
+
+    public String getWorking_thirldparty_map() {
+        return working_thirldparty_map;
+    }
+
+    public void setWorking_thirldparty_map(String working_thirldparty_map) {
+        this.working_thirldparty_map = working_thirldparty_map;
+    }
+
     @SerializedName("regions")
     @Expose
     private List<Region> regions;
