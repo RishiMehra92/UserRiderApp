@@ -1167,7 +1167,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }else{
 
                         //  if (!isOfferFareShow){
-                        isOfferFareShow = true; 
+                        isOfferFareShow = true;
                         gofromfindDriver = 1;
                         llNoRegionFound.setVisibility(View.GONE);
                         Gson gson = new Gson();
@@ -4351,6 +4351,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("promo_to_apply", "-1");
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
+                if (isScheduleON){
+                    params.put("start_date", "Mon 12 Feb 1:02 AM");
+                }
+
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
 
@@ -4361,6 +4365,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<RegionFareModel>() {
                     @Override
                     public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
+                        Gson gson = new Gson();
+                        String selectedRegionData = gson.toJson(response.body());
+                        Log.i("FindADriver-Response", "" + selectedRegionData);
+
                         if (isFromDriver) {
                             shimmerLayout.stopShimmer();
                             shimmer_view_container_car_list.stopShimmer();
@@ -4378,8 +4386,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 if (response.body().getFlag() == 200) {
                                     imgCurrentLocation.setVisibility(View.VISIBLE);
                                     google_logo.setVisibility(View.VISIBLE);
-                                    Gson gson = new Gson();
-                                    String successResponse = gson.toJson(response.body());
+                                   // Gson gson = new Gson();
+                                    //String successResponse = gson.toJson(response.body());
                                     rideTime = response.body().getCustomerrideTime() + "";
                                     rideDistance = response.body().getCustomerRideDistance() + "";
                                     mCurrency = response.body().getCurrency();
