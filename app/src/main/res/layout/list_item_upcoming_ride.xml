@@ -24,7 +24,7 @@
             android:orientation="horizontal">
 
             <TextView
-        android:layoutDirection="locale"
+                android:layoutDirection="locale"
                 android:id="@+id/tv_date"
                 style="@style/TextNormal"
                 android:layout_width="wrap_content"
@@ -61,7 +61,7 @@
 
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tv_pickup_address"
             style="@style/TextNormal"
             android:layout_width="wrap_content"
@@ -76,7 +76,7 @@
             tools:text="Chandigarh" />
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tv_drop_address"
             style="@style/TextNormal"
             android:layout_width="wrap_content"
@@ -101,7 +101,7 @@
 
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tv_vehicle_type"
             style="@style/TextNormal"
             android:layout_width="wrap_content"
@@ -115,7 +115,7 @@
 
 
         <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:id="@+id/tv_ride_status"
             style="@style/TextNormal"
             android:layout_width="wrap_content"
@@ -131,128 +131,130 @@
     </LinearLayout>
 
 
-        <RelativeLayout
-            android:id="@+id/relative"
-            android:visibility="visible"
-            android:background="@drawable/ripple"
-            android:clickable="true"
-            android:layout_width="wrap_content"
+    <RelativeLayout
+        android:id="@+id/relative"
+        android:visibility="visible"
+        android:background="@drawable/ripple"
+        android:clickable="true"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingTop="@dimen/_13sdp"
+        android:paddingStart="@dimen/_20sdp"
+        android:paddingEnd="@dimen/_20sdp"
+        android:paddingBottom="@dimen/_13sdp">
+
+        <LinearLayout
+            android:id="@+id/llMainView"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingTop="@dimen/_13sdp"
-            android:paddingStart="@dimen/_20sdp"
-            android:paddingEnd="@dimen/_20sdp"
-            android:paddingBottom="@dimen/_13sdp">
+            android:orientation="horizontal">
+            <RelativeLayout
+                android:layout_width="35dp"
+                android:layout_height="match_parent">
 
-            <LinearLayout
-                android:id="@+id/llMainView"
+                <ImageView
+                    android:id="@+id/imageViewProductType"
+                    android:layout_width="@dimen/_30sdp"
+                    android:layout_height="@dimen/_30sdp"
+                    android:layout_centerVertical="true"
+                    android:src="@drawable/ic_schedule_new"
+                    android:tag="mwar" />
+            </RelativeLayout>
+            <RelativeLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <RelativeLayout
-                    android:layout_width="35dp"
-                    android:layout_height="match_parent">
-
-                    <ImageView
-                        android:id="@+id/imageViewProductType"
-                        android:layout_width="@dimen/_30sdp"
-                        android:layout_height="@dimen/_30sdp"
-                        android:layout_centerVertical="true"
-                        android:src="@drawable/ic_schedule_new"
-                        android:tag="mwar" />
-                </RelativeLayout>
+                android:layout_marginStart="@dimen/_10sdp"
+                android:layout_height="match_parent">
                 <RelativeLayout
                     android:layout_width="match_parent"
-                    android:layout_marginStart="@dimen/_10sdp"
-                    android:layout_height="match_parent">
-                    <RelativeLayout
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true">
+
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/textViewFromValue"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_centerInParent="true">
+                        android:layout_marginStart="20px"
+                        android:layout_marginEnd="5dp"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:text="@string/sample_address"
+                        android:textColor="@color/text_color"
+                        android:textSize="@dimen/_14sdp" />
 
-                        <TextView
-        android:layoutDirection="locale"
-                            android:id="@+id/textViewFromValue"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="20px"
-                            android:layout_marginEnd="5dp"
-                            android:fontFamily="@font/ubermovetextregular"
-                            android:maxLines="1"
-                            android:singleLine="true"
-                            android:text="@string/sample_address"
-                            android:textColor="@color/text_color"
-                            android:textSize="@dimen/_14sdp" />
-
-                        <TextView
-        android:layoutDirection="locale"
-                            android:id="@+id/textViewDetailsValue"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_below="@+id/textViewFromValue"
-                            android:layout_marginStart="20px"
-                            android:layout_marginTop="10px"
-                            android:fontFamily="@font/ubermovetextregular"
-                            android:maxLines="1"
-                            android:singleLine="true"
-                            android:text="@string/_15_aug_2016_05_30pm_8_5_km"
-                            android:textColor="@color/editprofile"
-                            android:textSize="@dimen/_11sdp" />
-                    </RelativeLayout>
-
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/textViewDetailsValue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/textViewFromValue"
+                        android:layout_marginStart="20px"
+                        android:layout_marginTop="10px"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:text="@string/_15_aug_2016_05_30pm_8_5_km"
+                        android:textColor="@color/editprofile"
+                        android:textSize="@dimen/_11sdp" />
                 </RelativeLayout>
-                <RelativeLayout
-                    android:layout_weight="1.8"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
 
-                    <RelativeLayout
+            </RelativeLayout>
+            <RelativeLayout
+                android:layout_weight="1.8"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <RelativeLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true">
+
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/textViewAmount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_marginStart="20px"
+                        android:layout_marginEnd="20px"
+                        android:gravity="end|top"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:visibility="visible"
+                        android:textColor="@color/text_color"
+                        android:textSize="14dp"
+                        android:fontFamily="@font/ubermovetextbold" />
+
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/textViewStatusValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_centerInParent="true">
+                        android:layout_below="@+id/textViewAmount"
+                        android:layout_alignParentEnd="true"
+                        android:layout_marginTop="10px"
+                        android:layout_marginEnd="20px"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:text="@string/or"
+                        android:textSize="12sp"
+                        android:fontFamily="@font/ubermovetextbold" />
 
-                        <TextView
-        android:layoutDirection="locale"
-                            android:id="@+id/textViewAmount"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:layout_marginStart="20px"
-                            android:layout_marginEnd="20px"
-                            android:gravity="end|top"
-                            android:maxLines="1"
-                            android:singleLine="true"
-                            android:visibility="visible"
-                            android:textColor="@color/text_color"
-                            android:textSize="14dp"
-                            android:fontFamily="@font/ubermovetextbold" />
-
-                        <TextView
-        android:layoutDirection="locale"
-                            android:id="@+id/textViewStatusValue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_below="@+id/textViewAmount"
-                            android:layout_alignParentEnd="true"
-                            android:layout_marginTop="10px"
-                            android:layout_marginEnd="20px"
-                            android:maxLines="1"
-                            android:singleLine="true"
-                            android:text="@string/or"
-                            android:textSize="12sp"
-                            android:fontFamily="@font/ubermovetextbold" />
-
-                    </RelativeLayout>
                 </RelativeLayout>
-            </LinearLayout>
+            </RelativeLayout>
+        </LinearLayout>
 
 
-        </RelativeLayout>
+    </RelativeLayout>
 
-        <View
-            android:id="@+id/viewExtraLine"
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/greyview"
-            android:layout_below="@+id/llMainView"/>
+    <View
+        android:id="@+id/viewExtraLine"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="25dp"
+        android:layout_marginEnd="25dp"
+        android:background="@color/greyview"
+        android:layout_below="@+id/llMainView"/>
 
 </LinearLayout>

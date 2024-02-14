@@ -2,6 +2,7 @@ package com.inride.client.RideHistory;
 
 import android.os.Bundle;
 import android.os.Handler;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,7 +38,7 @@ public class MyScheduleRideFragment extends Fragment/* implements ScheduleRideAd
 	RecyclerView rv_schedule_ride;
 	LinearLayout tv_no_data,topBar;
 	private View rootView;
-    private FragmentActivity activity;
+	private FragmentActivity activity;
 	ShimmerFrameLayout shimmer_view_container;
 	int page = 1;
 
@@ -47,11 +48,11 @@ public class MyScheduleRideFragment extends Fragment/* implements ScheduleRideAd
 
 
 
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        rootView = inflater.inflate(R.layout.activity_scheduled_ride, container, false);
+	@Override
+	public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+		rootView = inflater.inflate(R.layout.activity_scheduled_ride, container, false);
 
-        activity = getActivity();
+		activity = getActivity();
 		apiInterface = ApiClient.getClient().create(ApiInterface.class);
 		rv_schedule_ride = rootView.findViewById(R.id.rv_scheduleRide);
 		topBar = rootView.findViewById(R.id.topBar);
@@ -63,8 +64,14 @@ public class MyScheduleRideFragment extends Fragment/* implements ScheduleRideAd
 		tv_no_data=rootView.findViewById(R.id.lay_no_data);
 		RecyclerView.LayoutManager lm = new LinearLayoutManager(getContext());
 		rv_schedule_ride.setLayoutManager(lm);
+		getActivity().runOnUiThread(new Runnable() {
+			@Override
+			public void run() {
+				//	getAllUpcomingRide();
 
-		getAllUpcomingRide();
+
+			}
+		});
 
 
 		return rootView;
@@ -82,10 +89,10 @@ public class MyScheduleRideFragment extends Fragment/* implements ScheduleRideAd
 				requestTransactionHistoryModel.setDeviceType("1");
 				requestTransactionHistoryModel.setLocale(Preferences.get(activity, Preferences.KEY_LANGUAGE));
 				requestTransactionHistoryModel.setPage(page);
-				requestTransactionHistoryModel.setParPageLimit(10);
+				requestTransactionHistoryModel.setParPageLimit(30);
 				requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(getContext(),Preferences.KEY_LATITUDE)));
 				requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(getContext(),Preferences.KEY_LONGITUDE)));
-				requestTransactionHistoryModel.setParPageLimit(10);
+				requestTransactionHistoryModel.setParPageLimit(30);
 
 
 				Call<UpcomingRideResponse> resultCall = apiInterface.upcomingRides(requestTransactionHistoryModel);
@@ -106,7 +113,7 @@ public class MyScheduleRideFragment extends Fragment/* implements ScheduleRideAd
 							public void run() {
 								Gson gson = new Gson();
 								String successResponse = gson.toJson(upcomingRideResponse.body());
-
+								Log.i("UpcommingRide",successResponse);
 								if(upcomingRideResponse.body().getFlag() == ApiResponseFlags.ACTION_COMPLETE.getOrdinal())
 								{
 									if(upcomingRideResponse.body().getList().size() > 0)
@@ -194,7 +201,14 @@ public class MyScheduleRideFragment extends Fragment/* implements ScheduleRideAd
 	@Override
 	public void onResume() {
 		super.onResume();
-		getAllUpcomingRide();
+		getActivity().runOnUiThread(new Runnable() {
+			@Override
+			public void run() {
+				getAllUpcomingRide();
+
+
+			}
+		});
 	}
 
 	/*

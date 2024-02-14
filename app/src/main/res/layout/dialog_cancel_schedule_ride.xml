@@ -14,55 +14,83 @@
         android:id="@+id/lblCancelRequest"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:textSize="18dp"
+        android:visibility="visible"
+        android:textColor="@color/black"
+        android:textStyle="bold"
+        android:gravity="start"
+        android:fontFamily="@font/ubermovetextbold"
+        android:text="@string/are_you_sure_you_want_to_cancel"/>
+
+    <TextView
+        android:layoutDirection="locale"
+        android:id="@+id/message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:textSize="16dp"
         android:visibility="visible"
         android:textColor="@color/black"
         android:textStyle="bold"
-        android:gravity="center"
-       android:fontFamily="@font/ubermovetextbold"
-        android:text="Are you sure you want to cancel?"/>
+        android:layout_marginTop="@dimen/_10sdp"
+        android:gravity="start"
+        android:fontFamily="@font/ubermovetextregular"
+        android:text="@string/we_re_finding_your_nearest_driver"/>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
-        android:orientation="vertical">
+        android:orientation="horizontal">
+
+
 
 
         <TextView
-        android:layoutDirection="locale"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:text="Yes, cancel"
-            android:layout_marginBottom="5dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_cacnel"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:textSize="16dp"
-            android:textColor="@color/white"
-            android:fontFamily="@font/ubermovetextmedium"
-            android:id="@+id/brnCancel"/>
-
-        <TextView
-        android:layoutDirection="locale"
+            android:layoutDirection="locale"
             android:layout_width="match_parent"
             android:layout_height="40dp"
             android:text="No, keep ride"
-            android:layout_marginBottom="5dp"
             android:layout_weight="1"
             android:background="@drawable/capsule_white"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
             android:layout_marginTop="10dp"
             android:gravity="center"
             android:fontFamily="@font/ubermovetextmedium"
             android:textColor="@color/black"
             android:textSize="16dp"
             android:id="@+id/btnBack"/>
+        <View
+            android:layout_weight="1.5"
+            android:layout_width="match_parent"
+            android:gravity="center"
+            android:layout_height="40dp"/>
+        <RelativeLayout
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:layout_width="match_parent"
+            android:layout_height="40dp">
+            <TextView
+                android:layoutDirection="locale"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:text="Yes, cancel"
+                android:background="@drawable/bg_cacnel"
+                android:gravity="center"
+                android:textSize="16dp"
+                android:textColor="@color/white"
+                android:fontFamily="@font/ubermovetextmedium"
+                android:id="@+id/brnCancel"/>
 
+            <ProgressBar
+                android:id="@+id/pdLoading_view"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:foregroundGravity="center"
+                android:visibility="gone"
+                android:theme="@style/progressBarWhite"
+                android:layout_centerInParent="true"/>
+
+
+        </RelativeLayout>
 
     </LinearLayout>
 

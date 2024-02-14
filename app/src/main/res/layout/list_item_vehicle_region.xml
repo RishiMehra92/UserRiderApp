@@ -129,7 +129,6 @@
                             android:gravity="center"
                             android:layoutDirection="locale"
                             android:textDirection="locale"
-                            android:text="4 seats"
                             android:textColor="@color/text_color"
                             android:textSize="@dimen/_12sdp"
                             android:visibility="visible" />

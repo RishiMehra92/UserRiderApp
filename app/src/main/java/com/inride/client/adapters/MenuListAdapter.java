@@ -82,7 +82,10 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
                         }else if(menuList.getTag().equals("wallet")){
                             context.startActivity(new Intent(context, WalletBalanceActivity.class));
                         }else if(menuList.getTag().equals("history")){
-                            context.startActivity(new Intent(context, RideTransactionsActivity.class));
+                            Intent in = new Intent(context,RideTransactionsActivity.class);
+                            in.putExtra("type","1");
+                            context.startActivity(in);
+                           // context.startActivity(new Intent(context, RideTransactionsActivity.class));
                         }else if(menuList.getTag().equals("call_support")){
                             String supportNumber =  Preferences.get(context, Preferences.CusetomerSupportNumber);
                             Utils.openCallIntent((HomeActivity)context,supportNumber);

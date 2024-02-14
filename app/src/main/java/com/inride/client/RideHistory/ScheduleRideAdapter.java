@@ -56,7 +56,7 @@ public class ScheduleRideAdapter extends RecyclerView.Adapter<ScheduleRideAdapte
             holder.tv_ride_status.setText(m.getRideStatus());
 //new
             holder.textViewFromValue.setText(m.getPickUpAddress());
-            holder.textViewDetailsValue.setText(m.getDisplayTime());
+            holder.textViewDetailsValue.setText(m.getPickUpTime());
             holder.textViewStatusValue.setText(m.getRideStatus());
             if(m.getRideStatus().equals("Ride Scheduled"))
             {
@@ -98,9 +98,10 @@ public class ScheduleRideAdapter extends RecyclerView.Adapter<ScheduleRideAdapte
                 in.putExtra("op_drop_longitude",m.getOp_drop_longitude());
                 in.putExtra("pickup_location_address",m.getPickUpAddress());
                 in.putExtra("drop_location_address",m.getPickUpAddress());
-                in.putExtra("pickup_time",m.getDisplayTime());
+                in.putExtra("pickup_time",m.getPickUpTime());
                 in.putExtra("vehical_type",m.getVehicleName());
                 in.putExtra("status",m.getRideStatus());
+                in.putExtra("fare",m.getFare());
                 context.startActivity(in);
 
             }

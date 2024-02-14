@@ -54,7 +54,7 @@ public class RideTransactionsActivity extends BaseActivity {
         textViewTitle = (TextView) findViewById(R.id.textViewTitle);
         imageMenu = (ImageView) findViewById(R.id.imageMenu);
         CardView_Tab = (CardView) findViewById(R.id.CardView_Tab);
-       // textViewTitle.setTypeface(Fonts.avenirNext(this));
+        // textViewTitle.setTypeface(Fonts.avenirNext(this));
         rr_backView =  findViewById(R.id.rr_backView);
         ll_recentRide = (LinearLayout) findViewById(R.id.ll_recentRide);
         ll_scheduleRide = (LinearLayout) findViewById(R.id.ll_scheduleRide);
@@ -63,7 +63,7 @@ public class RideTransactionsActivity extends BaseActivity {
 
         relativeLayoutContainer = (RelativeLayout) findViewById(R.id.relativeLayoutContainer);
 
-       // textViewTitle.setText(MyApplication.getInstance().ACTIVITY_NAME_HISTORY);
+        // textViewTitle.setText(MyApplication.getInstance().ACTIVITY_NAME_HISTORY);
 
         rr_backView.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -71,10 +71,8 @@ public class RideTransactionsActivity extends BaseActivity {
                 performBackPressed();
             }
         });
-
-
         Intent in = getIntent();
-        String type = "1";
+        String type  = in.getStringExtra("type");
         if (type.equals("2")){
             isRecentRideClick =false;
             ll_scheduleRide.setBackgroundResource(R.drawable.button_tab_bg);

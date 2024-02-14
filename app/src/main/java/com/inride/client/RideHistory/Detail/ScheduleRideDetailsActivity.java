@@ -13,22 +13,28 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.Window;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.gms.maps.CameraUpdate;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.LatLngBounds;
@@ -112,12 +118,13 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		String pickup_time = 	in.getStringExtra("pickup_time");
 		String vehical_type = 	in.getStringExtra("vehical_type");
 		String status = 	in.getStringExtra("status");
+		String fare = String.valueOf(in.getIntExtra("fare",0));
 		LatLng source = new LatLng(latitude,longitude);
 		LatLng destination = new LatLng(op_drop_latitude,op_drop_longitude);
 		tvToolbarTitle.setText(pickup_time);
 
 
-		textViewEndRideDriverName.setText(vehical_type);
+		textViewEndRideDriverName.setText("InRIde("+vehical_type+") -"+fare+" "+Preferences.get(mContext,Preferences.CURRENCY));
 
 		if(status.equals("Ride Scheduled")){
 			text_cancelRide.setClickable(true);
@@ -159,50 +166,73 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		});
 
 
-
-		((SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.mapLite)).getMapAsync(new OnMapReadyCallback() {
+		runOnUiThread(new Runnable() {
 			@Override
-			public void onMapReady(GoogleMap googleMap) {
-				mapLite = googleMap;
-				if (mapLite != null) {
-					mapLite.getUiSettings().setAllGesturesEnabled(false);
-					mapLite.getUiSettings().setZoomControlsEnabled(false);
-					mapLite.getUiSettings().setTiltGesturesEnabled(true);
-					mapLite.getUiSettings().setMyLocationButtonEnabled(false);
-					mapLite.setMapType(GoogleMap.MAP_TYPE_NORMAL);
-					latLngBoundsBuilderPool = new LatLngBounds.Builder();
+			public void run() {
 
-					mapLite.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
-						@Override
-						public boolean onMarkerClick(Marker marker) {
-							return true;
-						}
-					});
+				new Handler().postDelayed(new Runnable() {
+					@Override
+					public void run() {
+						((SupportMapFragment) getSupportFragmentManager().findFragmentById(R.id.mapLite)).getMapAsync(new OnMapReadyCallback() {
+							@Override
+							public void onMapReady(GoogleMap googleMap) {
+								mapLite = googleMap;
+								if (mapLite != null) {
+									mapLite.getUiSettings().setAllGesturesEnabled(false);
+									mapLite.getUiSettings().setZoomControlsEnabled(false);
+									mapLite.getUiSettings().setTiltGesturesEnabled(false);
+									mapLite.getUiSettings().setMyLocationButtonEnabled(false);
+									mapLite.setMapType(GoogleMap.MAP_TYPE_NORMAL);
+									mapLite.setOnMarkerClickListener(new GoogleMap.OnMarkerClickListener() {
+										@Override
+										public boolean onMarkerClick(Marker marker) {
+											return true;
+										}
+									});
+									LatLng PickupLatLOng = new LatLng(source.latitude, source.longitude);
+									LatLng DropLatLOng = new LatLng(destination.latitude, destination.longitude);
+									mapLite.addMarker(
+											new MarkerOptions()
+													.position(PickupLatLOng)
+													.icon(getBitmapFromVector(getApplicationContext(), R.drawable.ic_ride_complete_source)));
+									// mapLite.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(PickupLatLOng.latitude, PickupLatLOng.longitude), 20f));
+									LatLngBounds.Builder builder = new LatLngBounds.Builder();
+									builder.include(PickupLatLOng);
 
-					MarkerOptions poolMarkerOptionStart = new MarkerOptions();
-					poolMarkerOptionStart.title(pickup_location_address);
-					poolMarkerOptionStart.position(source);
-					poolMarkerOptionStart.zIndex(HOME_MARKER_ZINDEX);
-					poolMarkerOptionStart.snippet(pickup_location_address);
-					poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createMarkerBitmapForResource( ScheduleRideDetailsActivity.this, R.drawable.ic_ride_complete_source)));
-					mapLite.addMarker(poolMarkerOptionStart);
-					latLngBoundsBuilderPool.include(source);
+									mapLite.addMarker(
+											new MarkerOptions()
+													.position(DropLatLOng)
+													.icon(getBitmapFromVector(getApplicationContext(), R.drawable.ic_ride_complete_destination)));
+									//  mapLite.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(DropLatLOng.latitude, DropLatLOng.longitude), 20f));
+									builder.include(DropLatLOng);
 
-					MarkerOptions poolMarkerOptionEnd = new MarkerOptions();
-					poolMarkerOptionEnd.title(drop_location_address);
-					poolMarkerOptionEnd.position(destination);
-					poolMarkerOptionEnd.zIndex(HOME_MARKER_ZINDEX);
-					poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(createMarkerBitmapForResource( ScheduleRideDetailsActivity.this, R.drawable.ic_ride_complete_destination)));
-					latLngBoundsBuilderPool.include(destination);
-					mapLite.addMarker(poolMarkerOptionEnd);
+									LatLngBounds bounds = builder.build();
+									CameraUpdate cu = CameraUpdateFactory.newLatLngBounds(bounds, 100, 100, 5 );
+									//  mapLite.animateCamera(cu);
+									mapLite.moveCamera(cu);
+								}
+							}
+						});
 
-					LatLngBounds bounds = latLngBoundsBuilderPool.build();
-					CameraUpdate cu = CameraUpdateFactory.newLatLngBounds(bounds, 100, 100, 5 );
-					mapLite.moveCamera(cu);
-				}
+					}
+				},1000);
+
 			}
 		});
 	}
+
+	public static BitmapDescriptor getBitmapFromVector(@NonNull Context context, @DrawableRes int vectorResourceId) {
+
+		Drawable vectorDrawable = ContextCompat.getDrawable(context, vectorResourceId);
+		Bitmap bitmap = Bitmap.createBitmap(50,
+				50, Bitmap.Config.ARGB_8888);
+		Canvas canvas = new Canvas(bitmap);
+		vectorDrawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+		vectorDrawable.draw(canvas);
+
+		return BitmapDescriptorFactory.fromBitmap(bitmap);
+	}
+
 	@Override
 	public void onBackPressed() {
 		finish();
@@ -227,6 +257,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		dialog.setContentView(R.layout.dialog_cancel_schedule_ride);
 		dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		TextView btnBack = dialog.findViewById(R.id.btnBack);
+		ProgressBar pdLoading_view = dialog.findViewById(R.id.pdLoading_view);
 
 		btnBack.setOnClickListener(new OnClickListener() {
 			@Override
@@ -242,7 +273,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 			@Override
 			public void onClick(View view) {
 
-				deleteUpcomingRide(pickup_id,dialog);
+				 deleteUpcomingRide(pickup_id,dialog,pdLoading_view,brnCancel);
 
 			}
 		});
@@ -251,9 +282,13 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 
 	}
 
-	public void deleteUpcomingRide(String pickup_id,Dialog dialog) {
+	public void deleteUpcomingRide(String pickup_id,Dialog dialog,ProgressBar pdLoading_view,TextView brnCancel) {
 		if(MyApplication.getInstance().isOnline()) {
 
+			brnCancel.setText("");
+			brnCancel.setClickable(false);
+			brnCancel.setEnabled(false);
+			pdLoading_view.setVisibility(View.VISIBLE);
 
 			String access_token =    Preferences.get(ScheduleRideDetailsActivity.this, Preferences.ACCESS_TOKEN);
 
@@ -270,8 +305,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 						Gson gson = new Gson();
 						String successResponse = gson.toJson(response.body());
 						Log.i("OTPparams", "" +successResponse);
-
-						if(response.body().getFlag() == ApiResponseFlags.ACTION_COMPLETE.getOrdinal())
+						if(response.body().getFlag() == 143)
 						{
 							dialog.dismiss();
 							finish();
@@ -282,18 +316,27 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 							com.inride.client.Utils.Utils.logoutUser(mContext, ScheduleRideDetailsActivity.this);
 						}
 						else {
+							brnCancel.setText("Yes, cancel");
+							brnCancel.setClickable(true);
+							brnCancel.setEnabled(true);
+							pdLoading_view.setVisibility(View.VISIBLE);
 							Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 						}
 					} catch (Exception exception) {
 						exception.printStackTrace();
 						Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
+						brnCancel.setText("Yes, cancel");
+						brnCancel.setClickable(true);
+						brnCancel.setEnabled(true);
 					}
 				}
 
 				@Override
 				public void onFailure(Call<UpcomingRideResponse> call, Throwable t) {
 					// pdLoading.setVisibility(View.GONE);
+					brnCancel.setText("Yes, cancel");
+					brnCancel.setClickable(true);
+					brnCancel.setEnabled(true);
 					Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 				}
 			});

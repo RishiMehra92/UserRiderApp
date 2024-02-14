@@ -16,6 +16,7 @@ data class UpcomingRide(@Expose @SerializedName("pickup_id") var engagementId:St
                         @Expose @SerializedName("scheduled_icon")  var scheduledIcon: String,
                         @Expose @SerializedName("pickup_time")  val pickUpTime:String?,
                         @Expose @SerializedName("modifiable")  val isModifiable:Int,
+                        @Expose @SerializedName("fare")  val fare:Int,
                         @Expose @SerializedName("latitude")  val latitude:Double,
                         @Expose @SerializedName("longitude")  val longitude:Double,
                         @Expose @SerializedName("op_drop_latitude")  val op_drop_latitude:Double,

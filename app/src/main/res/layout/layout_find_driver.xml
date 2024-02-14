@@ -532,7 +532,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/_5sdp"
-                            android:visibility="gone"
+                            android:visibility="visible"
                             android:layout_marginStart="@dimen/_14sdp"
                             android:layout_marginEnd="@dimen/_14sdp"
                             android:layout_below="@+id/vvConfrimLine"
@@ -559,7 +559,7 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal"
                                 android:padding="@dimen/_5sdp"
-                                android:visibility="gone"
+                                android:visibility="visible"
                                 android:background="@drawable/box_blue">
                                 <ImageView
                                     android:layout_width="@dimen/_15sdp"
@@ -1112,7 +1112,7 @@
                                 android:paddingBottom="@dimen/_8sdp"
                                 android:textColor="@color/white"
                                 android:textSize="@dimen/_15sdp"
-                                android:visibility="visible" />
+                                android:visibility="gone" />
 
                             <TextView
                                 android:id="@+id/buttonConfirmRequest"
@@ -1136,7 +1136,7 @@
                                 android:paddingBottom="@dimen/_8sdp"
                                 android:textColor="@color/white"
                                 android:textSize="@dimen/_15sdp"
-                                android:visibility="visible" />
+                                android:visibility="gone" />
 
                             <TextView
                                 android:id="@+id/buttonConfirmSchedule"
@@ -1161,6 +1161,30 @@
                                 android:textColor="@color/white"
                                 android:textSize="@dimen/_15sdp"
                                 android:visibility="gone" />
+                            <RelativeLayout
+                                android:id="@+id/RR_Loader"
+                                android:layoutDirection="locale"
+                                android:layout_width="match_parent"
+                                android:layout_height="55dp"
+                                android:layout_marginTop="3dp"
+                                android:layout_below="@+id/llbottom"
+                                android:layout_gravity="center"
+                                android:layout_marginStart="@dimen/_20sdp"
+                                android:layout_marginEnd="@dimen/_20sdp"
+                                android:background="@drawable/button_capsule"
+                                android:visibility="gone">
+                                <ProgressBar
+                                    android:layout_width="60dp"
+                                    android:layout_height="60dp"
+                                    android:layout_centerInParent="true"
+                                    android:tag="@string/dont_touch_me"
+                                    android:visibility="visible"
+                                    android:layout_gravity="center"
+                                    android:theme="@style/progressBarWhite"
+                                    />
+                            </RelativeLayout>
+
+
 
                         </RelativeLayout>
                         <include

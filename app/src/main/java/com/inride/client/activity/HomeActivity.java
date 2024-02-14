@@ -27,10 +27,7 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
-import android.app.ProgressDialog;
 import android.content.BroadcastReceiver;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -41,7 +38,6 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Address;
@@ -51,7 +47,6 @@ import android.location.Location;
 import android.location.LocationManager;
 import android.net.ConnectivityManager;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -63,7 +58,6 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.transition.AutoTransition;
 import android.transition.TransitionManager;
-import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
@@ -73,8 +67,6 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.view.animation.Animation;
-import android.view.animation.AnimationUtils;
 import android.view.animation.BounceInterpolator;
 import android.view.animation.Interpolator;
 import android.view.inputmethod.InputMethodManager;
@@ -128,7 +120,6 @@ import com.google.maps.android.SphericalUtil;
 import com.inride.client.Account.AccountActivity;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
-import com.inride.client.Models.IPCountryCheckModel;
 import com.inride.client.Models.driveNearby.AnimationCarUtils;
 import com.inride.client.Models.driveNearby.MapUtils;
 import com.inride.client.Models.fetchaddress.FetchAddress;
@@ -142,8 +133,10 @@ import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.Models.settingModel.SideMenu;
+import com.inride.client.NewSchedule.ScheduleNewModel;
 import com.inride.client.Promotion.PromotionActivity;
 import com.inride.client.R;
+import com.inride.client.RideHistory.RideTransactionsActivity;
 import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.AppKillService;
 import com.inride.client.Utils.MyApplication;
@@ -166,7 +159,6 @@ import com.inride.client.common.ZoomIcon;
 import com.inride.client.location.IBaseLocationListener;
 
 import com.inride.client.locationservuce.ForegroundLocationService;
-import com.inride.client.mydialog.BottomSheetNoRegionDialog;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
@@ -183,12 +175,7 @@ import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -230,7 +217,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     CoordinatorLayout whereToLayout;
     TextView cancelTxtView;
     LinearLayout llSearchView, ll_schedule,ll_finddriver_scheduleride;
-    ;
+    boolean singleClickScheduleRIde = true;
     LinearLayout imgSetOnMapDestination, imgSetOnMapSource;
     ImageView imageViewSearchGPSIcon, imageViewSearchInital;
     TabLayout tabLayout;
@@ -269,6 +256,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RelativeLayout rr_becomeDriverView;
     RelativeLayout rlAddressDest;
     String scheduleDateTime = "";
+    String scheduleDateTimeFormate = "";
 
     TextView buttonScheduleTime;
     TextView txt_newScheduleView, txt_scheduleTimeView,txtfindDriverScheduleTime;
@@ -370,6 +358,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     Double selectedLatSetOnMap = 0.0;
     Double selectedLongSetOnMap = 0.0;
     String selectedPlaceSetOnMap = "";
+    RelativeLayout RR_Loader;
     ApiResponseFlags manageState = ApiResponseFlags.HOME_INITIAL;
     boolean isErrorShow = true;
     public int getStatusBarHeight() {
@@ -699,6 +688,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         vvLineinitial12 = findViewById(R.id.vvLineinitial12);
         txt_main_heading = findViewById(R.id.txt_main_heading);
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
+        RR_Loader = findViewById(R.id.RR_Loader);
 
         ll_schedule = findViewById(R.id.ll_schedule);
         ll_finddriver_scheduleride = findViewById(R.id.ll_finddriver_scheduleride);
@@ -1152,8 +1142,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 // Note that this is not the Android LatLng
-                //setConfirmPickupScreenOpen();  
+                //setConfirmPickupScreenOpen();
                 if (vehiclesRegionAdapter!=null){
+
                     if(vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta()==0 && vehiclesRegionAdapter.getSelectedRegion() != null){
                         String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " "+getString(R.string.cars_busy);;
                         tvNoRegionTitle.setText(title);
@@ -1184,10 +1175,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 }
             }
-        });   buttonConfirmSchedule.setOnClickListener(new View.OnClickListener() {
+        });
+        buttonConfirmSchedule.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                ConfirmScheduleDialog();
+                if (vehiclesRegionAdapter!=null){
+                    callScheduleRideApi(vehiclesRegionAdapter);
+
+                }
+
             }
         });
 
@@ -1883,10 +1879,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         ll_schedule.setOnClickListener(v -> {
             /*Intent i = new Intent(mContext, AndroidDatabaseManager.class);
             startActivity(i);*/
-            openScheduleDialog();
+            if (singleClickScheduleRIde){
+                singleClickScheduleRIde = false;
+                openScheduleDialog();
+            }
+
 
         });  ll_finddriver_scheduleride.setOnClickListener(v -> {
-            openScheduleDialogFromFindDriver();
+            if (singleClickScheduleRIde){
+                singleClickScheduleRIde = false;
+                openScheduleDialogFromFindDriver();
+            }
+
         });
 
 
@@ -2011,7 +2015,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         calendar.add(Calendar.HOUR, 2);
         Date currentDate = calendar.getTime();
         final SingleDateAndTimePicker singleDateAndTimePicker = SchedulebottomSheetDialog.findViewById(R.id.single_day_picker);
-
+        singleDateAndTimePicker.setCustomLocale(Locale.forLanguageTag("EN"));
         singleDateAndTimePicker.setDefaultDate(currentDate);
         SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
                 display(displayed, String.valueOf(date));
@@ -2029,22 +2033,49 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         cancelTxtView.setOnClickListener(v -> {
             isScheduleON = false;
             scheduleDateTime = "";
+            scheduleDateTimeFormate = "";
             SchedulebottomSheetDialog.dismiss();
 
             slidingLayoutInital.setVisibility(View.VISIBLE);
             txt_newScheduleView.setVisibility(View.VISIBLE);
             txt_scheduleTimeView.setVisibility(View.GONE);
+            singleClickScheduleRIde = true;
         });
 
         buttonScheduleTime.setOnClickListener(v -> {
 
             if (!scheduleDateTime.equalsIgnoreCase("")) {
+                try {
+                    String outputFormat = "yyyy-MM-dd HH:mm:ss";
+                    // Parse input date
+                    SimpleDateFormat inputFormatter = new SimpleDateFormat("EEE dd MMM h:mm a", Locale.ENGLISH);
+                    Date date = inputFormatter.parse(scheduleDateTime);
+                    // Get the current year
+                    int currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+                    // Set the current year to the parsed date
+                    java.util.Calendar ScheduleCalendar = java.util.Calendar.getInstance();
+                    ScheduleCalendar.setTime(date);
+                    ScheduleCalendar.set(java.util.Calendar.YEAR, currentYear);
+                    date = ScheduleCalendar.getTime();
+
+                    // Format the date to the desired output format
+                    SimpleDateFormat outputFormatter = new SimpleDateFormat(outputFormat, Locale.ENGLISH);
+                    String outputDate = outputFormatter.format(date);
+
+                    scheduleDateTimeFormate =outputDate;
+                    Log.i("Current Date+", scheduleDateTimeFormate);
+
+
+                } catch (ParseException e) {
+                    e.printStackTrace();
+                }
                 txt_newScheduleView.setVisibility(View.GONE);
                 txt_scheduleTimeView.setVisibility(View.VISIBLE);
                 txt_scheduleTimeView.setText(scheduleDateTime);
                 isScheduleON = true;
                 SchedulebottomSheetDialog.dismiss();
                 slidingLayoutInital.setVisibility(View.VISIBLE);
+                singleClickScheduleRIde = true;
                 long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
                /* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
                 if (timeDifference>=2){
@@ -2088,6 +2119,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         Date currentDate = calendar.getTime();
         final SingleDateAndTimePicker singleDateAndTimePicker = SchedulebottomSheetDialog.findViewById(R.id.single_day_picker);
         singleDateAndTimePicker.setDefaultDate(currentDate);
+        singleDateAndTimePicker.setCustomLocale(Locale.ENGLISH);
         SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
                 display(displayed, String.valueOf(date));
         singleDateAndTimePicker.addOnDateChangedListener(changeListener);
@@ -2102,21 +2134,54 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         cancelTxtView.setOnClickListener(v -> {
             isScheduleON = false;
+            singleClickScheduleRIde = true;
             scheduleDateTime = "";
+            scheduleDateTimeFormate = "";
+            txt_newScheduleView.setVisibility(View.VISIBLE);
+            txt_scheduleTimeView.setVisibility(View.GONE);
             SchedulebottomSheetDialog.dismiss();
             ll_now_findD_schedule.setVisibility(View.VISIBLE);
             txtfindDriverScheduleTime.setVisibility(View.GONE);
+            callApiGetRegionFareFromSchedule();
         });
 
         buttonScheduleTime.setOnClickListener(v -> {
 
             if (!scheduleDateTime.equalsIgnoreCase("")) {
+
+                try {
+                    String outputFormat = "yyyy-MM-dd HH:mm:ss";
+                    // Parse input date
+                    SimpleDateFormat inputFormatter = new SimpleDateFormat("EEE dd MMM h:mm a", Locale.ENGLISH);
+                    Date date = inputFormatter.parse(scheduleDateTime);
+                    // Get the current year
+                    int currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+                    // Set the current year to the parsed date
+                    java.util.Calendar ScheduleCalendar = java.util.Calendar.getInstance();
+                    ScheduleCalendar.setTime(date);
+                    ScheduleCalendar.set(java.util.Calendar.YEAR, currentYear);
+                    date = ScheduleCalendar.getTime();
+
+                    // Format the date to the desired output format
+                    SimpleDateFormat outputFormatter = new SimpleDateFormat(outputFormat, Locale.ENGLISH);
+                    String outputDate = outputFormatter.format(date);
+
+                    scheduleDateTimeFormate =outputDate;
+                    Log.i("Current Date+", scheduleDateTimeFormate);
+
+                } catch (ParseException e) {
+                    e.printStackTrace();
+                }
+
+
                 ll_now_findD_schedule.setVisibility(View.GONE);
                 txtfindDriverScheduleTime.setVisibility(View.VISIBLE);
                 txtfindDriverScheduleTime.setText(scheduleDateTime);
                 isScheduleON = true;
                 SchedulebottomSheetDialog.dismiss();
                 long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
+                singleClickScheduleRIde = true;
+                callApiGetRegionFareFromSchedule();
                /* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
                 if (timeDifference>=2){
                     txt_newScheduleView.setVisibility(View.GONE);
@@ -2140,21 +2205,31 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     //new Schedule aman
-    public void ConfirmScheduleDialog() {
+    public void ConfirmScheduleDialog(Response<ScheduleNewModel> response) {
+        RR_Loader.setVisibility(View.GONE);
+        buttonConfirmSchedule.setClickable(true);
+        buttonConfirmSchedule.setEnabled(true);
         ConfirmSchedulebottomSheetDialog = new BottomSheetDialog(this);
         ConfirmSchedulebottomSheetDialog.setContentView(R.layout.confirm_schedule_dialog_layout);
         ConfirmSchedulebottomSheetDialog.setCancelable(false);
         TextView   buttonManaegRide = ConfirmSchedulebottomSheetDialog.findViewById(R.id.buttonManaegRide);
         TextView  ok = ConfirmSchedulebottomSheetDialog.findViewById(R.id.ok);
-       /* if (isScheduleON){
-            cancelTxtView.setText(getString(R.string.set_current_date));
-        }else{
-            cancelTxtView.setText(getString(R.string.cancel));
+        TextView  txt_scheduleTime = ConfirmSchedulebottomSheetDialog.findViewById(R.id.txt_scheduleTime);
+        TextView  tvPickup2 = ConfirmSchedulebottomSheetDialog.findViewById(R.id.tvPickup2);
+        TextView  tvDropLoc = ConfirmSchedulebottomSheetDialog.findViewById(R.id.tvDropLoc);
+        txt_scheduleTime.setText(scheduleDateTime);
+        tvPickup2.setText(response.body().getData().getPickupLocationAddress());
+        tvDropLoc.setText(response.body().getData().getDropLocationAddress());
 
-        }*/
 
         ok.setOnClickListener(v -> {
             ConfirmSchedulebottomSheetDialog.dismiss();
+            isScheduleON = false;
+            scheduleDateTime = "";
+            scheduleDateTimeFormate = "";
+            txt_newScheduleView.setVisibility(View.VISIBLE);
+            txt_scheduleTimeView.setVisibility(View.GONE);
+            imgDestinationBack.performClick();
            /* isScheduleON = false;
             scheduleDateTime = "";
             SchedulebottomSheetDialog.dismiss();
@@ -2165,7 +2240,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
         buttonManaegRide.setOnClickListener(v -> {
+            scheduleDateTime = "";
+            scheduleDateTimeFormate = "";
+            txt_newScheduleView.setVisibility(View.VISIBLE);
+            txt_scheduleTimeView.setVisibility(View.GONE);
+            imgDestinationBack.performClick();
             ConfirmSchedulebottomSheetDialog.dismiss();
+            Intent in = new Intent(context, RideTransactionsActivity.class);
+            in.putExtra("type","2");
+            startActivity(in);
 
         });
         ConfirmSchedulebottomSheetDialog.show();
@@ -2176,7 +2259,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         String cdate = currentdate.format(new Date());
         String start_date = getFormattedCurrentDateTime(cdate);
         String end_date =   getFormattedDateTime(scheduleDate);
-
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
         try {
             Date d1 = sdf.parse(start_date);
@@ -2263,9 +2345,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     private void display(String toDisplay, String date) {
-        //Toast.makeText(this, toDisplay, Toast.LENGTH_SHORT).show();
+        // Toast.makeText(this, toDisplay, Toast.LENGTH_SHORT).show();
         scheduleDateTime = toDisplay;
-
     }
 
 
@@ -4027,6 +4108,86 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 //aman poly
     }
 
+    private void callScheduleRideApi(VehiclesRegionAdapter vehiclesRegionAdapter)  {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                RR_Loader.setVisibility(View.VISIBLE);
+                buttonConfirmSchedule.setClickable(false);
+                buttonConfirmSchedule.setEnabled(false);
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("latitude", sourceLatitude + "");
+                params.put("op_drop_latitude", destinationLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("promo_to_apply", "-1");
+                params.put("pickup_time",scheduleDateTimeFormate);
+                params.put("op_drop_longitude", destinationLongitude + "");
+                params.put("longitude", sourceLongitude + "");
+                params.put("region_id", vehiclesRegionAdapter.getSelectedRegion().getRegionId() + "");
+                params.put("preferred_payment_mode", "1");
+                params.put("ride_distance", ""+vehiclesRegionAdapter.getSelectedRegion().getRideDistance());
+                params.put("vehicle_type",""+vehiclesRegionAdapter.getSelectedRegion().getVehicleType());
+                params.put("fare", ""+vehiclesRegionAdapter.getSelectedRegion().getFare());
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-callApiGetRegionFare", "" + new JSONObject(params));
+
+                Call<ScheduleNewModel> resultCall = apiInterface.scheduleNewRide(params);
+                resultCall.enqueue(new Callback<ScheduleNewModel>() {
+                    @Override
+                    public void onResponse(Call<ScheduleNewModel> call, Response<ScheduleNewModel> response) {
+                        Gson gson = new Gson();
+                        String selectedRegionData = gson.toJson(response.body());
+                        Log.i("INsretSchedule-Response", "" + selectedRegionData);
+                        if (response.body().getFlag()==143){
+                            ConfirmScheduleDialog(response);
+                        }
+                        else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
+
+                            com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                            cancelFindDriverETATime();
+                        } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                            RR_Loader.setVisibility(View.GONE);
+                            buttonConfirmSchedule.setClickable(true);
+                            buttonConfirmSchedule.setEnabled(true);
+
+                            if (!isDialodShow()){
+                                somethingWentWrongDialog();
+                            }
+                        }
+                        else {
+                            RR_Loader.setVisibility(View.GONE);
+                            buttonConfirmSchedule.setClickable(true);
+                            buttonConfirmSchedule.setEnabled(true);
+                            if (!isDialodShow()){
+                                somethingWentWrongDialog();
+                            }
+
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<ScheduleNewModel> call, Throwable t) {
+                        RR_Loader.setVisibility(View.GONE);
+                        buttonConfirmSchedule.setClickable(true);
+                        buttonConfirmSchedule.setEnabled(true);
+
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
     private void callApiWhereToNearMe() {
         Log.w("IMRAN", "callApiWhereToNearMe");
@@ -4051,7 +4212,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("requestType", "SEARCH");
                 params.put("op_drop_longitude", currentLongitude + "");
                 params.put("longitude", currentLongitude + "");
-
+                if (isScheduleON){
+                    params.put("start_date",scheduleDateTimeFormate);
+                }
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-callApiWhereToNearMe", "" + new JSONObject(params));
 
@@ -4186,7 +4349,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("requestType", "LOOP");
                 params.put("op_drop_longitude", currentLongitude + "");
                 params.put("longitude", currentLongitude + "");
-
+                if (isScheduleON){
+                    params.put("start_date",scheduleDateTimeFormate);
+                }
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-callApiWhereToNearMeLoop", "" + new JSONObject(params));
 
@@ -4352,7 +4517,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
                 if (isScheduleON){
-                    params.put("start_date", "Mon 12 Feb 1:02 AM");
+                    params.put("start_date",scheduleDateTimeFormate);
                 }
 
                 params.put("op_drop_longitude", destinationLongitude + "");
@@ -4386,7 +4551,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 if (response.body().getFlag() == 200) {
                                     imgCurrentLocation.setVisibility(View.VISIBLE);
                                     google_logo.setVisibility(View.VISIBLE);
-                                   // Gson gson = new Gson();
+                                    // Gson gson = new Gson();
                                     //String successResponse = gson.toJson(response.body());
                                     rideTime = response.body().getCustomerrideTime() + "";
                                     rideDistance = response.body().getCustomerRideDistance() + "";
@@ -4535,7 +4700,299 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                             vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
                                                     Secondregions,
-                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions);
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
+                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
+                                                    regions,
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter,isScheduleON);
+
+                                            recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
+                                            recyclerViewVehicleSecond.setAdapter(vehiclesSecondRegionAdapter);
+                                        }
+
+                                    }
+
+                                    btnConfirmRequestDisabled.setVisibility(View.GONE);
+                                    if (isScheduleON){
+                                        buttonConfirmSchedule.setVisibility(View.VISIBLE);
+                                        buttonConfirmRequest.setVisibility(View.GONE);
+                                    }else{
+                                        buttonConfirmRequest.setVisibility(View.VISIBLE);
+                                        buttonConfirmSchedule.setVisibility(View.GONE);
+
+                                    }
+
+                                    changeTimeInMarkerRegion(response.body().getRegions(), 0);
+                                    int zoomLevel = (int) mMap.getCameraPosition().zoom;
+
+                                    Log.i("mDriverListSize", "" + mDriverList.size());
+
+
+                                    if (mDriverList != null && mDriverList.size() == 0) {
+                                        mDriverList = (ArrayList<Driver>) response.body().getDrivers();
+                                        for (int i = 0; i < mDriverList.size(); i++) {
+                                            mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
+                                                    response.body().getDrivers().get(i).getLongitude())));
+                                            ZoomIcon.setIconAsPerZoomLevelCategory("4", mContext, zoomLevel, mDriverList.get(i), null, null);
+                                        }
+                                    }
+                                } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                        response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
+
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    cancelFindDriverETATime();
+                                } else if (response.body().getFlag() == 204 || response.body().getFlag() == 205 || response.body().getFlag() == 206) {
+                                    isToLong = true;
+                                    no_regionDriver_info_layout.setVisibility(View.VISIBLE);
+                                    imgCurrentLocation.setVisibility(View.GONE);
+                                    tvNodriver_Title.setText(response.body().getMessage());
+                                    LatLng sydney1 = new LatLng(sourceLatitude, sourceLongitude);
+                                    LatLng sydney2 = new LatLng(destinationLatitude, destinationLongitude);
+                                    showCurvedPolyline(sydney1, sydney2, 5);
+                                } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                    if (!isDialodShow()) {
+                                        somethingWentWrongDialog();
+                                    }
+
+                                }
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<RegionFareModel> call, Throwable t) {
+                        shimmerLayout.stopShimmer();
+                        shimmerLayout.setVisibility(View.GONE);
+                        shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+  private void callApiGetRegionFareFromSchedule()  {
+        //mMap.clear();
+        //clearCustomerMarkers();
+
+        if (MyApplication.getInstance().isOnline()) {
+           /* shimmerLayout.setVisibility(View.VISIBLE);
+            shimmer_view_container_car_list.setVisibility(View.VISIBLE);
+            shimmer_view_container_car_list.startShimmer();
+            shimmer_view_container_two.startShimmer();
+            shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
+            recyclerViewVehicle.setVisibility(View.GONE);
+            recyclerViewVehicleSecond.setVisibility(View.GONE);*/
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", "0");
+                params.put("latitude", sourceLatitude + "");
+                params.put("op_drop_latitude", destinationLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("promo_to_apply", "-1");
+                params.put("ride_time", "0");
+                params.put("requestType", "SEARCH");
+                if (isScheduleON){
+                    params.put("start_date",scheduleDateTimeFormate);
+                }
+
+                params.put("op_drop_longitude", destinationLongitude + "");
+                params.put("longitude", sourceLongitude + "");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-callApiGetRegionFare", "" + new JSONObject(params));
+
+                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
+                resultCall.enqueue(new Callback<RegionFareModel>() {
+                    @Override
+                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
+                        Gson gson = new Gson();
+                        String selectedRegionData = gson.toJson(response.body());
+                        Log.i("FindADriver-Response", "" + selectedRegionData);
+
+                        if (isFromDriver) {
+                            regions.clear();
+                            Oldregions.clear();
+                            Secondregions.clear();
+                            shimmerLayout.stopShimmer();
+                            shimmer_view_container_car_list.stopShimmer();
+                            shimmer_view_container_two.stopShimmer();
+
+                            shimmerLayout.setVisibility(View.GONE);
+                            shimmer_view_container_car_list.setVisibility(View.GONE);
+                            shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
+                            Gson gsons = new Gson();
+                            String successResponses = gsons.toJson(response.body());
+                            Log.i("ResionFare", successResponses);
+
+                            //AmanShimmer
+                            try {
+                                if (response.body().getFlag() == 200) {
+                                    imgCurrentLocation.setVisibility(View.VISIBLE);
+                                    google_logo.setVisibility(View.VISIBLE);
+                                    // Gson gson = new Gson();
+                                    //String successResponse = gson.toJson(response.body());
+                                    rideTime = response.body().getCustomerrideTime() + "";
+                                    rideDistance = response.body().getCustomerRideDistance() + "";
+                                    mCurrency = response.body().getCurrency();
+                                    recyclerViewVehicle.setVisibility(View.GONE);
+                                    recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
+                                    rr_paymentView.setVisibility(View.VISIBLE);
+
+
+                                  /*  if(response.body().getWorking_thirldparty_map().equalsIgnoreCase("GOOGLE")){
+                                        googleApiToPolyline();
+                                    } else if (response.body().getWorking_thirldparty_map().equalsIgnoreCase("OPENSTREET")) {
+                                        callApiOpenStreetPolyline();
+                                    }*/
+
+                                    if (response.body().getRegions().size() > 0) {
+
+                                        if (regions.size() > 0) {
+                                            for (int i = 0; i < regions.size(); i++) {
+                                                int regId = regions.get(i).getRegionId();
+                                                boolean isOldSelected = regions.get(i).isSelected();
+
+                                                for (int j = 0; j < response.body().getRegions().size(); j++) {
+                                                    int id = response.body().getRegions().get(j).getRegionId();
+                                                    int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                    int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+                                                    int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                    int fare = response.body().getRegions().get(j).getFare();
+                                                    double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                    int fare_max = response.body().getRegions().get(j).getMaxFare();
+
+
+                                                    if (regId == id) {
+
+                                                        regions.get(i).setSelected(isOldSelected);
+                                                        regions.get(i).setRideTime(rideTime);
+                                                        regions.get(i).setMaxPeople(maxppl);
+                                                        regions.get(i).setFare(fare);
+                                                        regions.get(i).setMinFare(fare_min);
+                                                        regions.get(i).setMaxFare(fare_max);
+
+                                                        if (resionCar == 0) {
+                                                            regions.get(i).setBusy(true);
+                                                            regions.get(i).setNearestDriverEta(resionCar);
+                                                        } else {
+                                                            regions.get(i).setBusy(false);
+                                                            regions.get(i).setNearestDriverEta(resionCar);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            vehiclesRegionAdapter.notifyDataSetChanged();
+                                        }
+
+                                        if (Oldregions.size() > 0) {
+                                            for (int i = 0; i < Oldregions.size(); i++) {
+                                                int regId = Oldregions.get(i).getRegionId();
+                                                boolean isOldSelected = Oldregions.get(i).isSelected();
+                                                for (int j = 0; j < response.body().getRegions().size(); j++) {
+                                                    int id = response.body().getRegions().get(j).getRegionId();
+                                                    int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                    int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+                                                    int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                    int fare = response.body().getRegions().get(j).getFare();
+                                                    double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                    int fare_max = response.body().getRegions().get(j).getMaxFare();
+
+
+                                                    if (regId == id) {
+
+                                                        Oldregions.get(i).setSelected(isOldSelected);
+                                                        Oldregions.get(i).setRideTime(rideTime);
+
+                                                        Oldregions.get(i).setMaxPeople(maxppl);
+                                                        Oldregions.get(i).setFare(fare);
+                                                        Oldregions.get(i).setMinFare(fare_min);
+                                                        Oldregions.get(i).setMaxFare(fare_max);
+
+
+                                                        if (resionCar == 0) {
+                                                            Oldregions.get(i).setBusy(true);
+                                                            Oldregions.get(i).setNearestDriverEta(resionCar);
+                                                        } else {
+                                                            Oldregions.get(i).setBusy(false);
+                                                            Oldregions.get(i).setNearestDriverEta(resionCar);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            // vehiclesRegionAdapter.notifyDataSetChanged();
+                                        }
+                                        if (Secondregions.size() > 0) {
+                                            for (int i = 0; i < Secondregions.size(); i++) {
+                                                int regId = Secondregions.get(i).getRegionId();
+                                                boolean isOldSelected = Secondregions.get(i).isSelected();
+                                                for (int j = 0; j < response.body().getRegions().size(); j++) {
+                                                    int id = response.body().getRegions().get(j).getRegionId();
+                                                    int rideTime = response.body().getRegions().get(j).getRideTime();
+                                                    int resionCar = response.body().getRegions().get(j).getNearestDriverEta();
+
+
+                                                    int maxppl = response.body().getRegions().get(j).getMaxPeople();
+                                                    int fare = response.body().getRegions().get(j).getFare();
+                                                    double fare_min = response.body().getRegions().get(j).getMinFare();
+                                                    int fare_max = response.body().getRegions().get(j).getMaxFare();
+
+
+                                                    if (regId == id) {
+
+                                                        Secondregions.get(i).setSelected(isOldSelected);
+                                                        Secondregions.get(i).setRideTime(rideTime);
+
+                                                        Secondregions.get(i).setMaxPeople(maxppl);
+                                                        Secondregions.get(i).setFare(fare);
+                                                        Secondregions.get(i).setMinFare(fare_min);
+                                                        Secondregions.get(i).setMaxFare(fare_max);
+
+
+                                                        if (resionCar == 0) {
+                                                            Secondregions.get(i).setBusy(true);
+                                                            Secondregions.get(i).setNearestDriverEta(resionCar);
+                                                        } else {
+                                                            Secondregions.get(i).setBusy(false);
+                                                            Secondregions.get(i).setNearestDriverEta(resionCar);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                                        }
+                                        if (Oldregions.size() == 0) {
+                                            for (int i = 0; i < response.body().getRegions().size(); i++) {
+
+                                                Oldregions.add(i, response.body().getRegions().get(i));
+                                                regions.add(i, response.body().getRegions().get(i));
+                                            }
+
+                                            for (int i = 0; i < response.body().getRegions().size(); i++) {
+
+                                                if (i <= 2) {
+                                                    Secondregions.add(i, response.body().getRegions().get(i));
+                                                }
+                                            }
+
+                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
+                                                    Secondregions,
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
                                             vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                                     regions,
                                                     response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter,isScheduleON);
@@ -4635,6 +5092,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("requestType", "LOOP");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
+                if (isScheduleON){
+                    params.put("start_date",scheduleDateTimeFormate);
+                }
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-Prams", "" + new JSONObject(params));
@@ -4775,7 +5235,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                             vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
                                                     regions,
-                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions);
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
 
                                             vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
                                                     regions,
@@ -5039,25 +5499,31 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
             }
             clearCustomerMarkers();
-            if(regions.get(pos).getBusy()){
-
-                addCustomerMarker(addCustomerPointNoneA(mMap,currentLocationz));
-                addCustomerMarker(addCustomerPointNoneB(mMap,destLoc));
-
+            if (!isScheduleON){
+                if(regions.get(pos).getBusy()){
+                    addCustomerMarker(addCustomerPointNoneA(mMap,currentLocationz));
+                    addCustomerMarker(addCustomerPointNoneB(mMap,destLoc));
+                }else{
+                    addCustomerMarker(addCustomerPointA(mMap,currentLocationz,""+timeToReachCustomer));
+                    Calendar currentTimeNow = Calendar.getInstance();
+                    System.out.println("Current time now : " + currentTimeNow.getTime());
+                    currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer+timeToReachDestination) );
+                    Date tenMinsFromNow = currentTimeNow.getTime();
+                    SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
+                    String currentDateandTime = sdf.format(tenMinsFromNow);
+                    addCustomerMarker(addCustomerPointB(mMap,destLoc,currentDateandTime));
+                }
             }else{
-                addCustomerMarker(addCustomerPointA(mMap,currentLocationz,""+timeToReachCustomer));
-
+                // new Marker aman
+                addCustomerMarker(addCustomerSchedulePointA(mMap,currentLocationz,""+timeToReachCustomer));
                 Calendar currentTimeNow = Calendar.getInstance();
                 System.out.println("Current time now : " + currentTimeNow.getTime());
                 currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer+timeToReachDestination) );
                 Date tenMinsFromNow = currentTimeNow.getTime();
-
                 SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
                 String currentDateandTime = sdf.format(tenMinsFromNow);
-
                 addCustomerMarker(addCustomerPointB(mMap,destLoc,currentDateandTime));
             }
-
 
             //setMarkerBounce(markersCustomers.get(0));
         }else{
@@ -5074,6 +5540,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
         poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
                 getArriveTextBitmapSvg(mContext, mContext.getString(R.string.arrived_by)+""+time, 15)));
+
+        return map.addMarker(poolMarkerOptionEnd);
+    } public Marker addCustomerSchedulePointA(GoogleMap map, LatLng latLng,String time) {
+        MarkerOptions poolMarkerOptionEnd = new MarkerOptions();
+        poolMarkerOptionEnd.title("Start");
+        poolMarkerOptionEnd.position(latLng);
+        poolMarkerOptionEnd.zIndex(2.0f);
+        // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
+        poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
+                getScheduleDateTextBitmapSvg(mContext, scheduleDateTime, 15)));
 
         return map.addMarker(poolMarkerOptionEnd);
     }
@@ -5256,6 +5732,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         markerLayout.draw(canvas);
         return bitmap;
     }
+    private Bitmap getScheduleDateTextBitmapSvg(final Context context, String text, final int fontSize) {
+        View markerLayout = getLayoutInflater().inflate(R.layout.schedule_marker_layout, null);
+        ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
+        TextView markerRating = (TextView) markerLayout.findViewById(R.id.marker_text);
+        markerImage.setImageResource(R.drawable.ic_schedule_marker);
+        markerRating.setText(text);
+        markerLayout.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight());
+        final Bitmap bitmap = Bitmap.createBitmap(markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        markerLayout.draw(canvas);
+        return bitmap;
+    }
 
     public Bitmap getArriveTextBitmap(final Context context, String text, final int fontSize) {
 // ic_centre_pin_big
@@ -5294,10 +5783,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void changeConfirmButtonName(String name) {
-        buttonConfirmRequest.setText(getResources().getString(R.string.select) + " " + name);
-        llPaymentDialog.setVisibility(View.VISIBLE);
-        llamount.setVisibility(View.VISIBLE);
-        updateDriverMarker();
+        if (!isScheduleON){
+            buttonConfirmRequest.setText(getResources().getString(R.string.select) + " " + name);
+            llPaymentDialog.setVisibility(View.VISIBLE);
+            llamount.setVisibility(View.VISIBLE);
+            updateDriverMarker();
+        }else{
+
+            buttonConfirmSchedule.setText("Schedule" + " " + name);
+            llPaymentDialog.setVisibility(View.VISIBLE);
+            llamount.setVisibility(View.VISIBLE);
+            updateDriverMarker();
+
+        }
+
     }
 
     /////////************** Place Picker ******************//////////////

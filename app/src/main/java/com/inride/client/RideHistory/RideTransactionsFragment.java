@@ -105,33 +105,40 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 		recyclerViewRideTransactions = (RecyclerView) rootView.findViewById(R.id.recyclerViewRideTransactions);
 		recyclerViewRideTransactions.setLayoutManager(mLayoutManager);
 
-
-
-		recyclerViewRideTransactions.addOnScrollListener(new RecyclerView.OnScrollListener() {
+		linearLayoutNoRides = (LinearLayout)rootView.findViewById(R.id.linearLayoutNoRides);
+		buttonGetRide = (TextView) rootView.findViewById(R.id.buttonGetRide);
+		getActivity().runOnUiThread(new Runnable() {
 			@Override
-			public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
-				if (dy > 0) { //check for scroll down
-					visibleItemCount = mLayoutManager.getChildCount();
-					totalItemCount = mLayoutManager.getItemCount();
-					pastVisiblesItems = mLayoutManager.findFirstVisibleItemPosition();
-					if (loading) {
-						if ((visibleItemCount + pastVisiblesItems)  >= totalItemCount) {
-							loading = false;
-							Log.v("...", "Last Item Wow !");
-							rr_progress.setVisibility(View.VISIBLE);
-							pageSize = pageSize + 20;
-							getRecentRidesAPI(activity, false);
+			public void run() {
+				//	getAllUpcomingRide();
+
+
+
+				recyclerViewRideTransactions.addOnScrollListener(new RecyclerView.OnScrollListener() {
+					@Override
+					public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+						if (dy > 0) { //check for scroll down
+							visibleItemCount = mLayoutManager.getChildCount();
+							totalItemCount = mLayoutManager.getItemCount();
+							pastVisiblesItems = mLayoutManager.findFirstVisibleItemPosition();
+							if (loading) {
+								if ((visibleItemCount + pastVisiblesItems)  >= totalItemCount) {
+									loading = false;
+									Log.v("...", "Last Item Wow !");
+									rr_progress.setVisibility(View.VISIBLE);
+									pageSize = pageSize + 20;
+									getRecentRidesAPI(activity, false);
+								}
+							}
 						}
 					}
-				}
+				});
+
+
 			}
 		});
 
 
-
-
-		linearLayoutNoRides = (LinearLayout)rootView.findViewById(R.id.linearLayoutNoRides);
-		buttonGetRide = (TextView) rootView.findViewById(R.id.buttonGetRide);
 		buttonGetRide.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(View view) {
@@ -228,7 +235,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 							Utils.logoutUser(mContext,getActivity());
 						}
 
-                        else{
+						else{
 							mHandler.postDelayed(new Runnable() {
 								@Override
 								public void run() {

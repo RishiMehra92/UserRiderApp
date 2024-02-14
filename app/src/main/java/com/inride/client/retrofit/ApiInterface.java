@@ -248,7 +248,7 @@ public interface ApiInterface {
 
     @FormUrlEncoded
     @POST("/remove_pickup_schedule")
-    Call<UpcomingRideResponse> deleteScheduleRide(@FieldMap Map<String, String> params);
+    Call<UpcomingRideResponse>  deleteScheduleRide(@FieldMap Map<String, String> params);
 
     @FormUrlEncoded
     @POST("/v8/customer/get_wallet_info")
@@ -374,8 +374,12 @@ public interface ApiInterface {
     @POST("/v8/payment/updated_payment")
     Call<JsonObject> updatePayment(@FieldMap Map<String, String> params);
 
+
     @GET
     Call<JsonObject> getGoogleDirection(@Url String url);
 
+    @FormUrlEncoded
+    @POST("/insert_pickup_schedule")
+    Call<ScheduleNewModel> scheduleNewRide(@FieldMap Map<String, String> params);
 
 }

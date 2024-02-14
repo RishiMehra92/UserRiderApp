@@ -1543,7 +1543,8 @@
     <string name="updated_wallet_balance">"Updated wallet balance : "</string>
     <string name="provided_by">Provided By:</string>
     <string name="payfail">Payment Failed</string>
-
+    <string name="we_re_finding_your_nearest_driver">We\'re finding your nearest driver.</string>
+    <string name="are_you_sure_you_want_to_cancel">Are you sure you want to cancel?</string>
 
 
 </resources>
