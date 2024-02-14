@@ -4,6 +4,8 @@ package com.inride.client.Models.verifyOTP;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
+import java.util.List;
+
 public class Datum {
 
 
@@ -110,6 +112,17 @@ public class Datum {
     @Expose
     private Referral referral;
 
+    @SerializedName("mapPriority")
+    @Expose
+    private List<MapPriority> mapPriority;
+
+    public List<MapPriority> getMapPriority() {
+        return mapPriority;
+    }
+
+    public void setMapPriority(List<MapPriority> mapPriority) {
+        this.mapPriority = mapPriority;
+    }
 
     public Referral getReferral() {
         return referral;

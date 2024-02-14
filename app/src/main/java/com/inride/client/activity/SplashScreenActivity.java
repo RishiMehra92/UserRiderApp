@@ -53,11 +53,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 
+import com.google.gson.JsonObject;
 import com.inride.client.Account.AccountActivity;
 import com.inride.client.HomeUtil;
 import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.verifyOTP.LastEngagementInfo;
 import com.inride.client.Models.verifyOTP.LastRide;
+import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
@@ -462,6 +464,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 resultCall.enqueue(new Callback<VerifyOTPResponse>() {
                     @Override
                     public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
+
                         if (response.code() == 401 || response.code() == 101) {
                             logoutUser();
                         } else {
@@ -473,6 +476,19 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
                                 //aman language
                                 String myLangguage  = response.body().getData().getLocale();
+
+                                if (response.body().getData().getMapPriority()!=null){
+                                    ArrayList<MapPriority>mapPriorities = new ArrayList<>();
+                                    mapPriorities = (ArrayList<MapPriority>) response.body().getData().getMapPriority();
+                                    Gson gsonMap = new Gson();
+                                    String mapPrioritiesJson = gsonMap.toJson(mapPriorities);
+                                    Log.i("mapPrioritiesJson-", mapPrioritiesJson);
+                                    Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, mapPrioritiesJson);
+                                }else {
+                                    Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, "");
+                                }
+
+
 
                                 if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
                                     Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
@@ -491,11 +507,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                     }
 
                                 }
-
-
-
-
-
 
                                 if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
                                     Intent intent = new Intent(mContext, SignupNameActivity.class);
