@@ -3,6 +3,10 @@ package com.inride.client.activity;
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 
+import static com.inride.client.Utils.Utils.decodePoly;
+import static com.inride.client.Utils.Utils.extractLatLngFromSelfServer;
+import static com.inride.client.Utils.Utils.makeURL;
+import static com.inride.client.Utils.Utils.makeURLForSelf;
 import static java.lang.Math.abs;
 
 import androidx.annotation.Nullable;
@@ -3890,33 +3894,109 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
+    private void callSelfDirection(String url) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                Call<JsonObject> resultCall = apiInterface.getGoogleDirection(url);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try {
+                            Gson gsons = new Gson();
+                            String successResponses = gsons.toJson(response.body());
+                            Log.e("SelfServer", successResponses);
+                            if (isFromDriver) {
+                                if (!isToLong) {
+                                    if (response.code() == 400) {
 
-    //new code for polyline
-    private void googleApiToPolyline(){
-        String urlTopass = makeURL(sourceLatitude,sourceLongitude,
-                destinationLatitude, destinationLongitude);
-        Log.e("GoogleAPIURL","-"+urlTopass);
-        callGoogleDirection(urlTopass);
+                                    } else  if (response.code() == 200){
 
+                                        try {
+                                            JSONObject jsonObject = new JSONObject(response.body().toString());
+                                            if (jsonObject.has("features")) {
+                                                JSONArray featuresArray = jsonObject.getJSONArray("features");
+                                                if (featuresArray.length() > 0) {
+
+                                                    List<LatLng> mLatLongListForPolyline = extractLatLngFromSelfServer(response.body().toString());
+
+                                                    if (mLatLongListForPolyline.size() > 0) {
+                                                        runOnUiThread(new Runnable() {
+
+                                                            @Override
+                                                            public void run() {
+
+                                                                try {
+                                                                    if (pathToDropLocationPolyline != null) {
+                                                                        pathToDropLocationPolyline.remove();
+                                                                    }
+                                                                    pathToDropLocationPolylineOptions = new PolylineOptions();
+
+                                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                            .geodesic(true).zIndex(0);
+
+                                                                    pathToDropLocationPolylineOptions.width(10);
+
+                                                                    for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
+                                                                        pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
+                                                                    }
+
+                                                                    if (pathToDropLocationPolyline != null) {
+                                                                        pathToDropLocationPolyline.remove();
+                                                                    }
+                                                                    pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+
+                                                                    builder = new LatLngBounds.Builder();
+                                                                    builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+
+                                                                    int bottom = (int) (screenHeight / 100.0f) * 38;
+                                                                    ;
+                                                                    int top = (int) (screenHeight / 100.0f) * 11;
+                                                                    ;
+                                                                    int padding = (int) (screenHeight / 100.0f) * 11;
+                                                                    ;
+
+                                                                    Log.e("MapPadding", "7");
+                                                                    mMap.setPadding(60, top, 60, bottom);
+
+                                                                    Log.e("Google-Animater", "12");
+                                                                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 800, null);
+
+
+                                                                } catch (Exception e) {
+                                                                    e.printStackTrace();
+                                                                }
+                                                            }
+                                                        });
+                                                    }
+
+                                                } else {
+
+                                                }
+                                            } else {
+
+                                            }
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                        }
+                                    }
+                                }
+                            }
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+
+                    }
+                });
+            } catch (Exception e) {
+
+            }
+        }
     }
-
-    private String makeURL(double sourcelat, double sourcelog, double destlat,
-                           double destlog) {
-        String key = "key=AIzaSyA--YwmOKPe9DGkqeceacWZz1S9Z27WM0E";
-        StringBuilder urlString = new StringBuilder();
-        urlString.append("//maps.googleapis.com/maps/api/directions/json");
-        urlString.append("?origin=");// from
-        urlString.append(Double.toString(sourcelat));
-        urlString.append(",");
-        urlString.append(Double.toString(sourcelog));
-        urlString.append("&destination=");// to
-        urlString.append(Double.toString(destlat));
-        urlString.append(",");
-        urlString.append(Double.toString(destlog));
-        urlString.append("&sensor=true&mode=driving&alternatives=true&"+key);
-        return urlString.toString();
-    }
-
     private void callGoogleDirection(String url) {
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -3949,7 +4029,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     .getJSONObject("overview_polyline");
                                             String encodedString = overviewPolylines.getString("points");
                                             // List<LatLng> list = decodePoly(encodedString);
-
                                             List<LatLng> mLatLongListForPolyline = decodePoly(encodedString);
                                             if (mLatLongListForPolyline.size() > 0) {
                                                 runOnUiThread(new Runnable() {
@@ -4021,40 +4100,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             }
         }
-    }
-
-    private List<LatLng> decodePoly(String encoded) {
-
-        List<LatLng> poly = new ArrayList<LatLng>();
-        int index = 0, len = encoded.length();
-        int lat = 0, lng = 0;
-
-        while (index < len) {
-            int b, shift = 0, result = 0;
-            do {
-                b = encoded.charAt(index++) - 63;
-                result |= (b & 0x1f) << shift;
-                shift += 5;
-            } while (b >= 0x20);
-            int dlat = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
-            lat += dlat;
-
-            shift = 0;
-            result = 0;
-            do {
-                b = encoded.charAt(index++) - 63;
-                result |= (b & 0x1f) << shift;
-                shift += 5;
-            } while (b >= 0x20);
-            int dlng = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
-            lng += dlng;
-
-            LatLng p = new LatLng((((double) lat / 1E5)),
-                    (((double) lng / 1E5)));
-            poly.add(p);
-        }
-
-        return poly;
     }
 
 
@@ -4562,10 +4607,22 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
                                     if(response.body().getWorking_thirldparty_map().equalsIgnoreCase("GOOGLE")){
-                                        googleApiToPolyline();
+                                        String urlTopass = makeURL(sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
+                                        callGoogleDirection(urlTopass);
+                                        Log.e("GoogleAPIURL","-"+urlTopass);
                                     } else if (response.body().getWorking_thirldparty_map().equalsIgnoreCase("OPENSTREET")) {
                                         callApiOpenStreetPolyline();
+                                    }else if (response.body().getWorking_thirldparty_map().equalsIgnoreCase("SELFSERVER")) {
+                                        //Self_URL
+                                        String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
+                                        callSelfDirection(urlTopass);
+                                        Log.e("SelfAPIURL","-"+urlTopass);
                                     }
+
+
+                                    String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
+                                    callSelfDirection(urlTopass);
+
 
                                     if (response.body().getRegions().size() > 0) {
 
@@ -4778,7 +4835,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-  private void callApiGetRegionFareFromSchedule()  {
+    private void callApiGetRegionFareFromSchedule()  {
         //mMap.clear();
         //clearCustomerMarkers();
 
@@ -4853,11 +4910,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     rr_paymentView.setVisibility(View.VISIBLE);
 
 
-                                  /*  if(response.body().getWorking_thirldparty_map().equalsIgnoreCase("GOOGLE")){
-                                        googleApiToPolyline();
-                                    } else if (response.body().getWorking_thirldparty_map().equalsIgnoreCase("OPENSTREET")) {
-                                        callApiOpenStreetPolyline();
-                                    }*/
+
 
                                     if (response.body().getRegions().size() > 0) {
 

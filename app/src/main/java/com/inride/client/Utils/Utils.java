@@ -301,9 +301,9 @@ public class Utils {
                     if (mHomeTabList != null && mHomeTabList.size() > 0) {
                         for (int i = 0; i < mHomeTabList.size(); i++) {
                             if(mHomeTabList.get(i).getTypeName().equalsIgnoreCase(typee)){
-                                 isSavedAvailable = true;
-                                 mHomeTabInside = mHomeTabList.get(i).getList();
-                                 break;
+                                isSavedAvailable = true;
+                                mHomeTabInside = mHomeTabList.get(i).getList();
+                                break;
                             }
                         }
                     }
@@ -458,6 +458,100 @@ public class Utils {
             return new ArrayList<LatLng>();
         }
     }
+    public static List<LatLng> decodePoly(String encoded) {
+
+        List<LatLng> poly = new ArrayList<LatLng>();
+        int index = 0, len = encoded.length();
+        int lat = 0, lng = 0;
+
+        while (index < len) {
+            int b, shift = 0, result = 0;
+            do {
+                b = encoded.charAt(index++) - 63;
+                result |= (b & 0x1f) << shift;
+                shift += 5;
+            } while (b >= 0x20);
+            int dlat = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
+            lat += dlat;
+
+            shift = 0;
+            result = 0;
+            do {
+                b = encoded.charAt(index++) - 63;
+                result |= (b & 0x1f) << shift;
+                shift += 5;
+            } while (b >= 0x20);
+            int dlng = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
+            lng += dlng;
+
+            LatLng p = new LatLng((((double) lat / 1E5)),
+                    (((double) lng / 1E5)));
+            poly.add(p);
+        }
+
+        return poly;
+    }
+
+
+    public static List<LatLng> extractLatLngFromSelfServer(String jsonData) {
+        try {
+            List<LatLng> latLngList = new ArrayList<>();
+            JSONObject jsonObject = new JSONObject(jsonData);
+            JSONArray coordinatesArray = jsonObject.getJSONArray("features")
+                    .getJSONObject(0)
+                    .getJSONObject("geometry")
+                    .getJSONArray("coordinates");
+
+            for (int i = 0; i < coordinatesArray.length(); i++) {
+                JSONArray coordinate = coordinatesArray.getJSONArray(i);
+                double longitude = coordinate.getDouble(0);
+                double latitude = coordinate.getDouble(1);
+                latLngList.add(new LatLng(latitude, longitude));
+            }
+            return latLngList;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<LatLng>();
+        }
+    }
+
+
+
+    public static String makeURLForSelf(double sourcelat, double sourcelog, double destlat,
+                                  double destlog) {
+        StringBuilder urlString = new StringBuilder();
+        urlString.append("http://maps.in-ride.com:8080/ors/v2/directions/driving-car");
+        urlString.append("?start=");// from
+        urlString.append(sourcelog);
+        urlString.append(",");
+        urlString.append(sourcelat);
+        urlString.append("&end=");// to
+        urlString.append(destlog);
+        urlString.append(",");
+        urlString.append(destlat);
+        return urlString.toString();
+    }
+
+
+    public static String makeURL(double sourcelat, double sourcelog, double destlat,
+                           double destlog) {
+        String key = "key=AIzaSyA--YwmOKPe9DGkqeceacWZz1S9Z27WM0E";
+        StringBuilder urlString = new StringBuilder();
+        urlString.append("//maps.googleapis.com/maps/api/directions/json");
+        urlString.append("?origin=");// from
+        urlString.append(Double.toString(sourcelat));
+        urlString.append(",");
+        urlString.append(Double.toString(sourcelog));
+        urlString.append("&destination=");// to
+        urlString.append(Double.toString(destlat));
+        urlString.append(",");
+        urlString.append(Double.toString(destlog));
+        urlString.append("&sensor=true&mode=driving&alternatives=true&"+key);
+        return urlString.toString();
+    }
+
+
 
     public static int dpToPx(Context context, int dp) {
         DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
