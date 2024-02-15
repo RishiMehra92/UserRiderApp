@@ -34,7 +34,7 @@ public class Region {
     private Double fareInterval;
     @SerializedName("fare")
     @Expose
-    private Integer fare;
+    private Integer fare=0;
     @SerializedName("max_fare")
     @Expose
     private Integer maxFare;

@@ -181,6 +181,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -2523,6 +2524,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         if(relativeFindDriver.getVisibility() == View.VISIBLE){
                             //  callApiOpenStreetPolyline();
                             //  googleApiToPolyline();
+
+
+                            filterPolylineData() ;
                             callApiGetRegionFare();
                         }
                     }
@@ -2531,6 +2535,60 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
         behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+    }
+
+    private void filterPolylineData(){
+        Gson gson = new Gson();
+        String mapSequenceData =  Preferences.get(mContext, Preferences.KEY_MAP_SEQUANCE);
+        if (!mapSequenceData.equalsIgnoreCase("")){
+            //  String jsonResponse = "[{\"priorityOrder\": 2,\"mapName\": \"OPENSTREET\",\"info\": {\"URL\": \"https://nominatim.openstreetmap.org/reverse?\",\"paramList\": [\"lat\",\"lon\"]}},{\"priorityOrder\": 1,\"mapName\": \"SELFSERVER\",\"info\": {\"URL\": \"http://maps.in-ride.com:8080/ors/v2/directions/driving-car?\",\"paramList\": [\"start\",\"end\"]}},{\"priorityOrder\": 3,\"mapName\": \"GOOGLE\",\"info\": {\"URL\": \"https://maps.googleapis.com/maps/api/geocode/json?\",\"paramList\": [\"latlng\",\"key\"]}}]";
+            Type mapPriorityListType = new TypeToken<ArrayList<MapPriority>>(){}.getType();
+            ArrayList<MapPriority> mapPolylineList = gson.fromJson(mapSequenceData, mapPriorityListType);
+            ArrayList<MapPriority> modify = gson.fromJson(mapSequenceData, mapPriorityListType);
+            for (int i = 0; i < mapPolylineList.size(); i++) {
+                int priorityOrder = mapPolylineList.get(i).getPriorityOrder();
+                modify.set(priorityOrder-1,mapPolylineList.get(i));
+            }
+            int linePosition = 0;
+
+            if (modify.size()>0){
+                String mapName = mapPolylineList.get(0).getMapName();
+                if(mapName.equalsIgnoreCase("GOOGLE")){
+                    //aman line
+                    String urlTopass = makeURL(sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
+                    callGoogleDirection(urlTopass,linePosition,modify);
+                    Log.e("GoogleAPIURL","-"+urlTopass);
+                } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
+                    callApiOpenStreetPolyline(linePosition,modify);
+                }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                    //Self_URL
+                    String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
+                    callSelfDirection(urlTopass,linePosition,modify);
+                    Log.e("SelfAPIURL","-"+urlTopass);
+                }
+            }
+
+        }
+    }
+    private void callPolylineAterFail(int linePosition,ArrayList<MapPriority> modify ){
+        int updatePosition = linePosition+1;
+        if (updatePosition >=  modify.size()) {
+            System.out.println("Position is greater than the list size.");
+        } else {
+            String mapName = modify.get(updatePosition).getMapName();
+            if (mapName.equalsIgnoreCase("GOOGLE")) {
+                String urlTopass = makeURL(sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                callGoogleDirection(urlTopass, updatePosition, modify);
+                Log.e("GoogleAPIURL", "-" + urlTopass);
+            } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
+                callApiOpenStreetPolyline(updatePosition, modify);
+            } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                //Self_URL
+                String urlTopass = makeURLForSelf(sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                callSelfDirection(urlTopass, updatePosition,modify);
+                Log.e("SelfAPIURL", "-" + urlTopass);
+            }
+        }
     }
 
     private void openWhereToBotoomSheet(){
@@ -3787,7 +3845,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     /////////************** Find a Driver ******************//////////////
 
-    private void callApiOpenStreetPolyline() {
+    private void callApiOpenStreetPolyline(int linePosition,ArrayList<MapPriority> modify) {
         Log.e("callApiOpenStreetPolyline","callApiOpenStreetPolyline");
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -3813,10 +3871,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         } else {
                                             Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
                                         }
+                                        //for polyline
+                                        callPolylineAterFail(linePosition,modify);
                                     } else {
                                         JSONObject mObj = new JSONObject(response.body().toString());
                                         if (mObj.getString("code").equals("NoRoute")) {
                                             Toast.makeText(mContext, mObj.getString("message"), Toast.LENGTH_SHORT).show();
+                                            //for polyline
+                                            callPolylineAterFail(linePosition,modify);
                                         } else {
                                             JSONArray mArray = mObj.getJSONArray("routes");
                                             JSONObject routes = mArray.getJSONObject(0);
@@ -3870,6 +3932,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         }
                                                     }
                                                 });
+                                            }else {
+                                                //for polyline
+                                                callPolylineAterFail(linePosition,modify);
                                             }
                                         }
                                     }
@@ -3878,6 +3943,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         } catch (Exception e) {
                             e.printStackTrace();
+                            //for polyline
+                            callPolylineAterFail(linePosition,modify);
                         }
                     }
 
@@ -3896,7 +3963,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-    private void callSelfDirection(String url) {
+    private void callSelfDirection(String url,int linePosition,ArrayList<MapPriority> modify) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -3911,7 +3978,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             if (isFromDriver) {
                                 if (!isToLong) {
                                     if (response.code() == 400) {
-
+                                        //for polyline
+                                        callPolylineAterFail(linePosition,modify);
                                     } else  if (response.code() == 200){
 
                                         try {
@@ -3970,24 +4038,38 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                                 }
                                                             }
                                                         });
+                                                    }else {
+                                                        //for polyline
+                                                        callPolylineAterFail(linePosition,modify);
                                                     }
 
                                                 } else {
-
+                                                    //for polyline
+                                                    callPolylineAterFail(linePosition, modify);
                                                 }
-                                            } else {
-
+                                            }
+                                            else {
+                                                //for polyline
+                                                callPolylineAterFail(linePosition, modify);
                                             }
                                         } catch (Exception e) {
                                             e.printStackTrace();
+                                            //for polyline
+                                            callPolylineAterFail(linePosition, modify);
                                         }
+                                    }else {
+                                        //for polyline
+                                        callPolylineAterFail(linePosition, modify);
                                     }
                                 }
                             }
 
                         } catch (Exception e) {
                             e.printStackTrace();
+                            //for polyline
+                            callPolylineAterFail(linePosition, modify);
                         }
+
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
@@ -3999,7 +4081,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-    private void callGoogleDirection(String url) {
+    private void callGoogleDirection(String url,int linePosition, ArrayList<MapPriority> modify ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -4020,8 +4102,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         } else {
                                             Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
                                         }
+                                        //for polyline
+                                        callPolylineAterFail(linePosition,modify);
                                     } else {
-
                                         try {
                                             // Tranform the string into a json object
                                             final JSONObject json = new JSONObject(response.body().toString());
@@ -4077,13 +4160,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                                         } catch (Exception e) {
                                                             e.printStackTrace();
+                                                            //for polyline
+                                                            callPolylineAterFail(linePosition,modify);
                                                         }
                                                     }
                                                 });
+                                            }else{
+                                                //for polyline
+                                                callPolylineAterFail(linePosition,modify);
                                             }
 
                                         } catch (Exception e) {
                                             e.printStackTrace();
+                                            //for polyline
+                                            callPolylineAterFail(linePosition,modify);
                                         }
                                     }
                                 }
@@ -4095,7 +4185,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
-
+                        //for polyline
+                        callPolylineAterFail(linePosition,modify);
                     }
                 });
             } catch (Exception e) {
@@ -4607,73 +4698,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                                     rr_paymentView.setVisibility(View.VISIBLE);
 
-                                    String mapSequenceData =  Preferences.get(mContext, Preferences.KEY_MAP_SEQUANCE);
-                                    /*if (!mapSequenceData.equalsIgnoreCase("")){
-                                        Type mapPriorityListType = new TypeToken<ArrayList<MapPriority>>(){}.getType();
-                                        ArrayList<MapPriority> mapPolylineList = gson.fromJson(mapSequenceData, mapPriorityListType);
-                                        if (mapPolylineList.size()>0){
-                                            String mapName2="";
-                                            String mapName3="";
-                                           String mapName = mapPolylineList.get(0).getMapName();
-                                            if (mapPolylineList.size()>1){
-                                                mapName2 = mapPolylineList.get(1).getMapName();
-                                            }if (mapPolylineList.size()>2){
-                                                mapName3 = mapPolylineList.get(2).getMapName();
-                                            }
-
-
-                                            if(mapName.equalsIgnoreCase("GOOGLE")){
-                                                String urlTopass = makeURL(sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
-                                                callGoogleDirection(urlTopass,mapName2,mapName3);
-                                                Log.e("GoogleAPIURL","-"+urlTopass);
-                                            } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
-                                                callApiOpenStreetPolyline(mapName2,mapName3);
-                                            }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                                                //Self_URL
-                                                String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
-                                                callSelfDirection(urlTopass,mapName2,mapName3);
-                                                Log.e("SelfAPIURL","-"+urlTopass);
-                                            }
-
-
-
-
-
-                                            for (MapPriority mapPriority : mapPolylineList) {
-                                                try {
-                                                    switch (mapPriority.getPriorityOrder()) {
-                                                        case 1:
-                                                            String name  = mapPriority.getMapName();
-
-                                                            break;
-                                                        case 2:
-                                                            String name2  = mapPriority.getMapName();
-
-                                                            break;
-                                                        case 3:
-                                                            String name3  = mapPriority.getMapName();
-
-                                                            break;
-                                                    }
-                                                    // If no exception is thrown, break the loop
-                                                    break;
-                                                } catch (Exception e) {
-                                                    System.out.println("Exception occurred: " + e.getMessage());
-                                                    // If exception occurs, continue to the next priority
-                                                }
-                                            }
-
-
-                                        }
-
-
-
-
-
-                                    }*/
-
-
-                                    if(response.body().getWorking_thirldparty_map().equalsIgnoreCase("GOOGLE")){
+                                  /*  if(response.body().getWorking_thirldparty_map().equalsIgnoreCase("GOOGLE")){
                                         String urlTopass = makeURL(sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
                                         callGoogleDirection(urlTopass);
                                         Log.e("GoogleAPIURL","-"+urlTopass);
@@ -4685,7 +4710,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         callSelfDirection(urlTopass);
                                         Log.e("SelfAPIURL","-"+urlTopass);
                                     }
-
+*/
                                     if (response.body().getRegions().size() > 0) {
 
                                         if (regions.size() > 0) {

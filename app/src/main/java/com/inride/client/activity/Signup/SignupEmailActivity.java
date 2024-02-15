@@ -27,10 +27,12 @@ import com.google.gson.Gson;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 
 import com.inride.client.HomeUtil;
+import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
@@ -378,6 +380,19 @@ public class SignupEmailActivity extends BaseActivity {
 
                                     Preferences.save(mContext, Preferences.SESSION_TIMER,""+response.body().getData().getSession_timer());
                                 }
+
+                                if (response.body().getData().getMapPriority()!=null){
+                                    ArrayList<MapPriority> mapPriorities = new ArrayList<>();
+                                    mapPriorities = (ArrayList<MapPriority>) response.body().getData().getMapPriority();
+                                    Gson gsonMap = new Gson();
+                                    String mapPrioritiesJson = gsonMap.toJson(mapPriorities);
+                                    Log.i("mapPrioritiesJson-", mapPrioritiesJson);
+                                    Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, mapPrioritiesJson);
+                                }else {
+                                    Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, "");
+                                }
+
+
 
                                 //aman language
                                 String myLangguage  = response.body().getData().getLocale();
