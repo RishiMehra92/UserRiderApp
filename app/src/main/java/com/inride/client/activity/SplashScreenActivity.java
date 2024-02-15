@@ -583,10 +583,25 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                         }else{
                                             Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                             new Handler().postDelayed(() -> {
-                                                Intent intent = new Intent(mContext, HomeActivity.class);
-                                                startActivity(intent);
-                                                finishAffinity();
-                                                overridePendingTransition(R.anim.left_in, R.anim.left_out);
+
+                                                if (response.body().getData().getForceUpdate() != null){
+                                                    if (response.body().getData().getForceUpdate().getCur_version()!=null){
+                                                        if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()){
+                                                            RedirectToHome("1");
+                                                        }else {
+                                                            if (response.body().getData().getForceUpdate().getIs_force()==1){
+                                                                UpdateDialog("1",response,"1");
+                                                            }else{
+                                                                UpdateDialog("0",response,"1");
+                                                            }
+                                                        }
+                                                    }else{
+                                                        RedirectToHome("1");
+                                                    }
+                                                }else {
+                                                    RedirectToHome("1");
+                                                }
+
                                             },1000);
                                         }
                                     }else  if(response.body().getData().getUserCurrentStatus()!= null &&
@@ -598,9 +613,24 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                         String mUserSessionData = gson.toJson(userCurrentStatus);
 
                                         Preferences.save(mContext,Preferences.LAST_SESSION_DATA, mUserSessionData);
-                                        Intent i  = new Intent(mContext,HomeActivity.class);
-                                        startActivity(i);
-                                        finishAffinity();
+
+                                        if (response.body().getData().getForceUpdate() != null){
+                                            if (response.body().getData().getForceUpdate().getCur_version()!=null){
+                                                if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()){
+                                                    RedirectToHome("1");
+                                                }else {
+                                                    if (response.body().getData().getForceUpdate().getIs_force()==1){
+                                                        UpdateDialog("1",response,"1");
+                                                    }else{
+                                                        UpdateDialog("0",response,"1");
+                                                    }
+                                                }
+                                            }else{
+                                                RedirectToHome("1");
+                                            }
+                                        }else {
+                                            RedirectToHome("1");
+                                        }
 
                                     }else if(response.body().getData().getUserCurrentStatus()!= null &&
                                             response.body().getData().getUserCurrentStatus().getFlag() == 134){
@@ -617,9 +647,23 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                     }else{
                                         Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                         new Handler().postDelayed(() -> {
-                                            Intent intent = new Intent(mContext, HomeActivity.class);
-                                            startActivity(intent);
-                                            finishAffinity();
+                                            if (response.body().getData().getForceUpdate() != null){
+                                                if (response.body().getData().getForceUpdate().getCur_version()!=null){
+                                                    if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()){
+                                                        RedirectToHome("1");
+                                                    }else {
+                                                        if (response.body().getData().getForceUpdate().getIs_force()==1){
+                                                            UpdateDialog("1",response,"1");
+                                                        }else{
+                                                            UpdateDialog("0",response,"1");
+                                                        }
+                                                    }
+                                                }else{
+                                                    RedirectToHome("1");
+                                                }
+                                            }else {
+                                                RedirectToHome("1");
+                                            }
                                         },1000);
                                     }
                                 }
@@ -636,10 +680,24 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                 String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
                                 Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
 
-                                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
-                                intent.putExtra("no_anim", "yes");
-                                mContext.startActivity(intent);
-                                finish();
+                                if (response.body().getData().getForceUpdate() != null){
+                                    if (response.body().getData().getForceUpdate().getCur_version()!=null){
+                                        if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()){
+                                            RedirectToHome("2");
+                                        }else {
+                                            if (response.body().getData().getForceUpdate().getIs_force()==1){
+                                                UpdateDialog("1",response,"2");
+                                            }else{
+                                                UpdateDialog("0",response,"2");
+                                            }
+                                        }
+                                    }else{
+                                        RedirectToHome("2");
+                                    }
+                                }else {
+                                    RedirectToHome("2");
+                                }
+
                             }
                         }
 
@@ -669,6 +727,65 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             }
         }
     }
+
+    private void RedirectToHome(String from){
+        if (from.equalsIgnoreCase("1")){
+            Intent intent = new Intent(mContext, HomeActivity.class);
+            startActivity(intent);
+            finishAffinity();
+            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+        }else if(from.equalsIgnoreCase("2")){
+            Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+            intent.putExtra("no_anim", "yes");
+            mContext.startActivity(intent);
+            finish();
+        }
+
+    }
+    private void UpdateDialog(String isForce, Response<VerifyOTPResponse> response,String from) {
+        final Dialog dialog = new Dialog(SplashScreenActivity.this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        dialog.setContentView(R.layout.update_popup);
+
+
+
+        TextView textMessage = dialog.findViewById(R.id.textMessage);
+        TextView textHead = dialog.findViewById(R.id.textHead);
+        textMessage.setText(response.body().getData().getForceUpdate().getText());
+        textHead.setText(response.body().getData().getForceUpdate().getTitle());
+
+        TextView btnUpdate = dialog.findViewById(R.id.btnUpdate);
+        TextView btnCancel = dialog.findViewById(R.id.btnCancel);
+        if (isForce.equals("1")){
+            btnCancel.setVisibility(View.GONE);
+            btnCancel.setText(getString(R.string.cancel));
+        }else{
+            btnCancel.setVisibility(View.VISIBLE);
+            btnCancel.setText(getString(R.string.cancel));
+        }
+
+        btnUpdate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent   intent = new Intent(Intent.ACTION_VIEW,Uri.parse(response.body().getData().getForceUpdate().getLink()));
+                startActivity(intent);
+            }
+        });
+
+        btnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                RedirectToHome(from);
+                dialog.dismiss();
+
+            }
+        });
+        dialog.show();
+
+    }
+
 
     public void somethingWentWrongDialog() {
         isDialodShow =false;

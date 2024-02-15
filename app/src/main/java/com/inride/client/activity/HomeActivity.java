@@ -3787,7 +3787,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     /////////************** Find a Driver ******************//////////////
 
-    private void callApiOpenStreetPolyline(String mapName2, String mapName3) {
+    private void callApiOpenStreetPolyline() {
         Log.e("callApiOpenStreetPolyline","callApiOpenStreetPolyline");
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -3896,7 +3896,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-    private void callSelfDirection(String url, String mapName2, String mapName3) {
+    private void callSelfDirection(String url) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -3999,7 +3999,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-    private void callGoogleDirection(String url,String  mapName2,String mapName3) {
+    private void callGoogleDirection(String url) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -4673,7 +4673,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }*/
 
 
-                                 /*   if(response.body().getWorking_thirldparty_map().equalsIgnoreCase("GOOGLE")){
+                                    if(response.body().getWorking_thirldparty_map().equalsIgnoreCase("GOOGLE")){
                                         String urlTopass = makeURL(sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
                                         callGoogleDirection(urlTopass);
                                         Log.e("GoogleAPIURL","-"+urlTopass);
@@ -4684,7 +4684,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
                                         callSelfDirection(urlTopass);
                                         Log.e("SelfAPIURL","-"+urlTopass);
-                                    }*/
+                                    }
 
                                     if (response.body().getRegions().size() > 0) {
 

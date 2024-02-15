@@ -75,6 +75,18 @@ public class Datum {
     @Expose
     private String locale;
 
+    @SerializedName("force_upate_popup")
+    @Expose
+    private ForceUpdate forceUpdate;
+
+    public ForceUpdate getForceUpdate() {
+        return forceUpdate;
+    }
+
+    public void setForceUpdate(ForceUpdate forceUpdate) {
+        this.forceUpdate = forceUpdate;
+    }
+
     public String getLocale() {
         return locale;
     }

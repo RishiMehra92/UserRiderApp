@@ -13,6 +13,7 @@
     <color name="dim">#83333333</color>
     <color name="nl_white_dark">#E0E0E0</color>
     <color name="white">#FFFFFF</color>
+    <color name="dialog_border_color">#AA7E7D78</color>
     <color name="green_status">#2EA058</color>
     <color name="dim_background">#28292f</color>
     <color name="greyview">#CDCED8</color>
