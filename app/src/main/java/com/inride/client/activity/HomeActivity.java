@@ -2570,6 +2570,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         }
     }
+
     private void callPolylineAterFail(int linePosition,ArrayList<MapPriority> modify ){
         int updatePosition = linePosition+1;
         if (updatePosition >=  modify.size()) {
@@ -3950,6 +3951,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
+                        callPolylineAterFail(linePosition, modify);
                         if(t.getMessage().toLowerCase().contains("failed to connect")){
                             Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
                         }else{
@@ -3960,6 +3962,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 });
             } catch (Exception e) {
                 e.printStackTrace();
+                callPolylineAterFail(linePosition, modify);
             }
         }
     }
@@ -4073,11 +4076,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
-
+                        Log.e("Fail_poliline", "Fail");
+                        callPolylineAterFail(linePosition, modify);
                     }
                 });
             } catch (Exception e) {
-
+                Log.e("Fail_poliline", "Fail");
+                callPolylineAterFail(linePosition, modify);
             }
         }
     }
@@ -4181,6 +4186,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         } catch (Exception e) {
                             e.printStackTrace();
+                            callPolylineAterFail(linePosition, modify);
                         }
                     }
                     @Override
@@ -4190,7 +4196,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
-
+                callPolylineAterFail(linePosition, modify);
             }
         }
     }
@@ -4985,6 +4991,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             //AmanShimmer
                             try {
                                 if (response.body().getFlag() == 200) {
+
+                                    if (mDriverList.size()>0){
+                                        for (int i = 0; i <mDriverList.size() ; i++) {
+                                            mDriverList.get(i).getMarker().remove();
+                                        }
+                                    }
+                                    mDriverList.clear();
+
+
+
                                     imgCurrentLocation.setVisibility(View.VISIBLE);
                                     google_logo.setVisibility(View.VISIBLE);
                                     // Gson gson = new Gson();

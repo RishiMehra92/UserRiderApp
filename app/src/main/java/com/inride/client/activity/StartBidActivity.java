@@ -1,5 +1,9 @@
 package com.inride.client.activity;
 
+import static com.inride.client.Utils.Utils.decodePoly;
+import static com.inride.client.Utils.Utils.extractLatLngFromSelfServer;
+import static com.inride.client.Utils.Utils.makeURL;
+import static com.inride.client.Utils.Utils.makeURLForSelf;
 import static com.inride.client.fcm.NotificationConstant.KEY_FLAG;
 import static com.inride.client.fcm.NotificationConstant.KEY_MESSAGE;
 
@@ -71,6 +75,7 @@ import com.inride.client.Models.RideResponse.LastRide;
 import com.inride.client.Models.RideResponse.RideStatusResponse;
 import com.inride.client.Models.startbid.RideRequestDriverList;
 import com.inride.client.Models.verifyOTP.ActiveBid;
+import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.R;
 import com.inride.client.Utils.ASSL;
@@ -93,6 +98,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -353,7 +359,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             }
         }
 
-        callApiOpenStreetPolyline();
+        filterPolylineData();
 
         tvMinFare.setText(currency+""+enteredAmount);
         tvIncrease.setText("+"+fare_interval);
@@ -370,7 +376,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         btnCancelRequest.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(btnCancelRequest.getText().equals(getString(R.string.cancel_request))){
+                if(btnCancelRequest.getText().equals( getString(R.string.cancel_request))){
 
                     btnCancelRequest.setText("");
                     pdLoading_view_cancel.setVisibility(View.VISIBLE);
@@ -1424,7 +1430,60 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     }
 
 
-    private void callApiOpenStreetPolyline() {
+    private void filterPolylineData(){
+        Gson gson = new Gson();
+        String mapSequenceData =  Preferences.get(mContext, Preferences.KEY_MAP_SEQUANCE);
+        if (!mapSequenceData.equalsIgnoreCase("")){
+            //  String jsonResponse = "[{\"priorityOrder\": 2,\"mapName\": \"OPENSTREET\",\"info\": {\"URL\": \"https://nominatim.openstreetmap.org/reverse?\",\"paramList\": [\"lat\",\"lon\"]}},{\"priorityOrder\": 1,\"mapName\": \"SELFSERVER\",\"info\": {\"URL\": \"http://maps.in-ride.com:8080/ors/v2/directions/driving-car?\",\"paramList\": [\"start\",\"end\"]}},{\"priorityOrder\": 3,\"mapName\": \"GOOGLE\",\"info\": {\"URL\": \"https://maps.googleapis.com/maps/api/geocode/json?\",\"paramList\": [\"latlng\",\"key\"]}}]";
+            Type mapPriorityListType = new TypeToken<ArrayList<MapPriority>>(){}.getType();
+            ArrayList<MapPriority> mapPolylineList = gson.fromJson(mapSequenceData, mapPriorityListType);
+            ArrayList<MapPriority> modify = gson.fromJson(mapSequenceData, mapPriorityListType);
+            for (int i = 0; i < mapPolylineList.size(); i++) {
+                int priorityOrder = mapPolylineList.get(i).getPriorityOrder();
+                modify.set(priorityOrder-1,mapPolylineList.get(i));
+            }
+            int linePosition = 0;
+
+            if (modify.size()>0){
+                String mapName = mapPolylineList.get(0).getMapName();
+                if(mapName.equalsIgnoreCase("GOOGLE")){
+                    //aman line
+                    String urlTopass = makeURL(sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
+                    callGoogleDirection(urlTopass,linePosition,modify);
+                    Log.e("GoogleAPIURL","-"+urlTopass);
+                } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
+                    callApiOpenStreetPolyline(linePosition,modify);
+                }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                    //Self_URL
+                    String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
+                    callSelfDirection(urlTopass,linePosition,modify);
+                    Log.e("SelfAPIURL","-"+urlTopass);
+                }
+            }
+
+        }
+    }
+    private void callPolylineAterFail(int linePosition,ArrayList<MapPriority> modify ){
+        int updatePosition = linePosition+1;
+        if (updatePosition >=  modify.size()) {
+            System.out.println("Position is greater than the list size.");
+        } else {
+            String mapName = modify.get(updatePosition).getMapName();
+            if (mapName.equalsIgnoreCase("GOOGLE")) {
+                String urlTopass = makeURL(sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                callGoogleDirection(urlTopass, updatePosition, modify);
+                Log.e("GoogleAPIURL", "-" + urlTopass);
+            } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
+                callApiOpenStreetPolyline(updatePosition, modify);
+            } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                //Self_URL
+                String urlTopass = makeURLForSelf(sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                callSelfDirection(urlTopass, updatePosition,modify);
+                Log.e("SelfAPIURL", "-" + urlTopass);
+            }
+        }
+    }
+    private void callApiOpenStreetPolyline(int linePosition,ArrayList<MapPriority> modify) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
@@ -1438,6 +1497,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         try {
                             JSONObject mObj = new JSONObject(response.body().toString());
                             if(mObj.getString("code").equals("NoRoute")){
+                                callPolylineAterFail(linePosition,modify);
                                 Toast.makeText(mContext, mObj.getString("message"), Toast.LENGTH_SHORT).show();
                             }else{
                                 JSONArray mArray = mObj.getJSONArray("routes");
@@ -1487,19 +1547,24 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                                 }
                                             } catch (Exception e) {
                                                 e.printStackTrace();
+                                                callPolylineAterFail(linePosition,modify);
                                             }
 
                                         }
                                     });
+                                }else {
+                                    callPolylineAterFail(linePosition,modify);
                                 }
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
+                            callPolylineAterFail(linePosition,modify);
                         }
                     }
 
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
+                        callPolylineAterFail(linePosition,modify);
                         if(t.getMessage().toLowerCase().contains("failed to connect")){
                             Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
                         }else{
@@ -1513,6 +1578,215 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             }
         }
     }
+    private void callSelfDirection(String url,int linePosition,ArrayList<MapPriority> modify) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                Call<JsonObject> resultCall = apiInterface.getGoogleDirection(url);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try {
+                            Gson gsons = new Gson();
+                            String successResponses = gsons.toJson(response.body());
+                            Log.e("SelfServer", successResponses);
+                                    if (response.code() == 400) {
+                                        //for polyline
+                                        callPolylineAterFail(linePosition,modify);
+                                    } else  if (response.code() == 200){
+                                        try {
+                                            JSONObject jsonObject = new JSONObject(response.body().toString());
+                                            if (jsonObject.has("features")) {
+                                                JSONArray featuresArray = jsonObject.getJSONArray("features");
+                                                if (featuresArray.length() > 0) {
+                                                    List<LatLng> mLatLongListForPolyline = extractLatLngFromSelfServer(response.body().toString());
+                                                    if (mLatLongListForPolyline.size() > 0) {
+                                                        runOnUiThread(new Runnable() {
+                                                            @Override
+                                                            public void run() {
+                                                                try {
+                                                                    if(pathToDropLocationPolyline != null){
+                                                                        pathToDropLocationPolyline.remove();
+                                                                    }
+                                                                    pathToDropLocationPolylineOptions = new PolylineOptions();
+
+                                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                            .geodesic(true).zIndex(0);
+
+                                                                    pathToDropLocationPolylineOptions.width(10);
+
+                                                                    for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
+                                                                        pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
+                                                                    }
+
+                                                                    if (pathToDropLocationPolyline != null) {
+                                                                        pathToDropLocationPolyline.remove();
+                                                                    }
+                                                                    if (mMap!=null) {
+                                                                        pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+                                                                    }
+
+
+                                                                    builder = new LatLngBounds.Builder();
+                                                                    builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+
+                                                                    int bottom = 50;
+                                                                    if (mMap!=null) {
+                                                                        mMap.setPadding(150, 290, 150, bottom);
+                                                                        Log.e("Google-Animater", "11");
+                                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                                                                        mMap.getUiSettings().setAllGesturesEnabled(false);
+                                                                        mMap.getUiSettings().setZoomControlsEnabled(false);
+                                                                        mMap.getUiSettings().setZoomGesturesEnabled(false);
+                                                                    }
+                                                                } catch (Exception e) {
+                                                                    e.printStackTrace();
+                                                                }
+                                                            }
+                                                        });
+                                                    }
+                                                    else {
+                                                        //for polyline
+                                                        callPolylineAterFail(linePosition,modify);
+                                                    }
+
+                                                } else {
+                                                    //for polyline
+                                                    callPolylineAterFail(linePosition, modify);
+                                                }
+                                            }
+                                            else {
+                                                //for polyline
+                                                callPolylineAterFail(linePosition, modify);
+                                            }
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                            //for polyline
+                                            callPolylineAterFail(linePosition, modify);
+                                        }
+                                    }else {
+                                        //for polyline
+                                        callPolylineAterFail(linePosition, modify);
+                                    }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            //for polyline
+                            callPolylineAterFail(linePosition, modify);
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                    }
+                });
+            } catch (Exception e) {
+
+            }
+        }
+    }
+    private void callGoogleDirection(String url,int linePosition, ArrayList<MapPriority> modify ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                Call<JsonObject> resultCall = apiInterface.getGoogleDirection(url);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try {
+
+                                    if (response.code() == 400) {
+                                        JSONObject mObj = new JSONObject(response.errorBody().string());
+                                        if (mObj.getString("code").equals("NoRoute")) {
+                                            Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
+                                        }
+                                        //for polyline
+                                        callPolylineAterFail(linePosition,modify);
+                                    } else {
+                                        try {
+                                            // Tranform the string into a json object
+                                            final JSONObject json = new JSONObject(response.body().toString());
+                                            JSONArray routeArray = json.getJSONArray("routes");
+                                            JSONObject routes = routeArray.getJSONObject(0);
+                                            JSONObject overviewPolylines = routes
+                                                    .getJSONObject("overview_polyline");
+                                            String encodedString = overviewPolylines.getString("points");
+                                            // List<LatLng> list = decodePoly(encodedString);
+                                            List<LatLng> mLatLongListForPolyline = decodePoly(encodedString);
+                                            if (mLatLongListForPolyline.size() > 0) {
+                                                runOnUiThread(new Runnable() {
+
+                                                    @Override
+                                                    public void run() {
+
+                                                        try {
+                                                            if(pathToDropLocationPolyline != null){
+                                                                pathToDropLocationPolyline.remove();
+                                                            }
+                                                            pathToDropLocationPolylineOptions = new PolylineOptions();
+
+                                                            pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                    .geodesic(true).zIndex(0);
+
+                                                            pathToDropLocationPolylineOptions.width(10);
+
+                                                            for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
+                                                                pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
+                                                            }
+
+                                                            if (pathToDropLocationPolyline != null) {
+                                                                pathToDropLocationPolyline.remove();
+                                                            }
+                                                            if (mMap!=null) {
+                                                                pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+                                                            }
+
+
+                                                            builder = new LatLngBounds.Builder();
+                                                            builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+
+                                                            int bottom = 50;
+                                                            if (mMap!=null) {
+                                                                mMap.setPadding(150, 290, 150, bottom);
+                                                                Log.e("Google-Animater", "11");
+                                                                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                                                                mMap.getUiSettings().setAllGesturesEnabled(false);
+                                                                mMap.getUiSettings().setZoomControlsEnabled(false);
+                                                                mMap.getUiSettings().setZoomGesturesEnabled(false);
+                                                            }
+                                                        } catch (Exception e) {
+                                                            e.printStackTrace();
+                                                        }
+
+                                                    }
+                                                });
+                                            }else{
+                                                //for polyline
+                                                callPolylineAterFail(linePosition,modify);
+                                            }
+
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                            //for polyline
+                                            callPolylineAterFail(linePosition,modify);
+                                        }
+                                    }
+
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        //for polyline
+                        callPolylineAterFail(linePosition,modify);
+                    }
+                });
+            } catch (Exception e) {
+
+            }
+        }
+    }
+
 
 
     public Marker addCustomerPointB(GoogleMap map, LatLng latLng, String time) {
