@@ -852,7 +852,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         Log.e("markerCreateNew",currentStatus+"");
 
         if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
-            callApiOpenStreetPolyline("1",driverLatLng,moveCarInitialSource,moveCarDestination,true);
+            filterPolylineData("1",driverLatLng,moveCarInitialSource,moveCarDestination,true);
+            //callApiOpenStreetPolyline("1",driverLatLng,moveCarInitialSource,moveCarDestination,true);
         }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
             clearCustomerMarkers();
             addCustomerMarker(addCustomerPointAArrived(mMap,moveCarInitialSource),"arrivedSource");
@@ -860,7 +861,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             addCustomerMarker(driverLocationMarker,"driverMarker");
             //callApiOpenStreetPolyline("2",driverLatLng,moveCarInitialSource,moveCarDestination,true);
         }else{
-            callApiOpenStreetPolyline("3",driverLatLng,moveCarInitialSource,moveCarDestination,true);
+            filterPolylineData("3",driverLatLng,moveCarInitialSource,moveCarDestination,true);
+            //callApiOpenStreetPolyline("3",driverLatLng,moveCarInitialSource,moveCarDestination,true);
         }
 
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(moveCarInitialSource,14));
@@ -2604,9 +2606,56 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
     }
 
+//====================without animation=================
 
-    private void callApiOpenStreetPolyline(String type,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
+    private void filterPolylineData(String type,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform){
+        Gson gson = new Gson();
+        String mapSequenceData =  Preferences.get(mContext, Preferences.KEY_MAP_SEQUANCE);
+        if (!mapSequenceData.equalsIgnoreCase("")){
+            //  String jsonResponse = "[{\"priorityOrder\": 2,\"mapName\": \"OPENSTREET\",\"info\": {\"URL\": \"https://nominatim.openstreetmap.org/reverse?\",\"paramList\": [\"lat\",\"lon\"]}},{\"priorityOrder\": 1,\"mapName\": \"SELFSERVER\",\"info\": {\"URL\": \"http://maps.in-ride.com:8080/ors/v2/directions/driving-car?\",\"paramList\": [\"start\",\"end\"]}},{\"priorityOrder\": 3,\"mapName\": \"GOOGLE\",\"info\": {\"URL\": \"https://maps.googleapis.com/maps/api/geocode/json?\",\"paramList\": [\"latlng\",\"key\"]}}]";
+            Type mapPriorityListType = new TypeToken<ArrayList<MapPriority>>(){}.getType();
+            ArrayList<MapPriority> mapPolylineList = gson.fromJson(mapSequenceData, mapPriorityListType);
+            ArrayList<MapPriority> modify = gson.fromJson(mapSequenceData, mapPriorityListType);
+            for (int i = 0; i < mapPolylineList.size(); i++) {
+                int priorityOrder = mapPolylineList.get(i).getPriorityOrder();
+                modify.set(priorityOrder-1,mapPolylineList.get(i));
+            }
+            int linePosition = 0;
 
+            if (modify.size()>0){
+                String mapName = mapPolylineList.get(0).getMapName();
+                if(mapName.equalsIgnoreCase("GOOGLE")){
+                    //aman line
+                    callGoogleDirection1(linePosition,modify, type,driverLatLng, source,destination,isZoomPerform);
+                } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
+                    callApiOpenStreetPolyline(linePosition,modify,  type,driverLatLng, source,destination,isZoomPerform);
+                }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                    //Self_URL
+                    callSelfDirection1(linePosition,modify,  type,driverLatLng, source,destination,isZoomPerform);
+                }
+            }
+
+        }
+    }
+    private void callPolylineAterFail(int linePosition,ArrayList<MapPriority> modify,String type,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform){
+        int updatePosition = linePosition+1;
+        if (updatePosition >=  modify.size()) {
+            System.out.println("Position is greater than the list size.");
+        } else {
+            String mapName = modify.get(updatePosition).getMapName();
+
+            if(mapName.equalsIgnoreCase("GOOGLE")){
+                //aman line
+                callGoogleDirection1(updatePosition,modify, type,driverLatLng, source,destination,isZoomPerform);
+            } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
+                callApiOpenStreetPolyline(updatePosition,modify,  type,driverLatLng, source,destination,isZoomPerform);
+            }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                //Self_URL
+                callSelfDirection1(updatePosition,modify,  type,driverLatLng, source,destination,isZoomPerform);
+            }
+        }
+    }
+    private void callApiOpenStreetPolyline(int linePosition,ArrayList<MapPriority> modify,String type,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
         Log.e("typetypetype",isZoomPerform+"");
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -2682,6 +2731,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 }else{
                                     Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
                                 }
+                                callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
                             }else{
                                 JSONObject mObj = new JSONObject(response.body().toString());
                                 JSONArray mArray = mObj.getJSONArray("routes");
@@ -2748,9 +2799,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                 }
                                             } catch (Exception e) {
                                                 e.printStackTrace();
+                                                callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
                                             }
                                         }
                                     });
+                                }
+
+                                else{
+                                    callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
                                 }
 
                                 // }
@@ -2758,11 +2815,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             }
                         }catch (Exception e){
                             e.printStackTrace();
+                            callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
                         }
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         addTextToTextView("API Failure Polyline: "+t.getMessage());
+                        callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
                     }
                 });
             }
@@ -2771,6 +2832,372 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         }
     }
+
+    private void callGoogleDirection1(int linePosition,ArrayList<MapPriority> modify,String type,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+
+                clearCustomerMarkers();
+                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                    addCustomerMarker(addCustomerPointA(mMap,source),"acceptedSource");
+                }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
+                    addCustomerMarker(addCustomerPointA(mMap,source),"arrivedSource");
+                    addCustomerMarker(addCustomerPointB(mMap,destination),"arrivedDestination");
+                }else{
+                    // addCustomerMarker(addCustomerPointA(mMap,source));
+                    addCustomerMarker(addCustomerPointB(mMap,destination),"destination");
+                }
+                if(!isZoomPerform){
+                    driverLocationMarker  = getAssignedDriverCarMarkerOptions("1183",moveCarCurrentSource);
+                    addCustomerMarker(driverLocationMarker,"driverMarker");
+                }else{
+                    driverLocationMarker  = getAssignedDriverCarMarkerOptions("1186",driverLatLng);
+                    addCustomerMarker(driverLocationMarker,"driverMarker");
+                }
+                Location prevLoc = new Location("service Provider");
+                prevLoc.setLatitude(destination.latitude);
+                prevLoc.setLongitude(destination.longitude);
+                Log.i("newDest", "" + prevLoc.toString());
+                Location newLoc = new Location("service Provider");
+                newLoc.setLatitude(source.latitude);
+                newLoc.setLongitude(source.longitude);
+                Log.i("newSource", "" + newLoc.toString());
+
+                float rotation = prevLoc.bearingTo(newLoc);
+                driverLocationMarker.setRotation(rotation);
+
+                String polySourceLatitude = "";
+                String polySourceLongitude = "";
+                String polyDestinationLatitude = "";
+                String polyDestinationLongitude = "";
+
+                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                    polySourceLatitude = driverLatLng.latitude+"";
+                    polySourceLongitude = driverLatLng.longitude+"";
+                    polyDestinationLatitude = source.latitude+"";
+                    polyDestinationLongitude = source.longitude+"";
+                }else if(currentStatus == EngagementStatus.STARTED.getOrdinal()){
+                    polySourceLatitude = driverLatLng.latitude+"";
+                    polySourceLongitude = driverLatLng.longitude+"";
+                    polyDestinationLatitude = destination.latitude+"";
+                    polyDestinationLongitude = destination.longitude+"";
+                }
+                else{
+                    polySourceLatitude = source.latitude+"";
+                    polySourceLongitude = source.longitude+"";
+                    polyDestinationLatitude = destination.latitude+"";
+                    polyDestinationLongitude = destination.longitude+"";
+                }
+                Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
+                Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
+
+                String urlTopass = makeURL(Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
+                        Double.parseDouble(polyDestinationLongitude));
+
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<JsonObject> resultCall = apiInterface.getGoogleDirection(urlTopass);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try {
+
+                            if (response.code() == 400) {
+                                JSONObject mObj = new JSONObject(response.errorBody().string());
+                                if (mObj.getString("code").equals("NoRoute")) {
+                                    Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
+                                }
+                                callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                            } else {
+                                try {
+                                    // Tranform the string into a json object
+                                    final JSONObject json = new JSONObject(response.body().toString());
+                                    JSONArray routeArray = json.getJSONArray("routes");
+                                    JSONObject routes = routeArray.getJSONObject(0);
+                                    JSONObject overviewPolylines = routes
+                                            .getJSONObject("overview_polyline");
+                                    String encodedString = overviewPolylines.getString("points");
+                                    // List<LatLng> list = decodePoly(encodedString);
+                                    List<LatLng> mLatLongListForPolyline = decodePoly(encodedString);
+                                    if (mLatLongListForPolyline.size() > 0) {
+                                        runOnUiThread(new Runnable() {
+
+                                            @Override
+                                            public void run() {
+
+                                                try {
+                                                    if(pathToDropLocationPolyline != null){
+                                                        pathToDropLocationPolyline.remove();
+                                                    }
+                                                    pathToDropLocationPolylineOptions = new PolylineOptions();
+
+                                                    if(currentStatus == 2){
+                                                        pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                .geodesic(true).zIndex(0);
+                                                    }else{
+                                                        pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
+                                                                .geodesic(true).zIndex(0);
+                                                    }
+
+                                                    pathToDropLocationPolylineOptions.width(10);
+
+
+                                                    for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
+                                                        pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
+                                                    }
+
+                                                    if (pathToDropLocationPolyline != null) {
+                                                        pathToDropLocationPolyline.remove();
+                                                    }
+
+                                                    pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+
+
+                                                    if(isZoomPerform) {
+
+                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                        builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+
+                                                        int bottom = (int) (screenHeight / 100.0f) * 8;
+                                                        int top = (int) (screenHeight / 100.0f) * 25;
+                                                        int padding = (int) (screenHeight / 100.0f) * 15;
+
+                                                        //   mMap.setPadding(10, 0, 0, 400);
+                                                        Log.e("Google-Animater", "12");
+                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
+
+//                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+//                                                        int bottom = 650;
+//                                                        mMap.setPadding(150, 150, 150, bottom);
+//                                                        Log.e("Google-Animater", "11");
+//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                    }
+                                                } catch (Exception e) {
+                                                    e.printStackTrace();
+                                                    callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                                                }
+                                            }
+                                        });
+                                    }
+                                    else{
+                                        callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                                    }
+
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                    callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                                }
+                            }
+
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                    }
+                });
+            } catch (Exception e) {
+                callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+            }
+        }
+    }
+    private void callSelfDirection1(int linePosition,ArrayList<MapPriority> modify,String type,LatLng driverLatLng,LatLng source, LatLng destination,Boolean isZoomPerform) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                clearCustomerMarkers();
+                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                    addCustomerMarker(addCustomerPointA(mMap,source),"acceptedSource");
+                }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
+                    addCustomerMarker(addCustomerPointA(mMap,source),"arrivedSource");
+                    addCustomerMarker(addCustomerPointB(mMap,destination),"arrivedDestination");
+                }else{
+                    // addCustomerMarker(addCustomerPointA(mMap,source));
+                    addCustomerMarker(addCustomerPointB(mMap,destination),"destination");
+                }
+                if(!isZoomPerform){
+                    driverLocationMarker  = getAssignedDriverCarMarkerOptions("1183",moveCarCurrentSource);
+                    addCustomerMarker(driverLocationMarker,"driverMarker");
+                }else{
+                    driverLocationMarker  = getAssignedDriverCarMarkerOptions("1186",driverLatLng);
+                    addCustomerMarker(driverLocationMarker,"driverMarker");
+                }
+                Location prevLoc = new Location("service Provider");
+                prevLoc.setLatitude(destination.latitude);
+                prevLoc.setLongitude(destination.longitude);
+                Log.i("newDest", "" + prevLoc.toString());
+                Location newLoc = new Location("service Provider");
+                newLoc.setLatitude(source.latitude);
+                newLoc.setLongitude(source.longitude);
+                Log.i("newSource", "" + newLoc.toString());
+
+                float rotation = prevLoc.bearingTo(newLoc);
+                driverLocationMarker.setRotation(rotation);
+
+                String polySourceLatitude = "";
+                String polySourceLongitude = "";
+                String polyDestinationLatitude = "";
+                String polyDestinationLongitude = "";
+
+                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                    polySourceLatitude = driverLatLng.latitude+"";
+                    polySourceLongitude = driverLatLng.longitude+"";
+                    polyDestinationLatitude = source.latitude+"";
+                    polyDestinationLongitude = source.longitude+"";
+                }else if(currentStatus == EngagementStatus.STARTED.getOrdinal()){
+                    polySourceLatitude = driverLatLng.latitude+"";
+                    polySourceLongitude = driverLatLng.longitude+"";
+                    polyDestinationLatitude = destination.latitude+"";
+                    polyDestinationLongitude = destination.longitude+"";
+                }
+                else{
+                    polySourceLatitude = source.latitude+"";
+                    polySourceLongitude = source.longitude+"";
+                    polyDestinationLatitude = destination.latitude+"";
+                    polyDestinationLongitude = destination.longitude+"";
+                }
+                Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
+                Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
+
+                String urlTopass = makeURLForSelf(Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
+                        Double.parseDouble(polyDestinationLongitude));
+
+
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                Call<JsonObject> resultCall = apiInterface.getGoogleDirection(urlTopass);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try {
+                            Gson gsons = new Gson();
+                            String successResponses = gsons.toJson(response.body());
+                            Log.e("SelfServer", successResponses);
+                            if (response.code() == 400) {
+                                callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                            } else  if (response.code() == 200){
+                                try {
+                                    JSONObject jsonObject = new JSONObject(response.body().toString());
+                                    if (jsonObject.has("features")) {
+                                        JSONArray featuresArray = jsonObject.getJSONArray("features");
+                                        if (featuresArray.length() > 0) {
+                                            List<LatLng> mLatLongListForPolyline = extractLatLngFromSelfServer(response.body().toString());
+                                            if (mLatLongListForPolyline.size() > 0) {
+                                                runOnUiThread(new Runnable() {
+
+                                                    @Override
+                                                    public void run() {
+
+                                                        try {
+                                                            if(pathToDropLocationPolyline != null){
+                                                                pathToDropLocationPolyline.remove();
+                                                            }
+                                                            pathToDropLocationPolylineOptions = new PolylineOptions();
+
+                                                            if(currentStatus == 2){
+                                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                        .geodesic(true).zIndex(0);
+                                                            }else{
+                                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
+                                                                        .geodesic(true).zIndex(0);
+                                                            }
+
+                                                            pathToDropLocationPolylineOptions.width(10);
+
+
+                                                            for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
+                                                                pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
+                                                            }
+
+                                                            if (pathToDropLocationPolyline != null) {
+                                                                pathToDropLocationPolyline.remove();
+                                                            }
+
+                                                            pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+
+
+                                                            if(isZoomPerform) {
+
+                                                                LatLngBounds.Builder builder = new LatLngBounds.Builder();
+                                                                builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+
+                                                                int bottom = (int) (screenHeight / 100.0f) * 8;
+                                                                int top = (int) (screenHeight / 100.0f) * 25;
+                                                                int padding = (int) (screenHeight / 100.0f) * 15;
+
+                                                                //   mMap.setPadding(10, 0, 0, 400);
+                                                                Log.e("Google-Animater", "12");
+                                                                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
+
+//                                                        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+//                                                        //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+//                                                        Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
+//                                                        int bottom = 650;
+//                                                        mMap.setPadding(150, 150, 150, bottom);
+//                                                        Log.e("Google-Animater", "11");
+//                                                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
+                                                            }
+                                                        } catch (Exception e) {
+                                                            e.printStackTrace();
+                                                            callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                            else {
+                                                callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                                            }
+
+                                        } else {
+                                            callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                                        }
+                                    }
+                                    else {
+                                        callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                                    }
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                    callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                                }
+                            }else {
+                                callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                            callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+
+                        callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+                    }
+                });
+            } catch (Exception e) {
+                callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
+
+            }
+        }
+    }
+
 
     // ==========  animation ============
 
@@ -2812,12 +3239,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
             if(mapName.equalsIgnoreCase("GOOGLE")){
                 //aman line
-                callGoogleDirection(linePosition,modify, "6",pastLatLong, currentLatLong,driverLatLng,source,destination,isZoomPerform);
+                callGoogleDirection(updatePosition,modify, "6",pastLatLong, currentLatLong,driverLatLng,source,destination,isZoomPerform);
             } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
-                callOpenStreetAnimatePolyline(linePosition,modify, "6",pastLatLong, currentLatLong,driverLatLng,source,destination,isZoomPerform);
+                callOpenStreetAnimatePolyline(updatePosition,modify, "6",pastLatLong, currentLatLong,driverLatLng,source,destination,isZoomPerform);
             }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                 //Self_URL
-                callSelfDirection(linePosition, modify, "6", pastLatLong, currentLatLong, driverLatLng, source, destination, isZoomPerform);
+                callSelfDirection(updatePosition, modify, "6", pastLatLong, currentLatLong, driverLatLng, source, destination, isZoomPerform);
             }
         }
     }
@@ -2975,6 +3402,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
             catch (Exception e) {
                 e.printStackTrace();
+                callAnimatePolylineAterFail(linePosition,modify,"6", pastLatLong, currentLatLong, driverLatLng, source, destination, isZoomPerform);
+
             }
         }
     }
@@ -3133,6 +3562,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                 });
             } catch (Exception e) {
+                callAnimatePolylineAterFail(linePosition,modify,"6", pastLatLong, currentLatLong, driverLatLng, source, destination, isZoomPerform);
 
             }
         }
@@ -3292,14 +3722,16 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
+                        callAnimatePolylineAterFail(linePosition,modify,"6", pastLatLong, currentLatLong, driverLatLng, source, destination, isZoomPerform);
+
                     }
                 });
             } catch (Exception e) {
+                callAnimatePolylineAterFail(linePosition,modify,"6", pastLatLong, currentLatLong, driverLatLng, source, destination, isZoomPerform);
 
             }
         }
     }
-
 
 
 }

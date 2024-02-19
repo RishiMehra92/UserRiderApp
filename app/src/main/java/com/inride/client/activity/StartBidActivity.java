@@ -1676,9 +1676,12 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
+                        callPolylineAterFail(linePosition,modify);
+
                     }
                 });
             } catch (Exception e) {
+                callPolylineAterFail(linePosition,modify);
 
             }
         }

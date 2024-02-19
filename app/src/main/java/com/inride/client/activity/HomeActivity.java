@@ -3378,7 +3378,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try{
                             JSONObject mObj = new JSONObject(response.body().toString());
-
+                            Gson g_son = new GsonBuilder().create();
+                            String myJson = g_son.toJson(mObj.toString());
+                            Log.i("SearchResponse", ""+myJson);
                             PlacesAutocompleteResponse placesAutocompleteResponse =
                                     new GsonBuilder().create().fromJson(mObj.toString(), PlacesAutocompleteResponse.class);
 
