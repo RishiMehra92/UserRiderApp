@@ -128,6 +128,31 @@ public class Datum {
     @Expose
     private List<MapPriority> mapPriority;
 
+    @SerializedName("reverseApiPriority")
+    @Expose
+    private List<ReverseApiPriority> reverseApiPriority;
+
+    @SerializedName("google_key")
+    @Expose
+    private String googleKey;
+
+
+    public List<ReverseApiPriority> getReverseApiPriority() {
+        return reverseApiPriority;
+    }
+
+    public void setReverseApiPriority(List<ReverseApiPriority> reverseApiPriority) {
+        this.reverseApiPriority = reverseApiPriority;
+    }
+
+    public String getGoogleKey() {
+        return googleKey;
+    }
+
+    public void setGoogleKey(String googleKey) {
+        this.googleKey = googleKey;
+    }
+
     public List<MapPriority> getMapPriority() {
         return mapPriority;
     }

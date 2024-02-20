@@ -393,6 +393,10 @@ public class SignupEmailActivity extends BaseActivity {
                                 }
 
 
+                                String google_key = response.body().getData().getGoogleKey();
+                                Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,google_key);
+
+
 
                                 //aman language
                                 String myLangguage  = response.body().getData().getLocale();

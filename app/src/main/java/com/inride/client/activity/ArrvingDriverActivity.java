@@ -2891,7 +2891,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
                 Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
 
-                String urlTopass = makeURL(Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
+                String google_key =  Preferences.get(mContext, Preferences.KEY_GOOGLE_MAP_KEY);
+                String urlTopass = makeURL(google_key,Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
                         Double.parseDouble(polyDestinationLongitude));
 
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -3447,8 +3448,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
                 Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
 
-
-                String urlTopass = makeURL(Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
+                String google_key =  Preferences.get(mContext, Preferences.KEY_GOOGLE_MAP_KEY);
+                String urlTopass = makeURL(google_key,Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
                         Double.parseDouble(polyDestinationLongitude));
 
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);

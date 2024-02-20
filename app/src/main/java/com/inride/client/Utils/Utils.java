@@ -534,9 +534,12 @@ public class Utils {
     }
 
 
-    public static String makeURL(double sourcelat, double sourcelog, double destlat,
+    public static String makeURL(String google_key,double sourcelat, double sourcelog, double destlat,
                            double destlog) {
-        String key = "key=AIzaSyA--YwmOKPe9DGkqeceacWZz1S9Z27WM0E";
+
+
+        String key = google_key;
+
         StringBuilder urlString = new StringBuilder();
         urlString.append("//maps.googleapis.com/maps/api/directions/json");
         urlString.append("?origin=");// from

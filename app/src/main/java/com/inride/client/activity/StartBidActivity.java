@@ -1448,7 +1448,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 String mapName = mapPolylineList.get(0).getMapName();
                 if(mapName.equalsIgnoreCase("GOOGLE")){
                     //aman line
-                    String urlTopass = makeURL(sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
+                    String google_key =  Preferences.get(mContext, Preferences.KEY_GOOGLE_MAP_KEY);
+                    String urlTopass = makeURL(google_key,sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
                     callGoogleDirection(urlTopass,linePosition,modify);
                     Log.e("GoogleAPIURL","-"+urlTopass);
                 } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
@@ -1470,7 +1471,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         } else {
             String mapName = modify.get(updatePosition).getMapName();
             if (mapName.equalsIgnoreCase("GOOGLE")) {
-                String urlTopass = makeURL(sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                String google_key =  Preferences.get(mContext, Preferences.KEY_GOOGLE_MAP_KEY);
+                String urlTopass = makeURL(google_key,sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
                 callGoogleDirection(urlTopass, updatePosition, modify);
                 Log.e("GoogleAPIURL", "-" + urlTopass);
             } else if (mapName.equalsIgnoreCase("OPENSTREET")) {

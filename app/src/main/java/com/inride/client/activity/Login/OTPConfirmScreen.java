@@ -366,6 +366,11 @@ public class OTPConfirmScreen extends BaseActivity {
                                 Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, "");
                             }
 
+                            String google_key = response.body().getData().getGoogleKey();
+                            Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,google_key);
+
+
+
 
                             String myLangguage  = response.body().getData().getLocale();
                             if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
