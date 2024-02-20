@@ -1239,7 +1239,7 @@
     <string name="fullname">الإسم بالكامل</string>
     <string name="arriving_in_time">السائق سيصل خلال </string>
     <string name="no_ticket">لا توجد مشكلة لعرضها هنا، نحن سعداء أن كل شيء على ما يرام</string>
-    <string name="set_your_pickup_time">حدد وقت الالتقاط</string>
+    <string name="set_your_pickup_time">حدد وقت الإنطلاق</string>
     <string name="status_pending">الحالة: معلقة</string>
     <string name="status_closed">الحالة: مغلقة</string>
     <string name="agent_reply">رد العميل </string>
@@ -1250,8 +1250,8 @@
     <string name="subject">موضوعات</string>
     <string name="description">وصف</string>
     <string name="contact_us">اتصل بنا</string>
-    <string name="set_this_date">حدد هذا التاريخ والوقت</string>
-    <string name="set_current_date">اضبط التاريخ والوقت الحاليين</string>
+    <string name="set_this_date">حددالتاريخ والوقت</string>
+    <string name="set_current_date">اختر التاريخ والوقت الحاليين</string>
 
 
     <string name="addbalance">إضافة مبلغ </string>

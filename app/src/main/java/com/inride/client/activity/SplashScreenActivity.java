@@ -60,6 +60,7 @@ import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.verifyOTP.LastEngagementInfo;
 import com.inride.client.Models.verifyOTP.LastRide;
 import com.inride.client.Models.verifyOTP.MapPriority;
+import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
@@ -489,6 +490,18 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                 }
 
 
+                                if (response.body().getData().getReverseApiPriority()!=null){
+                                    ArrayList<ReverseApiPriority>reversePriorities = new ArrayList<>();
+                                    reversePriorities = (ArrayList<ReverseApiPriority>) response.body().getData().getReverseApiPriority();
+                                    Gson gsonMap = new Gson();
+                                    String reverse = gsonMap.toJson(reversePriorities);
+                                    Log.i("reversePrioritiesJson-", reverse);
+                                    Preferences.save(mContext, Preferences.KEY_Reverse_SEQUANCE, reverse);
+                                }else {
+                                    Preferences.save(mContext, Preferences.KEY_Reverse_SEQUANCE, "");
+                                }
+
+
 
                                 if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
                                     Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
@@ -529,7 +542,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                     Preferences.save(mContext, Preferences.KEY_INVITE_MESSAGE, response.body().getData().getInvite_message());
 
                                     String google_key = response.body().getData().getGoogleKey();
-
                                     Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,google_key);
 
 

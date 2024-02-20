@@ -26,6 +26,7 @@ public class Preferences {
     public static String KEY_GOOGLE_MAP_KEY = "KEY_GOOGLE_MAP_KEY";
     public static String KEY_LANGUAGE = "KEY_LANGUAGE";
     public static String KEY_MAP_SEQUANCE = "KEY_MAP_SEQUANCE";
+    public static String KEY_Reverse_SEQUANCE = "KEY_Reverse_SEQUANCE";
     public static String KEY_DEVICE_LANGUAGE = "KEY_DEVICE_LANGUAGE";
     public static String KEY_TOKEN = "KEY_TOKEN";
     public static String KEY_DEVICE_TOKEN = "KEY_DEVICE_TOKEN";
