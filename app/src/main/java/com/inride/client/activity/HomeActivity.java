@@ -1094,7 +1094,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
                 Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
                 Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
-                callCurrentLocation();
+               // callCurrentLocation();
+                callCurrentLocationFromSelfServer();
                 whereToInitialScreen();
                 regions.clear();
                 Oldregions.clear();
@@ -3040,7 +3041,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     protected void onResume() {
         super.onResume();
         showLocation(false);
-        callApiOpenStreetGeoCode();
+      //  callApiOpenStreetGeoCode();
+        callApiOpenStreetGeoCodeSelfServer();
         setProfileData();
     }
 
@@ -3494,7 +3496,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
             Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
             Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
-            callCurrentLocation();
+            //callCurrentLocation();
+            callCurrentLocationFromSelfServer();
 
         }else{
             isBackButtonPress = true;
@@ -3567,6 +3570,44 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
+    private void callApiOpenStreetGeoCodeSelfServer() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
+
+                String urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat="+lat+"&lon="+longt+"&zoom=18&format=jsonv2&accept-language="+local;
+                Call<JsonObject> resultCall = apiInterface.getGoogleDirection(urlForSelf);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try{
+                            JSONObject mObj = new JSONObject(response.body().toString());
+                            String splitName[] = mObj.getString("display_name").split(",");
+                            Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
+                            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,mObj.getString("display_name"));
+
+                            // callApiFindDriver();
+                        }catch (Exception e){
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        t.printStackTrace();
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     private void callCurrentLocation( ) {
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -3576,6 +3617,41 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
                 Call<JsonObject> resultCall = apiInterface.geoCodeNew("json",lat,longt,local);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try{
+                            JSONObject mObj = new JSONObject(response.body().toString());
+                            String splitName[] = mObj.getString("display_name").split(",");
+                            Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
+                            editTextSearchInitial.setText(getString(R.string.current_location));
+                            editTextSearchDestInitial.requestFocus();
+                        }catch (Exception e){
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void callCurrentLocationFromSelfServer() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                String urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat="+lat+
+                        "&lon="+longt+"&zoom=18&format=jsonv2&accept-language="+local;
+                Call<JsonObject> resultCall = apiInterface.getGoogleDirection(urlForSelf);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -3612,7 +3688,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
                     Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
                     if(isApiCall){
-                        callCurrentLocation();
+                        //callCurrentLocation();
+                        callCurrentLocationFromSelfServer();
                     }
 
                     if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
@@ -3695,7 +3772,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
             Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
             //mapFragment.getMapAsync(this);
-            callCurrentLocation();
+            //callCurrentLocation();
+            callCurrentLocationFromSelfServer();
 
             if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
                 currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
