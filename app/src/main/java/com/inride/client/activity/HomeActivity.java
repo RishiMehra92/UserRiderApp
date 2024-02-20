@@ -1201,18 +1201,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 //amn back
-                if(relativeFindDriver.getVisibility() == View.VISIBLE){
-                    int bottom = (int) (screenHeight / 100.0f) * 38;
-                    int top = (int) (screenHeight / 100.0f) * 11;
-                    int padding = (int) (screenHeight / 100.0f) * 11;
-                    Log.e("MapPadding","3");
-                    mMap.setPadding(80, top, 80, bottom);
+                if(mMap != null) {
+                    if (relativeFindDriver.getVisibility() == View.VISIBLE) {
+                        int bottom = (int) (screenHeight / 100.0f) * 38;
+                        int top = (int) (screenHeight / 100.0f) * 11;
+                        int padding = (int) (screenHeight / 100.0f) * 11;
+                        Log.e("MapPadding", "3");
+                        mMap.setPadding(80, top, 80, bottom);
 
-                    Log.e("Google-Animater", "12");
-                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
+                        Log.e("Google-Animater", "12");
+                        if(mMap != null) {
+                            if (builder!=null){
+                                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
 
-                }else{
-                    showCurrentLocationAndCenter();
+                            }
+                        }
+
+                    } else {
+                        showCurrentLocationAndCenter();
+                    }
                 }
 
             }
