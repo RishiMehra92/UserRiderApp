@@ -56,6 +56,24 @@ public class ApiClient extends Application {
                 .build();
         return retrofit;
     }
+    public static Retrofit getGoogleClient() {
+        HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor();
+        if (BuildConfig.DEBUG) {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+        } else {
+            interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
+        }
+
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).readTimeout(20, TimeUnit.SECONDS)
+                .connectTimeout(60, TimeUnit.SECONDS).build();
+
+        retrofit = new Retrofit.Builder()
+                .baseUrl(Constants.BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
+                .client(client)
+                .build();
+        return retrofit;
+    }
 
     public static Retrofit getOpenStreetClient() {
         HttpLoggingInterceptor interceptor = new HttpLoggingInterceptor();
@@ -65,7 +83,8 @@ public class ApiClient extends Application {
             interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
         }
 
-        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).build();
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).readTimeout(20, TimeUnit.SECONDS)
+                .connectTimeout(20, TimeUnit.SECONDS).build();
 
         retrofitOpenStreet = new Retrofit.Builder()
                 .baseUrl(Constants.OPEN_STREET_URL)

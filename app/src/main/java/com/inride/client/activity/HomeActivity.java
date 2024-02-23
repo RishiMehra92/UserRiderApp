@@ -1172,6 +1172,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 }
                             }, 3000);
 
+                        }else {
+                            isOfferFareShow = true;
+                            gofromfindDriver = 1;
+                            llNoRegionFound.setVisibility(View.GONE);
+                            Gson gson = new Gson();
+                            String selectedRegionData = gson.toJson(vehiclesRegionAdapter.getSelectedRegion());
+                            Intent i = new Intent(mContext,OfferYourFareActivity.class);
+                            i.putExtra("latitude", sourceLatitude);
+                            i.putExtra("longitude", sourceLongitude );
+                            i.putExtra("op_drop_latitude", destinationLatitude);
+                            i.putExtra("op_drop_longitude", destinationLongitude);
+                            i.putExtra("currency", mCurrency);
+                            i.putExtra("selectedRegionData", selectedRegionData);
+                            startActivity(i);
                         }
                     }else{
 
@@ -4469,7 +4483,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 buttonConfirmSchedule.setClickable(false);
                 buttonConfirmSchedule.setEnabled(false);
 
-               String utcScheduleDateTime =  ConvertInUtc(scheduleDateTimeFormate);
+                String utcScheduleDateTime =  ConvertInUtc(scheduleDateTimeFormate);
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("client_id", "EEBUOvQq7RRJBxJm");

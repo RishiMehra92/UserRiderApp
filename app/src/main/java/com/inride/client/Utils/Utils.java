@@ -538,7 +538,7 @@ public class Utils {
                            double destlog) {
 
 
-        String key = google_key;
+        String key = "key="+google_key;
 
         StringBuilder urlString = new StringBuilder();
         urlString.append("//maps.googleapis.com/maps/api/directions/json");

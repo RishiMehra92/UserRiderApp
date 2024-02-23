@@ -1710,63 +1710,69 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                             // Tranform the string into a json object
                                             final JSONObject json = new JSONObject(response.body().toString());
                                             JSONArray routeArray = json.getJSONArray("routes");
-                                            JSONObject routes = routeArray.getJSONObject(0);
-                                            JSONObject overviewPolylines = routes
-                                                    .getJSONObject("overview_polyline");
-                                            String encodedString = overviewPolylines.getString("points");
-                                            // List<LatLng> list = decodePoly(encodedString);
-                                            List<LatLng> mLatLongListForPolyline = decodePoly(encodedString);
-                                            if (mLatLongListForPolyline.size() > 0) {
-                                                runOnUiThread(new Runnable() {
+                                           if (routeArray.length()>0) {
+                                               JSONObject routes = routeArray.getJSONObject(0);
+                                               JSONObject overviewPolylines = routes
+                                                       .getJSONObject("overview_polyline");
+                                               String encodedString = overviewPolylines.getString("points");
+                                               // List<LatLng> list = decodePoly(encodedString);
+                                               List<LatLng> mLatLongListForPolyline = decodePoly(encodedString);
+                                               if (mLatLongListForPolyline.size() > 0) {
+                                                   runOnUiThread(new Runnable() {
 
-                                                    @Override
-                                                    public void run() {
+                                                       @Override
+                                                       public void run() {
 
-                                                        try {
-                                                            if(pathToDropLocationPolyline != null){
-                                                                pathToDropLocationPolyline.remove();
-                                                            }
-                                                            pathToDropLocationPolylineOptions = new PolylineOptions();
+                                                           try {
+                                                               if (pathToDropLocationPolyline != null) {
+                                                                   pathToDropLocationPolyline.remove();
+                                                               }
+                                                               pathToDropLocationPolylineOptions = new PolylineOptions();
 
-                                                            pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
-                                                                    .geodesic(true).zIndex(0);
+                                                               pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                       .geodesic(true).zIndex(0);
 
-                                                            pathToDropLocationPolylineOptions.width(10);
+                                                               pathToDropLocationPolylineOptions.width(10);
 
-                                                            for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
-                                                                pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
-                                                            }
+                                                               for (int z = 0; z < mLatLongListForPolyline.size(); z++) {
+                                                                   pathToDropLocationPolylineOptions.add(mLatLongListForPolyline.get(z));
+                                                               }
 
-                                                            if (pathToDropLocationPolyline != null) {
-                                                                pathToDropLocationPolyline.remove();
-                                                            }
-                                                            if (mMap!=null) {
-                                                                pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
-                                                            }
+                                                               if (pathToDropLocationPolyline != null) {
+                                                                   pathToDropLocationPolyline.remove();
+                                                               }
+                                                               if (mMap != null) {
+                                                                   pathToDropLocationPolyline = mMap.addPolyline(pathToDropLocationPolylineOptions);
+                                                               }
 
 
-                                                            builder = new LatLngBounds.Builder();
-                                                            builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
+                                                               builder = new LatLngBounds.Builder();
+                                                               builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
-                                                            int bottom = 50;
-                                                            if (mMap!=null) {
-                                                                mMap.setPadding(150, 290, 150, bottom);
-                                                                Log.e("Google-Animater", "11");
-                                                                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
-                                                                mMap.getUiSettings().setAllGesturesEnabled(false);
-                                                                mMap.getUiSettings().setZoomControlsEnabled(false);
-                                                                mMap.getUiSettings().setZoomGesturesEnabled(false);
-                                                            }
-                                                        } catch (Exception e) {
-                                                            e.printStackTrace();
-                                                        }
+                                                               int bottom = 50;
+                                                               if (mMap != null) {
+                                                                   mMap.setPadding(150, 290, 150, bottom);
+                                                                   Log.e("Google-Animater", "11");
+                                                                   mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                                                                   mMap.getUiSettings().setAllGesturesEnabled(false);
+                                                                   mMap.getUiSettings().setZoomControlsEnabled(false);
+                                                                   mMap.getUiSettings().setZoomGesturesEnabled(false);
+                                                               }
+                                                           } catch (Exception e) {
+                                                               e.printStackTrace();
+                                                           }
 
-                                                    }
-                                                });
-                                            }else{
-                                                //for polyline
-                                                callPolylineAterFail(linePosition,modify);
-                                            }
+                                                       }
+                                                   });
+                                               } else {
+                                                   //for polyline
+                                                   callPolylineAterFail(linePosition, modify);
+                                               }
+                                           }else {
+                                               callPolylineAterFail(linePosition, modify);
+                                           }
+
+
 
                                         } catch (Exception e) {
                                             e.printStackTrace();
