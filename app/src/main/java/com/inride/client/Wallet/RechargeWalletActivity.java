@@ -87,6 +87,9 @@ public class RechargeWalletActivity extends BaseActivity {
     ImageView imgStcPay;
     AppCompatTextView tvError,tvErrorEnterAmount;
     ScrollView scrollviewPay;
+    int minRecharge = 0;
+    RelativeLayout rr_next;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -102,8 +105,10 @@ public class RechargeWalletActivity extends BaseActivity {
         et_AmountAdd =  findViewById(R.id.et_payAmount);
         txt_currency =  findViewById(R.id.txt_currency);
         tvErrorEnterAmount =  findViewById(R.id.tvErrorEnterAmount);
+        rr_next =  findViewById(R.id.rr_next);
 
         pdLoading = (ProgressBar) findViewById(R.id.pdLoading);
+        minRecharge =   Preferences.getInt(mContext, Preferences.MIN_RECHARGE);
 
 
         rlPhone=findViewById(R.id.rlPhone);
@@ -165,8 +170,24 @@ public class RechargeWalletActivity extends BaseActivity {
             @Override
             public void onTextChanged(CharSequence s, int start,
                                       int before, int count) {
-                if ( s.length()>0){
-                    tvErrorEnterAmount.setVisibility(View.INVISIBLE);
+                if(s.length() >0){
+                    int value = Integer.parseInt(s.toString());
+                    if (value < minRecharge) {
+                        rr_next.setClickable(false);
+                        rr_next.setEnabled(false);
+                        rr_next.setBackgroundResource(R.drawable.button_light_capsule);
+                        tvErrorEnterAmount.setVisibility(View.VISIBLE);
+                        tvErrorEnterAmount.setText("Invalid Amount ,Please enter an amount equal to or above the minimum recharge value of "+ minRecharge +" "+Preferences.get(mContext,Preferences.CURRENCY)+".");
+                    }else{
+                        rr_next.setClickable(true);
+                        rr_next.setEnabled(true);
+                        rr_next.setBackgroundResource(R.drawable.button_capsule);
+                        tvErrorEnterAmount.setVisibility(View.INVISIBLE);
+                    }
+                }else{
+                    rr_next.setClickable(false);
+                    rr_next.setEnabled(false);
+                    rr_next.setBackgroundResource(R.drawable.button_light_capsule);
                 }
             }
         });
@@ -288,7 +309,7 @@ public class RechargeWalletActivity extends BaseActivity {
             }
         });
 
-        buttonRecharge.setOnClickListener(new View.OnClickListener() {
+        rr_next.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
 

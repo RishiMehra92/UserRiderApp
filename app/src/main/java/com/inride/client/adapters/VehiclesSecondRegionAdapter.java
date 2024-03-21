@@ -55,7 +55,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 }
             }
             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
-            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+           // ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
 
         }
 
@@ -73,7 +73,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 }
             }
             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
-            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+          //  ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
         this.mContext = mContext;
         this.currency = currency;
@@ -144,7 +144,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 //  holder.imgTime.setVisibility(View.GONE);
                 holder.tvETA.setText(mContext.getString(R.string.busy));
                 if (region.isSelected()) {
-                    ((HomeActivity) mContext).changeTimeInMarkerRegion(regions, position);
+                   // ((HomeActivity) mContext).changeTimeInMarkerRegion("5",regions, position);
 
                 }
                 holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
@@ -165,7 +165,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                     holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
                     holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
                     holder.imgSeat.setImageResource(R.drawable.ic_people_new);
-                    ((HomeActivity) mContext).changeTimeInMarkerRegion(regions, position);
+                    //((HomeActivity) mContext).changeTimeInMarkerRegion(regions, position);
                     Animation move = AnimationUtils.loadAnimation(mContext, R.anim.slide_in_left);
                /* move.setAnimationListener(new Animation.AnimationListener() {
                     @Override
@@ -188,7 +188,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
                 } else {
                     holder.txt_fareAdjustable.setVisibility(View.GONE);
-                    ((HomeActivity) mContext).changeTimeInMarkerRegion(regions, position);
+                   // ((HomeActivity) mContext).changeTimeInMarkerRegion("6",regions, position);
                     holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
                     holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
                     holder.imageViewTab.setVisibility(View.VISIBLE);
@@ -229,21 +229,18 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                         if (region.isSelected()) {
                             // estimateDialog.show(mContext, regions.get(position));
                         } else {
-
-
-
                             for (int i = 0; i < regions.size(); i++) {
                                 regions.get(i).setSelected(false);
 
-                            } for (int i = 0; i < newregions.size(); i++) {
+                            }
+                            for (int i = 0; i < newregions.size(); i++) {
                                 newregions.get(i).setSelected(false);
-
                             }
 
                             region.setSelected(true);
 
 
-                            for (int i = 0; i <newregions.size() ; i++) {
+                            /*for (int i = 0; i <newregions.size() ; i++) {
                                 boolean selected = newregions.get(i).isSelected();
                                 int  id = newregions.get(i).getRegionId();
                                 for (int j = 0; j <regions.size() ; j++) {
@@ -255,10 +252,11 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                                     }
                                 }
 
-                            }
+                            }*/
+
 
                             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
+                            ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
                             notifyDataSetChanged();
 
                      /*  if (position==0){

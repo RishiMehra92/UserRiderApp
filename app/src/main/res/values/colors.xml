@@ -125,6 +125,7 @@
     <color name="payment_sdk_background_color">#F9FAFD</color>
     <color name="payment_sdk_card_background_color">#F9FAFD</color>
     <color name="payment_sdk_status_bar_color">#FD15B3</color>
+    <color name="lightpink">#E891CC</color>
 
 
 

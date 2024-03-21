@@ -66,6 +66,8 @@ public class AddFundsActivity extends BaseActivity {
     List<AmountListWallet> amountListWalletList = new ArrayList<>();
     ImageCardListAdapter adapter;
     TextView tvNext;
+    int minRecharge = 0;
+
     private ApiInterface apiInterface;
     ProgressBar pdLoading;
     TextView tvToolbarTitle;
@@ -93,6 +95,7 @@ public class AddFundsActivity extends BaseActivity {
         recyclerViewImage.setHasFixedSize(true);
         recyclerViewImage.setLayoutManager(new LinearLayoutManager(AddFundsActivity.this));
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        minRecharge =   Preferences.getInt(mContext, Preferences.MIN_RECHARGE);
 
 
 

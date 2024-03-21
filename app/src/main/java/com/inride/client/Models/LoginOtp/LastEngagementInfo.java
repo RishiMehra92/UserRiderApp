@@ -58,6 +58,15 @@ public class LastEngagementInfo {
     @SerializedName("accept_longitude")
     @Expose
     private Double acceptLongitude;
+
+    @SerializedName("ror_latitude")
+    @Expose
+    private Double ror_latitude;
+
+    @SerializedName("ror_longitude")
+    @Expose
+    private Double ror_longitude;
+
     @SerializedName("tip_amount")
     @Expose
     private Integer tipAmount;
@@ -226,6 +235,22 @@ public class LastEngagementInfo {
     @SerializedName("final_settled_fare")
     @Expose
     private String final_settled_fare;
+
+    public Double getRor_latitude() {
+        return ror_latitude;
+    }
+
+    public void setRor_latitude(Double ror_latitude) {
+        this.ror_latitude = ror_latitude;
+    }
+
+    public Double getRor_longitude() {
+        return ror_longitude;
+    }
+
+    public void setRor_longitude(Double ror_longitude) {
+        this.ror_longitude = ror_longitude;
+    }
 
     public String getVehicle_brand() {
         return vehicle_brand;

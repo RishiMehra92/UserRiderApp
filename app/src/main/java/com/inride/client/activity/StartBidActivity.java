@@ -780,6 +780,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 callApiLoginAccessToken(this);
             }
 
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 317) {
+                callApiLoginAccessToken(this);
+            }
+
         }catch (Exception e){
             e.printStackTrace();
         }
@@ -1194,7 +1198,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             JSONObject jObj = new JSONObject(response.body().toString());
                             int flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
-
+                                callApiLoginAccessToken(mContext);
                             }
                             if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
@@ -1975,6 +1979,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
                                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
                                         EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                        EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
                                         EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
                                     Intent i  = new Intent(mContext,ArrvingDriverActivity.class);

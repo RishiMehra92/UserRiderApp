@@ -457,6 +457,7 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                     if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
                                             EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                            EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
                                             EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                                         Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
                                         Intent i  = new Intent(mContext, ArrvingDriverActivity.class);

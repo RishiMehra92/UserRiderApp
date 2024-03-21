@@ -607,6 +607,10 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						callApiLoginAccessToken(this);
 						notificationManager(this, title, "" + message1, playSound,flag);
 
+					} else if (PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() == flag) {
+						Log.i("GCMIntentServices","ACCEPTED_RIDE_OF_RIDE :");
+						callApiLoginAccessToken(this);
+						notificationManager(this, title, "" + message1, playSound,flag);
 					} else if (PushFlags.UPDATE_FARE_REQUEST.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","DRIVER_ARRIVED :");
 						String updateFaremessage = String.valueOf(data.get(KEY_MESSAGE));
@@ -615,8 +619,6 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						Log.i("GCMIntentServices","DRIVER_ARRIVED :");
 						notificationManager(this, title, "" + message1, playSound,flag);
 						callApiLoginAccessToken(this);
-
-
 					} else if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","RIDE_STARTED :");
 						String message1s = jObj.optString(KEY_MESSAGE, getString(R.string.your_ride_has_started));
@@ -628,8 +630,6 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						Preferences.save(this,Preferences.LAST_ENGAGEMENT_DATA,"");
 						notificationManager(this, title, "" + message1, playSound,flag);
 						callApiLoginAccessToken(this);
-
-
 					} else if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
 						notificationManager(this, title, "" + message1, playSound,flag);
 						Intent intent  = new Intent(this,HomeActivity.class);
@@ -807,6 +807,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 								if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
 										EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+										EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
 										EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
 									Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
 									Intent i  = new Intent(mContext,ArrvingDriverActivity.class);

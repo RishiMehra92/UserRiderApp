@@ -53,6 +53,7 @@ public class RideCancellationActivity extends BaseActivity {
 	private final String TAG = RideCancellationActivity.class.getSimpleName();
 
 	RelativeLayout relative;
+	Boolean isROR = false;
 
 	NonScrollListView listViewCancelOptions;
 	CancelOptionsListAdapter cancelOptionsListAdapter;
@@ -94,6 +95,8 @@ public class RideCancellationActivity extends BaseActivity {
 				performBackPressed();
 			}
 		});
+
+		isROR = getIntent().getBooleanExtra("isROR",false);
 
 		relative = (RelativeLayout) findViewById(R.id.relative);
 		listViewCancelOptions = (NonScrollListView) findViewById(R.id.listViewCancelOptions);
@@ -303,6 +306,9 @@ public class RideCancellationActivity extends BaseActivity {
 				params.put("access_token", access_token);
 				params.put("reasons", reasons);
 				params.put("addn_reason", addtionalReason);
+				if(isROR){
+					params.put("is_ror", "1");
+				}
 				new HomeUtil().putDefaultParams(params);
 				Log.i("OTPparams", "" + new JSONObject(params));
 				Call<SettleUserDebt> resultCall = apiInterface.cancelRideByCustomer(params);

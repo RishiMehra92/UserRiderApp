@@ -134,6 +134,13 @@ public interface ApiInterface {
                                         @Query("key") String key,
                                         @Query("locale") String locale);
 
+
+    @GET("maps/api/geocode/json")
+    Call<JsonObject> GeoCodeApi(@Query("latlng") String latlng,
+                                        @Query("key") String key);
+
+
+
     @GET("/reverse")
     Call<JsonObject> geoCodeNew(@Query("format") String val,
                                 @Query("lat") String lat,

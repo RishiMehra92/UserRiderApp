@@ -379,9 +379,13 @@
     </RelativeLayout>
 
     <RelativeLayout
-        android:layout_marginBottom="@dimen/_10sdp"
+        android:id="@+id/rr_next"
         android:layout_alignParentBottom="true"
         android:layout_width="match_parent"
+        android:layout_marginLeft="25dp"
+        android:layout_marginBottom="25dp"
+        android:layout_marginRight="25dp"
+        android:background="@drawable/button_light_capsule"
         android:layout_height="60dp">
 
         <TextView
@@ -391,8 +395,6 @@
             android:layout_centerInParent="true"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
-            android:background="@drawable/button_capsule"
-            android:clickable="true"
             android:fontFamily="@font/ubermovetextmedium"
             android:gravity="center"
             android:layoutDirection="locale"

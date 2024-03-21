@@ -88,6 +88,9 @@
 
     </RelativeLayout>
 
+
+
+
     <ImageView
         android:id="@+id/google_logo"
         android:layout_width="80dp"
@@ -125,6 +128,43 @@
         android:layout_height="match_parent"
         android:visibility="visible"
         android:background="#A1B8BAC6"/>
+
+    <RelativeLayout
+        android:id="@+id/relDriverFinishAnother"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/_305sdp"
+        android:layout_marginEnd="@dimen/_10sdp"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:background="@drawable/background_white"
+        android:layout_gravity="start|bottom"
+        android:padding="@dimen/_9sdp"
+        >
+
+        <ImageView
+            android:id="@+id/imgTImer"
+            android:layout_centerVertical="true"
+            android:layout_width="@dimen/_18sdp"
+            android:layout_height="@dimen/_18sdp"
+            android:background="@drawable/ror">
+
+        </ImageView>
+
+        <TextView
+            android:layout_toEndOf="@+id/imgTImer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_12sdp"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="@dimen/_5sdp"
+            android:fontFamily="@font/ubermovetextbold"
+            android:text="Your driver is finishing another ride nearby">
+
+        </TextView>
+
+    </RelativeLayout>
 
     <RelativeLayout
         android:id="@+id/backgroundTransparent_second"

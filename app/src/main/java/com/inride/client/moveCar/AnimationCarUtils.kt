@@ -28,6 +28,9 @@ public  class AnimationCarUtils {
         @JvmStatic
         fun updateBusLocation(pastLatLng: LatLng, newLatLng: LatLng, marker: Marker) {
 
+            Log.d("MAPSLOCATIONNN", "Distance" + pastLatLng.latitude+","+pastLatLng.longitude + "=="+newLatLng.latitude+","+newLatLng.longitude);
+
+
             val dist = FloatArray(1)
 
             Location.distanceBetween(

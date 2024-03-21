@@ -521,6 +521,13 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
                                 }
 
+                                if(response.body().getData().getMin_recharge_amount() != 0){
+                                    Preferences.saveInt(mContext, Preferences.MIN_RECHARGE,response.body().getData().getMin_recharge_amount());
+                                }else{
+                                    Preferences.saveInt(mContext, Preferences.MIN_RECHARGE,0);
+                                }
+
+
                                 if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
                                     Intent intent = new Intent(mContext, SignupNameActivity.class);
                                     intent.putExtra("phoneNumber",response.body().getData().getPhoneNo());
@@ -591,6 +598,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
                                         if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
                                                 EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                                EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
                                                 EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                                             Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
                                             Intent i  = new Intent(mContext,ArrvingDriverActivity.class);

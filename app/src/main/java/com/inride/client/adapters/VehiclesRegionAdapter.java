@@ -60,7 +60,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                 }
             }
             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
-            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+            //((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
 
         if(Oldregions != null && Oldregions.size()>0){
@@ -77,7 +77,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                 }
             }
             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
-            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+           // ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
         this.mContext = mContext;
         this.currency = currency;
@@ -246,7 +246,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                                 @Override
                                 public void run() {
                                     ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                                    ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,position);
+                                    ((HomeActivity)mContext).changeTimeInMarkerRegion("3",regions,position);
                                 }
                             }, 400);
 
@@ -255,7 +255,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                             regions.add(1, region);
                             notifyDataSetChanged();
                             ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
-                            ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,1);
+                            ((HomeActivity)mContext).changeTimeInMarkerRegion("4",regions,1);
                         }
                         //  holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
                         notifyDataSetChanged();

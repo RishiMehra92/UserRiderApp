@@ -71,6 +71,16 @@ public class LastEngagementInfo {
     @SerializedName("accept_longitude")
     @Expose
     private Double acceptLongitude;
+
+    @SerializedName("ror_latitude")
+    @Expose
+    private Double ror_latitude;
+
+    @SerializedName("ror_longitude")
+    @Expose
+    private Double ror_longitude;
+
+
     @SerializedName("tip_amount")
     @Expose
     private Integer tipAmount;

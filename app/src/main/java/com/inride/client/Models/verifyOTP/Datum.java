@@ -22,6 +22,19 @@ public class Datum {
     @Expose
     private String invite_message;
 
+    @SerializedName("min_recharge_amount")
+    @Expose
+    private int min_recharge_amount  = 0;
+
+
+    public int getMin_recharge_amount() {
+        return min_recharge_amount;
+    }
+
+    public void setMin_recharge_amount(int min_recharge_amount) {
+        this.min_recharge_amount = min_recharge_amount;
+    }
+
     public String getInvite_message() {
         return invite_message;
     }

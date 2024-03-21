@@ -7,6 +7,7 @@ public enum EngagementStatus {
 	ACCEPTED(1),
 	// request has been accepted by the driver
 	STARTED(2),
+	RIDE_ON_RIDE(20),
 	// ride has started
 	ENDED(3),
 	// ride has ended

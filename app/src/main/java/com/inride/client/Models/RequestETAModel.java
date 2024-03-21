@@ -14,6 +14,14 @@ public class RequestETAModel {
     @Expose
     private String engagementId;
 
+    @SerializedName("driver_id")
+    @Expose
+    private String driver_id;
+
+    @SerializedName("is_ror")
+    @Expose
+    private String isRoR = "0";
+
 
     private String locale;
 
@@ -31,5 +39,21 @@ public class RequestETAModel {
 
     public void setEngagementId(String engagementId) {
         this.engagementId = engagementId;
+    }
+
+    public String getDriver_id() {
+        return driver_id;
+    }
+
+    public void setDriver_id(String driver_id) {
+        this.driver_id = driver_id;
+    }
+
+    public String getIsRoR() {
+        return isRoR;
+    }
+
+    public void setIsRoR(String isRoR) {
+        this.isRoR = isRoR;
     }
 }

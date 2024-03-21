@@ -69,10 +69,10 @@
             />
 
         <TextView
-            android:layoutDirection="locale"
             android:id="@+id/button_show"
             android:layout_width="match_parent"
             android:layout_height="62dp"
+            android:layout_centerInParent="true"
             android:layout_marginStart="@dimen/_18sdp"
             android:layout_marginEnd="@dimen/_18sdp"
             android:layout_weight="1"
@@ -80,11 +80,10 @@
             android:clickable="true"
             android:fontFamily="@font/ubermovetextbold"
             android:gravity="center"
-            android:layout_centerInParent="true"
+            android:layoutDirection="locale"
             android:text="@string/cancel_ride"
             android:textColor="@color/white"
-            android:textSize="@dimen/_16sdp"
-            />
+            android:textSize="@dimen/_16sdp" />
 
         <ProgressBar
             android:id="@+id/pdLoading"

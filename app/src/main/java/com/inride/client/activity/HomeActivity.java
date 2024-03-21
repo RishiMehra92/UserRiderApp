@@ -122,6 +122,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.google.maps.android.SphericalUtil;
 import com.inride.client.Account.AccountActivity;
+import com.inride.client.ChangeLocation.GoogleMapEditLocationAutocompleteAdapter;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.driveNearby.AnimationCarUtils;
@@ -1098,7 +1099,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
                 // callCurrentLocation();
                 // callCurrentLocationFromSelfServer();
-                filterReverseGeoCodeData(false);
+                filterReverseGeoCodeData(false,false);
                 whereToInitialScreen();
                 regions.clear();
                 Oldregions.clear();
@@ -2517,7 +2518,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         if (mDriverList.size()>0){
             for (int i = 0; i <mDriverList.size() ; i++) {
-                mDriverList.get(i).getMarker().remove();
+                if(mDriverList != null && mDriverList.get(i).getMarker() != null){
+                    mDriverList.get(i).getMarker().remove();
+                }
             }
         }
         mDriverList.clear();
@@ -2655,7 +2658,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         txt_main_heading.setVisibility(View.VISIBLE);
         relativeFindDriver.setVisibility(View.GONE);
         no_regionDriver_info_layout.setVisibility(View.GONE);
-
+        rr_blur_toolbar.setVisibility(View.VISIBLE);
 
         if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline.remove();
@@ -3075,7 +3078,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         super.onResume();
         showLocation(false);
         Preferences.get(mContext, Preferences.KEY_Reverse_SEQUANCE);
-        filterReverseGeoCodeData(true);
+        filterReverseGeoCodeData(true,false);
 
         setProfileData();
     }
@@ -3532,7 +3535,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
             //callCurrentLocation();
             //callCurrentLocationFromSelfServer();
-            filterReverseGeoCodeData(false);
+            filterReverseGeoCodeData(false,false);
 
         }else{
             isBackButtonPress = true;
@@ -3568,11 +3571,138 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void callApiOpenStreetGeoCode(int position ,boolean isFromResume,ArrayList<ReverseApiPriority> modify) {
+
+    private void filterReverseGeoCodeData(boolean fromOnResume,boolean isFromSetOnMap){
+        if(isFromSetOnMap){
+            shimmer_view_dialog.setVisibility(View.VISIBLE);
+        }
+        Gson gson = new Gson();
+        String geoCodeSequenceData =  Preferences.get(mContext, Preferences.KEY_Reverse_SEQUANCE);
+        if (!geoCodeSequenceData.equalsIgnoreCase("")){
+            Type reversePriorityListType = new TypeToken<ArrayList<ReverseApiPriority>>(){}.getType();
+            // ArrayList<ReverseApiPriority> mapPolylineList = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
+            ArrayList<ReverseApiPriority> modify = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
+
+            int linePosition = 0;
+            if (modify.size()>0){
+                String mapName = modify.get(0).getMapName();
+                if(mapName.equalsIgnoreCase("OPENSTREET")){
+                    Log.e("GeoCodeAPI","OPENSTREET");
+                    callApiOpenStreetGeoCode(linePosition,fromOnResume,modify,isFromSetOnMap);
+                }else if(mapName.equalsIgnoreCase("GOOGLE")){
+                    Log.e("GeoCodeAPI","GoogleAPI");
+                    callGoogleGeoCodeApi(linePosition,fromOnResume,modify,isFromSetOnMap);
+                } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                    callApiOpenStreetGeoCodeSelfServer(linePosition,fromOnResume,modify,isFromSetOnMap);
+                    Log.e("GeoCodeAPI","SELFAPI");
+                }
+            }
+        }
+    }
+
+    private void callGoogleGeoCodeApi(int position ,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                String lat = "";
+                String longt = "";
+                if(isFromSetOnMap){
+                    lat =  selectedLatSetOnMap.toString();
+                    longt =   selectedLongSetOnMap.toString();
+                }else{
+                    lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                    longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                }
+
+                String googleMapKey =   Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
+                ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
+
+                String location = lat+","+longt;
+                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+
+                Call<JsonObject> resultCall = apiInterface.GeoCodeApi(location,googleMapKey);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try{
+                            JSONObject mObj = new JSONObject(response.body().toString());
+                            JSONArray jsonArrayResult = mObj.getJSONArray("results");
+                            if(jsonArrayResult.length()>0){
+                                JSONObject jsonObject = jsonArrayResult.getJSONObject(0);
+
+                                if (isFromResume){
+                                    String splitName = jsonObject.getString("formatted_address");
+                                    Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                    Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,jsonObject.getString("formatted_address"));
+                                }else {
+                                    if(isFromSetOnMap){
+                                        String splitName = jsonObject.getString("formatted_address");
+
+                                        shimmer_view_dialog.setVisibility(View.GONE);
+                                        llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
+                                        llNoLocationOnSetOnMap.setVisibility(View.GONE);
+                                        if(isPickUp){
+                                            markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
+                                            tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
+                                            tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
+                                            tvPlaceAddressOnSetOnMap.setText(splitName);
+                                            selectedPlaceSetOnMap = splitName;
+                                            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
+
+
+                                        }else{
+                                            markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
+                                            tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
+                                            tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
+                                            tvPlaceAddressOnSetOnMap.setText(splitName);
+                                            selectedPlaceSetOnMap = splitName;
+                                            Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
+
+                                        }
+
+                                    }else{
+                                        String splitName = jsonObject.getString("formatted_address");
+                                        Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                        editTextSearchInitial.setText(getString(R.string.current_location));
+                                        editTextSearchDestInitial.requestFocus();
+                                    }
+                                }
+                            }
+
+
+                        }catch (Exception e){
+                            e.printStackTrace();
+                            callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                        }
+
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+            }
+        }
+    }
+
+
+
+    private void callApiOpenStreetGeoCode(int position ,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                String lat = "";
+                String longt = "";
+                if(isFromSetOnMap){
+                    lat =  selectedLatSetOnMap.toString();
+                    longt =   selectedLongSetOnMap.toString();
+                }else{
+                    lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                    longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                }
                 ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
@@ -3585,80 +3715,83 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
                             if (isFromResume){
-                                String splitName[] = mObj.getString("display_name").split(",");
-                                Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
+                                String splitName = mObj.getString("display_name");
+                                Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
                                 Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,mObj.getString("display_name"));
                             }else {
-                                String splitName[] = mObj.getString("display_name").split(",");
-                                Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
-                                editTextSearchInitial.setText(getString(R.string.current_location));
-                                editTextSearchDestInitial.requestFocus();
+                                if(isFromSetOnMap){
+                                    String splitName = mObj.getString("display_name");
+
+                                    shimmer_view_dialog.setVisibility(View.GONE);
+                                    llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
+                                    llNoLocationOnSetOnMap.setVisibility(View.GONE);
+                                    if(isPickUp){
+                                        markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
+                                        tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
+                                        tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
+                                        tvPlaceAddressOnSetOnMap.setText(splitName);
+                                        selectedPlaceSetOnMap = splitName;
+                                        Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
+
+                                    }else{
+                                        markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
+                                        tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
+                                        tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
+                                        tvPlaceAddressOnSetOnMap.setText(splitName);
+                                        selectedPlaceSetOnMap = splitName;
+                                        Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
+                                        textViewDestSearchNew.setText(splitName);
+                                    }
+
+                                }else{
+                                    String splitName = mObj.getString("display_name");
+                                    Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                    editTextSearchInitial.setText(getString(R.string.current_location));
+                                    editTextSearchDestInitial.requestFocus();
+                                }
                             }
 
                             // callApiFindDriver();
                         }catch (Exception e){
                             e.printStackTrace();
-                            callGeoCodeAterFail(position,isFromResume,modify);
+                            callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
                         }
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        callGeoCodeAterFail(position,isFromResume,modify);
+                        callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
                         Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
                     }
                 });
             }
             catch (Exception e) {
-                callGeoCodeAterFail(position,isFromResume,modify);
+                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
                 e.printStackTrace();
             }
         }
     }
-    private void filterReverseGeoCodeData(boolean fromOnResume){
-        Gson gson = new Gson();
-        String geoCodeSequenceData =  Preferences.get(mContext, Preferences.KEY_Reverse_SEQUANCE);
-        if (!geoCodeSequenceData.equalsIgnoreCase("")){
-            Type reversePriorityListType = new TypeToken<ArrayList<ReverseApiPriority>>(){}.getType();
-            // ArrayList<ReverseApiPriority> mapPolylineList = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
-            ArrayList<ReverseApiPriority> modify = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
 
-            /*for (int i = 0; i < mapPolylineList.size(); i++) {
-                int priorityOrder = mapPolylineList.get(i).getPriorityOrder();
-                modify.set(priorityOrder-1,mapPolylineList.get(i));
-            }*/
-            int linePosition = 0;
-            if (modify.size()>0){
-                String mapName = modify.get(0).getMapName();
-                if(mapName.equalsIgnoreCase("GOOGLE")){
-                    Log.e("GeoCodeAPI","GoogleAPI");
-                    callApiOpenStreetGeoCode(linePosition,fromOnResume,modify);
-                } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                    callApiOpenStreetGeoCodeSelfServer(linePosition,fromOnResume,modify);
-                    Log.e("GeoCodeAPI","SELFAPI");
-                }
-            }
-
-        }
-    }
-    private void callGeoCodeAterFail(int linePosition,boolean isFromResume,ArrayList<ReverseApiPriority> modify ){
+    private void callGeoCodeAterFail(int linePosition,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap ){
         int updatePosition = linePosition+1;
         if (updatePosition >=  modify.size()) {
             System.out.println("Position is greater than the list size.");
         } else {
             String mapName = modify.get(updatePosition).getMapName();
-            if(mapName.equalsIgnoreCase("GOOGLE")){
+            if(mapName.equalsIgnoreCase("OPENSTREET")){
+                Log.e("GeoCodeAPI","OPENSTREET");
+                callApiOpenStreetGeoCode(updatePosition,isFromResume,modify,isFromSetOnMap);
+            } else if(mapName.equalsIgnoreCase("GOOGLE")){
                 Log.e("GeoCodeAPI","GoogleAPI");
-                callApiOpenStreetGeoCode(updatePosition,isFromResume,modify);
-            } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                callApiOpenStreetGeoCodeSelfServer(updatePosition,isFromResume,modify);
+                callGoogleGeoCodeApi(linePosition,isFromResume,modify,isFromSetOnMap);
+            }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                callApiOpenStreetGeoCodeSelfServer(updatePosition,isFromResume,modify,isFromSetOnMap);
                 Log.e("GeoCodeAPI","SELFAPI");
             }
         }
     }
 
-    private void callApiOpenStreetGeoCodeSelfServer(int position,boolean isFromResume,ArrayList<ReverseApiPriority> modify) {
+    private void callApiOpenStreetGeoCodeSelfServer(int position,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
@@ -3673,35 +3806,67 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try{
 
-                            JSONObject mObj = new JSONObject(response.body().toString());
 
-                            if (isFromResume){
-                                String splitName[] = mObj.getString("display_name").split(",");
-                                Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
-                                Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,mObj.getString("display_name"));
-                            }else {
-                                String splitName[] = mObj.getString("display_name").split(",");
-                                Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
-                                editTextSearchInitial.setText(getString(R.string.current_location));
-                                editTextSearchDestInitial.requestFocus();
+                            JSONObject mObj = new JSONObject(response.body().toString());
+                            if(mObj.has("error")){
+                                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                            }else{
+                                if (isFromResume){
+                                    String splitName = mObj.getString("display_name");
+                                    Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                    Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,mObj.getString("display_name"));
+                                }else {
+                                    if(isFromSetOnMap){
+                                        String splitName = mObj.getString("display_name");
+
+                                        shimmer_view_dialog.setVisibility(View.GONE);
+                                        llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
+                                        llNoLocationOnSetOnMap.setVisibility(View.GONE);
+                                        if(isPickUp){
+                                            markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
+                                            tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
+                                            tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
+                                            tvPlaceAddressOnSetOnMap.setText(splitName);
+                                            selectedPlaceSetOnMap = splitName;
+                                            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
+
+                                        }else{
+                                            markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
+                                            tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
+                                            tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
+                                            tvPlaceAddressOnSetOnMap.setText(splitName);
+                                            selectedPlaceSetOnMap = splitName;
+                                            Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
+
+                                        }
+
+                                    }else{
+                                        String splitName = mObj.getString("display_name");
+                                        Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                        editTextSearchInitial.setText(getString(R.string.current_location));
+                                        editTextSearchDestInitial.requestFocus();
+                                    }
+                                }
+
+
                             }
 
                         }catch (Exception e){
                             e.printStackTrace();
-                            callGeoCodeAterFail(position,isFromResume,modify);
+                            callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
                         }
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        callGeoCodeAterFail(position,isFromResume,modify);
+                        callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
                         Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                     }
                 });
             }
             catch (Exception e) {
-                callGeoCodeAterFail(position,isFromResume,modify);
+                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
                 e.printStackTrace();
             }
         }
@@ -3792,7 +3957,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     if(isApiCall){
                         //callCurrentLocation();
                         //callCurrentLocationFromSelfServer();
-                        filterReverseGeoCodeData(false);
+                        filterReverseGeoCodeData(false,false);
                     }
 
                     if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
@@ -3877,7 +4042,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             //mapFragment.getMapAsync(this);
             //callCurrentLocation();
             // callCurrentLocationFromSelfServer();
-            filterReverseGeoCodeData(false);
+            filterReverseGeoCodeData(false,false);
 
             if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
                 currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
@@ -4982,7 +5147,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             }
                                             vehiclesRegionAdapter.notifyDataSetChanged();
                                         }
-
                                         if (Oldregions.size() > 0) {
                                             for (int i = 0; i < Oldregions.size(); i++) {
                                                 int regId = Oldregions.get(i).getRegionId();
@@ -5060,16 +5224,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             }
                                             vehiclesSecondRegionAdapter.notifyDataSetChanged();
                                         }
+
                                         if (Oldregions.size() == 0) {
                                             for (int i = 0; i < response.body().getRegions().size(); i++) {
-
                                                 Oldregions.add(i, response.body().getRegions().get(i));
                                                 regions.add(i, response.body().getRegions().get(i));
                                             }
 
                                             for (int i = 0; i < response.body().getRegions().size(); i++) {
-
-                                                if (i <= 2) {
+                                                if (i <= 1) {
                                                     Secondregions.add(i, response.body().getRegions().get(i));
                                                 }
                                             }
@@ -5097,7 +5260,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                     }
 
-                                    changeTimeInMarkerRegion(response.body().getRegions(), 0);
+                                    changeTimeInMarkerRegion("1",response.body().getRegions(), 0);
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
 
                                     Log.i("mDriverListSize", "" + mDriverList.size());
@@ -5395,7 +5558,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                     }
 
-                                    changeTimeInMarkerRegion(response.body().getRegions(), 0);
+                                    changeTimeInMarkerRegion("2",response.body().getRegions(), 0);
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
 
                                     Log.i("mDriverListSize", "" + mDriverList.size());
@@ -5529,7 +5692,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             }
                                             vehiclesRegionAdapter.notifyDataSetChanged();
                                         }
-
                                         if (Oldregions.size() > 0) {
                                             for (int i = 0; i < Oldregions.size(); i++) {
                                                 int regId = Oldregions.get(i).getRegionId();
@@ -5602,6 +5764,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             }
                                             vehiclesSecondRegionAdapter.notifyDataSetChanged();
                                         }
+
                                         if (regions.size() == 0) {
                                             for (int i = 0; i < response.body().getRegions().size(); i++) {
                                                 Oldregions.add(i, response.body().getRegions().get(i));
@@ -5807,6 +5970,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
     public void updateDriverMarker(){
+        Log.e("dsfddsdfds",recyclerViewVehicle.getVisibility()+"");
+        Log.e("dsfddsdfds222",recyclerViewVehicleSecond.getVisibility()+"");
         int zoomLevel = (int) mMap.getCameraPosition().zoom;
         if(vehiclesRegionAdapter != null){
             Region selectedRegion = vehiclesRegionAdapter.getSelectedRegion();
@@ -5867,7 +6032,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    public void changeTimeInMarkerRegion(List<Region> regions, int pos){
+    public void changeTimeInMarkerRegion(String type,List<Region> regions, int pos){
+        Log.e("changeTimeInMarkerRegion",type);
         LatLng currentLocationz = new LatLng(sourceLatitude, sourceLongitude);
         LatLng destLoc = new LatLng(destinationLatitude, destinationLongitude);
         int timeToReachCustomer = 0;
@@ -5883,6 +6049,51 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             clearCustomerMarkers();
             if (!isScheduleON){
                 if(regions.get(pos).getBusy()){
+                    addCustomerMarker("1",addCustomerPointNoneA(mMap,currentLocationz));
+                    addCustomerMarker("2",addCustomerPointNoneB(mMap,destLoc));
+                }else{
+                    addCustomerMarker("3",addCustomerPointA(mMap,currentLocationz,""+timeToReachCustomer));
+                    Calendar currentTimeNow = Calendar.getInstance();
+                    System.out.println("Current time now : " + currentTimeNow.getTime());
+                    currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer+timeToReachDestination) );
+                    Date tenMinsFromNow = currentTimeNow.getTime();
+                    SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
+                    String currentDateandTime = sdf.format(tenMinsFromNow);
+                    addCustomerMarker("4",addCustomerPointB(mMap,destLoc,currentDateandTime));
+                }
+            }else{
+                // new Marker aman
+                addCustomerMarker("5",addCustomerSchedulePointA(mMap,currentLocationz,""+timeToReachCustomer));
+                Calendar currentTimeNow = Calendar.getInstance();
+                System.out.println("Current time now : " + currentTimeNow.getTime());
+                currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer+timeToReachDestination) );
+                Date tenMinsFromNow = currentTimeNow.getTime();
+                SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
+                String currentDateandTime = sdf.format(tenMinsFromNow);
+                addCustomerMarker("6",addCustomerPointB(mMap,destLoc,currentDateandTime));
+            }
+
+            //setMarkerBounce(markersCustomers.get(0));
+        }else{
+            addCustomerMarker("7",addCustomerPointA(mMap,currentLocationz,"NA"));
+            addCustomerMarker("8",addCustomerPointB(mMap,destLoc,"NA"));
+        }
+    }
+
+    public void changeMarkerRegion(List<Region> regions, int pos){
+        LatLng currentLocationz = new LatLng(sourceLatitude, sourceLongitude);
+        LatLng destLoc = new LatLng(destinationLatitude, destinationLongitude);
+        int timeToReachCustomer = 0;
+        int timeToReachDestination = 0;
+            for (int i=0;i<regions.size();i++){
+                if(i == pos){
+                    timeToReachCustomer = regions.get(i).getNearestDriverEta();
+                    timeToReachDestination = regions.get(i).getRideTime();
+                    break;
+                }
+            }
+            clearCustomerMarkers();
+                /*if(regions.get(pos).getBusy()){
                     addCustomerMarker(addCustomerPointNoneA(mMap,currentLocationz));
                     addCustomerMarker(addCustomerPointNoneB(mMap,destLoc));
                 }else{
@@ -5894,25 +6105,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
                     String currentDateandTime = sdf.format(tenMinsFromNow);
                     addCustomerMarker(addCustomerPointB(mMap,destLoc,currentDateandTime));
-                }
-            }else{
-                // new Marker aman
-                addCustomerMarker(addCustomerSchedulePointA(mMap,currentLocationz,""+timeToReachCustomer));
-                Calendar currentTimeNow = Calendar.getInstance();
-                System.out.println("Current time now : " + currentTimeNow.getTime());
-                currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer+timeToReachDestination) );
-                Date tenMinsFromNow = currentTimeNow.getTime();
-                SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
-                String currentDateandTime = sdf.format(tenMinsFromNow);
-                addCustomerMarker(addCustomerPointB(mMap,destLoc,currentDateandTime));
-            }
+                }*/
 
-            //setMarkerBounce(markersCustomers.get(0));
-        }else{
-            addCustomerMarker(addCustomerPointA(mMap,currentLocationz,"NA"));
-            addCustomerMarker(addCustomerPointB(mMap,destLoc,"NA"));
-        }
     }
+
 
     public Marker addCustomerPointB(GoogleMap map, LatLng latLng,String time) {
         MarkerOptions poolMarkerOptionEnd = new MarkerOptions();
@@ -6002,14 +6198,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     private ArrayList<Marker> markersCustomers = new ArrayList<>();
 
-    private void clearCustomerMarkers() {
+    public void clearCustomerMarkers() {
         for (Marker marker : markersCustomers) {
             marker.remove();
         }
         markersCustomers.clear();
     }
 
-    private void addCustomerMarker(Marker marker) {
+    private void addCustomerMarker(String type,Marker marker) {
+        Log.e("MarkerAdd","ADD---"+type);
         markersCustomers.add(marker);
     }
 
@@ -6187,7 +6384,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         selectedLatSetOnMap = selectedLat;
         selectedLongSetOnMap = selectLong;
 
-        if (MyApplication.getInstance().isOnline()) {
+        filterReverseGeoCodeData(false,true);
+
+        /*if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
@@ -6227,7 +6426,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         String successResponse = gson.toJson(response.body());
                         shimmer_view_dialog.setVisibility(View.GONE);
                         if(response.body().getFlag() == 143){
-
                             if(isPickUp){
 
                                 Geocoder geocoder;
@@ -6253,10 +6451,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 }
                                 String address = addresses.get(0).getAddressLine(0);
                                 selectedPlaceSetOnMap = address;
-
-
                             }
-
 
 
                             llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
@@ -6326,7 +6521,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }
+        }*/
     }
 
     public Marker addSetOnMapMarker( LatLng latLng) {
