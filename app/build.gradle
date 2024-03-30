@@ -14,8 +14,8 @@ android {
         applicationId "com.inride.client"
         minSdk 21
         targetSdk 34
-        versionCode 515
-        versionName "1.0.15"
+        versionCode 518
+        versionName "1.0.18"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -138,5 +138,6 @@ dependencies {
     implementation "androidx.startup:startup-runtime:1.1.1"
     implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:3.0.0-RC2'
     implementation 'com.paytabs:payment-sdk:6.5.2'
-
+    implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
+    implementation 'com.google.firebase:firebase-perf'
 }

@@ -132,6 +132,23 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
             tvCountryCode.setText(Preferences.get(mContext,Preferences.COUNTRY_CODE));
 
         }else {
+
+            ivFlag.setImageDrawable(mContext.getDrawable(com.mukesh.countrypicker.R.drawable.flag_sa));
+            tvCountryCode.setText("+966");
+
+            try{
+                // Bitmap bm = BitmapFactory.decodeResource(getResources(), ivFlag.);
+                Bitmap bm=((BitmapDrawable)ivFlag.getDrawable()).getBitmap();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                bm.compress(Bitmap.CompressFormat.PNG, 100, baos); //bm is the bitmap object
+                byte[] b = baos.toByteArray();
+                String img_flag = Base64.encodeToString(b, Base64.DEFAULT);
+                Preferences.save(mContext, Preferences.COUNTRY_FLAG,img_flag);
+                Preferences.save(mContext, Preferences.COUNTRY_CODE,"+966");
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+
             checkCountry();
         }
 
@@ -216,9 +233,11 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         iv_cancel = (ImageView) findViewById(R.id.iv_cancel);
         pdLoading =   findViewById(R.id.pdLoading);
         imageViewBack = findViewById(R.id.rr_backView);
-        String mNumber =  Preferences.get(mContext, Preferences.USER_MOBILE);
-        editTextPhoneNumber.setText(mNumber);
-        editTextPhoneNumber.setSelection(editTextPhoneNumber.getText().length());
+
+        if(!Preferences.get(mContext,Preferences.USER_PHONE).equals("")){
+            editTextPhoneNumber.setText(""+Preferences.get(mContext,Preferences.USER_PHONE));
+            editTextPhoneNumber.setSelection(editTextPhoneNumber.getText().length());
+        }
 
         imageViewBack.setOnClickListener(new View.OnClickListener() {
             @Override

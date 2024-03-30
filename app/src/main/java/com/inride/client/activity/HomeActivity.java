@@ -1266,7 +1266,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     behaviorConfirmButton.setHideable(false);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
-                    vehiclesRegionAdapter.notifyDataSetChanged();
+                    if(vehiclesRegionAdapter != null)
+                        vehiclesRegionAdapter.notifyDataSetChanged();
                     // relativeFindDriver.setClickable(true);
 
 //fade from here
@@ -2086,9 +2087,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             if (!scheduleDateTime.equalsIgnoreCase("")) {
                 try {
+                    Log.e("scheduleDateTime===",scheduleDateTime);
                     String outputFormat = "yyyy-MM-dd HH:mm:ss";
                     // Parse input date
-                    SimpleDateFormat inputFormatter = new SimpleDateFormat("EEE dd MMM h:mm a", Locale.ENGLISH);
+                    SimpleDateFormat inputFormatter = new SimpleDateFormat("EEE dd MMM H:mm", Locale.ENGLISH);
                     Date date = inputFormatter.parse(scheduleDateTime);
                     // Get the current year
                     int currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
@@ -4647,6 +4649,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 RR_Loader.setVisibility(View.VISIBLE);
                 buttonConfirmSchedule.setClickable(false);
                 buttonConfirmSchedule.setEnabled(false);
+                Log.i("scheduleDateTime", "" + scheduleDateTimeFormate);
 
                 String utcScheduleDateTime =  ConvertInUtc(scheduleDateTimeFormate);
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -4669,7 +4672,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("fare", ""+vehiclesRegionAdapter.getSelectedRegion().getFare());
 
                 new HomeUtil().putDefaultParams(params);
-                Log.i("FindADriver-callApiGetRegionFare", "" + new JSONObject(params));
+                Log.i("FindADriver-ScheduleRide", "" + new JSONObject(params));
 
                 Call<ScheduleNewModel> resultCall = apiInterface.scheduleNewRide(params);
                 resultCall.enqueue(new Callback<ScheduleNewModel>() {
@@ -4680,6 +4683,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         Log.i("INsretSchedule-Response", "" + selectedRegionData);
                         if (response.body().getFlag()==143){
                             ConfirmScheduleDialog(response);
+                        }else if (response.body().getFlag()==103){
+                            errorDialog("Fail",response.body().getError());
                         }
                         else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
@@ -4909,7 +4914,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 ZoomIcon.setIconAsPerZoomLevelCategory("3", mContext, zoomLevel, mDriverList.get(i), null, null);
                                             }
                                         }
-                                    } else {
+                                    }
+                                    else {
                                         ArrayList<Driver> mCurrentList = new ArrayList<>();
                                         mCurrentList.clear();
                                         for (int i = 0; i < response.body().getDrivers().size(); i++) {
@@ -4991,7 +4997,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
                                     }
 
-                                } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                }
+                                else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
                                     com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
@@ -5652,8 +5659,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         if (isFromDriver) {
                             try {
                                 if (response.body().getFlag() == 200) {
-                                    if (response.body().getRegions().size() > 0) {
 
+                                    if (response.body().getRegions().size() > 0) {
                                         if (regions.size() > 0) {
                                             for (int i = 0; i < regions.size(); i++) {
                                                 int regId = regions.get(i).getRegionId();
@@ -5798,7 +5805,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }else{
                                         buttonConfirmRequest.setVisibility(View.VISIBLE);
                                         buttonConfirmSchedule.setVisibility(View.GONE);
-
                                     }
 
                                     if (pathToDropLocationPolyline != null && pathToDropLocationPolyline.isVisible()) {
@@ -5806,6 +5812,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     } else {
                                         Log.e("pathToDropLocationPolyline", "4");
                                     }
+
 
                                     //changeTimeInMarkerRegion(response.body().getRegions(),0);
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
@@ -5817,14 +5824,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     response.body().getDrivers().get(i).getLongitude())));
                                             ZoomIcon.setIconAsPerZoomLevelCategory("5", mContext, zoomLevel, mDriverList.get(i), null, null);
                                         }
-                                    } else {
-
+                                    }
+                                    else {
                                         ArrayList<Driver> mCurrentList = new ArrayList<>();
                                         mCurrentList.clear();
                                         for (int i = 0; i < response.body().getDrivers().size(); i++) {
-
                                             if (Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), response.body().getDrivers().get(i).getVehicleType())) {
-
                                                 response.body().getDrivers().get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
                                                         response.body().getDrivers().get(i).getLongitude())));
                                                 response.body().getDrivers().get(i).getMarker().setVisible(false);
@@ -5839,16 +5844,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             Boolean isAvailable = false;
                                             if (Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), mDriverList.get(i).getVehicleType())) {
                                                 for (int j = 0; j < mCurrentList.size(); j++) {
-                                                    isAvailable = true;
-                                                    pastLatLngRide = new LatLng(mDriverList.get(i).getLatitude(),
-                                                            mDriverList.get(i).getLongitude());
+                                                    if (Objects.equals(mDriverList.get(i).getDriverId(), mCurrentList.get(j).getDriverId())) {
+                                                        isAvailable = true;
+                                                        pastLatLngRide = new LatLng(mDriverList.get(i).getLatitude(),
+                                                                mDriverList.get(i).getLongitude());
 
-                                                    newLatLngRide = new LatLng(response.body().getDrivers().get(j).getLatitude(),
-                                                            response.body().getDrivers().get(j).getLongitude());
-                                                    updateBusLocation("3", pastLatLngRide, newLatLngRide, mDriverList.get(i).getMarker());
-                                                    mDriverList.get(i).setLatitude(response.body().getDrivers().get(j).getLatitude());
-                                                    mDriverList.get(i).setLongitude(response.body().getDrivers().get(j).getLongitude());
-
+                                                        newLatLngRide = new LatLng(response.body().getDrivers().get(j).getLatitude(),
+                                                                response.body().getDrivers().get(j).getLongitude());
+                                                        updateBusLocation("3", pastLatLngRide, newLatLngRide, mDriverList.get(i).getMarker());
+                                                        mDriverList.get(i).setLatitude(response.body().getDrivers().get(j).getLatitude());
+                                                        mDriverList.get(i).setLongitude(response.body().getDrivers().get(j).getLongitude());
+                                                    }
                                                 }
                                             }
                                             if (isAvailable) {

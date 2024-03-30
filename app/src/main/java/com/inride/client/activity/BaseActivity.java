@@ -102,6 +102,42 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
         dialog.show();
     }
 
+
+    public void errorDialog(String title, String desc) {
+        isShow = true;
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_user_account_delete);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView btnBack = dialog.findViewById(R.id.btnBack);
+        TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
+        TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
+        btnBack.setText("Close");
+        lblCancelRequest.setText(title);
+        tvCancelRequestMessage.setText(desc);
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                isShow= false;
+            }
+        });
+
+        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
+        brnCancel.setVisibility(View.GONE);
+
+        brnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                isShow= false;
+                isDialodShow();
+            }
+        });
+        dialog.show();
+    }
+
     public boolean isDialodShow(){
         return isShow;
     }

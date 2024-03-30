@@ -11,6 +11,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.media.Image;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -19,6 +20,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.Window;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -70,6 +72,8 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 	Context mContext = this;
 	TextView tvToolbarTitle;
 	private RelativeLayout rr_backView;
+	ImageView imgCall;
+	String phone_no = "";
 	private BroadcastReceiver mReciever = null;
 	public void broadcastIntent() {
 		registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
@@ -103,6 +107,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		textViewDetailsValue = findViewById(R.id.textViewDetailsValue);
 		textViewEndRideDriverName = findViewById(R.id.textViewEndRideDriverName);
 		relativeLayoutMap =  findViewById(R.id.relativeLayoutMap);
+		imgCall =  findViewById(R.id.imgCall);
 
 		apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
@@ -119,26 +124,33 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		String vehical_type = 	in.getStringExtra("vehical_type");
 		String status = 	in.getStringExtra("status");
 		String fare = String.valueOf(in.getIntExtra("fare",0));
+		String driverName = in.getStringExtra("driverName");
+		String vehicle_no = in.getStringExtra("vehicle_no");
+		String color_text = in.getStringExtra("color_text");
+		phone_no = in.getStringExtra("phone_no");
 		LatLng source = new LatLng(latitude,longitude);
 		LatLng destination = new LatLng(op_drop_latitude,op_drop_longitude);
 		tvToolbarTitle.setText(pickup_time);
 
 
-		textViewEndRideDriverName.setText("InRIde("+vehical_type+") -"+fare+" "+Preferences.get(mContext,Preferences.CURRENCY));
+		textViewEndRideDriverName.setText("InRide("+vehical_type+") - "+fare+" "+Preferences.get(mContext,Preferences.CURRENCY));
 
 		if(status.equals("Ride Scheduled")){
-			text_cancelRide.setClickable(true);
+ 			text_cancelRide.setClickable(true);
 			text_cancelRide.setEnabled(true);
 			text_cancelRide.setText("Cancel Ride");
 			text_cancelRide.setTextColor(getResources().getColor(R.color.theme_red_color));
 			textViewDetailsValue.setVisibility(View.VISIBLE);
+			imgCall.setVisibility(View.GONE);
 		}
 		else{
-			text_cancelRide.setClickable(false);
+ 			text_cancelRide.setClickable(false);
 			text_cancelRide.setEnabled(false);
 			text_cancelRide.setText(status);
 			text_cancelRide.setTextColor(getResources().getColor(R.color.grey_dark));
-			textViewDetailsValue.setVisibility(View.GONE);
+			textViewDetailsValue.setText(driverName+" - "+color_text+"\n"+vehicle_no);
+			textViewDetailsValue.setVisibility(View.VISIBLE);
+			imgCall.setVisibility(View.VISIBLE);
 		}
 
 
@@ -158,10 +170,19 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 				Utils.openCallIntent(ScheduleRideDetailsActivity.this,
 						supportNumber);
 			}
-		});text_cancelRide.setOnClickListener(new OnClickListener() {
+		});
+		text_cancelRide.setOnClickListener(new OnClickListener() {
 			@Override
 			public void onClick(View v) {
 				dialogRide(pickup_id);
+			}
+		});
+
+		imgCall.setOnClickListener(new OnClickListener() {
+			@Override
+			public void onClick(View view) {
+				Utils.openCallIntent(ScheduleRideDetailsActivity.this,
+						phone_no);
 			}
 		});
 

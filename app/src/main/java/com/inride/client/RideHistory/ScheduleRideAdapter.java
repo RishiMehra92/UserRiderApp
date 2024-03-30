@@ -47,7 +47,8 @@ public class ScheduleRideAdapter extends RecyclerView.Adapter<ScheduleRideAdapte
             Log.i("ScheduleRideAdapter","onBindViewHolder : "+m.getVehicleName());
             Log.i("ScheduleRideAdapter","onBindViewHolder : "+m.getStatus());
             Log.i("ScheduleRideAdapter","onBindViewHolder : "+m.getEngagementId());
-            holder.tv_date.setText(m.getDisplayTime());
+            Log.i("ScheduleRideAdapter","onBindViewHolder : "+m.getEngagementId());
+            holder.tv_date.setText(m.getPickUpTime());
 
             holder.tv_pickup_address.setText(m.getPickUpAddress());
 
@@ -102,6 +103,10 @@ public class ScheduleRideAdapter extends RecyclerView.Adapter<ScheduleRideAdapte
                 in.putExtra("vehical_type",m.getVehicleName());
                 in.putExtra("status",m.getRideStatus());
                 in.putExtra("fare",m.getFare());
+                in.putExtra("driverName",m.getDriver_name());
+                in.putExtra("vehicle_no",m.getVehicle_no());
+                in.putExtra("color_text",m.getColor_text());
+                in.putExtra("phone_no",m.getPhone_no());
                 context.startActivity(in);
 
             }

@@ -350,7 +350,7 @@
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
     <string name="add_card">Add Card</string>
-    <string name="send">Send Code</string>
+    <string name="send">Resend Code</string>
     <string name="send_code">Send Code</string>
 
     <string name="send_invites">Send invites</string>

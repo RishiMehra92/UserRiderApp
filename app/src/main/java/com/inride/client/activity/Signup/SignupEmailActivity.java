@@ -33,6 +33,7 @@ import java.util.Locale;
 
 import com.inride.client.HomeUtil;
 import com.inride.client.Models.verifyOTP.MapPriority;
+import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
@@ -347,17 +348,17 @@ public class SignupEmailActivity extends BaseActivity {
                 }
 
                 params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
-                params.put("latitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
                 params.put("country_code", countryCode);
                 params.put("integrated", "1");
                 //new
                 params.put ("date_of_birth", "1993-12-07T00:00:00.000Z");
                 params.put ("referral_code", referralCode);
                 params.put ("country", "");
-                params.put ("device_name", "Googlesdk_gphone64_arm64");
+                params.put("device_name", MyApplication.getInstance().deviceName());
                 params.put("device_token", Preferences.get(mContext,Preferences.KEY_DEVICE_TOKEN));
                 params.put("unique_device_id", "322384d17b8fadd1");
-                params.put("os_version", "13");
+                params.put("os_version", MyApplication.getInstance().osVersion());
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("Shubham", "check_profile_signup : SplashNewActivity params = " + params.toString());
@@ -390,6 +391,17 @@ public class SignupEmailActivity extends BaseActivity {
                                     Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, mapPrioritiesJson);
                                 }else {
                                     Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, "");
+                                }
+
+                                if (response.body().getData().getReverseApiPriority()!=null){
+                                    ArrayList<ReverseApiPriority>reversePriorities = new ArrayList<>();
+                                    reversePriorities = (ArrayList<ReverseApiPriority>) response.body().getData().getReverseApiPriority();
+                                    Gson gsonMap = new Gson();
+                                    String reverse = gsonMap.toJson(reversePriorities);
+                                    Log.i("reversePrioritiesJson-", reverse);
+                                    Preferences.save(mContext, Preferences.KEY_Reverse_SEQUANCE, reverse);
+                                }else {
+                                    Preferences.save(mContext, Preferences.KEY_Reverse_SEQUANCE, "");
                                 }
 
 

@@ -46,11 +46,11 @@ public class TermaConditionActivity extends BaseActivity {
         String heading =  getIntent().getStringExtra("Heading");
         if (heading.equals("Terms")){
             txt_heading.setText(R.string.terms_conditions_new);
-            url = "https://website.riyadhappdev.com/public/index.php/site/terms";
+            url = "https://www.in-ride.com/site/terms";
         }
         else {
             txt_heading.setText(R.string.privacy_policy_new);
-            url = "https://website.riyadhappdev.com/public/index.php/privacy-policy.php";
+            url = "https://www.in-ride.com/site/terms";
         }
 
 

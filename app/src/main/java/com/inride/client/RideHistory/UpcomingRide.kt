@@ -7,7 +7,7 @@ import com.inride.client.Utils.DateOperations
 import com.inride.client.Utils.changeDateFormat
 
 /**
- * Created by Parminder Saini on 17/10/18.
+ * Created by SHUBHAM JAIN on 17/10/23.
  */
 data class UpcomingRide(@Expose @SerializedName("pickup_id") var engagementId:String,
                         @Expose @SerializedName("pickup_location_address")  var pickUpAddress:String,
@@ -21,6 +21,10 @@ data class UpcomingRide(@Expose @SerializedName("pickup_id") var engagementId:St
                         @Expose @SerializedName("longitude")  val longitude:Double,
                         @Expose @SerializedName("op_drop_latitude")  val op_drop_latitude:Double,
                         @Expose @SerializedName("op_drop_longitude")  val op_drop_longitude:Double,
+                        @Expose @SerializedName("driver_name")  val driver_name:String,
+                        @Expose @SerializedName("vehicle_no")  val vehicle_no:String,
+                        @Expose @SerializedName("color_text")  val color_text:String,
+                        @Expose @SerializedName("phone_no")  val phone_no:String,
                         @Expose @SerializedName("status")  val status:Int=3){
 
        fun getRideStatus(): String {
@@ -32,21 +36,7 @@ data class UpcomingRide(@Expose @SerializedName("pickup_id") var engagementId:St
               }
        }
 
-       fun getDisplayTime():String{
-            return  pickUpTime?.run {
-                Log.i("conversionOfDateTime", "original : $this")
-                Log.i("conversionOfDateTime","getDisplayTime : "+DateOperations.utcToLocalWithTZFallback(this))
-                Log.i("conversionOfDateTime","getDisplayTimenew : "+DateOperations.convertDateViaFormatTZ(this))
-//                DateOperations.convertDateViaFormatToLocal(DateOperations.utcToLocalWithTZFallback(this))
-                Log.e("conversionOfDateTime","date_"+DateOperations.convertDateInDesiredFormat("yyyy-MM-dd HH:mm:ss","dd-MM-yyyy HH:mm:ss"
-                    ,DateOperations.convertTimeDateToAmPmDateTime(DateOperations.utcToLocalWithTZFallback(this))))
 
-                Log.e("conversionOfDateTime","date_2nd "+DateOperations.convertTimeDateToAmPmDateTime(DateOperations.utcToLocalWithTZFallback(this).changeDateFormat("yyyy-MM-dd HH:mm:ss","dd-MM-yyyy HH:mm:ss")))
-
-//                DateOperations.convertTimeDateToAmPmDateTime(DateOperations.utcToLocalWithTZFallback(this))
-                DateOperations.convertTimeDateToAmPmDateTime(DateOperations.utcToLocalWithTZFallback(this).changeDateFormat("yyyy-MM-dd HH:mm:ss","dd-MM-yyyy HH:mm:ss"))
-              }?:""
-       }
 
        fun isEditable():Boolean{
            return  isModifiable==1
