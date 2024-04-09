@@ -2058,6 +2058,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         final SingleDateAndTimePicker singleDateAndTimePicker = SchedulebottomSheetDialog.findViewById(R.id.single_day_picker);
         singleDateAndTimePicker.setCustomLocale(Locale.forLanguageTag("EN"));
         singleDateAndTimePicker.setDefaultDate(currentDate);
+        singleDateAndTimePicker.setMinDate(currentDate);
         SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
                 display(displayed, String.valueOf(date));
 
@@ -2158,9 +2159,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(currentdate);
         calendar.add(Calendar.HOUR, 2);
-        Date currentDate = calendar.getTime();
+        Date currentDateWith2Hour = calendar.getTime();
         final SingleDateAndTimePicker singleDateAndTimePicker = SchedulebottomSheetDialog.findViewById(R.id.single_day_picker);
-        singleDateAndTimePicker.setDefaultDate(currentDate);
+        singleDateAndTimePicker.setDefaultDate(currentDateWith2Hour);
+        singleDateAndTimePicker.setMinDate(currentDateWith2Hour);
         singleDateAndTimePicker.setCustomLocale(Locale.ENGLISH);
         SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
                 display(displayed, String.valueOf(date));
@@ -3057,8 +3059,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         String userImage =    Preferences.get(HomeActivity.this, Preferences.USER_IMAGE);
 
         if(!TextUtils.isEmpty(userName)) {
-            txt_TextUserName.setVisibility(View.VISIBLE);
-            txt_TextUserName.setText(userName);
+            if(txt_TextUserName != null){
+                txt_TextUserName.setVisibility(View.VISIBLE);
+                txt_TextUserName.setText(userName);
+            }
         } else{
             txt_TextUserName.setVisibility(View.GONE);
         }
@@ -4682,6 +4686,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         String selectedRegionData = gson.toJson(response.body());
                         Log.i("INsretSchedule-Response", "" + selectedRegionData);
                         if (response.body().getFlag()==143){
+                            isScheduleON = false;
                             ConfirmScheduleDialog(response);
                         }else if (response.body().getFlag()==103){
                             errorDialog("Fail",response.body().getError());
@@ -5868,9 +5873,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 animator.addListener(new Animator.AnimatorListener() {
                                                     @Override
                                                     public void onAnimationEnd(Animator animator) {
-                                                        if (mDriverList.get(finalI).getMarker() != null) {
-                                                            mDriverList.get(finalI).getMarker().setVisible(false);
-                                                            mDriverList.get(finalI).getMarker().setAlpha(0);
+                                                        try{
+                                                            if (mDriverList.get(finalI).getMarker() != null) {
+                                                                mDriverList.get(finalI).getMarker().setVisible(false);
+                                                                mDriverList.get(finalI).getMarker().setAlpha(0);
+                                                            }
+                                                        }catch (Exception e){
+                                                          e.printStackTrace();
                                                         }
                                                     }
 

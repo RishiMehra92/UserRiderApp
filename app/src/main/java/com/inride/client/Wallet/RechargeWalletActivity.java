@@ -182,12 +182,13 @@ public class RechargeWalletActivity extends BaseActivity {
                         rr_next.setClickable(true);
                         rr_next.setEnabled(true);
                         rr_next.setBackgroundResource(R.drawable.button_capsule);
-                        tvErrorEnterAmount.setVisibility(View.INVISIBLE);
+                        tvErrorEnterAmount.setVisibility(View.GONE);
                     }
                 }else{
                     rr_next.setClickable(false);
                     rr_next.setEnabled(false);
                     rr_next.setBackgroundResource(R.drawable.button_light_capsule);
+                    tvErrorEnterAmount.setVisibility(View.GONE);
                 }
             }
         });

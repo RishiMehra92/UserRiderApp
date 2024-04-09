@@ -726,6 +726,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 destinationLatitude   = Double.parseDouble(data.getStringExtra("drop_lat"));
                 destinationLongitude = Double.parseDouble(data.getStringExtra("drop_long"));
                 tvDropLoc.setText(sds);
+                callApiLoginAccessToken(this);
             }
         }
     }
@@ -1531,6 +1532,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 RequestETAModel mRequestETAModel = new RequestETAModel();
                 mRequestETAModel.setEngagementId(engagementID);
                 mRequestETAModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
+                mRequestETAModel.setLatitude(Preferences.get(mContext, Preferences.KEY_LATITUDE));
+                mRequestETAModel.setLongitude(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
 
 
                 addTextToTextView("API Call EngagementID: "+engagementID);

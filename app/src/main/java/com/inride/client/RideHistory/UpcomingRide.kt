@@ -25,6 +25,7 @@ data class UpcomingRide(@Expose @SerializedName("pickup_id") var engagementId:St
                         @Expose @SerializedName("vehicle_no")  val vehicle_no:String,
                         @Expose @SerializedName("color_text")  val color_text:String,
                         @Expose @SerializedName("phone_no")  val phone_no:String,
+                        @Expose @SerializedName("status_text")  val status_text:String,
                         @Expose @SerializedName("status")  val status:Int=3){
 
        fun getRideStatus(): String {

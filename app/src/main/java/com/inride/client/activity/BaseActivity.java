@@ -103,6 +103,8 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
     }
 
 
+
+
     public void errorDialog(String title, String desc) {
         isShow = true;
         final Dialog dialog = new Dialog(this);

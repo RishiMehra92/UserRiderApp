@@ -12,10 +12,12 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -72,7 +74,7 @@ public class RideDetailActivity extends BaseActivity {
     TextView tvPickup2,textPickupTime,tvDropLoc,textDropTime;
     LottieAnimationView pdLoading;
     private ApiInterface apiInterface;
-    String engagementID,status;
+    String engagementID,status,invoiceURL;
     LinearLayout ll_PaymentModeView;
     SupportMapFragment mMap;
     RelativeLayout rr_main;
@@ -81,6 +83,7 @@ public class RideDetailActivity extends BaseActivity {
     Context mContext = this;
     RecyclerView rr_payment_structure;
     PaymentTypeAdapter adapter;
+    LinearLayout llInvoice;
 
     ArrayList<Payment> paymentTypeList = new ArrayList<>();
     @Override
@@ -88,6 +91,7 @@ public class RideDetailActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_ride_detail);
+        llInvoice =  findViewById(R.id.llInvoice);
         img_ViewProfileImage =  findViewById(R.id.img_ViewProfileImage);
         textViewEndRideDriverName = (TextView) findViewById(R.id.textViewEndRideDriverName);
         textViewDetailsValue = (TextView)  findViewById(R.id.textViewDetailsValue);
@@ -109,6 +113,25 @@ public class RideDetailActivity extends BaseActivity {
         Intent in = getIntent();
         engagementID = String.valueOf(in.getIntExtra("E_id",0));
         status = String.valueOf(in.getStringExtra("status"));
+        if(status.equals("3")){
+
+            llInvoice.setVisibility(View.VISIBLE);
+        }else{
+            llInvoice.setVisibility(View.GONE);
+        }
+
+        TextView btnInvoice = findViewById(R.id.btnInvoice);
+        btnInvoice.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(invoiceURL != null){
+                    Intent browserIntent = new Intent(Intent.ACTION_VIEW);
+                    browserIntent.setData(Uri.parse(invoiceURL));
+                    startActivity(browserIntent);
+                }
+            }
+        });
+
 
         mMap = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.mapLite);
@@ -275,6 +298,7 @@ public class RideDetailActivity extends BaseActivity {
                             String pickuplong = String.valueOf(response.body().getData().getPickupLongitude());
                             String dropAdd =  response.body().getData().getDropAddress();
                             String dropTime =  response.body().getData().getDrop_time()+"";
+                            invoiceURL = response.body().getData().getInvoice_url();
 
                             double droplat =  response.body().getData().getDropLatitude() ;
                             double droplong =  response.body().getData().getDropLongitude() ;

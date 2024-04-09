@@ -133,7 +133,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		tvToolbarTitle.setText(pickup_time);
 
 
-		textViewEndRideDriverName.setText("InRide("+vehical_type+") - "+fare+" "+Preferences.get(mContext,Preferences.CURRENCY));
+		textViewEndRideDriverName.setText("InRide("+status+") - "+fare+" "+Preferences.get(mContext,Preferences.CURRENCY));
 
 		if(status.equals("Ride Scheduled")){
  			text_cancelRide.setClickable(true);
@@ -142,16 +142,23 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 			text_cancelRide.setTextColor(getResources().getColor(R.color.theme_red_color));
 			textViewDetailsValue.setVisibility(View.VISIBLE);
 			imgCall.setVisibility(View.GONE);
-		}
-		else{
- 			text_cancelRide.setClickable(false);
+		}else if(status.equals("Cancelled")){
+			text_cancelRide.setClickable(false);
 			text_cancelRide.setEnabled(false);
 			text_cancelRide.setText(status);
 			text_cancelRide.setTextColor(getResources().getColor(R.color.grey_dark));
+			textViewDetailsValue.setVisibility(View.VISIBLE);
+			imgCall.setVisibility(View.GONE);
+		}
+		else{
+			text_cancelRide.setClickable(true);
+			text_cancelRide.setEnabled(true);
+			text_cancelRide.setText("Cancel Ride");
 			textViewDetailsValue.setText(driverName+" - "+color_text+"\n"+vehicle_no);
 			textViewDetailsValue.setVisibility(View.VISIBLE);
 			imgCall.setVisibility(View.VISIBLE);
 		}
+
 
 
 		//	new RideTransactionsActivity().CardView_Tab.setVisibility(View.GONE);

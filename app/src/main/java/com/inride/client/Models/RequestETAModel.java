@@ -18,10 +18,34 @@ public class RequestETAModel {
     @Expose
     private String driver_id;
 
+    @SerializedName("latitude")
+    @Expose
+    private String latitude;
+
+    @SerializedName("longitude")
+    @Expose
+    private String longitude;
+
+
     @SerializedName("is_ror")
     @Expose
     private String isRoR = "0";
 
+    public String getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(String latitude) {
+        this.latitude = latitude;
+    }
+
+    public String getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(String longitude) {
+        this.longitude = longitude;
+    }
 
     private String locale;
 

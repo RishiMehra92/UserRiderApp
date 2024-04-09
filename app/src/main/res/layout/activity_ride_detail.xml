@@ -475,6 +475,43 @@
                                     </RelativeLayout>
 
                                 </LinearLayout>
+
+
+
+
+                                <LinearLayout
+                                    android:id="@+id/llInvoice"
+                                    android:layout_marginStart="@dimen/_20sdp"
+                                    android:layout_marginEnd="@dimen/_20sdp"
+                                    android:layout_marginTop="@dimen/_20sdp"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layoutDirection="locale"
+                                        android:id="@+id/btnInvoice"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginStart="@dimen/_20sdp"
+                                        android:layout_marginEnd="@dimen/_20sdp"
+                                        android:layout_weight="1"
+                                        android:clickable="true"
+                                        android:background="@drawable/button_capsule_gray_light"
+                                        android:fontFamily="@font/ubermovetextbold"
+                                        android:gravity="center"
+                                        android:paddingTop="@dimen/_13sdp"
+                                        android:paddingBottom="@dimen/_13sdp"
+                                        android:text="@string/get_invoice"
+                                        android:textColor="@color/pink_new"
+                                        android:textSize="@dimen/_16sdp"
+                                        android:visibility="visible" />
+
+
+                                </LinearLayout>
+
+
+
                             </LinearLayout>
 
 

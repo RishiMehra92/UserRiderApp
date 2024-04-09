@@ -234,8 +234,8 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         pdLoading =   findViewById(R.id.pdLoading);
         imageViewBack = findViewById(R.id.rr_backView);
 
-        if(!Preferences.get(mContext,Preferences.USER_PHONE).equals("")){
-            editTextPhoneNumber.setText(""+Preferences.get(mContext,Preferences.USER_PHONE));
+        if(!Preferences.get(mContext,Preferences.USER_MOBILE).equals("")){
+            editTextPhoneNumber.setText(""+Preferences.get(mContext,Preferences.USER_MOBILE));
             editTextPhoneNumber.setSelection(editTextPhoneNumber.getText().length());
         }
 
@@ -480,6 +480,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             btnPhoneLogin.setClickable(true);
 
                         }
+
 
                     }
                     @Override

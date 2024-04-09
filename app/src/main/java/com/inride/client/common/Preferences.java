@@ -122,7 +122,7 @@ public class Preferences {
 
         String COUNTRY_FLAG =  Preferences.get(mContext,Preferences.COUNTRY_FLAG);
         String COUNTRY_CODE = Preferences.get(mContext,Preferences.COUNTRY_CODE);
-        String MOBILE_NUMBER = Preferences.get(mContext,Preferences.USER_PHONE);
+        String MOBILE_NUMBER = Preferences.get(mContext,Preferences.USER_MOBILE);
 
         sp = mContext.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE);
         SharedPreferences.Editor edit = sp.edit();
@@ -131,7 +131,7 @@ public class Preferences {
 
         Preferences.save(mContext,Preferences.COUNTRY_FLAG,COUNTRY_FLAG);
         Preferences.save(mContext,Preferences.COUNTRY_CODE,COUNTRY_CODE);
-        Preferences.save(mContext,Preferences.USER_PHONE,MOBILE_NUMBER);
+        Preferences.save(mContext,Preferences.USER_MOBILE,MOBILE_NUMBER);
 
     }
 

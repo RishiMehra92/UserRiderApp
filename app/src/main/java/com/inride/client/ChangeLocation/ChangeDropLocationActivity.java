@@ -321,13 +321,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
                         JSONObject jObj = new JSONObject(successResponse);
                         int   flag = jObj.getInt("flag");
                         if (flag==200){
-                            Intent in = new Intent();
-                            in.putExtra("loc",description);
-                            in.putExtra("drop_lat",drop_lat);
-                            in.putExtra("drop_long",drop_long);
-
-                            setResult(101,in);
-                            finish();
+                            fareUpdatedDialog(jObj.getString("message"),description,drop_lat,drop_long);
                         }
                         else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
@@ -361,6 +355,34 @@ public class ChangeDropLocationActivity extends BaseActivity {
 
 
     }
+
+    public void fareUpdatedDialog(String msg,String description,String  drop_lat,String drop_long) {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_change_location);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
+        tvCancelRequestMessage.setText(msg);
+
+
+        TextView brnOK = dialog.findViewById(R.id.brnOK);
+        brnOK.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                Intent in = new Intent();
+                in.putExtra("loc",description);
+                in.putExtra("drop_lat",drop_lat);
+                in.putExtra("drop_long",drop_long);
+                setResult(101,in);
+                finish();
+            }
+        });
+        dialog.show();
+    }
+
+
 
     public void setSourceTextFromAdapter(String source, String sourceType){
         if(sourceType.equals("source")){

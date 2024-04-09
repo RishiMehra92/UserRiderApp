@@ -1547,4 +1547,5 @@
     <string name="are_you_sure_you_want_to_cancel">Are you sure you want to cancel?</string>
 
     <string name="update">Update</string>
+    <string name="get_invoice">Get Invoice</string>
 </resources>

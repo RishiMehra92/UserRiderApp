@@ -868,28 +868,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 isDriverListShow = false;
 
                                 runOnUiThread(() -> getMoreOfferDialog() );
-
-
                             }
 
                         }
                     });
 
-
-
-
-                  /*  isGetMoreDriverVisible = isGetMoreDriverVisible + 1;
-                    if(isGetMoreDriverVisible > 30){
-                        if(driverListDialog != null){
-                            //callCancelRequest(3);
-                            clearAllNotification();
-                            cancelDriverETATime();
-                            driverListDialog.dismiss();
-                            isDriverListShow = false;
-                            runOnUiThread(() -> getMoreOfferDialog() );
-
-                        }
-                    }*/
 
                 }else{
                     runOnUiThread(new Runnable() {
@@ -902,8 +885,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         }
                     });
                     if(rideRequestDriverLists != null && rideRequestDriverLists.size()>0){
-
-
                         for (int i=0;i<rideRequestDriverLists.size();i++){
                             int finalProgress = rideRequestDriverLists.get(i).getDriverTimer() - 1;
                             rideRequestDriverLists.get(i).setDriverTimer(finalProgress);
@@ -990,7 +971,47 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
 
 
+    public void callCancelRequestMissed() {
+        clearAllNotification();
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                HashMap<String, String> params = new HashMap<>();
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("os_version", MyApplication.getInstance().osVersion());
+                params.put("latitude", "" + lat);
+                params.put("longitude", "" + longt);
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("login_type", "0");
+                params.put("is_missed", "true");
+                params.put("session_id", sessionId + "");
+                params.put("cancellation_reasons",  "changed the plan");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("OTPparams", "" + new JSONObject(params));
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<JsonObject> resultCall = apiInterface.cancleRequestBid(params);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        t.printStackTrace();
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
     public void getMoreOfferDialog(){
+        callCancelRequestMissed();
         //   rr_dimmerImage.setVisibility(View.VISIBLE);
         relative.setVisibility(View.GONE);
         final Handler handler = new Handler(Looper.getMainLooper());
@@ -1001,7 +1022,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     mMap.setPadding(150, 290, 150, 920);
                     Log.e("Google-Animater", "11");
                     mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
-
                 }
             }
         }, 5000);
@@ -1291,28 +1311,26 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         JSONObject jObj = null;
 
                         try {
+                            if(response != null && response.body() != null){
+                                jObj = new JSONObject(response.body().toString());
+                                int flag = jObj.getInt("flag");
 
-                            jObj = new JSONObject(response.body().toString());
-                            int flag = jObj.getInt("flag");
+                                if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                        flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                            if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                                    Utils.logoutUser(mContext, StartBidActivity.this);
+                                }
+                                else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
-                                Utils.logoutUser(mContext, StartBidActivity.this);
-                            }
-                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                                if (!isDialodShow()){
-                                    somethingWentWrongDialog();
+                                    if (!isDialodShow()){
+                                        somethingWentWrongDialog();
+                                    }
                                 }
                             }
-
                         } catch (JSONException e) {
-                            throw new RuntimeException(e);
+                            //throw new RuntimeException(e);
+                            e.printStackTrace();
                         }
-
-
-
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
@@ -1981,6 +1999,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                         EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
                                         EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
                                         EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+                                    cancelDriverETATime();
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
                                     Intent i  = new Intent(mContext,ArrvingDriverActivity.class);
                                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
@@ -1990,6 +2009,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                     rideRequestDriverLists.clear();
 
                                 }else{
+                                    cancelDriverETATime();
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                     new Handler().postDelayed(() -> {
                                         Intent intent = new Intent(mContext, HomeActivity.class);
@@ -2002,6 +2022,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             }else if(response.body()!= null &&
                                     response.body().getFlag() == 134){
 
+                                cancelDriverETATime();
                                 Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                 LastRide lastRide = response.body().getLastRide();
                                 String mLastRideData = gson.toJson(lastRide);
@@ -2015,6 +2036,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
                             }
                             else{
+                                cancelDriverETATime();
                                 Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                 new Handler().postDelayed(() -> {
                                     Intent intent = new Intent(mContext, HomeActivity.class);
@@ -2027,6 +2049,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         }
                         else if(response.body()!= null &&
                                 response.body().getFlag() == 134){
+                            cancelDriverETATime();
                             Gson gson = new Gson();
                             Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                             LastRide lastRide = response.body().getLastRide();
@@ -2040,6 +2063,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
                         }
                         else if(response.body().getFlag()==101 || response.body().getFlag()==401){
+                            cancelDriverETATime();
                             Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
                             Intent intent = new Intent(mContext,ChooseLoginActivity.class);
                             intent.putExtra("no_anim", "yes");

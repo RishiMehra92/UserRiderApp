@@ -119,8 +119,19 @@ private String historyIcon;
 @SerializedName("month")
 @Expose
 private String month;
+    @SerializedName("invoice_url")
+    @Expose
+    private String invoice_url;
 
-public Integer getEngagementId() {
+    public String getInvoice_url() {
+        return invoice_url;
+    }
+
+    public void setInvoice_url(String invoice_url) {
+        this.invoice_url = invoice_url;
+    }
+
+    public Integer getEngagementId() {
 return engagementId;
 }
 
