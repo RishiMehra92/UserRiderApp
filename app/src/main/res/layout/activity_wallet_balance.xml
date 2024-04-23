@@ -467,7 +467,6 @@
                 android:id="@+id/imageViewSep"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:visibility="gone"
                 android:layout_below="@+id/ll_recharge"
                 android:layout_marginTop="@dimen/_12sdp"
                 android:background="@color/greyview" />
@@ -475,51 +474,71 @@
 
             <LinearLayout
                 android:id="@+id/ll_cash"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:visibility="gone"
                 android:layout_below="@+id/imageViewSep"
+                android:orientation="vertical"
                 android:layout_marginTop="@dimen/_12sdp"
-                android:orientation="horizontal">
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
-                <ImageView
-                    android:layout_width="25dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center_vertical"
-                    android:background="@drawable/icon_cash"
-                    android:scaleType="centerInside" />
-
-                <TextView
-                    android:id="@+id/text_Cash"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_marginStart="10dp"
-                    android:fontFamily="@font/ubermovetextregular"
-                    android:layoutDirection="locale"
-                    android:maxLines="1"
-                    android:singleLine="true"
-                    android:text="@string/cash"
-                    android:textColor="@color/black"
-                    android:textSize="18dp" />
-
-                <RelativeLayout
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="40dp"
+                    android:visibility="visible"
+                    android:orientation="horizontal">
 
                     <ImageView
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true"
-                        android:background="@drawable/baseline_keyboard_arrow_right_24"
+                        android:layout_width="25dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center_vertical"
+                        android:background="@drawable/icon_cash"
                         android:scaleType="centerInside" />
 
+                    <TextView
+                        android:id="@+id/text_Cash"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="10dp"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:layoutDirection="locale"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        android:text="@string/cash_or_wallet"
+                        android:textColor="@color/black"
+                        android:textSize="18dp" />
 
-                </RelativeLayout>
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
 
+                        <RadioButton
+                            android:id="@+id/radioCash"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:checked="true"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:scaleType="centerInside" />
+
+
+                    </RelativeLayout>
+
+
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="@dimen/_9sdp"
+                    android:textColor="@color/grey_dark"
+                    android:layout_marginStart="@dimen/_20sdp"
+                    android:layout_marginEnd="@dimen/_10sdp"
+                    android:text="@string/if_your_wallet_have_sufficient_balance_it_will_be_charged_first">
+
+                </TextView>
 
             </LinearLayout>
+
 
             <ImageView
                 android:id="@+id/imageViewSep1"

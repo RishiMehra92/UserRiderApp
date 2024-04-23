@@ -253,6 +253,7 @@
 
     <string name="paytm">Paytm</string>
     <string name="cash">Cash</string>
+    <string name="cash_or_wallet">Cash or Wallet</string>
     <string name="mpesa">MPESA</string>
     <string name="jugnoo_cash">%s Cash</string>
     <string name="add_cash">ADD CASH</string>
@@ -1548,4 +1549,5 @@
 
     <string name="update">Update</string>
     <string name="get_invoice">Get Invoice</string>
+	<string name="if_your_wallet_have_sufficient_balance_it_will_be_charged_first">If your wallet have sufficient balance, it will be charged first.</string>
 </resources>

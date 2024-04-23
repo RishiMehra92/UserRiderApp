@@ -131,33 +131,36 @@ public class PromotionActivity extends BaseActivity {
                     @Override
                     public void onResponse(Call<PromotionModel> call, Response<PromotionModel> response) {
                         pdLoading.setVisibility(View.GONE);
-                        if(response.body().getFlag() == 140){
+                        if(response.body().getFlag() != null) {
 
-                            if(response.body().getPromotions() != null && response.body().getPromotions().size()>0) {
-                                llNoPromotion.setVisibility(View.GONE);
-                                llPromotionList.setVisibility(View.VISIBLE);
-                                PromotionListAdapter promotionListAdapter = new PromotionListAdapter(response.body().getPromotions(),mContext);
-                                recyclerPromotion.setAdapter(promotionListAdapter);
-                            }else{
+                            if (response.body().getFlag() == 140) {
+                                if (response.body().getPromotions() != null && response.body().getPromotions().size() > 0) {
+                                    llNoPromotion.setVisibility(View.GONE);
+                                    llPromotionList.setVisibility(View.VISIBLE);
+                                    PromotionListAdapter promotionListAdapter = new PromotionListAdapter(response.body().getPromotions(), mContext);
+                                    recyclerPromotion.setAdapter(promotionListAdapter);
+                                } else {
+                                    llPromotionList.setVisibility(View.GONE);
+                                    llNoPromotion.setVisibility(View.VISIBLE);
+                                }
+
+                            } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
+
+                                com.inride.client.Utils.Utils.logoutUser(mContext, PromotionActivity.this);
+
+                            } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+
+                                somethingWentWrongDialog();
+                            } else {
                                 llPromotionList.setVisibility(View.GONE);
                                 llNoPromotion.setVisibility(View.VISIBLE);
+                                Toast.makeText(mContext, getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
                             }
-
-                        }
-                        else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-
-                            com.inride.client.Utils.Utils.logoutUser(mContext, PromotionActivity.this);
-
-                        }
-                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
-                            somethingWentWrongDialog();
-                        }
-                        else{
+                        }else{
                             llPromotionList.setVisibility(View.GONE);
                             llNoPromotion.setVisibility(View.VISIBLE);
-                            Toast.makeText(mContext,   getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(mContext, getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
                         }
                     }
                     @Override

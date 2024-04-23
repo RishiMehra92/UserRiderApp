@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.text.Editable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -28,10 +29,17 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.inride.client.HomeUtil;
+import com.inride.client.Models.EngagementStatus;
+import com.inride.client.Models.RideResponse.LastEngagementInfo;
+import com.inride.client.Models.RideResponse.LastRide;
+import com.inride.client.Models.RideResponse.RideStatusResponse;
+import com.inride.client.Models.isInRide.IsInRideModel;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.settingModel.BiddingText;
+import com.inride.client.Models.verifyOTP.SESSION_TEXT;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
+import com.inride.client.Utils.Utils;
 import com.inride.client.common.Preferences;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.receiver.MyInternetReceiver;
@@ -41,9 +49,12 @@ import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.squareup.picasso.Picasso;
 
+import org.greenrobot.eventbus.EventBus;
 import org.json.JSONObject;
 
 import java.util.HashMap;
+import java.util.Timer;
+import java.util.TimerTask;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -66,6 +77,8 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
     ImageView image_banner;
+    TextView txtfare;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -90,6 +103,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
 
         showBottomSheetDialog2(regionObj, mCurrency);
 
+        txtfare = findViewById(R.id.txtfare);
         image_banner = findViewById(R.id.image_banner);
         pdLoading_view = findViewById(R.id.pdLoading_view);
         String getBanner_image = regionObj.getBanner_image();
@@ -106,6 +120,14 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                     .placeholder(R.color.grey_light_text)
                     .into(image_banner);
         }
+
+        if(!Preferences.get(mContext,Preferences.KEY_SESSION_TEXT).equals("")) {
+            Gson gsonsession = new GsonBuilder().create();
+            SESSION_TEXT session_text = gsonsession.fromJson(Preferences.get(mContext, Preferences.KEY_SESSION_TEXT), new TypeToken<SESSION_TEXT>() {
+            }.getType());
+            txtfare.setText(session_text.getOFFER_YOUR_FARE());
+        }
+
     }
 
     public void showKeyboard(final EditText ettext){
@@ -188,6 +210,8 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
             @Override
             public void onClick(View view) {
                 if(!etOfferPrice.getText().toString().equals("")){
+                    Utils.hideKeyboard(OfferYourFareActivity.this);
+
                     buttonConfirmRequest.setVisibility(View.GONE);
                     tvLoading.setVisibility(View.VISIBLE);
                     pdLoading_view.setVisibility(View.VISIBLE);
@@ -385,6 +409,239 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
 
         }else{
 
+        }
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        String blackListApi = Preferences.get(mContext,Preferences.KEY_BLACKLIST_API);
+        if(!blackListApi.contains("isIn_ride")){
+            checkDriveStatusTimerStart();
+        }
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        cancelDriveStatusETATime();
+    }
+
+
+    Timer checkDriveStatusTimer;
+    TimerTask checkDriveStatusTimerTaskETA;
+    public void checkDriveStatusTimerStart() {
+        String timer = Preferences.get(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER);
+        int initialTimer = Integer.valueOf(timer);
+        try {
+            checkDriveStatusTimer = new Timer();
+            checkDriveStatusTimerTaskETA = new TimerTask() {
+                @Override
+                public void run() {
+                    try {
+                        callCheckStatus();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            };
+            checkDriveStatusTimer.scheduleAtFixedRate(checkDriveStatusTimerTaskETA, initialTimer, initialTimer);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void cancelDriveStatusETATime() {
+        try {
+            if (checkDriveStatusTimerTaskETA != null) {
+                checkDriveStatusTimerTaskETA.cancel();
+                checkDriveStatusTimerTaskETA = null;
+            }
+            if (checkDriveStatusTimer != null) {
+                checkDriveStatusTimer.cancel();
+                checkDriveStatusTimer.purge();
+                checkDriveStatusTimer = null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void callCheckStatus()  {
+        Log.w("callCheckStatusAPI", "callCheckStatus");
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE) + "");
+                params.put("longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE) + "");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+
+                Call<IsInRideModel> resultCall = apiInterface.isInRide(params);
+                resultCall.enqueue(new Callback<IsInRideModel>() {
+                    @Override
+                    public void onResponse(Call<IsInRideModel> call, Response<IsInRideModel> response) {
+                        try {
+                            if (response.body().getFlag() == 200) {
+                                if(response.body().getData().getIsInRide()){
+                                    callApiLoginAccessToken();
+                                }
+                            } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
+
+                                com.inride.client.Utils.Utils.logoutUser(mContext, OfferYourFareActivity.this);
+                            } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                if (!isDialodShow()) {
+                                    somethingWentWrongDialog();
+                                }
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<IsInRideModel> call, Throwable t) {
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void callApiLoginAccessToken() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                HashMap<String, String> params = new HashMap<>();
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("device_name", MyApplication.getInstance().deviceName());
+                params.put("os_version", MyApplication.getInstance().osVersion());
+                params.put("country", MyApplication.getInstance().country());
+                params.put("latitude", "" + lat);
+                params.put("longitude", "" + longt);
+                // params.put("client_id", Config.getAutosClientId());
+                params.put("login_type", "0");
+                //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("OTPparams", "" + new JSONObject(params));
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<RideStatusResponse> resultCall = apiInterface.getUserCurrentStatus(params);
+                resultCall.enqueue(new Callback<RideStatusResponse>() {
+                    @Override
+                    public void onResponse(Call<RideStatusResponse> call, Response<RideStatusResponse> response) {
+                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body().getFlag()) {
+
+                            Gson gson = new Gson();
+                            String successResponse = gson.toJson(response.body());
+                            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
+                            if(response.body().getLastEngagementInfo()!= null &&
+                                    (response.body().getFlag() == 132 || response.body().getFlag() == 105) ){
+                                LastEngagementInfo lastEngagementInfo = response.body().getLastEngagementInfo().get(0);
+                                String mLastEngagmentData = gson.toJson(lastEngagementInfo);
+
+                                if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                        EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                        EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+
+                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
+                                    Intent i  = new Intent(mContext,ArrvingDriverActivity.class);
+                                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    startActivity(i);
+                                }else{
+
+                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                    new Handler().postDelayed(() -> {
+                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(intent);
+
+                                    },1000);
+                                }
+                            }
+                            else if(response.body()!= null &&
+                                    response.body().getFlag() == 134){
+
+
+                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                LastRide lastRide = response.body().getLastRide();
+                                String mLastRideData = gson.toJson(lastRide);
+                                Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+
+                                ArrvingDriverActivity.cancelETATime();
+                                Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(intent);
+
+                            }
+                            else{
+
+                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                new Handler().postDelayed(() -> {
+                                    Intent intent = new Intent(mContext, HomeActivity.class);
+                                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    startActivity(intent);
+                                },1000);
+                            }
+
+                        }
+                        else if(response.body()!= null &&
+                                response.body().getFlag() == 134){
+
+                            Gson gson = new Gson();
+                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                            LastRide lastRide = response.body().getLastRide();
+                            String mLastRideData = gson.toJson(lastRide);
+                            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+                            ArrvingDriverActivity.cancelETATime();
+                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+
+                        }
+                        else if(response.body().getFlag()==101 || response.body().getFlag()==401){
+
+                            Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+                            intent.putExtra("no_anim", "yes");
+                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            mContext.startActivity(intent);
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<RideStatusResponse> call, Throwable t) {
+                        t.printStackTrace();
+                        //	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 

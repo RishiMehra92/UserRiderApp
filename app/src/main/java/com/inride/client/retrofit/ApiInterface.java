@@ -24,6 +24,7 @@ import com.inride.client.Models.TicketResponse;
 import com.inride.client.Models.driveNearby.NearDriverModel;
 import com.inride.client.Models.fetchaddress.FetchAddress;
 import com.inride.client.Models.hometab.HomeTabListModel;
+import com.inride.client.Models.isInRide.IsInRideModel;
 import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.rideHistory.RideHistoryModel;
 import com.inride.client.Models.ridedetails.RideHistoryDetails;
@@ -388,5 +389,11 @@ public interface ApiInterface {
     @FormUrlEncoded
     @POST("/insert_pickup_schedule")
     Call<ScheduleNewModel> scheduleNewRide(@FieldMap Map<String, String> params);
+
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/isIn_ride")
+    Call<IsInRideModel> isInRide(@FieldMap Map<String, String> params);
+
 
 }

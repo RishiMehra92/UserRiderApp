@@ -239,6 +239,7 @@
 
     <string name="paytm">Paytm</string>
     <string name="cash">نقداً</string>
+    <string name="cash_or_wallet">الدفع نقدا أو المحفظة</string>
     <string name="mpesa">MPESA</string>
     <string name="jugnoo_cash"> %s محفظة</string>
     <string name="add_cash">إضافة اموال نقدية</string>
@@ -1383,4 +1384,6 @@
     <string name="we_re_finding_your_nearest_driver">We\'re finding your nearest driver.</string>
     <string name="are_you_sure_you_want_to_cancel">Are you sure you want to cancel?</string>
     <string name="update">Update</string>
+    <string name="if_your_wallet_have_sufficient_balance_it_will_be_charged_first">إذا كان في محفظتك رصيد كافٍ ، سيتم تحصيلها أولاً</string>
+
 </resources>

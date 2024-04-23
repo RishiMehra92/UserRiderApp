@@ -19,6 +19,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.RadioButton;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -70,6 +71,8 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
     TextView txt_ViewTransaction;
     private BroadcastReceiver mReciever = null;
     Dialog dialogOffer;
+    Boolean isFromWhereTo = false;
+    RadioButton radioCash;
 
     ArrayList<TestCardSaveModel> testCards= new ArrayList<>();
     public void broadcastIntent() {
@@ -98,6 +101,8 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         tvToolbarTitle.setVisibility(View.VISIBLE);
         tvToolbarTitle.setText(mContext.getString(R.string.payments));
 
+        radioCash = findViewById(R.id.radioCash);
+        ll_cash = findViewById(R.id.ll_cash);
         rr_backView = findViewById(R.id.rr_backView);
         llAddFund = findViewById(R.id.llAddFund);
         recyclerView = findViewById(R.id.cardRecycler);
@@ -111,6 +116,8 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         ll_recharge = findViewById(R.id.ll_recharge);
         pdLoading = (ProgressBar) findViewById(R.id.pdLoading);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+        isFromWhereTo = getIntent().getBooleanExtra("isFromWhereTo",false);
         rr_backView.setOnClickListener(new OnClickListener() {
 
             @Override
@@ -131,6 +138,15 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
             public void onClick(View v) {
                 Intent in = new Intent(WalletBalanceActivity.this,AddCardsActivity.class);
                 startActivity(in);
+            }
+        });
+
+        ll_cash.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(isFromWhereTo){
+                    finish();
+                }
             }
         });
 

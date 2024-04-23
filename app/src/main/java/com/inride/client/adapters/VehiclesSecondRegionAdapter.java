@@ -113,8 +113,11 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
         holder.tvSeatsValue.setText(" "+region.getMaxPeople()+""+mContext.getString(R.string.seats));
 
 
-        int fare = (int)Math.round(region.getFare());
-        holder.tvVehicleFare.setText(currency+" "+fare+"");
+        if(region.getFare() != null){
+            int fare = (int)Math.round(region.getFare());
+            holder.tvVehicleFare.setText(currency+" "+fare+"");
+        }
+
 
         if (!isScheduleON) {
             if (region.isSelected()) {

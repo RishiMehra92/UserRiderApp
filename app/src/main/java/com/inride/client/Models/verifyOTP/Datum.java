@@ -8,9 +8,6 @@ import java.util.List;
 
 public class Datum {
 
-
-
-
     @SerializedName("is_socket")
     @Expose
     private Boolean is_socket = false;
@@ -141,6 +138,11 @@ public class Datum {
     @Expose
     private List<MapPriority> mapPriority;
 
+
+    @SerializedName("APP_TEXT")
+    @Expose
+    private APP_TEXT APP_TEXT;
+
     @SerializedName("reverseApiPriority")
     @Expose
     private List<ReverseApiPriority> reverseApiPriority;
@@ -149,6 +151,30 @@ public class Datum {
     @Expose
     private String googleKey;
 
+    @SerializedName("update_customer_ride_location_timer")
+    @Expose
+    private String update_customer_ride_location_timer;
+
+    @SerializedName("blackListAPI")
+    @Expose
+    private List<String> blackListAPI;
+
+
+    public List<String> getBlackListAPI() {
+        return blackListAPI;
+    }
+
+    public void setBlackListAPI(List<String> blackListAPI) {
+        this.blackListAPI = blackListAPI;
+    }
+
+    public String getUpdate_customer_ride_location_timer() {
+        return update_customer_ride_location_timer;
+    }
+
+    public void setUpdate_customer_ride_location_timer(String update_customer_ride_location_timer) {
+        this.update_customer_ride_location_timer = update_customer_ride_location_timer;
+    }
 
     public List<ReverseApiPriority> getReverseApiPriority() {
         return reverseApiPriority;
@@ -258,6 +284,13 @@ public class Datum {
         this.emailVerificationStatus = emailVerificationStatus;
     }
 
+    public com.inride.client.Models.verifyOTP.APP_TEXT getAPP_TEXT() {
+        return APP_TEXT;
+    }
+
+    public void setAPP_TEXT(com.inride.client.Models.verifyOTP.APP_TEXT APP_TEXT) {
+        this.APP_TEXT = APP_TEXT;
+    }
 
     public String getAccessToken() {
         return accessToken;

@@ -73,7 +73,7 @@ public class RideTransactionsActivity extends BaseActivity {
         });
         Intent in = getIntent();
         String type  = in.getStringExtra("type");
-        if (type.equals("2")){
+        if (type!=null && type.equals("2")){
             isRecentRideClick =false;
             ll_scheduleRide.setBackgroundResource(R.drawable.button_tab_bg);
             ll_recentRide.setBackground(null);

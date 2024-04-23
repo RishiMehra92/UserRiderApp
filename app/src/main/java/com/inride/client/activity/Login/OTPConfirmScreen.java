@@ -35,8 +35,10 @@ import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.LoginResponse;
 import com.inride.client.Models.verifyOTP.LastEngagementInfo;
 import com.inride.client.Models.verifyOTP.LastRide;
+import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
+import com.inride.client.Models.verifyOTP.SESSION_TEXT;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
@@ -365,7 +367,16 @@ public class OTPConfirmScreen extends BaseActivity {
                                 String google_key = response.body().getData().getGoogleKey();
                                 Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,google_key);
 
+                                String update_customer_ride_location_timer = response.body().getData().getUpdate_customer_ride_location_timer();
+                                Preferences.save(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER,update_customer_ride_location_timer);
 
+                                String blackListString = "";
+                                for (String s : response.body().getData().getBlackListAPI())
+                                {
+                                    blackListString += s + ",";
+                                }
+
+                                Preferences.save(mContext, Preferences.KEY_BLACKLIST_API,blackListString);
 
                                 if (response.body().getData().getMapPriority()!=null){
                                     ArrayList<MapPriority>mapPriorities = new ArrayList<>();
@@ -376,6 +387,22 @@ public class OTPConfirmScreen extends BaseActivity {
                                     Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, mapPrioritiesJson);
                                 }else {
                                     Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, "");
+                                }
+
+                                if (response.body().getData().getAPP_TEXT() != null) {
+                                    SESSION_TEXT session_text = response.body().getData().getAPP_TEXT().getSession_text();
+                                    String mSessionText = gson.toJson(session_text);
+                                    Log.i("mSessionText-", mSessionText);
+                                    Preferences.save(mContext, Preferences.KEY_SESSION_TEXT, mSessionText);
+
+                                    MORE_OFFER more_offer = response.body().getData().getAPP_TEXT().getMore_offer();
+                                    String mMoreOffer = gson.toJson(more_offer);
+                                    Log.i("mMoreOffer-", mMoreOffer);
+                                    Preferences.save(mContext, Preferences.KEY_MORE_OFFER, mMoreOffer);
+
+
+                                } else {
+                                    Preferences.save(mContext, Preferences.KEY_MORE_OFFER, "");
                                 }
 
                                 if (response.body().getData().getReverseApiPriority()!=null){

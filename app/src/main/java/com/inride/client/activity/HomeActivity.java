@@ -125,6 +125,10 @@ import com.inride.client.Account.AccountActivity;
 import com.inride.client.ChangeLocation.GoogleMapEditLocationAutocompleteAdapter;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
+import com.inride.client.Models.EngagementStatus;
+import com.inride.client.Models.RideResponse.LastEngagementInfo;
+import com.inride.client.Models.RideResponse.LastRide;
+import com.inride.client.Models.RideResponse.RideStatusResponse;
 import com.inride.client.Models.driveNearby.AnimationCarUtils;
 import com.inride.client.Models.driveNearby.MapUtils;
 import com.inride.client.Models.fetchaddress.FetchAddress;
@@ -133,6 +137,7 @@ import com.inride.client.Models.fetchaddress.SavedAddress;
 import com.inride.client.Models.hometab.Datum;
 import com.inride.client.Models.hometab.HomeTabListModel;
 import com.inride.client.Models.hometab.MessageEvent;
+import com.inride.client.Models.isInRide.IsInRideModel;
 import com.inride.client.Models.regionfare.Driver;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.regionfare.RegionFareModel;
@@ -3009,6 +3014,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         } catch (Exception e) {
             e.printStackTrace();
         }
+        cancelDriveStatusETATime();
     }
 
 
@@ -3066,7 +3072,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         } else{
             txt_TextUserName.setVisibility(View.GONE);
         }
-        if(!"".equalsIgnoreCase(userImage)) {
+        if(!"".equalsIgnoreCase(userImage) && userImage!=null) {
             Picasso.get()
                     .load(userImage)
                     .error(R.drawable.ic_driver)
@@ -4111,6 +4117,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         super.onStart();
         EventBus.getDefault().register(this);
         findDriverETATimerStart();
+        String blackListApi = Preferences.get(mContext,Preferences.KEY_BLACKLIST_API);
+        if(!blackListApi.contains("isIn_ride")){
+            checkDriveStatusTimerStart();
+        }
     }
 
     @Override
@@ -4142,7 +4152,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
                 tabLayout.setTabGravity(TabLayout.GRAVITY_FILL);
                 viewPager.setAdapter(viewPagerAdapter);
-                viewPager.setOffscreenPageLimit(homeTabListModel.size());
+                if(homeTabListModel.size() > 0){
+                    viewPager.setOffscreenPageLimit(homeTabListModel.size());
+                }
+
 
             }else{
 
@@ -6636,5 +6649,231 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
         return false;
     }
+
+
+    Timer checkDriveStatusTimer;
+    TimerTask checkDriveStatusTimerTaskETA;
+    public void checkDriveStatusTimerStart() {
+        String timer = Preferences.get(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER);
+        int initialTimer = Integer.valueOf(timer);
+        try {
+            checkDriveStatusTimer = new Timer();
+            checkDriveStatusTimerTaskETA = new TimerTask() {
+                @Override
+                public void run() {
+                    try {
+                        callCheckStatus();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                }
+            };
+            checkDriveStatusTimer.scheduleAtFixedRate(checkDriveStatusTimerTaskETA, initialTimer, initialTimer);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void cancelDriveStatusETATime() {
+        try {
+            if (checkDriveStatusTimerTaskETA != null) {
+                checkDriveStatusTimerTaskETA.cancel();
+                checkDriveStatusTimerTaskETA = null;
+            }
+            if (checkDriveStatusTimer != null) {
+                checkDriveStatusTimer.cancel();
+                checkDriveStatusTimer.purge();
+                checkDriveStatusTimer = null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void callCheckStatus()  {
+        Log.w("callCheckStatusAPI", "callCheckStatus");
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("latitude", currentLatitude + "");
+                params.put("longitude", currentLongitude + "");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+
+                Call<IsInRideModel> resultCall = apiInterface.isInRide(params);
+                resultCall.enqueue(new Callback<IsInRideModel>() {
+                    @Override
+                    public void onResponse(Call<IsInRideModel> call, Response<IsInRideModel> response) {
+                            try {
+                                if (response.body().getFlag() == 200) {
+                                    if(response.body().getData().getIsInRide()){
+                                        callApiLoginAccessToken();
+                                    }
+                                } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                        response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
+
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    cancelFindDriverETATime();
+                                } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                    if (!isDialodShow()) {
+                                        somethingWentWrongDialog();
+                                    }
+
+                                }
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                    }
+
+                    @Override
+                    public void onFailure(Call<IsInRideModel> call, Throwable t) {
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void callApiLoginAccessToken() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                HashMap<String, String> params = new HashMap<>();
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("device_name", MyApplication.getInstance().deviceName());
+                params.put("os_version", MyApplication.getInstance().osVersion());
+                params.put("country", MyApplication.getInstance().country());
+                params.put("latitude", "" + lat);
+                params.put("longitude", "" + longt);
+                // params.put("client_id", Config.getAutosClientId());
+                params.put("login_type", "0");
+                //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("OTPparams", "" + new JSONObject(params));
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<RideStatusResponse> resultCall = apiInterface.getUserCurrentStatus(params);
+                resultCall.enqueue(new Callback<RideStatusResponse>() {
+                    @Override
+                    public void onResponse(Call<RideStatusResponse> call, Response<RideStatusResponse> response) {
+                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body().getFlag()) {
+
+                            Gson gson = new Gson();
+                            String successResponse = gson.toJson(response.body());
+                            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
+                            if(response.body().getLastEngagementInfo()!= null &&
+                                    (response.body().getFlag() == 132 || response.body().getFlag() == 105) ){
+                                LastEngagementInfo lastEngagementInfo = response.body().getLastEngagementInfo().get(0);
+                                String mLastEngagmentData = gson.toJson(lastEngagementInfo);
+
+                                if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                        EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                        EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+                                    cancelFindDriverETATime();
+                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
+                                    Intent i  = new Intent(mContext,ArrvingDriverActivity.class);
+                                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    startActivity(i);
+                                }else{
+                                    cancelFindDriverETATime();
+                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                    new Handler().postDelayed(() -> {
+                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(intent);
+
+                                    },1000);
+                                }
+                            }
+                            else if(response.body()!= null &&
+                                    response.body().getFlag() == 134){
+
+                                cancelFindDriverETATime();
+                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                LastRide lastRide = response.body().getLastRide();
+                                String mLastRideData = gson.toJson(lastRide);
+                                Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+
+                                ArrvingDriverActivity.cancelETATime();
+                                Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(intent);
+
+                            }
+                            else{
+                                cancelFindDriverETATime();
+                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                new Handler().postDelayed(() -> {
+                                    Intent intent = new Intent(mContext, HomeActivity.class);
+                                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    startActivity(intent);
+                                },1000);
+                            }
+
+                        }
+                        else if(response.body()!= null &&
+                                response.body().getFlag() == 134){
+                            cancelFindDriverETATime();
+                            Gson gson = new Gson();
+                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                            LastRide lastRide = response.body().getLastRide();
+                            String mLastRideData = gson.toJson(lastRide);
+                            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+                            ArrvingDriverActivity.cancelETATime();
+                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+
+                        }
+                        else if(response.body().getFlag()==101 || response.body().getFlag()==401){
+                            cancelFindDriverETATime();
+                            Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+                            intent.putExtra("no_anim", "yes");
+                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            mContext.startActivity(intent);
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<RideStatusResponse> call, Throwable t) {
+                        t.printStackTrace();
+                        //	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+
+
+
+
 
 }

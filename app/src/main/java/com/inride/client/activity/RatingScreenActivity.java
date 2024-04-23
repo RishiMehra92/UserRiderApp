@@ -143,7 +143,6 @@ public class RatingScreenActivity extends BaseActivity {
                     if (0 == rating) {
                         DialogPopup.alertPopup(RatingScreenActivity.this, "", getString(R.string.we_take_your_feedback_seriously));
                     } else {
-
                         submitFeedbackToDriverAsync(rating);
                     }
                 } catch (Exception e) {
@@ -229,13 +228,14 @@ public class RatingScreenActivity extends BaseActivity {
                 if(mReasonModelList.get(i).getIteam() != null && mReasonModelList.get(i).getIteam().size()>0){
                     for (int j=0;j<mReasonModelList.get(i).getIteam().size();j++){
                         if(mReasonModelList.get(i).getIteam().get(j).isChecked()){
-                            feedbackMoreReasonItem = feedbackMoreReason+","+mReasonModelList.get(i).getIteam().get(j).getReasonText();
+                            feedbackMoreReasonItem = feedbackMoreReasonItem+","+mReasonModelList.get(i).getIteam().get(j).getReasonText();
                         }
                     }
-                    break;
                 }
             }
         }
+
+        Log.e("feedbackMoreReasonItem==",feedbackMoreReasonItem);
     }
 
     private void callGetReasonApi() {
