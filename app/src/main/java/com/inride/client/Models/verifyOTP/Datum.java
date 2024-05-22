@@ -147,6 +147,10 @@ public class Datum {
     @Expose
     private List<ReverseApiPriority> reverseApiPriority;
 
+    @SerializedName("searchPriority")
+    @Expose
+    private List<ReverseApiPriority> searchPriority;
+
     @SerializedName("google_key")
     @Expose
     private String googleKey;
@@ -274,7 +278,13 @@ public class Datum {
         this.userImage = userImage;
     }
 
+    public List<ReverseApiPriority> getSearchPriority() {
+        return searchPriority;
+    }
 
+    public void setSearchPriority(List<ReverseApiPriority> searchPriority) {
+        this.searchPriority = searchPriority;
+    }
 
     public String getEmailVerificationStatus() {
         return emailVerificationStatus;

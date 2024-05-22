@@ -5,6 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:padding="27dp"
+    android:layout_margin="@dimen/_20sdp"
     android:layoutDirection="locale"
     android:background="@drawable/logout_radious">
 
@@ -19,24 +20,193 @@
         android:textStyle="bold"
         android:gravity="center"
         android:fontFamily="@font/ubermovetextbold"
-        android:text="@string/update_fare"/>
+        android:text="@string/new_destination_fare"/>
 
-    <TextView
-        android:layoutDirection="locale"
-        android:id="@+id/tvCancelRequestMessage"
-        android:layout_width="wrap_content"
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/llll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="25dp"
+                android:layout_height="25dp"
+                android:src="@drawable/ic_source_front"
+                android:tag="mwar" />
+
+            <ImageView
+                android:layout_width="3dp"
+                android:layout_height="@dimen/_30sdp"
+                android:background="@drawable/line_source_dest"
+                android:tag="mwar" />
+
+
+            <ImageView
+                android:layout_width="25dp"
+                android:layout_height="25dp"
+                android:src="@drawable/ic_destination_front"
+                android:tag="mwar" />
+
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:id="@+id/ll_"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layoutDirection="locale"
+                android:textDirection="locale"
+                android:id="@+id/tvPickup2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/ubermovetextregular"
+                android:maxLines="1"
+                android:gravity="start"
+                android:layout_gravity="start"
+                android:textColor="@color/text_color"
+                android:textSize="@dimen/_14sdp" />
+
+
+            <TextView
+                android:layoutDirection="locale"
+                android:textDirection="locale"
+                android:id="@+id/tvDropLoc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/textPickupTime"
+                android:layout_marginTop="@dimen/_30sdp"                                android:fontFamily="@font/ubermovetextmedium"
+                android:maxLines="1"
+                android:gravity="start"
+                android:layout_gravity="start"
+                android:textColor="@color/text_color"
+                android:textSize="@dimen/_14sdp" />
+
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+
+    <View
+        android:id="@+id/vvBaseLineg"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_below="@+id/llll"
         android:layout_marginTop="15dp"
-        android:layout_gravity="center"
-        android:fontFamily="@font/ubermovetextmedium"
-        android:gravity="center"
-        android:textSize="@dimen/_13sdp"
-        android:textColor="@color/grey_icon_color"
-        android:text="@string/your_current_drop_location_will_be_change"
-        >
+        android:background="@color/grey_light_new">
 
-    </TextView>
+    </View>
 
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="@dimen/_23sdp"
+            android:layout_height="@dimen/_19sdp"
+            android:background="@drawable/icon_cash">
+
+        </ImageView>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/previous_fare"
+            android:textSize="@dimen/_14sdp"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:fontFamily="@font/ubermovetextsemibold"
+            android:textColor="@color/black">
+
+        </TextView>
+
+        <TextView
+            android:id="@+id/tvOldFare"
+            android:layout_width="wrap_content"
+            android:fontFamily="@font/ubermovetextsemibold"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_15sdp"
+            android:layout_height="wrap_content"
+            android:text="100">
+
+        </TextView>
+
+    </LinearLayout>
+
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_below="@+id/llll"
+        android:layout_marginTop="15dp"
+        android:background="@color/grey_light_new">
+
+    </View>
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="@dimen/_23sdp"
+            android:layout_height="@dimen/_19sdp"
+            android:background="@drawable/icon_cash">
+
+        </ImageView>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/new_fare"
+            android:textSize="@dimen/_14sdp"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:fontFamily="@font/ubermovetextsemibold"
+            android:textColor="@color/black">
+
+        </TextView>
+
+        <TextView
+            android:id="@+id/tvNewFare"
+            android:layout_width="wrap_content"
+            android:fontFamily="@font/ubermovetextsemibold"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_15sdp"
+            android:layout_height="wrap_content"
+            android:text="100">
+
+        </TextView>
+
+    </LinearLayout>
+
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_below="@+id/llll"
+        android:layout_marginTop="15dp"
+        android:background="@color/grey_light_new">
+
+    </View>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -46,23 +216,75 @@
         android:orientation="vertical">
 
 
-
         <TextView
             android:layoutDirection="locale"
+            android:textDirection="locale"
+            android:text="@string/please_confirm_the_fare_update"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/_35sdp"
-            android:text="@string/ok"
-            android:layout_marginBottom="5dp"
-            android:layout_marginEnd="@dimen/_10sdp"
-            android:layout_marginStart="@dimen/_10sdp"
-            android:layout_marginTop="10dp"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/textPickupTime"
+            android:maxLines="1"
             android:gravity="center"
-            android:background="@drawable/bg_cacnel"
-            android:layout_weight="1"
-            android:textColor="@color/white"
-            android:textSize="@dimen/_14sdp"
-            android:fontFamily="@font/ubermovetextbold"
-            android:id="@+id/brnOK"/>
+            android:layout_gravity="start"
+            android:textColor="@color/grey_dark"
+            android:textSize="@dimen/_14sdp" />
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:orientation="horizontal">
+
+
+
+            <TextView
+                android:layoutDirection="locale"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:text="@string/cancel"
+                android:layout_weight="1"
+                android:background="@drawable/capsule_white"
+                android:gravity="center"
+                android:fontFamily="@font/ubermovetextsemibold"
+                android:textColor="@color/black"
+                android:textSize="18dp"
+                android:id="@+id/btnBack"/>
+            <View
+                android:layout_weight="1.5"
+                android:layout_width="match_parent"
+                android:gravity="center"
+                android:layout_height="40dp"/>
+            <RelativeLayout
+                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="40dp">
+                <TextView
+                    android:layoutDirection="locale"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:text="@string/confirm"
+                    android:background="@drawable/bg_cacnel"
+                    android:gravity="center"
+                    android:textSize="18dp"
+                    android:textColor="@color/white"
+                    android:fontFamily="@font/ubermovetextsemibold"
+                    android:id="@+id/btnConfirm"/>
+
+                <ProgressBar
+                    android:id="@+id/pdLoading_view"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:foregroundGravity="center"
+                    android:visibility="gone"
+                    android:theme="@style/progressBarWhite"
+                    android:layout_centerInParent="true"/>
+
+
+            </RelativeLayout>
+
+        </LinearLayout>
+
 
 
 

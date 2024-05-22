@@ -426,6 +426,17 @@ public class SignupEmailActivity extends BaseActivity {
                                     Preferences.save(mContext, Preferences.KEY_Reverse_SEQUANCE, "");
                                 }
 
+                                if (response.body().getData().getSearchPriority() != null) {
+                                    ArrayList<ReverseApiPriority> searchPriority = new ArrayList<>();
+                                    searchPriority = (ArrayList<ReverseApiPriority>) response.body().getData().getSearchPriority();
+                                    Gson gsonMap = new Gson();
+                                    String searchPrority = gsonMap.toJson(searchPriority);
+                                    Log.i("searchPriority-", searchPrority);
+                                    Preferences.save(mContext, Preferences.KEY_SEARCH_SEQUANCE, searchPrority);
+                                } else {
+                                    Preferences.save(mContext, Preferences.KEY_SEARCH_SEQUANCE, "");
+                                }
+
 
                                 String google_key = response.body().getData().getGoogleKey();
                                 Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,google_key);

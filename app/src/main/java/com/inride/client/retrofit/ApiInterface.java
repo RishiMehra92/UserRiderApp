@@ -2,6 +2,7 @@ package com.inride.client.retrofit;
 
 
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import java.util.HashMap;
@@ -49,6 +50,8 @@ import com.inride.client.responseModel.changelangugage.ChangeLanguageModel;
 import com.inride.client.responseModel.finddriver.FindADriverResponse;
 import com.inride.client.responseModel.reasonModel.ReasonListModel;
 import com.inride.client.responseModel.rideissue.RideIssueListModel;
+
+import org.json.JSONArray;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -111,7 +114,7 @@ public interface ApiInterface {
     Call<LogouResponse> DeleteAccount(@FieldMap Map<String, String> params);
 
     @FormUrlEncoded
-    @POST("/v8/customer/rides/update_location")
+    @POST("/v8/customer/rides/update_locationV8")
     Call<JsonObject> UpdateLocationAPI(@FieldMap Map<String, String> params);
 
 
@@ -394,6 +397,12 @@ public interface ApiInterface {
     @FormUrlEncoded
     @POST("/v8/customer/rides/isIn_ride")
     Call<IsInRideModel> isInRide(@FieldMap Map<String, String> params);
+
+    @GET
+    Call<JsonObject> searchAutoComplete(@Url String url);
+
+    @GET
+    Call<JsonArray> searchAutoCompleteOpenPremises(@Url String url);
 
 
 }

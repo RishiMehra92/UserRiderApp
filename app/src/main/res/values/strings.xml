@@ -289,7 +289,7 @@
     <string name="loading">Connecting...</string>
 
     <string name="call_us">Call Us</string>
-    <string name="no_driver_nearby_try_again">Unfortunately all our Bee drivers are busy, please do try again later. We apologies for any inconvenience caused</string>
+    <string name="no_driver_nearby_try_again">Unfortunately all our Inride drivers are busy, please do try again later. We apologies for any inconvenience caused</string>
     <string name="couldnt_find_drivers_nearby">Cannot find drivers nearby</string>
 
     <string name="tnc_apply">T&amp;C Apply</string>
@@ -1550,4 +1550,18 @@
     <string name="update">Update</string>
     <string name="get_invoice">Get Invoice</string>
 	<string name="if_your_wallet_have_sufficient_balance_it_will_be_charged_first">If your wallet have sufficient balance, it will be charged first.</string>
+    <string name="fare_adjustable">Fare Adjustable</string>
+    <string name="do_you_really_want_to_cancel_the_ride">Do you really want to cancel the ride?</string>
+	<string name="please_wait_while">Please wait while driver confirm the request</string>
+	<string name="everything_is_ok_i_don_t_need_help">Everything is ok, i don\'t need help</string>
+    <string name="operation_team_call">Operation team has notified soon you will receive a call</string>
+    <string name="inride_support">Inride Support</string>
+    <string name="new_fare">New Fare</string>
+    <string name="safety_toolkit">Safety ToolKit</string>
+    <string name="this_features_help">This features help you feel safe and secure while you\'r with ride</string>
+    <string name="emergency_assist">Emergency assist</string>
+    <string name="alert_to_local_authority">Alert to local authority</string>
+    <string name="share_trip_details">Share trip details</string>
+    <string name="let_your_friends_track_your_trip">Let your friends track your trip</string>
+    <string name="disabled">Disabled</string>
 </resources>

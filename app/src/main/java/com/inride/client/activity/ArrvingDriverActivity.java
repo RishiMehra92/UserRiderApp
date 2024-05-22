@@ -28,6 +28,7 @@ import android.graphics.drawable.Drawable;
 import android.location.Address;
 import android.location.Geocoder;
 import android.location.Location;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -113,13 +114,19 @@ import com.inride.client.Models.LoginOtp.LastEngagementInfo;
 import com.inride.client.Models.RequestETAModel;
 import com.inride.client.Models.RideResponse.LastRide;
 import com.inride.client.Models.RideResponse.RideStatusResponse;
+import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
+import com.inride.client.Models.verifyOTP.ReverseApiPriority;
+import com.inride.client.Models.verifyOTP.SESSION_TEXT;
+import com.inride.client.Models.verifyOTP.UserCurrentStatus;
+import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
 import com.inride.client.RdieCancel.RideCancellationActivity;
 import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.DateOperations;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
+import com.inride.client.activity.Signup.SignupNameActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.database.LocationModel;
@@ -171,15 +178,18 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
 
     TextView lblVehiclePlate,lblVehicle_Model,lblVehicleColor,tvPickup2,tvDropLoc,textViewPayAmount;
+    TextView tvRemainingMessage;
 
     CircleImageView imageViewInRideDriver;
     String driverNumber = "";
     String engagementID = "";
+    String shareEncyryptedId = "";
     String driverID = "";
     int currentStatus = 0;
     boolean isRoR = false;
     Marker driverLocationMarker ;
     LastEngagementInfo lastEngagementInfo;
+    UserCurrentStatus userCurrentStatus;
     String  userimage = "";
     Bitmap carImageIcon;
     String driverName = "";
@@ -193,10 +203,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     ConstraintLayout slidingLayoutEmegrency;
     BottomSheetBehavior bottomSheetBehaviorCallEmergency;
     BottomSheetBehavior bottomSheetBehavior;
-    BottomSheetBehavior bottomSheetBehaviorSAftyy;
     ImageView cancel_button,cancel_button_emergency;
     RelativeLayout llPaymentMethod;
     View vvBaseLine2;
+    TextView tvCallSafety,tvDisableSafety;
+    TextView tvMesageSafety;
 
     int totalSlidinghgt = 0;
     int llPaymentLayoutHgt = 0;
@@ -221,12 +232,25 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     boolean islocationUpdate = false;
     NestedScrollView nestedscroll;
     LottieAnimationView pdLoadingAnimation,pdLoading;
+    ProgressBar pdLoadingSafety;
 
     RelativeLayout rr_emergencyAssist;
     RelativeLayout rr_shareDetailsRide,btnPhoneEmergency;
 
     TextView txt_rideAddress,car_details_txt;
     ImageView imgChat;
+
+    RelativeLayout rr_card_one;
+    LinearLayout rr_card_two_looking;
+     ProgressBar progressLine;
+     TextView tvCancelRide;
+     String sessionid = "";
+     int sessionTimer = 40;
+
+     RelativeLayout relCustomerWarningMessage;
+     TextView tvCustomerWarning;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -244,11 +268,23 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         imgChat = findViewById(R.id.imgChat);
         lottiChat = findViewById(R.id.lottiChat);
         scView = findViewById(R.id.scView);
+        relCustomerWarningMessage = findViewById(R.id.relCustomerWarningMessage);
+        tvCustomerWarning = findViewById(R.id.tvCustomerWarning);
+
+        tvCallSafety = findViewById(R.id.tvCallSafety);
+        tvDisableSafety = findViewById(R.id.tvDisableSafety);
+        tvMesageSafety = findViewById(R.id.tvMesageSafety);
+
         tvLogs = findViewById(R.id.tvLogs);
+        tvCancelRide = findViewById(R.id.tvCancelRide);
         rr_shareDetailsRide = findViewById(R.id.rr_shareDetailsRide);
+        rr_card_one = findViewById(R.id.rr_card_one);
+        rr_card_two_looking = findViewById(R.id.rr_card_two_looking);
+         progressLine = findViewById(R.id.progressLine);
         rr_shareRideDetails = findViewById(R.id.rr_shareRideDetails);
         rr_emergencyAssist = findViewById(R.id.rr_emergencyAssist);
         textViewPayAmount = findViewById(R.id.tv_PayAmount);
+        tvRemainingMessage = findViewById(R.id.tvRemainingMessage);
         tvDropLoc = findViewById(R.id.tvDropLoc);
         Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextregular);
         tvDropLoc.setTypeface(typeface);
@@ -257,6 +293,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         lblVehicle_Model = findViewById(R.id.lblVehicle_Model);
         lblVehicleColor = findViewById(R.id.lblVehicleColor);
         sos_pdLoadingDisable = findViewById(R.id.sos_pdLoadingDisable);
+        pdLoadingSafety = findViewById(R.id.pdLoadingSafety);
         txt_call_number = findViewById(R.id.txt_call_number);
         vvBaseLine2 = findViewById(R.id.vvBaseLine2);
         buttonSafty = findViewById(R.id.buttonSafty);
@@ -264,7 +301,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         slidingLayoutSafty = findViewById(R.id.slidingLayoutSafty);
         slidingLayoutEmegrency = findViewById(R.id.slidingLayoutEmegrency);
         bottomSheetBehaviorCallEmergency = BottomSheetBehavior.from(slidingLayoutEmegrency);
-        bottomSheetBehaviorSAftyy = BottomSheetBehavior.from(slidingLayoutSafty);
         bottomSheetBehavior = BottomSheetBehavior.from(slidingLayoutAssigning);
         btnCurrentPolyline = findViewById(R.id.btnCurrentPolyline);
         cancel_button = findViewById(R.id.cancel_button_safty);
@@ -294,6 +330,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         nestedscroll = findViewById(R.id.nestedscroll);
         pdLoadingAnimation = findViewById(R.id.pdLoadingAnimation);
         pdLoading = findViewById(R.id.pdLoading);
+
+        if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")){
+            callApiLoginAccessToken(mContext);
+        }
 
         bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         nestedscroll.setOnScrollChangeListener(new NestedScrollView.OnScrollChangeListener() {
@@ -364,15 +404,18 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llCancelRide.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                //  RideCancellationActivity
-                String cancelTime =    Preferences.get(mContext,Preferences.CANCELATION_TIME);
+                if(sessionid.equals("")){
+                    String cancelTime =    Preferences.get(mContext,Preferences.CANCELATION_TIME);
 
-                if (cancelTime != null && !cancelTime.isEmpty() && !cancelTime.equals("null") && !cancelTime.equals("")&& !cancelTime.equals("0")){
-                    long timeDifference = getCurretDateAndTimeForRide(lastEngagementInfo.getRide_accept_time());
-                    int time = Integer.parseInt(cancelTime);
-                    if (difference_In_Days<=0){
-                        if (timeDifference>time){
-                            dialogCancelRide(true);
+                    if (cancelTime != null && !cancelTime.isEmpty() && !cancelTime.equals("null") && !cancelTime.equals("")&& !cancelTime.equals("0")){
+                        long timeDifference = getCurretDateAndTimeForRide(lastEngagementInfo.getRide_accept_time());
+                        int time = Integer.parseInt(cancelTime);
+                        if (difference_In_Days<=0){
+                            if (timeDifference>time){
+                                dialogCancelRide(true);
+                            }else{
+                                dialogCancelRide(false);
+                            }
                         }else{
                             dialogCancelRide(false);
                         }
@@ -380,8 +423,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                         dialogCancelRide(false);
                     }
                 }else{
-                    dialogCancelRide(false);
+                    // Cancel Request
+                    callCancelRequest("BUTTON_CLICK");
                 }
+                //  RideCancellationActivity
+
 
             }
         });
@@ -389,18 +435,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                slidingLayoutAssigning.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        int[] locationInScreen = new int[2]; // view's position in scrren
-                        int[] parentLocationInScreen = new int[2]; // parent view's position in screen
-                        slidingLayoutAssigning.getLocationOnScreen(locationInScreen);
-                        slidingLayoutAssigning.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                        slidingLayoutAssigning.getHeight();
-                        totalSlidinghgt = slidingLayoutAssigning.getMeasuredHeight();
 
-                    }
-                });
 
                 vvBaseLine2.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                     @Override
@@ -432,12 +467,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 // overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);
             }
         });
-        bottomSheetBehaviorSAftyy.setDraggable(false);
+
         bottomSheetBehaviorCallEmergency.setDraggable(false);
-        bottomSheetBehaviorSAftyy.setHideable(true);
         bottomSheetBehaviorCallEmergency.setHideable(true);
         bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_HIDDEN);
-        bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_HIDDEN);
         slidingLayoutSafty.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -448,34 +481,17 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         buttonSafty.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
-                bottomSheetBehavior.setDraggable(false);
-                //  slidingLayoutAssigning.setVisibility(View.GONE);
+                slidingLayoutAssigning.setVisibility(View.GONE);
                 slidingLayoutSafty.setVisibility(View.VISIBLE);
-                bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
-                backgroundTransparent_second.setVisibility(View.VISIBLE);
-
-                if(bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_EXPANDED){
-                    backgroundTransparent_second.setAlpha(1f);
-                } else if (bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_HIDDEN) {
-                    backgroundTransparent_second.animate().alpha(0f);
-                }
             }
         });
         cancel_button.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                EmergencyAlertDisableAPI();
                 slidingLayoutAssigning.setVisibility(View.VISIBLE);
-                bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_HIDDEN);
                 bottomSheetBehavior.setDraggable(true);
-                //slidingLayoutSafty.setVisibility(View.VISIBLE);
-
-                if(bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_EXPANDED){
-                    backgroundTransparent_second.setAlpha(1f);
-                } else if (bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_HIDDEN) {
-                    backgroundTransparent_second.animate().alpha(0f);
-                }
-
+                slidingLayoutSafty.setVisibility(View.GONE);
                 backgroundTransparent_second.setVisibility(View.GONE);
 
             }
@@ -484,7 +500,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         rr_emergencyAssist.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                double lat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
+                com.inride.client.common.Utils.openCallIntent(ArrvingDriverActivity.this,"911");
+               /* double lat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
                 double longt = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
                 Geocoder geocoder;
                 geocoder = new Geocoder(mContext, Locale.getDefault());
@@ -498,13 +515,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     throw new RuntimeException(e);
                 }
 
-
                 car_details_txt.setText(lastEngagementInfo.getDriverCarNo()+"."+lastEngagementInfo.getVehicleName());
                 slidingLayoutEmegrency.setVisibility(View.VISIBLE);
                 bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_EXPANDED);
-                cancel_button_emergency.setVisibility(View.VISIBLE);
+                cancel_button_emergency.setVisibility(View.VISIBLE);*/
 
-                EmergencyAlertAPI();
 
 
             }
@@ -519,15 +534,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             @Override
             public void onClick(View view) {
                 try {
-
                     String url =  Preferences.get(mContext,Preferences.SharingUrl);
-
                     Intent shareIntent = new Intent(Intent.ACTION_SEND);
                     shareIntent.setType("text/plain");
                     shareIntent.putExtra(Intent.EXTRA_SUBJECT, "InRide");
-                    String shareMessage= url;
-                    //  shareMessage = shareMessage + "https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID +"\n\n";
-                    shareIntent.putExtra(Intent.EXTRA_TEXT, shareMessage);
+                    shareIntent.putExtra(Intent.EXTRA_TEXT, url+shareEncyryptedId);
                     startActivity(Intent.createChooser(shareIntent, "choose one"));
                 } catch(Exception e) {
                     //e.toString();
@@ -535,12 +546,26 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         });
 
+        tvCallSafety.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                EmergencyAlertAPI();
+            }
+        });
+
+        tvDisableSafety.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                EmergencyAlertDisableAPI();
+            }
+        });
+
+
         cancel_button_emergency.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 String KEY_EMERGENCY =  Preferences.get(mContext,Preferences.KEY_EMERGENCY);
                 if (KEY_EMERGENCY.equals("0")) {
-                    bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
                     bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_HIDDEN);
                     // slidingLayoutEmegrency.setVisibility(View.GONE);
                 }else{
@@ -591,8 +616,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
 
 
-
-
         slidingLayoutAssigning.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -621,14 +644,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             backgroundTransparent.animate().alpha(0f);
         }
 
+
         bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newState) {
-
             }
 
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
+
                 if (slideOffset > 0.8) {
                 } else if (slideOffset > 0.7) {
                     backgroundTransparent.setAlpha(1f);
@@ -660,16 +684,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                 Intent sendIntent = new Intent();
                 sendIntent.setAction(Intent.ACTION_SEND);
-                sendIntent.putExtra(Intent.EXTRA_TEXT, url+engagementID);
+                sendIntent.putExtra(Intent.EXTRA_TEXT, url+shareEncyryptedId);
                 sendIntent.setType("text/plain");
                 startActivity(sendIntent);
             }
         });
-
-
-
-
-
     }
     private static String getFormattedDateTime(String scheduleDateTime) {
         String date = DateOperations.parseDateChange(scheduleDateTime);
@@ -946,7 +965,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
 
         }else{
-            getArrivingETA();
+           // getArrivingETA();
+            //callApiLoginAccessToken(mContext);
         }
     }
 
@@ -963,14 +983,26 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             lastEngagementInfo  = gson.fromJson(Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA), new TypeToken<LastEngagementInfo>() {
             }.getType());
 
+            if(lastEngagementInfo.getCustomer_ride_warning() != null && !lastEngagementInfo.getCustomer_ride_warning().equals("")){
+                relCustomerWarningMessage.setVisibility(View.VISIBLE);
+                tvCustomerWarning.setText(lastEngagementInfo.getCustomer_ride_warning());
+            }else{
+                relCustomerWarningMessage.setVisibility(View.GONE);
+            }
+
             if(lastEngagementInfo.getPromotion() != null && !lastEngagementInfo.getPromotion().equals("")){
                 relativeLayoutInRideCoupon.setVisibility(View.VISIBLE);
                 vvCouponCode.setVisibility(View.VISIBLE);
                 textViewInRidePromoName.setText(lastEngagementInfo.getPromotion());
             }else{
                 relativeLayoutInRideCoupon.setVisibility(View.GONE);
-                vvCouponCode.setVisibility(View.INVISIBLE);
-            }
+                if(lastEngagementInfo.getCustomer_ride_warning() != null && !lastEngagementInfo.getCustomer_ride_warning().equals("")){
+                    vvCouponCode.setVisibility(View.VISIBLE);
+                }else{
+                    vvCouponCode.setVisibility(View.INVISIBLE);
+                }
+
+                }
             if(lastEngagementInfo.getTotal_messages() != null &&lastEngagementInfo.getTotal_messages() != 0){
                 lottiChat.setVisibility(View.VISIBLE);
             }else{
@@ -979,11 +1011,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             currentStatus = lastEngagementInfo.getStatus();
             Log.e("onMessageReceivedStatus",currentStatus+"");
             if(bottomSheetBehavior != null){
-                if (bottomSheetBehaviorSAftyy.getState()==BottomSheetBehavior.STATE_EXPANDED){
-                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
-                    backgroundTransparent.setAlpha(0f);
-                    nestedscroll.scrollTo(0, 0);
-                }else if (bottomSheetBehaviorCallEmergency.getState()==BottomSheetBehavior.STATE_EXPANDED){
+                if (bottomSheetBehaviorCallEmergency.getState()==BottomSheetBehavior.STATE_EXPANDED){
                     bottomSheetBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
                     backgroundTransparent.setAlpha(0f);
                     nestedscroll.scrollTo(0, 0);
@@ -994,6 +1022,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }
             }
 
+            if (timerDriver != null) {
+                timerDriver.cancel();
+                timerDriver.purge();
+                timerDriver = null;
+            }
 
             if (currentStatus == 2) {
                 rrUpdateFare.setVisibility(View.VISIBLE);
@@ -1001,6 +1034,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 relDriverFinishAnother.setVisibility(View.GONE);
                 btnCurrentPolyline.setVisibility(View.VISIBLE);
             }else{
+                if(currentStatus == 1){
+                    rr_card_one.setVisibility(View.VISIBLE);
+                    rr_card_two_looking.setVisibility(View.GONE);
+                    rrUpdateFare.setVisibility(View.VISIBLE);
+                    rr_shareRideDetails.setVisibility(View.VISIBLE);
+                    buttonCallDriver.setVisibility(View.VISIBLE);
+                    llDropLocationFinal.setVisibility(View.VISIBLE);
+                }
                 btnCurrentPolyline.setVisibility(View.VISIBLE);
                 rrUpdateFare.setVisibility(View.GONE);
                 llCancelRide.setVisibility(View.VISIBLE);
@@ -1017,8 +1058,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
 
 
-            driverID = lastEngagementInfo.getDriverId()+"";
-            engagementID = lastEngagementInfo.getEngagementId()+"";
+            if( lastEngagementInfo.getDriverId() != null){
+                driverID =lastEngagementInfo.getDriverId()+"";
+            }
+
+            if( lastEngagementInfo.getEngagementId() != null){
+                engagementID =lastEngagementInfo.getEngagementId()+"";
+            }
+            shareEncyryptedId = lastEngagementInfo.getEncrypted()+"";
             driverNumber = lastEngagementInfo.getPhoneNo();
             driverName = lastEngagementInfo.getUserName();
             driverETA = lastEngagementInfo.getEta();
@@ -1049,13 +1096,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 lblVehiclePlate.setText(lastEngagementInfo.getVehicle_brand() );
             }
             if (lastEngagementInfo.getVehicle_model()!= null && !lastEngagementInfo.getVehicle_model().equals("null") && !lastEngagementInfo.getVehicle_model().equals("")){
-                lblVehicle_Model.setText(""+lastEngagementInfo.getVehicle_model());
+                lblVehicle_Model.setText(", "+lastEngagementInfo.getVehicle_model());
             }
             if (lastEngagementInfo.getVehicle_color()!= null && !lastEngagementInfo.getVehicle_color().equals("null") && !lastEngagementInfo.getVehicle_color().equals("")){
-                lblVehicleColor.setText(", "+lastEngagementInfo.getVehicle_color());
+                lblVehicleColor.setText(" "+lastEngagementInfo.getVehicle_color());
             }
-
-
 
             tvPickup2.setText(lastEngagementInfo.getPickupLocationAddress());
 
@@ -1067,6 +1112,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
             if (!fromUpdatefare){
                 textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+lastEngagementInfo.getFinal_settled_fare());
+                tvRemainingMessage.setText(lastEngagementInfo.getPayment_description());
             }
 
             generateImageToBitmap(lastEngagementInfo.getMarkerIcon());
@@ -1102,16 +1148,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                 slidingLayoutAssigning.setVisibility(View.GONE);
                 slidingLayoutSafty.setVisibility(View.VISIBLE);
-                bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
-                slidingLayoutEmegrency.setVisibility(View.VISIBLE);
+                slidingLayoutEmegrency.setVisibility(View.GONE);
                 bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_EXPANDED);
                 backgroundTransparent_second.setVisibility(View.VISIBLE);
-
-                if(bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_EXPANDED){
-                    backgroundTransparent_second.setAlpha(1f);
-                } else if (bottomSheetBehaviorSAftyy.getState() == BottomSheetBehavior.STATE_HIDDEN) {
-                    backgroundTransparent_second.animate().alpha(0f);
-                }
+                tvCallSafety.setVisibility(View.GONE);
+                tvDisableSafety.setVisibility(View.VISIBLE);
+                tvMesageSafety.setVisibility(View.VISIBLE);
+                tvMesageSafety.setText(mContext.getString(R.string.everything_is_ok_i_don_t_need_help));
 
             }
 
@@ -1190,7 +1233,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     Log.e("SERVICESTART","ALREADY RUNNING3");
                 }else{
                     Log.e("SERVICESTART","START3");
-                    startService(i);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        context.startForegroundService(i);
+                    } else {
+                        context.startService(i);
+                    }
                 }
 
             } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus()) {
@@ -1207,7 +1254,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }
             }
         }
-
     }
 
 
@@ -1334,7 +1380,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 @Override
                 public void run() {
                     try {
-                        if (engagementID.equals("")) {
+                        if (engagementID.equals("") ) {
+                            cancelETATime();
+                        }else if (!sessionid.equals("")) {
                             cancelETATime();
                         } else {
                             runOnUiThread(new Runnable() {
@@ -1394,8 +1442,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         if(MyApplication.getInstance().isOnline()){
             try {
 
-                sos_pdLoadingDisable.setVisibility(View.VISIBLE);
-                txt_call_number.setText("");
+                pdLoadingSafety.setVisibility(View.VISIBLE);
+                tvCallSafety.setVisibility(View.GONE);
+
                 HashMap<String, String> params = new HashMap<String, String>();
                 params.put(Constants.KEY_ACCESS_TOKEN, Preferences.get(mContext,Preferences.ACCESS_TOKEN));
                 params.put(Constants.KEY_ENGAGEMENT_ID, engagementID+"");
@@ -1412,6 +1461,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        pdLoadingSafety.setVisibility(View.GONE);
+                        tvCallSafety.setVisibility(View.VISIBLE);
                         try{
                             JSONObject jObj = new JSONObject(response.body().toString());
 
@@ -1422,9 +1473,17 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 int flag = jObj.getInt("flag");
                                 String msg = jObj.getString("message");
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-                                    sos_pdLoadingDisable.setVisibility(View.GONE);
-                                    txt_call_number.setText(getString(R.string.call));
+                                    tvMesageSafety.setVisibility(View.VISIBLE);
+                                    tvMesageSafety.setText(mContext.getString(R.string.operation_team_call));
                                     Preferences.save(mContext,Preferences.KEY_EMERGENCY,"1");
+                                    new Handler().postDelayed(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            tvMesageSafety.setText(mContext.getString(R.string.everything_is_ok_i_don_t_need_help));
+                                            tvCallSafety.setVisibility(View.GONE);
+                                            tvDisableSafety.setVisibility(View.VISIBLE);
+                                        }
+                                    },2000);
                                 }
                                 else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
@@ -1438,11 +1497,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
+                        pdLoadingSafety.setVisibility(View.GONE);
+                        tvCallSafety.setVisibility(View.VISIBLE);
                         t.printStackTrace();
                         Toast.makeText(mContext,  mContext.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                     }
                 });
             } catch (Exception e) {
+                pdLoadingSafety.setVisibility(View.GONE);
+                tvCallSafety.setVisibility(View.VISIBLE);
                 e.printStackTrace();
             }
         }else{
@@ -1452,8 +1515,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     public void EmergencyAlertDisableAPI() {
         if(MyApplication.getInstance().isOnline()){
             try {
-                pdLoading.setVisibility(View.VISIBLE);
-                cancel_button_emergency.setVisibility(View.GONE);
+
+                pdLoadingSafety.setVisibility(View.VISIBLE);
+                tvDisableSafety.setVisibility(View.GONE);
+
                 HashMap<String, String> params = new HashMap<String, String>();
                 params.put(Constants.KEY_ACCESS_TOKEN, Preferences.get(mContext,Preferences.ACCESS_TOKEN));
                 params.put(Constants.KEY_ENGAGEMENT_ID, engagementID+"");
@@ -1469,6 +1534,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        pdLoadingSafety.setVisibility(View.GONE);
+                        tvDisableSafety.setVisibility(View.VISIBLE);
                         try{
                             JSONObject jObj = new JSONObject(response.body().toString());
 
@@ -1479,15 +1546,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 int flag = jObj.getInt("flag");
                                 String msg = jObj.getString("message");
                                 if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
-
-                                    pdLoading.setVisibility(View.GONE);
-                                    cancel_button_emergency.setVisibility(View.VISIBLE);
-
                                     Preferences.save(mContext,Preferences.KEY_EMERGENCY,"0");
-                                    bottomSheetBehaviorSAftyy.setState(BottomSheetBehavior.STATE_EXPANDED);
-                                    bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_HIDDEN);
-
-
+                                    slidingLayoutAssigning.setVisibility(View.VISIBLE);
+                                    bottomSheetBehavior.setDraggable(true);
+                                    slidingLayoutSafty.setVisibility(View.GONE);
+                                    backgroundTransparent_second.setVisibility(View.GONE);
                                 }
                                 else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
@@ -1509,7 +1572,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-
+                        pdLoadingSafety.setVisibility(View.GONE);
+                        tvDisableSafety.setVisibility(View.VISIBLE);
                         pdLoading.setVisibility(View.GONE);
                         cancel_button_emergency.setVisibility(View.VISIBLE);
 
@@ -1517,7 +1581,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                 });
             } catch (Exception e) {
+                pdLoadingSafety.setVisibility(View.GONE);
+                tvDisableSafety.setVisibility(View.VISIBLE);
                 e.printStackTrace();
+
             }
         }else{
 
@@ -1785,17 +1852,34 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 600) {
                     lottiChat.setVisibility(View.VISIBLE);
-                } if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 308) {
+                }
+                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 308) {
                     if (jObj.has("fare")){
                         fromUpdatefare = true;
                         String fare = jObj.getString("fare");
                         textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+fare);
+                        tvRemainingMessage.setText(lastEngagementInfo.getPayment_description());
                     }
+                }
+                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 317) {
+                    callApiLoginAccessToken(this);
                 }
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 319) {
                     Toast.makeText(mContext, jObj.getString(KEY_MESSAGE), Toast.LENGTH_SHORT).show();
                     callApiLoginAccessToken(this);
                 }
+                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 7) {
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            callApiLoginAccessToken(mContext);
+                        }
+                    },500);
+                }
+                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 321) {
+                    callApiLoginAccessToken(mContext);
+                }
+
             }catch (Exception e){
                 e.printStackTrace();
             }
@@ -1921,7 +2005,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     cancelETATime();
                 }
             }
-
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
                 callApiLoginAccessToken(this);
             }
@@ -1944,6 +2027,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     fromUpdatefare = true;
                     String fare = jObj.getString("fare");
                     textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+fare);
+                    tvRemainingMessage.setText(lastEngagementInfo.getPayment_description());
                 }
             }
             if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
@@ -1952,17 +2036,20 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 callApiLoginAccessToken(this);
             }
             if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
-                Preferences.save(this,Preferences.LAST_ENGAGEMENT_DATA,"");
-                Intent intent  = new Intent(this,HomeActivity.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
+                callApiLoginAccessToken(mContext);
             }
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 19) {
+                callApiLoginAccessToken(this);
+            }
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 317) {
                 callApiLoginAccessToken(this);
             }
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 319) {
                 Toast.makeText(mContext, jObj.getString(KEY_MESSAGE), Toast.LENGTH_SHORT).show();
                 callApiLoginAccessToken(this);
+            }
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 321) {
+                callApiLoginAccessToken(mContext);
             }
         }catch (Exception e){
             e.printStackTrace();
@@ -2039,6 +2126,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 if(dialogOffer != null){
                                     dialogOffer.dismiss();
                                     textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+fare);
+                                    tvRemainingMessage.setText(lastEngagementInfo.getPayment_description());
 
                                 }
                             }
@@ -2556,141 +2644,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
         return rotation;
     }
-    private void callApiLoginAccessToken(Context mContext) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
-                HashMap<String, String> params = new HashMap<>();
-                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
-                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
-                params.put("device_name", MyApplication.getInstance().deviceName());
-                params.put("os_version", MyApplication.getInstance().osVersion());
-                params.put("country", MyApplication.getInstance().country());
-                params.put("latitude", "" + lat);
-                params.put("longitude", "" + longt);
-                // params.put("client_id", Config.getAutosClientId());
-                params.put("login_type", "0");
-                //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
 
-                new HomeUtil().putDefaultParams(params);
-                Log.i("OTPparams", "" + new JSONObject(params));
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-
-                Call<RideStatusResponse> resultCall = apiInterface.getUserCurrentStatus(params);
-                resultCall.enqueue(new Callback<RideStatusResponse>() {
-                    @Override
-                    public void onResponse(Call<RideStatusResponse> call, Response<RideStatusResponse> response) {
-                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body().getFlag()) {
-
-                            Gson gson = new Gson();
-                            String successResponse = gson.toJson(response.body());
-                            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
-                            if(response.body().getLastEngagementInfo()!= null &&
-                                    (response.body().getFlag() == 132 || response.body().getFlag() == 105) ){
-                                com.inride.client.Models.RideResponse.LastEngagementInfo lastEngagementInfo = response.body().getLastEngagementInfo().get(0);
-                                String mLastEngagmentData = gson.toJson(lastEngagementInfo);
-
-                                if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
-                                        EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
-                                        EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
-                                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
-                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
-                                    changeScreenAsPerRideStatus();
-                                }else{
-                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
-                                    new Handler().postDelayed(() -> {
-                                        Intent intent = new Intent(mContext, HomeActivity.class);
-                                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                        startActivity(intent);
-
-                                    },1000);
-                                }
-                            }
-                            else if(response.body()!= null &&
-                                    response.body().getFlag() == 134){
-
-                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
-                                LastRide lastRide = response.body().getLastRide();
-                                String mLastRideData = gson.toJson(lastRide);
-                                Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
-
-                                ArrvingDriverActivity.cancelETATime();
-                                Intent intent = new Intent(mContext, RatingScreenActivity.class);
-                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                startActivity(intent);
-
-                            }
-                            else{
-                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
-                                new Handler().postDelayed(() -> {
-                                    Intent intent = new Intent(mContext, HomeActivity.class);
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                                    startActivity(intent);
-                                    finish();
-                                },1000);
-                            }
-
-                        }
-                        else if(response.body()!= null &&
-                                response.body().getFlag() == 134){
-                            Gson gson = new Gson();
-                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
-                            LastRide lastRide = response.body().getLastRide();
-                            String mLastRideData = gson.toJson(lastRide);
-                            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
-                            ArrvingDriverActivity.cancelETATime();
-                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            startActivity(intent);
-                            finish();
-
-                        }
-                        else if(response.body()!= null &&
-                                response.body().getFlag() == 131){
-                            // Driver Cancel the Request
-                            Intent intent = new Intent(mContext, HomeActivity.class);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            startActivity(intent);
-                            finish();
-
-                        }
-                        else if(response.body().getFlag()==101 || response.body().getFlag()==401){
-                            Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
-                            intent.putExtra("no_anim", "yes");
-                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            mContext.startActivity(intent);
-                            finish();
-                        }
-
-                        else
-                        {
-                            //Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-//							Intent intent = new Intent(mContext,ChooseLoginActivity.class);
-//							intent.putExtra("no_anim", "yes");
-//							intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-//							mContext.startActivity(intent);
-                        }
-                    }
-                    @Override
-                    public void onFailure(Call<RideStatusResponse> call, Throwable t) {
-                        t.printStackTrace();
-                        //	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-    }
 
 //====================without animation=================
 
@@ -4097,6 +4051,355 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
     }
 
+    TimerTask driverTimerTaskETA;
+    Timer timerDriver;
+    public  void startTimerForLookingDriver(){
+        Log.e("startTimerForLookingDriver===","calling");
+        progressLine.setMax(40);
+        timerDriver = new Timer();
+        driverTimerTaskETA =  new TimerTask() {
+            @Override
+            public void run() {
+                int finalProgress = sessionTimer - 1;
+                sessionTimer =  finalProgress;
+                progressLine.setProgress(sessionTimer);
+                Log.e("ssddsfdfds",finalProgress+"");
+                if(finalProgress < 0){
+                    callCancelRequest("TIMER_END");
+                    cancelDriverTimer();
+                     runOnUiThread(new Runnable() {
+                        public void run() {
+                            dialogLookingDriverTimeout();
+                        }
+                    });
+
+                }
+            }
+        };
+
+        timerDriver.scheduleAtFixedRate(driverTimerTaskETA, 1000, 1000);
+    }
+
+    public void  cancelDriverTimer(){
+        if (timerDriver != null) {
+            timerDriver.cancel();
+            timerDriver.purge();
+            timerDriver = null;
+        }
+        if (driverTimerTaskETA != null) {
+            driverTimerTaskETA.cancel();
+            driverTimerTaskETA = null;
+        }
+    }
+
+    private void dialogLookingDriverTimeout() {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        dialog.setContentView(R.layout.dialog_timeout);
+
+        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
+        brnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+
+        dialog.show();
+
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                Intent intent = new Intent(mContext, HomeActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+                finish();
+            }
+        },2500);
+
+
+
+    }
+
+    public void callCancelRequest(String mType) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                HashMap<String, String> params = new HashMap<>();
+                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("os_version", MyApplication.getInstance().osVersion());
+                params.put("latitude", "" + lat);
+                params.put("longitude", "" + longt);
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("login_type", "0");
+                params.put("session_id", sessionid + "");
+                params.put("cancellation_reasons",  "changed the plan");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("OTPparams", "" + new JSONObject(params));
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<JsonObject> resultCall = apiInterface.cancleRequestBid(params);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        Preferences.save(mContext,Preferences.LAST_SESSION_DATA,"");
+                        JSONObject jObj = null;
+                        try {
+                            if(response != null && response.body() != null){
+                                jObj = new JSONObject(response.body().toString());
+                                int flag = jObj.getInt("flag");
+
+                                if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                        flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                                    Utils.logoutUser(mContext, ArrvingDriverActivity.this);
+                                }
+                                else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                    if (!isDialodShow()){
+                                        somethingWentWrongDialog();
+                                    }
+                                }else{
+                                    if(mType.equals("BUTTON_CLICK")){
+                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                        startActivity(intent);
+                                        finish();
+                                    }
+                                }
+                            }
+                        } catch (JSONException e) {
+                            //throw new RuntimeException(e);
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+    private void callApiLoginAccessToken(Context mContext) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                Utils.hideKeyboard(this);
+                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                HashMap<String, String> params = new HashMap<>();
+                String lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("device_name", MyApplication.getInstance().deviceName());
+                params.put("os_version", MyApplication.getInstance().osVersion());
+                params.put("country", MyApplication.getInstance().country());
+                params.put("latitude", "" + lat);
+                params.put("longitude", "" + longt);
+                // params.put("client_id", Config.getAutosClientId());
+                params.put("login_type", "0");
+                //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("OTPparams", "" + new JSONObject(params));
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<VerifyOTPResponse> resultCall = apiInterface.loginUsingAccessToken(params);
+                resultCall.enqueue(new Callback<VerifyOTPResponse>() {
+                    @Override
+                    public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
+
+                        if (response.code() == 401 || response.code() == 101) {
+                            logoutUser();
+                        } else {
+                            if(response.body().getFlag() != null) {
+                                if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
+                                    sessionid = "";   // For managing driver eta timer
+                                    bottomSheetBehavior.setDraggable(true);
+                                    tvCancelRide.setText(mContext.getResources().getString(R.string.cancel_ride));
+                                    Gson gson = new Gson();
+                                    String successResponse = gson.toJson(response.body());
+                                    Log.i("ResponseLogin - ", successResponse);
+
+                                    if (response.body().getData().getMapPriority() != null) {
+                                        ArrayList<MapPriority> mapPriorities = new ArrayList<>();
+                                        mapPriorities = (ArrayList<MapPriority>) response.body().getData().getMapPriority();
+                                        Gson gsonMap = new Gson();
+                                        String mapPrioritiesJson = gsonMap.toJson(mapPriorities);
+                                        Log.i("mapPrioritiesJson-", mapPrioritiesJson);
+                                        Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, mapPrioritiesJson);
+                                    } else {
+                                        Preferences.save(mContext, Preferences.KEY_MAP_SEQUANCE, "");
+                                    }
+
+
+                                    if (response.body().getData().getSession_timer() != null) {
+                                        sessionTimer = response.body().getData().getSession_timer();
+                                    }
+
+                                        Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "");
+                                        Preferences.save(mContext, Preferences.LAST_SESSION_DATA, "");
+                                        Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
+
+                                        if (response.body().getData().getUserCurrentStatus() != null &&
+                                                response.body().getData().getUserCurrentStatus().getFlag() == 132) {
+                                            com.inride.client.Models.verifyOTP.LastEngagementInfo lastEngagementInfo = response.body().getData().getUserCurrentStatus().getLastEngagementInfo().get(0);
+                                            String mLastEngagmentData = gson.toJson(lastEngagementInfo);
+
+                                            if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                                    EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                                    EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
+                                                    EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+                                                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData);
+                                                changeScreenAsPerRideStatus();
+                                            } else {
+                                                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
+                                                new Handler().postDelayed(() -> {
+
+                                                    if (response.body().getData().getForceUpdate() != null) {
+                                                        if (response.body().getData().getForceUpdate().getCur_version() != null) {
+                                                            if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()) {
+                                                                RedirectToHome("1");
+                                                            }
+                                                        } else {
+                                                            RedirectToHome("1");
+                                                        }
+                                                    } else {
+                                                        RedirectToHome("1");
+                                                    }
+
+                                                }, 1000);
+                                            }
+                                        }
+                                        else if (response.body().getData().getUserCurrentStatus() != null &&
+                                                (response.body().getData().getUserCurrentStatus().getFlag() == 402 ||
+                                                        response.body().getData().getUserCurrentStatus().getFlag() == 105)) {
+
+                                                UserCurrentStatus userCurrentStatus = response.body().getData().getUserCurrentStatus();
+                                                sessionid = userCurrentStatus.getSessionId()+"";
+                                                tvCancelRide.setText(mContext.getResources().getString(R.string.cancel_request));
+                                                tvPickup2.setText(userCurrentStatus.getPickupLocationAddress());
+                                                tvDropLoc.setText(userCurrentStatus.getDropLocationAddress());
+                                                textViewPayAmount.setText(userCurrentStatus.getCurrency()+""+userCurrentStatus.getFinalSettledFare());
+                                                tvRemainingMessage.setText(userCurrentStatus.getPayment_description());
+
+                                                if(userCurrentStatus.getRebooked_after_cancel() == 1){
+                                                    rr_card_one.setVisibility(View.GONE);
+                                                    rr_card_two_looking.setVisibility(View.VISIBLE);
+                                                    bottomSheetBehavior.setDraggable(false);
+                                                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+
+                                                    rrUpdateFare.setVisibility(View.GONE);
+                                                    rr_shareRideDetails.setVisibility(View.GONE);
+                                                    buttonCallDriver.setVisibility(View.GONE);
+                                                    llDropLocationFinal.setVisibility(View.GONE);
+                                                    startTimerForLookingDriver();
+                                                }else{
+                                                    callCancelRequest("BUTTON_CLICK");
+                                                }
+                                        } else if (response.body().getData().getUserCurrentStatus() != null &&
+                                                response.body().getData().getUserCurrentStatus().getFlag() == 134) {
+
+                                            Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
+                                            com.inride.client.Models.verifyOTP.LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
+                                            String mLastRideData = gson.toJson(lastRide);
+                                            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
+                                            ArrvingDriverActivity.cancelETATime();
+                                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                            startActivity(intent);
+                                            finishAffinity();
+
+                                        } else {
+                                            Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
+                                            new Handler().postDelayed(() -> {
+                                                if (response.body().getData().getForceUpdate() != null) {
+                                                    if (response.body().getData().getForceUpdate().getCur_version() != null) {
+                                                        if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()) {
+                                                            RedirectToHome("1");
+                                                        }
+                                                    } else {
+                                                        RedirectToHome("1");
+                                                    }
+                                                } else {
+                                                    RedirectToHome("1");
+                                                }
+                                            }, 1000);
+                                        }
+
+                                }
+                                else if (response.body().getFlag() == 401) {
+                                    logoutUser();
+                                }
+                                else {
+                                    String current_deviceLanguage = Locale.getDefault().getLanguage(); // Device language
+                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+
+                                    if (response.body().getData().getForceUpdate() != null) {
+                                        if (response.body().getData().getForceUpdate().getCur_version() != null) {
+                                            if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()) {
+                                                RedirectToHome("2");
+                                            }
+                                        } else {
+                                            RedirectToHome("2");
+                                        }
+                                    } else {
+                                        RedirectToHome("2");
+                                    }
+
+                                }
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
+                        t.printStackTrace();
+                       /* Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                        intent.putExtra("no_anim", "yes");
+                        mContext.startActivity(intent);
+                        finish();*/
+                    }
+                });
+            } catch (Exception e) {
+                String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
+                Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+
+                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                intent.putExtra("no_anim", "yes");
+                mContext.startActivity(intent);
+                finish();
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void RedirectToHome(String from){
+        if (from.equalsIgnoreCase("1")){
+            Intent intent = new Intent(mContext, HomeActivity.class);
+            startActivity(intent);
+            finishAffinity();
+            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+        }else if(from.equalsIgnoreCase("2")){
+            Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+            intent.putExtra("no_anim", "yes");
+            mContext.startActivity(intent);
+            finish();
+        }
+
+    }
 
 
 }

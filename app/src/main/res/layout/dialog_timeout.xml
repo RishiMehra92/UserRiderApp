@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layoutDirection="locale"
+    android:padding="10dp"
+    android:background="@drawable/background_white_bordered">
+
+    <TextView
+        android:layoutDirection="locale"
+        android:id="@+id/lblCancelRequest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/_16sdp"
+        android:textColor="@color/black"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:fontFamily="@font/ubermovetextmedium"
+        android:text="@string/oops"/>
+
+
+
+    <TextView
+        android:layoutDirection="locale"
+        android:id="@+id/tvCancelRequestMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:fontFamily="@font/ubermovetextregular"
+        android:textSize="@dimen/_14sdp"
+        android:textColor="@color/blackupdated"
+        android:text="@string/no_driver_nearby_try_again"
+     >
+
+    </TextView>
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+
+        <TextView
+        android:layoutDirection="locale"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_35sdp"
+            android:text="@string/ok"
+            android:layout_marginBottom="5dp"
+            android:layout_marginEnd="@dimen/_35sdp"
+            android:layout_marginStart="@dimen/_25sdp"
+            android:layout_marginTop="10dp"
+            android:layout_weight="1"
+            android:fontFamily="@font/ubermovetextbold"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="@dimen/_5sdp"
+            android:background="@drawable/bg_cacnel"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_15sdp"
+            android:id="@+id/brnCancel"/>
+
+    </LinearLayout>
+
+
+</LinearLayout>

@@ -96,6 +96,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     @Override
     public void onBindViewHolder(VehiclesRegionAdapter.ViewHolder holder, int position) {
 
+        Log.w("IMRAN", "QWQWWQWQWQW");
+
         com.inride.client.Models.regionfare.Region region;
 
         if (behaviorConfirm.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
@@ -134,17 +136,17 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                 } else {
                     holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
                     //}
-                }/*else{
-                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
-                }*/
-                //  holder.relOfferFare.setVisibility(View.VISIBLE);
+                }
+
+                Log.e("HEYYYY","INNNN");
+
+                ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
+
             } else {
                 // holder.tvSeatsValue.setVisibility(View.GONE);
                 //  holder.imgSeat.setVisibility(View.GONE);
                 holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
                 holder.relative_Shedow.setVisibility(View.GONE);
-
-                //   holder.relOfferFare.setVisibility(View.GONE);
             }
             if (region.getBusy()) {
                 holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.text_color_light));

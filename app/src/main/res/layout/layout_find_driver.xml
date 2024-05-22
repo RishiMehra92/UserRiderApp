@@ -991,7 +991,7 @@
                                             android:layout_marginStart="@dimen/_10sdp"
                                             android:layout_toEndOf="@+id/imageViewPaymentModeConfirm"
                                             android:gravity="center"
-                                            android:text="@string/cash"
+                                            android:text="@string/cash_or_wallet"
                                             android:textColor="@color/text_color"
                                             android:textSize="@dimen/_13sdp" />
 

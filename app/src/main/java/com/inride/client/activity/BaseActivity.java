@@ -12,6 +12,7 @@ import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
@@ -50,6 +51,13 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
         getWindow().setNavigationBarColor(Color.WHITE);
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+
+        PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        PowerManager.WakeLock wl;
+        if (pm != null) {
+            wl = pm.newWakeLock(PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF | PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "TAG");
+            wl.acquire(20000);
+        }
 
 
     }

@@ -176,7 +176,7 @@
                         android:clickable="true"
                         android:fontFamily="@font/ubermovetextlight"
                         android:gravity="center"
-                        android:text="Fare Adjustable"
+                        android:text="@string/fare_adjustable"
                         android:paddingStart="5dp"
                         android:paddingEnd="5dp"
                         android:paddingTop="2dp"

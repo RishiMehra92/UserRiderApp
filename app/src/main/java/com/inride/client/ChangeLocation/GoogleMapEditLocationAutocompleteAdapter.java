@@ -168,14 +168,21 @@ public class GoogleMapEditLocationAutocompleteAdapter extends RecyclerView.Adapt
                                         Preferences.save(context,Preferences.KEY_SOURCE_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
                                         Preferences.save(context,Preferences.KEY_SOURCE_NAME,prediction.getDescription());
 
-                                        ((ChangeDropLocationActivity)context).estimateFire(placeDetailsResponse,prediction.getDescription());
+                                        String drop_lat =  placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"";
+                                        String drop_long =  placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"";
+
+                                        ((ChangeDropLocationActivity)context).estimateFire(drop_lat,drop_long,prediction.getDescription());
 
                                     }else{
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LAT,placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"");
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getDescription());
 
-                                        ((ChangeDropLocationActivity)context).estimateFire(placeDetailsResponse,prediction.getDescription());
+                                        String drop_lat =  placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"";
+                                        String drop_long =  placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"";
+
+
+                                        ((ChangeDropLocationActivity)context).estimateFire(drop_lat,drop_long,prediction.getDescription());
 
                                         //CnfSchedule
                                         /*Intent i = new Intent(context, FindADriverActivity.class);

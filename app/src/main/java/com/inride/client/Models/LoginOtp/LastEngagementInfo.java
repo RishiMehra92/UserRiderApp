@@ -67,6 +67,11 @@ public class LastEngagementInfo {
     @Expose
     private Double ror_longitude;
 
+    @SerializedName("rebooked_after_cancel")
+    @Expose
+    private Integer rebooked_after_cancel = 0;
+
+
     @SerializedName("tip_amount")
     @Expose
     private Integer tipAmount;
@@ -211,6 +216,14 @@ public class LastEngagementInfo {
     @SerializedName("driver_car_image")
     @Expose
     private String driverCarImage;
+    @SerializedName("payment_description")
+    @Expose
+    private String payment_description;
+
+    @SerializedName("customer_ride_warning")
+    @Expose
+    private String customer_ride_warning;
+
     @SerializedName("show_payment_option_cities")
     @Expose
     private List<Integer> showPaymentOptionCities;
@@ -235,6 +248,34 @@ public class LastEngagementInfo {
     @SerializedName("final_settled_fare")
     @Expose
     private String final_settled_fare;
+
+    @SerializedName("encrypted")
+    @Expose
+    private String encrypted;
+
+    public Integer getRebooked_after_cancel() {
+        return rebooked_after_cancel;
+    }
+
+    public void setRebooked_after_cancel(Integer rebooked_after_cancel) {
+        this.rebooked_after_cancel = rebooked_after_cancel;
+    }
+
+    public String getCustomer_ride_warning() {
+        return customer_ride_warning;
+    }
+
+    public void setCustomer_ride_warning(String customer_ride_warning) {
+        this.customer_ride_warning = customer_ride_warning;
+    }
+
+    public String getEncrypted() {
+        return encrypted;
+    }
+
+    public void setEncrypted(String encrypted) {
+        this.encrypted = encrypted;
+    }
 
     public Double getRor_latitude() {
         return ror_latitude;
@@ -833,5 +874,13 @@ public class LastEngagementInfo {
 
     public void setTotal_messages(Integer total_messages) {
         this.total_messages = total_messages;
+    }
+
+    public String getPayment_description() {
+        return payment_description;
+    }
+
+    public void setPayment_description(String payment_description) {
+        this.payment_description = payment_description;
     }
 }

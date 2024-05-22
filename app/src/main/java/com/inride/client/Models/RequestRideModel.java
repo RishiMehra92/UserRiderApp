@@ -47,6 +47,7 @@ private Integer reverseBid;
 @SerializedName("reverse_bid_time_interval")
 @Expose
 private Integer reverseBidTimeInterval;
+
 @SerializedName("gps_lock_status")
 @Expose
 private Integer gpsLockStatus;

@@ -285,15 +285,20 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
 
 				if (PushFlags.RIDE_ACCEPTED.getOrdinal() == flag){
-					notificationIntent = new Intent(context, ArrvingDriverActivity.class);
+					notificationIntent = new Intent(context, SplashScreenActivity.class);
+					//notificationIntent = new Intent(context, ArrvingDriverActivity.class);
 				}else if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag){
-					notificationIntent = new Intent(context, ArrvingDriverActivity.class);
+					//notificationIntent = new Intent(context, ArrvingDriverActivity.class);
+					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				}else if (PushFlags.RIDE_STARTED.getOrdinal() == flag){
-					notificationIntent = new Intent(context, ArrvingDriverActivity.class);
+					//notificationIntent = new Intent(context, ArrvingDriverActivity.class);
+					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				} else if (PushFlags.RIDE_ENDED.getOrdinal() == flag){
 					notificationIntent = new Intent(context, SplashScreenActivity.class);
+				} else if (PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() == flag){
+					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				}else {
-					notificationIntent = new Intent(context, HomeActivity.class);
+					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				}
 				Log.i("NTS_NEW","GCMIntentService : notificationManager :1");
 
@@ -341,6 +346,64 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		}
 
 	}
+
+
+	private void notificatioSoundRideAccepte(Context context, String title, String message, int playSound, int flag) {
+		clearNotifications(context);
+		try {
+			long when = System.currentTimeMillis();
+
+			NotificationManager notificationManager = getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+
+			Intent notificationIntent;
+			if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
+				notificationIntent = new Intent(context, SplashScreenActivity.class);
+				Log.i("NTS_NEW","GCMIntentService : notificationManager :1");
+			} else{
+				Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
+				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+			}
+			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
+			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			builder.setAutoCancel(true);
+			builder.setContentTitle(title);
+			builder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
+			builder.setContentText(message);
+			builder.setTicker(message);
+			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			setPlaySound(builder, playSound);
+			builder.setWhen(when);
+			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
+			builder.setSmallIcon(R.mipmap.new_notification_ic);
+			builder.setContentIntent(intent);
+			if(Build.VERSION.SDK_INT >= 16){
+				builder.setPriority(Notification.COLOR_DEFAULT);
+			}
+			Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
+			Notification notification = builder.build();
+			//hideSmallIcon(notification);
+
+			if(MyApplication.appMinimized){
+				if (notificationManager != null) {
+					notificationManager.notify(2090, notification);
+				}
+			}else{
+				if(MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")){
+
+				}else{
+					Log.v("SHUBHAMmessage2222","Inn");
+					if (notificationManager != null) {
+						notificationManager.notify(NOTIFICATION_ID, notification);
+					}
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
 
 
 	private void setPlaySound(NotificationCompat.Builder builder, int playSound){
@@ -480,7 +543,8 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			String titleMessage = jObj.optString(NotificationConstant.KEY_MESSAGE, "InRide");
 
 			Log.v("SHUBHAMmessage", "," + MyApplication.appActivity);
-			Intent notificationIntent = new Intent(context, ArrvingDriverActivity.class);
+			//Intent notificationIntent = new Intent(context, ArrvingDriverActivity.class);
+			Intent notificationIntent = new Intent(context, SplashScreenActivity.class);
 			notificationIntent.putExtra("messageJson",message);
 			PendingIntent intent;
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -607,6 +671,11 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						callApiLoginAccessToken(this);
 						notificationManager(this, title, "" + message1, playSound,flag);
 
+					}else if (PushFlags.FLAG_REQUEST_DIRECTLY.getOrdinal() == flag) {
+						Log.i("GCMIntentServices","FLAG_REQUEST_DIRECTLY :");
+						notificationManager(this, title, "" + message1, playSound,flag);
+						callApiLoginAccessToken(this);
+						GCMIntentService.startRing(this,1);
 					} else if (PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","ACCEPTED_RIDE_OF_RIDE :");
 						callApiLoginAccessToken(this);
@@ -632,9 +701,9 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						callApiLoginAccessToken(this);
 					} else if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
 						notificationManager(this, title, "" + message1, playSound,flag);
-						Intent intent  = new Intent(this,HomeActivity.class);
-						intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-						startActivity(intent);
+//						Intent intent  = new Intent(this,HomeActivity.class);
+//						intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+//						startActivity(intent);
 
 						//Prefs.with(this).save(KEY_SP_LAST_OPENED_CLIENT_ID, Config.getAutosClientId());
 					} else if (PushFlags.WAITING_STARTED.getOrdinal() == flag
@@ -895,6 +964,9 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			}
 		}
 	}
+
+
+
 
 
 

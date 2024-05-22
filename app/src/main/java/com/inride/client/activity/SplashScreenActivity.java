@@ -522,6 +522,18 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                     }
 
 
+                                    if (response.body().getData().getSearchPriority() != null) {
+                                        ArrayList<ReverseApiPriority> searchPriority = new ArrayList<>();
+                                        searchPriority = (ArrayList<ReverseApiPriority>) response.body().getData().getSearchPriority();
+                                        Gson gsonMap = new Gson();
+                                        String searchPrority = gsonMap.toJson(searchPriority);
+                                        Log.i("searchPriority-", searchPrority);
+                                        Preferences.save(mContext, Preferences.KEY_SEARCH_SEQUANCE, searchPrority);
+                                    } else {
+                                        Preferences.save(mContext, Preferences.KEY_SEARCH_SEQUANCE, "");
+                                    }
+
+
                                     if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
                                         Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
                                     } else {
@@ -658,30 +670,35 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                                 (response.body().getData().getUserCurrentStatus().getFlag() == 402 ||
                                                         response.body().getData().getUserCurrentStatus().getFlag() == 105)) {
 
-
                                             UserCurrentStatus userCurrentStatus = response.body().getData().getUserCurrentStatus();
                                             String mUserSessionData = gson.toJson(userCurrentStatus);
-
                                             Preferences.save(mContext, Preferences.LAST_SESSION_DATA, mUserSessionData);
 
-                                            if (response.body().getData().getForceUpdate() != null) {
-                                                if (response.body().getData().getForceUpdate().getCur_version() != null) {
-                                                    if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()) {
-                                                        RedirectToHome("1");
-                                                    } else {
-                                                        if (response.body().getData().getForceUpdate().getIs_force() == 1) {
-                                                            UpdateDialog("1", response, "1");
+                                            if(response.body().getData().getUserCurrentStatus().getRebooked_after_cancel() == 1){
+                                                Intent i = new Intent(mContext, ArrvingDriverActivity.class);
+                                                startActivity(i);
+                                                finishAffinity();
+
+                                             }else{
+                                                if (response.body().getData().getForceUpdate() != null) {
+                                                    if (response.body().getData().getForceUpdate().getCur_version() != null) {
+                                                        if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()) {
+                                                            RedirectToHome("1");
                                                         } else {
-                                                            UpdateDialog("0", response, "1");
+                                                            if (response.body().getData().getForceUpdate().getIs_force() == 1) {
+                                                                UpdateDialog("1", response, "1");
+                                                            } else {
+                                                                UpdateDialog("0", response, "1");
+                                                            }
                                                         }
+                                                    } else {
+                                                        RedirectToHome("1");
                                                     }
-                                                } else {
+                                                }
+                                                else {
                                                     RedirectToHome("1");
                                                 }
-                                            } else {
-                                                RedirectToHome("1");
                                             }
-
                                         } else if (response.body().getData().getUserCurrentStatus() != null &&
                                                 response.body().getData().getUserCurrentStatus().getFlag() == 134) {
 

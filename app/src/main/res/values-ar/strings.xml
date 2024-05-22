@@ -1385,5 +1385,19 @@
     <string name="are_you_sure_you_want_to_cancel">Are you sure you want to cancel?</string>
     <string name="update">Update</string>
     <string name="if_your_wallet_have_sufficient_balance_it_will_be_charged_first">إذا كان في محفظتك رصيد كافٍ ، سيتم تحصيلها أولاً</string>
+    <string name="fare_adjustable">الأجراء قابلة للتعديل</string>
+    <string name="do_you_really_want_to_cancel_the_ride">هل تريد حقًا إلغاء الرحلة؟</string>
+    <string name="everything_is_ok_i_don_t_need_help">٣- كل شيء بخير ، لا احتاج مساعدة</string>
+	<string name="operation_team_call">٢- تم اخطار فريق العمل ، ستتلقى اتصالاً قريباً</string>
+    <string name="inride_support">١- فريق دعم إن رايد</string>
+    <string name="new_fare">New Fare</string>
+	<string name="safety_toolkit">مجموعة أدوات السلامة</string>
+    <string name="this_features_help">ميزات تساعدك على الشعور بالأمان أثناء الركوب</string>
+    <string name="emergency_assist">مساعدة الطوارئ</string>
+    <string name="alert_to_local_authority">نداء للسلطة المحلية</string>
+    <string name="share_trip_details">شارك تفاصيل رحلتك</string>
+    <string name="let_your_friends_track_your_trip">دع اصدقائك و عائلتك يتتبعون رحلتك</string>
+    <string name="disabled">إبطال</string>
 
 </resources>
+

@@ -174,6 +174,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     TextView btn_ok;
     TextView btnBack;
     ProgressBar progressChangeStatus;
+    String mainFare = "";
 
 
     @Override
@@ -285,7 +286,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 rideRequestDriverList.setSamePrice(true);
                             }
 
-                            rideRequestDriverLists.add(0,rideRequestDriverList);
+                            rideRequestDriverLists.add(rideRequestDriverList);
                         }
                     }catch (Exception e){
                         e.printStackTrace();
@@ -319,7 +320,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                     if (jObj.getDouble("driver_fare") == enteredAmount){
                                         rideRequestDriverList.setSamePrice(true);
                                     }
-                                    rideRequestDriverLists.add(0,rideRequestDriverList);
+                                    rideRequestDriverLists.add(rideRequestDriverList);
                                 }
                             }catch (Exception e){
                                 e.printStackTrace();
@@ -349,6 +350,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             isFromFindDriver = getIntent().getBooleanExtra("isFromFindDriver",false);
             rideTime = getIntent().getStringExtra("ride_time");
             driverEta = getIntent().getStringExtra("driver_eta_time");
+            mainFare = getIntent().getStringExtra("mainFare");
             Preferences.save(mContext,Preferences.DRIVER_ETA, rideTime);
             Preferences.save(mContext,Preferences.RIDE_TIME, driverEta);
             String timer = Preferences.get(mContext, Preferences.SESSION_TIMER);
@@ -493,11 +495,12 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("customer_vat", customer_vat + "");
                 params.put("session_id", sessionId + "");
                 params.put("fare", enteredAmount + "");
+                params.put("customer_base_fare", mainFare + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
 
                 new HomeUtil().putDefaultParams(params);
-                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+                Log.i("FindADriver-Prams-callApiStartBid", "" + new JSONObject(params));
 
                 Call<JsonObject> resultCall = apiInterface.startBid(params);
                 resultCall.enqueue(new Callback<JsonObject>() {
@@ -774,7 +777,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         rideRequestDriverList.setSamePrice(true);
                     }
 
-                    rideRequestDriverLists.add(0,rideRequestDriverList);
+                    rideRequestDriverLists.add(rideRequestDriverList);
                 }
 
             }
@@ -795,7 +798,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Map  data) {
-        Log.e("DheerajJi",""+data);
+        Log.e("DheerajJi-StartBid",""+data);
         GCMIntentService.clearNotifications(mContext);
         if(data!= null){
             String message = String.valueOf(data.get(KEY_MESSAGE));
@@ -824,7 +827,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         rideRequestDriverList.setSamePrice(true);
                     }
 
-                    rideRequestDriverLists.add(0,rideRequestDriverList);
+                    rideRequestDriverLists.add(rideRequestDriverList);
                 }
             }catch (Exception e){
                 e.printStackTrace();
@@ -1031,7 +1034,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (mMap!=null){
+                if (mMap!=null && builder != null){
                     mMap.setPadding(150, 290, 150, 920);
                     Log.e("Google-Animater", "11");
                     mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
@@ -1057,6 +1060,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         TextView btnCancelRequestNew =  getMoreOfferDialog.findViewById(R.id.btnCancelRequestNew);
         TextView tvDidntFind =  getMoreOfferDialog.findViewById(R.id.tvDidntFind);
         TextView lblRecemeded =  getMoreOfferDialog.findViewById(R.id.lblRecemeded);
+        ProgressBar pdLoadingCancel =  getMoreOfferDialog.findViewById(R.id.pdLoadingCancel);
+
 
 
         if(!Preferences.get(mContext,Preferences.KEY_MORE_OFFER).equals("")) {
@@ -1077,16 +1082,26 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             @Override
             public void onClick(View view) {
                 if (MyApplication.getInstance().isOnline()) {
+                    pdLoadingCancel.setVisibility(View.VISIBLE);
+                    btnCancelRequestNew.setVisibility(View.GONE);
                     cancelDriverETATime();
                     // getMoreOfferDialog.dismiss();
                     //  getMoreOfferDialog.cancel();
                     callCancelRequest(5);
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            pdLoadingCancel.setVisibility(View.GONE);
+                            btnCancelRequestNew.setVisibility(View.VISIBLE);
+                        }
+                    },3000);
                     // relative.setVisibility(View.VISIBLE);
                     if (mMap!=null){
                         mMap.setPadding(150, 290, 150, 600);
                         Log.e("Google-Animater", "11");
-                        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
-
+                        if(builder != null){
+                            mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 150), 300, null);
+                        }
                     }
                 }else{
                     Toast.makeText(mContext, "No Internet Connection", Toast.LENGTH_SHORT).show();
@@ -2036,9 +2051,12 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     startActivity(i);
-                                    activeBid.clear();
-                                    rideRequestDriverLists.clear();
-
+                                    if(activeBid != null){
+                                        activeBid.clear();
+                                    }
+                                    if(rideRequestDriverLists != null){
+                                        rideRequestDriverLists.clear();
+                                    }
                                 }else{
                                     cancelDriverETATime();
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");

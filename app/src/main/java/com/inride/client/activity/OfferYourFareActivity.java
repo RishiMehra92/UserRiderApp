@@ -1,6 +1,8 @@
 package com.inride.client.activity;
 
 import androidx.core.content.ContextCompat;
+
+import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -8,6 +10,7 @@ import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.PowerManager;
 import android.text.Editable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
@@ -79,12 +82,17 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
     ImageView image_banner;
     TextView txtfare;
 
+    @SuppressLint("InvalidWakeLockTag")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_offer_your_fare);
         mReciever = new MyInternetReceiver(this);
         broadcastIntent();
+
+
+
+
         Window window = getWindow();
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
@@ -315,6 +323,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                 params.put("region_id", mRegionObj.getRegionId() + "");
                 params.put("customer_vat", mRegionObj.getVehicleTax() + "");
                 params.put("fare", enteredAmount + "");
+                params.put("customer_base_fare", regionObj.getFare()+"");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
 
@@ -351,6 +360,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                                 i.putExtra("minFare", ((double) mRegionObj.getMinFare()) );
                                 i.putExtra("enteredAmount", enteredAmount );
                                 i.putExtra("fare_interval", mRegionObj.getFareInterval() );
+                                i.putExtra("mainFare", regionObj.getFare()+"" );
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
                                 startActivity(i);
@@ -645,5 +655,10 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        callApiLoginAccessToken();
+    }
 
 }

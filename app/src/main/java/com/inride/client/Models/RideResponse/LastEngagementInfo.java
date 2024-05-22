@@ -35,6 +35,16 @@ public class LastEngagementInfo {
     @Expose
     private Integer city;
 
+
+    @SerializedName("payment_description")
+    @Expose
+    private String payment_description;
+
+    @SerializedName("customer_ride_warning")
+    @Expose
+    private String customer_ride_warning;
+
+
     @SerializedName("ride_accept_time")
     @Expose
     private String ride_accept_time;
@@ -241,7 +251,18 @@ public class LastEngagementInfo {
     @SerializedName("final_settled_fare")
     @Expose
     private String final_settled_fare;
+    @SerializedName("encrypted")
+    @Expose
+    private String encrypted;
 
+
+    public String getEncrypted() {
+        return encrypted;
+    }
+
+    public void setEncrypted(String encrypted) {
+        this.encrypted = encrypted;
+    }
 
     public Boolean getCorporateRide() {
         return isCorporateRide;
@@ -827,4 +848,20 @@ public class LastEngagementInfo {
         this.reverseBid = reverseBid;
     }
 
+    public String getPayment_description() {
+        return payment_description;
+    }
+
+    public void setPayment_description(String payment_description) {
+        this.payment_description = payment_description;
+    }
+
+
+    public String getCustomer_ride_warning() {
+        return customer_ride_warning;
+    }
+
+    public void setCustomer_ride_warning(String customer_ride_warning) {
+        this.customer_ride_warning = customer_ride_warning;
+    }
 }

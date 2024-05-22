@@ -256,6 +256,35 @@ public class LastEngagementInfo {
     private String vehicle_color;
 
 
+    @SerializedName("payment_description")
+    @Expose
+    private String payment_description;
+
+    @SerializedName("customer_ride_warning")
+    @Expose
+    private String customer_ride_warning;
+
+    @SerializedName("encrypted")
+    @Expose
+    private String encrypted;
+
+
+    public String getEncrypted() {
+        return encrypted;
+    }
+
+    public void setEncrypted(String encrypted) {
+        this.encrypted = encrypted;
+    }
+
+    public String getPayment_description() {
+        return payment_description;
+    }
+
+    public void setPayment_description(String payment_description) {
+        this.payment_description = payment_description;
+    }
+
     public Integer getTotal_messages() {
         return total_messages;
     }

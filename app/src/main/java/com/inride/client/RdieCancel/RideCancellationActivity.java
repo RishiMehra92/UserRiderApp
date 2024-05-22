@@ -306,6 +306,11 @@ public class RideCancellationActivity extends BaseActivity {
 				params.put("access_token", access_token);
 				params.put("reasons", reasons);
 				params.put("addn_reason", addtionalReason);
+
+				String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+				String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+				params.put("latitude", "" + lat);
+				params.put("longitude", "" + longt);
 				if(isROR){
 					params.put("is_ror", "1");
 				}

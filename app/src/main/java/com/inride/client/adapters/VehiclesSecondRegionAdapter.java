@@ -93,6 +93,9 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
     @Override
     public void onBindViewHolder(VehiclesSecondRegionAdapter.ViewHolder holder, int position) {
 
+
+        Log.w("IMRAN", "QWQWWQWQWQW2121");
+
         Region region ;
 
         region = regions.get(position);
@@ -129,6 +132,9 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 } else {
                     holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
                 }
+
+                ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
+
                 //  holder.relOfferFare.setVisibility(View.VISIBLE);
             } else {
                 // holder.tvSeatsValue.setVisibility(View.GONE);

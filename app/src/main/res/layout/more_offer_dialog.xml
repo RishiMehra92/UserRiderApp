@@ -126,30 +126,50 @@
             android:visibility="visible" />
 
 
-        <TextView
-        android:layoutDirection="locale"
-            android:id="@+id/btnCancelRequestNew"
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentBottom="true"
-            android:layout_gravity="center"
             android:layout_marginStart="@dimen/_20sdp"
             android:layout_marginEnd="@dimen/_20sdp"
-            android:background="@drawable/rounded_dialog_pink_stroke"
-            android:clickable="true"
-            android:elevation="20dp"
-            android:fontFamily="@font/ubermovetextsemibold"
-            android:foreground="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center"
-            android:paddingStart="@dimen/_20sdp"
-            android:paddingTop="@dimen/_8sdp"
-            android:paddingEnd="@dimen/_20sdp"
-            android:paddingBottom="@dimen/_8sdp"
-            android:text="@string/cancel_request"
-            android:textColor="@color/black"
-            android:textSize="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_15sdp"
-            android:visibility="visible" />
+            android:background="@drawable/rounded_dialog_pink_stroke"
+            >
+
+            <TextView
+                android:id="@+id/btnCancelRequestNew"
+                android:layoutDirection="locale"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:clickable="true"
+                android:elevation="20dp"
+                android:fontFamily="@font/ubermovetextsemibold"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:paddingStart="@dimen/_20sdp"
+                android:paddingTop="@dimen/_8sdp"
+                android:paddingEnd="@dimen/_20sdp"
+                android:paddingBottom="@dimen/_8sdp"
+                android:text="@string/cancel_request"
+                android:textColor="@color/black"
+                android:textSize="@dimen/_15sdp"
+                android:visibility="visible" />
+
+            <ProgressBar
+                android:id="@+id/pdLoadingCancel"
+                android:visibility="gone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true">
+
+            </ProgressBar>
+
+
+        </RelativeLayout>
+
+
+
 
 
 

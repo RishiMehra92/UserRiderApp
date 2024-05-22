@@ -68,6 +68,9 @@ public class UserCurrentStatus {
     @SerializedName("reverse_bid_time_interval")
     @Expose
     private Integer reverseBidTimeInterval;
+    @SerializedName("rebooked_after_cancel")
+    @Expose
+    private Integer rebooked_after_cancel = 0;
     @SerializedName("ride_type")
     @Expose
     private Integer rideType;
@@ -83,6 +86,9 @@ public class UserCurrentStatus {
     @SerializedName("final_settled_fare")
     @Expose
     private Double finalSettledFare;
+    @SerializedName("encrypted")
+    @Expose
+    private Double encrypted;
     @SerializedName("currentTime")
     @Expose
     private String currentTime;
@@ -110,9 +116,36 @@ public class UserCurrentStatus {
     private Integer customer_vat;
 
 
+
+    @SerializedName("payment_description")
+    @Expose
+    private String payment_description;
+
+    @SerializedName("customer_ride_warning")
+    @Expose
+    private String customer_ride_warning;
+
+
     @SerializedName("activeBids")
     @Expose
     private List<ActiveBid> activeBids;
+
+
+    public String getCustomer_ride_warning() {
+        return customer_ride_warning;
+    }
+
+    public void setCustomer_ride_warning(String customer_ride_warning) {
+        this.customer_ride_warning = customer_ride_warning;
+    }
+
+    public String getPayment_description() {
+        return payment_description;
+    }
+
+    public void setPayment_description(String payment_description) {
+        this.payment_description = payment_description;
+    }
 
     public List<ActiveBid> getActiveBids() {
         return activeBids;
@@ -153,6 +186,8 @@ public class UserCurrentStatus {
     public void setMin_fare(Double min_fare) {
         this.min_fare = min_fare;
     }
+
+
 
     public String getLog() {
         return log;
@@ -208,6 +243,14 @@ public class UserCurrentStatus {
 
     public void setOpDropLongitude(Double opDropLongitude) {
         this.opDropLongitude = opDropLongitude;
+    }
+
+    public Double getEncrypted() {
+        return encrypted;
+    }
+
+    public void setEncrypted(Double encrypted) {
+        this.encrypted = encrypted;
     }
 
     public String getDropLocationAddress() {
@@ -379,6 +422,11 @@ public class UserCurrentStatus {
         this.lastEngagementInfo = lastEngagementInfo;
     }
 
+    public Integer getRebooked_after_cancel() {
+        return rebooked_after_cancel;
+    }
 
-
+    public void setRebooked_after_cancel(Integer rebooked_after_cancel) {
+        this.rebooked_after_cancel = rebooked_after_cancel;
+    }
 }

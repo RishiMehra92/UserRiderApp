@@ -416,6 +416,17 @@ public class OTPConfirmScreen extends BaseActivity {
                                     Preferences.save(mContext, Preferences.KEY_Reverse_SEQUANCE, "");
                                 }
 
+                                if (response.body().getData().getSearchPriority() != null) {
+                                    ArrayList<ReverseApiPriority> searchPriority = new ArrayList<>();
+                                    searchPriority = (ArrayList<ReverseApiPriority>) response.body().getData().getSearchPriority();
+                                    Gson gsonMap = new Gson();
+                                    String searchPrority = gsonMap.toJson(searchPriority);
+                                    Log.i("searchPriority-", searchPrority);
+                                    Preferences.save(mContext, Preferences.KEY_SEARCH_SEQUANCE, searchPrority);
+                                } else {
+                                    Preferences.save(mContext, Preferences.KEY_SEARCH_SEQUANCE, "");
+                                }
+
 
                                 String myLangguage  = response.body().getData().getLocale();
                                 if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {

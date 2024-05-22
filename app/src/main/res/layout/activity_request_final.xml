@@ -173,7 +173,6 @@
         android:visibility="gone"
         android:background="#A1B8BAC6"/>
 
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/slidingLayoutAssigning"
         android:layout_width="match_parent"
@@ -183,8 +182,6 @@
         android:maxHeight="@dimen/_500sdp"
         app:layout_behavior="@string/bottom_sheet_behavior"
         >
-
-
 
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -215,7 +212,7 @@
                     android:id="@+id/relativeLayoutInRideCoupon"
                     android:layout_width="match_parent"
                     android:visibility="gone"
-                    android:background="@drawable/coupon_bg"
+                    android:background="@drawable/warning_bg"
                     android:layout_height="wrap_content">
 
 
@@ -228,6 +225,7 @@
                         android:layout_marginEnd="10dp"
                         android:drawableStart="@drawable/ic_tick_coupon"
                         android:drawablePadding="4dp"
+                        android:fontFamily="@font/ubermovetextmedium"
                         android:gravity="center_vertical"
                         android:maxLines="2"
                         android:padding="3dp"
@@ -248,15 +246,48 @@
                 </RelativeLayout>
 
 
+                <RelativeLayout
+                    android:id="@+id/relCustomerWarningMessage"
+                    android:layout_width="match_parent"
+                    android:visibility="visible"
+                    android:background="@drawable/warning_bg"
+                    android:layout_height="wrap_content">
+
+
+                    <TextView
+                        android:id="@+id/tvCustomerWarning"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerInParent="true"
+                        android:layout_marginEnd="@dimen/_8sdp"
+                        android:drawablePadding="4dp"
+                        android:gravity="center"
+                        android:layout_marginStart="@dimen/_8sdp"
+                        android:layoutDirection="locale"
+                        android:maxLines="2"
+                        android:padding="3dp"
+                        android:fontFamily="@font/ubermovetextmedium"
+                        android:text="@string/coupon_applied"
+                        android:textColor="@color/white"
+                        android:textDirection="locale"
+                        android:textSize="@dimen/_12sdp" />
+
+
+                </RelativeLayout>
+
+
                 <View
                     android:id="@+id/vvCouponCode"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/_20sdp"
-                    android:background="@color/black"
+                    android:background="@color/blue_new"
                     android:visibility="visible"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     ></View>
+
+
+
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -271,11 +302,14 @@
 
 
                         <RelativeLayout
+                            android:id="@+id/relGreyColorLine"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:background="@color/grey_light_new">
-                            <RelativeLayout
-                                android:id="@+id/rr_card_one"
+                            android:background="@color/grey_light_new"
+                            >
+                       <RelativeLayout
+                           android:id="@+id/relDriverInfor"
+                               android:visibility="visible"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:padding="10dp"
@@ -307,265 +341,321 @@
 
                                 </TextView>
 
+                           <RelativeLayout
+                               android:id="@+id/rr_card_one"
+                               android:layout_width="match_parent"
+                               android:layout_height="wrap_content"
+                               android:layout_below="@+id/tvTest"
+                               >
+                               <TextView
+                                   android:id="@+id/textViewInRideState"
+                                   android:layout_width="match_parent"
+                                   android:layout_height="wrap_content"
 
-                                <TextView
-                                    android:id="@+id/textViewInRideState"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_below="@+id/tvTest"
-                                    android:layout_marginTop="10dp"
-                                    android:fontFamily="@font/ubermovetextbold"
-                                    android:layoutDirection="locale"
-                                    android:paddingStart="@dimen/_10sdp"
-                                    android:text="@string/arriving_in"
-                                    android:textColor="@color/black"
-                                    android:textSize="@dimen/_18sdp"
-                                    >
+                                   android:layout_marginTop="10dp"
+                                   android:fontFamily="@font/ubermovetextbold"
+                                   android:layoutDirection="locale"
+                                   android:paddingStart="@dimen/_10sdp"
+                                   android:text="@string/arriving_in"
+                                   android:textColor="@color/black"
+                                   android:textSize="@dimen/_18sdp"
+                                   >
 
-                                </TextView>
-                                <RelativeLayout
-                                    android:id="@+id/car_detail"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_below="@+id/textViewInRideState"
-                                    android:layout_marginTop="10dp">
+                               </TextView>
+                               <RelativeLayout
+                                   android:id="@+id/car_detail"
+                                   android:layout_width="match_parent"
+                                   android:layout_height="wrap_content"
+                                   android:layout_below="@+id/textViewInRideState"
+                                   android:layout_marginTop="10dp">
 
-                                    <LinearLayout
-                                        android:id="@+id/rr_vehicel"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_toStartOf="@+id/textViewInRideDriverCarNumber">
-                                        <TextView
-                                            android:id="@+id/lblVehiclePlate"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:fontFamily="@font/ubermovetextregular"
-                                            android:layout_centerVertical="true"
-                                            android:layoutDirection="locale"
-                                            android:paddingStart="@dimen/_10sdp"
+                                   <LinearLayout
+                                       android:id="@+id/rr_vehicel"
+                                       android:layout_width="match_parent"
+                                       android:layout_height="wrap_content"
+                                       android:layout_toStartOf="@+id/textViewInRideDriverCarNumber">
+                                       <TextView
+                                           android:id="@+id/lblVehiclePlate"
+                                           android:layout_width="wrap_content"
+                                           android:layout_height="wrap_content"
+                                           android:fontFamily="@font/ubermovetextregular"
+                                           android:layout_centerVertical="true"
+                                           android:layoutDirection="locale"
+                                           android:paddingStart="@dimen/_10sdp"
+                                           tools:text="PLATE"
 
-                                            android:textColor="@color/text_color"
-                                            android:textSize="@dimen/_14sdp" />
-                                        <TextView
-                                            android:id="@+id/lblVehicle_Model"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:fontFamily="@font/ubermovetextregular"
-                                            android:layout_centerVertical="true"
-                                            android:layoutDirection="locale"
-                                            android:layout_marginStart="5dp"
+                                           android:textColor="@color/text_color"
+                                           android:textSize="@dimen/_14sdp" />
+                                       <TextView
+                                           android:id="@+id/lblVehicle_Model"
+                                           android:layout_width="wrap_content"
+                                           android:layout_height="wrap_content"
+                                           android:fontFamily="@font/ubermovetextregular"
+                                           android:layout_centerVertical="true"
+                                           android:layoutDirection="locale"
+                                           android:layout_marginStart="5dp"
+                                           tools:text="MODEL"
+                                           android:textColor="@color/text_color"
+                                           android:textSize="@dimen/_14sdp" />
+                                       <TextView
+                                           android:id="@+id/lblVehicleColor"
+                                           android:layout_width="wrap_content"
+                                           android:layout_height="wrap_content"
+                                           android:fontFamily="@font/ubermovetextregular"
+                                           android:layout_centerVertical="true"
+                                           android:layoutDirection="locale"
+                                           android:layout_marginEnd="5dp"
+                                           tools:text="Color"
+                                           android:textColor="@color/text_color"
+                                           android:textSize="@dimen/_14sdp" />
+                                   </LinearLayout>
 
-                                            android:textColor="@color/text_color"
-                                            android:textSize="@dimen/_14sdp" />
-                                        <TextView
-                                            android:id="@+id/lblVehicleColor"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:fontFamily="@font/ubermovetextregular"
-                                            android:layout_centerVertical="true"
-                                            android:layoutDirection="locale"
-                                            android:layout_marginEnd="5dp"
+                                   <TextView
+                                       android:id="@+id/textViewInRideDriverCarNumber"
+                                       android:layout_width="wrap_content"
+                                       android:layout_height="wrap_content"
+                                       android:layout_centerVertical="true"
+                                       android:layout_alignParentEnd="true"
+                                       android:layout_marginEnd="@dimen/_14sdp"
+                                       android:background="@drawable/bg_grey_new_car"
+                                       android:fontFamily="@font/ubermovetextsemibold"
+                                       android:gravity="start"
+                                       android:layoutDirection="locale"
+                                       android:padding="@dimen/_1sdp"
+                                       android:paddingStart="10dp"
+                                       android:paddingEnd="10dp"
 
-                                            android:textColor="@color/text_color"
-                                            android:textSize="@dimen/_14sdp" />
-                                    </LinearLayout>
+                                       android:text="@string/car_number"
+                                       android:textAllCaps="true"
+                                       android:textColor="@color/text_color"
+                                       android:textSize="@dimen/_14sdp"
+                                       android:visibility="visible" />
 
-                                    <TextView
-                                        android:id="@+id/textViewInRideDriverCarNumber"
-                                        android:layout_width="wrap_content"
-                                        android:layout_height="wrap_content"
-                                        android:layout_centerVertical="true"
-                                        android:layout_alignParentEnd="true"
-                                        android:layout_marginEnd="@dimen/_14sdp"
-                                        android:background="@drawable/bg_grey_new_car"
-                                        android:fontFamily="@font/ubermovetextsemibold"
-                                        android:gravity="start"
-                                        android:layoutDirection="locale"
-                                        android:padding="@dimen/_1sdp"
-                                        android:paddingStart="10dp"
-                                        android:paddingEnd="10dp"
+                               </RelativeLayout>
+                               <View
+                                   android:id="@+id/vvBaseLine"
+                                   android:layout_width="match_parent"
+                                   android:layout_height="1dp"
+                                   android:layout_below="@+id/car_detail"
+                                   android:layout_marginStart="@dimen/_10sdp"
+                                   android:layout_marginTop="@dimen/_15sdp"
+                                   android:layout_marginEnd="@dimen/_10sdp"
+                                   android:background="@color/grey_light_new">
 
-                                        android:text="@string/car_number"
-                                        android:textAllCaps="true"
-                                        android:textColor="@color/text_color"
-                                        android:textSize="@dimen/_14sdp"
-                                        android:visibility="visible" />
+                               </View>
+                               <LinearLayout
+                                   android:id="@+id/llDriverImage"
+                                   android:layout_width="match_parent"
+                                   android:layout_height="wrap_content"
+                                   android:layout_below="@+id/vvBaseLine"
+                                   android:layout_marginStart="@dimen/_8sdp"
+                                   android:layout_marginTop="@dimen/_15sdp"
+                                   android:layout_marginEnd="@dimen/_8sdp"
+                                   android:layoutDirection="locale"
+                                   android:orientation="horizontal">
 
-                                </RelativeLayout>
-                                <View
-                                    android:id="@+id/vvBaseLine"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="1dp"
-                                    android:layout_below="@+id/car_detail"
-                                    android:layout_marginStart="@dimen/_10sdp"
-                                    android:layout_marginTop="@dimen/_15sdp"
-                                    android:layout_marginEnd="@dimen/_10sdp"
-                                    android:background="@color/grey_light_new">
+                                   <LinearLayout
+                                       android:layout_width="match_parent"
+                                       android:layout_height="wrap_content"
+                                       android:layout_gravity="center"
+                                       android:layout_marginTop="@dimen/_5sdp"
+                                       android:layout_weight="1"
+                                       android:gravity="center"
+                                       android:orientation="vertical">
 
-                                </View>
-                                <LinearLayout
-                                    android:id="@+id/llDriverImage"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_below="@+id/vvBaseLine"
-                                    android:layout_marginStart="@dimen/_8sdp"
-                                    android:layout_marginTop="@dimen/_15sdp"
-                                    android:layout_marginEnd="@dimen/_8sdp"
-                                    android:layoutDirection="locale"
-                                    android:orientation="horizontal">
+                                       <RelativeLayout
+                                           android:layout_width="@dimen/_35sdp"
+                                           android:layout_height="@dimen/_35sdp">
 
-                                    <LinearLayout
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:layout_marginTop="@dimen/_5sdp"
-                                        android:layout_weight="1"
-                                        android:gravity="center"
-                                        android:orientation="vertical">
+                                           <de.hdodenhof.circleimageview.CircleImageView
+                                               android:id="@+id/imageViewInRideDriver"
+                                               android:layout_width="@dimen/_35sdp"
+                                               android:layout_height="@dimen/_35sdp"
+                                               android:src="@drawable/ic_profile"
+                                               app:riv_oval="true" />
 
-                                        <RelativeLayout
-                                            android:layout_width="@dimen/_35sdp"
-                                            android:layout_height="@dimen/_35sdp">
-
-                                            <de.hdodenhof.circleimageview.CircleImageView
-                                                android:id="@+id/imageViewInRideDriver"
-                                                android:layout_width="@dimen/_35sdp"
-                                                android:layout_height="@dimen/_35sdp"
-                                                android:src="@drawable/ic_profile"
-                                                app:riv_oval="true" />
-
-                                            <ImageView
-                                                android:id="@+id/img_ViewProfileImage"
-                                                android:layout_width="15dp"
-                                                android:layout_height="15dp"
-                                                android:layout_alignParentEnd="true"
-                                                android:src="@drawable/ic_verified"
-                                                android:tag="mwar" />
-
-
-                                        </RelativeLayout>
-
-                                        <TextView
-                                            android:layoutDirection="locale"
-                                            android:id="@+id/textViewInRideDriverName"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="5dp"
-                                            android:contentDescription="@string/driver_mode"
-                                            android:gravity="center"
-                                            android:layout_gravity="center"
-                                            android:maxLines="1"
-                                            android:fontFamily="@font/ubermovetextregular"
-                                            android:textColor="#464646"
-                                            android:textSize="@dimen/_14sdp"
-                                            tools:text="Sidd  Funny" />
-
-                                    </LinearLayout>
-
-                                    <LinearLayout
-                                        android:id="@+id/ll_Chat"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:layout_weight="1"
-                                        android:gravity="center"
-                                        android:layoutDirection="locale"
-                                        android:layout_marginTop="@dimen/_5sdp"
-                                        android:orientation="vertical">
-
-                                        <LinearLayout
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_gravity="center"
-                                            android:gravity="center"
-                                            >
-                                            <ImageView
-                                                android:id="@+id/imgChat"
-                                                android:layout_centerInParent="true"
-                                                android:layout_width="@dimen/_35sdp"
-                                                android:layout_height="@dimen/_35sdp"
-                                                android:background="@drawable/ic_chat_icon" />
-
-                                            <com.airbnb.lottie.LottieAnimationView
-                                                android:id="@+id/lottiChat"
-                                                android:layout_width="@dimen/_15sdp"
-                                                android:layout_height="@dimen/_15sdp"
-                                                app:lottie_autoPlay="true"
-                                                app:lottie_loop="true"
-                                                android:visibility="visible"
-                                                android:layout_marginTop="-14dp"
-                                                android:layout_marginStart="-11dp"
-                                                android:elevation="10000dp"
-                                                app:lottie_rawRes="@raw/dot"/>
-                                        </LinearLayout>
+                                           <ImageView
+                                               android:id="@+id/img_ViewProfileImage"
+                                               android:layout_width="15dp"
+                                               android:layout_height="15dp"
+                                               android:layout_alignParentEnd="true"
+                                               android:src="@drawable/ic_verified"
+                                               android:tag="mwar" />
 
 
+                                       </RelativeLayout>
 
-                                        <TextView
-                                            android:layoutDirection="locale"
-                                            android:id="@+id/tvChat"
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="5dp"
-                                            android:contentDescription="@string/driver_mode"
-                                            android:text="@string/chat"
-                                            android:textDirection="locale"
-                                            android:layout_gravity="center"
-                                            android:gravity="center"
-                                            android:layout_centerHorizontal="true"
-                                            android:fontFamily="@font/ubermovetextregular"
-                                            android:textColor="#464646"
-                                            android:textSize="@dimen/_14sdp" />
+                                       <TextView
+                                           android:layoutDirection="locale"
+                                           android:id="@+id/textViewInRideDriverName"
+                                           android:layout_width="wrap_content"
+                                           android:layout_height="wrap_content"
+                                           android:layout_marginTop="5dp"
+                                           android:contentDescription="@string/driver_mode"
+                                           android:gravity="center"
+                                           android:layout_gravity="center"
+                                           android:maxLines="1"
+                                           android:fontFamily="@font/ubermovetextregular"
+                                           android:textColor="#464646"
+                                           android:textSize="@dimen/_14sdp"
+                                           tools:text="Sidd  Funny" />
 
-                                    </LinearLayout>
+                                   </LinearLayout>
 
-                                    <LinearLayout
-                                        android:id="@+id/buttonSafty"
-                                        android:layout_width="match_parent"
-                                        android:layout_height="wrap_content"
-                                        android:layout_gravity="center"
-                                        android:layout_weight="1"
-                                        android:gravity="center"
-                                        android:layout_marginTop="@dimen/_5sdp"
-                                        android:orientation="vertical">
+                                   <LinearLayout
+                                       android:id="@+id/ll_Chat"
+                                       android:layout_width="match_parent"
+                                       android:layout_height="wrap_content"
+                                       android:layout_gravity="center"
+                                       android:layout_weight="1"
+                                       android:gravity="center"
+                                       android:layoutDirection="locale"
+                                       android:layout_marginTop="@dimen/_5sdp"
+                                       android:orientation="vertical">
+
+                                       <LinearLayout
+                                           android:layout_width="wrap_content"
+                                           android:layout_height="wrap_content"
+                                           android:layout_gravity="center"
+                                           android:gravity="center"
+                                           >
+                                           <ImageView
+                                               android:id="@+id/imgChat"
+                                               android:layout_centerInParent="true"
+                                               android:layout_width="@dimen/_35sdp"
+                                               android:layout_height="@dimen/_35sdp"
+                                               android:background="@drawable/ic_chat_icon" />
+
+                                           <com.airbnb.lottie.LottieAnimationView
+                                               android:id="@+id/lottiChat"
+                                               android:layout_width="@dimen/_15sdp"
+                                               android:layout_height="@dimen/_15sdp"
+                                               app:lottie_autoPlay="true"
+                                               app:lottie_loop="true"
+                                               android:visibility="visible"
+                                               android:layout_marginTop="-14dp"
+                                               android:layout_marginStart="-11dp"
+                                               android:elevation="10000dp"
+                                               app:lottie_rawRes="@raw/dot"/>
+                                       </LinearLayout>
 
 
 
-                                        <ImageView
-                                            android:layout_width="@dimen/_35sdp"
-                                            android:layout_height="@dimen/_35sdp"
-                                            android:layout_centerInParent="true"
-                                            android:src="@drawable/ic_securty" />
+                                       <TextView
+                                           android:layoutDirection="locale"
+                                           android:id="@+id/tvChat"
+                                           android:layout_width="match_parent"
+                                           android:layout_height="wrap_content"
+                                           android:layout_marginTop="5dp"
+                                           android:contentDescription="@string/driver_mode"
+                                           android:text="@string/chat"
+                                           android:textDirection="locale"
+                                           android:layout_gravity="center"
+                                           android:gravity="center"
+                                           android:layout_centerHorizontal="true"
+                                           android:fontFamily="@font/ubermovetextregular"
+                                           android:textColor="#464646"
+                                           android:textSize="@dimen/_14sdp" />
+
+                                   </LinearLayout>
+
+                                   <LinearLayout
+                                       android:id="@+id/buttonSafty"
+                                       android:layout_width="match_parent"
+                                       android:layout_height="wrap_content"
+                                       android:layout_gravity="center"
+                                       android:layout_weight="1"
+                                       android:gravity="center"
+                                       android:layout_marginTop="@dimen/_5sdp"
+                                       android:orientation="vertical">
 
 
 
-                                        <TextView
-                                            android:layoutDirection="locale"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:layout_marginTop="5dp"
-                                            android:contentDescription="@string/driver_mode"
-                                            android:gravity="center"
-                                            android:layout_gravity="center"
-
-                                            android:maxLines="2"
-                                            android:text="@string/safty"
-                                            android:fontFamily="@font/ubermovetextregular"
-                                            android:textColor="#464646"
-                                            android:textSize="@dimen/_14sdp" />
-
-                                    </LinearLayout>
+                                       <ImageView
+                                           android:layout_width="@dimen/_35sdp"
+                                           android:layout_height="@dimen/_35sdp"
+                                           android:layout_centerInParent="true"
+                                           android:src="@drawable/ic_securty" />
 
 
 
-                                </LinearLayout>
+                                       <TextView
+                                           android:layoutDirection="locale"
+                                           android:layout_width="wrap_content"
+                                           android:layout_height="wrap_content"
+                                           android:layout_marginTop="5dp"
+                                           android:contentDescription="@string/driver_mode"
+                                           android:gravity="center"
+                                           android:layout_gravity="center"
+
+                                           android:maxLines="2"
+                                           android:text="@string/safty"
+                                           android:fontFamily="@font/ubermovetextregular"
+                                           android:textColor="#464646"
+                                           android:textSize="@dimen/_14sdp" />
+
+                                   </LinearLayout>
+
+
+
+                               </LinearLayout>
+                           </RelativeLayout>
+
+
+                           <LinearLayout
+                               android:id="@+id/rr_card_two_looking"
+                               android:layout_width="match_parent"
+                               android:layout_height="wrap_content"
+                               android:visibility="gone"
+                               android:padding="10dp"
+                               android:layout_below="@+id/tvTest"
+                               android:orientation="vertical"
+                               android:elevation="10dp"
+                               >
+
+
+                               <TextView
+                                   android:layout_width="wrap_content"
+                                   android:layout_height="wrap_content"
+                                   android:text="@string/looking_for_driver"
+                                   android:textSize="@dimen/_18sdp"
+                                   android:layout_marginTop="@dimen/_5sdp"
+                                   android:textColor="@color/black"
+                                   android:fontFamily="@font/ubermovetextbold">
+
+                               </TextView>
+
+
+                               <TextView
+                                   android:layout_width="wrap_content"
+                                   android:layout_height="wrap_content"
+                                   android:text="@string/please_wait_while"
+                                   android:textSize="@dimen/_13sdp"
+                                   android:layout_marginTop="@dimen/_5sdp"
+                                   android:textColor="@color/grey_dark"
+                                   android:fontFamily="@font/ubermovetextregular">
+
+                               </TextView>
+
+                               <ProgressBar
+                                   android:id="@+id/progressLine"
+                                   style="@style/CustomProgressBarHorizontal"
+                                   android:layout_width="match_parent"
+                                   android:layout_height="wrap_content"
+                                   android:progress="45"
+                                   android:layout_marginTop="@dimen/_10sdp"
+                                   android:progressDrawable="@drawable/greenprogress" />
+
+
+                           </LinearLayout>
+
 
                             </RelativeLayout>
 
 
-                            <RelativeLayout
+                        <RelativeLayout
                                 android:id="@+id/rr_card_two"
-                                android:layout_below="@+id/rr_card_one"
+                                android:layout_below="@+id/relDriverInfor"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:padding="10dp"
@@ -582,14 +672,17 @@
                                     android:background="@color/grey_light_new">
 
                                 </View>
+
+
+
                                 <RelativeLayout
                                     android:id="@+id/relativeLayoutStartEnd"
                                     android:layout_width="match_parent"
                                     android:layout_marginStart="@dimen/_8sdp"
                                     android:layout_marginEnd="@dimen/_8sdp"
                                     android:layout_height="wrap_content"
-                                    android:layout_below="@+id/vvBaseLine2"
-                                    android:layout_marginTop="@dimen/_15sdp"
+                                    android:layout_below="@+id/rr_card_two_looking"
+                                    android:layout_marginTop="@dimen/_20sdp"
                                     android:visibility="visible">
 
                                     <LinearLayout
@@ -726,8 +819,7 @@
 
                             </RelativeLayout>
 
-
-                            <RelativeLayout
+                        <RelativeLayout
                                 android:id="@+id/rr_card_three"
                                 android:layout_below="@+id/rr_card_two"
                                 android:layout_width="match_parent"
@@ -746,55 +838,76 @@
                                     android:orientation="vertical">
                                     <LinearLayout
                                         android:layout_width="match_parent"
-                                        android:layout_height="50dp"
-                                        android:orientation="horizontal">
-                                        <ImageView
-                                            android:layout_width="20dp"
-                                            android:layout_height="20dp"
-                                            android:layout_gravity="center_vertical"
-                                            android:background="@drawable/cash_icon_ic"
-                                            android:scaleType="fitXY" />
+                                        android:layout_height="wrap_content"
+                                        android:orientation="vertical">
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="match_parent"
+                                            android:orientation="horizontal">
+                                            <ImageView
+                                                android:layout_width="20dp"
+                                                android:layout_height="20dp"
+                                                android:layout_gravity="center_vertical"
+                                                android:background="@drawable/cash_icon_ic"
+                                                android:scaleType="fitXY" />
+
+                                            <TextView
+                                                android:id="@+id/textViewIRPaymentOptionValue"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:layout_gravity="center_vertical"
+                                                android:layout_marginStart="20dp"
+                                                android:paddingStart="10dp"
+                                                android:fontFamily="@font/ubermovetextregular"
+                                                android:layoutDirection="locale"
+                                                android:maxLines="1"
+                                                android:singleLine="true"
+                                                android:text="@string/cash_or_wallet"
+                                                android:textColor="@color/black"
+                                                android:textSize="@dimen/_14sdp" />
+
+                                            <TextView
+                                                android:layoutDirection="locale"
+                                                android:id="@+id/tv_PayAmount"
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_alignParentEnd="true"
+                                                android:layout_marginStart="20px"
+                                                android:layout_marginEnd="20px"
+                                                android:fontFamily="@font/ubermovetextsemibold"
+                                                android:gravity="end|top"
+                                                android:maxLines="1"
+                                                android:textDirection="locale"
+                                                android:layout_gravity="center_vertical"
+                                                android:singleLine="true"
+                                                android:text="SAR 00.00"
+                                                android:textColor="@color/text_color"
+                                                android:textSize="18dp" />
+
+                                        </LinearLayout>
 
                                         <TextView
-                                            android:id="@+id/textViewIRPaymentOptionValue"
+                                            android:id="@+id/tvRemainingMessage"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_gravity="center_vertical"
-                                            android:layout_marginStart="20dp"
+                                            android:layout_marginStart="40dp"
                                             android:paddingStart="10dp"
                                             android:fontFamily="@font/ubermovetextregular"
                                             android:layoutDirection="locale"
-                                            android:maxLines="1"
-                                            android:singleLine="true"
-                                            android:text="@string/cash"
-                                            android:textColor="@color/black"
-                                            android:textSize="@dimen/_14sdp" />
-
-                                        <TextView
-                                            android:layoutDirection="locale"
-                                            android:id="@+id/tv_PayAmount"
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content"
-                                            android:layout_alignParentEnd="true"
-                                            android:layout_marginStart="20px"
-                                            android:layout_marginEnd="20px"
-                                            android:fontFamily="@font/ubermovetextsemibold"
-                                            android:gravity="end|top"
-                                            android:maxLines="1"
-                                            android:textDirection="locale"
-                                            android:layout_gravity="center_vertical"
-                                            android:singleLine="true"
-                                            android:text="SAR 00.00"
-                                            android:textColor="@color/text_color"
-                                            android:textSize="18dp" />
+                                            android:maxLines="2"
+                                            android:ellipsize="end"
+                                            android:text="@string/cash_or_wallet"
+                                            android:textColor="@color/blue_new"
+                                            android:textSize="@dimen/_13sdp" />
 
                                     </LinearLayout>
+
                                 </RelativeLayout>
                             </RelativeLayout>
 
-
-
-                            <RelativeLayout
+                        <RelativeLayout
                                 android:id="@+id/rr_card_foure"
                                 android:layout_below="@+id/rr_card_three"
                                 android:layout_width="match_parent"
@@ -860,8 +973,6 @@
 
                                     </LinearLayout>
                                 </RelativeLayout>
-
-
                                 <RelativeLayout
                                     android:id="@+id/rr_shareRideDetails"
                                     android:layout_width="match_parent"
@@ -1012,6 +1123,7 @@
                                             android:scaleType="fitXY" />
 
                                         <TextView
+                                            android:id="@+id/tvCancelRide"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_gravity="center_vertical"
@@ -1046,8 +1158,6 @@
                                     </LinearLayout>
                                 </RelativeLayout>
 
-
-
                                 <View
                                     android:layout_width="match_parent"
                                     android:layout_height="@dimen/_7sdp"
@@ -1068,18 +1178,15 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/slidingLayoutSafty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="visible"
-        app:behavior_peekHeight="0dp"
-        app:behavior_hideable="true"
-        android:maxHeight="@dimen/_305sdp"
-        app:layout_behavior="@string/bottom_sheet_behavior"
+        android:layout_gravity="bottom"
+        android:visibility="gone"
         >
-
-
 
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -1099,6 +1206,7 @@
                 android:layout_marginTop="10dp"
                 android:orientation="vertical"
                 android:clickable="false"
+                android:visibility="visible"
 
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -1140,48 +1248,61 @@
 
                             </View>
 
-                            <TextView
-                                android:id="@+id/textViewInRideEmergency"
-                                android:layout_width="wrap_content"
+                            <LinearLayout
+                                android:id="@+id/llSafety"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/_20sdp"
-                                android:fontFamily="@font/ubermovetextbold"
-                                android:layoutDirection="locale"
-                                android:paddingStart="@dimen/_10sdp"
-                                android:text="Safty toolKit"
-                                android:textColor="@color/black"
-                                android:textSize="@dimen/_18sdp"
-                                >
 
-                            </TextView>
+                                android:orientation="horizontal">
 
-                            <ImageView
-                                android:id="@+id/cancel_button_safty"
-                                android:layout_width="40dp"
-                                android:layout_height="40dp"
-                                android:layout_alignParentEnd="true"
-                                android:background="@drawable/dialog_cancel_ic"
-                                android:layout_marginTop="@dimen/_13sdp"
-                                android:layout_marginEnd="@dimen/_10sdp"
-                                android:fontFamily="@font/ubermovetextbold"
-                                android:gravity="center_horizontal"
-                                android:layoutDirection="locale"
-                                />
+                                <TextView
+                                    android:id="@+id/textViewInRideEmergency"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:layoutDirection="locale"
+                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:paddingStart="@dimen/_10sdp"
+                                    android:text="@string/safety_toolkit"
+                                    android:textColor="@color/black"
+                                    android:textSize="@dimen/_18sdp"
+                                    >
+
+                                </TextView>
+
+                                <ImageView
+                                    android:id="@+id/cancel_button_safty"
+                                    android:layout_width="30dp"
+                                    android:layout_height="30dp"
+                                    android:layout_alignParentEnd="true"
+                                    android:background="@drawable/ic_cross_internal"
+                                    android:layout_marginEnd="@dimen/_10sdp"
+                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:gravity="center_horizontal"
+                                    android:layoutDirection="locale"
+                                    />
+
+                            </LinearLayout>
+
+
+
+
                             <RelativeLayout
                                 android:id="@+id/rr_notes"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_below="@+id/textViewInRideEmergency"
+                                android:layout_below="@+id/llSafety"
                                 android:layout_marginTop="@dimen/_20sdp">
                                 <TextView
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:fontFamily="@font/ubermovetextregular"
+                                    android:fontFamily="@font/ubermovetextsemibold"
                                     android:layout_centerVertical="true"
-                                    android:layoutDirection="locale"
                                     android:paddingStart="@dimen/_10sdp"
-                                    android:text="Features to help you feel safe and secure during your trips."
-                                    android:textColor="@color/editprofile"
+                                    android:layoutDirection="locale"
+                                    android:text="@string/this_features_help"
+                                    android:textColor="@color/black"
                                     android:textSize="@dimen/_14sdp" />
 
                             </RelativeLayout>
@@ -1190,7 +1311,7 @@
                             <RelativeLayout
                                 android:id="@+id/rr_emergencyAssist"
                                 android:layout_below="@+id/rr_notes"
-                                android:layout_marginTop="@dimen/_20sdp"
+                                android:layout_marginTop="@dimen/_10sdp"
                                 android:visibility="visible"
                                 android:background="@drawable/ripple"
                                 android:clickable="true"
@@ -1240,7 +1361,7 @@
                                                 android:maxLines="1"
                                                 android:layout_weight="1"
                                                 android:singleLine="true"
-                                                android:text="Emergency assist"
+                                                android:text="@string/emergency_assist"
                                                 android:textColor="@color/red_status"
                                                 android:textDirection="locale"
                                                 android:textSize="@dimen/_15sdp" />
@@ -1264,8 +1385,8 @@
                                                 android:layout_gravity="center"
                                                 android:layout_weight="1"
                                                 android:singleLine="true"
-                                                android:text="Call to local authority"
-                                                android:textColor="@color/editprofile"
+                                                android:text="@string/alert_to_local_authority"
+                                                android:textColor="@color/black"
                                                 android:textSize="@dimen/_12sdp" />
                                         </LinearLayout>
 
@@ -1282,14 +1403,14 @@
                                 android:layout_height="1dp"
                                 android:layout_below="@+id/rr_emergencyAssist"
                                 android:layout_marginStart="@dimen/_10sdp"
-                                android:layout_marginTop="@dimen/_20sdp"
+                                android:layout_marginEnd="@dimen/_10sdp"
+                                android:layout_marginTop="@dimen/_5sdp"
                                 android:background="@color/grey_light_new"/>
 
                             <RelativeLayout
                                 android:id="@+id/rr_shareDetailsRide"
                                 android:layout_below="@+id/vvBaseLine1"
-                                android:layout_marginTop="@dimen/_20sdp"
-                                android:layout_marginBottom="@dimen/_15sdp"
+                                android:layout_marginTop="@dimen/_10sdp"
                                 android:visibility="visible"
                                 android:background="@drawable/ripple"
                                 android:clickable="true"
@@ -1338,7 +1459,7 @@
                                                 android:maxLines="1"
                                                 android:layout_weight="1"
                                                 android:singleLine="true"
-                                                android:text="Share trip details"
+                                                android:text="@string/share_trip_details"
                                                 android:textColor="@color/black"
                                                 android:textDirection="locale"
                                                 android:textSize="@dimen/_15sdp" />
@@ -1362,10 +1483,151 @@
                                                 android:layout_gravity="center"
                                                 android:layout_weight="1"
                                                 android:singleLine="true"
-                                                android:text="Let your friends track your trip"
-                                                android:textColor="@color/editprofile"
+                                                android:text="@string/let_your_friends_track_your_trip"
+                                                android:textColor="@color/black"
                                                 android:textSize="@dimen/_12sdp" />
                                         </LinearLayout>
+
+                                    </LinearLayout>
+
+
+                                </LinearLayout>
+
+                            </RelativeLayout>
+
+                            <View
+                                android:id="@+id/vvBaseLine12"
+                                android:layout_width="match_parent"
+                                android:layout_height="1dp"
+                                android:layout_below="@+id/rr_shareDetailsRide"
+                                android:layout_marginStart="@dimen/_10sdp"
+                                android:layout_marginEnd="@dimen/_10sdp"
+                                android:layout_marginTop="@dimen/_5sdp"
+                                android:background="@color/grey_light_new"/>
+
+                            <RelativeLayout
+                                android:id="@+id/rr_InrideSupport"
+                                android:layout_below="@+id/vvBaseLine12"
+                                android:layout_marginTop="@dimen/_10sdp"
+                                android:layout_marginBottom="@dimen/_15sdp"
+                                android:visibility="visible"
+                                android:background="@drawable/ripple"
+                                android:clickable="true"
+                                android:layout_width="match_parent"
+                                android:layout_height="65dp">
+
+                                <LinearLayout
+                                    android:paddingStart="@dimen/_10sdp"
+                                    android:paddingEnd="@dimen/_10sdp"
+                                    android:layout_width="match_parent"
+                                    android:layout_centerVertical="true"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="horizontal">
+
+                                    <RelativeLayout
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="match_parent">
+
+                                        <ImageView
+                                            android:layout_width="@dimen/_35sdp"
+                                            android:layout_height="@dimen/_35sdp"
+                                            android:layout_centerVertical="true"
+                                            android:src="@drawable/call_icon_ic"
+                                            android:tag="mwar" />
+                                    </RelativeLayout>
+
+
+                                    <LinearLayout
+                                        android:layout_weight="1"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="match_parent"
+                                        android:orientation="vertical"
+                                        android:layout_marginStart="@dimen/_15sdp">
+
+                                        <LinearLayout
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:orientation="horizontal"
+                                            android:weightSum="10"
+                                            >
+
+                                            <LinearLayout
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:layout_weight="10"
+                                                android:orientation="vertical">
+
+                                                <TextView
+                                                    android:layoutDirection="locale"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:fontFamily="@font/ubermovetextmedium"
+                                                    android:text="@string/inride_support"
+                                                    android:textColor="@color/black"
+                                                    android:textDirection="locale"
+                                                    android:textSize="@dimen/_15sdp" />
+
+
+                                                <TextView
+                                                    android:id="@+id/tvMesageSafety"
+                                                    android:visibility="gone"
+                                                    android:layout_marginEnd="@dimen/_8sdp"
+                                                    android:layoutDirection="locale"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:fontFamily="@font/ubermovetextregular"
+                                                    android:textDirection="locale"
+                                                    android:layout_gravity="center"
+                                                    android:text="@string/operation_team_call"
+                                                    android:textColor="@color/black"
+                                                    android:textSize="@dimen/_12sdp" />
+                                            </LinearLayout>
+
+                                            <TextView
+                                                android:id="@+id/tvCallSafety"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="@string/call_me"
+                                                android:gravity="center"
+                                                android:layout_weight="1"
+                                                android:layout_gravity="center_vertical"
+                                                android:fontFamily="@font/ubermovetextsemibold"
+                                                android:textColor="@color/white"
+                                                android:paddingStart="@dimen/_12sdp"
+                                                android:paddingEnd="@dimen/_12sdp"
+                                                android:paddingTop="@dimen/_3sdp"
+                                                android:paddingBottom="@dimen/_3sdp"
+                                                android:background="@drawable/button_capsule" />
+
+                                            <TextView
+                                                android:id="@+id/tvDisableSafety"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:text="@string/disabled"
+                                                android:visibility="gone"
+                                                android:gravity="center"
+                                                android:layout_weight="1"
+                                                android:layout_gravity="center_vertical"
+                                                android:fontFamily="@font/ubermovetextsemibold"
+                                                android:textColor="@color/white"
+                                                android:paddingStart="@dimen/_12sdp"
+                                                android:paddingEnd="@dimen/_12sdp"
+                                                android:paddingTop="@dimen/_3sdp"
+                                                android:paddingBottom="@dimen/_3sdp"
+                                                android:background="@drawable/button_capsule" />
+
+                                            <ProgressBar
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:id="@+id/pdLoadingSafety"
+                                                android:visibility="gone"
+                                                android:layout_gravity="center"
+                                                >
+
+                                            </ProgressBar>
+
+                                        </LinearLayout>
+
 
                                     </LinearLayout>
 
@@ -1393,7 +1655,7 @@
         android:id="@+id/slidingLayoutEmegrency"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="visible"
+        android:visibility="gone"
         app:behavior_peekHeight="0dp"
         app:behavior_hideable="true"
         android:maxHeight="@dimen/_305sdp"

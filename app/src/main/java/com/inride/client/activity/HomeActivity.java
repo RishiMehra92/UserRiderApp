@@ -54,6 +54,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.PowerManager;
 import android.os.StrictMode;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -118,6 +119,7 @@ import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.google.maps.android.SphericalUtil;
@@ -141,6 +143,7 @@ import com.inride.client.Models.isInRide.IsInRideModel;
 import com.inride.client.Models.regionfare.Driver;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.regionfare.RegionFareModel;
+import com.inride.client.Models.searchSelf.SelfServerSearchModel;
 import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.Models.settingModel.SideMenu;
 import com.inride.client.Models.verifyOTP.MapPriority;
@@ -158,6 +161,7 @@ import com.inride.client.Utils.DateOperations;
 import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel;
 import com.inride.client.adapters.GoogleMapAutocompleteAdapter;
 import com.inride.client.adapters.MenuListAdapter;
+import com.inride.client.adapters.SelfSearchAutocompleteAdapter;
 import com.inride.client.adapters.VehiclesRegionAdapter;
 import com.inride.client.adapters.VehiclesSecondRegionAdapter;
 import com.inride.client.adapters.ViewPager2Adapter;
@@ -412,6 +416,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
 
         StrictMode.setThreadPolicy(policy);
+
+
+
 
         LocationRequest mLocationRequest = LocationRequest.create();
         mLocationRequest.setInterval(6000);
@@ -1404,7 +1411,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             llSearchView.setVisibility(View.VISIBLE);
                             linearRecentView.setVisibility(View.GONE);
                             if (s.toString().length() % 2 == 0) {
-                                callGoogleMapAutoCompleteApi(s.toString(), "destination");
+                                // TODO NEEDTOWORK
+                               // callGoogleMapAutoCompleteApi(s.toString(), "destination");
+                                filterSearchAutocompleteApi(s.toString(), "destination");
                             }
                         }
                     } else {
@@ -1464,7 +1473,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 linearRecentView.setVisibility(View.GONE);
 
                                 if (s.toString().length() % 2 == 0) {
-                                    callGoogleMapAutoCompleteApi(s.toString(), "source");
+                                   // callGoogleMapAutoCompleteApi(s.toString(), "source");
+                                    filterSearchAutocompleteApi(s.toString(), "source");
                                 }
                             }
                         }
@@ -3113,9 +3123,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<FetchAddress>() {
                     @Override
                     public void onResponse(Call<FetchAddress> call, Response<FetchAddress> response) {
-                        Log.i("CallFetchAddeess-Res", "" + response.body().toString());
-
                         try{
+                            Log.i("CallFetchAddeess-Res", "" + response.body().toString());
                             if(response.body().getFlag() == 401 || response.body().getFlag() == 101 ){
                                 logoutUser();
                             }else{
@@ -3700,8 +3709,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-
-
 
     private void callApiOpenStreetGeoCode(int position ,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap) {
         if (MyApplication.getInstance().isOnline()) {
@@ -5120,19 +5127,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                                     rr_paymentView.setVisibility(View.VISIBLE);
 
-                                  /*  if(response.body().getWorking_thirldparty_map().equalsIgnoreCase("GOOGLE")){
-                                        String urlTopass = makeURL(sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
-                                        callGoogleDirection(urlTopass);
-                                        Log.e("GoogleAPIURL","-"+urlTopass);
-                                    } else if (response.body().getWorking_thirldparty_map().equalsIgnoreCase("OPENSTREET")) {
-                                        callApiOpenStreetPolyline();
-                                    }else if (response.body().getWorking_thirldparty_map().equalsIgnoreCase("SELFSERVER")) {
-                                        //Self_URL
-                                        String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
-                                        callSelfDirection(urlTopass);
-                                        Log.e("SelfAPIURL","-"+urlTopass);
-                                    }
-*/
                                     if (response.body().getRegions().size() > 0) {
 
                                         if (regions.size() > 0) {
@@ -6872,8 +6866,203 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
 
+    // Search Autocomplete
+    private void filterSearchAutocompleteApi(String searchKey,String sourceType){
+        Gson gson = new Gson();
+        String geoCodeSequenceData =  Preferences.get(mContext, Preferences.KEY_SEARCH_SEQUANCE);
+        if (!geoCodeSequenceData.equalsIgnoreCase("")){
+            Type reversePriorityListType = new TypeToken<ArrayList<ReverseApiPriority>>(){}.getType();
+            // ArrayList<ReverseApiPriority> mapPolylineList = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
+            ArrayList<ReverseApiPriority> modify = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
+
+            int linePosition = 0;
+            if (modify.size()>0){
+                String mapName = modify.get(0).getMapName();
+                String urlToCall = modify.get(0).getInfo().getUrl();
+                if(mapName.equalsIgnoreCase("ONPREMISES")){
+                    Log.e("filterSearch","GOOGLE");
+                    urlToCall = urlToCall+""+searchKey;
+                    callSearchOpenPremises(linePosition,modify,urlToCall,sourceType);
+                }else if(mapName.equalsIgnoreCase("GOOGLE")){
+                    Log.e("filterSearch","GoogleAPI");
+                    String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
+                    String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                    String langugage =   Preferences.get(this, Preferences.KEY_LANGUAGE);
+                    String googleMapKey =   Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
+                    String location = lat+","+longt;
+
+                    urlToCall = urlToCall+"input="+searchKey+"&location="+location+"&radius=100&language="+langugage+"&key="+googleMapKey;
+                    callGoogleMapAutoComplete(linePosition,modify,urlToCall,sourceType);
+                } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                    urlToCall = urlToCall+""+searchKey;
+                    callSearchSelfServer(linePosition,modify,urlToCall,sourceType);
+                    Log.e("filterSearch","SELFAPI");
+                }
+            }
+        }
+    }
+
+    private void callSearchOpenPremises(int position ,ArrayList<ReverseApiPriority> modify,
+                                        String urlToCall,String sourceType) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                Call<JsonArray> resultCall = apiInterface.searchAutoCompleteOpenPremises(urlToCall);
+
+                resultCall.enqueue(new Callback<JsonArray>() {
+                    @Override
+                    public void onResponse(Call<JsonArray> call, Response<JsonArray> response) {
+                        try{
+                                JSONArray jsonArray = new JSONArray(response.body().toString());
+                                ArrayList<SelfServerSearchModel> selfServerSearchList = new ArrayList<>();
+                                if(jsonArray.length()==0){
+
+                                }else{
+                                    for (int i=0;i<jsonArray.length();i++){
+                                        JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                        SelfServerSearchModel selfServerSearchModel = new SelfServerSearchModel();
+                                        selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"));
+                                        selfServerSearchModel.setLat(jsonObject.getString("lat"));
+                                        selfServerSearchModel.setLon(jsonObject.getString("lon"));
+                                        selfServerSearchList.add(selfServerSearchModel);
+                                    }
+                                }
+                                SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext,selfServerSearchList,sourceType);
+                                recyclerAutoCompleteSearch.setAdapter(selfSearchAutocompleteAdapter);
 
 
+                        }catch (Exception e){
+                            e.printStackTrace();
+                            callSearchAfterFail(position,modify,urlToCall,sourceType);
+                        }
+
+                    }
+                    @Override
+                    public void onFailure(Call<JsonArray> call, Throwable t) {
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        callSearchAfterFail(position,modify,urlToCall,sourceType);
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+                callSearchAfterFail(position,modify,urlToCall,sourceType);
+            }
+        }
+    }
+
+    private void callSearchSelfServer(int position ,ArrayList<ReverseApiPriority> modify,
+                                        String urlToCall,String sourceType) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                Call<JsonObject> resultCall = apiInterface.searchAutoComplete(urlToCall);
+
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try{
+
+
+                                ArrayList<SelfServerSearchModel> selfServerSearchList = new ArrayList<>();
+                                JSONObject mObj = new JSONObject(response.body().toString());
+                                JSONArray jsonArray = mObj.getJSONArray("data");
+                                if(jsonArray.length()==0){
+
+                                }else{
+                                    for (int i=0;i<jsonArray.length();i++){
+                                        JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                        SelfServerSearchModel selfServerSearchModel = new SelfServerSearchModel();
+                                        selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"));
+                                        selfServerSearchModel.setLat(jsonObject.getString("lat"));
+                                        selfServerSearchModel.setLon(jsonObject.getString("lon"));
+                                        selfServerSearchList.add(selfServerSearchModel);
+                                    }
+                                }
+                                SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext,selfServerSearchList,sourceType);
+                                recyclerAutoCompleteSearch.setAdapter(selfSearchAutocompleteAdapter);
+
+
+
+                        }catch (Exception e){
+                            e.printStackTrace();
+                            callSearchAfterFail(position,modify,urlToCall,sourceType);
+                        }
+
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        t.printStackTrace();
+                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        callSearchAfterFail(position,modify,urlToCall,sourceType);
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+                callSearchAfterFail(position,modify,urlToCall,sourceType);
+            }
+        }
+    }
+
+    private void callSearchAfterFail(int linePosition,ArrayList<ReverseApiPriority> modify,String urlToCall,String sourceType ){
+        int updatePosition = linePosition+1;
+        if (updatePosition >=  modify.size()) {
+            System.out.println("Position is greater than the list size.");
+        } else {
+            String mapName = modify.get(updatePosition).getMapName();
+            if(mapName.equalsIgnoreCase("ONPREMISES")){
+                Log.e("filterSearch","ONPREMISES");
+                callSearchOpenPremises(updatePosition,modify,urlToCall,sourceType);
+            } else if(mapName.equalsIgnoreCase("GOOGLE")){
+                Log.e("filterSearch","GoogleAPI");
+                callGoogleMapAutoComplete(linePosition,modify,urlToCall,sourceType);
+            }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                callSearchSelfServer(updatePosition,modify,urlToCall,sourceType);
+                Log.e("filterSearch","SELFAPI");
+            }
+        }
+    }
+
+    private void callGoogleMapAutoComplete(int linePosition,ArrayList<ReverseApiPriority> modify,String urlToCall,String sourceType) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
+                Call<JsonObject> resultCall = apiInterface.searchAutoComplete(urlToCall);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try{
+                            JSONObject mObj = new JSONObject(response.body().toString());
+                            Gson g_son = new GsonBuilder().create();
+                            String myJson = g_son.toJson(mObj.toString());
+                            Log.i("SearchResponse", ""+myJson);
+                            PlacesAutocompleteResponse placesAutocompleteResponse =
+                                    new GsonBuilder().create().fromJson(mObj.toString(), PlacesAutocompleteResponse.class);
+
+                            GoogleMapAutocompleteAdapter googleMapAutocompleteAdapter = new GoogleMapAutocompleteAdapter(mContext,
+                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(),sourceType);
+                            recyclerAutoCompleteSearch.setAdapter(googleMapAutocompleteAdapter);
+
+                        }catch (Exception e){
+                            callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        t.printStackTrace();
+                        callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
+
+                    }
+                });
+            }
+            catch (Exception e) {
+                callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
+                e.printStackTrace();
+            }
+        }
+    }
 
 
 }

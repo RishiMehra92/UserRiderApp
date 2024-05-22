@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.inride.client.Models.hometab.Datum;
+import com.inride.client.Models.searchSelf.SelfServerSearchModel;
 import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.picker.Country;
@@ -273,6 +274,82 @@ public class Utils {
             }
         }
     }
+
+    public  static  void setRecentListFromSelfServer(Context context, SelfServerSearchModel list){
+        if (Preferences.get(context, Preferences.KEY_RECENT_SEARCH).equals("")) {
+            ArrayList<RecentSearchModel> mRecentArray = new ArrayList<>();
+
+            RecentSearchModel mRecentSearchModel = new RecentSearchModel();
+            mRecentSearchModel.setLatitude(Double.parseDouble(list.getLat()));
+            if(list.getAddress_name().contains(",")){
+                String[] splitAddress = list.getAddress_name().split(",");
+                mRecentSearchModel.setName(splitAddress[0]);
+            }else{
+                mRecentSearchModel.setName(list.getAddress_name());
+            }
+            mRecentSearchModel.setLongitude(Double.parseDouble(list.getLon()));
+            mRecentSearchModel.setPlaceId("");
+            mRecentSearchModel.setAddress(list.getAddress_name());
+            mRecentSearchModel.setType("recent");
+            mRecentArray.add(mRecentSearchModel);
+            Gson gson = new GsonBuilder().create();
+            String myJson = gson.toJson(mRecentArray);
+            Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
+        } else {
+            Gson gson = new GsonBuilder().create();
+            ArrayList<RecentSearchModel> mRecentArray = gson.fromJson(Preferences.get(context, Preferences.KEY_RECENT_SEARCH), new TypeToken<List<RecentSearchModel>>() {
+            }.getType());
+            if (mRecentArray != null && mRecentArray.size() > 0) {
+                Boolean isAlreadyAdded = false;
+                for (int i = 0; i < mRecentArray.size(); i++) {
+                    if (mRecentArray.get(i).getLatitude().equals(list.getLat())) {
+                        isAlreadyAdded = true;
+                        break;
+                    }
+                }
+                if (isAlreadyAdded == false) {
+                    if (mRecentArray != null && mRecentArray.size() == 10) {
+                        mRecentArray.remove(0);
+                    }
+                    RecentSearchModel mRecentSearchModel = new RecentSearchModel();
+                    mRecentSearchModel.setLatitude(Double.parseDouble(list.getLat()));
+                    if(list.getAddress_name().contains(",")){
+                        String[] splitAddress = list.getAddress_name().split(",");
+                        mRecentSearchModel.setName(splitAddress[0]);
+                    }else{
+                        mRecentSearchModel.setName(list.getAddress_name());
+                    }
+                    mRecentSearchModel.setLongitude(Double.parseDouble(list.getLon()));
+                    mRecentSearchModel.setPlaceId("");
+                    mRecentSearchModel.setAddress(list.getAddress_name());
+                    mRecentSearchModel.setType("recent");
+                    mRecentArray.add(mRecentSearchModel);
+                    String myJson = gson.toJson(mRecentArray);
+                    Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
+                }
+            } else {
+                if (mRecentArray != null && mRecentArray.size() == 10) {
+                    mRecentArray.remove(0);
+                }
+                RecentSearchModel mRecentSearchModel = new RecentSearchModel();
+                mRecentSearchModel.setLatitude(Double.parseDouble(list.getLat()));
+                if(list.getAddress_name().contains(",")){
+                    String[] splitAddress = list.getAddress_name().split(",");
+                    mRecentSearchModel.setName(splitAddress[0]);
+                }else{
+                    mRecentSearchModel.setName(list.getAddress_name());
+                }
+                mRecentSearchModel.setLongitude(Double.parseDouble(list.getLon()));
+                mRecentSearchModel.setPlaceId("");
+                mRecentSearchModel.setAddress(list.getAddress_name());
+                mRecentSearchModel.setType("recent");
+                mRecentArray.add(mRecentSearchModel);
+                String myJson = gson.toJson(mRecentArray);
+                Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
+            }
+        }
+    }
+
 
     public  static  void setSavedAddressOnLocalHomeTab(Context context, com.inride.client.Models.hometab.List list, String typee){
         if (!Preferences.get(context, Preferences.KEY_HOME_TAB_LIST).equals("")) {
