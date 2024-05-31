@@ -863,7 +863,7 @@
                                                 android:layoutDirection="locale"
                                                 android:maxLines="1"
                                                 android:singleLine="true"
-                                                android:text="@string/cash_or_wallet"
+                                                android:text="@string/ride_fare"
                                                 android:textColor="@color/black"
                                                 android:textSize="@dimen/_14sdp" />
 
@@ -889,15 +889,15 @@
 
                                         <TextView
                                             android:id="@+id/tvRemainingMessage"
-                                            android:layout_width="wrap_content"
+                                            android:layout_width="match_parent"
                                             android:layout_height="wrap_content"
                                             android:layout_gravity="center_vertical"
                                             android:layout_marginStart="40dp"
                                             android:paddingStart="10dp"
                                             android:fontFamily="@font/ubermovetextregular"
                                             android:layoutDirection="locale"
-                                            android:maxLines="2"
                                             android:ellipsize="end"
+                                            android:textDirection="locale"
                                             android:text="@string/cash_or_wallet"
                                             android:textColor="@color/blue_new"
                                             android:textSize="@dimen/_13sdp" />
@@ -1577,7 +1577,6 @@
                                                     android:layout_height="wrap_content"
                                                     android:fontFamily="@font/ubermovetextregular"
                                                     android:textDirection="locale"
-                                                    android:layout_gravity="center"
                                                     android:text="@string/operation_team_call"
                                                     android:textColor="@color/black"
                                                     android:textSize="@dimen/_12sdp" />

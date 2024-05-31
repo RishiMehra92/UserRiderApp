@@ -327,11 +327,15 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			Notification notification = builder.build();
 			//hideSmallIcon(notification);
 
+			Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
 			if(MyApplication.appMinimized){
 				if (notificationManager != null) {
+					Log.v("SHUBHAMmessage111","20902090");
 					notificationManager.notify(2090, notification);
 				}
 			}else{
+				Log.v("SHUBHAMmessage1110","Inn"+MyApplication.appActivity);
+
 				if(MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")){
 
 				}else{
@@ -712,7 +716,6 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						notificationManager(this, title, "" + message1, playSound,flag);
 
 					} else if (PushFlags.Nitifi.getOrdinal() == flag) {
-
 						message1 = jObj.getString("message");
 						notificationManager(this, title, "" + message1, playSound,flag);
 
@@ -742,6 +745,11 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						}
 
 					} else if (PushFlags.CHAT_MSG.getOrdinal() == flag) {
+						String chatMessage = String.valueOf(data.get(KEY_MESSAGE));
+						Log.i("GCMIntentServices","PAYMENT_RECEIVED :");
+						notificationManagerResumeAction(this, chatMessage, false);
+
+					}else if (PushFlags.CHAT_MSG.getOrdinal() == flag) {
 						String chatMessage = String.valueOf(data.get(KEY_MESSAGE));
 						Log.i("GCMIntentServices","PAYMENT_RECEIVED :");
 						notificationManagerResumeAction(this, chatMessage, false);

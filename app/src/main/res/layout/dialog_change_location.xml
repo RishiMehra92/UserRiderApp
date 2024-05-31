@@ -19,6 +19,7 @@
         android:textColor="@color/black"
         android:textStyle="bold"
         android:gravity="center"
+        android:textDirection="locale"
         android:fontFamily="@font/ubermovetextbold"
         android:text="@string/new_destination_fare"/>
 
@@ -28,10 +29,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
+        android:layoutDirection="locale"
         android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/llll"
+
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
@@ -64,6 +67,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/_10sdp"
+            android:layoutDirection="locale"
             android:orientation="vertical">
 
             <TextView
@@ -130,6 +134,8 @@
             android:text="@string/previous_fare"
             android:textSize="@dimen/_14sdp"
             android:layout_weight="1"
+            android:layoutDirection="locale"
+            android:textDirection="locale"
             android:layout_marginStart="@dimen/_10sdp"
             android:fontFamily="@font/ubermovetextsemibold"
             android:textColor="@color/black">
@@ -142,6 +148,8 @@
             android:fontFamily="@font/ubermovetextsemibold"
             android:textColor="@color/black"
             android:textSize="@dimen/_15sdp"
+            android:layoutDirection="locale"
+            android:textDirection="locale"
             android:layout_height="wrap_content"
             android:text="100">
 
@@ -179,6 +187,8 @@
             android:text="@string/new_fare"
             android:textSize="@dimen/_14sdp"
             android:layout_weight="1"
+            android:layoutDirection="locale"
+            android:textDirection="locale"
             android:layout_marginStart="@dimen/_10sdp"
             android:fontFamily="@font/ubermovetextsemibold"
             android:textColor="@color/black">
@@ -191,6 +201,8 @@
             android:fontFamily="@font/ubermovetextsemibold"
             android:textColor="@color/black"
             android:textSize="@dimen/_15sdp"
+            android:layoutDirection="locale"
+            android:textDirection="locale"
             android:layout_height="wrap_content"
             android:text="100">
 
@@ -224,6 +236,7 @@
             android:layout_height="wrap_content"
             android:layout_below="@+id/textPickupTime"
             android:maxLines="1"
+
             android:gravity="center"
             android:layout_gravity="start"
             android:textColor="@color/grey_dark"

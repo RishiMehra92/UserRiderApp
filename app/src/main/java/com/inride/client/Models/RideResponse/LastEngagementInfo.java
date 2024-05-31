@@ -254,7 +254,30 @@ public class LastEngagementInfo {
     @SerializedName("encrypted")
     @Expose
     private String encrypted;
+    @SerializedName("rebooked_after_cancel")
+    @Expose
+    private Integer rebooked_after_cancel = 0;
 
+    @SerializedName("total_messages")
+    @Expose
+    private Integer total_messages = 0;
+
+
+    public Integer getTotal_messages() {
+        return total_messages;
+    }
+
+    public void setTotal_messages(Integer total_messages) {
+        this.total_messages = total_messages;
+    }
+
+    public Integer getRebooked_after_cancel() {
+        return rebooked_after_cancel;
+    }
+
+    public void setRebooked_after_cancel(Integer rebooked_after_cancel) {
+        this.rebooked_after_cancel = rebooked_after_cancel;
+    }
 
     public String getEncrypted() {
         return encrypted;

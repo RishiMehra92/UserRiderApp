@@ -37,7 +37,6 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
     public DriverListAdapter(Context context,ArrayList<RideRequestDriverList> rideRequestDriverLists)  throws IllegalStateException{
         this.context = context;
         this.rideRequestDriverLists = rideRequestDriverLists;
-
     }
 
     public static class HomePlaceHolder extends RecyclerView.ViewHolder {
@@ -144,8 +143,6 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
                 notifyDataSetChanged();
             }
         });
-
-
     }
 
     @Override

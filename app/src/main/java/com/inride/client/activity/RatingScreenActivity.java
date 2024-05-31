@@ -158,7 +158,9 @@ public class RatingScreenActivity extends BaseActivity {
             }.getType());
 
             engagementId = lastRide.getEngagementId()+"";
-            driverID = lastRide.getDriverInfo().getId()+"";
+            if(lastRide.getDriverInfo().getId() != null){
+                driverID = lastRide.getDriverInfo().getId()+"";
+            }
             driverName = lastRide.getDriverInfo().getName()+"";
             driverImage = lastRide.getDriverInfo().getUserImage()+"";
             tvDriverName.setText(driverName+"?");

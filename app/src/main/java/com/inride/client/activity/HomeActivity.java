@@ -365,7 +365,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     FrameLayout info_layout;
     TextView tvNodriver_Title;
     TextView btnChangeRegion;
-    TextView tvPlaceNameOnSetOnMap,tvPlaceAddressOnSetOnMapText, tvPlaceAddressOnSetOnMap;
+    TextView tvPlaceNameOnSetOnMap,tvPlaceAddressOnSetOnMapText;
     TextView btnConfirmDestinationOnSetOnMap;
     TextView btnConfirmNoRegionOnSetOnMap;
     RelativeLayout llDataFounOnSetOnMap, llNoLocationOnSetOnMap;
@@ -806,9 +806,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         shimmer_view_container_two = findViewById(R.id.shimmer_view_container_two);
         shimmer_view_container_car_list = findViewById(R.id.shimmer_view_container_car_list);
         rr_paymentView = findViewById(R.id.rr_paymentView);
-        shimmerLayout.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
-        shimmer_view_container_car_list.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
-        shimmer_view_container_two.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
+        try{
+            shimmerLayout.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
+            shimmer_view_container_car_list.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
+            shimmer_view_container_two.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
+        }catch (Exception e){
+            e.printStackTrace();
+        }
         // behaviorConfirm.setPeekHeight(400 * 3);
         behaviorConfirm.setMaxHeight(600*3);
         behaviorConfirmButton.setMaxHeight(300*3);
@@ -825,7 +829,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         shimmer_view_dialogFindDriverConfirm = findViewById(R.id.shimmer_view_dialogFindDriverConfirm);
         tvPlaceNameOnSetOnMap = findViewById(R.id.tvPlaceNameOnSetOnMap);
         tvPlaceAddressOnSetOnMapText = findViewById(R.id.tvPlaceAddressOnSetOnMapText);
-        tvPlaceAddressOnSetOnMap = findViewById(R.id.tvPlaceAddressOnSetOnMap);
         btnConfirmDestinationOnSetOnMap = findViewById(R.id.btnConfirmDestinationOnSetOnMap);
         btnConfirmNoRegionOnSetOnMap = findViewById(R.id.btnConfirmNoRegionOnSetOnMap);
         llDataFounOnSetOnMap = findViewById(R.id.llDataFounOnSetOnMap);
@@ -3665,7 +3668,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
                                             tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
                                             tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
-                                            tvPlaceAddressOnSetOnMap.setText(splitName);
                                             selectedPlaceSetOnMap = splitName;
                                             Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
 
@@ -3674,7 +3676,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
                                             tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
                                             tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
-                                            tvPlaceAddressOnSetOnMap.setText(splitName);
                                             selectedPlaceSetOnMap = splitName;
                                             Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
 
@@ -3732,6 +3733,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         try{
                             JSONObject mObj = new JSONObject(response.body().toString());
 
+                            Log.e("DISPLAYNAME===",mObj.getString("display_name"));
 
                             if (isFromResume){
                                 String splitName = mObj.getString("display_name");
@@ -3744,19 +3746,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     shimmer_view_dialog.setVisibility(View.GONE);
                                     llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
                                     llNoLocationOnSetOnMap.setVisibility(View.GONE);
+
                                     if(isPickUp){
                                         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
-                                        tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
+                                        tvPlaceNameOnSetOnMap.setText(splitName);
                                         tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
-                                        tvPlaceAddressOnSetOnMap.setText(splitName);
                                         selectedPlaceSetOnMap = splitName;
                                         Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
 
                                     }else{
                                         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
-                                        tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
+                                        tvPlaceNameOnSetOnMap.setText(splitName);
                                         tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
-                                        tvPlaceAddressOnSetOnMap.setText(splitName);
                                         selectedPlaceSetOnMap = splitName;
                                         Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
                                         textViewDestSearchNew.setText(splitName);
@@ -3843,20 +3844,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         llNoLocationOnSetOnMap.setVisibility(View.GONE);
                                         if(isPickUp){
                                             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
-                                            tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
+                                            tvPlaceNameOnSetOnMap.setText(splitName);
                                             tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
-                                            tvPlaceAddressOnSetOnMap.setText(splitName);
                                             selectedPlaceSetOnMap = splitName;
                                             Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
 
                                         }else{
                                             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
-                                            tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
+                                            tvPlaceNameOnSetOnMap.setText(splitName);
                                             tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
-                                            tvPlaceAddressOnSetOnMap.setText(splitName);
                                             selectedPlaceSetOnMap = splitName;
                                             Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
-
+                                            textViewDestSearchNew.setText(splitName);
                                         }
 
                                     }else{

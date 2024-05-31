@@ -898,7 +898,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             if(finalProgress < 0){
                                 clearNotification(rideRequestDriverLists.get(i).getDriverID());
                                 rideRequestDriverLists.remove(i);
-
                                 break;
                             }
                         }
@@ -2031,7 +2030,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 resultCall.enqueue(new Callback<RideStatusResponse>() {
                     @Override
                     public void onResponse(Call<RideStatusResponse> call, Response<RideStatusResponse> response) {
-                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body().getFlag()) {
+                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == (response.body() != null ? response.body().getFlag() : null)) {
 
                             Gson gson = new Gson();
                             String successResponse = gson.toJson(response.body());

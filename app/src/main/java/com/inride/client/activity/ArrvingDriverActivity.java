@@ -6,12 +6,16 @@ import static com.inride.client.Utils.Utils.makeURL;
 import static com.inride.client.Utils.Utils.makeURLForSelf;
 import static com.inride.client.fcm.NotificationConstant.KEY_FLAG;
 import static com.inride.client.fcm.NotificationConstant.KEY_MESSAGE;
+import static com.inride.client.fcm.NotificationConstant.KEY_TITLE;
 
 import static java.lang.Math.abs;
 import static java.lang.Math.atan;
 
 import android.app.ActivityManager;
 import android.app.Dialog;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -53,6 +57,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.core.widget.NestedScrollView;
@@ -131,6 +136,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.database.LocationModel;
 import com.inride.client.fcm.GCMIntentService;
+import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.home.movecar.AnimationCarUtils;
 import com.inride.client.locationservuce.ForegroundLocationService;
 import com.inride.client.retrofit.ApiClient;
@@ -962,6 +968,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
         changeScreenAsPerRideStatus();
+        callApiLoginAccessToken(mContext);
         if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
 
         }else{
@@ -977,7 +984,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
     }
 
-    public void  changeScreenAsPerRideStatus(){
+    public void changeScreenAsPerRideStatus(){
         if(!Preferences.get(mContext,Preferences.LAST_ENGAGEMENT_DATA).equals("")){
             Gson gson = new GsonBuilder().create();
             lastEngagementInfo  = gson.fromJson(Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA), new TypeToken<LastEngagementInfo>() {
@@ -1091,7 +1098,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             driverLongitude = lastEngagementInfo.getCurrentLocationLongitude();;
 
 
-
             if (lastEngagementInfo.getVehicle_brand()!= null && !lastEngagementInfo.getVehicle_brand().equals("null") && !lastEngagementInfo.getVehicle_brand().equals("")){
                 lblVehiclePlate.setText(lastEngagementInfo.getVehicle_brand() );
             }
@@ -1128,34 +1134,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             String KEY_EMERGENCY =  Preferences.get(mContext,Preferences.KEY_EMERGENCY);
             if (KEY_EMERGENCY.equals("1")){
 
-                double lat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
-                double longt = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
-                Geocoder geocoder;
-                geocoder = new Geocoder(mContext, Locale.getDefault());
-                try {
-                    List<Address> addresses;
-                    addresses = geocoder.getFromLocation(lat, longt, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
-                    String address = addresses.get(0).getAddressLine(0);
-                    txt_rideAddress.setText(address);
-
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-
-
-                car_details_txt.setText(lastEngagementInfo.getDriverCarNo()+"."+lastEngagementInfo.getVehicleName());
-
-
-                slidingLayoutAssigning.setVisibility(View.GONE);
-                slidingLayoutSafty.setVisibility(View.VISIBLE);
-                slidingLayoutEmegrency.setVisibility(View.GONE);
-                bottomSheetBehaviorCallEmergency.setState(BottomSheetBehavior.STATE_EXPANDED);
-                backgroundTransparent_second.setVisibility(View.VISIBLE);
-                tvCallSafety.setVisibility(View.GONE);
-                tvDisableSafety.setVisibility(View.VISIBLE);
-                tvMesageSafety.setVisibility(View.VISIBLE);
-                tvMesageSafety.setText(mContext.getString(R.string.everything_is_ok_i_don_t_need_help));
-
             }
 
             if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus()) {
@@ -1172,12 +1150,16 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 i.putExtra("type","Arriving");
                 i.putExtra("driverName",driverName);
                 i.putExtra("driverETA",driverETA);
-                if(isMyServiceRunning(ForegroundLocationService.class)) {
-                    Log.e("SERVICESTART","ALREADY RUNNING");
-                }else{
-                    Log.e("SERVICESTART","START2");
-                    startService(i);
+                try{
+                    if(isMyServiceRunning(ForegroundLocationService.class)) {
+                        Log.e("SERVICESTART","ALREADY RUNNING");
+                    }else{
+                        context.startService(i);
+                    }
+                }catch (Exception e){
+                    e.printStackTrace();
                 }
+
             }else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus()) {
                 llCancelRide.setVisibility(View.VISIBLE);
                 //  vvBaseLine4.setVisibility(View.VISIBLE);
@@ -1192,11 +1174,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 i.putExtra("type","Arriving");
                 i.putExtra("driverName",driverName);
                 i.putExtra("driverETA",driverETA);
-                if(isMyServiceRunning(ForegroundLocationService.class)) {
-                    Log.e("SERVICESTART","ALREADY RUNNING");
-                }else{
-                    Log.e("SERVICESTART","START2");
-                    startService(i);
+                try{
+                    if(isMyServiceRunning(ForegroundLocationService.class)) {
+                        Log.e("SERVICESTART","ALREADY RUNNING");
+                    }else{
+                        context.startService(i);
+                    }
+                }catch (Exception e){
+                    e.printStackTrace();
                 }
             }
             else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
@@ -1229,15 +1214,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 i.putExtra("type","Started");
                 i.putExtra("driverName",driverName);
                 i.putExtra("driverETA",driverETA);
-                if(isMyServiceRunning(ForegroundLocationService.class)) {
-                    Log.e("SERVICESTART","ALREADY RUNNING3");
-                }else{
-                    Log.e("SERVICESTART","START3");
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        context.startForegroundService(i);
-                    } else {
+                try{
+                    if(isMyServiceRunning(ForegroundLocationService.class)) {
+                        Log.e("SERVICESTART","ALREADY RUNNING");
+                    }else{
                         context.startService(i);
                     }
+                }catch (Exception e){
+                    e.printStackTrace();
                 }
 
             } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus()) {
@@ -1482,6 +1466,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                             tvMesageSafety.setText(mContext.getString(R.string.everything_is_ok_i_don_t_need_help));
                                             tvCallSafety.setVisibility(View.GONE);
                                             tvDisableSafety.setVisibility(View.VISIBLE);
+
+                                            slidingLayoutAssigning.setVisibility(View.VISIBLE);
+                                            bottomSheetBehavior.setDraggable(true);
+                                            slidingLayoutSafty.setVisibility(View.GONE);
+                                            backgroundTransparent_second.setVisibility(View.GONE);
+
                                         }
                                     },2000);
                                 }
@@ -1551,6 +1541,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     bottomSheetBehavior.setDraggable(true);
                                     slidingLayoutSafty.setVisibility(View.GONE);
                                     backgroundTransparent_second.setVisibility(View.GONE);
+
+                                    tvMesageSafety.setText("");
+                                    tvCallSafety.setVisibility(View.VISIBLE);
+                                    tvDisableSafety.setVisibility(View.GONE);
+
+
                                 }
                                 else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
@@ -1787,20 +1783,19 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 i.putExtra("driverName",driverName);
                                 i.putExtra("driverCarPlate",driverCarPlate);
 
-                                if(isMyServiceRunning(ForegroundLocationService.class)) {
-                                    Log.e("SERVICESTART","ALREADY RUNNING4");
-                                }else{
-                                    Log.e("SERVICESTART","START4");
-
-                                    startService(i);
-                                    //ContextCompat.startForegroundService(mContext,i);
+                                try{
+                                    if(isMyServiceRunning(ForegroundLocationService.class)) {
+                                        Log.e("SERVICESTART","ALREADY RUNNING");
+                                    }else{
+                                        context.startService(i);
+                                    }
+                                }catch (Exception e){
+                                    e.printStackTrace();
                                 }
                             }
                         } catch (JSONException e) {
                             throw new RuntimeException(e);
                         }
-
-
 
                     }
 
@@ -1842,7 +1837,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Map data) {
         Log.e("DheerajJi-Arr-",""+data);
-        GCMIntentService.clearNotifications(mContext);
+        //GCMIntentService.clearNotifications(mContext);
         if(data!= null){
             String message = String.valueOf(data.get(KEY_MESSAGE));
             try {
@@ -1869,6 +1864,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     callApiLoginAccessToken(this);
                 }
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 7) {
+                    String title = jObj.optString(KEY_TITLE, getResources().getString(R.string.app_name));
+                    notificationManager(this, title, "" + jObj.getString(KEY_MESSAGE));
                     new Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
@@ -4069,7 +4066,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     cancelDriverTimer();
                      runOnUiThread(new Runnable() {
                         public void run() {
-                            dialogLookingDriverTimeout();
+                            if(!isFinishing())
+                                dialogLookingDriverTimeout();
                         }
                     });
 
@@ -4234,6 +4232,20 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     String successResponse = gson.toJson(response.body());
                                     Log.i("ResponseLogin - ", successResponse);
 
+                                    if(response.body().getData().getLocale() != null && !response.body().getData().getLocale().equals("")){
+                                        Preferences.save(mContext, Preferences.KEY_LANGUAGE, response.body().getData().getLocale());
+                                    }else{
+                                        String current_deviceLanguage  = "";
+                                        if(Preferences.get(mContext, Preferences.KEY_LANGUAGE).equals("")){
+                                            current_deviceLanguage = LocaleHelper.getLanguage(MyApplication.getInstance());
+                                        }else{
+                                            current_deviceLanguage = Preferences.get(mContext, Preferences.KEY_LANGUAGE);
+                                        }
+                                        Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+                                    }
+
+                                    ChangeLang();
+
                                     if (response.body().getData().getMapPriority() != null) {
                                         ArrayList<MapPriority> mapPriorities = new ArrayList<>();
                                         mapPriorities = (ArrayList<MapPriority>) response.body().getData().getMapPriority();
@@ -4344,9 +4356,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     logoutUser();
                                 }
                                 else {
-                                    String current_deviceLanguage = Locale.getDefault().getLanguage(); // Device language
-                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
-
                                     if (response.body().getData().getForceUpdate() != null) {
                                         if (response.body().getData().getForceUpdate().getCur_version() != null) {
                                             if (response.body().getData().getForceUpdate().getCur_version() == MyApplication.getInstance().appVersion()) {
@@ -4374,9 +4383,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                 });
             } catch (Exception e) {
-                String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
-                Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
-
                 Intent intent = new Intent(mContext, ChooseLoginActivity.class);
                 intent.putExtra("no_anim", "yes");
                 mContext.startActivity(intent);
@@ -4400,6 +4406,61 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
 
     }
+
+
+    public void notificationManager(Context context, String title, String message) {
+        try {
+            long when = System.currentTimeMillis();
+
+            NotificationManager notificationManager = GCMIntentService.getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+
+            Intent notificationIntent;
+            if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
+                notificationIntent = new Intent(context, SplashScreenActivity.class);
+            } else{
+                Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
+                notificationIntent = new Intent(context, ChooseLoginActivity.class);
+            }
+            notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+            builder.setAutoCancel(true);
+            builder.setContentTitle(title);
+            builder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
+            builder.setContentText(message);
+            builder.setTicker(message);
+            builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+            builder.setWhen(when);
+            builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
+            builder.setSmallIcon(R.mipmap.new_notification_ic);
+            builder.setContentIntent(intent);
+            if(Build.VERSION.SDK_INT >= 16){
+                builder.setPriority(Notification.COLOR_DEFAULT);
+            }
+            Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
+            Notification notification = builder.build();
+            //hideSmallIcon(notification);
+
+            if(MyApplication.appMinimized){
+                if (notificationManager != null) {
+                    notificationManager.notify(2090, notification);
+                }
+            }else{
+                if(MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")){
+
+                }else{
+                    Log.v("SHUBHAMmessage2222","Inn");
+                    if (notificationManager != null) {
+                        notificationManager.notify(1, notification);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+    }
+
 
 
 }

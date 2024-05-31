@@ -3,6 +3,7 @@ import android.content.Context;
 import android.text.TextUtils;
 import android.widget.ImageView;
 
+import com.inride.client.common.Preferences;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
@@ -24,7 +25,12 @@ public class HomeUtil {
 		params.put(Constants.KEY_LOGIN_TYPE, String.valueOf(0));
 		params.put(Constants.KEY_OPERATOR_TOKEN, MyApplication.getInstance().getString(R.string.operator_token));
 		params.put(Constants.KEY_CUSTOMER_PACKAGE_NAME, MyApplication.getInstance().getPackageName());
-		params.put(Constants.KEY_LOCALE, LocaleHelper.getLanguage(MyApplication.getInstance()));
+		if(Preferences.get(MyApplication.getInstance().getApplicationContext(), Preferences.KEY_LANGUAGE).equals("")){
+			params.put(Constants.KEY_LOCALE, LocaleHelper.getLanguage(MyApplication.getInstance()));
+		}else{
+			params.put(Constants.KEY_LOCALE, Preferences.get(MyApplication.getInstance().getApplicationContext(), Preferences.KEY_LANGUAGE));
+		}
+
  	}
 	public static void setVehicleIcon(Context context, ImageView imageView, String imageUrl, int resId, boolean loadingPlaceholder, Callback callback){
 		if(!TextUtils.isEmpty(imageUrl)) {

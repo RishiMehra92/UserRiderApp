@@ -14,8 +14,8 @@ android {
         applicationId "com.inride.client"
         minSdk 21
         targetSdk 34
-        versionCode 524
-        versionName "1.0.24"
+        versionCode 526
+        versionName "1.0.26"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -33,10 +33,10 @@ import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.inride.client.HomeUtil;
-import com.inride.client.LocaleHelper;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
+import com.inride.client.activity.BaseActivity;
 import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel;
 import com.inride.client.common.MapStateListener;
 import com.inride.client.common.Preferences;
@@ -58,7 +58,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class PickupDropAddSelectActivity extends AppCompatActivity implements OnMapReadyCallback, GoogleMap.OnMarkerClickListener{
+public class PickupDropAddSelectActivity extends BaseActivity implements OnMapReadyCallback, GoogleMap.OnMarkerClickListener{
     ConstraintLayout llPlacePickerMain;
     AutocompleteSupportFragment placeAutocomplete;
     private GoogleMap mMap;
@@ -78,6 +78,7 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
     TouchableMapFragment mapTouchFragment;
     double currentLatitude = 0.0;
     double currentLongitude = 0.0;
+    ImageView btnBackSetOnMap;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -86,6 +87,7 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
         Intent in = getIntent();
           isPickUp = in.getBooleanExtra("isPickUp",false);
         btnMyLocationOnSetOnMap =findViewById(R.id.btnMyLocationOnSetOnMap);
+        btnBackSetOnMap =findViewById(R.id.btnBackSetOnMap);
         markerSadowImageView =findViewById(R.id.markerSadowImageView);
         tvPlaceAddressOnSetOnMap =findViewById(R.id.tvPlaceAddressOnSetOnMap);
         llDataFounOnSetOnMap =findViewById(R.id.llDataFounOnSetOnMap);
@@ -102,6 +104,13 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
         mapFragment.getMapAsync(this);
+
+        btnBackSetOnMap.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finish();
+            }
+        });
 
         mapTouchFragment = (TouchableMapFragment) getSupportFragmentManager().findFragmentById(R.id.googleMap);
 
@@ -159,6 +168,13 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
 
             }
         });
+
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                Utils.hideKeyboard(PickupDropAddSelectActivity.this);
+            }
+        },1000);
 
     }
     @Override
@@ -418,7 +434,6 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
                 ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
 
                 String location = lat+","+longt;
-                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
                 Call<JsonObject> resultCall = apiInterface.GeoCodeApi(location,googleMapKey);
                 resultCall.enqueue(new Callback<JsonObject>() {
@@ -488,7 +503,8 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
                     longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
                 }
                 ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
-                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                String local = Preferences.get(mContext,Preferences.KEY_LANGUAGE);
+
 
                 Call<JsonObject> resultCall = apiInterface.geoCodeNew("json",lat,longt,local);
                 resultCall.enqueue(new Callback<JsonObject>() {
@@ -497,18 +513,20 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
                         try{
                             JSONObject mObj = new JSONObject(response.body().toString());
 
-
-                            if (isFromResume){
-                                String splitName = mObj.getString("display_name");
-                                Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
-                                Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,mObj.getString("display_name"));
-                            }else {
-                                if(isFromSetOnMap){
+                            if(mObj.has("error")){
+                                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                            }else{
+                                if (isFromResume){
                                     String splitName = mObj.getString("display_name");
+                                    Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                    Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,mObj.getString("display_name"));
+                                }else {
+                                    if(isFromSetOnMap){
+                                        String splitName = mObj.getString("display_name");
 
-                                    shimmer_view_dialog.setVisibility(View.GONE);
-                                    llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
-                                    llNoLocationOnSetOnMap.setVisibility(View.GONE);
+                                        shimmer_view_dialog.setVisibility(View.GONE);
+                                        llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
+                                        llNoLocationOnSetOnMap.setVisibility(View.GONE);
 
                                         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
 
@@ -517,12 +535,12 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
                                         Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
 
 
-                                }else{
-                                    String splitName = mObj.getString("display_name");
-                                    Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                    }else{
+                                        String splitName = mObj.getString("display_name");
+                                        Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                    }
                                 }
                             }
-
                             // callApiFindDriver();
                         }catch (Exception e){
                             e.printStackTrace();
@@ -568,7 +586,7 @@ public class PickupDropAddSelectActivity extends AppCompatActivity implements On
             try {
                 String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
                 String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
-                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
+                String local = Preferences.get(mContext,Preferences.KEY_LANGUAGE);
                 ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
 
                 String urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat="+lat+"&lon="+longt+"&zoom=18&format=jsonv2&accept-language="+local;

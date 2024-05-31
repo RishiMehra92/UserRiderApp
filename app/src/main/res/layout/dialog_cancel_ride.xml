@@ -16,6 +16,7 @@
         android:textColor="@color/black"
         android:textStyle="bold"
         android:gravity="center"
+        android:textDirection="locale"
         android:fontFamily="@font/ubermovetextmedium"
         android:text="@string/do_you_really_want_to_cancel_the_ride"/>
 

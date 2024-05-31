@@ -450,11 +450,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                     public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
                         //pdLoading.setVisibility(View.GONE);
 
-
-
-
-
-                        if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == response.body().getFlag()) {
+                        if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == (response.body() != null ? response.body().getFlag() : null)) {
                             Intent intent = new Intent(LoginMobileActivity.this, OTPConfirmScreen.class);
                             intent.putExtra("signup_by", "email");
                             intent.putExtra("email", phoneNumber);

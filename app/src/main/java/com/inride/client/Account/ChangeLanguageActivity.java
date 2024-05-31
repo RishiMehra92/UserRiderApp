@@ -114,12 +114,15 @@ public class ChangeLanguageActivity extends BaseActivity {
 
                             if (selectLanguage.equals("ar")){
                                 Preferences.save(mContext, Preferences.KEY_LANGUAGE, "ar");
+                                ChangeLang();
                                 Intent intent = new Intent(mContext, SplashScreenActivity.class);
                                 intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
                                 startActivity(intent);
+
                             }
                             else if (selectLanguage.equals("en")){
                                 Preferences.save(mContext, Preferences.KEY_LANGUAGE, "en");
+                                ChangeLang();
                                 Intent intent = new Intent(mContext, SplashScreenActivity.class);
                                 intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
                                 startActivity(intent);

@@ -15,6 +15,7 @@ private String message;
 @Expose
 private Datum data;
 
+
 public Integer getFlag() {
 return flag;
 }
@@ -38,5 +39,6 @@ return data;
 public void setData(Datum data) {
 this.data = data;
 }
+
 
 }

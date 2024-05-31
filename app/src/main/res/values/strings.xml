@@ -1536,8 +1536,8 @@
     <string name="send_e_mail">Send E-mail</string>
     <string name="change_drop_location">Change drop location ?</string>
     <string name="your_current_drop_location_will_be_change">Your current drop location will be change.</string>
-    <string name="i_m_here">I\'m here</string>
-    <string name="i_m_on_my_way">i\'m on my way</string>
+    <string name="i_m_here">I\'m outside</string>
+    <string name="i_m_on_my_way">i\'m on waiting</string>
     <string name="where_are_you">Where are you?</string>
     <string name="please_enter_valid_amount">Please enter valid amount</string>
     <string name="incorrect_number">Incorrect number</string>
@@ -1564,4 +1564,5 @@
     <string name="share_trip_details">Share trip details</string>
     <string name="let_your_friends_track_your_trip">Let your friends track your trip</string>
     <string name="disabled">Disabled</string>
+    <string name="how_long">How long to arriver?</string>
 </resources>

@@ -330,7 +330,7 @@ public class RideCancellationActivity extends BaseActivity {
 							flag = jObj.getInt("flag");
 							if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
 								pdLoading.setVisibility(View.GONE);
-								Toast.makeText(activity, "Something went wrong", Toast.LENGTH_SHORT).show();
+								Toast.makeText(activity,jObj.getString("error"),Toast.LENGTH_SHORT).show();
 							} else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
 								//Toast.makeText(mContext, "Ride has been cancelled", Toast.LENGTH_SHORT).show();
 								Intent in = new Intent(mContext, HomeActivity.class);

@@ -38,7 +38,7 @@ class ForegroundLocationService : Service() {
 
 
     private fun startLocationService(noti : String) {
-        val channelID = Constants.NOTIFICATION_CHANNEL_ID_LOCATION
+        val channelID = Constants.NOTIFICATION_CHANNEL_NAME_LOCATION
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val resultIntent = Intent()
         val pendingIntent = PendingIntent.getActivity(
@@ -50,18 +50,10 @@ class ForegroundLocationService : Service() {
         val builder = NotificationCompat.Builder(applicationContext, channelID)
         builder.setSmallIcon(R.mipmap.ic_launcher)
         builder.setContentTitle("InRide")
-        /*if(rideType.equals("Arriving")){
-            builder.setContentText("Your InRide will arrive in "+ driverETA+" minutes");
-        }else if(rideType.equals("Arrived")){
-            builder.setContentText(driverName+" arrived ("+driverCarPlate+") ");
-        }else if(rideType.equals("Started")){
-            builder.setContentText("Riding towards destination");
-        }*/
-
         builder.setContentText(noti);
 
         builder.setContentIntent(pendingIntent)
-        builder.setAutoCancel(false)
+        builder.setAutoCancel(true)
         builder.priority = NotificationCompat.PRIORITY_LOW
         builder.setDefaults(NotificationCompat.DEFAULT_ALL)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -135,6 +127,7 @@ class ForegroundLocationService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        startLocationService("Tap to open Inride");
         EventBus.getDefault().register(this)
     }
 
@@ -154,7 +147,7 @@ class ForegroundLocationService : Service() {
 
 
     override fun onBind(p0: Intent?): IBinder? {
-        TODO("Not yet implemented")
+        return null
     }
 
     override fun onDestroy() {

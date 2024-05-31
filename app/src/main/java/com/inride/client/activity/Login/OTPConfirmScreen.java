@@ -31,6 +31,7 @@ import java.util.HashMap;
 import java.util.Locale;
 
 import com.inride.client.HomeUtil;
+import com.inride.client.LocaleHelper;
 import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.LoginResponse;
 import com.inride.client.Models.verifyOTP.LastEngagementInfo;
@@ -376,6 +377,20 @@ public class OTPConfirmScreen extends BaseActivity {
                                     blackListString += s + ",";
                                 }
 
+                                if(response.body().getData().getLocale() != null && !response.body().getData().getLocale().equals("")){
+                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, response.body().getData().getLocale());
+                                }else{
+                                    String current_deviceLanguage  = "";
+                                    if(Preferences.get(mContext, Preferences.KEY_LANGUAGE).equals("")){
+                                        current_deviceLanguage = LocaleHelper.getLanguage(MyApplication.getInstance());
+                                    }else{
+                                        current_deviceLanguage = Preferences.get(mContext, Preferences.KEY_LANGUAGE);
+                                    }
+                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+                                }
+
+                                ChangeLang();
+
                                 Preferences.save(mContext, Preferences.KEY_BLACKLIST_API,blackListString);
 
                                 if (response.body().getData().getMapPriority()!=null){
@@ -425,26 +440,6 @@ public class OTPConfirmScreen extends BaseActivity {
                                     Preferences.save(mContext, Preferences.KEY_SEARCH_SEQUANCE, searchPrority);
                                 } else {
                                     Preferences.save(mContext, Preferences.KEY_SEARCH_SEQUANCE, "");
-                                }
-
-
-                                String myLangguage  = response.body().getData().getLocale();
-                                if (myLangguage != null && !myLangguage.isEmpty() && !myLangguage.equals("null")) {
-                                    Preferences.save(mContext, Preferences.KEY_LANGUAGE, myLangguage);
-                                }else {
-
-                                    String Langguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
-                                    String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
-                                    String current_deviceLanguage  = Locale.getDefault().getLanguage(); // Device language
-
-                                    if (current_deviceLanguage.equals(past_Language_of)){
-                                        Preferences.save(mContext, Preferences.KEY_LANGUAGE, Langguage);
-                                    }
-                                    else {
-                                        Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
-                                        Preferences.save(mContext, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
-                                    }
-
                                 }
 
                                 if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {

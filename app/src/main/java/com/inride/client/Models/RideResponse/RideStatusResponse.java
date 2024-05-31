@@ -4,6 +4,8 @@ package com.inride.client.Models.RideResponse;
 import java.util.List;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
+import com.inride.client.Models.verifyOTP.MapPriority;
+import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 
 public class RideStatusResponse {
 
@@ -25,6 +27,20 @@ public class RideStatusResponse {
     @SerializedName("locale_texts")
     @Expose
     private String localeTexts;
+
+
+    @SerializedName("mapPriority")
+    @Expose
+    private List<MapPriority> mapPriority;
+
+
+    @SerializedName("reverseApiPriority")
+    @Expose
+    private List<ReverseApiPriority> reverseApiPriority;
+
+    @SerializedName("searchPriority")
+    @Expose
+    private List<ReverseApiPriority> searchPriority;
 
 
     @SerializedName("last_ride")
@@ -126,4 +142,27 @@ public class RideStatusResponse {
         this.localeTexts = localeTexts;
     }
 
+    public List<MapPriority> getMapPriority() {
+        return mapPriority;
+    }
+
+    public void setMapPriority(List<MapPriority> mapPriority) {
+        this.mapPriority = mapPriority;
+    }
+
+    public List<ReverseApiPriority> getReverseApiPriority() {
+        return reverseApiPriority;
+    }
+
+    public void setReverseApiPriority(List<ReverseApiPriority> reverseApiPriority) {
+        this.reverseApiPriority = reverseApiPriority;
+    }
+
+    public List<ReverseApiPriority> getSearchPriority() {
+        return searchPriority;
+    }
+
+    public void setSearchPriority(List<ReverseApiPriority> searchPriority) {
+        this.searchPriority = searchPriority;
+    }
 }

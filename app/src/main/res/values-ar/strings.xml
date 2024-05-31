@@ -1309,7 +1309,7 @@
     <string name="we_will_send_an_sms_code_to_verify_your_number">سنرسل لك رمز للتحقق من رقمك</string>
     <string name="a_code_was_sent_to">تم إرسال رمز إلى</string>
     <string name="edit_phone_number">تعديل رقم الهاتف</string>
-    <string name="ride_fare">أجرة الرحلة</string>
+    <string name="ride_fare">سعر الرحلة</string>
     <string name="amount_to_be_paid">المبلغ المستحق للدفع</string>
     <string name="you_have_no_ride">!لم تقم بأي رحلات لا تتركها فارغة</string>
     <string name="lets_ride">اطلب رحلتك الحين</string>
@@ -1370,8 +1370,8 @@
     <string name="update_fare">تحديث الأجرة</string>
     <string name="change_drop_location">هل ترغب في تغيير الموقع؟</string>
     <string name="your_current_drop_location_will_be_change">سوف يتم تغيير الموقع الحالي.</string>
-    <string name="i_m_here">أنا هنا!</string>
-    <string name="i_m_on_my_way">أنا في الطريق</string>
+    <string name="i_m_here"> أنا بالخارج.</string>
+    <string name="i_m_on_my_way">انا بالإنتظار.</string>
     <string name="where_are_you">أين أنت؟</string>
     <string name="whatwecanimprove">ما الذي يمكننا تحسينه ؟</string>
     <string name="select_one_issue">حدد مشكلة واحدة أو أكثر!</string>
@@ -1387,10 +1387,9 @@
     <string name="if_your_wallet_have_sufficient_balance_it_will_be_charged_first">إذا كان في محفظتك رصيد كافٍ ، سيتم تحصيلها أولاً</string>
     <string name="fare_adjustable">الأجراء قابلة للتعديل</string>
     <string name="do_you_really_want_to_cancel_the_ride">هل تريد حقًا إلغاء الرحلة؟</string>
-    <string name="everything_is_ok_i_don_t_need_help">٣- كل شيء بخير ، لا احتاج مساعدة</string>
-	<string name="operation_team_call">٢- تم اخطار فريق العمل ، ستتلقى اتصالاً قريباً</string>
-    <string name="inride_support">١- فريق دعم إن رايد</string>
-    <string name="new_fare">New Fare</string>
+    <string name="everything_is_ok_i_don_t_need_help">كل شيء بخير ، لا احتاج مساعدة</string>
+	<string name="operation_team_call">تم اخطار فريق العمل ، ستتلقى اتصالاً قريباًً</string>
+    <string name="inride_support"> فريق دعم إن رايد</string>
 	<string name="safety_toolkit">مجموعة أدوات السلامة</string>
     <string name="this_features_help">ميزات تساعدك على الشعور بالأمان أثناء الركوب</string>
     <string name="emergency_assist">مساعدة الطوارئ</string>
@@ -1398,6 +1397,11 @@
     <string name="share_trip_details">شارك تفاصيل رحلتك</string>
     <string name="let_your_friends_track_your_trip">دع اصدقائك و عائلتك يتتبعون رحلتك</string>
     <string name="disabled">إبطال</string>
+    <string name="how_long">كم ستستغرق للوصول؟</string>
+    <string name="new_destination_fare">أجرة الوجهة الجديدة</string>
+    <string name="previous_fare"> الأجرة السابقة</string>
+    <string name="new_fare">الأجرة الجديدة</string>
+    <string name="please_confirm_the_fare_update">الرجاء تأكيد الأجرة الجديدة</string>
 
 </resources>
 

@@ -116,6 +116,8 @@ public class ChangeDropLocationActivity extends BaseActivity {
         rr_backView = findViewById(R.id.rr_backView);
         llConfirmSearchView = findViewById(R.id.llConfirmSearchView);
         llNoRegionFound = findViewById(R.id.llNoRegionFound);
+        String langugage =   Preferences.get(this, Preferences.KEY_LANGUAGE);
+
 
 
         appCompatActivity = this;
@@ -142,7 +144,6 @@ public class ChangeDropLocationActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 Utils.hideKeyboard(ChangeDropLocationActivity.this);
-
                 finish();
             }
         });
