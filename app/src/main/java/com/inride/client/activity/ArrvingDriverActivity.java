@@ -1075,7 +1075,22 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             shareEncyryptedId = lastEngagementInfo.getEncrypted()+"";
             driverNumber = lastEngagementInfo.getPhoneNo();
             driverName = lastEngagementInfo.getUserName();
-            driverETA = lastEngagementInfo.getEta();
+
+            driverETA = (int) Math.ceil((double) lastEngagementInfo.getEta());
+            Time_toReac = String.valueOf(driverETA);
+
+            if (currentStatus == 1) {
+                String arrivingETA = getString(R.string.arriving_in_time) +" "+ driverETA+" " + getString(R.string.min);
+                textViewInRideState.setText(arrivingETA);
+            }else if (currentStatus == 20) {
+                String arrivingETA = getString(R.string.arriving_in_time) +" "+ driverETA+" " + getString(R.string.min);
+                textViewInRideState.setText(arrivingETA);
+            } else if (currentStatus == 2) {
+                String reachingETA = getString(R.string.reaching_in_time) +" "+ driverETA  +" "+ getString(R.string.min);
+                textViewInRideState.setText(reachingETA);
+            }
+
+
             driverCarPlate = lastEngagementInfo.getDriverCarNo();
 
             textViewInRideDriverCarNumber.setText(lastEngagementInfo.getDriverCarNo());

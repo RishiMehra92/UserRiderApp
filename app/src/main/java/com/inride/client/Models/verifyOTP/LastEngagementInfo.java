@@ -125,7 +125,7 @@ public class LastEngagementInfo {
     private String promotion;
     @SerializedName("eta")
     @Expose
-    private Integer eta;
+    private Double eta;
     @SerializedName("icon_set")
     @Expose
     private String iconSet;
@@ -267,6 +267,7 @@ public class LastEngagementInfo {
     @SerializedName("encrypted")
     @Expose
     private String encrypted;
+
 
 
     public String getEncrypted() {
@@ -574,11 +575,11 @@ public class LastEngagementInfo {
         this.promotion = promotion;
     }
 
-    public Integer getEta() {
+    public Double getEta() {
         return eta;
     }
 
-    public void setEta(Integer eta) {
+    public void setEta(Double eta) {
         this.eta = eta;
     }
 

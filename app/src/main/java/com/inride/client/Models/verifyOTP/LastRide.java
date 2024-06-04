@@ -36,7 +36,7 @@ private String rideEndTime;
 private Double fare;
 @SerializedName("paid_using_wallet")
 @Expose
-private Integer paidUsingWallet;
+private Double paidUsingWallet;
 @SerializedName("paid_using_paytm")
 @Expose
 private Integer paidUsingPaytm;
@@ -278,11 +278,11 @@ public void setFare(Double fare) {
 this.fare = fare;
 }
 
-public Integer getPaidUsingWallet() {
+public Double getPaidUsingWallet() {
 return paidUsingWallet;
 }
 
-public void setPaidUsingWallet(Integer paidUsingWallet) {
+public void setPaidUsingWallet(Double paidUsingWallet) {
 this.paidUsingWallet = paidUsingWallet;
 }
 

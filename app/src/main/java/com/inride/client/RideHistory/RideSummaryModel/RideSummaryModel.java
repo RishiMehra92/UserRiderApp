@@ -52,7 +52,7 @@ public class RideSummaryModel {
     private Integer discountValue;
     @SerializedName("paid_using_wallet")
     @Expose
-    private Integer paidUsingWallet;
+    private Double paidUsingWallet;
     @SerializedName("paid_using_paytm")
     @Expose
     private Integer paidUsingPaytm;
@@ -407,11 +407,11 @@ public class RideSummaryModel {
         this.discountValue = discountValue;
     }
 
-    public Integer getPaidUsingWallet() {
+    public Double getPaidUsingWallet() {
         return paidUsingWallet;
     }
 
-    public void setPaidUsingWallet(Integer paidUsingWallet) {
+    public void setPaidUsingWallet(Double paidUsingWallet) {
         this.paidUsingWallet = paidUsingWallet;
     }
 

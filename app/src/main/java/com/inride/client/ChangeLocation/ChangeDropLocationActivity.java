@@ -69,6 +69,10 @@ public class ChangeDropLocationActivity extends BaseActivity {
     LinearLayout llConfirmCurrentLocation;
     RelativeLayout relDestinationConfirm;
 
+    double destinationLatitude = 0.0;
+    double destinationLongitude = 0.0;
+
+
     LinearLayout llConfirmSetOnMapSource;
     RelativeLayout llConfirmSearchView;
     ImageView imgConfirmLine2;
@@ -408,6 +412,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
         TextView tvOldFare = dialog.findViewById(R.id.tvOldFare);
         TextView btnBack = dialog.findViewById(R.id.btnBack);
         TextView btnConfirm = dialog.findViewById(R.id.btnConfirm);
+        ProgressBar pdLoading_view = dialog.findViewById(R.id.pdLoading_view);
         tvOldFare.setText(Preferences.get(mContext,Preferences.CURRENCY)+""+oldFare);
         tvNewFare.setText(Preferences.get(mContext,Preferences.CURRENCY)+""+newFare);
         tvPickup2.setText(lastEngagementInfo.getDropLocationAddress());
@@ -423,6 +428,7 @@ public class ChangeDropLocationActivity extends BaseActivity {
         btnConfirm.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                dialog.dismiss();
                 updatelocAPI(drop_lat,drop_long,description,true,newFare);
             }
         });

@@ -30,9 +30,11 @@ import com.google.android.libraries.places.api.model.Place;
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment;
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.inride.client.HomeUtil;
+import com.inride.client.Models.LoginOtp.LastEngagementInfo;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
@@ -79,6 +81,10 @@ public class PickupDropAddSelectActivity extends BaseActivity implements OnMapRe
     double currentLatitude = 0.0;
     double currentLongitude = 0.0;
     ImageView btnBackSetOnMap;
+    LastEngagementInfo lastEngagementInfo;
+
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -100,6 +106,12 @@ public class PickupDropAddSelectActivity extends BaseActivity implements OnMapRe
 
         llPlacePickerMain =findViewById(R.id.llPlacePickerMain);
         llPlacePickerMain.setVisibility(View.VISIBLE);
+
+        if (!Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA).equals("")) {
+            Gson gson = new GsonBuilder().create();
+            lastEngagementInfo = gson.fromJson(Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA), new TypeToken<LastEngagementInfo>() {
+            }.getType());
+        }
 
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
@@ -124,6 +136,8 @@ public class PickupDropAddSelectActivity extends BaseActivity implements OnMapRe
                         Place.Field.ADDRESS_COMPONENTS
                 )
         );
+
+
 
         btnConfirmDestinationOnSetOnMap.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -165,6 +179,8 @@ public class PickupDropAddSelectActivity extends BaseActivity implements OnMapRe
         btnMyLocationOnSetOnMap.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null);
 
             }
         });
@@ -186,8 +202,8 @@ public class PickupDropAddSelectActivity extends BaseActivity implements OnMapRe
         mMap.getUiSettings().setMapToolbarEnabled(false);
 
         if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
-            currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
-            currentLongitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
+            currentLatitude = lastEngagementInfo.getOpDropLatitude();
+            currentLongitude = lastEngagementInfo.getOpDropLongitude();
             selectedLatSetOnMap = currentLatitude;
             selectedLongSetOnMap = currentLongitude;
         }
@@ -199,24 +215,12 @@ public class PickupDropAddSelectActivity extends BaseActivity implements OnMapRe
         mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
         //mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
 
-        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 900, null);
+        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 1000, null);
 
 
         //mMap.setPadding(0, 0, 0, 900);
         mMap.getUiSettings().setMyLocationButtonEnabled(false);
         mMap.getUiSettings().setCompassEnabled(false);
-        Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-        Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
-       // callApiFindDriverNearMe();
-       // callGetSetting();
-
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-               // updateTabAddress();
-            }
-        },500);
-
 
         new MapStateListener(mMap, mapTouchFragment, this) {
             @Override
