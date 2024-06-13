@@ -1178,7 +1178,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         Integer  nearestDriverEta = vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta();
                         if (nearestDriverEta != null && nearestDriverEta.intValue() == 0) {
                             String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " " + getString(R.string.cars_busy);
-                            ;
                             tvNoRegionTitle.setText(title);
 
                             llNoRegionFound.setVisibility(View.VISIBLE);
@@ -1201,7 +1200,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             i.putExtra("op_drop_longitude", destinationLongitude);
                             i.putExtra("currency", mCurrency);
                             i.putExtra("selectedRegionData", selectedRegionData);
-                            startActivity(i);
+                            startActivityForResult(i,1001);
                         }
                     }else{
 
@@ -1218,7 +1217,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         i.putExtra("op_drop_longitude", destinationLongitude);
                         i.putExtra("currency", mCurrency);
                         i.putExtra("selectedRegionData", selectedRegionData);
-                        startActivity(i);
+                        startActivityForResult(i,1001);
                         // }
                     }
                 }
@@ -3515,6 +3514,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        Log.e("resultCode",resultCode+"=="+requestCode);
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode == RESULT_OK && requestCode == 2022){
             Double latitude = data.getDoubleExtra("sourceLatitude",Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
@@ -3528,6 +3528,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             editTextSearchInitial.setText(fullAddress);
             editTextSearchDestInitial.requestFocus();
 
+        }else if(resultCode != 0 && requestCode == 1001){
+            tvNoRegionTitle.setText(data.getStringExtra("msg"));
+            llNoRegionFound.setVisibility(View.VISIBLE);
+            llNoRegionFound.postDelayed(new Runnable() {
+                public void run() {
+                    llNoRegionFound.setVisibility(View.GONE);
+                }
+            }, 3000);
         }
     }
 

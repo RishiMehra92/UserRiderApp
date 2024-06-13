@@ -41,7 +41,7 @@ public class CountryCodeAdapter extends RecyclerView.Adapter<CountryCodeAdapter.
         holder.imgFlag.setBackground(context.getDrawable(locales[position].getFlag()));
 
 
-        holder.llMaster.setOnClickListener(new View.OnClickListener() {
+        holder.llCountryMaster.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
 
@@ -61,14 +61,14 @@ public class CountryCodeAdapter extends RecyclerView.Adapter<CountryCodeAdapter.
         private TextView textView;
         private TextView tvCountryCode;
         ImageView imgFlag;
-        LinearLayout llMaster;
+        LinearLayout llCountryMaster;
 
         public MyViewHolder(final View itemView) {
             super(itemView);
 			textView = (TextView) itemView.findViewById(R.id.textView);
             tvCountryCode = (TextView) itemView.findViewById(R.id.tvCountryCode);
             imgFlag = itemView.findViewById(R.id.imgFlag);
-            llMaster = itemView.findViewById(R.id.llMaster);
+            llCountryMaster = itemView.findViewById(R.id.llCountryMaster);
         }
     }
 

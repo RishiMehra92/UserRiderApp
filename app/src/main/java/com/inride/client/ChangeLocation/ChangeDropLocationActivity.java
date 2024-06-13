@@ -413,8 +413,8 @@ public class ChangeDropLocationActivity extends BaseActivity {
         TextView btnBack = dialog.findViewById(R.id.btnBack);
         TextView btnConfirm = dialog.findViewById(R.id.btnConfirm);
         ProgressBar pdLoading_view = dialog.findViewById(R.id.pdLoading_view);
-        tvOldFare.setText(Preferences.get(mContext,Preferences.CURRENCY)+""+oldFare);
-        tvNewFare.setText(Preferences.get(mContext,Preferences.CURRENCY)+""+newFare);
+        tvOldFare.setText(lastEngagementInfo.getCurrency()+""+oldFare);
+        tvNewFare.setText(lastEngagementInfo.getCurrency()+""+newFare);
         tvPickup2.setText(lastEngagementInfo.getDropLocationAddress());
         tvDropLoc.setText(newLocation);
         btnBack.setOnClickListener(new View.OnClickListener() {

@@ -222,6 +222,8 @@ public class ScheduleConfirmRequestActivity extends BaseActivity implements OnMa
         callApiOpenStreetPolyline();
         callApiFindDriver();
     }
+
+
     private void callApiOpenStreetPolyline() {
         if (MyApplication.getInstance().isOnline()) {
             try {

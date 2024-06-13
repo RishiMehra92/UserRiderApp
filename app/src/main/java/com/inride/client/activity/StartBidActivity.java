@@ -175,6 +175,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     TextView btnBack;
     ProgressBar progressChangeStatus;
     String mainFare = "";
+    String bidding_structure = "";
 
 
     @Override
@@ -332,7 +333,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 }
                 displayDriverDialog();
             }
-        }else{
+        }
+        else{
             sourceLatitude = getIntent().getDoubleExtra("latitude",0.0);
             sourceLongitude = getIntent().getDoubleExtra("longitude",0.0);
             destinationLatitude = getIntent().getDoubleExtra("op_drop_latitude",0.0);
@@ -351,6 +353,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             rideTime = getIntent().getStringExtra("ride_time");
             driverEta = getIntent().getStringExtra("driver_eta_time");
             mainFare = getIntent().getStringExtra("mainFare");
+            if(getIntent().getStringExtra("bidding_structure") != null && !getIntent().getStringExtra("bidding_structure").equals("")){
+                bidding_structure = getIntent().getStringExtra("bidding_structure");
+            }
+
             Preferences.save(mContext,Preferences.DRIVER_ETA, rideTime);
             Preferences.save(mContext,Preferences.RIDE_TIME, driverEta);
             String timer = Preferences.get(mContext, Preferences.SESSION_TIMER);
@@ -498,6 +504,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("customer_base_fare", mainFare + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+                if(bidding_structure != null && !bidding_structure.equals("")){
+                    params.put("bidding_structure", bidding_structure);
+                }
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-Prams-callApiStartBid", "" + new JSONObject(params));
@@ -518,6 +527,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 btnLoading.setVisibility(View.GONE);
                                 pdLoading_view_RaisFare.setVisibility(View.GONE);
                                 btnRaiseFare.setVisibility(View.VISIBLE);
+                            }else if (jObj.getInt("flag") == 426) {
+                                btnLoading.setVisibility(View.GONE);
+                                pdLoading_view_RaisFare.setVisibility(View.GONE);
+                                btnRaiseFare.setVisibility(View.VISIBLE);
+                                lowWalletDialog(jObj.getString("message"));
                             }
                             else if(jObj.getInt("flag")==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
@@ -1221,7 +1235,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         }
     }
 
-    public void callAcceptRide(long driver_id) {
+    public void callAcceptRide(long driver_id,double fare_) {
         clearAllNotification();
         if(getMoreOfferDialog != null && getMoreOfferDialog.isShowing()){
             getMoreOfferDialog.dismiss();
@@ -1246,7 +1260,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("longitude", sourceLongitude + "");
                 params.put("region_id", region_id + "");
                 params.put("customer_vat", customer_vat + "");
-                params.put("fare", enteredAmount + "");
+                params.put("fare", fare_ + "");
                 params.put("session_id", sessionId + "");
                 params.put("driver_id", driver_id + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
@@ -2220,7 +2234,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 if(response.body().getData().getIsInRide()){
                                     callApiLoginAccessToken();
                                 }
-                            } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                            }else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
                                 com.inride.client.Utils.Utils.logoutUser(mContext, StartBidActivity.this);

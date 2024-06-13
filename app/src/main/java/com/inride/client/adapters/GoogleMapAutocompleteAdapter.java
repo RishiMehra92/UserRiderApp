@@ -254,6 +254,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 Call<JsonObject> resultCall = apiInterface.addSavedLocation(params);
+                Log.e("SaveAddressApi",new JSONObject(params)+"");
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

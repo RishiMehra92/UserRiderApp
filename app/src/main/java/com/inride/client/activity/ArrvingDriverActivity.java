@@ -1076,8 +1076,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             driverNumber = lastEngagementInfo.getPhoneNo();
             driverName = lastEngagementInfo.getUserName();
 
-            driverETA = (int) Math.ceil((double) lastEngagementInfo.getEta());
-            Time_toReac = String.valueOf(driverETA);
+            if(lastEngagementInfo.getEta() != null){
+                driverETA = (int) Math.ceil((double) lastEngagementInfo.getEta());
+                Time_toReac = String.valueOf(driverETA);
+            }
 
             if (currentStatus == 1) {
                 String arrivingETA = getString(R.string.arriving_in_time) +" "+ driverETA+" " + getString(R.string.min);
@@ -2092,22 +2094,23 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         btnDeclined.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                callDeclinedUpdatedFareRide(ride_id,fare);
+                callDeclinedUpdatedFareRide(ride_id,fare,dialogOffer);
             }
         });
 
         btnAccept.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                callAcceptUpdatedFareRide(ride_id,fare);
+                callAcceptUpdatedFareRide(ride_id,fare,dialogOffer);
             }
         });
 
         dialogOffer.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         dialogOffer.show();
+
     }
 
-    public void callAcceptUpdatedFareRide(long ride_id,String fare) {
+    public void callAcceptUpdatedFareRide(long ride_id,String fare,Dialog mDialog) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -2135,11 +2138,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             JSONObject jObj = new JSONObject(response.body().toString());
                             int flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
-                                if(dialogOffer != null){
-                                    dialogOffer.dismiss();
+                                if(mDialog != null){
+                                    mDialog.dismiss();
                                     textViewPayAmount.setText(lastEngagementInfo.getCurrency()+""+fare);
                                     tvRemainingMessage.setText(lastEngagementInfo.getPayment_description());
-
                                 }
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
@@ -2172,7 +2174,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         }
     }
 
-    public void callDeclinedUpdatedFareRide(long ride_id,String fare) {
+    public void callDeclinedUpdatedFareRide(long ride_id,String fare,Dialog mDialog) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -2200,8 +2202,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             JSONObject jObj = new JSONObject(response.body().toString());
                             int  flag = jObj.getInt("flag");
                             if(jObj.getInt("flag") == 200){
-                                if(dialogOffer != null){
-                                    dialogOffer.dismiss();
+                                if(mDialog != null){
+                                    mDialog.dismiss();
+                                    mDialog.cancel();
                                 }
                             }
 
@@ -2265,15 +2268,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         bottomSheetDialog.getBehavior().setMaxHeight(600*3);
 
 
-
-
-
-
         llOfferPrice.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 com.inride.client.Utils.Utils.showSoftKeyboard(ArrvingDriverActivity.this,etOfferPrice);
-                etOfferPrice.requestFocus();
+                double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
+                if(enteredFare != 0.0) {
+                    etOfferPrice.requestFocus();
+                }
             }
         });
 
@@ -2283,10 +2285,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             public void onVisibilityChanged(boolean isOpen) {
 
                 if (isOpen){
-
                 }
                 else{
-                    bottomSheetDialog.dismiss();
+                    //bottomSheetDialog.dismiss();
                 }
             }
         });
@@ -2296,7 +2297,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 // try {
                 InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
                 imm.hideSoftInputFromWindow(btnBack.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
-
                 bottomSheetDialog.dismiss();
 
             }
@@ -2308,7 +2308,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 if(!etOfferPrice.getText().toString().equals("")){
                     double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
                     if(enteredFare != 0.0){
-                        updateOfferFareByCustomer(enteredFare+"");
+                        double rideFare =0;
+                        if(lastEngagementInfo.getFinal_settled_fare() != null){
+                            rideFare = Double.parseDouble(lastEngagementInfo.getFinal_settled_fare());
+                            if(rideFare < enteredFare){
+                                updateOfferFareByCustomer(enteredFare+"");
+                            }else{
+                                Toast.makeText(mContext, "Amount should be greater than ride fare", Toast.LENGTH_SHORT).show();
+                            }
+                        }
                     }
 
                 }
@@ -2426,7 +2434,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         markerOptions.anchor(0.5f, 0.5f);
         markerOptions.zIndex(2.0f);
         markerOptions.icon(BitmapDescriptorFactory.fromBitmap(
-                getArriveTextBitmapSvg(mContext, mContext.getString(R.string.arrived_by)+" "+Time_toReac+mContext.getString(R.string.mins), 15)));
+                getArriveTextBitmapSvg(mContext, mContext.getString(R.string.arriving_in_time)+" "+Time_toReac+mContext.getString(R.string.mins), 15)));
         // markerOptions.icon(BitmapDescriptorFactory.fromResource(R.drawable.ic_destination_marler));
         return map.addMarker(markerOptions);
     }
@@ -4237,6 +4245,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                         if (response.code() == 401 || response.code() == 101) {
                             logoutUser();
+                        } else if (response.code() == 500 || response.code() == 502) {
+                            somethingWentWrongDialog();
                         } else {
                             if(response.body().getFlag() != null) {
                                 if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {

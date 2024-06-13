@@ -204,6 +204,7 @@
                         android:fontFamily="@font/ubermovetextregular"
                         android:gravity="start"
                         android:paddingStart="@dimen/_10sdp"
+                        android:paddingEnd="@dimen/_10sdp"
                         android:text="Tet"
                         android:paddingTop="@dimen/_8sdp"
                         android:paddingBottom="@dimen/_8sdp"

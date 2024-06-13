@@ -1402,6 +1402,7 @@
     <string name="previous_fare"> الأجرة السابقة</string>
     <string name="new_fare">الأجرة الجديدة</string>
     <string name="please_confirm_the_fare_update">الرجاء تأكيد الأجرة الجديدة</string>
+	<string name="low_wallet">Low Wallet</string>
 
 </resources>
 

@@ -56,7 +56,7 @@ public class MoreIssueReasonsAdapter extends  RecyclerView.Adapter<MoreIssueReas
 
 
 
-        holder.llMaster.setOnClickListener(new View.OnClickListener() {
+        holder.llMoreIssueMaster.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if(feedbackReasons.get(position).getIteam() != null && feedbackReasons.get(position).getIteam().size() > 0){
@@ -72,14 +72,14 @@ public class MoreIssueReasonsAdapter extends  RecyclerView.Adapter<MoreIssueReas
 
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        public LinearLayout llMaster;
+        public LinearLayout llMoreIssueMaster;
         public TextView tvMoreIssueReason;
         ImageView imgIcon;
 
         public ViewHolder(View convertView) {
             super(convertView);
             tvMoreIssueReason = convertView.findViewById(R.id.tvMoreIssueReason);
-            llMaster =  convertView.findViewById(R.id.llMaster);
+            llMoreIssueMaster =  convertView.findViewById(R.id.llMoreIssueMaster);
             imgIcon =  convertView.findViewById(R.id.imgIcon);
         }
     }

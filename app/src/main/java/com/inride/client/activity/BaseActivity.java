@@ -111,6 +111,24 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
     }
 
 
+    public void lowWalletDialog(String msg) {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_low_wallet);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView tvMsg = dialog.findViewById(R.id.tvMsg);
+        TextView btnOk = dialog.findViewById(R.id.btnOk);
+        tvMsg.setText(msg);
+        btnOk.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+        dialog.show();
+    }
+
 
 
     public void errorDialog(String title, String desc) {

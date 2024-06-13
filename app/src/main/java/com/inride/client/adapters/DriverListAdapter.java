@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -130,15 +131,20 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
         holder.btnDeclined.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                rideRequestDriverLists.get(position).setDriverTimer(0);
-                ((StartBidActivity)context).callDeclinedApi(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
+                try{
+                    rideRequestDriverLists.get(position).setDriverTimer(0);
+                    ((StartBidActivity)context).callDeclinedApi(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
+                }catch (Exception e){
+                    Toast.makeText(context, context.getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
+                }
             }
         });
 
         holder.btnAccept.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                ((StartBidActivity)context).callAcceptRide(rideRequestDriverLists.get(position).getDriverID());
+                ((StartBidActivity)context).callAcceptRide(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
                 rideRequestDriverLists.get(position).setAcceptclick(true);
                 notifyDataSetChanged();
             }

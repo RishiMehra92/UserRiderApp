@@ -54,7 +54,7 @@ public class LanguagesAdapter extends RecyclerView.Adapter<LanguagesAdapter.MyVi
         }
 
 
-        holder.llMaster.setOnClickListener(new View.OnClickListener() {
+        holder.llLanguageMaster.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 ((ChangeLanguageActivity)context).callChangeLanguage(locales.get(position).getLocale());
@@ -74,14 +74,14 @@ public class LanguagesAdapter extends RecyclerView.Adapter<LanguagesAdapter.MyVi
 
         private TextView textView;
         ImageView imgTick,imgFlag;
-        RelativeLayout llMaster;
+        RelativeLayout llLanguageMaster;
 
         public MyViewHolder(final View itemView) {
             super(itemView);
 			textView = (TextView) itemView.findViewById(R.id.textView);
             imgTick = itemView.findViewById(R.id.imgTick);
             imgFlag = itemView.findViewById(R.id.imgFlag);
-            llMaster = itemView.findViewById(R.id.llMaster);
+            llLanguageMaster = itemView.findViewById(R.id.llLanguageMaster);
         }
     }
 

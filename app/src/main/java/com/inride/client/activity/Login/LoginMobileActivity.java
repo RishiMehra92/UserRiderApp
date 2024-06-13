@@ -450,34 +450,37 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                     public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
                         //pdLoading.setVisibility(View.GONE);
 
-                        if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == (response.body() != null ? response.body().getFlag() : null)) {
-                            Intent intent = new Intent(LoginMobileActivity.this, OTPConfirmScreen.class);
-                            intent.putExtra("signup_by", "email");
-                            intent.putExtra("email", phoneNumber);
-                            intent.putExtra("phoneOnly", phoneNumberOnly);
-                            intent.putExtra(Constants.KEY_COUNTRY_CODE, countryCodeSelected);
-                            intent.putExtra("show_timer", 1);
-                            intent.putExtra("otp_length", String.valueOf(4));
-                            intent.putExtra("mobNumber", mobNumber);
-                            startActivity(intent);
-                            Preferences.save(mContext, Preferences.USER_MOBILE, ""+mobNumber);
-
-                        }
-                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-
+                        if (response.code() == 500 || response.code() == 502) {
                             somethingWentWrongDialog();
+                        }else{
+
+                            if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == response.body().getFlag()) {
+                                Intent intent = new Intent(LoginMobileActivity.this, OTPConfirmScreen.class);
+                                intent.putExtra("signup_by", "email");
+                                intent.putExtra("email", phoneNumber);
+                                intent.putExtra("phoneOnly", phoneNumberOnly);
+                                intent.putExtra(Constants.KEY_COUNTRY_CODE, countryCodeSelected);
+                                intent.putExtra("show_timer", 1);
+                                intent.putExtra("otp_length", String.valueOf(4));
+                                intent.putExtra("mobNumber", mobNumber);
+                                startActivity(intent);
+                                Preferences.save(mContext, Preferences.USER_MOBILE, ""+mobNumber);
+
+                            }
+                            else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+
+                                somethingWentWrongDialog();
+                            }
+                            else{
+                                editTextPhoneNumber.requestFocus();
+                                editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));
+
+                                pdLoading_view.setVisibility(View.GONE);
+                                txt_continue.setVisibility(View.VISIBLE);
+                                btnPhoneLogin.setClickable(true);
+
+                            }
                         }
-                        else{
-                            editTextPhoneNumber.requestFocus();
-                            editTextPhoneNumber.setError(getResources().getString(R.string.invalid_phone_error));
-
-                            pdLoading_view.setVisibility(View.GONE);
-                            txt_continue.setVisibility(View.VISIBLE);
-                            btnPhoneLogin.setClickable(true);
-
-                        }
-
-
                     }
                     @Override
                     public void onFailure(Call<LoginResponse> call, Throwable t) {

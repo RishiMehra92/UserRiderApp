@@ -82,6 +82,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
     ImageView image_banner;
     TextView txtfare;
 
+
     @SuppressLint("InvalidWakeLockTag")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -169,8 +170,8 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         }
 
         tvCurrency.setText(currency+" ");
-        int fare = (int)Math.round(mRegionObj.getFare());
-        int minFare = (int)Math.round(mRegionObj.getMinFare());
+        int fare = (int)Math.round(mRegionObj.getFare() != null ? mRegionObj.getFare() : 0);
+        int minFare = (int)Math.round(mRegionObj.getMinFare() != null ? mRegionObj.getMinFare() : 0);
         etOfferPrice.setText(fare+"");
         etOfferPrice.setHint(minFare+"");
         etOfferPrice.setSelection(etOfferPrice.getText().length());
@@ -326,6 +327,9 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                 params.put("customer_base_fare", regionObj.getFare()+"");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+                if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
+                    params.put("bidding_structure", mRegionObj.getBidding_structure()+"");
+                }
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-Prams", "" + new JSONObject(params));
@@ -363,12 +367,24 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                                 i.putExtra("mainFare", regionObj.getFare()+"" );
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
+                                if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
+                                    i.putExtra("bidding_structure", mRegionObj.getBidding_structure());
+                                }
+
                                 startActivity(i);
                                 finish();
                                 // bottomSheetDialog.dismiss();
 
+                            }else if (jObj.getInt("flag") == 426) {
+                                buttonConfirmRequest.setVisibility(View.VISIBLE);
+                                tvLoading.setVisibility(View.GONE);
+                                pdLoading_view.setVisibility(View.GONE);
+                                Intent in = new Intent();
+                                in.putExtra("msg",jObj.getString("message")+"");
+                                setResult(1001,in);
+                                finish();
+                                //lowWalletDialog(jObj.getString("message"));
                             }
-
                             else if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 

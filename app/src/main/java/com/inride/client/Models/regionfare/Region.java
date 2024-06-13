@@ -11,6 +11,9 @@ public class Region {
     @SerializedName("region_name")
     @Expose
     private String regionName;
+    @SerializedName("bidding_structure")
+    @Expose
+    private String bidding_structure;
     @SerializedName("vehicle_type")
     @Expose
     private Integer vehicleType;
@@ -227,4 +230,11 @@ public class Region {
         this.rideTime = rideTime;
     }
 
+    public String getBidding_structure() {
+        return bidding_structure;
+    }
+
+    public void setBidding_structure(String bidding_structure) {
+        this.bidding_structure = bidding_structure;
+    }
 }
