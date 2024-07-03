@@ -23,6 +23,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
+import com.inride.client.retrofit.Constants;
 import com.payment.paymentsdk.PaymentSdkActivity;
 import com.payment.paymentsdk.PaymentSdkConfigBuilder;
 import com.payment.paymentsdk.integrationmodels.PaymentSdkApms;
@@ -87,12 +88,6 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
 
     }
     private void startPayment(boolean isCard,int tnx_id,String addAmount,String userMobile) {
-        // String profileId = "106042";
-        String profileId = "107038";
-        //  String serverKey = "SWJNH2H6K6-JHJZ6HJN6K-ZNWHTRBLHB";
-        String serverKey = "S6JNH2H6NG-JHLMMDK6LR-TKTL2J6GDR";
-        // String clientKey = "C7KM9B-VKV96H-69GH6Q-B6P669";
-        String clientKey = "CBKM9B-VK2R6H-BNNDKG-V7QHHH";
         PaymentSdkLanguageCode locale = PaymentSdkLanguageCode.EN;
         String screenTitle = "INRIDE PAYMENTS";
         String cartId = ""+tnx_id;
@@ -126,7 +121,7 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
         if (!isCard){
             alternativePaymentMethods = new ArrayList<>();
             alternativePaymentMethods.add(0,PaymentSdkApms.STC_PAY);
-            configData = new PaymentSdkConfigBuilder(profileId, serverKey, clientKey, amount, currency)
+            configData = new PaymentSdkConfigBuilder(Constants.profileId, Constants.serverKey, Constants.clientKey, amount, currency)
                     .setCartDescription(cartDesc)
                     .setLanguageCode(locale)
                     .setBillingData(billingData)
@@ -148,7 +143,7 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
         }else {
 
             PaymentSdkTokenise tokeniseType =PaymentSdkTokenise.USER_OPTIONAL; // tokenise if optional as per user approval
-            configData = new PaymentSdkConfigBuilder(profileId, serverKey, clientKey, amount, currency)
+            configData = new PaymentSdkConfigBuilder(Constants.profileId, Constants.serverKey, Constants.clientKey, amount, currency)
                     .setCartDescription(cartDesc)
                     .setLanguageCode(locale)
                     .setBillingData(billingData)

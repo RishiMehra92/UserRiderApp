@@ -584,8 +584,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         // ShowMarketingPopup();
 
 
-        Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
-        stopService(stopForground);
+        //Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
+        //stopService(stopForground);
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE).equals("")) {
             SimpleDateFormat timeStampFormat = new SimpleDateFormat("dd/MM/yyyy");
             Date myDate = new Date();

@@ -22,6 +22,7 @@ import java.io.File;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import com.inride.client.Models.hometab.Datum;
 import com.inride.client.Models.searchSelf.SelfServerSearchModel;
@@ -361,14 +362,14 @@ public class Utils {
                 for (int i = 0; i < mHomeTabList.size(); i++) {
                     if(mHomeTabList.get(i).getTypeName().equalsIgnoreCase(typee)){
                         for (int j=0;j<mHomeTabList.get(i).getList().size();j++){
-                            if (mHomeTabList.get(i).getList().get(j).getLatitude() == list.getLatitude()) {
+                            if (Objects.equals(mHomeTabList.get(i).getList().get(j).getLatitude(), list.getLatitude())) {
                                 isAlreadyAdded = true;
                                 break;
                             }
                         }
                     }
                 }
-                if (!isAlreadyAdded) {
+                 if (!isAlreadyAdded) {
 
                     Boolean isSavedAvailable = false;
                     List<com.inride.client.Models.hometab.List> mHomeTabInside = new ArrayList<>();

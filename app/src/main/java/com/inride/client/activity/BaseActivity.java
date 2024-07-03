@@ -39,6 +39,8 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
     protected LocationManager locationManager;
     boolean isShow= false;
 
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

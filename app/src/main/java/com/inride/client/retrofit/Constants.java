@@ -54,4 +54,10 @@ public class Constants {
     public static final  String KEY_MPESA = "mpesa";
     public static final  String KEY_FREECHARGE = "freecharge";
     public static final String KEY_JUGNOO_PAY = "pay";
+
+    // Paytab
+    public static final String profileId = "111200";
+    public static final String serverKey = "S6JNJDGB2D-JJH9WJ9RG2-BL2N9RZR2N";
+    public static final String clientKey = "CHKMRQ-BTPV66-HPV6PR-HPPBB9";
+
 }
