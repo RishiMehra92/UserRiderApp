@@ -151,7 +151,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingBottom="@dimen/_20sdp">
+
+
+
             <LinearLayout
+                android:id="@+id/ll_mainview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
@@ -175,19 +179,192 @@
 
                 </View>
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layoutDirection="locale"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:background="@drawable/ripple"
+                    android:clickable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/_7sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/_35sdp"
+                            android:layout_height="@dimen/_35sdp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/follow_icon"
+                            android:layout_marginStart="@dimen/_17sdp">
+
+                        </ImageView>
+
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingEnd="12dp"
+                            android:fontFamily="@font/ubermovetextbold"
+                            android:layout_marginStart="@dimen/_12sdp"
+                            android:paddingTop="7dp"
+                            android:paddingBottom="7dp"
+                            android:text="Follow Us"
+                            android:textColor="@color/black"
+                            android:textSize="@dimen/_16sdp" />
+
+
+                    </LinearLayout>
+
+
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/ll_instagram"
+                    android:layout_width="match_parent"
+                    android:layoutDirection="locale"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:background="@drawable/ripple"
+                    android:clickable="true"
+                    >
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/_7sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/_16sdp"
+                            android:layout_height="@dimen/_16sdp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/instagram"
+                            android:layout_marginStart="@dimen/_17sdp"/>
+
+
+
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingEnd="12dp"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:layout_marginStart="@dimen/_12sdp"
+                            android:paddingTop="7dp"
+                            android:paddingBottom="7dp"
+                            android:text="Instagram"
+                            android:textColor="@color/pink_new"
+                            android:textSize="@dimen/_16sdp" />
+
+                    </LinearLayout>
+
+
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/ll_twitter"
+                    android:layout_width="match_parent"
+                    android:layoutDirection="locale"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:background="@drawable/ripple"
+                    android:clickable="true"
+                    >
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/_7sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/_16sdp"
+                            android:layout_height="@dimen/_16sdp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/twitter"
+                            android:layout_marginStart="@dimen/_17sdp"/>
+
+
+
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingEnd="12dp"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:layout_marginStart="@dimen/_12sdp"
+                            android:paddingTop="7dp"
+                            android:paddingBottom="7dp"
+                            android:text="Twitter"
+                            android:textColor="@color/pink_new"
+                            android:textSize="@dimen/_16sdp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/ll_facebook"
+                    android:layout_width="match_parent"
+                    android:layoutDirection="locale"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:background="@drawable/ripple"
+                    android:clickable="true"
+                    >
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="@dimen/_7sdp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="@dimen/_16sdp"
+                            android:layout_height="@dimen/_16sdp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/facebook"
+                            android:layout_marginStart="@dimen/_17sdp"/>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:paddingEnd="12dp"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:layout_marginStart="@dimen/_12sdp"
+                            android:paddingTop="7dp"
+                            android:paddingBottom="7dp"
+                            android:text="Facebook"
+                            android:textColor="@color/pink_new"
+                            android:textSize="@dimen/_16sdp" />
+                    </LinearLayout>
+                </LinearLayout>
+
             </LinearLayout>
-
-
 
             <RelativeLayout
                 android:id="@+id/rr_becomeDriverView"
+                android:layout_alignParentBottom="true"
                 android:layout_width="match_parent"
                 android:layout_height="75dp"
-                android:layout_gravity="bottom"
-                android:layout_alignParentBottom="true"
                 android:layout_marginStart="@dimen/_20sdp"
                 android:layout_marginEnd="@dimen/_20sdp"
-                android:layout_marginBottom="@dimen/_20sdp"
+                android:layout_marginBottom="@dimen/_10sdp"
                 android:background="@drawable/bg_black_border_with_black_bg">
 
                 <LinearLayout
@@ -223,8 +400,6 @@
             </RelativeLayout>
 
         </RelativeLayout>
-
-
 
     </com.google.android.material.navigation.NavigationView>
 

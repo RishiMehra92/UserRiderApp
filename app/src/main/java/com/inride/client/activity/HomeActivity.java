@@ -31,6 +31,7 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
+import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -181,6 +182,7 @@ import com.inride.client.responseModel.autocompleteResponse.Prediction;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
+import com.inride.client.retrofit.Constants;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
 import com.zerobranch.layout.SwipeLayout;
@@ -249,6 +251,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
     TextView textScheduleTimeDate,txt_main_heading;
     EditText editTextSearchDestInitial, editTextSearchInitial;
+    LinearLayout ll_instagram,ll_twitter,ll_facebook;
     int screenHeight = 0;
     double bottomSheetOffset = 0.0;
     RelativeLayout imageViewBackSearch;
@@ -711,6 +714,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         txt_main_heading = findViewById(R.id.txt_main_heading);
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
         RR_Loader = findViewById(R.id.RR_Loader);
+
+
+        ll_instagram= findViewById(R.id.ll_instagram);
+        ll_twitter= findViewById(R.id.ll_twitter);
+         ll_facebook= findViewById(R.id.ll_facebook);
 
         ll_schedule = findViewById(R.id.ll_schedule);
         ll_finddriver_scheduleride = findViewById(R.id.ll_finddriver_scheduleride);
@@ -1954,7 +1962,81 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
         callHandler();
+
+
+
+
+        ll_instagram.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Uri uri = Uri.parse(Constants.instagram);
+                Intent likeIng = new Intent(Intent.ACTION_VIEW, uri);
+                likeIng.setPackage("com.instagram.android");
+                try {
+                    startActivity(likeIng);
+                } catch (ActivityNotFoundException e) {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            Uri.parse(Constants.instagram)));
+                }
+            }
+        });
+      //  ll_twitter= findViewById(R.id.ll_twitter);
+       ll_facebook.setOnClickListener(new View.OnClickListener() {
+           @Override
+           public void onClick(View v) {
+               openFacebookPage();
+           }
+       });
+
+        ll_twitter.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openTwitterProfile();
+            }
+        });
     }
+
+    public void openTwitterProfile() {
+        String twitterUsername = Constants.twitter;
+        String twitterPackageName = "com.twitter.android"; // Package name for Twitter app
+
+        if (isAppInstalled(context, twitterPackageName)) {
+            // Twitter app is installed, open profile in Twitter app
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("twitter://user?screen_name=" + twitterUsername));
+            context.startActivity(intent);
+        } else {
+            // Twitter app is not installed, open profile in browser
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://twitter.com/" + twitterUsername));
+            context.startActivity(intent);
+        }
+    }
+
+    public void openFacebookPage() {
+        String facebookUrl = Constants.facebook_link;
+        String facebookPackageName = "com.facebook.katana"; // Package name for Facebook app
+
+        if (isAppInstalled(context, facebookPackageName)) {
+            // Facebook app is installed, open page in Facebook app
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("fb://facewebmodal/f?href=" + facebookUrl));
+            context.startActivity(intent);
+        } else {
+            // Facebook app is not installed, open page in browser
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(facebookUrl));
+            context.startActivity(intent);
+        }
+    }
+
+    public boolean isAppInstalled(Context context, String packageName) {
+        PackageManager pm = context.getPackageManager();
+        try {
+            pm.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES);
+            return true;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+
     //aman time
     public long getTimeDiffForMarketing(String scheduleDate){
         SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());

@@ -60,4 +60,9 @@ public class Constants {
     public static final String serverKey = "S6JNJDGB2D-JJH9WJ9RG2-BL2N9RZR2N";
     public static final String clientKey = "CHKMRQ-BTPV66-HPV6PR-HPPBB9";
 
+    //follow us on
+    public static final String instagram = "https://www.instagram.com/inrideksa?igsh=ZGtpcDNkY2VlbXk%3D&utm_source=qr";
+    public static final String twitter = "https://x.com/InRideksa";
+    public static final String facebook_link = "https://www.facebook.com/share/MX6zr4ptuguPjCrH/?mibextid=LQQJ4d";
+
 }

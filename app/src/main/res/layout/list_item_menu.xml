@@ -6,7 +6,7 @@
     android:layoutDirection="locale"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_marginTop="@dimen/_10sdp"
+    android:layout_marginTop="@dimen/_8sdp"
     android:splitMotionEvents="false"
     android:background="@drawable/ripple"
     android:clickable="true"

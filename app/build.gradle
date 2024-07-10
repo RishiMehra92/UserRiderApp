@@ -5,7 +5,9 @@ plugins {
     id 'com.google.firebase.crashlytics'
 
 }
-
+ext {
+    enableCrashlytics = true
+}
 android {
 
     compileSdk 34
