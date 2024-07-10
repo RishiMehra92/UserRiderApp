@@ -387,8 +387,8 @@ public class RatingScreenActivity extends BaseActivity {
                         try {
                             if (response.body().getFlag() == 143) {
                                 Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
-                                Intent i2 = new Intent(mContext, ForegroundLocationService.class);
-                                stopService(i2);
+                                /*Intent i2 = new Intent(mContext, ForegroundLocationService.class);
+                                stopService(i2);*/
                                 LocationModel locationModel = new LocationModel(mContext);
                                 if(locationModel.getLatLngArray().size()>0){
                                     String encodeddValue = PolyUtil.encode(locationModel.getLatLngArray());

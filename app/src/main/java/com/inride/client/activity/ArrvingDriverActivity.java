@@ -1163,7 +1163,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     startShowingETA();
                 }
 
-                Intent i = new Intent(mContext, ForegroundLocationService.class);
+                /*Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Arriving");
                 i.putExtra("driverName",driverName);
                 i.putExtra("driverETA",driverETA);
@@ -1175,7 +1175,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                 }catch (Exception e){
                     e.printStackTrace();
-                }
+                }*/
 
             }else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus()) {
                 llCancelRide.setVisibility(View.VISIBLE);
@@ -1187,7 +1187,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     startShowingETA();
                 }
 
-                Intent i = new Intent(mContext, ForegroundLocationService.class);
+                /*Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Arriving");
                 i.putExtra("driverName",driverName);
                 i.putExtra("driverETA",driverETA);
@@ -1199,7 +1199,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                 }catch (Exception e){
                     e.printStackTrace();
-                }
+                }*/
             }
             else if (EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                 // COMMENTED
@@ -1227,7 +1227,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }else{
                     startShowingETA();
                 }
-                Intent i = new Intent(mContext, ForegroundLocationService.class);
+                /*Intent i = new Intent(mContext, ForegroundLocationService.class);
                 i.putExtra("type","Started");
                 i.putExtra("driverName",driverName);
                 i.putExtra("driverETA",driverETA);
@@ -1239,7 +1239,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                 }catch (Exception e){
                     e.printStackTrace();
-                }
+                }*/
 
             } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus()) {
                 llCancelRide.setVisibility(View.VISIBLE);
@@ -1795,7 +1795,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             else {
                                 LocationModel locationModel = new LocationModel(mContext);
                                 locationModel.deleteLocationData();
-                                Intent i = new Intent(mContext, ForegroundLocationService.class);
+
+                                /*Intent i = new Intent(mContext, ForegroundLocationService.class);
                                 i.putExtra("type","Arrived");
                                 i.putExtra("driverName",driverName);
                                 i.putExtra("driverCarPlate",driverCarPlate);
@@ -1808,7 +1809,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     }
                                 }catch (Exception e){
                                     e.printStackTrace();
-                                }
+                                }*/
                             }
                         } catch (JSONException e) {
                             throw new RuntimeException(e);

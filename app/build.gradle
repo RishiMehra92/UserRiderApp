@@ -14,9 +14,8 @@ android {
         applicationId "com.inride.client"
         minSdk 21
         targetSdk 34
-        versionCode 528
-        versionName "1.0.28"
-
+        versionCode 530
+        versionName "1.0.30"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -141,5 +140,10 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
     implementation 'com.google.firebase:firebase-perf'
     implementation 'com.github.grapesnberries:curlloggerinterceptor:0.1'
+    //fb sdk
+    implementation 'com.facebook.android:facebook-android-sdk:15.2.0'
+
+
+
 
 }

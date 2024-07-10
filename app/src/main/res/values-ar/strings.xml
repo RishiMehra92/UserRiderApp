@@ -8,6 +8,10 @@
     <string name="rupee">&currency;</string>
 
     <string name="rupee_0">&currency;0</string>
+
+
+    <string name="fb_ApplicationID">943312907408737</string>
+    <string name="fb_ClientToken">f84cae6873e63c07be864925c15038a0</string>
     <string name="no_internet_connection_message">Couldn\'t connect with Internet. Make sure device wifi or mobile data is turned on. </string>
     <string name="send_code">Resend Code</string>
     <string name="safty">أمان</string>

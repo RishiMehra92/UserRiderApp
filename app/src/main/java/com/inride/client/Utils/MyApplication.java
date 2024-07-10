@@ -16,6 +16,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.multidex.MultiDex;
 import androidx.multidex.MultiDexApplication;
+
+import com.facebook.FacebookSdk;
+import com.facebook.appevents.AppEventsConstants;
+import com.facebook.appevents.AppEventsLogger;
 import com.google.android.gms.common.GooglePlayServicesNotAvailableException;
 import com.google.android.gms.common.GooglePlayServicesRepairableException;
 import com.google.android.gms.security.ProviderInstaller;
@@ -82,6 +86,8 @@ public class MyApplication extends MultiDexApplication  implements Application.A
         //  Mint.initAndStartSession(this, "14115934");
         super.onCreate();
         Foreground.init(this);
+
+        fbEvent();
 //        if (getApplicationContext() != null) {
 //            getTokenFromFCM(getApplicationContext());
 //        }
@@ -91,6 +97,7 @@ public class MyApplication extends MultiDexApplication  implements Application.A
         } catch (Exception e) {
             e.printStackTrace();
         }
+
 
 
         // init socket
@@ -138,6 +145,31 @@ public class MyApplication extends MultiDexApplication  implements Application.A
                 }
             });
         }
+    }
+
+    private void fbEvent() {
+        FacebookSdk.setAutoInitEnabled(true);
+        FacebookSdk.fullyInitialize();
+        AppEventsLogger logger = AppEventsLogger.newLogger(this);
+        logger.logEvent(AppEventsConstants.EVENT_NAME_AD_CLICK);
+
+
+//        Bundle params = new Bundle();
+//        params.putString(AppEventsConstants.EVENT_PARAM_CURRENCY, "USD");
+//        params.putString(AppEventsConstants.EVENT_PARAM_CONTENT_TYPE, "product");
+//        params.putString(AppEventsConstants.EVENT_PARAM_CONTENT, "[{\"id\": \"1234\", \"quantity\": 2}, {\"id\": \"5678\", \"quantity\": 1}]");
+//
+//        logger.logEvent(AppEventsConstants.EVENT_NAME_PURCHASE,
+//                54.23,
+//                params);
+        Bundle params = new Bundle();
+        params.putString(AppEventsConstants.EVENT_PARAM_CURRENCY, "USD");
+        params.putString(AppEventsConstants.EVENT_PARAM_CONTENT_TYPE, "product");
+        params.putString(AppEventsConstants.EVENT_PARAM_CONTENT_ID, "HDFU-8452");
+
+        logger.logEvent(AppEventsConstants.EVENT_NAME_ADDED_TO_CART,
+                54.23,
+                params);
     }
 
     public void refreshDeviceToken() {
