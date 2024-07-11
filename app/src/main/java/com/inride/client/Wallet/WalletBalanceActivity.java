@@ -62,6 +62,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
     ConstraintLayout slidingLayoutAssigning;
     RelativeLayout rr_backView;
     LinearLayout ll_recharge,llAddFund,buttonAddLocationFev,ll_NoCardview,llAddCard,ll_cash,ll_addCard;
+    LinearLayout ll_sendCredits,ll_withdrawalRequest;
     RecyclerView recyclerView;
     TextView txtWalletBalance,txtCurrency,tvAddMore;
     Context mContext = this;
@@ -107,6 +108,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         llAddFund = findViewById(R.id.llAddFund);
         recyclerView = findViewById(R.id.cardRecycler);
         buttonAddLocationFev = findViewById(R.id.buttonAddLocationFev);
+        ll_sendCredits = findViewById(R.id.ll_sendCredits);
         ll_NoCardview = findViewById(R.id.ll_NoCardview);
         txtWalletBalance = findViewById(R.id.txtWalletBalance);
         llAddCard = findViewById(R.id.llAddCard);
@@ -115,6 +117,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         tvAddMore = findViewById(R.id.tvAddMore);
         ll_recharge = findViewById(R.id.ll_recharge);
         pdLoading = (ProgressBar) findViewById(R.id.pdLoading);
+        ll_withdrawalRequest =   findViewById(R.id.ll_withdrawalRequest);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
         isFromWhereTo = getIntent().getBooleanExtra("isFromWhereTo",false);
@@ -188,6 +191,20 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         //getCardList();
         txtCurrency.setText(Preferences.get(mContext,Preferences.CURRENCY));
 
+
+        ll_sendCredits.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivity.class);
+                startActivity(in);
+            }
+        });  ll_withdrawalRequest.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+           /*     Intent in = new Intent(WalletBalanceActivity.this, WithdrawActivity.class);
+                startActivity(in);*/
+            }
+        });
 
     }
 
