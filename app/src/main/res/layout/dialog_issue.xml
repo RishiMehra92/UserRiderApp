@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:padding="27dp"
+    android:layoutDirection="locale"
+    android:layout_marginStart="@dimen/_15sdp"
+    android:layout_marginEnd="@dimen/_15sdp"
+
+
+    android:background="@drawable/logout_radious">
+
+    <TextView
+        android:layoutDirection="locale"
+        android:id="@+id/txtHeading11"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/_15sdp"
+        android:visibility="visible"
+        android:textColor="@color/black"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:fontFamily="@font/ubermovetextbold"
+        android:text="InRide"/>
+
+    <TextView
+        android:layoutDirection="locale"
+        android:id="@+id/tvMsg11"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:layout_gravity="center"
+        android:fontFamily="@font/ubermovetextmedium"
+        android:gravity="center"
+        android:textSize="@dimen/_13sdp"
+        android:text="@string/send_invites"
+        android:textColor="@color/grey_icon_color"
+        >
+
+    </TextView>
+
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:gravity="center"
+        android:orientation="vertical">
+
+
+        <TextView
+            android:id="@+id/btnOk"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_35sdp"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:layout_marginBottom="5dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_cacnel"
+            android:fontFamily="@font/ubermovetextbold"
+            android:gravity="center"
+            android:layoutDirection="locale"
+            android:text="@string/ok"
+            android:textColor="@color/white"
+            android:textSize="@dimen/_14sdp" />
+
+        <TextView
+            android:layoutDirection="locale"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_35sdp"
+            android:text="@string/send_invites"
+            android:layout_marginBottom="5dp"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginEnd="@dimen/_10sdp"
+            android:paddingStart="@dimen/_5sdp"
+            android:paddingEnd="@dimen/_5sdp"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:textSize="@dimen/_14sdp"
+            android:textColor="@color/black"
+            android:visibility="visible"
+            android:background="@drawable/capsule_white"
+            android:fontFamily="@font/ubermovetextbold"
+            android:id="@+id/btnSendinvite"/>
+
+
+    </LinearLayout>
+
+
+</LinearLayout>

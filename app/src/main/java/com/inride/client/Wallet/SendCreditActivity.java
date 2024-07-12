@@ -1,11 +1,13 @@
 package com.inride.client.Wallet;
 
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.BitmapFactory;
+import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.telephony.PhoneNumberFormattingTextWatcher;
@@ -14,9 +16,12 @@ import android.text.TextWatcher;
 import android.util.Base64;
 import android.util.Log;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.ScrollView;
@@ -26,11 +31,17 @@ import android.widget.Toast;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.content.ContextCompat;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.inride.client.HomeUtil;
+import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
+import com.inride.client.Wallet.CheckUserM.UserCheckResponse;
 import com.inride.client.activity.BaseActivity;
+import com.inride.client.activity.HomeActivity;
+import com.inride.client.adapters.MenuListAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
 import com.inride.client.retrofit.ApiClient;
@@ -54,6 +65,10 @@ public class SendCreditActivity extends BaseActivity {
     TextView tvToolbarTitle,buttonRecharge,txt_currency;
     EditText et_AmountAdd;
     private BroadcastReceiver mReciever = null;
+    LinearLayout rr_second;
+
+    String contactName = "";
+    String mobileNumber = "";
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
@@ -61,6 +76,25 @@ public class SendCreditActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         //HomeActivity.checkForAccessTokenChange(this);
+
+        contactName =  Preferences.get(mContext, Preferences.CreditUserName);
+        mobileNumber = Preferences.get(mContext, Preferences.CreditUserNumber);
+
+        if (!contactName.equalsIgnoreCase("")){
+            isContactSelect = true;
+            rr_second.setVisibility(View.VISIBLE);
+            txtContact.setText(contactName);
+
+
+            if (fromScreeen.equalsIgnoreCase("Send Credits")){
+                buttonRecharge.setText("Send Credit");
+            }else if (fromScreeen.equalsIgnoreCase("Request Credits")){
+                buttonRecharge.setText("Send Request");
+            }
+
+        }
+
+
     }
 
     RelativeLayout rlPhone;
@@ -68,7 +102,10 @@ public class SendCreditActivity extends BaseActivity {
     ScrollView scrollviewPay;
     int minRecharge = 0;
     RelativeLayout rr_next,rr_addNotes,rr_viewNotes;
-EditText et_Notes;
+    TextView et_Notes;
+    TextView noteText,txtContact,txtChangeContact;
+    String fromScreeen = "";
+    boolean isContactSelect = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,7 +114,7 @@ EditText et_Notes;
         broadcastIntent();
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
         scrollviewPay =   findViewById(R.id.scrollviewPay);
-        tvToolbarTitle.setText("Send Credits");
+
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
         rr_backView =  findViewById(R.id.rr_backView);
         buttonRecharge =  findViewById(R.id.buttonRecharge);
@@ -85,14 +122,25 @@ EditText et_Notes;
         txt_currency =  findViewById(R.id.txt_currency);
         tvErrorEnterAmount =  findViewById(R.id.tvErrorEnterAmount);
         rr_next =  findViewById(R.id.rr_next);
+        rr_second =  findViewById(R.id.rr_second);
         rr_addNotes =  findViewById(R.id.rr_addNotes);
         rr_viewNotes =  findViewById(R.id.rr_viewNotes);
         et_Notes =  findViewById(R.id.et_Notes);
         pdLoading = (ProgressBar) findViewById(R.id.pdLoading);
         minRecharge =   1;
         rlPhone=findViewById(R.id.rlPhone);
+        noteText=findViewById(R.id.noteText);
+        txtContact=findViewById(R.id.txtContact);
+        txtChangeContact=findViewById(R.id.txtChangeContact);
+        fromScreeen = getIntent().getStringExtra("From");
+        tvToolbarTitle.setText(fromScreeen);
+        rr_next.setClickable(false);
+        rr_next.setEnabled(false);
 
 
+
+        Preferences.save(mContext, Preferences.CreditUserName,"");
+        Preferences.save(mContext, Preferences.CreditUserNumber, "");
         rr_backView.setOnClickListener(new View.OnClickListener() {
 
             @Override
@@ -115,12 +163,21 @@ EditText et_Notes;
             @Override
             public void onClick(View v) {
                 Intent in = new Intent(SendCreditActivity.this, AddNotesActivity.class);
+                in.putExtra("getData",et_Notes.getText().toString());
                 startActivityForResult(in, 101);
             }
         });
 
+        txtChangeContact.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
 
+                Intent in = new Intent(SendCreditActivity.this, AccessContactActivity.class);
+                startActivity(in);
+            }
+        });
     }
+
 
     private void init(){
 
@@ -166,6 +223,22 @@ EditText et_Notes;
             @Override
             public void onClick(View view) {
 
+                if (isContactSelect){
+                    if (fromScreeen.equalsIgnoreCase("Send Credits")){
+
+                        checkuserForSendCredit();
+
+                    }else if (fromScreeen.equalsIgnoreCase("Request Credits")){
+                        checkuserForSendCredit();
+
+                    }
+                }else{
+                    Intent in = new Intent(SendCreditActivity.this, AccessContactActivity.class);
+                    startActivity(in);
+
+                }
+
+
 
             }
         });
@@ -183,6 +256,7 @@ EditText et_Notes;
                         Toast.makeText(mContext, ""+result, Toast.LENGTH_SHORT).show();
                         rr_addNotes.setVisibility(View.GONE);
                         rr_viewNotes.setVisibility(View.VISIBLE);
+                        noteText.setVisibility(View.VISIBLE);
                         et_Notes.setText(result);
                     }
                 }
@@ -216,5 +290,313 @@ EditText et_Notes;
     public void onDestroy() {
         super.onDestroy();
     }
+
+
+
+    public void checkuserForSendCredit(){
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                pdLoading.setVisibility(View.VISIBLE);
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                HashMap<String, String> params = new HashMap<>();
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+                params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                params.put("amount", ""+et_AmountAdd.getText().toString());
+                params.put("paymentNots", ""+et_Notes.getText().toString());
+                params.put("phoneNumber", mobileNumber);
+                new HomeUtil().putDefaultParams(params);
+                Log.i("callGetSetting-params", "" + new JSONObject(params));
+
+                Call<UserCheckResponse> resultCall = apiInterface.checkUser(params);
+                resultCall.enqueue(new Callback<UserCheckResponse>() {
+                    @Override
+                    public void onResponse(Call<UserCheckResponse> call, Response<UserCheckResponse> response) {
+                        try{
+
+                            Gson g_son = new GsonBuilder().create();
+                            String myJson = g_son.toJson(response.body());
+                            Log.i("CheckUserResponse", ""+myJson);
+
+
+                            if(response.body().getFlag() == 200){
+
+                                if (fromScreeen.equalsIgnoreCase("Send Credits")){
+
+                                    sendMoneyToFriend();
+
+                                }else if (fromScreeen.equalsIgnoreCase("Request Credits")){
+                                    requestForMoney();
+
+                                }
+
+
+
+
+
+
+
+                            } else if(response.body().getFlag() == 100){
+                                pdLoading.setVisibility(View.GONE);
+                                if (response!=null){
+                                    showIssueWhileCredit(response.body().getMessage(),"0");
+                                }
+
+
+                            } else if (response.body().getFlag() == 103) {
+                                pdLoading.setVisibility(View.GONE);
+                                if (response!=null){
+                                    showIssueWhileCredit(response.body().getMessage(),"1");
+                                }
+                                
+                            } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                                pdLoading.setVisibility(View.GONE);
+                                com.inride.client.Utils.Utils.logoutUser(mContext, SendCreditActivity.this);
+                            }
+                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                pdLoading.setVisibility(View.GONE);
+                                if (!isDialodShow()){
+
+                                    somethingWentWrongDialog();
+                                }
+                            }
+                        }catch (Exception e){
+                            e.printStackTrace();
+                            pdLoading.setVisibility(View.GONE);
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<UserCheckResponse> call, Throwable t) {
+                        t.printStackTrace();
+                        pdLoading.setVisibility(View.GONE);
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+                pdLoading.setVisibility(View.GONE);
+            }
+        }
+
+    }
+
+
+    public void sendMoneyToFriend(){
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                HashMap<String, String> params = new HashMap<>();
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+                params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                params.put("amount", ""+et_AmountAdd.getText().toString());
+                params.put("paymentNots", ""+et_Notes.getText().toString());
+                params.put("phoneNumber", mobileNumber);
+                new HomeUtil().putDefaultParams(params);
+                Log.i("callGetSetting-params", "" + new JSONObject(params));
+
+                Call<UserCheckResponse> resultCall = apiInterface.sendMoney(params);
+                resultCall.enqueue(new Callback<UserCheckResponse>() {
+                    @Override
+                    public void onResponse(Call<UserCheckResponse> call, Response<UserCheckResponse> response) {
+                        try{
+
+                            Gson g_son = new GsonBuilder().create();
+                            String myJson = g_son.toJson(response.body());
+                            Log.i("CheckUserResponse", ""+myJson);
+
+                            pdLoading.setVisibility(View.GONE);
+                            if(response.body().getFlag() == 200){
+
+                                Intent in = new Intent(mContext,MoneyTransferSuccessActivity.class);
+                                in.putExtra("From",fromScreeen);
+                                startActivity(in);
+                                finish();
+
+
+                            } else if(response.body().getFlag() == 100){
+
+                                if (response!=null){
+                                    showIssueWhileCredit(response.body().getMessage(),"0");
+                                }
+
+
+                            } else if (response.body().getFlag() == 103) {
+
+                                if (response!=null){
+                                    showIssueWhileCredit(response.body().getMessage(),"0");
+                                }
+
+                            } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                                com.inride.client.Utils.Utils.logoutUser(mContext, SendCreditActivity.this);
+                            }
+                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
+                            }
+                        }catch (Exception e){
+                            e.printStackTrace();
+                            pdLoading.setVisibility(View.GONE);
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<UserCheckResponse> call, Throwable t) {
+                        t.printStackTrace();
+                        pdLoading.setVisibility(View.GONE);
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+                pdLoading.setVisibility(View.GONE);
+            }
+        }
+
+    }
+
+
+    public void requestForMoney(){
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                HashMap<String, String> params = new HashMap<>();
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+                params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                params.put("amount", ""+et_AmountAdd.getText().toString());
+                params.put("paymentNots", ""+et_Notes.getText().toString());
+                params.put("phoneNumber", mobileNumber);
+                new HomeUtil().putDefaultParams(params);
+                Log.i("callGetSetting-params", "" + new JSONObject(params));
+                Call<UserCheckResponse> resultCall = apiInterface.requestMoney(params);
+                resultCall.enqueue(new Callback<UserCheckResponse>() {
+                    @Override
+                    public void onResponse(Call<UserCheckResponse> call, Response<UserCheckResponse> response) {
+                        try{
+
+                            Gson g_son = new GsonBuilder().create();
+                            String myJson = g_son.toJson(response.body());
+                            Log.i("RequestCheckUserResponse", ""+myJson);
+
+                            pdLoading.setVisibility(View.GONE);
+                            if(response.body().getFlag() == 200){
+
+                                Intent in = new Intent(mContext,MoneyTransferSuccessActivity.class);
+                                in.putExtra("From",fromScreeen);
+                                startActivity(in);
+                                finish();
+
+
+                            } else if(response.body().getFlag() == 100){
+
+                                if (response!=null){
+                                    showIssueWhileCredit(response.body().getMessage(),"0");
+                                }
+
+
+                            } else if (response.body().getFlag() == 103) {
+
+                                if (response!=null){
+                                    showIssueWhileCredit(response.body().getMessage(),"0");
+                                }
+
+                            } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                                com.inride.client.Utils.Utils.logoutUser(mContext, SendCreditActivity.this);
+                            }
+                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
+                            }
+                        }catch (Exception e){
+                            e.printStackTrace();
+                            pdLoading.setVisibility(View.GONE);
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<UserCheckResponse> call, Throwable t) {
+                        t.printStackTrace();
+                        pdLoading.setVisibility(View.GONE);
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+                    }
+                });
+            }
+            catch (Exception e) {
+                e.printStackTrace();
+                pdLoading.setVisibility(View.GONE);
+            }
+        }
+
+    }
+
+
+
+
+
+
+    public void showIssueWhileCredit(String msg,String typeFlag) {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_issue);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView tvHeading = dialog.findViewById(R.id.txtHeading11);
+        TextView tvMsg = dialog.findViewById(R.id.tvMsg11);
+        TextView btnOk = dialog.findViewById(R.id.btnOk);
+        TextView btnSendinvite = dialog.findViewById(R.id.btnSendinvite);
+        tvMsg.setText(msg);
+        if (typeFlag.equalsIgnoreCase("1")){
+            btnSendinvite.setVisibility(View.VISIBLE);
+        }else{
+            btnSendinvite.setVisibility(View.GONE);
+        }
+        btnOk.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+
+        btnSendinvite.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String message =  Preferences.get(mContext, Preferences.KEY_INVITE_MESSAGE);
+                Intent sendIntent = new Intent();
+                sendIntent.setAction(Intent.ACTION_SEND);
+                sendIntent.putExtra(Intent.EXTRA_TEXT,
+                        ""+ message);
+                sendIntent.setType("text/plain");
+                startActivity(sendIntent);
+
+
+                dialog.dismiss();
+            }
+        });
+
+        // Adjust dialog window size
+        WindowManager.LayoutParams layoutParams = new WindowManager.LayoutParams();
+        Window window = dialog.getWindow();
+        layoutParams.copyFrom(window.getAttributes());
+        layoutParams.width = WindowManager.LayoutParams.MATCH_PARENT;
+        // Set height to wrap content (adjust this as needed)
+        layoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        window.setAttributes(layoutParams);
+        dialog.show();
+    }
+    
+    
 
 }

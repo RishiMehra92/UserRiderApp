@@ -62,7 +62,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
     ConstraintLayout slidingLayoutAssigning;
     RelativeLayout rr_backView;
     LinearLayout ll_recharge,llAddFund,buttonAddLocationFev,ll_NoCardview,llAddCard,ll_cash,ll_addCard;
-    LinearLayout ll_sendCredits,ll_withdrawalRequest;
+    LinearLayout ll_sendCredits,ll_RequestCredit,ll_withdrawalRequest;
     RecyclerView recyclerView;
     TextView txtWalletBalance,txtCurrency,tvAddMore;
     Context mContext = this;
@@ -109,6 +109,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         recyclerView = findViewById(R.id.cardRecycler);
         buttonAddLocationFev = findViewById(R.id.buttonAddLocationFev);
         ll_sendCredits = findViewById(R.id.ll_sendCredits);
+        ll_RequestCredit = findViewById(R.id.ll_RequestCredit);
         ll_NoCardview = findViewById(R.id.ll_NoCardview);
         txtWalletBalance = findViewById(R.id.txtWalletBalance);
         llAddCard = findViewById(R.id.llAddCard);
@@ -196,6 +197,15 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
             @Override
             public void onClick(View v) {
                 Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivity.class);
+                in.putExtra("From","Send Credits");
+                startActivity(in);
+            }
+        }); ll_RequestCredit.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivity.class);
+                in.putExtra("From","Request Credits");
+
                 startActivity(in);
             }
         });  ll_withdrawalRequest.setOnClickListener(new OnClickListener() {

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="@android:color/white"
+    android:layout_width="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    android:orientation="vertical"
+    android:id="@+id/ll_contactView"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/txtName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_marginEnd="8dp"
+        android:fontFamily="@font/ubermovetextmedium"
+        android:gravity="center"
+        android:layoutDirection="locale"
+        android:text="Aman Rai"
+        android:layout_marginTop="5dp"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_12sdp"
+        android:visibility="visible" />
+
+    <TextView
+        android:id="@+id/txtContact"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_marginEnd="8dp"
+        android:fontFamily="@font/ubermovetextregular"
+        android:gravity="center"
+        android:layoutDirection="locale"
+        android:layout_marginTop="3dp"
+        android:text="789456123"
+        android:textColor="@color/grey_text_driver"
+        android:textSize="@dimen/_12sdp"
+        android:visibility="visible" />
+
+
+    <View
+        android:id="@+id/view1"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_gravity="center"
+        android:layout_marginTop="@dimen/_5sdp"
+        android:gravity="center"
+        android:layout_centerHorizontal="true"
+        android:background="#E7E7E7"
+        android:visibility="visible" />
+
+
+</LinearLayout>

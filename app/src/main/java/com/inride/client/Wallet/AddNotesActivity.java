@@ -49,27 +49,22 @@ public class AddNotesActivity extends BaseActivity {
         setContentView(R.layout.addd_note_layout);
         broadcastIntent();
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
-
         tvToolbarTitle.setText("Add Note");
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
         rr_backView =  findViewById(R.id.rr_backView);
         buttonRecharge =  findViewById(R.id.buttonRecharge);
         editTextMessage =  findViewById(R.id.editTextMessage);
         rr_next =  findViewById(R.id.rr_next);
-
-
         rr_backView.setOnClickListener(new View.OnClickListener() {
-
             @Override
             public void onClick(View v) {
                 finish();
             }
         });
-
         editTextMessage.requestFocus();
-
         init();
-
+        String myNote = getIntent().getStringExtra("getData");
+        editTextMessage.setText(myNote);
 
     }
 

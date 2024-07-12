@@ -38,6 +38,7 @@ import com.inride.client.Wallet.AmountModel.AmountListModel;
 import com.inride.client.Wallet.CardItem;
 import com.inride.client.Wallet.CardItemDelete;
 import com.inride.client.Wallet.CardList;
+import com.inride.client.Wallet.CheckUserM.UserCheckResponse;
 import com.inride.client.Wallet.Fund.CardItemForPay;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.Wallet.Transaction.Tmodel.TransactionModel;
@@ -403,6 +404,20 @@ public interface ApiInterface {
 
     @GET
     Call<JsonArray> searchAutoCompleteOpenPremises(@Url String url);
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/check_user")
+    Call<UserCheckResponse> checkUser(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/send_money")
+    Call<UserCheckResponse> sendMoney(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/request_money")
+    Call<UserCheckResponse> requestMoney(@FieldMap Map<String, String> params);
+
+
 
 
 }

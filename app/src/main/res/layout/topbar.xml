@@ -58,7 +58,7 @@
                 android:background="@drawable/ripple_circler"
                 android:clickable="true"
                 android:gravity="center_vertical"
-               >
+                >
 
                 <ImageView
                     android:id="@+id/imageViewBack"
@@ -80,6 +80,52 @@
                 android:textColor="@color/black"
                 android:textSize="20dp"
                 android:visibility="visible" />
+
+            <RelativeLayout
+                android:id="@+id/rlPhone"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_toEndOf="@+id/rr_backView"
+                android:layout_marginEnd="20dp"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:visibility="gone"
+                android:background="@drawable/bg_edittext_border_color">
+                <EditText
+                    android:id="@+id/editTextContact"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_centerVertical="true"
+                    android:background="@null"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:maxLength="30"
+                    android:maxLines="1"
+                    android:layout_marginStart="10dp"
+                    android:hint="@string/search"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="10dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/enter_code"
+                    android:textCursorDrawable="@drawable/cursor_black"
+                    android:textAlignment="viewStart"
+                    android:layoutDirection="locale"
+                    android:textDirection="anyRtl"
+                    android:layout_toStartOf="@+id/iv_cancel"
+                    android:textSize="18dp"/>
+
+                <ImageView
+                    android:id="@+id/iv_cancel"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="12dp"
+                    android:scaleType="fitXY"
+                    android:visibility="gone"
+                    android:layout_alignParentEnd="true"
+                    android:padding="5dp"
+                    android:background="@drawable/ic_cross_internal" />
+
+            </RelativeLayout>
 
             <TextView
                 android:layoutDirection="locale"
