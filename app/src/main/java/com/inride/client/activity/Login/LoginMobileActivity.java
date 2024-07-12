@@ -90,11 +90,11 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
     private final static int ALL_PERMISSIONS_RESULT = 101;
     Context mContext = this;
     RelativeLayout rlPhone;
-    TextView tvError;
+    TextView tvError,tv_we_will_send_sms;
     TextView tvToolbarTitle;
     RelativeLayout imageViewBack;
 
-
+    String fromScreen = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -219,8 +219,9 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
 
     private void init(){
         tvToolbarTitle =  findViewById(R.id.tvToolbarTitle);
-        tvToolbarTitle.setText(mContext.getString(R.string.enter_your_number));
+
         tvError =  findViewById(R.id.tvError);
+        tv_we_will_send_sms =  findViewById(R.id.tv_we_will_send_sms);
         rlPhone =  findViewById(R.id.rlPhone);
         btnPhoneLogin =  findViewById(R.id.btnPhoneLogin);
         txt_continue =  findViewById(R.id.txt_continue);
@@ -255,6 +256,32 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
 
             }
         });
+
+        if (getIntent()!=null){
+              fromScreen = getIntent().getStringExtra("From");
+              if (fromScreen!=null){
+                  if (fromScreen.equalsIgnoreCase("Send Credits")){
+                      tvToolbarTitle.setText(fromScreen);
+                      tv_we_will_send_sms.setText("");
+                      editTextPhoneNumber.setText("");
+
+                  }else if (fromScreen.equalsIgnoreCase("Request Credits")){
+                      tvToolbarTitle.setText(fromScreen);
+                      tv_we_will_send_sms.setText("");
+                      editTextPhoneNumber.setText("");
+                  }else{
+                      tvToolbarTitle.setText(mContext.getString(R.string.enter_your_number));
+                  }
+              }else{
+                  tvToolbarTitle.setText(mContext.getString(R.string.enter_your_number));
+              }
+        }else {
+            tvToolbarTitle.setText(mContext.getString(R.string.enter_your_number));
+        }
+
+
+
+
 
         editTextPhoneNumber.addTextChangedListener(new PhoneNumberFormattingTextWatcher() {
 
@@ -389,6 +416,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                 else{
                     boolean onlyDigits = Utils.checkIfOnlyDigits(phoneNumber);
                     if (onlyDigits) {
+
                         phoneNumber = Utils.retrievePhoneNumberTenChars(phoneNumber, getCountryCodeSelected());
                         if (!Utils.validPhoneNumber(phoneNumber)) {
                             editTextPhoneNumber.requestFocus();
@@ -401,8 +429,32 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             }
                             phoneNumber = getCountryCodeSelected() + phoneNumber;
 
-                            apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected(),phoneNumberOnly,mobNumber);
+
+                            if (fromScreen!=null){
+                                if (fromScreen.equalsIgnoreCase("Send Credits")){
+                                    Preferences.save(mContext, Preferences.CreditUserName, phoneNumber);
+                                    Preferences.save(mContext, Preferences.CreditUserNumber, phoneNumber);
+                                    finish();
+
+                                }else if (fromScreen.equalsIgnoreCase("Request Credits")){
+                                    Preferences.save(mContext, Preferences.CreditUserName, phoneNumber);
+                                    Preferences.save(mContext, Preferences.CreditUserNumber, phoneNumber);
+                                    finish();
+                                } else  {
+
+                                    apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected(),phoneNumberOnly,mobNumber);
+
+                                }
+                            }else{
+                                apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected(),phoneNumberOnly,mobNumber);
+                            }
+
+
+
+
                         }
+
+
                     }
                 }
             }

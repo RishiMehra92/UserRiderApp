@@ -35,6 +35,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.inride.client.R;
 import com.inride.client.activity.BaseActivity;
+import com.inride.client.activity.Login.LoginMobileActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -85,11 +86,6 @@ public class AccessContactActivity extends BaseActivity {
         contactList = new ArrayList<>();
         adapter = new ContactAdapter(contactList);
         recyclerView.setAdapter(adapter);
-
-
-
-
-
         // Check if the permission to read contacts is granted
         if (ContextCompat.checkSelfPermission(this,
                 Manifest.permission.READ_CONTACTS)
@@ -134,6 +130,12 @@ public class AccessContactActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
 
+                String fromScreen = getIntent().getStringExtra("From");
+                Intent in = new Intent(mContext, LoginMobileActivity.class);
+                in.putExtra("From",fromScreen);
+                startActivity(in);
+                finish();
+
             }
         });
 
@@ -174,7 +176,7 @@ public class AccessContactActivity extends BaseActivity {
                 String number = cursor.getString(cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER));
 
                 // Add contact to the list
-              // String countryCode = cursor.getString(cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.COUNTRY_ISO));
+                // String countryCode = cursor.getString(cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.COUNTRY_ISO));
 
                 contactList.add(new Contact(name, number));
             }

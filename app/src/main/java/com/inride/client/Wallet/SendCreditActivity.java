@@ -173,6 +173,7 @@ public class SendCreditActivity extends BaseActivity {
             public void onClick(View v) {
 
                 Intent in = new Intent(SendCreditActivity.this, AccessContactActivity.class);
+                in.putExtra("From",fromScreeen);
                 startActivity(in);
             }
         });
@@ -234,6 +235,7 @@ public class SendCreditActivity extends BaseActivity {
                     }
                 }else{
                     Intent in = new Intent(SendCreditActivity.this, AccessContactActivity.class);
+                    in.putExtra("From",fromScreeen);
                     startActivity(in);
 
                 }

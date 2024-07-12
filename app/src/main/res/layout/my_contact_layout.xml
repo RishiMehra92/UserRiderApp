@@ -31,14 +31,13 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@null"
                 android:gravity="center_vertical"
                 android:fontFamily="@font/ubermovetextregular"
                 android:maxLength="30"
                 android:maxLines="1"
-                android:layout_marginStart="10dp"
+                android:singleLine="true"
                 android:hint="Send payment to new phone number"
-                android:paddingStart="20dp"
+                android:paddingStart="10dp"
                 android:paddingEnd="10dp"
                 android:textColor="@color/black"
                 android:textColorHint="@color/enter_code"
@@ -46,7 +45,7 @@
                 android:textAlignment="viewStart"
                 android:layoutDirection="locale"
                 android:textDirection="anyRtl"
-                android:textSize="18dp"/>
+                android:textSize="16dp"/>
 
         </RelativeLayout>
 
