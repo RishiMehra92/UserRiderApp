@@ -263,7 +263,7 @@
                         android:visibility="visible"
                         android:background="@color/greyview"></View>
                     <RelativeLayout
-                        android:id="@+id/rlPhone"
+                        android:id="@+id/rlPhoneNume"
                         android:layoutDirection="locale"
                         android:layout_width="match_parent"
                         android:layout_height="65dp"

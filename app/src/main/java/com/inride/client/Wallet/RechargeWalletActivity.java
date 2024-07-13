@@ -107,7 +107,7 @@ public class RechargeWalletActivity extends BaseActivity {
         minRecharge =   Preferences.getInt(mContext, Preferences.MIN_RECHARGE);
 
 
-        rlPhone=findViewById(R.id.rlPhone);
+        rlPhone=findViewById(R.id.rlPhoneNume);
         iv_flag=findViewById(R.id.iv_flag);
         tvCountryCode=findViewById(R.id.tvCountryCode);
         editTextPhoneNumberNew=findViewById(R.id.editTextPhoneNumberNewStc);

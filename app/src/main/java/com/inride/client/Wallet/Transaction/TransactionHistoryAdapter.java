@@ -115,9 +115,7 @@ public class TransactionHistoryAdapter extends RecyclerView.Adapter<RecyclerView
 		ViewHolder holder = (ViewHolder) viewholder;
 
 		holder.tvAmount.setText(Preferences.get(context,Preferences.CURRENCY)+" "+payoutList.getAmount());
-		holder.tvName.setText("Akhtar");
 		holder.tvDate.setText(convertDate(payoutList.getCreatedOn()));
-		holder.tvMobile.setText("+91987654321");
 		holder.tvTime.setText(timeFromat(payoutList.getCreatedOn()));
 
 		if (isRecentRideClick){
@@ -126,10 +124,17 @@ public class TransactionHistoryAdapter extends RecyclerView.Adapter<RecyclerView
 			holder.tvStatus.setVisibility(View.GONE);
 			holder.tvPaymentRequest.setText("Sent To");
 
+			holder.tvName.setText(payoutList.getReceiver_name());
+			holder.tvMobile.setText(payoutList.getReceiver_no());
+
 		}else{
 
 			holder.tvStatus.setVisibility(View.VISIBLE);
 			holder.tvPaymentRequest.setText("Request From");
+
+			holder.tvName.setText(payoutList.getReceiver_name());
+			holder.tvMobile.setText(payoutList.getReceiver_no());
+
 
 			if (payoutList.getTnxStatus()==1){
 				holder.llButtonView.setVisibility(View.VISIBLE);
