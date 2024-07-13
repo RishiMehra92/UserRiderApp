@@ -42,6 +42,8 @@ import com.inride.client.Wallet.CheckUserM.UserCheckResponse;
 import com.inride.client.Wallet.Fund.CardItemForPay;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.Wallet.Transaction.Tmodel.TransactionModel;
+import com.inride.client.Wallet.TransactionModel.TranModel;
+import com.inride.client.Wallet.UpdateP.UpdatePay;
 import com.inride.client.Wallet.model.StripeCardResponse;
 import com.inride.client.Promotion.Pmodel.PromotionModel;
 import com.inride.client.Wallet.payoutlist.PayloutListResponse;
@@ -425,6 +427,14 @@ public interface ApiInterface {
     @FormUrlEncoded
     @POST("/v8/payout/list")
     Call<PayloutListResponse> payoutListing(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/tnx_list")
+    Call<TranModel> getTransactionlist(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/update_payment")
+    Call<UpdatePay> updateTxnPayment(@FieldMap Map<String, String> params);
 
 
 

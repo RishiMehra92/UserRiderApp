@@ -1,0 +1,162 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@android:color/white"
+    android:layout_width="match_parent"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    android:layout_height="match_parent">
+    <include
+        android:id="@+id/toolBar"
+        layout="@layout/topbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        />
+
+    <RelativeLayout
+        android:layout_marginStart="@dimen/_15sdp"
+        android:layout_marginEnd="@dimen/_15sdp"
+        android:layout_below="@id/toolBar"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/CardView_Tab"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp"
+            app:cardBackgroundColor="@color/menu_item_selector_color_F7"
+            android:elevation="@dimen/_10sdp"
+            app:cardCornerRadius="@dimen/_5sdp"
+            >
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="2dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/ll_recentRide"
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_weight="1"
+                    android:paddingTop="@dimen/_6sdp"
+                    android:paddingBottom="@dimen/_6sdp"
+                    android:layout_height="wrap_content">
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/textViewRecentAddresses"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:singleLine="true"
+                        android:text="Sent Credits"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:textColor="@color/mylocationcolor"
+                        android:textSize="@dimen/_14sdp"
+                        android:visibility="visible" />
+                </LinearLayout>
+                <View
+                    android:id="@+id/vvPlace"
+                    android:layout_width="1sp"
+                    android:visibility="gone"
+                    android:layout_height="match_parent"
+                    android:background="@color/grey_dark">
+
+                </View>
+
+                <LinearLayout
+                    android:id="@+id/ll_scheduleRide"
+                    android:orientation="horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_weight="1"
+                    android:paddingTop="@dimen/_6sdp"
+                    android:paddingBottom="@dimen/_6sdp"
+                    android:layout_height="wrap_content">
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/textViewSavedPlaces"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:singleLine="true"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:text="Request Credits"
+                        android:textColor="@color/mylocationcolor"
+                        android:textSize="@dimen/_14sdp"
+                        android:visibility="visible" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </androidx.cardview.widget.CardView>
+
+
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_view_transferHistory"
+            android:layout_below="@+id/CardView_Tab"
+            android:layout_marginTop="10dp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
+
+
+        <LinearLayout
+            android:id="@+id/textViewNoItems"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:visibility="gone"
+            >
+            <ImageView
+                android:layout_width="@dimen/_100sdp"
+                android:layout_height="@dimen/_120sdp"
+                android:src="@drawable/ic_no_items"
+                android:tag="mwar"
+                />
+
+            <TextView
+                android:layoutDirection="locale"
+                android:id="@+id/textViewNoitm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:text="@string/no_transactions_currently"
+                android:textColor="@color/black"
+                android:textSize="14dp"
+                android:fontFamily="@font/ubermovetextregular"
+                android:layout_marginTop="30px"
+                />
+
+        </LinearLayout>
+
+        <RelativeLayout
+            android:id="@+id/relSearching"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_centerInParent="true">
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/imgWaiting"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_centerHorizontal="true"
+                android:scaleType="centerCrop"
+                app:lottie_autoPlay="true"
+                app:lottie_loop="true"
+                app:lottie_rawRes="@raw/loader" />
+
+        </RelativeLayout>
+
+
+
+    </RelativeLayout>
+
+
+</RelativeLayout>

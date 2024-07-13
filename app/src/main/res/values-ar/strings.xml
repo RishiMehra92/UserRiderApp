@@ -1419,6 +1419,8 @@
     <string name="new_fare">الأجرة الجديدة</string>
     <string name="please_confirm_the_fare_update">الرجاء تأكيد الأجرة الجديدة</string>
 	<string name="low_wallet">Low Wallet</string>
+    <string name="transfer_history">Transfer History</string>
+    <string name="reject">Reject</string>
 
 </resources>
 

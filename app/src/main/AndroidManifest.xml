@@ -304,6 +304,12 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".Wallet.Transaction.TransferHistoryActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".Wallet.AddNotesActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
