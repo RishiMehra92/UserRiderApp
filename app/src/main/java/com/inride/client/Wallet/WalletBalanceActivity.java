@@ -44,6 +44,8 @@ import com.inride.client.Hyper.task.PaymentStatusRequestListener;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.Fund.AddFundsActivity;
+import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
+import com.inride.client.Wallet.RequestPayout.RequestPayoutActivity;
 import com.inride.client.Wallet.model.StripeCardResponse;
 import com.inride.client.common.Preferences;
 import com.inride.client.receiver.MyReceiver;
@@ -74,6 +76,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
     Dialog dialogOffer;
     Boolean isFromWhereTo = false;
     RadioButton radioCash;
+    LinearLayout  ll_withdrawalHistory;
 
     ArrayList<TestCardSaveModel> testCards= new ArrayList<>();
     public void broadcastIntent() {
@@ -102,6 +105,8 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         tvToolbarTitle.setVisibility(View.VISIBLE);
         tvToolbarTitle.setText(mContext.getString(R.string.payments));
 
+        ll_withdrawalRequest = findViewById(R.id.ll_withdrawalRequest);
+        ll_withdrawalHistory = findViewById(R.id.ll_withdrawalHistory);
         radioCash = findViewById(R.id.radioCash);
         ll_cash = findViewById(R.id.ll_cash);
         rr_backView = findViewById(R.id.rr_backView);
@@ -211,10 +216,22 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         });  ll_withdrawalRequest.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-           /*     Intent in = new Intent(WalletBalanceActivity.this, WithdrawActivity.class);
-                startActivity(in);*/
+             Intent in = new Intent(WalletBalanceActivity.this, RequestPayoutActivity.class);
+                in.putExtra("walletBalance",txtWalletBalance.getText().toString());
+                startActivity(in);
             }
         });
+
+
+        ll_withdrawalHistory.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent in = new Intent(WalletBalanceActivity.this, PayoutHistoryActivity.class);
+                startActivity(in);
+            }
+        });
+
+
 
     }
 

@@ -44,6 +44,7 @@ import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryMode
 import com.inride.client.Wallet.Transaction.Tmodel.TransactionModel;
 import com.inride.client.Wallet.model.StripeCardResponse;
 import com.inride.client.Promotion.Pmodel.PromotionModel;
+import com.inride.client.Wallet.payoutlist.PayloutListResponse;
 import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel;
 import com.inride.client.requestModel.RequestDeleteAddress;
 import com.inride.client.requestModel.RequestRideReasoneModel;
@@ -416,6 +417,14 @@ public interface ApiInterface {
     @FormUrlEncoded
     @POST("/v8/payment/wallet/request_money")
     Call<UserCheckResponse> requestMoney(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/payout/init")
+    Call<JsonObject> requestPayout(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST("/v8/payout/list")
+    Call<PayloutListResponse> payoutListing(@FieldMap Map<String, String> params);
 
 
 

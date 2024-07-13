@@ -24,12 +24,11 @@
     <string name="forgot_password"><u>هل نسيت كلمة المرور؟</u></string>
     <string name="sign_up">تسجيل الإشتراك</string>
     <string name="or">او</string>
-
+    <string name="withdrawl_account">السحب عن طريق حساب بنكي</string>
     <string name="no_internet_connection">ليس هناك إتصال بالإنترنت</string>
     <string name="call_to_book">اتصل للحجز</string>
-
     <string name="ok">حسناً</string>
-
+    <string name="payout">السحوبات</string>
     <string name="phone_number">رقم الهاتف</string>
     <string name="confirm">تأكيد</string>
     <string name="confirm_request">تأكيد الطلب</string>
@@ -61,6 +60,19 @@
     <string name="cancel_request">إلغاء الطلب</string>
 
     <string name="cancel_ride">الغاء الرحلة</string>
+
+
+    <string name="recharge_payout">طلب الدفع</string>
+    <string name="payout_history">سجل المدفوعات</string>
+    <string name="confirm_stc_pay">تأكيد رقم stcpay</string>
+    <string name="init">Init</string>
+    <string name="payout_by_stc">السحب عن طريق stc pay</string>
+    <string name="ibannumber">آيبان</string>
+    <string name="confirm_bank_account">تأكيد بيانات الحساب </string>
+    <string name="account_name">اسم الحساب</string>
+
+
+
 
 
     <string name="ride_time">وقت الرحلة</string>

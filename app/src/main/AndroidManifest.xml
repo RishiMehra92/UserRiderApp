@@ -292,6 +292,18 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".Wallet.RequestPayout.RequestPayoutActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".Wallet.PayoutHistory.PayoutHistoryActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".Wallet.AddNotesActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"

@@ -164,6 +164,56 @@ public class Datum {
     private List<String> blackListAPI;
 
 
+    @SerializedName("min_payout_amount")
+    @Expose
+    private int min_payout_amount;
+
+    @SerializedName("payout_note")
+    @Expose
+    private String payout_note;
+
+    @SerializedName("payout_error_message")
+    @Expose
+    private String payout_error_message;
+
+
+    @SerializedName("payout_error_message_low_wallet")
+    @Expose
+    private String payout_error_message_low_wallet;
+
+
+    public int getMin_payout_amount() {
+        return min_payout_amount;
+    }
+
+    public void setMin_payout_amount(int min_payout_amount) {
+        this.min_payout_amount = min_payout_amount;
+    }
+
+    public String getPayout_note() {
+        return payout_note;
+    }
+
+    public void setPayout_note(String payout_note) {
+        this.payout_note = payout_note;
+    }
+
+    public String getPayout_error_message() {
+        return payout_error_message;
+    }
+
+    public void setPayout_error_message(String payout_error_message) {
+        this.payout_error_message = payout_error_message;
+    }
+
+    public String getPayout_error_message_low_wallet() {
+        return payout_error_message_low_wallet;
+    }
+
+    public void setPayout_error_message_low_wallet(String payout_error_message_low_wallet) {
+        this.payout_error_message_low_wallet = payout_error_message_low_wallet;
+    }
+
     public List<String> getBlackListAPI() {
         return blackListAPI;
     }

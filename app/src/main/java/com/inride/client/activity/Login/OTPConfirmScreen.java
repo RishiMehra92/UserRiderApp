@@ -368,6 +368,12 @@ public class OTPConfirmScreen extends BaseActivity {
                                 String google_key = response.body().getData().getGoogleKey();
                                 Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,google_key);
 
+                                Preferences.save(mContext, Preferences.KEY_PAYOUT_NOTE, response.body().getData().getPayout_note());
+                                Preferences.save(mContext, Preferences.KEY_PAYOUT_ERROR, response.body().getData().getPayout_error_message());
+                                Preferences.saveInt(mContext, Preferences.KEY_PAYOUT_MIN_AMT, response.body().getData().getMin_payout_amount());
+                                Preferences.save(mContext, Preferences.KEY_PAYOUT_ERROR_LOW_WALLET, response.body().getData().getPayout_error_message_low_wallet());
+
+
                                 String update_customer_ride_location_timer = response.body().getData().getUpdate_customer_ride_location_timer();
                                 Preferences.save(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER,update_customer_ride_location_timer);
 

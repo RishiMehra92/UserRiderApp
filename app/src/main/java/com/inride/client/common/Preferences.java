@@ -22,7 +22,12 @@ public class Preferences {
     public static String KEY_LAST_SYNC_TIME = "KEY_LAST_SYNC_TIME";
     public static String CreditUserName = "CreditUserName";
     public static String CreditUserNumber = "CreditUserNumber";
+    public static String KEY_PAYOUT_MIN_AMT = "KEY_PAYOUT_MIN_AMT";
 
+    public static String KEY_PAYOUT_ERROR_LOW_WALLET = "KEY_PAYOUT_ERROR_LOW_WALLET";
+
+    public static String KEY_PAYOUT_NOTE = "KEY_PAYOUT_NOTE";
+    public static String KEY_PAYOUT_ERROR = "KEY_PAYOUT_ERROR";
     public static String KEY_CURRENT_LOCATION = "KEY_CURRENT_LOCATION";
     public static String KEY_NAME = "KEY_NAME";
     public static String KEY_GOOGLE_MAP_KEY = "KEY_GOOGLE_MAP_KEY";

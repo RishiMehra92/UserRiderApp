@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/relMaster"
+    android:fitsSystemWindows="true"
+    android:layoutDirection="locale"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
+    android:background="@color/white">
+    <include
+        android:id="@+id/topBar"
+        layout="@layout/topbar"></include>
+
+    <RelativeLayout
+        android:layout_below="@id/topBar"
+        android:layout_above="@+id/rr_next"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <ScrollView
+            android:id="@+id/scrollviewPay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+            <LinearLayout
+                android:id="@+id/ll_payview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="25dp"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:layoutDirection="locale"
+                android:background="@color/white">
+
+                <RelativeLayout
+                    android:id="@+id/rr_etAmount"
+                    android:layout_width="160dp"
+                    android:layout_gravity="center"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/tvEnterAmount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/enter_amount"
+                        android:textColor="@color/grey_black"
+                        android:textSize="20dp"
+                        android:fontFamily="@font/ubermovetextsemibold"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layoutDirection="locale"
+                        android:id="@+id/txt_currency"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="SAR"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_below="@+id/tvEnterAmount"
+                        android:textColor="@color/payment_sdk_hint_font_color"
+                        android:textSize="30dp"
+                        android:fontFamily="@font/ubermovetextlight"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/et_AmountAdd"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:fontFamily="@font/ubermovetextbold"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_toEndOf="@+id/txt_currency"
+                        android:hint="50"
+                        android:layout_marginTop="@dimen/_40sdp"
+                        android:inputType="number"
+                        android:maxLength="3"
+                        android:maxLines="1"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:singleLine="true"
+                        android:textColor="@color/black"
+                        android:textColorHint="@color/payment_sdk_hint_font_color"
+                        android:textSize="30dp"
+                        android:textStyle="bold" />
+
+
+
+
+
+                </RelativeLayout>
+
+            </LinearLayout>
+            <View
+                android:id="@+id/view1"
+                android:layout_below="@id/ll_payview"
+                android:layout_width="200dp"
+                android:layout_height="1dp"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:layout_centerHorizontal="true"
+                android:background="#E7E7E7"
+                android:visibility="visible" />
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/tvErrorEnterAmount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/view1"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginStart="@dimen/_20sdp"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:layout_marginBottom="@dimen/_5sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:fontFamily="@font/ubermovetextregular"
+                android:text="@string/please_enter_valid_amount"
+                android:textColor="@color/red_status"
+                android:textSize="@dimen/_14sdp"
+                android:layout_alignParentStart="true"
+                android:layoutDirection="locale"
+                android:visibility="invisible" />
+
+            <RelativeLayout
+                android:id="@+id/relSTCPay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/tvErrorEnterAmount"
+                >
+
+                <LinearLayout
+                    android:id="@+id/ll_withdrawl_account"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/ripple"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="70dp"
+                        android:layout_below="@+id/view2"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/radioWithDrawl"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:layout_marginStart="10dp"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:maxLines="1"
+                            android:layout_weight="1"
+                            android:buttonTint="@color/blue_new"
+                            android:layoutDirection="rtl"
+                           android:singleLine="true"
+                            android:text="@string/withdrawl_account"
+                            android:textColor="@color/black"
+                            android:textSize="18dp" />
+
+                        <ImageView
+                            android:id="@+id/imgWithdraw"
+                            android:layout_gravity="center"
+                            android:layout_alignParentEnd="true"
+                            android:layout_width="25dp"
+                            android:background="@drawable/ic_radio_button"
+                            android:layout_centerVertical="true"
+                            android:layout_marginEnd="@dimen/_10sdp"
+                            android:layout_height="25dp"/>
+
+                    </LinearLayout>
+
+
+                </LinearLayout>
+                <View
+                    android:id="@+id/viewAccount"
+                    android:layout_below="@+id/ll_withdrawl_account"
+                    android:layout_width="match_parent"
+                    android:layout_centerHorizontal="true"
+                    android:layout_height="1dp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_marginStart="@dimen/_15sdp"
+                    android:background="@color/grey_light"/>
+
+
+                <LinearLayout
+                    android:id="@+id/ll_stc_pay"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:layout_below="@+id/viewAccount"
+                    android:gravity="center_vertical"
+                    android:background="@drawable/ripple"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="70dp"
+                        android:layout_gravity="center"
+                        android:layout_below="@+id/view2"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/radioSTC"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_vertical"
+                            android:layout_marginStart="10dp"
+                            android:fontFamily="@font/ubermovetextregular"
+                            android:maxLines="1"
+                            android:layout_weight="1"
+                            android:buttonTint="@color/blue_new"
+                            android:layoutDirection="rtl"
+                            android:singleLine="true"
+                            android:text="@string/payout_by_stc"
+                            android:textColor="@color/black"
+                            android:textSize="18dp" />
+
+
+                        <ImageView
+                            android:id="@+id/imgStcPay"
+                            android:layout_alignParentEnd="true"
+                            android:layout_width="25dp"
+                            android:layout_gravity="center"
+                            android:background="@drawable/ic_radio_button"
+                            android:layout_centerVertical="true"
+                            android:layout_marginEnd="@dimen/_10sdp"
+                            android:layout_height="25dp"/>
+                    </LinearLayout>
+
+
+
+                </LinearLayout>
+                <View
+                    android:id="@+id/viewStc"
+                    android:layout_below="@+id/ll_stc_pay"
+                    android:layout_width="match_parent"
+                    android:layout_centerHorizontal="true"
+                    android:layout_height="1dp"
+                    android:layout_marginEnd="@dimen/_15sdp"
+                    android:layout_marginStart="@dimen/_15sdp"
+                    android:background="@color/grey_light"/>
+
+
+            </RelativeLayout>
+
+        </RelativeLayout>
+
+
+        </ScrollView>
+
+
+    </RelativeLayout>
+
+    <RelativeLayout
+        android:id="@+id/rr_next"
+        android:layout_width="match_parent"
+        android:layout_alignParentBottom="true"
+        android:layout_marginLeft="25dp"
+        android:layout_marginBottom="25dp"
+        android:layout_marginRight="25dp"
+        android:background="@drawable/btn_light_blue_pressed"
+        android:layout_height="55dp">
+
+        <TextView
+            android:id="@+id/ttx_nextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:fontFamily="@font/ubermovetextbold"
+            android:text="@string/send_request"
+            android:textColor="@color/white"
+            android:textSize="18dp" />
+
+        <ProgressBar
+            android:id="@+id/pdLoading"
+            android:layout_width="45dp"
+            android:layout_height="45dp"
+            android:layout_centerInParent="true"
+            android:tag="@string/dont_touch_me"
+            android:visibility="gone"
+            android:theme="@style/progressBarWhite"
+            />
+
+    </RelativeLayout>
+</RelativeLayout>
