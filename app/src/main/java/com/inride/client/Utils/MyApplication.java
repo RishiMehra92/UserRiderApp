@@ -261,12 +261,9 @@ public class MyApplication extends MultiDexApplication  implements Application.A
     }
 
 
-
     public String deviceName() {
         return Build.MANUFACTURER + Build.MODEL;
     }
-
-
 
 
     private Toast toast;

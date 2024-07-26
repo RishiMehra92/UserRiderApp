@@ -79,7 +79,7 @@ public class PayoutHistoryActivity extends BaseActivity implements Internetchang
         transAadapter = new WalletTransAadapter(this, this);
         recyclerView.setAdapter(transAadapter);
 */
-        txt_heading.setText(getString(R.string.payout_history));
+        txt_heading.setText(getString(R.string.withdrawl_history));
         rr_back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

@@ -849,6 +849,7 @@
     <string name="phone_number_cant_be_empty">Phone number can\'t be empty</string>
     <string name="changed_phone_number_same">Changed Phone number is same as the previous one.</string>
     <string name="coupon_applied_format">Coupon Applied: %s</string>
+    <string name="coupon_applied_new">Coupon Applied</string>
     <string name="hello_user_format">Hello, %s!</string>
     <string name="what_would_you_like_to_get_done_today">What would you like to\nget done today?</string>
     <string name="affordable_auto_rides_online">Affordable auto rickshaws online</string>
@@ -1584,4 +1585,15 @@
     <string name="low_wallet">Low Wallet</string>
     <string name="transfer_history">Transfer History</string>
     <string name="reject">Reject</string>
+    <string name="withdrawl_request">Withdrawl Request</string>
+    <string name="withdrawl_history">Withdrawl History</string>
+    <string name="follow_us">Follow Us</string>
+    <string name="send_credits">Send Credits</string>
+    <string name="request_credits">Request Credits</string>
+    <string name="send_credit_to">Send Credit To:</string>
+    <string name="change_contact">Change Contact</string>
+    <string name="add_note">Add Note</string>
+    <string name="note_of_recipient">Note of recipient</string>
+    <string name="send_credit">Send Credit</string>
+    <string name="apply_code">Apply Code</string>
 </resources>

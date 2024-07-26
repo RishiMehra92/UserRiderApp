@@ -80,12 +80,14 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.facebook.shimmer.Shimmer;
 import com.facebook.shimmer.ShimmerFrameLayout;
 import com.github.florent37.singledateandtimepicker.SingleDateAndTimePicker;
@@ -156,6 +158,7 @@ import com.inride.client.RideHistory.RideTransactionsActivity;
 import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.AppKillService;
 import com.inride.client.Utils.MyApplication;
+import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
 import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.Models.settingModel.RegionImage;
 import com.inride.client.Utils.DateOperations;
@@ -335,7 +338,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView textViewDestSearchNew;
     RelativeLayout imgDestinationBack, imgDestinationRight;
     LinearLayout llPaymentDialog;
-    LinearLayout llamount;
+    LinearLayout llPromoCode;
     View vvCouponCodeConfirm;
     RelativeLayout relativeCouponCode;
     TextView tvCouponCode;
@@ -382,6 +385,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     String selectedPlaceSetOnMap = "";
     RelativeLayout RR_Loader;
     ApiResponseFlags manageState = ApiResponseFlags.HOME_INITIAL;
+    int appliedPromo = 0;
+    TextView tvEnterCode;
     boolean isErrorShow = true;
     public int getStatusBarHeight() {
         int result = 0;
@@ -714,6 +719,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         txt_main_heading = findViewById(R.id.txt_main_heading);
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
         RR_Loader = findViewById(R.id.RR_Loader);
+        tvEnterCode = findViewById(R.id.tvEnterCode);
 
 
         ll_instagram= findViewById(R.id.ll_instagram);
@@ -796,9 +802,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         recyclerViewVehicle = findViewById(R.id.recyclerViewVehicle);
         recyclerViewVehicleSecond = findViewById(R.id.recyclerViewVehicleSecond);
 
-
-
-
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         LinearLayoutManager mLayoutManagerSec = new LinearLayoutManager(getApplicationContext());
         recyclerViewVehicle.setLayoutManager(mLayoutManager);
@@ -808,7 +811,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         tvBeePayment = findViewById(R.id.tvBeePayment);
         textViewOffersConfirm = findViewById(R.id.textViewOffersConfirm);
         llPaymentDialog = findViewById(R.id.llPaymentDialog);
-        llamount = findViewById(R.id.llamount);
+        llPromoCode = findViewById(R.id.llPromoCode);
         selectedDateTxtv = findViewById(R.id.selected_date);
         shimmerLayout = findViewById(R.id.shimmer_view_container);
         shimmer_view_container_two = findViewById(R.id.shimmer_view_container_two);
@@ -824,6 +827,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         // behaviorConfirm.setPeekHeight(400 * 3);
         behaviorConfirm.setMaxHeight(600*3);
         behaviorConfirmButton.setMaxHeight(300*3);
+
+        llPromoCode.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                showPromoCode();
+            }
+        });
 
 
         //****** Place Picker ********//
@@ -5169,9 +5179,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
                 params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
-                params.put("promo_to_apply", "-1");
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
+                if(appliedPromo != 0){
+                    params.put("promo_to_apply", appliedPromo+"");
+                }else{
+                    params.put("promo_to_apply", "-1");
+                }
                 if (isScheduleON){
                     params.put("start_date",scheduleDateTimeFormate);
                 }
@@ -5232,6 +5246,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
 
 
                                                     if (regId == id) {
@@ -5242,6 +5258,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         regions.get(i).setFare(fare);
                                                         regions.get(i).setMinFare(fare_min);
                                                         regions.get(i).setMaxFare(fare_max);
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
                                                         if (resionCar == 0) {
                                                             regions.get(i).setBusy(true);
@@ -5268,6 +5286,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
 
 
                                                     if (regId == id) {
@@ -5279,6 +5299,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Oldregions.get(i).setFare(fare);
                                                         Oldregions.get(i).setMinFare(fare_min);
                                                         Oldregions.get(i).setMaxFare(fare_max);
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5307,6 +5329,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
 
 
                                                     if (regId == id) {
@@ -5318,6 +5342,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Secondregions.get(i).setFare(fare);
                                                         Secondregions.get(i).setMinFare(fare_min);
                                                         Secondregions.get(i).setMaxFare(fare_max);
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5449,11 +5475,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
                 params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
-                params.put("promo_to_apply", "-1");
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
                 if (isScheduleON){
                     params.put("start_date",scheduleDateTimeFormate);
+                }
+                if(appliedPromo != 0){
+                    params.put("promo_to_apply", appliedPromo+"");
+                }else{
+                    params.put("promo_to_apply", "-1");
                 }
 
                 params.put("op_drop_longitude", destinationLongitude + "");
@@ -5528,6 +5558,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
 
 
                                                     if (regId == id) {
@@ -5538,6 +5570,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         regions.get(i).setFare(fare);
                                                         regions.get(i).setMinFare(fare_min);
                                                         regions.get(i).setMaxFare(fare_max);
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
                                                         if (resionCar == 0) {
                                                             regions.get(i).setBusy(true);
@@ -5565,6 +5599,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
 
 
                                                     if (regId == id) {
@@ -5576,6 +5612,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Oldregions.get(i).setFare(fare);
                                                         Oldregions.get(i).setMinFare(fare_min);
                                                         Oldregions.get(i).setMaxFare(fare_max);
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5604,6 +5642,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
 
 
                                                     if (regId == id) {
@@ -5615,6 +5655,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Secondregions.get(i).setFare(fare);
                                                         Secondregions.get(i).setMinFare(fare_min);
                                                         Secondregions.get(i).setMaxFare(fare_max);
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5740,13 +5782,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
                 params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
-                params.put("promo_to_apply", "-1");
                 params.put("ride_time", rideTime);
                 params.put("requestType", "LOOP");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
                 if (isScheduleON){
                     params.put("start_date",scheduleDateTimeFormate);
+                }
+                if(appliedPromo != 0){
+                    params.put("promo_to_apply", appliedPromo+"");
+                }else{
+                    params.put("promo_to_apply", "-1");
                 }
 
                 new HomeUtil().putDefaultParams(params);
@@ -5777,6 +5823,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
+
                                                     if (regId == id) {
 
                                                         regions.get(i).setSelected(isOldSelected);
@@ -5786,7 +5835,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         regions.get(i).setFare(fare);
                                                         regions.get(i).setMinFare(fare_min);
                                                         regions.get(i).setMaxFare(fare_max);
-
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
                                                         if (resionCar == 0) {
                                                             regions.get(i).setBusy(true);
@@ -5814,6 +5864,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
+
                                                     if (regId == id) {
 
                                                         Oldregions.get(i).setSelected(isOldSelected);
@@ -5823,6 +5876,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Oldregions.get(i).setFare(fare);
                                                         Oldregions.get(i).setMinFare(fare_min);
                                                         Oldregions.get(i).setMaxFare(fare_max);
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5850,6 +5905,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare = response.body().getRegions().get(j).getFare();
                                                     double fare_min = response.body().getRegions().get(j).getMinFare();
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
+                                                    int promo_applied = response.body().getRegions().get(j).getPromo_applied();
+                                                    double promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
+
 
                                                     if (regId == id) {
 
@@ -5859,6 +5917,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Secondregions.get(i).setFare(fare);
                                                         Secondregions.get(i).setMinFare(fare_min);
                                                         Secondregions.get(i).setMaxFare(fare_max);
+                                                        regions.get(i).setPromo_applied(promo_applied);
+                                                        regions.get(i).setAfter_promo_fare(promo_fare);
 
                                                         if (resionCar == 0) {
                                                             Secondregions.get(i).setBusy(true);
@@ -6476,13 +6536,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if (!isScheduleON){
             buttonConfirmRequest.setText(getResources().getString(R.string.select) + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
-            llamount.setVisibility(View.VISIBLE);
+            llPromoCode.setVisibility(View.VISIBLE);
             updateDriverMarker();
         }else{
 
             buttonConfirmSchedule.setText("Schedule" + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
-            llamount.setVisibility(View.VISIBLE);
+            llPromoCode.setVisibility(View.VISIBLE);
             updateDriverMarker();
 
         }
@@ -7152,6 +7212,115 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
+
+    private void showPromoCode() {
+        final BottomSheetDialog bottomSheetDialogPromocode = new BottomSheetDialog(this,R.style.DialogStyle);
+        bottomSheetDialogPromocode.setContentView(R.layout.dialog_promo_code);
+        TextView btnApplyCode = bottomSheetDialogPromocode.findViewById(R.id.btnApplyCode);
+        TextView tvError = bottomSheetDialogPromocode.findViewById(R.id.tvError);
+        ImageView imgClose = bottomSheetDialogPromocode.findViewById(R.id.imgClose);
+        EditText etPromocode = bottomSheetDialogPromocode.findViewById(R.id.etPromocode);
+        ProgressBar pdLoading = bottomSheetDialogPromocode.findViewById(R.id.pdLoading);
+        LottieAnimationView firework = bottomSheetDialogPromocode.findViewById(R.id.firework);
+        etPromocode.requestFocus();
+        bottomSheetDialogPromocode.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        bottomSheetDialogPromocode.setCanceledOnTouchOutside(false);
+        bottomSheetDialogPromocode.setCancelable(false);
+        btnApplyCode.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(etPromocode.getText().toString().equals("")){
+                    etPromocode.setError(mContext.getString(R.string.enter_code));
+                }else{
+                    callApiEnterPromoCode(bottomSheetDialogPromocode,firework,tvError,pdLoading,btnApplyCode,etPromocode.getText().toString());
+                }
+            }
+        });
+        imgClose.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                bottomSheetDialogPromocode.dismiss();
+            }
+        });
+        bottomSheetDialogPromocode.show();
+
+    }
+
+    private void callApiEnterPromoCode(BottomSheetDialog bottomSheetDialog,LottieAnimationView firework,TextView tvError,ProgressBar progressBar,TextView btnApplyCode, String mCode) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                progressBar.setVisibility(View.VISIBLE);
+                btnApplyCode.setVisibility(View.GONE);
+                tvError.setVisibility(View.GONE);
+                // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
+                HashMap<String, String> params = new HashMap<>();
+                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("code", mCode);
+                new HomeUtil().putDefaultParams(params);
+                Log.i("OTPparams", "" + new JSONObject(params));
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                Call<JsonObject> resultCall = apiInterface.enterPromoCode(params);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        progressBar.setVisibility(View.GONE);
+                        btnApplyCode.setVisibility(View.VISIBLE);
+
+                        try{
+                            JSONObject jObj = new JSONObject(response.body().toString());
+                            if(jObj.getInt("flag") == 200){
+                                String message = jObj.getString("message");
+                                JSONObject jsonObject = jObj.getJSONObject("data");
+                                appliedPromo = jsonObject.getInt("applied_promo_id");
+                                tvEnterCode.setText(mContext.getString(R.string.coupon_applied_new));
+                                firework.setVisibility(View.VISIBLE);
+                                tvError.setTextColor(mContext.getColor(R.color.green));
+                                tvError.setVisibility(View.VISIBLE);
+                                tvError.setText(jObj.getString("message"));
+                                new Handler().postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        tvError.setVisibility(View.GONE);
+                                        firework.setVisibility(View.GONE);
+                                        bottomSheetDialog.dismiss();
+                                    }
+                                },1500);
+                                callApiGetRegionFare();
+                            } else  if(jObj.getInt("flag") == 103){
+                                tvError.setTextColor(mContext.getColor(R.color.red));
+                                tvError.setVisibility(View.VISIBLE);
+                                tvError.setText(jObj.getString("message"));
+                            }else  if(jObj.getInt("flag") == 101 || jObj.getInt("flag") == 401){
+                                Toast.makeText(mContext, "Session expired", Toast.LENGTH_SHORT).show();
+                                Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+                                intent.putExtra("no_anim", "yes");
+                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                mContext.startActivity(intent);
+                            }
+                        }catch (Exception e){
+                            Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
+                            e.printStackTrace();
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        progressBar.setVisibility(View.GONE);
+                        btnApplyCode.setVisibility(View.VISIBLE);
+                        t.printStackTrace();
+                        //	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+            catch (Exception e) {
+                progressBar.setVisibility(View.GONE);
+                btnApplyCode.setVisibility(View.VISIBLE);
+                e.printStackTrace();
+            }
+        }
+    }
+
 
 
 }

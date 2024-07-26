@@ -95,11 +95,11 @@ public class BottomSheetSTCPayDialog extends BottomSheetDialogFragment   {
                 if(s.length() == 10){
                     btnSubmit.setClickable(true);
                     btnSubmit.setEnabled(true);
-                    btnSubmit.setBackgroundResource(R.drawable.btn_blue_pressed);
+                    btnSubmit.setBackgroundResource(R.drawable.button_capsule);
                 }else{
                     btnSubmit.setClickable(false);
                     btnSubmit.setEnabled(false);
-                    btnSubmit.setBackgroundResource(R.drawable.btn_light_blue_pressed);
+                    btnSubmit.setBackgroundResource(R.drawable.button_light_capsule);
                 }
             }
             @Override

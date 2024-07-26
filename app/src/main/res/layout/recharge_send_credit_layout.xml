@@ -10,7 +10,7 @@
         layout="@layout/topbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20sp" />
+         />
 
     <RelativeLayout
         android:layout_below="@id/toolBar"
@@ -30,49 +30,77 @@
                 <RelativeLayout
                     android:id="@+id/rr_first"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <RelativeLayout
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true">
+
+                    <LinearLayout
                         android:id="@+id/rr_etAmount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="50dp"
-                        android:layout_centerHorizontal="true"
-                        android:gravity="center">
-                        <TextView
-                            android:id="@+id/txt_currency"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerHorizontal="true"
-                            android:layout_marginTop="@dimen/_5sdp"
-                            android:fontFamily="@font/ubermovetextbold"
-                            android:layoutDirection="locale"
-                            android:text="SAR"
-                            android:textColor="#000000"
-                            android:textSize="30dp"
-                            android:textStyle="bold" />
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="25dp"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layoutDirection="locale"
+                        android:background="@color/white">
 
-                        <EditText
-                            android:id="@+id/et_payAmount"
-                            android:layout_width="200dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_marginTop="@dimen/_10sdp"
-                            android:layout_toEndOf="@+id/txt_currency"
-                            android:background="@null"
-                            android:fontFamily="@font/ubermovetextbold"
-                            android:hint="00"
-                            android:inputType="number"
-                            android:maxLength="5"
-                            android:maxLines="1"
-                            android:singleLine="true"
-                            android:textColor="#000000"
-                            android:textColorHint="@color/grey_light"
-                            android:textSize="26dp"
-                            android:textStyle="bold" />
+                        <RelativeLayout
+                            android:layout_width="160dp"
+                            android:layout_gravity="center"
+                            android:layout_height="wrap_content">
+
+                            <TextView
+                                android:layoutDirection="locale"
+                                android:id="@+id/tvEnterAmount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/enter_amount"
+                                android:textColor="@color/grey_black"
+                                android:textSize="20dp"
+                                android:fontFamily="@font/ubermovetextsemibold"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layoutDirection="locale"
+                                android:id="@+id/txt_currency"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="SAR"
+                                android:layout_marginTop="@dimen/_10sdp"
+                                android:layout_below="@+id/tvEnterAmount"
+                                android:textColor="@color/payment_sdk_hint_font_color"
+                                android:textSize="30dp"
+                                android:fontFamily="@font/ubermovetextlight"
+                                android:textStyle="bold" />
+
+                            <EditText
+                                android:id="@+id/et_payAmount"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@null"
+                                android:fontFamily="@font/ubermovetextbold"
+                                android:layout_marginStart="@dimen/_10sdp"
+                                android:layout_toEndOf="@+id/txt_currency"
+                                android:hint="0"
+                                android:layout_marginTop="@dimen/_40sdp"
+                                android:inputType="number"
+                                android:maxLength="3"
+                                android:maxLines="1"
+                                android:textCursorDrawable="@drawable/cursor_black"
+                                android:singleLine="true"
+                                android:textColor="@color/black"
+                                android:textColorHint="@color/payment_sdk_hint_font_color"
+                                android:textSize="30dp"
+                                android:textStyle="bold" />
 
 
 
 
-                    </RelativeLayout>
+
+                        </RelativeLayout>
+
+                    </LinearLayout>
+
+
                     <View
                         android:id="@+id/view1"
                         android:layout_below="@id/rr_etAmount"
@@ -111,7 +139,7 @@
                         android:fontFamily="@font/ubermovetextmedium"
                         android:gravity="center"
                         android:layoutDirection="locale"
-                        android:text="Note of recipient"
+                        android:text="@string/note_of_recipient"
                         android:textColor="@color/greyText"
                         android:textSize="@dimen/_14sdp"
                         android:visibility="gone" />
@@ -134,7 +162,7 @@
                             android:layout_height="match_parent"
                             android:background="@null"
                             android:fontFamily="@font/ubermovetextregular"
-                            android:hint="Add note"
+                            android:hint="@string/add_note"
                             android:maxLines="1"
                             android:gravity="center_vertical"
                             android:paddingStart="@dimen/_15sdp"
@@ -171,14 +199,14 @@
                         <TextView
                             android:id="@+id/buttonAddNotes"
                             android:layout_width="wrap_content"
-                            android:layout_height="55dp"
+                            android:layout_height="50dp"
                             android:layout_centerInParent="true"
                             android:layout_marginStart="8dp"
                             android:layout_marginEnd="8dp"
                             android:fontFamily="@font/ubermovetextmedium"
                             android:gravity="center"
                             android:layoutDirection="locale"
-                            android:text="Add Note"
+                            android:text="@string/add_note"
                             android:textColor="@color/white"
                             android:textSize="@dimen/_16sdp"
                             android:visibility="visible" />
@@ -202,7 +230,7 @@
                         android:fontFamily="@font/ubermovetextmedium"
                         android:gravity="center"
                         android:layoutDirection="locale"
-                        android:text="Send Credit To:"
+                        android:text="@string/send_credit_to"
                         android:textColor="@color/greyText"
                         android:textSize="@dimen/_14sdp"
                         android:visibility="visible" />
@@ -234,7 +262,7 @@
                         android:fontFamily="@font/ubermovetextregular"
                         android:gravity="center"
                         android:layoutDirection="locale"
-                        android:text="Change Contact"
+                        android:text="@string/change_contact"
                         android:textColor="@color/pink_new"
                         android:textSize="@dimen/_14sdp"
                         android:visibility="visible" />
@@ -258,14 +286,14 @@
         <TextView
             android:id="@+id/buttonRecharge"
             android:layout_width="match_parent"
-            android:layout_height="55dp"
+            android:layout_height="50dp"
             android:layout_centerInParent="true"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
             android:fontFamily="@font/ubermovetextmedium"
             android:gravity="center"
             android:layoutDirection="locale"
-            android:text="Done"
+            android:text="@string/done"
             android:textColor="@color/white"
             android:textSize="@dimen/_16sdp"
             android:visibility="visible" />

@@ -68,10 +68,10 @@ public class MoneyTransferSuccessActivity extends BaseActivity {
         fromScreen = getIntent().getStringExtra("From");
 
 
-        if (fromScreen.equalsIgnoreCase("Send Credits")){
+        if (fromScreen.equalsIgnoreCase(mContext.getString(R.string.send_credits))){
             txtMEssage.setText("Your credit successfully transferred to Inride Customer");
 
-        }else if (fromScreen.equalsIgnoreCase("Request Credits")){
+        }else if (fromScreen.equalsIgnoreCase(mContext.getString(R.string.request_credits))){
             txtMEssage.setText("Your credit successfully requested credit from Inride Customer");
         }
 

@@ -437,6 +437,13 @@ public interface ApiInterface {
     Call<UpdatePay> updateTxnPayment(@FieldMap Map<String, String> params);
 
 
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/enter_code")
+    Call<JsonObject> enterPromoCode(@FieldMap HashMap<String, String> params);
+
+
+
+
 
 
 }

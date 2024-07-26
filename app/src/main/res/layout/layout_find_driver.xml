@@ -932,18 +932,22 @@
                             android:visibility="visible"
                             android:orientation="horizontal">
 
+
+
                             <LinearLayout
                                 android:id="@+id/llbottom"
                                 android:layout_width="match_parent"
-                                android:layout_height="50dp"
+                                android:layout_height="wrap_content"
                                 android:layout_alignParentTop="true"
+                                android:paddingTop="@dimen/_5sdp"
                                 android:orientation="horizontal">
 
                                 <LinearLayout
                                     android:id="@+id/llPaymentDialog"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:orientation="horizontal"
+                                    android:orientation="vertical"
+                                    android:layout_weight="1"
                                     android:visibility="visible"
                                     android:layout_gravity="center_vertical"
                                     android:gravity="center_vertical"
@@ -951,26 +955,42 @@
                                     android:layout_marginEnd="@dimen/_14sdp"
                                     >
 
-                                    <TextView
-                                        android:layoutDirection="locale"
-                                        android:id="@+id/tvBeePayment"
+
+                                    <LinearLayout
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
-                                        android:fontFamily="@font/ubermovetextregular"
-                                        android:text="@string/Payment"
-                                        android:gravity="center_vertical"
-                                        android:visibility="visible"
-                                        android:textColor="@color/payment_method"
-                                        android:textSize="@dimen/_14sdp"
-                                        >
+                                        android:orientation="horizontal">
 
-                                    </TextView>
+
+                                        <TextView
+                                            android:layoutDirection="locale"
+                                            android:id="@+id/tvBeePayment"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
+                                            android:fontFamily="@font/ubermovetextregular"
+                                            android:text="@string/Payment"
+                                            android:gravity="center_vertical"
+                                            android:visibility="visible"
+                                            android:textColor="@color/payment_method"
+                                            android:textSize="@dimen/_13sdp"
+                                            />
+
+                                        <ImageView
+                                            android:layout_width="@dimen/_11sdp"
+                                            android:layout_height="@dimen/_11sdp"
+                                            android:layout_marginStart="8dp"
+                                            android:layout_marginTop="2dp"
+                                            android:layout_centerVertical="true"
+                                            android:layout_toEndOf="@+id/textViewOffersConfirm"
+                                            android:src="@drawable/ic_arrow_down_vector_otp">
+
+                                        </ImageView>
+
+                                    </LinearLayout>
 
                                     <RelativeLayout
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
-                                        android:layout_gravity="end"
-                                        android:gravity="end"
                                         android:layout_weight="1">
 
                                         <ImageView
@@ -1000,29 +1020,25 @@
 
 
 
+
                                 </LinearLayout>
 
                                 <LinearLayout
-                                    android:id="@+id/llamount"
+                                    android:id="@+id/llPromoCode"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_marginEnd="@dimen/_10sdp"
-                                    android:layout_gravity="end"
                                     android:layout_weight="1"
-                                    android:orientation="vertical">
+                                    android:layout_marginEnd="@dimen/_10sdp"
+                                    android:orientation="vertical"
+                                    >
 
                                     <RelativeLayout
                                         android:id="@+id/linearLayoutOfferConfirm"
-                                        android:layout_width="wrap_content"
+                                        android:layout_width="match_parent"
                                         android:layout_height="match_parent"
-                                        android:layout_weight="1"
                                         android:layout_gravity="end"
                                         android:gravity="end"
-                                        android:visibility="gone"
-
-                                        android:layout_marginEnd="@dimen/_7sdp"
                                         android:background="?attr/selectableItemBackground"
-
                                         >
 
 
@@ -1053,12 +1069,12 @@
 
                                     </RelativeLayout>
 
+
                                     <RelativeLayout
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
-                                        android:layout_marginTop="@dimen/_7sdp"
-                                        android:visibility="gone"
-
+                                        android:layout_marginTop="@dimen/_2sdp"
+                                        android:visibility="visible"
                                         android:layout_weight="1">
 
                                         <ImageView
@@ -1086,9 +1102,14 @@
 
                                     </RelativeLayout>
 
+
+
+
                                 </LinearLayout>
 
+
                             </LinearLayout>
+
 
 
                             <TextView
@@ -1097,7 +1118,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="55dp"
                                 android:layout_below="@+id/llbottom"
-                                android:layout_marginTop="3dp"
+                                android:layout_marginTop="5dp"
                                 android:layout_gravity="center"
                                 android:layout_marginStart="@dimen/_20sdp"
                                 android:layout_marginEnd="@dimen/_20sdp"
@@ -1422,11 +1443,6 @@
         </FrameLayout>
     </RelativeLayout>
 </RelativeLayout>
-
-
-
-
-
 
 
 

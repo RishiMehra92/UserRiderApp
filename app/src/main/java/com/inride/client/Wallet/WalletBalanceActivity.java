@@ -211,14 +211,14 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
             @Override
             public void onClick(View v) {
                 Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivity.class);
-                in.putExtra("From","Send Credits");
+                in.putExtra("From",mContext.getString(R.string.send_credits));
                 startActivity(in);
             }
         }); ll_RequestCredit.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivity.class);
-                in.putExtra("From","Request Credits");
+                in.putExtra("From",mContext.getString(R.string.request_credits));
 
                 startActivity(in);
             }

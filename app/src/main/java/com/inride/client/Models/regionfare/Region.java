@@ -67,6 +67,30 @@ public class Region {
     @Expose
     private String banner_image;
 
+    @SerializedName("promo_applied")
+    @Expose
+    private int promo_applied;
+
+    @SerializedName("after_promo_fare")
+    @Expose
+    private Double after_promo_fare;
+
+    public int getPromo_applied() {
+        return promo_applied = 0;
+    }
+
+    public void setPromo_applied(int promo_applied) {
+        this.promo_applied = promo_applied;
+    }
+
+    public Double getAfter_promo_fare() {
+        return after_promo_fare;
+    }
+
+    public void setAfter_promo_fare(Double after_promo_fare) {
+        this.after_promo_fare = after_promo_fare;
+    }
+
     public String getBanner_image() {
         return banner_image;
     }

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layoutDirection="locale"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_height="match_parent"
+     >
+
+
+
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/contraLayoutAssigning"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="bottom"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+
+        <LinearLayout
+            android:id="@+id/linearLayoutInRideDriverInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:orientation="vertical"
+
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/mydialog"
+           >
+
+
+            <TextView
+                android:id="@+id/txt_head"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:fontFamily="@font/ubermovetextbold"
+                android:layoutDirection="locale"
+                android:padding="2dp"
+                android:paddingStart="@dimen/_20sdp"
+                android:paddingEnd="@dimen/_25sdp"
+                android:paddingTop="@dimen/_20sdp"
+                android:text="@string/enter_promo_code"
+                android:textColor="@color/black"
+                android:textDirection="locale"
+                android:textSize="18dp" />
+
+            <ImageView
+                android:id="@+id/imgClose"
+                android:layout_width="@dimen/_18sdp"
+                android:layout_height="@dimen/_18sdp"
+                android:layout_alignParentRight="true"
+                android:paddingTop="@dimen/_8sdp"
+                android:layout_marginEnd="@dimen/_20sdp"
+                android:src="@drawable/ic_arrow_down_vector_otp">
+
+            </ImageView>
+
+            <RelativeLayout
+                android:id="@+id/relCode"
+                android:layout_marginStart="@dimen/_15sdp"
+                android:layout_marginEnd="@dimen/_15sdp"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="@dimen/_40sdp"
+                android:background="@drawable/bg_edittext_border_color"
+                >
+
+
+                    <EditText
+                        android:id="@+id/etPromocode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/enter_promo_code"
+                        android:textSize="@dimen/_14sdp"
+                        android:background="@null"
+                        android:inputType="textCapCharacters"
+                        android:singleLine="true"
+                        android:maxLines="1"
+                        android:paddingStart="@dimen/_8sdp"
+                        android:layout_centerVertical="true"
+                        android:textColorHint="@color/grey_dark"
+                        android:textCursorDrawable="@drawable/cursor_black"
+                        android:fontFamily="@font/ubermovetextregular"
+                        android:textColor="@color/black" />
+
+                <ImageView
+                    android:id="@+id/imgCross"
+                    android:layout_width="@dimen/_18sdp"
+                    android:layout_height="@dimen/_18sdp"
+                    android:visibility="gone"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginEnd="@dimen/_20sdp"
+                    android:background="@drawable/ic_cross_internal">
+
+                </ImageView>
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/tvError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/relCode"
+                android:layout_marginStart="@dimen/_25sdp"
+                android:layout_marginTop="@dimen/_10sdp"
+                android:layout_marginEnd="@dimen/_25sdp"
+                android:fontFamily="@font/ubermovetextregular"
+                android:layoutDirection="locale"
+                android:text="@string/apply_code"
+                android:textColor="@color/red"
+                android:textSize="@dimen/_12sdp"
+                android:visibility="gone" />
+
+
+            <TextView
+                android:id="@+id/btnApplyCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/relCode"
+                android:layout_marginStart="@dimen/_25sdp"
+                android:layout_marginTop="@dimen/_70sdp"
+                android:layout_marginEnd="@dimen/_25sdp"
+                android:layout_marginBottom="@dimen/_20sdp"
+                android:background="@drawable/button_capsule"
+                android:clickable="true"
+                android:fontFamily="@font/ubermovetextsemibold"
+                android:gravity="center"
+
+                android:layoutDirection="locale"
+                android:paddingTop="@dimen/_10sdp"
+                android:paddingBottom="@dimen/_10sdp"
+                android:text="@string/apply_code"
+                android:textColor="@color/white"
+                android:textSize="@dimen/_16sdp"
+                android:visibility="visible" />
+
+            <ProgressBar
+                android:id="@+id/pdLoading"
+                android:visibility="gone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_125sdp"
+                android:layout_centerHorizontal="true"
+                ></ProgressBar>
+
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@+id/firework"
+                android:visibility="gone"
+                android:layout_width="@dimen/_300sdp"
+                android:layout_height="@dimen/_300sdp"
+                android:layout_centerInParent="true"
+                android:layout_gravity="center"
+                app:lottie_autoPlay="true"
+                app:lottie_loop="true"
+                app:lottie_rawRes="@raw/firework"/>
+
+        </RelativeLayout>
+
+    </LinearLayout>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

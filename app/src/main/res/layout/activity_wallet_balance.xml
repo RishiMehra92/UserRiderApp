@@ -665,7 +665,7 @@
                         android:fontFamily="@font/ubermovetextbold"
                         android:layoutDirection="locale"
                         android:padding="2dp"
-                        android:text="Withdrawal Request"
+                        android:text="@string/withdrawl_request"
                         android:textColor="@color/black"
                         android:textDirection="locale"
                         android:textSize="18dp" />
@@ -680,9 +680,9 @@
 
                         <ImageView
                             android:layout_width="25dp"
-                            android:layout_height="22dp"
+                            android:layout_height="30dp"
                             android:layout_gravity="center_vertical"
-                            android:background="@drawable/icon_cash"
+                            android:background="@drawable/requestwithdraw"
                             android:scaleType="centerInside" />
 
                         <TextView
@@ -695,7 +695,7 @@
                             android:layoutDirection="locale"
                             android:maxLines="1"
                             android:singleLine="true"
-                            android:text="Withdrawal Request"
+                            android:text="@string/withdrawl_request"
                             android:textColor="@color/black"
                             android:textSize="18dp" />
 
@@ -806,7 +806,7 @@
                             android:layout_width="25dp"
                             android:layout_height="22dp"
                             android:layout_gravity="center_vertical"
-                            android:background="@drawable/icon_cash"
+                            android:background="@drawable/sent"
                             android:scaleType="centerInside" />
 
                         <TextView
@@ -819,7 +819,7 @@
                             android:layoutDirection="locale"
                             android:maxLines="1"
                             android:singleLine="true"
-                            android:text="Send Credits"
+                            android:text="@string/send_credits"
                             android:textColor="@color/black"
                             android:textSize="18dp" />
 
@@ -861,7 +861,7 @@
                             android:layout_width="25dp"
                             android:layout_height="22dp"
                             android:layout_gravity="center_vertical"
-                            android:background="@drawable/icon_cash"
+                            android:background="@drawable/requestcredit"
                             android:scaleType="centerInside" />
 
                         <TextView
@@ -874,7 +874,7 @@
                             android:layoutDirection="locale"
                             android:maxLines="1"
                             android:singleLine="true"
-                            android:text="Request Credits"
+                            android:text="@string/request_credits"
                             android:textColor="@color/black"
                             android:textSize="18dp" />
 
@@ -915,9 +915,9 @@
 
                         <ImageView
                             android:layout_width="25dp"
-                            android:layout_height="22dp"
+                            android:layout_height="27dp"
                             android:layout_gravity="center_vertical"
-                            android:background="@drawable/icon_cash"
+                            android:background="@drawable/transferhistory"
                             android:scaleType="centerInside" />
 
                         <TextView
@@ -930,7 +930,7 @@
                             android:layoutDirection="locale"
                             android:maxLines="1"
                             android:singleLine="true"
-                            android:text="Transfer History"
+                            android:text="@string/transfer_history"
                             android:textColor="@color/black"
                             android:textSize="18dp" />
 

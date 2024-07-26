@@ -88,13 +88,6 @@ public class RequestPayoutActivity extends BaseActivity implements Internetchang
         rr_backView = findViewById(R.id.rr_backView);
         et_AmountAdd = findViewById(R.id.et_AmountAdd);
 
-        double walletBalanceValue = Double.parseDouble(walletBalance);
-        int wallletBalanceInt = (int) Math.ceil(walletBalanceValue);
-        int minAmt = Preferences.getInt(mContext,Preferences.KEY_PAYOUT_MIN_AMT);
-        int thresoldAmt = wallletBalanceInt - minAmt ;
-        et_AmountAdd.setHint(thresoldAmt+"");
-
-
         et_AmountAdd.requestFocus();
         ll_withdrawl_account =   findViewById(R.id.ll_withdrawl_account);
         viewAccount =   findViewById(R.id.viewAccount);
@@ -106,7 +99,7 @@ public class RequestPayoutActivity extends BaseActivity implements Internetchang
        // toolbar_shedow = findViewById(R.id.toolbar_shedow);
         rr_next = findViewById(R.id.rr_next);
        // toolbar_shedow.setVisibility(View.VISIBLE);
-        tvToolbarTitle.setText(mContext.getString(R.string.payout));
+        tvToolbarTitle.setText(mContext.getString(R.string.withdrawl_request));
 
 
         scrollviewPay =   findViewById(R.id.scrollviewPay);
@@ -166,26 +159,28 @@ public class RequestPayoutActivity extends BaseActivity implements Internetchang
                 // nothing to do here =D
                 if(s.length() >0){
                     int value = Integer.parseInt(s.toString());
-                    double walletBalanceValue = Double.parseDouble(walletBalance);
-                    int wallletBalanceInt = (int) Math.ceil(walletBalanceValue);
-                    int minAmt = Preferences.getInt(mContext,Preferences.KEY_PAYOUT_MIN_AMT);
-                    int thresoldAmt = wallletBalanceInt - minAmt ;
-                    if (value > thresoldAmt) {
+                    double walletBalanceValue = 0;
+                    int wallletBalanceInt = 0;
+                    if(walletBalance != null && !walletBalance.equals("")){
+                        walletBalanceValue = Double.parseDouble(walletBalance);
+                        wallletBalanceInt = (int) Math.ceil(walletBalanceValue);
+                    }
+                    if (value > wallletBalanceInt) {
                         rr_next.setClickable(false);
                         rr_next.setEnabled(false);
-                        rr_next.setBackgroundResource(R.drawable.btn_light_blue_pressed);
+                        rr_next.setBackgroundResource(R.drawable.button_light_capsule);
                         tvErrorEnterAmount.setVisibility(View.VISIBLE);
                         tvErrorEnterAmount.setText(Preferences.get(mContext,Preferences.KEY_PAYOUT_ERROR_LOW_WALLET));
                     }else{
                         rr_next.setClickable(true);
                         rr_next.setEnabled(true);
-                        rr_next.setBackgroundResource(R.drawable.btn_blue_pressed);
+                        rr_next.setBackgroundResource(R.drawable.button_capsule);
                         tvErrorEnterAmount.setVisibility(View.INVISIBLE);
                     }
                 }else{
                     rr_next.setClickable(false);
                     rr_next.setEnabled(false);
-                    rr_next.setBackgroundResource(R.drawable.btn_light_blue_pressed);
+                    rr_next.setBackgroundResource(R.drawable.button_light_capsule);
                 }
             }
             @Override

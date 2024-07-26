@@ -260,12 +260,12 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
         if (getIntent()!=null){
               fromScreen = getIntent().getStringExtra("From");
               if (fromScreen!=null){
-                  if (fromScreen.equalsIgnoreCase("Send Credits")){
+                  if (fromScreen.equalsIgnoreCase(mContext.getString(R.string.send_credits))){
                       tvToolbarTitle.setText(fromScreen);
                       tv_we_will_send_sms.setText("");
                       editTextPhoneNumber.setText("");
 
-                  }else if (fromScreen.equalsIgnoreCase("Request Credits")){
+                  }else if (fromScreen.equalsIgnoreCase(mContext.getString(R.string.request_credits))){
                       tvToolbarTitle.setText(fromScreen);
                       tv_we_will_send_sms.setText("");
                       editTextPhoneNumber.setText("");
@@ -431,12 +431,12 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
 
 
                             if (fromScreen!=null){
-                                if (fromScreen.equalsIgnoreCase("Send Credits")){
+                                if (fromScreen.equalsIgnoreCase(mContext.getString(R.string.send_credits))){
                                     Preferences.save(mContext, Preferences.CreditUserName, phoneNumber);
                                     Preferences.save(mContext, Preferences.CreditUserNumber, phoneNumber);
                                     finish();
 
-                                }else if (fromScreen.equalsIgnoreCase("Request Credits")){
+                                }else if (fromScreen.equalsIgnoreCase(mContext.getString(R.string.request_credits))){
                                     Preferences.save(mContext, Preferences.CreditUserName, phoneNumber);
                                     Preferences.save(mContext, Preferences.CreditUserNumber, phoneNumber);
                                     finish();

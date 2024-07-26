@@ -812,6 +812,7 @@
     <string name="phone_number_cant_be_empty">رقم الهاتف لا يمكن أن يكون خالياً</string>
     <string name="changed_phone_number_same">رقم الهاتف الذي تم تغييره هو نفسه الرقم السابق</string>
     <string name="coupon_applied_format">القسيمة المطبقة:  %s</string>
+    <string name="coupon_applied_new">القسيمة المطبقة</string>
     <string name="hello_user_format">مرحبًا   %s !</string>
     <string name="what_would_you_like_to_get_done_today">ما الذي ترغب في \n إنهاؤه اليوم؟</string>
     <string name="affordable_auto_rides_online">السيارات ذات الأسعار المعقولة على الإنترنت</string>
@@ -1392,7 +1393,7 @@
     <string name="whatwecanimprove">ما الذي يمكننا تحسينه ؟</string>
     <string name="select_one_issue">حدد مشكلة واحدة أو أكثر!</string>
 
-    <string name="please_enter_valid_amount">Please enter valid amount</string>
+    <string name="please_enter_valid_amount">الرجاء ادخال مبلغ صحيح</string>
     <string name="incorrect_number">Incorrect number</string>
     <string name="updated_wallet_balance">"Updated wallet balance : "</string>
     <string name="provided_by">مُقدم من :</string>
@@ -1419,8 +1420,19 @@
     <string name="new_fare">الأجرة الجديدة</string>
     <string name="please_confirm_the_fare_update">الرجاء تأكيد الأجرة الجديدة</string>
 	<string name="low_wallet">Low Wallet</string>
-    <string name="transfer_history">Transfer History</string>
-    <string name="reject">Reject</string>
+    <string name="transfer_history">سجل التحويلات</string>
+    <string name="reject">مرفوض</string>
+	<string name="withdrawl_request">طلب السحب</string>
+    <string name="withdrawl_history">سجل السحوبات</string>
+    <string name="follow_us">تابعونا</string>
+    <string name="send_credits">إرسال رصيد</string>
+    <string name="request_credits">طلب رصيد من</string>
+    <string name="send_credit_to">إرسال رصيد إلى:</string>
+    <string name="change_contact">Change Contact</string>
+    <string name="add_note">إضافة ملاحظة</string>
+    <string name="note_of_recipient">ملاحظة المتلقي</string>
+    <string name="send_credit">إرسال رصيد</string>
+	<string name="apply_code">Apply Code</string>
 
 </resources>
 

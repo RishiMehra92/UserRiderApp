@@ -166,7 +166,7 @@
                     android:layout_alignParentBottom="true"
                     android:layout_weight="1"
                     android:layout_marginStart="@dimen/_10sdp"
-                    android:background="@drawable/btn_light_blue_pressed"
+                    android:background="@drawable/button_light_capsule"
                     android:fontFamily="@font/ubermovetextmedium"
                     android:gravity="center"
                     android:clickable="true"

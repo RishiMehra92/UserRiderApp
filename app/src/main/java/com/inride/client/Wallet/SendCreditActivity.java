@@ -86,10 +86,10 @@ public class SendCreditActivity extends BaseActivity {
             txtContact.setText(contactName);
 
 
-            if (fromScreeen.equalsIgnoreCase("Send Credits")){
-                buttonRecharge.setText("Send Credit");
-            }else if (fromScreeen.equalsIgnoreCase("Request Credits")){
-                buttonRecharge.setText("Send Request");
+            if (fromScreeen.equalsIgnoreCase(mContext.getString(R.string.send_credits))){
+                buttonRecharge.setText(R.string.send_credit);
+            }else if (fromScreeen.equalsIgnoreCase(mContext.getString(R.string.request_credits))){
+                buttonRecharge.setText(mContext.getString(R.string.send_request));
             }
 
         }
@@ -225,11 +225,11 @@ public class SendCreditActivity extends BaseActivity {
             public void onClick(View view) {
 
                 if (isContactSelect){
-                    if (fromScreeen.equalsIgnoreCase("Send Credits")){
+                    if (fromScreeen.equalsIgnoreCase(mContext.getString(R.string.send_credits))){
 
                         checkuserForSendCredit();
 
-                    }else if (fromScreeen.equalsIgnoreCase("Request Credits")){
+                    }else if (fromScreeen.equalsIgnoreCase(mContext.getString(R.string.request_credits))){
                         checkuserForSendCredit();
 
                     }
@@ -323,11 +323,11 @@ public class SendCreditActivity extends BaseActivity {
 
                             if(response.body().getFlag() == 200){
 
-                                if (fromScreeen.equalsIgnoreCase("Send Credits")){
+                                if (fromScreeen.equalsIgnoreCase(mContext.getString(R.string.send_credits))){
 
                                     sendMoneyToFriend();
 
-                                }else if (fromScreeen.equalsIgnoreCase("Request Credits")){
+                                }else if (fromScreeen.equalsIgnoreCase(mContext.getString(R.string.request_credits))){
                                     requestForMoney();
 
                                 }

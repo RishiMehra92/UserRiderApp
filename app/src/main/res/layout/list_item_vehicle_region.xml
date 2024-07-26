@@ -145,24 +145,44 @@
                     android:layout_gravity="center_vertical"
                     android:layout_marginEnd="@dimen/_8sdp"
                     android:gravity="center"
-
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tvVehicleFare"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:ellipsize="end"
-                        android:fontFamily="@font/ubermovetextbold"
-                        android:gravity="center_horizontal"
-                        android:layoutDirection="locale"
-                        android:maxLines="1"
-                        android:textAllCaps="true"
-                        android:textColor="@color/text_color"
-                        android:textSize="@dimen/_16sdp"
-                        android:visibility="visible"
-                        tools:text="23" />
+                        android:orientation="horizontal">
+
+                        <com.inride.client.Utils.DiscountedFareTextView
+                            android:id="@+id/tvVehicleFareStrike"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ubermovetextsemibold"
+                            android:gravity="center_horizontal"
+                            android:textAllCaps="true"
+                            android:textColor="@color/text_color_light"
+                            android:textSize="@dimen/_14sdp"
+                            android:visibility="gone"
+                            tools:text="23" />
+
+                        <TextView
+                            android:id="@+id/tvVehicleFare"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:ellipsize="end"
+                            android:layout_marginStart="@dimen/_5sdp"
+                            android:fontFamily="@font/ubermovetextbold"
+                            android:gravity="center_horizontal"
+                            android:layoutDirection="locale"
+                            android:maxLines="1"
+                            android:textAllCaps="true"
+                            android:textColor="@color/text_color"
+                            android:textSize="@dimen/_15sdp"
+                            android:visibility="visible"
+                            tools:text="23" />
+
+                    </LinearLayout>
+
 
                     <TextView
                         android:layoutDirection="locale"
@@ -184,18 +204,6 @@
                         android:textColor="@color/white"
                         android:textSize="@dimen/_8sdp"/>
 
-
-                    <com.inride.client.Utils.DiscountedFareTextView
-                        android:id="@+id/tvVehicleFareStrike"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/ubermovetextsemibold"
-                        android:gravity="center_horizontal"
-                        android:textAllCaps="true"
-                        android:textColor="@color/text_color_light"
-                        android:textSize="@dimen/_14sdp"
-                        android:visibility="gone"
-                        tools:text="23" />
 
                     <RelativeLayout
                         android:id="@+id/relOfferFare"

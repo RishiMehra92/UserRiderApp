@@ -122,6 +122,13 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
         int fare = (int) Math.round(region.getFare());
         holder.tvVehicleFare.setText(currency + " " + fare + "");
+        if(region.getPromo_applied()!=0){
+            int promofare = (int) Math.round(region.getAfter_promo_fare());
+            holder.tvVehicleFareStrike.setVisibility(View.VISIBLE);
+            holder.tvVehicleFareStrike.setText(currency + " " + promofare);
+        }else{
+            holder.tvVehicleFareStrike.setVisibility(View.GONE);
+        }
 
         if (!isScheduleON) {
             holder.imgTime.setVisibility(View.VISIBLE);

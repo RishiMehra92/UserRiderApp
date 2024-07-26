@@ -119,7 +119,16 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
         if(region.getFare() != null){
             int fare = (int)Math.round(region.getFare());
             holder.tvVehicleFare.setText(currency+" "+fare+"");
+            if(region.getPromo_applied()!=0){
+                int promofare = (int) Math.round(region.getAfter_promo_fare());
+                holder.tvVehicleFareStrike.setVisibility(View.VISIBLE);
+                holder.tvVehicleFareStrike.setText(currency + " " + promofare);
+            }else{
+                holder.tvVehicleFareStrike.setVisibility(View.GONE);
+            }
         }
+
+
 
 
         if (!isScheduleON) {
