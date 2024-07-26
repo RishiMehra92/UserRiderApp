@@ -5299,8 +5299,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Oldregions.get(i).setFare(fare);
                                                         Oldregions.get(i).setMinFare(fare_min);
                                                         Oldregions.get(i).setMaxFare(fare_max);
-                                                        regions.get(i).setPromo_applied(promo_applied);
-                                                        regions.get(i).setAfter_promo_fare(promo_fare);
+                                                        Oldregions.get(i).setPromo_applied(promo_applied);
+                                                        Oldregions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5342,8 +5342,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Secondregions.get(i).setFare(fare);
                                                         Secondregions.get(i).setMinFare(fare_min);
                                                         Secondregions.get(i).setMaxFare(fare_max);
-                                                        regions.get(i).setPromo_applied(promo_applied);
-                                                        regions.get(i).setAfter_promo_fare(promo_fare);
+                                                        Secondregions.get(i).setPromo_applied(promo_applied);
+                                                        Secondregions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5612,8 +5612,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Oldregions.get(i).setFare(fare);
                                                         Oldregions.get(i).setMinFare(fare_min);
                                                         Oldregions.get(i).setMaxFare(fare_max);
-                                                        regions.get(i).setPromo_applied(promo_applied);
-                                                        regions.get(i).setAfter_promo_fare(promo_fare);
+                                                        Oldregions.get(i).setPromo_applied(promo_applied);
+                                                        Oldregions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5655,8 +5655,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Secondregions.get(i).setFare(fare);
                                                         Secondregions.get(i).setMinFare(fare_min);
                                                         Secondregions.get(i).setMaxFare(fare_max);
-                                                        regions.get(i).setPromo_applied(promo_applied);
-                                                        regions.get(i).setAfter_promo_fare(promo_fare);
+                                                        Secondregions.get(i).setPromo_applied(promo_applied);
+                                                        Secondregions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5796,13 +5796,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
 
                 new HomeUtil().putDefaultParams(params);
-                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+                Log.i("FindADriver-Prams-Aman", "" + new JSONObject(params));
 
                 Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
                 resultCall.enqueue(new Callback<RegionFareModel>() {
                     @Override
                     public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
-
+                        Gson gson = new Gson();
+                        String selectedRegionData = gson.toJson(response.body());
+                        Log.i("FindADriver-Response-Aman", "" + selectedRegionData);
                         if (isFromDriver) {
                             try {
                                 if (response.body().getFlag() == 200) {
@@ -5876,8 +5878,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Oldregions.get(i).setFare(fare);
                                                         Oldregions.get(i).setMinFare(fare_min);
                                                         Oldregions.get(i).setMaxFare(fare_max);
-                                                        regions.get(i).setPromo_applied(promo_applied);
-                                                        regions.get(i).setAfter_promo_fare(promo_fare);
+                                                        Oldregions.get(i).setPromo_applied(promo_applied);
+                                                        Oldregions.get(i).setAfter_promo_fare(promo_fare);
 
 
                                                         if (resionCar == 0) {
@@ -5917,8 +5919,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                         Secondregions.get(i).setFare(fare);
                                                         Secondregions.get(i).setMinFare(fare_min);
                                                         Secondregions.get(i).setMaxFare(fare_max);
-                                                        regions.get(i).setPromo_applied(promo_applied);
-                                                        regions.get(i).setAfter_promo_fare(promo_fare);
+                                                        Secondregions.get(i).setPromo_applied(promo_applied);
+                                                        Secondregions.get(i).setAfter_promo_fare(promo_fare);
 
                                                         if (resionCar == 0) {
                                                             Secondregions.get(i).setBusy(true);

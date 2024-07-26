@@ -1,6 +1,7 @@
 package com.inride.client.adapters;
 
 import android.content.Context;
+import android.graphics.Paint;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -118,13 +119,20 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
         if(region.getFare() != null){
             int fare = (int)Math.round(region.getFare());
-            holder.tvVehicleFare.setText(currency+" "+fare+"");
+        //    holder.tvVehicleFare.setText(currency+" "+fare+"");
             if(region.getPromo_applied()!=0){
                 int promofare = (int) Math.round(region.getAfter_promo_fare());
                 holder.tvVehicleFareStrike.setVisibility(View.VISIBLE);
                 holder.tvVehicleFareStrike.setText(currency + " " + promofare);
+
+
+                holder.tvVehicleFareStrike.setPaintFlags(holder.tvVehicleFareStrike.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+
+                holder.tvVehicleFare.setText(currency + " " + promofare + "");
+
             }else{
                 holder.tvVehicleFareStrike.setVisibility(View.GONE);
+                holder.tvVehicleFare.setText(currency + " " + fare + "");
             }
         }
 
