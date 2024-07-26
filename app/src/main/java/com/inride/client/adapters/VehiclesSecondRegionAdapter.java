@@ -1,7 +1,6 @@
 package com.inride.client.adapters;
 
 import android.content.Context;
-import android.graphics.Paint;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -94,14 +93,11 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
     @Override
     public void onBindViewHolder(VehiclesSecondRegionAdapter.ViewHolder holder, int position) {
 
-
         Log.w("IMRAN", "QWQWWQWQWQW2121");
 
         Region region ;
 
         region = regions.get(position);
-
-
 
         Picasso.get()
                 .load(region.getImages().getHistoryIcon())
@@ -118,16 +114,11 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
 
         if(region.getFare() != null){
-            int fare = (int)Math.round(region.getFare());
-        //    holder.tvVehicleFare.setText(currency+" "+fare+"");
+            int fare = (int) Math.round(region.getFare());
             if(region.getPromo_applied()!=0){
                 int promofare = (int) Math.round(region.getAfter_promo_fare());
                 holder.tvVehicleFareStrike.setVisibility(View.VISIBLE);
-                holder.tvVehicleFareStrike.setText(currency + " " + promofare);
-
-
-                holder.tvVehicleFareStrike.setPaintFlags(holder.tvVehicleFareStrike.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-
+                holder.tvVehicleFareStrike.setText(currency + " " + fare);
                 holder.tvVehicleFare.setText(currency + " " + promofare + "");
 
             }else{
@@ -135,7 +126,6 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 holder.tvVehicleFare.setText(currency + " " + fare + "");
             }
         }
-
 
 
 
@@ -187,7 +177,14 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 holder.relative_Shedow.setVisibility(View.GONE);
                 // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
                 if (region.isSelected()) {
-                    holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
+
+                    if(region.getPromo_applied()!=0){
+                        holder.txt_fareAdjustable.setVisibility(View.GONE);
+
+                    }else{
+                        holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
+                    }
+
                     holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
                     holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
                     holder.imgSeat.setImageResource(R.drawable.ic_people_new);
@@ -213,7 +210,12 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                     //  holder.imageViewTab.startAnimation(move);
 
                 } else {
-                    holder.txt_fareAdjustable.setVisibility(View.GONE);
+                    if(region.getPromo_applied()!=0){
+                        holder.txt_fareAdjustable.setVisibility(View.GONE);
+
+                    }else{
+                        holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
+                    }
                    // ((HomeActivity) mContext).changeTimeInMarkerRegion("6",regions, position);
                     holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
                     holder.imgSeat.setImageResource(R.drawable.ic_seat_new);

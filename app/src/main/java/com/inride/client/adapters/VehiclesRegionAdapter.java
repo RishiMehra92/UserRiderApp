@@ -1,7 +1,6 @@
 package com.inride.client.adapters;
 
 import android.content.Context;
-import android.graphics.Paint;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -122,20 +121,14 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
         holder.tvSeatsValue.setText(" "+region.getMaxPeople()+""+mContext.getString(R.string.seats));
 
         int fare = (int) Math.round(region.getFare());
-
         if(region.getPromo_applied()!=0){
             int promofare = (int) Math.round(region.getAfter_promo_fare());
             holder.tvVehicleFareStrike.setVisibility(View.VISIBLE);
             holder.tvVehicleFareStrike.setText(currency + " " + fare);
-
-            holder.tvVehicleFareStrike.setPaintFlags(holder.tvVehicleFareStrike.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-
             holder.tvVehicleFare.setText(currency + " " + promofare + "");
-
 
         }else{
             holder.tvVehicleFareStrike.setVisibility(View.GONE);
-
             holder.tvVehicleFare.setText(currency + " " + fare + "");
         }
 
@@ -149,7 +142,6 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                 if (region.getBusy()) {
                     holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected));
                     holder.relative_Shedow.setVisibility(View.VISIBLE);
-
                 } else {
                     holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
                     //}

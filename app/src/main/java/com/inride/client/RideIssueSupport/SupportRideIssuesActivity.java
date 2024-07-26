@@ -23,6 +23,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.inride.client.Models.ridedetails.Data;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+import com.inride.client.help.GetHelpActivity;
 import com.inride.client.responseModel.rideissue.RideIssueListModel;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.makeramen.roundedimageview.RoundedImageView;
@@ -180,8 +181,10 @@ public class SupportRideIssuesActivity extends BaseActivity {
                                     new SupportFAQItemsAdapter.Callback() {
                                         @Override
                                         public void onClick(int position, com.inride.client.responseModel.rideissue.Datum item) {
+
+
                                             View container = null;
-                                            Intent in = new Intent(SupportRideIssuesActivity.this,RideSuccessIssueSupportActivity.class);
+                                            Intent in = new Intent(SupportRideIssuesActivity.this, GetHelpActivity.class);
                                             in.putExtra("Issue",item.getText());
                                             in.putExtra("description",item.getItems().getText());
                                             in.putExtra("phone",Preferences.get(mContext,Preferences.USER_PHONE));
@@ -190,6 +193,8 @@ public class SupportRideIssuesActivity extends BaseActivity {
                                             in.putExtra("supportID", String.valueOf(item.getItems().getSupportId()));
                                             in.putExtra("date", String.valueOf(rideDetailModel.getDate()));
                                             startActivity(in);
+
+
                                         }
                                     });
 

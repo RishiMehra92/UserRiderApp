@@ -152,17 +152,7 @@
                         android:layout_height="wrap_content"
                         android:orientation="horizontal">
 
-                        <com.inride.client.Utils.DiscountedFareTextView
-                            android:id="@+id/tvVehicleFareStrike"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/ubermovetextsemibold"
-                            android:gravity="center_horizontal"
-                            android:textAllCaps="true"
-                            android:textColor="@color/text_color_light"
-                            android:textSize="@dimen/_14sdp"
-                            android:visibility="gone"
-                            tools:text="23" />
+
 
                         <TextView
                             android:id="@+id/tvVehicleFare"
@@ -183,6 +173,20 @@
 
                     </LinearLayout>
 
+
+
+                    <com.inride.client.Utils.DiscountedFareTextView
+                        android:id="@+id/tvVehicleFareStrike"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ubermovetextsemibold"
+                        android:gravity="center_horizontal"
+                        android:textAllCaps="true"
+                        android:textColor="@color/text_color_light"
+                        android:textSize="@dimen/_14sdp"
+                        android:visibility="gone"
+                        tools:text="23" />
+                    
 
                     <TextView
                         android:layoutDirection="locale"

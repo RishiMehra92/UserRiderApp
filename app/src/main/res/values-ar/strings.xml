@@ -1434,5 +1434,18 @@
     <string name="send_credit">إرسال رصيد</string>
 	<string name="apply_code">Apply Code</string>
 
+    <string name="rasie_ticket_text">إفتح تذكرة من خلال رسالة نصية</string>
+    <string name="raise_ticket_audio">إفتح تذكرة من خلال رسالة صوتية</string>
+
+    <string name="start_recording">إبدأ التسجيل</string>
+    <string name="listen_message">الإستماع للرسالة</string>
+    <string name="stop_recording">إيقاف التسجيل</string>
+    <string name="record_again">إعادة التسجيل</string>
+    <string name="please_ensure_your_message">الرجاء التأكد من ان رسالتك واضحة تماماً، يجب ألا تتعدى ٢ دقيقة.</string>
+    <string name="recording">جاري التسجيل</string>
+    <string name="voice_ticket">Voice Ticket</string>
+    <string name="stop">Stop</string>
+    <string name="get_help_with_ride">Get help with ride</string>
+
 </resources>
 

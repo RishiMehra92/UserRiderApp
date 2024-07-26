@@ -172,7 +172,22 @@
             android:background="@drawable/dimmer"
             android:clickable="false">
 
+
+
         </ImageView>
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/firework_new"
+            android:visibility="gone"
+            android:layout_width="@dimen/_300sdp"
+            android:layout_height="@dimen/_250sdp"
+
+            android:layout_gravity="center"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_rawRes="@raw/firework"/>
+
+
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
