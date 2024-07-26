@@ -93,14 +93,11 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
     @Override
     public void onBindViewHolder(VehiclesSecondRegionAdapter.ViewHolder holder, int position) {
 
-
         Log.w("IMRAN", "QWQWWQWQWQW2121");
 
         Region region ;
 
         region = regions.get(position);
-
-
 
         Picasso.get()
                 .load(region.getImages().getHistoryIcon())
@@ -117,17 +114,18 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
 
         if(region.getFare() != null){
-            int fare = (int)Math.round(region.getFare());
-            holder.tvVehicleFare.setText(currency+" "+fare+"");
+            int fare = (int) Math.round(region.getFare());
             if(region.getPromo_applied()!=0){
                 int promofare = (int) Math.round(region.getAfter_promo_fare());
                 holder.tvVehicleFareStrike.setVisibility(View.VISIBLE);
-                holder.tvVehicleFareStrike.setText(currency + " " + promofare);
+                holder.tvVehicleFareStrike.setText(currency + " " + fare);
+                holder.tvVehicleFare.setText(currency + " " + promofare + "");
+
             }else{
                 holder.tvVehicleFareStrike.setVisibility(View.GONE);
+                holder.tvVehicleFare.setText(currency + " " + fare + "");
             }
         }
-
 
 
 

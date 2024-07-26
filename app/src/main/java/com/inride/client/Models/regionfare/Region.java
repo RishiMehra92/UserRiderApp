@@ -69,14 +69,14 @@ public class Region {
 
     @SerializedName("promo_applied")
     @Expose
-    private int promo_applied;
+    private int promo_applied = 0;
 
     @SerializedName("after_promo_fare")
     @Expose
     private Double after_promo_fare;
 
     public int getPromo_applied() {
-        return promo_applied = 0;
+        return promo_applied;
     }
 
     public void setPromo_applied(int promo_applied) {
