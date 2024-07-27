@@ -118,27 +118,46 @@ public class TransactionHistoryAdapter extends RecyclerView.Adapter<RecyclerView
 		holder.tvDate.setText(convertDate(payoutList.getCreatedOn()));
 		holder.tvTime.setText(timeFromat(payoutList.getCreatedOn()));
 
-		if (isRecentRideClick){
+		String userID = Preferences.get(context, Preferences.KEY_USER_ID);
 
+
+
+
+		if (isRecentRideClick){
 			holder.llButtonView.setVisibility(View.GONE);
 			holder.tvStatus.setVisibility(View.GONE);
-			holder.tvPaymentRequest.setText("Sent To");
-
-			holder.tvName.setText(payoutList.getReceiver_name());
-			holder.tvMobile.setText(payoutList.getReceiver_no());
-
+			if (userID.equals(payoutList.getReceiverId().toString())){
+				holder.tvPaymentRequest.setText("Received From");
+				holder.tvName.setText(payoutList.getSender_name());
+				holder.tvMobile.setText(payoutList.getSender_no());
+			}else{
+				holder.tvPaymentRequest.setText("Send To");
+				holder.tvName.setText(payoutList.getReceiver_name());
+				holder.tvMobile.setText(payoutList.getReceiver_no());
+			}
 		}else{
 
+			if (userID.equals(payoutList.getSenderId().toString())){
+				holder.tvPaymentRequest.setText("Sent To");
+				holder.tvName.setText(payoutList.getReceiver_name());
+				holder.tvMobile.setText(payoutList.getReceiver_no());
+			}else{
+				holder.tvPaymentRequest.setText("Request From");
+				holder.tvName.setText(payoutList.getSender_name());
+				holder.tvMobile.setText(payoutList.getSender_no());
+			}
+
 			holder.tvStatus.setVisibility(View.VISIBLE);
-			holder.tvPaymentRequest.setText("Request From");
-
-			holder.tvName.setText(payoutList.getSender_name());
-			holder.tvMobile.setText(payoutList.getSender_no());
-
-
 			if (payoutList.getTnxStatus()==1){
-				holder.llButtonView.setVisibility(View.VISIBLE);
+				if (userID.equals(payoutList.getSenderId().toString())){
+					holder.llButtonView.setVisibility(View.GONE);
+
+				}else{
+					holder.llButtonView.setVisibility(View.VISIBLE);
+				}
 				holder.tvStatus.setText("Pending");
+
+
 			} else if (payoutList.getTnxStatus()==2) {
 				holder.llButtonView.setVisibility(View.GONE);
 				holder.tvStatus.setText("Rejected");

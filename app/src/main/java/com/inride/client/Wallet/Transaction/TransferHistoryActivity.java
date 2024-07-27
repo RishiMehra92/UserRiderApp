@@ -217,6 +217,13 @@ public class TransferHistoryActivity extends BaseActivity {
                 HashMap<String, String> params = new HashMap<String, String>();
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
+                if (isRecentRideClick){
+                    params.put("tnx_type", "2");
+                }else{
+                    params.put("tnx_type", "1");
+                }
+
+
                 params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
                 new HomeUtil().putDefaultParams(params);

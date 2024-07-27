@@ -402,54 +402,54 @@ public class SendCreditActivity extends BaseActivity {
                 new HomeUtil().putDefaultParams(params);
                 Log.i("callGetSetting-params", "" + new JSONObject(params));
 
-                Call<JsonObject> resultCall = apiInterface.sendMoney(params);
-                resultCall.enqueue(new Callback<JsonObject>() {
+                Call<UserCheckResponse> resultCall = apiInterface.sendMoney(params);
+                resultCall.enqueue(new Callback<UserCheckResponse>() {
                     @Override
-                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    public void onResponse(Call<UserCheckResponse> call, Response<UserCheckResponse> response) {
                         try{
 
                             Gson g_son = new GsonBuilder().create();
                             String myJson = g_son.toJson(response.body());
                             Log.i("CheckUserResponse", ""+myJson);
-//
-//                            pdLoading.setVisibility(View.GONE);
-//                            if(response.body().getFlag() == 200){
-//
-//                                Intent in = new Intent(mContext,MoneyTransferSuccessActivity.class);
-//                                in.putExtra("From",fromScreeen);
-//                                startActivity(in);
-//                                finish();
-//
-//
-//                            } else if(response.body().getFlag() == 100){
-//
-//                                if (response!=null){
-//                                    showIssueWhileCredit(response.body().getMessage(),"0");
-//                                }
-//
-//
-//                            } else if (response.body().getFlag() == 103) {
-//
-//                                if (response!=null){
-//                                    showIssueWhileCredit(response.body().getMessage(),"0");
-//                                }
-//
-//                            } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-//                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-//                                com.inride.client.Utils.Utils.logoutUser(mContext, SendCreditActivity.this);
-//                            }
-//                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-//                                if (!isDialodShow()){
-//                                    somethingWentWrongDialog();
-//                                }
-//                            }
+
+                            pdLoading.setVisibility(View.GONE);
+                            if(response.body().getFlag() == 200){
+
+                                Intent in = new Intent(mContext,MoneyTransferSuccessActivity.class);
+                                in.putExtra("From",fromScreeen);
+                                startActivity(in);
+                                finish();
+
+
+                            } else if(response.body().getFlag() == 100){
+
+                                if (response!=null){
+                                    showIssueWhileCredit(response.body().getMessage(),"0");
+                                }
+
+
+                            } else if (response.body().getFlag() == 103) {
+
+                                if (response!=null){
+                                    showIssueWhileCredit(response.body().getMessage(),"0");
+                                }
+
+                            } else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                                com.inride.client.Utils.Utils.logoutUser(mContext, SendCreditActivity.this);
+                            }
+                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
+                            }
                         }catch (Exception e){
                             e.printStackTrace();
                             pdLoading.setVisibility(View.GONE);
                         }
                     }
                     @Override
-                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                    public void onFailure(Call<UserCheckResponse> call, Throwable t) {
                         t.printStackTrace();
                         pdLoading.setVisibility(View.GONE);
                         if (!isDialodShow()){
