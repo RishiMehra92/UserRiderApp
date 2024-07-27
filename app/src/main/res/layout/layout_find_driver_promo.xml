@@ -900,13 +900,13 @@
 				android:id="@+id/slidingLayoutBottomConfirm"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				app:behavior_peekHeight="@dimen/_105sdp"
+				app:behavior_peekHeight="@dimen/_110sdp"
 				app:behavior_hideable="false"
 				android:visibility="visible"
 				app:layout_behavior="@string/bottom_sheet_behavior">
 				<RelativeLayout
 					android:layout_width="match_parent"
-					android:layout_height="@dimen/_105sdp">
+					android:layout_height="@dimen/_110sdp">
 					<View
 						android:id="@+id/toolbar_shedow"
 						android:layout_width="match_parent"
@@ -939,6 +939,7 @@
 								android:layout_width="match_parent"
 								android:layout_height="wrap_content"
 								android:layout_alignParentTop="true"
+								android:layout_marginBottom="@dimen/_7sdp"
 								android:orientation="horizontal">
 
 								<LinearLayout
@@ -975,6 +976,7 @@
 										android:layout_height="wrap_content"
 										android:layout_gravity="end"
 										android:gravity="end"
+										android:layout_marginTop="@dimen/_7sdp"
 										android:layout_weight="1">
 
 										<ImageView
