@@ -269,6 +269,16 @@ public class TransferHistoryActivity extends BaseActivity {
 
                                             }
 
+
+                                            if (transactionInfoList.size()>0){
+
+                                            }else {
+                                                textViewNoItems.setVisibility(View.VISIBLE);
+                                                recyclerView.setVisibility(View.GONE);
+                                            }
+
+
+
                                         }else {
                                             textViewNoItems.setVisibility(View.VISIBLE);
                                             recyclerView.setVisibility(View.GONE);

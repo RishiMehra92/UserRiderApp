@@ -132,8 +132,8 @@ public class TransactionHistoryAdapter extends RecyclerView.Adapter<RecyclerView
 			holder.tvStatus.setVisibility(View.VISIBLE);
 			holder.tvPaymentRequest.setText("Request From");
 
-			holder.tvName.setText(payoutList.getReceiver_name());
-			holder.tvMobile.setText(payoutList.getReceiver_no());
+			holder.tvName.setText(payoutList.getSender_name());
+			holder.tvMobile.setText(payoutList.getSender_no());
 
 
 			if (payoutList.getTnxStatus()==1){
@@ -156,7 +156,7 @@ public class TransactionHistoryAdapter extends RecyclerView.Adapter<RecyclerView
 		holder.relAccept.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(View v) {
-				updateTransaction(""+payoutList.getId(),"1",holder);
+				updateTransaction(""+payoutList.getId(),"4",holder);
 			}
 		});
 
@@ -236,7 +236,7 @@ public class TransactionHistoryAdapter extends RecyclerView.Adapter<RecyclerView
 		try {
 			if (MyApplication.getInstance().isOnline()) {
 
-				if (TnxStatus.equals("1")){
+				if (TnxStatus.equals("4")){
 					holder.pdLoadingA.setVisibility(View.VISIBLE);
 					holder.tvAccept.setText("");
 				}else {

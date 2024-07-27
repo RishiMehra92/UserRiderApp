@@ -1284,7 +1284,7 @@
     <string name="add_more_option">إضافة المزيد</string>
 
     <string name="delete_account_ask">هل تريد حذف حساب ان رايد الخاص بك بشكل دائم؟</string>
-    <string name="Now">الآن</string>
+    <string name="Now">Schedule</string>
     <string name="confirm_location">تأكيد الاستلام</string>
     <string name="bee_not_available">النحل غير متوفر في هذه المنطقة</string>
     <string name="bee_select_another_resion">الرجاء تحديد منطقة أخرى.</string>
