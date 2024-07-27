@@ -84,6 +84,9 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
 
 
     String engagementID ="";
+    String supportID ="";
+    String IssueHeading ="";
+    String rideDate ="";
 
 
 
@@ -109,7 +112,12 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
 
         Intent intent = getIntent();
         engagementID =intent.getStringExtra("engagementID");
+        supportID = intent.getStringExtra("supportID");
+        rideDate = intent.getStringExtra("date");
+        IssueHeading = intent.getStringExtra("Issue");
+
         init();
+
     }
 
 
@@ -408,6 +416,10 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
             params.put("support_feedback_text", message);
             params.put("engagement_id", engagementID);
             params.put("ticket_type", "1");
+            params.put("support_id", ""+supportID);
+            params.put("issue_title", IssueHeading);
+            params.put("ride_date", rideDate);
+
             params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
             new HomeUtil().putDefaultParams(params);
             Log.i("callDriverProfile-Prams", "" + new JSONObject(params));
@@ -430,17 +442,22 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
                         } else {
                             // DialogPopup.dismissLoadingDialog();
                             int flag = jObj.getInt("flag");
-                            if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == flag) {
+                            if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
                                 imgWaiting.setVisibility(View.GONE);
                                 Toast.makeText(mContext, "Thank you, we will back shortly", Toast.LENGTH_SHORT).show();
                                 Intent i = new Intent(mContext, HomeActivity.class);
                                 startActivity(i);
                                 finishAffinity();
+                            }else{
+                                imgWaiting.setVisibility(View.GONE);
+                                txt_submit.setVisibility(View.VISIBLE);
+                                txt_submit.setText(getString(R.string.submit));
+                                Toast.makeText(mContext, jObj.getString("message"), Toast.LENGTH_SHORT).show();
                             }
-
                         }
                     } catch (Exception exception) {
                         exception.printStackTrace();
+                        txt_submit.setVisibility(View.VISIBLE);
                         imgWaiting.setVisibility(View.GONE);
                         txt_submit.setText(getString(R.string.submit));
                     }
@@ -451,8 +468,8 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
                     t.printStackTrace();
                     txt_submit.setText(getString(R.string.submit));
                     imgWaiting.setVisibility(View.GONE);
+                    txt_submit.setVisibility(View.VISIBLE);
                     Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                    imgWaiting.setVisibility(View.GONE);
                 }
             });
 

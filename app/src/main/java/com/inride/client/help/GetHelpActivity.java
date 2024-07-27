@@ -148,6 +148,9 @@ public class GetHelpActivity extends BaseActivity {
 
                         Intent in = new Intent(GetHelpActivity.this,ReportIssueVoiceActivity.class);
                         in.putExtra("engagementID",engagementID);
+                        in.putExtra("supportID",supportID);
+                        in.putExtra("Issue",IssueHeading);
+                        in.putExtra("date", date);
                         startActivity(in);
                         overridePendingTransition(R.anim.right_in, R.anim.right_out);
 
