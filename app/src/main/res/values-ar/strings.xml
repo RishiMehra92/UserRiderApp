@@ -1284,7 +1284,7 @@
     <string name="add_more_option">إضافة المزيد</string>
 
     <string name="delete_account_ask">هل تريد حذف حساب ان رايد الخاص بك بشكل دائم؟</string>
-    <string name="Now">Schedule</string>
+    <string name="Now">جدول</string>
     <string name="confirm_location">تأكيد الاستلام</string>
     <string name="bee_not_available">النحل غير متوفر في هذه المنطقة</string>
     <string name="bee_select_another_resion">الرجاء تحديد منطقة أخرى.</string>
@@ -1446,6 +1446,9 @@
     <string name="voice_ticket">Voice Ticket</string>
     <string name="stop">Stop</string>
     <string name="get_help_with_ride">Get help with ride</string>
+    <string name="transfer_to_unsaved_number">Transfer to unsaved number</string>
+    <string name="discount">تخفيض</string>
+
 
 </resources>
 

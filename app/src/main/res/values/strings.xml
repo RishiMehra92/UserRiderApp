@@ -849,7 +849,7 @@
     <string name="phone_number_cant_be_empty">Phone number can\'t be empty</string>
     <string name="changed_phone_number_same">Changed Phone number is same as the previous one.</string>
     <string name="coupon_applied_format">Coupon Applied: %s</string>
-    <string name="coupon_applied_new">Coupon Applied</string>
+    <string name="coupon_applied_new">Promo Applied</string>
     <string name="hello_user_format">Hello, %s!</string>
     <string name="what_would_you_like_to_get_done_today">What would you like to\nget done today?</string>
     <string name="affordable_auto_rides_online">Affordable auto rickshaws online</string>
@@ -1610,7 +1610,7 @@
     <string name="stop">Stop</string>
 
     <string name="please_ensure_your_message">Please ensure your message is loud and clear, and it should not exceed more than 2 minutes</string>
-
+    <string name="transfer_to_unsaved_number">Transfer to unsaved number</string>
 
 
 </resources>

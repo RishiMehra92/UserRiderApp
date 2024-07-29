@@ -181,6 +181,8 @@ public class BottomSheetAccountDialog extends BottomSheetDialogFragment   {
         dialog.setOnShowListener(new DialogInterface.OnShowListener() {
             @Override public void onShow(DialogInterface dialogInterface) {
                 BottomSheetDialog bottomSheetDialog = (BottomSheetDialog) dialogInterface;
+                FrameLayout bottomSheet = bottomSheetDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+                bottomSheet.setBackgroundResource(android.R.color.transparent);
                 setupFullHeight(bottomSheetDialog);
             }
         });

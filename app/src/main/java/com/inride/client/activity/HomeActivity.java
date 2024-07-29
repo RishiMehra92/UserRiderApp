@@ -305,7 +305,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public static WhereToKeyboardMode whereToKeyboardMode;
 
-
     // Find a Driver
     boolean isToLong =false;
     double sourceLatitude = 0.0;
@@ -2225,7 +2224,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     scheduleDateTimeFormate =outputDate;
                     Log.i("Current Date+", scheduleDateTimeFormate);
-
 
                 } catch (ParseException e) {
                     e.printStackTrace();
@@ -4899,9 +4897,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             try {
                                 if (response.body().getFlag() == 200) {
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
-                                    Log.i("HistoryICn", "" +response.body().getDrivers().get(0).getHistoryIcon());
-
-// amn cashback
                                     if (response.body().getCashback() != null) {
                                         if (response.body().getCashback().getTitle() != null) {
                                             swipe_layout.setVisibility(View.VISIBLE);
@@ -6578,7 +6573,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             buttonConfirmSchedule.setText("Schedule" + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
-            llPromoCode.setVisibility(View.VISIBLE);
+            llPromoCode.setVisibility(View.GONE);
             updateDriverMarker();
 
         }
@@ -7253,12 +7248,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         final BottomSheetDialog bottomSheetDialogPromocode = new BottomSheetDialog(this,R.style.DialogStyle);
         bottomSheetDialogPromocode.setContentView(R.layout.dialog_promo_code);
         TextView btnApplyCode = bottomSheetDialogPromocode.findViewById(R.id.btnApplyCode);
+        TextView btnApplyCodeDisable = bottomSheetDialogPromocode.findViewById(R.id.btnApplyCodeDisable);
         TextView tvError = bottomSheetDialogPromocode.findViewById(R.id.tvError);
         ImageView imgClose = bottomSheetDialogPromocode.findViewById(R.id.imgClose);
         EditText etPromocode = bottomSheetDialogPromocode.findViewById(R.id.etPromocode);
         ProgressBar pdLoading = bottomSheetDialogPromocode.findViewById(R.id.pdLoading);
-
-
 
         etPromocode.requestFocus();
         bottomSheetDialogPromocode.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -7271,6 +7265,28 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     etPromocode.setError(mContext.getString(R.string.enter_code));
                 }else{
                     callApiEnterPromoCode(bottomSheetDialogPromocode,tvError,pdLoading,btnApplyCode,etPromocode.getText().toString());
+                }
+            }
+        });
+        etPromocode.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+                if(editable.toString().length()>0){
+                    btnApplyCodeDisable.setVisibility(View.GONE);
+                    btnApplyCode.setVisibility(View.VISIBLE);
+                }else{
+                    btnApplyCodeDisable.setVisibility(View.VISIBLE);
+                    btnApplyCode.setVisibility(View.GONE);
                 }
             }
         });
@@ -7376,7 +7392,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
                 params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
-                params.put("promo_to_apply", "-1");
+                if(appliedPromo != 0){
+                    params.put("promo_to_apply", appliedPromo+"");
+                    params.put("promo_applied", "1");
+                }else{
+                    params.put("promo_to_apply", "-1");
+                    params.put("promo_applied", "0");
+                }
                 params.put("ride_time", "20");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
@@ -7414,7 +7436,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 i.putExtra("latitude", sourceLatitude);
                                 i.putExtra("op_drop_latitude", destinationLatitude);
                                 i.putExtra("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
-                                i.putExtra("promo_to_apply", "-1");
                                 i.putExtra("ride_time", mRegionObj.getRideTime()+"");
                                 i.putExtra("driver_eta_time", mRegionObj.getNearestDriverEta()+"");
                                 i.putExtra("op_drop_longitude", destinationLongitude);
@@ -7426,6 +7447,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 i.putExtra("mainFare", mRegionObj.getFare()+"" );
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
+                                if(appliedPromo != 0){
+                                    i.putExtra("promo_to_apply", appliedPromo+"");
+                                    i.putExtra("promo_applied", "1");
+                                }else{
+                                    i.putExtra("promo_to_apply", "-1");
+                                    i.putExtra("promo_applied", "0");
+                                }
+
                                 if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
                                     i.putExtra("bidding_structure", mRegionObj.getBidding_structure());
                                 }

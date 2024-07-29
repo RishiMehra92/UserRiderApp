@@ -38,7 +38,7 @@ public class DiscountedFareTextView extends AppCompatTextView {
             paint.setColor(ContextCompat.getColor(getContext(), R.color.text_color_light));
             paint.setStyle(Paint.Style.FILL);
             paint.setStrikeThruText(true);
-            paint.setStrokeWidth((int) (ASSL.Yscale() * 2.0f));
+            paint.setStrokeWidth(6f);
             paint.setFlags(Paint.ANTI_ALIAS_FLAG);
         }
     }

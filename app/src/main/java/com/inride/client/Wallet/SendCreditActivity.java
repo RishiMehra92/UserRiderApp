@@ -255,7 +255,6 @@ public class SendCreditActivity extends BaseActivity {
                 String result=data.getStringExtra("result");
                 if (result!=null){
                     if (!result.equalsIgnoreCase("")){
-                        Toast.makeText(mContext, ""+result, Toast.LENGTH_SHORT).show();
                         rr_addNotes.setVisibility(View.GONE);
                         rr_viewNotes.setVisibility(View.VISIBLE);
                         noteText.setVisibility(View.VISIBLE);

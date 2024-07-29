@@ -304,6 +304,7 @@
             android:name=".Wallet.RequestPayout.RequestPayoutActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
+            android:windowSoftInputMode="stateVisible|adjustResize"
             android:screenOrientation="portrait" />
 
         <activity

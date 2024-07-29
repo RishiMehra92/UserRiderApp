@@ -49,7 +49,7 @@ public class AddNotesActivity extends BaseActivity {
         setContentView(R.layout.addd_note_layout);
         broadcastIntent();
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
-        tvToolbarTitle.setText("Add Note");
+        tvToolbarTitle.setText(mContext.getString(R.string.add_note));
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
         rr_backView =  findViewById(R.id.rr_backView);
         buttonRecharge =  findViewById(R.id.buttonRecharge);

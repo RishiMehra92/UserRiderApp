@@ -26,26 +26,24 @@
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="@dimen/_10sdp"
-            android:visibility="visible"
-            android:background="@drawable/bg_edittext_border_color_gray">
+            android:visibility="visible">
+
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center_vertical"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/ubermovetextsemibold"
                 android:maxLength="30"
                 android:maxLines="1"
                 android:singleLine="true"
-                android:hint="Send payment to new phone number"
+                android:text="@string/transfer_to_unsaved_number"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
                 android:textColor="@color/black"
-                android:textColorHint="@color/enter_code"
-                android:textCursorDrawable="@drawable/cursor_black"
-                android:textAlignment="viewStart"
                 android:layoutDirection="locale"
                 android:textDirection="anyRtl"
-                android:textSize="16dp"/>
+                android:textSize="@dimen/_14sdp"/>
 
         </RelativeLayout>
 

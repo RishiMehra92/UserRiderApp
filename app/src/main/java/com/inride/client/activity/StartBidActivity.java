@@ -152,6 +152,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     Dialog getMoreOfferDialog;
     UserCurrentStatus userCurrentStatus;
     ArrayList<ActiveBid> activeBid = new ArrayList<>();
+    String promo_to_apply = "-1";
+    String promo_applied = "0";
 
     String rideTime,driverEta;
 
@@ -353,6 +355,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             rideTime = getIntent().getStringExtra("ride_time");
             driverEta = getIntent().getStringExtra("driver_eta_time");
             mainFare = getIntent().getStringExtra("mainFare");
+            promo_to_apply =  getIntent().getStringExtra("promo_to_apply");
+            promo_applied =  getIntent().getStringExtra("promo_applied");
+
             if(getIntent().getStringExtra("bidding_structure") != null && !getIntent().getStringExtra("bidding_structure").equals("")){
                 bidding_structure = getIntent().getStringExtra("bidding_structure");
             }
@@ -493,7 +498,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
                 params.put("pickup_location_address", sourceName+"");
-                params.put("promo_to_apply", "-1");
+                params.put("promo_to_apply", promo_to_apply);
+                params.put("promo_applied", promo_applied);
                 params.put("ride_time", "20");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
@@ -1180,7 +1186,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
                 params.put("pickup_location_address", sourceName);
-                params.put("promo_to_apply", "-1");
+                params.put("promo_to_apply", promo_to_apply);
+                params.put("promo_applied", promo_applied);
                 params.put("ride_time", "20");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
@@ -1254,7 +1261,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
                 params.put("pickup_location_address", sourceName);
-                params.put("promo_to_apply", "-1");
+                params.put("promo_to_apply", promo_to_apply);
+                params.put("promo_applied", promo_applied);
                 params.put("ride_time", "20");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");

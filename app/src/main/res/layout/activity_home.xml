@@ -263,7 +263,7 @@
                             android:paddingTop="7dp"
                             android:paddingBottom="7dp"
                             android:text="Instagram"
-                            android:textColor="@color/pink_new"
+                            android:textColor="@color/black"
                             android:textSize="@dimen/_16sdp" />
 
                     </LinearLayout>
@@ -310,7 +310,7 @@
                             android:paddingTop="7dp"
                             android:paddingBottom="7dp"
                             android:text="Twitter"
-                            android:textColor="@color/pink_new"
+                            android:textColor="@color/black"
                             android:textSize="@dimen/_16sdp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -350,7 +350,7 @@
                             android:paddingTop="7dp"
                             android:paddingBottom="7dp"
                             android:text="Facebook"
-                            android:textColor="@color/pink_new"
+                            android:textColor="@color/black"
                             android:textSize="@dimen/_16sdp" />
                     </LinearLayout>
                 </LinearLayout>

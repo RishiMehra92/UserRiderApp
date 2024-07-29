@@ -68,7 +68,8 @@ public class BottomSheetSTCPayDialog extends BottomSheetDialogFragment   {
     {
         getDialog().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
-        BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(mContext);
+        BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(mContext,R.style.SheetDialog);
+
         bottomSheetDialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
         bottomSheetDialog.getBehavior().setDraggable(false);
 
@@ -210,6 +211,8 @@ public class BottomSheetSTCPayDialog extends BottomSheetDialogFragment   {
         dialog.setOnShowListener(new DialogInterface.OnShowListener() {
             @Override public void onShow(DialogInterface dialogInterface) {
                 BottomSheetDialog bottomSheetDialog = (BottomSheetDialog) dialogInterface;
+                FrameLayout bottomSheet = bottomSheetDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+                bottomSheet.setBackgroundResource(android.R.color.transparent);
                 setupFullHeight(bottomSheetDialog);
             }
         });

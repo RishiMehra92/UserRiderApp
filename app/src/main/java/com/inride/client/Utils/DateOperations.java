@@ -708,7 +708,7 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 	public static String CurrentDateChange(String time) {
 		String outputPattern = "";
 		String inputPattern = "";
-		inputPattern = "yyyy-MM-dd HH:mm:ss a";
+		inputPattern = "yyyy-MM-dd HH:mm a";
 		outputPattern = "MM-dd HH:mm:ss a";
 
 		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
