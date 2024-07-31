@@ -55,6 +55,9 @@ import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
+import com.squareup.picasso.Picasso;
+
+import de.hdodenhof.circleimageview.CircleImageView;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -79,6 +82,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
 	}
 
+	CircleImageView img_ViewProfileImage;
 
 	@Override
 	protected void onResume() {
@@ -107,6 +111,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		textViewDetailsValue = findViewById(R.id.textViewDetailsValue);
 		textViewEndRideDriverName = findViewById(R.id.textViewEndRideDriverName);
 		relativeLayoutMap =  findViewById(R.id.relativeLayoutMap);
+		img_ViewProfileImage =  findViewById(R.id.img_ViewProfileImage);
 		imgCall =  findViewById(R.id.imgCall);
 
 		apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -127,6 +132,33 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		String driverName = in.getStringExtra("driverName");
 		String vehicle_no = in.getStringExtra("vehicle_no");
 		String color_text = in.getStringExtra("color_text");
+		String driverImgge = in.getStringExtra("dImage");
+
+		if(driverImgge != null && !driverImgge.isEmpty()){
+
+
+			Picasso.get()
+					.load(driverImgge)
+					.error(R.drawable.ic_driver)
+					.placeholder(R.drawable.ic_driver)
+					.into(img_ViewProfileImage);
+
+		}
+
+
+
+		String brandName = in.getStringExtra("brand");
+		if (brandName==null){
+			brandName = "";
+		}
+		String modelName = in.getStringExtra("model");
+		if (modelName==null){
+			modelName = "";
+		}
+
+
+
+
 		phone_no = in.getStringExtra("phone_no");
 		LatLng source = new LatLng(latitude,longitude);
 		LatLng destination = new LatLng(op_drop_latitude,op_drop_longitude);
@@ -154,7 +186,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 			text_cancelRide.setClickable(true);
 			text_cancelRide.setEnabled(true);
 			text_cancelRide.setText("Cancel Ride");
-			textViewDetailsValue.setText(driverName+" - "+color_text+"\n"+vehicle_no);
+			textViewDetailsValue.setText(driverName+" - "+color_text+"\n"+brandName+", "+modelName+", "+vehicle_no);
 			textViewDetailsValue.setVisibility(View.VISIBLE);
 			imgCall.setVisibility(View.VISIBLE);
 		}

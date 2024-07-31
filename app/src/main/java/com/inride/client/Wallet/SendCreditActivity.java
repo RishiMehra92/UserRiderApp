@@ -297,6 +297,8 @@ public class SendCreditActivity extends BaseActivity {
     public void checkuserForSendCredit(){
         if (MyApplication.getInstance().isOnline()) {
             try {
+                String finalMobilenumber = mobileNumber.replace(" ", "");
+
                 pdLoading.setVisibility(View.VISIBLE);
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
@@ -305,7 +307,7 @@ public class SendCreditActivity extends BaseActivity {
                 params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
                 params.put("amount", ""+et_AmountAdd.getText().toString());
                 params.put("paymentNots", ""+et_Notes.getText().toString());
-                params.put("phoneNumber", mobileNumber);
+                params.put("phoneNumber", finalMobilenumber);
                 new HomeUtil().putDefaultParams(params);
                 Log.i("callGetSetting-params", "" + new JSONObject(params));
 
@@ -390,6 +392,9 @@ public class SendCreditActivity extends BaseActivity {
         if (MyApplication.getInstance().isOnline()) {
             try {
 
+                String finalMobilenumber = mobileNumber.replace(" ", "");
+
+
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
@@ -397,7 +402,7 @@ public class SendCreditActivity extends BaseActivity {
                 params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
                 params.put("amount", ""+et_AmountAdd.getText().toString());
                 params.put("paymentNots", ""+et_Notes.getText().toString());
-                params.put("phoneNumber", mobileNumber);
+                params.put("phoneNumber", finalMobilenumber);
                 new HomeUtil().putDefaultParams(params);
                 Log.i("callGetSetting-params", "" + new JSONObject(params));
 
@@ -469,6 +474,12 @@ public class SendCreditActivity extends BaseActivity {
     public void requestForMoney(){
         if (MyApplication.getInstance().isOnline()) {
             try {
+
+
+
+                String finalMobilenumber = mobileNumber.replace(" ", "");
+
+
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
@@ -476,7 +487,7 @@ public class SendCreditActivity extends BaseActivity {
                 params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
                 params.put("amount", ""+et_AmountAdd.getText().toString());
                 params.put("paymentNots", ""+et_Notes.getText().toString());
-                params.put("phoneNumber", mobileNumber);
+                params.put("phoneNumber", finalMobilenumber);
                 new HomeUtil().putDefaultParams(params);
                 Log.i("callGetSetting-params", "" + new JSONObject(params));
                 Call<UserCheckResponse> resultCall = apiInterface.requestMoney(params);

@@ -109,6 +109,9 @@ public class ScheduleRideAdapter extends RecyclerView.Adapter<ScheduleRideAdapte
                 in.putExtra("vehicle_no",m.getVehicle_no());
                 in.putExtra("color_text",m.getColor_text());
                 in.putExtra("phone_no",m.getPhone_no());
+                in.putExtra("brand",m.getBrand_text());
+                in.putExtra("model",m.getModel_text());
+                in.putExtra("dImage",m.getDriver_image());
                 context.startActivity(in);
 
             }

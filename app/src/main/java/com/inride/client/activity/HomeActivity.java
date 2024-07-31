@@ -2176,10 +2176,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         singleDateAndTimePicker.setCustomLocale(Locale.forLanguageTag("EN"));
         singleDateAndTimePicker.setDefaultDate(currentDate);
         singleDateAndTimePicker.setMinDate(currentDate);
-        SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
-                display(displayed, String.valueOf(date));
+
+
+        SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) -> display(date);
 
         singleDateAndTimePicker.addOnDateChangedListener(changeListener);
+
+
         buttonScheduleTime = SchedulebottomSheetDialog.findViewById(R.id.buttonScheduleTime);
         cancelTxtView = SchedulebottomSheetDialog.findViewById(R.id.cancelTxtView);
         if (isScheduleON){
@@ -2280,8 +2283,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         singleDateAndTimePicker.setDefaultDate(currentDateWith2Hour);
         singleDateAndTimePicker.setMinDate(currentDateWith2Hour);
         singleDateAndTimePicker.setCustomLocale(Locale.ENGLISH);
-        SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) ->
-                display(displayed, String.valueOf(date));
+        SingleDateAndTimePicker.OnDateChangedListener changeListener = (displayed, date) -> display(date);
+
         singleDateAndTimePicker.addOnDateChangedListener(changeListener);
         buttonScheduleTime = SchedulebottomSheetDialog.findViewById(R.id.buttonScheduleTime);
         cancelTxtView = SchedulebottomSheetDialog.findViewById(R.id.cancelTxtView);
@@ -2504,9 +2507,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         },5000);
     }
 
-    private void display(String toDisplay, String date) {
+    private void display(Date date) {
         // Toast.makeText(this, toDisplay, Toast.LENGTH_SHORT).show();
-        scheduleDateTime = toDisplay;
+
+        SimpleDateFormat sdf = new SimpleDateFormat("EEE dd MMM H:mm a", Locale.ENGLISH);
+          scheduleDateTime = sdf.format(date);
+      //  scheduleDateTime = toDisplay;
     }
 
 
@@ -4751,8 +4757,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         String inputDateString = dateTime;
         // Define input and output date formats
-        SimpleDateFormat inputDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-        SimpleDateFormat outputDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault());
+        SimpleDateFormat inputDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH);
+        SimpleDateFormat outputDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ENGLISH);
         outputDateFormat.setTimeZone(TimeZone.getTimeZone("UTC")); // Set output timezone to UTC
 
         try {

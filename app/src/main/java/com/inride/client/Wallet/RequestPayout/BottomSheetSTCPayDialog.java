@@ -68,7 +68,12 @@ public class BottomSheetSTCPayDialog extends BottomSheetDialogFragment   {
     public View onCreateView(LayoutInflater inflater, @Nullable
                                                       ViewGroup container, @Nullable Bundle savedInstanceState)
     {
-        getDialog().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+
+        if (getDialog() != null && getDialog().getWindow() != null) {
+            getDialog().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+
+
 
         BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(mContext,R.style.SheetDialog);
 
@@ -198,7 +203,7 @@ public class BottomSheetSTCPayDialog extends BottomSheetDialogFragment   {
     }
 
     private void setupFullHeight(BottomSheetDialog bottomSheetDialog) {
-        FrameLayout bottomSheet = (FrameLayout) bottomSheetDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+      /*  FrameLayout bottomSheet = (FrameLayout) bottomSheetDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
         BottomSheetBehavior behavior = BottomSheetBehavior.from(bottomSheet);
         ViewGroup.LayoutParams layoutParams = bottomSheet.getLayoutParams();
 
@@ -208,6 +213,19 @@ public class BottomSheetSTCPayDialog extends BottomSheetDialogFragment   {
         }
         bottomSheet.setLayoutParams(layoutParams);
         behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+
+*/
+        FrameLayout bottomSheet = bottomSheetDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+        if (bottomSheet != null) {
+            BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
+            ViewGroup.LayoutParams layoutParams = bottomSheet.getLayoutParams();
+            layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT;
+            bottomSheet.setLayoutParams(layoutParams);
+            behavior.setPeekHeight(BottomSheetBehavior.PEEK_HEIGHT_AUTO);
+            behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+        }
+
+
     }
 
     private int getWindowHeight() {

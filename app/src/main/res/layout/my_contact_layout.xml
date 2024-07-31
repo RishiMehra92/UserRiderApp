@@ -40,7 +40,7 @@
                 android:text="@string/transfer_to_unsaved_number"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
-                android:textColor="@color/black"
+                android:textColor="@color/blue_new"
                 android:layoutDirection="locale"
                 android:textDirection="anyRtl"
                 android:textSize="@dimen/_14sdp"/>
