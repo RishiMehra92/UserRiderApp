@@ -593,7 +593,6 @@
                                             android:layout_gravity="center_vertical"
                                             android:layout_marginStart="10dp"
                                             android:background="@drawable/ic_calendar"
-                                            android:backgroundTint="@color/green"
                                             android:padding="8dp"
                                             android:scaleType="centerInside" />
                                         <TextView

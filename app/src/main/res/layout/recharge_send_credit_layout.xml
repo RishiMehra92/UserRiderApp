@@ -68,14 +68,15 @@
                                 android:layout_marginTop="@dimen/_10sdp"
                                 android:layout_below="@+id/tvEnterAmount"
                                 android:textColor="@color/payment_sdk_hint_font_color"
-                                android:textSize="30dp"
-                                android:fontFamily="@font/ubermovetextlight"
+                                android:textSize="14dp"
+                                android:fontFamily="@font/ubermovetextbold"
                                 android:textStyle="bold" />
+
 
                             <EditText
                                 android:id="@+id/et_payAmount"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
+                                android:layout_height="55dp"
                                 android:background="@null"
                                 android:fontFamily="@font/ubermovetextbold"
                                 android:layout_marginStart="@dimen/_10sdp"
@@ -84,16 +85,14 @@
                                 android:layout_marginTop="@dimen/_40sdp"
                                 android:inputType="number"
                                 android:maxLength="3"
+                                android:gravity="center_vertical"
                                 android:maxLines="1"
                                 android:textCursorDrawable="@drawable/cursor_black"
                                 android:singleLine="true"
                                 android:textColor="@color/black"
                                 android:textColorHint="@color/payment_sdk_hint_font_color"
-                                android:textSize="30dp"
+                                android:textSize="40dp"
                                 android:textStyle="bold" />
-
-
-
 
 
                         </RelativeLayout>
@@ -168,6 +167,8 @@
                             android:paddingStart="@dimen/_15sdp"
                             android:visibility="visible"
                             android:singleLine="true"
+                            android:layout_marginStart="@dimen/_10sdp"
+                            android:layout_marginEnd="@dimen/_10sdp"
                             android:textColor="@color/black"
                             android:textColorHint="@color/greyText"
                             android:textCursorDrawable="@drawable/cursor_black"

@@ -44,6 +44,8 @@ import com.inride.client.Models.RideResponse.LastRide;
 import com.inride.client.Models.RideResponse.RideStatusResponse;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
+import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
+import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.ChooseLoginActivity;
 import com.inride.client.activity.HomeActivity;
@@ -297,6 +299,10 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				} else if (PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() == flag){
 					notificationIntent = new Intent(context, SplashScreenActivity.class);
+				}else if (PushFlags.REQUESTED_MOENY.getOrdinal() == flag){
+					notificationIntent = new Intent(context, PayoutHistoryActivity.class);
+				}else if (PushFlags.RECEIVED_MOENY.getOrdinal() == flag){
+					notificationIntent = new Intent(context, WalletBalanceActivity.class);
 				}else {
 					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				}

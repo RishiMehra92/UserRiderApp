@@ -133,7 +133,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		tvToolbarTitle.setText(pickup_time);
 
 
-		textViewEndRideDriverName.setText("InRide("+status+") - "+fare+" "+Preferences.get(mContext,Preferences.CURRENCY));
+		textViewEndRideDriverName.setText(vehical_type+" "+"("+status+") - "+fare+" "+Preferences.get(mContext,Preferences.CURRENCY));
 
 		if(status.equals("Ride Scheduled")){
  			text_cancelRide.setClickable(true);

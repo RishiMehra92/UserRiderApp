@@ -1611,6 +1611,24 @@
 
     <string name="please_ensure_your_message">Please ensure your message is loud and clear, and it should not exceed more than 2 minutes</string>
     <string name="transfer_to_unsaved_number">Transfer to unsaved number</string>
+    <string name="contact_list">Contact List</string>
+    <string name="add_notes">Add Note</string>
+    <string name="transfer_someone">Transfer Someone</string>
+    <string name="withdrawal_history">Withdrawal History</string>
+    <string name="sent_credits">Sent Credits</string>
+    <string name="received_from">Received From</string>
+    <string name="send_too">Sent To</string>
+    <string name="request_to">Request To</string>
+    <string name="request_from">Request From</string>
+    <string name="pending_txt">Pending</string>
+    <string name="timeout">Timeout</string>
+    <string name="approved">Approved</string>
+    <string name="instagram">Instagram</string>
+    <string name="twitter">Twitter</string>
+    <string name="facebook">Facebook</string>
+    <string name="your_schedule_ride_has_been_confirmed">Your schedule ride has been confirmed</string>
+    <string name="okay_got_it">Okay got it</string>
+    <string name="manage_this_ride">Manage this ride</string>
 
 
 </resources>

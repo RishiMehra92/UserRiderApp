@@ -254,15 +254,16 @@
 
 
                         <TextView
-                            android:layout_width="wrap_content"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
+                            android:gravity="start"
                             android:paddingEnd="12dp"
                             android:fontFamily="@font/ubermovetextregular"
                             android:layout_marginStart="@dimen/_12sdp"
                             android:paddingTop="7dp"
                             android:paddingBottom="7dp"
-                            android:text="Instagram"
+                            android:text="@string/instagram"
                             android:textColor="@color/black"
                             android:textSize="@dimen/_16sdp" />
 
@@ -309,7 +310,7 @@
                             android:layout_marginStart="@dimen/_12sdp"
                             android:paddingTop="7dp"
                             android:paddingBottom="7dp"
-                            android:text="Twitter"
+                            android:text="@string/twitter"
                             android:textColor="@color/black"
                             android:textSize="@dimen/_16sdp" />
                     </LinearLayout>
@@ -349,7 +350,7 @@
                             android:layout_marginStart="@dimen/_12sdp"
                             android:paddingTop="7dp"
                             android:paddingBottom="7dp"
-                            android:text="Facebook"
+                            android:text="@string/facebook"
                             android:textColor="@color/black"
                             android:textSize="@dimen/_16sdp" />
                     </LinearLayout>

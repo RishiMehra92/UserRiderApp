@@ -581,7 +581,7 @@
                                     android:layout_width="@dimen/_15sdp"
                                     android:layout_height="@dimen/_15sdp"
                                     android:layout_marginStart="@dimen/_5sdp"
-                                    android:background="@drawable/ic_now_new">
+                                    android:background="@drawable/ic_calendar">
                                 </ImageView>
                                 <LinearLayout
                                     android:id="@+id/ll_now_findD_schedule"

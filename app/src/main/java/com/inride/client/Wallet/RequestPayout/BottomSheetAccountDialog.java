@@ -5,6 +5,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -35,6 +36,7 @@ import com.inride.client.retrofit.Constants;
 import org.json.JSONObject;
 
 import java.util.HashMap;
+import java.util.Locale;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -102,7 +104,22 @@ public class BottomSheetAccountDialog extends BottomSheetDialogFragment   {
             }
         });
 
+        ChangeLang();
+
         return v;
+    }
+
+
+    public void ChangeLang(){
+
+        String languageToLoad  = Preferences.get(mContext,Preferences.KEY_LANGUAGE);
+        // your language
+        Locale locale = new Locale(languageToLoad);
+        Locale.setDefault(locale);
+        Configuration config = new Configuration();
+        config.locale = locale;
+        mContext.getResources().updateConfiguration(config,
+                mContext.getResources().getDisplayMetrics());
     }
 
     public void callPayoutApi(EditText etAccountName,EditText etIban){

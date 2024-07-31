@@ -525,9 +525,18 @@
                                     android:layout_width="30dp"
                                     android:layout_height="30dp"
                                     android:checked="true"
+                                    android:visibility="gone"
                                     android:layout_alignParentEnd="true"
                                     android:layout_centerVertical="true"
                                     android:scaleType="centerInside" />
+
+                                <ImageView
+                                    android:id="@+id/imgCardPay"
+                                    android:layout_alignParentEnd="true"
+                                    android:layout_width="30dp"
+                                    android:background="@drawable/ic_selected_radio"
+                                    android:layout_centerVertical="true"
+                                    android:layout_height="30dp"/>
 
 
                             </RelativeLayout>
@@ -737,7 +746,7 @@
                             android:layout_width="25dp"
                             android:layout_height="22dp"
                             android:layout_gravity="center_vertical"
-                            android:background="@drawable/icon_cash"
+                            android:background="@drawable/transferhistory"
                             android:scaleType="centerInside" />
 
                         <TextView
@@ -750,7 +759,7 @@
                             android:layoutDirection="locale"
                             android:maxLines="1"
                             android:singleLine="true"
-                            android:text="Withdrawal History"
+                            android:text="@string/withdrawal_history"
                             android:textColor="@color/black"
                             android:textSize="18dp" />
 
@@ -789,7 +798,7 @@
                         android:fontFamily="@font/ubermovetextbold"
                         android:layoutDirection="locale"
                         android:padding="2dp"
-                        android:text="Transfer Someone"
+                        android:text="@string/transfer_someone"
                         android:textColor="@color/black"
                         android:textDirection="locale"
                         android:textSize="18dp" />
@@ -917,7 +926,7 @@
                             android:layout_width="25dp"
                             android:layout_height="25dp"
                             android:layout_gravity="center_vertical"
-                            android:background="@drawable/icon_cash"
+                            android:background="@drawable/transferhistory"
                             android:scaleType="centerInside" />
 
                         <TextView

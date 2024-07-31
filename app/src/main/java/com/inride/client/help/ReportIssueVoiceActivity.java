@@ -365,7 +365,8 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
 
             //new HomeUtil().putDefaultParams(params);
             Log.i("callDriverProfile-Prams", "" + new JSONObject(params));
-            String url = "https://payout.in-ride.com/audio/upload_img_to_s3";
+          //  String url = "https://payout.in-ride.com/audio/upload_img_to_s3";
+            String url = "https://payout.qbglobal.co/audio/upload_img_to_s3";
             Call<JsonObject> resultCall = apiInterface.uploadVoiceNote(url,params,part);
             resultCall.enqueue(new Callback<JsonObject>() {
                 @Override

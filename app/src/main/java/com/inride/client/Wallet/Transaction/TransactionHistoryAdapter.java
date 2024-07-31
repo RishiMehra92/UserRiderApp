@@ -127,22 +127,22 @@ public class TransactionHistoryAdapter extends RecyclerView.Adapter<RecyclerView
 			holder.llButtonView.setVisibility(View.GONE);
 			holder.tvStatus.setVisibility(View.GONE);
 			if (userID.equals(payoutList.getReceiverId().toString())){
-				holder.tvPaymentRequest.setText("Received From");
+				holder.tvPaymentRequest.setText(R.string.received_from);
 				holder.tvName.setText(payoutList.getSender_name());
 				holder.tvMobile.setText(payoutList.getSender_no());
 			}else{
-				holder.tvPaymentRequest.setText("Send To");
+				holder.tvPaymentRequest.setText(R.string.send_too);
 				holder.tvName.setText(payoutList.getReceiver_name());
 				holder.tvMobile.setText(payoutList.getReceiver_no());
 			}
 		}else{
 
 			if (userID.equals(payoutList.getSenderId().toString())){
-				holder.tvPaymentRequest.setText("Sent To");
+				holder.tvPaymentRequest.setText(R.string.request_to);
 				holder.tvName.setText(payoutList.getReceiver_name());
 				holder.tvMobile.setText(payoutList.getReceiver_no());
 			}else{
-				holder.tvPaymentRequest.setText("Request From");
+				holder.tvPaymentRequest.setText(R.string.request_from);
 				holder.tvName.setText(payoutList.getSender_name());
 				holder.tvMobile.setText(payoutList.getSender_no());
 			}
@@ -155,18 +155,18 @@ public class TransactionHistoryAdapter extends RecyclerView.Adapter<RecyclerView
 				}else{
 					holder.llButtonView.setVisibility(View.VISIBLE);
 				}
-				holder.tvStatus.setText("Pending");
+				holder.tvStatus.setText(R.string.pending_txt);
 
 
 			} else if (payoutList.getTnxStatus()==2) {
 				holder.llButtonView.setVisibility(View.GONE);
-				holder.tvStatus.setText("Rejected");
+				holder.tvStatus.setText(R.string.reject);
 			}else if (payoutList.getTnxStatus()==3) {
 				holder.llButtonView.setVisibility(View.GONE);
-				holder.tvStatus.setText("Timeout");
+				holder.tvStatus.setText(R.string.timeout);
 			}else if (payoutList.getTnxStatus()==4) {
 				holder.llButtonView.setVisibility(View.GONE);
-				holder.tvStatus.setText("Approved");
+				holder.tvStatus.setText(R.string.approved);
 			}
 
 

@@ -53,7 +53,7 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:singleLine="true"
-                        android:text="Sent Credits"
+                        android:text="@string/sent_credits"
                         android:fontFamily="@font/ubermovetextbold"
                         android:textColor="@color/mylocationcolor"
                         android:textSize="@dimen/_14sdp"

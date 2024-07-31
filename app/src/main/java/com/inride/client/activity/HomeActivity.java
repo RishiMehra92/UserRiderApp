@@ -2024,7 +2024,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             context.startActivity(intent);
         } else {
             // Twitter app is not installed, open profile in browser
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://twitter.com/" + twitterUsername));
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(twitterUsername));
             context.startActivity(intent);
         }
     }
@@ -6571,7 +6571,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             updateDriverMarker();
         }else{
 
-            buttonConfirmSchedule.setText("Schedule" + " " + name);
+            buttonConfirmSchedule.setText(getResources().getString(R.string.Now) + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
             llPromoCode.setVisibility(View.GONE);
             updateDriverMarker();

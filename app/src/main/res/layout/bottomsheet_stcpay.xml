@@ -36,28 +36,27 @@
                         <RelativeLayout
                             android:id="@+id/rr_etAmount"
                             android:layout_width="wrap_content"
-                            android:layout_gravity="center"
-                            android:gravity="center"
                             android:layout_height="wrap_content">
 
                             <TextView
                                 android:layoutDirection="locale"
                                 android:id="@+id/tvEnterAmount"
                                 android:layout_centerHorizontal="true"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
+                                android:gravity="center"
                                 android:layout_height="wrap_content"
                                 android:text="@string/confirm_stc_pay"
                                 android:textColor="@color/grey_black"
                                 android:textSize="20dp"
-                                android:fontFamily="@font/ubermovetextsemibold"
-                                android:textStyle="bold" />
+                                android:fontFamily="@font/ubermovetextsemibold"/>
 
 
                             <EditText
                                 android:id="@+id/etStcnumber"
-                                android:layout_width="wrap_content"
+                                android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:background="@null"
+                                android:gravity="center"
                                 android:fontFamily="@font/ubermovetextmedium"
                                 android:layout_marginStart="@dimen/_10sdp"
                                 android:hint="05132435435"
@@ -118,6 +117,7 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/white"
         android:layout_alignParentBottom="true"
         >
         <LinearLayout

@@ -1446,9 +1446,27 @@
     <string name="voice_ticket">Voice Ticket</string>
     <string name="stop">Stop</string>
     <string name="get_help_with_ride">Get help with ride</string>
-    <string name="transfer_to_unsaved_number">Transfer to unsaved number</string>
+    <string name="transfer_to_unsaved_number">إرسال رصيد لرقم غير مسجل</string>
     <string name="discount">تخفيض</string>
-
+    <string name="send_request">إرسال العرض</string>
+    <string name="contact_list">قائمة جهات الاتصال</string>
+    <string name="add_notes">إضافة ملاحظة</string>
+    <string name="transfer_someone">إرسال لشخص</string>
+    <string name="withdrawal_history">سجل التحويلات</string>
+    <string name="sent_credits">الرصيد المرسل</string>
+    <string name="received_from">مِن</string>
+    <string name="send_too">تم الإرسال إلى</string>
+    <string name="request_to">طلب إلى</string>
+    <string name="request_from">طلب من</string>
+    <string name="pending_txt">جاري المعالجة</string>
+    <string name="timeout">تعطيل مؤقت</string>
+    <string name="approved">مقبول</string>
+    <string name="instagram">انستغرام</string>
+    <string name="twitter">تويتر</string>
+    <string name="facebook">فيسبوك</string>
+    <string name="your_schedule_ride_has_been_confirmed">تم تأكيد جدولة رحلتك</string>
+    <string name="okay_got_it">تم</string>
+    <string name="manage_this_ride">تعديل الرحلة</string>
 
 </resources>
 
