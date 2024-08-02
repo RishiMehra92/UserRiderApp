@@ -62,6 +62,7 @@ import com.inride.client.Models.verifyOTP.LastEngagementInfo;
 import com.inride.client.Models.verifyOTP.LastRide;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
+import com.inride.client.Models.verifyOTP.PromoSetting;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.Models.verifyOTP.SESSION_TEXT;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
@@ -513,6 +514,15 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                         Preferences.save(mContext, Preferences.KEY_MORE_OFFER, "");
                                     }
 
+                                    if (response.body().getData().getPromo_code_setting() != null) {
+                                        PromoSetting promoSetting = response.body().getData().getPromo_code_setting();
+                                        String mPromoSetting = gson.toJson(promoSetting);
+                                        Log.i("mPromoSetting-", mPromoSetting);
+                                        Preferences.save(mContext, Preferences.KEY_PROMO_SETTING, mPromoSetting);
+                                    } else {
+                                        Preferences.save(mContext, Preferences.KEY_PROMO_SETTING, "");
+                                    }
+
 
                                     if (response.body().getData().getReverseApiPriority() != null) {
                                         ArrayList<ReverseApiPriority> reversePriorities = new ArrayList<>();
@@ -621,6 +631,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                             Preferences.save(mContext, Preferences.GOTO_URL, "");
                                             Preferences.save(mContext, Preferences.POPUP_URL, "");
                                         }
+
 
 
                                         Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "");

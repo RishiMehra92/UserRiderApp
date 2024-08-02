@@ -356,7 +356,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             driverEta = getIntent().getStringExtra("driver_eta_time");
             mainFare = getIntent().getStringExtra("mainFare");
             promo_to_apply =  getIntent().getStringExtra("promo_to_apply");
-            promo_applied =  getIntent().getStringExtra("promo_applied");
+            if(getIntent().getStringExtra("promo_applied") != null){
+                promo_applied =  getIntent().getStringExtra("promo_applied");
+            }
 
             if(getIntent().getStringExtra("bidding_structure") != null && !getIntent().getStringExtra("bidding_structure").equals("")){
                 bidding_structure = getIntent().getStringExtra("bidding_structure");

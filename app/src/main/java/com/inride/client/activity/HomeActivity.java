@@ -149,7 +149,9 @@ import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.searchSelf.SelfServerSearchModel;
 import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.Models.settingModel.SideMenu;
+import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
+import com.inride.client.Models.verifyOTP.PromoSetting;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.NewSchedule.ScheduleNewModel;
 import com.inride.client.Promotion.PromotionActivity;
@@ -386,6 +388,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ApiResponseFlags manageState = ApiResponseFlags.HOME_INITIAL;
     int appliedPromo = 0;
     TextView tvEnterCode;
+
+    TextView btnApplyPromoCodeTop;
+    TextView tvCouponCodeDesc,tvCouponCodeTitle;
+    ImageView imgPromoIcon;
+
     boolean isErrorShow = true;
     public int getStatusBarHeight() {
         int result = 0;
@@ -722,6 +729,56 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         RR_Loader = findViewById(R.id.RR_Loader);
         tvEnterCode = findViewById(R.id.tvEnterCode);
 
+        btnApplyPromoCodeTop = findViewById(R.id.btnApplyPromoCodeTop);
+        tvCouponCodeDesc = findViewById(R.id.tvCouponCodeDesc);
+        tvCouponCodeTitle = findViewById(R.id.tvCouponCodeTitle);
+        imgPromoIcon = findViewById(R.id.imgPromoIcon);
+        relativeCouponCode = findViewById(R.id.relativeLayoutPoolInfoBarConfirm);
+
+        if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
+            Gson gsonpromo = new GsonBuilder().create();
+            PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
+            }.getType());
+
+            if(promoSetting.getPromo_id() != 0){
+                relativeCouponCode.setVisibility(View.VISIBLE);
+
+                tvCouponCodeTitle.setText(promoSetting.getPromo_title());
+                tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
+                if(promoSetting.getPromo_icon() != null && !promoSetting.getPromo_icon().equals("")){
+                    Picasso.get().load(promoSetting.getPromo_icon()).into(imgPromoIcon);
+                }else{
+                    Picasso.get().load(R.drawable.circle_blue).into(imgPromoIcon);
+                }
+                tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
+            }else{
+                relativeCouponCode.setVisibility(View.GONE);
+            }
+        }else{
+            relativeCouponCode.setVisibility(View.GONE);
+        }
+
+        btnApplyPromoCodeTop.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
+                    Gson gsonpromo = new GsonBuilder().create();
+                    PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
+                    }.getType());
+                    appliedPromo = promoSetting.getPromo_id();
+                    callApiGetRegionFare();
+                    Log.e("dsffs",appliedPromo+"");
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            relativeCouponCode.setVisibility(View.GONE);
+                            tvEnterCode.setText(mContext.getString(R.string.coupon_applied_new));
+                        }
+                    },500);
+                }
+            }
+        });
+
 
         ll_instagram= findViewById(R.id.ll_instagram);
         ll_twitter= findViewById(R.id.ll_twitter);
@@ -787,7 +844,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
         vvCouponCodeConfirm = findViewById(R.id.vvCouponCodeConfirm);
-        relativeCouponCode = findViewById(R.id.relativeLayoutPoolInfoBarConfirm);
         imgDestinationBack = findViewById(R.id.imgDestinationBack);
         imgDestinationRight = findViewById(R.id.imgDestinationRight);
         slidingLayoutConfirm = findViewById(R.id.slidingLayoutConfirm);
@@ -7344,6 +7400,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 JSONObject jsonObject = jObj.getJSONObject("data");
                                 appliedPromo = jsonObject.getInt("applied_promo_id");
                                 tvEnterCode.setText(mContext.getString(R.string.coupon_applied_new));
+                                relativeCouponCode.setVisibility(View.GONE);
                                 tvError.setTextColor(mContext.getColor(R.color.green));
                                 tvError.setVisibility(View.VISIBLE);
                                 tvError.setText(jObj.getString("message"));

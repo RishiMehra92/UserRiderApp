@@ -85,6 +85,7 @@ public class Preferences {
 
 
     public static String KEY_SESSION_TEXT = "KEY_SESSION_TEXT";
+    public static String KEY_PROMO_SETTING = "KEY_PROMO_SETTING";
     public static String KEY_MORE_OFFER = "KEY_MORE_OFFER";
     public static String KEY_CUSTOMER_LOCATION_TIMER = "KEY_CUSTOMER_LOCATION_TIMER";
     public static String KEY_BLACKLIST_API = "KEY_BLACKLIST_API";

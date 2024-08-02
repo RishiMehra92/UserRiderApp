@@ -182,6 +182,11 @@ public class Datum {
     private String payout_error_message_low_wallet;
 
 
+    @SerializedName("promo_code_setting")
+    @Expose
+    private PromoSetting promo_code_setting;
+
+
     public int getMin_payout_amount() {
         return min_payout_amount;
     }
@@ -412,5 +417,13 @@ public class Datum {
 
     public void setIs_socket(Boolean is_socket) {
         this.is_socket = is_socket;
+    }
+
+    public PromoSetting getPromo_code_setting() {
+        return promo_code_setting;
+    }
+
+    public void setPromo_code_setting(PromoSetting promo_code_setting) {
+        this.promo_code_setting = promo_code_setting;
     }
 }

@@ -743,8 +743,8 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="25dp"
-                            android:layout_height="22dp"
+                            android:layout_width="22dp"
+                            android:layout_height="25dp"
                             android:layout_gravity="center_vertical"
                             android:background="@drawable/transferhistory"
                             android:scaleType="centerInside" />
@@ -923,7 +923,7 @@
                         android:orientation="horizontal">
 
                         <ImageView
-                            android:layout_width="25dp"
+                            android:layout_width="22dp"
                             android:layout_height="25dp"
                             android:layout_gravity="center_vertical"
                             android:background="@drawable/transferhistory"
