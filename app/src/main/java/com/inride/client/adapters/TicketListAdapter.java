@@ -49,7 +49,15 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
         holder.tvDescription.setText("Description :");
         holder.tvEngagmentId.setText("ID:");
         holder.subject.setText(userDataDataList.getSubject());
-        holder.description.setText(userDataDataList.getDescription());
+
+        if(userDataDataList.getDescription().contains("https://")){
+            holder.description.setText(context.getString(R.string.voice_ticket));
+
+        }else{
+            holder.description.setText(userDataDataList.getDescription());
+
+        }
+
         //holder.engagmentId.setText(String.valueOf(userDataDataList.getEngagementId()));
         holder.engagmentId.setText(String.valueOf(DateOperations.convertDateViaFormatTZ(userDataDataList.getCreatedAt())));
 

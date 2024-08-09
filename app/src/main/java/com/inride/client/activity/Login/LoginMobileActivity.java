@@ -448,13 +448,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
                             }else{
                                 apiGenerateLoginOtp(LoginMobileActivity.this, phoneNumber, getCountryCodeSelected(),phoneNumberOnly,mobNumber);
                             }
-
-
-
-
                         }
-
-
                     }
                 }
             }

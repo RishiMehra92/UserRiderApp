@@ -735,28 +735,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         imgPromoIcon = findViewById(R.id.imgPromoIcon);
         relativeCouponCode = findViewById(R.id.relativeLayoutPoolInfoBarConfirm);
 
-        if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
-            Gson gsonpromo = new GsonBuilder().create();
-            PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
-            }.getType());
-
-            if(promoSetting.getPromo_id() != 0){
-                relativeCouponCode.setVisibility(View.VISIBLE);
-
-                tvCouponCodeTitle.setText(promoSetting.getPromo_title());
-                tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
-                if(promoSetting.getPromo_icon() != null && !promoSetting.getPromo_icon().equals("")){
-                    Picasso.get().load(promoSetting.getPromo_icon()).into(imgPromoIcon);
-                }else{
-                    Picasso.get().load(R.drawable.circle_blue).into(imgPromoIcon);
-                }
-                tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
-            }else{
-                relativeCouponCode.setVisibility(View.GONE);
-            }
-        }else{
-            relativeCouponCode.setVisibility(View.GONE);
-        }
+        checkPromoAppliedStrip();
 
         btnApplyPromoCodeTop.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -766,6 +745,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
                     }.getType());
                     appliedPromo = promoSetting.getPromo_id();
+                    showFireAnimation();
                     callApiGetRegionFare();
                     Log.e("dsffs",appliedPromo+"");
                     new Handler().postDelayed(new Runnable() {
@@ -2682,6 +2662,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     // Open Find a Driver Layout
     public void openFindADriverScreen() {
+
+        checkPromoAppliedStrip();
+
         isFromDriver = true;
         if (isScheduleON){
             ll_now_findD_schedule.setVisibility(View.GONE);
@@ -2835,6 +2818,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void whereToInitialScreen() {
         //amnchange
         fromDriver= false;
+        appliedPromo = 0;
         whereToLayout.setVisibility(View.VISIBLE);
         menuImgView.setVisibility(View.VISIBLE);
         txt_main_heading.setVisibility(View.VISIBLE);
@@ -4945,9 +4929,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("requestType", "SEARCH");
                 params.put("op_drop_longitude", currentLongitude + "");
                 params.put("longitude", currentLongitude + "");
-                if (isScheduleON){
-                    params.put("start_date",scheduleDateTimeFormate);
-                }
+
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-callApiWhereToNearMe", "" + new JSONObject(params));
 
@@ -5079,9 +5061,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("requestType", "LOOP");
                 params.put("op_drop_longitude", currentLongitude + "");
                 params.put("longitude", currentLongitude + "");
-                if (isScheduleON){
-                    params.put("start_date",scheduleDateTimeFormate);
-                }
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-callApiWhereToNearMeLoop", "" + new JSONObject(params));
 
@@ -5247,13 +5226,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
-                if(appliedPromo != 0){
-                    params.put("promo_to_apply", appliedPromo+"");
-                }else{
-                    params.put("promo_to_apply", "-1");
-                }
+
                 if (isScheduleON){
                     params.put("start_date",scheduleDateTimeFormate);
+                    params.put("promo_to_apply", "-1");
+                    params.put("promo_applied", "0");
+                }else{
+                    if(appliedPromo != 0){
+                        params.put("promo_to_apply", appliedPromo+"");
+                        params.put("promo_applied", "1");
+                    }else{
+                        params.put("promo_to_apply", "-1");
+                        params.put("promo_applied", "0");
+                    }
                 }
 
                 params.put("op_drop_longitude", destinationLongitude + "");
@@ -5551,13 +5536,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
+
                 if (isScheduleON){
                     params.put("start_date",scheduleDateTimeFormate);
-                }
-                if(appliedPromo != 0){
-                    params.put("promo_to_apply", appliedPromo+"");
-                }else{
                     params.put("promo_to_apply", "-1");
+                    params.put("promo_applied", "0");
+                }else{
+                    if(appliedPromo != 0){
+                        params.put("promo_to_apply", appliedPromo+"");
+                        params.put("promo_applied", "1");
+                    }else{
+                        params.put("promo_to_apply", "-1");
+                        params.put("promo_applied", "0");
+                    }
                 }
 
                 params.put("op_drop_longitude", destinationLongitude + "");
@@ -5866,13 +5857,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("requestType", "LOOP");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
+
                 if (isScheduleON){
                     params.put("start_date",scheduleDateTimeFormate);
-                }
-                if(appliedPromo != 0){
-                    params.put("promo_to_apply", appliedPromo+"");
-                }else{
                     params.put("promo_to_apply", "-1");
+                    params.put("promo_applied", "0");
+                }else{
+                    if(appliedPromo != 0){
+                        params.put("promo_to_apply", appliedPromo+"");
+                        params.put("promo_applied", "1");
+                    }else{
+                        params.put("promo_to_apply", "-1");
+                        params.put("promo_applied", "0");
+                    }
                 }
 
                 new HomeUtil().putDefaultParams(params);
@@ -6620,7 +6617,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (25f*2), paint);
         }else{
             canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (25f*2), paint);
-
         }
         return bmpText;
     }
@@ -6630,16 +6626,50 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             buttonConfirmRequest.setText(getResources().getString(R.string.select) + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
             llPromoCode.setVisibility(View.VISIBLE);
+            checkPromoAppliedStrip();
             updateDriverMarker();
         }else{
 
             buttonConfirmSchedule.setText(getResources().getString(R.string.Now) + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
             llPromoCode.setVisibility(View.GONE);
+            relativeCouponCode.setVisibility(View.GONE);
             updateDriverMarker();
 
         }
 
+    }
+
+    private void checkPromoAppliedStrip(){
+        if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
+            Gson gsonpromo = new GsonBuilder().create();
+            PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
+            }.getType());
+
+            if(promoSetting.getPromo_id() != 0){
+                appliedPromo = 0;
+                relativeCouponCode.setVisibility(View.VISIBLE);
+                tvEnterCode.setText(mContext.getString(R.string.enter_code));
+                tvCouponCodeTitle.setText(promoSetting.getPromo_title());
+                tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
+                if(promoSetting.getPromo_icon() != null && !promoSetting.getPromo_icon().equals("")){
+                    Picasso.get().
+                            load(promoSetting.getPromo_icon())
+                            .placeholder(R.drawable.discount)
+                            .into(imgPromoIcon);
+                }else{
+                    Picasso.get().
+                            load(R.drawable.discount)
+                            .placeholder(R.drawable.discount)
+                            .into(imgPromoIcon);
+                }
+                tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
+            }else{
+                relativeCouponCode.setVisibility(View.GONE);
+            }
+        }else{
+            relativeCouponCode.setVisibility(View.GONE);
+        }
     }
 
     /////////************** Place Picker ******************//////////////

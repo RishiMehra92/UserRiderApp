@@ -170,7 +170,7 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		if(status.equals("Ride Scheduled")){
  			text_cancelRide.setClickable(true);
 			text_cancelRide.setEnabled(true);
-			text_cancelRide.setText("Cancel Ride");
+			text_cancelRide.setText(mContext.getString(R.string.cancel_ride));
 			text_cancelRide.setTextColor(getResources().getColor(R.color.theme_red_color));
 			textViewDetailsValue.setVisibility(View.VISIBLE);
 			imgCall.setVisibility(View.GONE);
@@ -185,8 +185,8 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 		else{
 			text_cancelRide.setClickable(true);
 			text_cancelRide.setEnabled(true);
-			text_cancelRide.setText("Cancel Ride");
-			textViewDetailsValue.setText(driverName+" - "+color_text+"\n"+brandName+", "+modelName+", "+vehicle_no);
+			text_cancelRide.setText(mContext.getString(R.string.cancel_ride));
+			textViewDetailsValue.setText(driverName+" - "+modelName+"\n"+brandName+", "+color_text+", "+vehicle_no);
 			textViewDetailsValue.setVisibility(View.VISIBLE);
 			imgCall.setVisibility(View.VISIBLE);
 		}

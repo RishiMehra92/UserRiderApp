@@ -1398,8 +1398,8 @@
     <string name="updated_wallet_balance">"Updated wallet balance : "</string>
     <string name="provided_by">مُقدم من :</string>
     <string name="payfail">عملية الدفع فشلت</string>
-    <string name="we_re_finding_your_nearest_driver">We\'re finding your nearest driver.</string>
-    <string name="are_you_sure_you_want_to_cancel">Are you sure you want to cancel?</string>
+    <string name="we_re_finding_your_nearest_driver">نحن نبحث عن أقرب سائق لك.</string>
+    <string name="are_you_sure_you_want_to_cancel">هل أنت متأكد أنك تريد إلغاء رحلتك ؟</string>
     <string name="update">Update</string>
     <string name="if_your_wallet_have_sufficient_balance_it_will_be_charged_first">إذا كان في محفظتك رصيد كافٍ ، سيتم تحصيلها أولاً</string>
     <string name="fare_adjustable">الأجراء قابلة للتعديل</string>
@@ -1467,6 +1467,8 @@
     <string name="your_schedule_ride_has_been_confirmed">تم تأكيد جدولة رحلتك</string>
     <string name="okay_got_it">تم</string>
     <string name="manage_this_ride">تعديل الرحلة</string>
+    <string name="no_keep_ride">لا، استمر بالرحلة</string>
+    <string name="yes_cancel">نعم، قم بالإلغاء</string>
 
 </resources>
 

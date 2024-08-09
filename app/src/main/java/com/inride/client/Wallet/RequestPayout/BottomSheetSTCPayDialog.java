@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.telephony.PhoneNumberFormattingTextWatcher;
 import android.text.Editable;
@@ -14,6 +15,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -177,12 +179,7 @@ public class BottomSheetSTCPayDialog extends BottomSheetDialogFragment   {
                 Log.d("promoresponse",response.body().toString());
                 try{
                     JSONObject jObj = new JSONObject(response.body().toString());
-                    Toast.makeText(mContext, ""+jObj.getString("message"), Toast.LENGTH_SHORT).show();
-                    dismiss();
-                    Intent in = new Intent(mContext, PayoutHistoryActivity.class);
-                    startActivity(in);
-                    activity.finish();
-
+                    displyErrorDialog(jObj.getString("message"));
                 }catch (Exception e){
                     Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
                     e.printStackTrace();
@@ -251,4 +248,40 @@ public class BottomSheetSTCPayDialog extends BottomSheetDialogFragment   {
         return  dialog;
 
     }
+
+    public void displyErrorDialog(String msg) {
+        final Dialog dialog = new Dialog(mContext);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_issue);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView tvHeading = dialog.findViewById(R.id.txtHeading11);
+        TextView tvMsg = dialog.findViewById(R.id.tvMsg11);
+        TextView btnOk = dialog.findViewById(R.id.btnOk);
+        TextView btnSendinvite = dialog.findViewById(R.id.btnSendinvite);
+        tvMsg.setText(msg);
+        btnSendinvite.setVisibility(View.GONE);
+
+        btnOk.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dismiss();
+                dialog.dismiss();
+                Intent in = new Intent(mContext, PayoutHistoryActivity.class);
+                startActivity(in);
+                activity.finish();
+            }
+        });
+
+        // Adjust dialog window size
+        WindowManager.LayoutParams layoutParams = new WindowManager.LayoutParams();
+        Window window = dialog.getWindow();
+        layoutParams.copyFrom(window.getAttributes());
+        layoutParams.width = WindowManager.LayoutParams.MATCH_PARENT;
+        // Set height to wrap content (adjust this as needed)
+        layoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        window.setAttributes(layoutParams);
+        dialog.show();
+    }
+
 }

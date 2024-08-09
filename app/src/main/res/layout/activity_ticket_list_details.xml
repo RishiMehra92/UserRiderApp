@@ -144,6 +144,25 @@
                 android:textSize="16dp" />
 
         </LinearLayout>
+
+
+        <ProgressBar
+            android:id="@+id/pdLoadingAudio"
+            android:visibility="gone"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center">
+
+        </ProgressBar>
+
+        <TextView
+            android:id="@+id/btnPlay"
+            android:visibility="gone"
+            style="@style/DialogButtonNewUi"
+            android:text="@string/play"
+            android:layout_gravity="center"
+            />
+
         <View
             android:id="@+id/viewLine"
             android:layout_width="match_parent"
@@ -151,7 +170,7 @@
             android:layout_below="@+id/llSource"
             android:layout_marginTop="10dp"
 
-            android:background="@color/grey_light_text" />
+            android:background="@color/greyviewwhere" />
         <LinearLayout
             android:id="@+id/llAgent"
             android:layout_marginTop="10dp"

@@ -1629,6 +1629,8 @@
     <string name="your_schedule_ride_has_been_confirmed">Your schedule ride has been confirmed</string>
     <string name="okay_got_it">Okay got it</string>
     <string name="manage_this_ride">Manage this ride</string>
+	<string name="no_keep_ride">No, keep ride</string>
+    <string name="yes_cancel">Yes, cancel</string>
 
 
 </resources>
