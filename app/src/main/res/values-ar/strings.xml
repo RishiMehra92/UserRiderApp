@@ -33,7 +33,7 @@
     <string name="confirm">تأكيد</string>
     <string name="confirm_request">تأكيد الطلب</string>
 
-    <string name="enter_code">أدخل كود الإحالة</string>
+    <string name="enter_code">ادخل برومو كود</string>
     <string name="done">تأكيد</string>
     <string name="done_schedule">تأكيد</string>
 
@@ -427,7 +427,7 @@
     <string name="referrals_tab">إشارة وربح</string>
     <string name="leaderboard">لوحة المتصدرين</string>
     <string name="activity">الأنشطة</string>
-    <string name="enter_promo_code">أدخل الرمز الترويجي</string>
+    <string name="enter_promo_code">ادخل برومو كود</string>
     <string name="valid_until_format">صالح حتى  %s</string>
     <string name="save">حفظ</string>
     <string name="old_password">كلمة المرور</string>
@@ -812,7 +812,7 @@
     <string name="phone_number_cant_be_empty">رقم الهاتف لا يمكن أن يكون خالياً</string>
     <string name="changed_phone_number_same">رقم الهاتف الذي تم تغييره هو نفسه الرقم السابق</string>
     <string name="coupon_applied_format">القسيمة المطبقة:  %s</string>
-    <string name="coupon_applied_new">القسيمة المطبقة</string>
+    <string name="coupon_applied_new">تم تطبيق الكود</string>
     <string name="hello_user_format">مرحبًا   %s !</string>
     <string name="what_would_you_like_to_get_done_today">ما الذي ترغب في \n إنهاؤه اليوم؟</string>
     <string name="affordable_auto_rides_online">السيارات ذات الأسعار المعقولة على الإنترنت</string>
@@ -1432,7 +1432,7 @@
     <string name="add_note">إضافة ملاحظة</string>
     <string name="note_of_recipient">ملاحظة المتلقي</string>
     <string name="send_credit">إرسال رصيد</string>
-	<string name="apply_code">Apply Code</string>
+	<string name="apply_code">طبّق الكود</string>
 
     <string name="rasie_ticket_text">إفتح تذكرة من خلال رسالة نصية</string>
     <string name="raise_ticket_audio">إفتح تذكرة من خلال رسالة صوتية</string>
@@ -1447,7 +1447,7 @@
     <string name="stop">Stop</string>
     <string name="get_help_with_ride">Get help with ride</string>
     <string name="transfer_to_unsaved_number">إرسال رصيد لرقم غير مسجل</string>
-    <string name="discount">تخفيض</string>
+    <string name="discount">الخصومات</string>
     <string name="send_request">إرسال العرض</string>
     <string name="contact_list">قائمة جهات الاتصال</string>
     <string name="add_notes">إضافة ملاحظة</string>
