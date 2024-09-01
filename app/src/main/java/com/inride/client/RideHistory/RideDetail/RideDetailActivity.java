@@ -273,7 +273,7 @@ public class RideDetailActivity extends BaseActivity {
                     buttonneedHelp.setClickable(true);
                     Gson gson = new Gson();
                     String successResponse = gson.toJson(response.body());
-                    Log.i("OTPparams", "" + new JSONObject(params));
+                    Log.i("OTPparams", "" + successResponse);
                     try {
                         //  JSONObject jObj = new JSONObject(successResponse);
                         int flag =  response.body().getFlag();

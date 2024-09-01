@@ -63,7 +63,7 @@
                 android:paddingTop="@dimen/_8sdp"
                 android:padding="@dimen/_3sdp"
                 android:layout_marginEnd="@dimen/_20sdp"
-                android:src="@drawable/ic_arrow_down_vector_otp">
+                android:src="@drawable/down_arrow_ic">
 
             </ImageView>
 

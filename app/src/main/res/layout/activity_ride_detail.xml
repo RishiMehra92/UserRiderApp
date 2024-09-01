@@ -130,7 +130,7 @@
 
                                     <TextView
                                         android:id="@+id/textViewEndRideDriverName"
-                                        android:layout_width="match_parent"
+                                        android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:fontFamily="@font/ubermovetextbold"
                                         android:layoutDirection="locale"
@@ -142,7 +142,7 @@
                                     <TextView
                                         android:layoutDirection="locale"
                                         android:id="@+id/textViewDetailsValue"
-                                        android:layout_width="match_parent"
+                                        android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_below="@+id/textViewEndRideDriverName"
                                         android:layout_marginTop="5dp"
@@ -284,7 +284,7 @@
                                     <TextView
                                         android:layoutDirection="locale"
                                         android:id="@+id/textPickupTime"
-                                        android:layout_width="match_parent"
+                                        android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_below="@+id/tvPickup2"
                                         android:layout_marginTop="5px"
@@ -309,7 +309,7 @@
                                     <TextView
                                         android:layoutDirection="locale"
                                         android:id="@+id/textDropTime"
-                                        android:layout_width="match_parent"
+                                        android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:layout_below="@+id/tvDropLoc"
                                         android:layout_marginTop="5px"

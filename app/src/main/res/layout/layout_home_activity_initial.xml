@@ -578,7 +578,7 @@
                                         android:layout_centerVertical="true"
                                         android:layout_marginEnd="5dp"
                                         android:visibility="visible"
-                                        android:background="@drawable/button_base_background_white"
+                                        android:background="@drawable/box_blue"
                                         android:orientation="horizontal">
                                         <ImageView
                                             android:layout_width="13dp"
@@ -591,17 +591,17 @@
                                         <TextView
                                             android:layoutDirection="locale"
                                             android:id="@+id/txt_newScheduleView"
-                                            android:layout_width="match_parent"
-                                            android:layout_height="match_parent"
+                                            android:layout_width="wrap_content"
+                                            android:layout_height="wrap_content"
                                             android:layout_gravity="center_vertical"
                                             android:layout_marginEnd="5dp"
-                                            android:drawableEnd="@drawable/down_arrow_icon"
+                                            android:drawableEnd="@drawable/ic_down_new"
                                             android:drawablePadding="3dp"
                                             android:fontFamily="@font/ubermovetextbold"
                                             android:gravity="end"
                                             android:padding="3dp"
                                             android:text="@string/Now"
-                                            android:textColor="@color/black"
+                                            android:textColor="@color/blue_new"
                                             android:textSize="14dp"
                                             android:visibility="visible" />
                                         <TextView
@@ -622,6 +622,9 @@
 
                                             />
                                     </LinearLayout>
+
+
+
 
                                     </LinearLayout>
                                 </RelativeLayout>
