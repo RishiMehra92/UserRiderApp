@@ -2,7 +2,7 @@ package com.inride.client.retrofit;
 
 public class Constants {
      public static final  String BASE_URL = "https://engagement.qbglobal.co/";
-   // public static final  String BASE_URL = "https://dev-engagement.qbglobal.co/";
+    // public static final  String BASE_URL = "https://dev-engagement.qbglobal.co/";
     //public static final  String BASE_URL = "https://engagement.in-ride.com/";
     //public static final  String BASE_URL = "https://dev-engagement.in-ride.com/";
     public static final  String DEVSMP_URL = "https://devsmp.bee-ride.com/";

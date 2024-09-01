@@ -146,8 +146,7 @@
                                 android:layout_marginTop="@dimen/_8sdp"
                                 android:fontFamily="@font/ubermovetextmedium"
                                 android:layout_gravity="start"
-                                android:textColor="@color/black"
-                                android:textSize="@dimen/_14sdp"/>
+                                android:textColor="@color/black"/>
 
                         </LinearLayout>
 

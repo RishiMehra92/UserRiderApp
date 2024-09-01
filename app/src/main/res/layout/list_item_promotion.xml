@@ -89,9 +89,9 @@
                     android:textSize="@dimen/_12sdp"
                     android:layout_marginStart="@dimen/_5sdp"
                     android:textColor="@color/white"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/ubermovetextbold"
 
-                    android:text="Applied">
+                    android:text="@string/applied">
                 </TextView>
 
             </LinearLayout>
@@ -106,6 +106,8 @@
                 android:layout_gravity="end"
                 android:fontFamily="@font/ubermovetextregular"
                 android:gravity="end"
+                android:text="cashback"
+
                 android:textColor="@color/white"
                 android:textSize="@dimen/_12sdp">
 

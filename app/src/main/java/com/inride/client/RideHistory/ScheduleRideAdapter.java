@@ -59,7 +59,7 @@ public class ScheduleRideAdapter extends RecyclerView.Adapter<ScheduleRideAdapte
             holder.textViewFromValue.setText(m.getPickUpAddress());
             holder.textViewDetailsValue.setText(m.getPickUpTime());
             holder.textViewStatusValue.setText(m.getStatus_text());
-            if(m.getStatus_text().equals("Ride Scheduled"))
+            if(m.getStatus_text() != null && m.getStatus_text().equals("Ride Scheduled"))
             {
                 holder.iv_delete.setVisibility(View.VISIBLE);
             }else{

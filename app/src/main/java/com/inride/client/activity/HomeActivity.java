@@ -341,16 +341,24 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     LinearLayout llPaymentDialog;
     LinearLayout llPromoCode;
     View vvCouponCodeConfirm;
-    RelativeLayout relativeCouponCode;
-    TextView tvCouponCode;
+     TextView tvCouponCode;
     ArrayList<Driver> mDriverList = new ArrayList<>();
     Dialog dialogOffer;
     BottomSheetDialog bottomSheetDialog;
 
     //Cashback view
     RelativeLayout llCashBack;
-    SwipeLayout swipe_layout;
+    RelativeLayout swipe_layout;
     TextView txt_description,txt_cashbackTitle,txt_ride_left;
+    RelativeLayout relPromoCodeView;
+
+    RelativeLayout swipe_layout_driver;
+    RelativeLayout llCashBackDriver,rr_backimg_driver;
+    TextView txt_cashbackTitle_driver,txt_description_driver,txt_ride_left_driver;
+    ImageView img_back_driver;
+
+
+
     BottomSheetDialog  SchedulebottomSheetDialog;;
     BottomSheetDialog  ConfirmSchedulebottomSheetDialog;;
     Dialog dialogSchedule;
@@ -733,7 +741,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         tvCouponCodeDesc = findViewById(R.id.tvCouponCodeDesc);
         tvCouponCodeTitle = findViewById(R.id.tvCouponCodeTitle);
         imgPromoIcon = findViewById(R.id.imgPromoIcon);
-        relativeCouponCode = findViewById(R.id.relativeLayoutPoolInfoBarConfirm);
+        relPromoCodeView = findViewById(R.id.relPromoCodeView);
+
+        swipe_layout_driver = findViewById(R.id.swipe_layout_driver);
+        llCashBackDriver = findViewById(R.id.llCashBackDriver);
+        txt_cashbackTitle_driver = findViewById(R.id.txt_cashbackTitle_driver);
+        txt_description_driver = findViewById(R.id.txt_description_driver);
+        rr_backimg_driver = findViewById(R.id.rr_backimg_driver);
+        txt_ride_left_driver = findViewById(R.id.txt_ride_left_driver);
+        img_back_driver = findViewById(R.id.img_back_driver);
 
         checkPromoAppliedStrip();
 
@@ -751,7 +767,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     new Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            relativeCouponCode.setVisibility(View.GONE);
+                            relPromoCodeView.setVisibility(View.GONE);
                             tvEnterCode.setText(mContext.getString(R.string.coupon_applied_new));
                         }
                     },500);
@@ -816,6 +832,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         txt_ride_left = findViewById(R.id.txt_ride_left);
 
         llCashBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Intent i = new Intent(mContext, PromotionActivity.class);
+                startActivity(i);
+            }
+        });
+
+        llCashBackDriver.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 Intent i = new Intent(mContext, PromotionActivity.class);
@@ -4941,7 +4965,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             try {
                                 if (response.body().getFlag() == 200) {
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
-                                    if (response.body().getCashback() != null) {
+                                        if (response.body().getCashback() != null) {
                                         if (response.body().getCashback().getTitle() != null) {
                                             swipe_layout.setVisibility(View.VISIBLE);
                                             llCashBack.setVisibility(View.VISIBLE);
@@ -5073,6 +5097,37 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                             try {
                                 if (response.body().getFlag() == 200) {
+
+                                    if (response.body().getCashback() != null) {
+                                        if (response.body().getCashback().getTitle() != null) {
+                                            swipe_layout_driver.setVisibility(View.VISIBLE);
+                                            llCashBackDriver.setVisibility(View.VISIBLE);
+                                            txt_cashbackTitle_driver.setText(response.body().getCashback().getTitle());
+                                            txt_description_driver.setText(response.body().getCashback().getSubDesc());
+
+                                            if (response.body().getCashback().getCashbackeyList().size() > 0) {
+                                                for (int i = 0; i < response.body().getCashback().getCashbackeyList().size(); i++) {
+                                                    if (response.body().getCashback().getCashbackeyList().get(i).getKey().equals("Ride Left")) {
+                                                        txt_ride_left_driver.setText(response.body().getCashback().getCashbackeyList().get(i).getValues());
+                                                    }
+                                                }
+                                            }
+
+                                        } else {
+                                            swipe_layout_driver.setVisibility(View.GONE);
+                                            llCashBackDriver.setVisibility(View.GONE);
+                                            txt_cashbackTitle_driver.setText("");
+                                            txt_description_driver.setText("");
+                                            txt_ride_left_driver.setText("");
+                                        }
+                                    } else {
+                                        swipe_layout_driver.setVisibility(View.GONE);
+                                        llCashBackDriver.setVisibility(View.GONE);
+                                        txt_cashbackTitle_driver.setText("");
+                                        txt_description_driver.setText("");
+                                        txt_ride_left_driver.setText("");
+                                    }
+
 
                                     if (mDriverList != null && mDriverList.size() == 0) {
                                         mDriverList = (ArrayList<Driver>) response.body().getDrivers();
@@ -5280,6 +5335,36 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     recyclerViewVehicle.setVisibility(View.GONE);
                                     recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                                     rr_paymentView.setVisibility(View.VISIBLE);
+
+                                    if (response.body().getCashback() != null) {
+                                        if (response.body().getCashback().getTitle() != null) {
+                                            swipe_layout_driver.setVisibility(View.VISIBLE);
+                                            llCashBackDriver.setVisibility(View.VISIBLE);
+                                            txt_cashbackTitle_driver.setText(response.body().getCashback().getTitle());
+                                            txt_description_driver.setText(response.body().getCashback().getSubDesc());
+
+                                            if (response.body().getCashback().getCashbackeyList().size() > 0) {
+                                                for (int i = 0; i < response.body().getCashback().getCashbackeyList().size(); i++) {
+                                                    if (response.body().getCashback().getCashbackeyList().get(i).getKey().equals("Ride Left")) {
+                                                        txt_ride_left_driver.setText(response.body().getCashback().getCashbackeyList().get(i).getValues());
+                                                    }
+                                                }
+                                            }
+
+                                        } else {
+                                            swipe_layout_driver.setVisibility(View.GONE);
+                                            llCashBackDriver.setVisibility(View.GONE);
+                                            txt_cashbackTitle_driver.setText("");
+                                            txt_description_driver.setText("");
+                                            txt_ride_left_driver.setText("");
+                                        }
+                                    } else {
+                                        swipe_layout_driver.setVisibility(View.GONE);
+                                        llCashBackDriver.setVisibility(View.GONE);
+                                        txt_cashbackTitle_driver.setText("");
+                                        txt_description_driver.setText("");
+                                        txt_ride_left_driver.setText("");
+                                    }
 
                                     if (response.body().getRegions().size() > 0) {
 
@@ -5885,6 +5970,37 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         if (isFromDriver) {
                             try {
                                 if (response.body().getFlag() == 200) {
+
+                                    if (response.body().getCashback() != null) {
+                                        if (response.body().getCashback().getTitle() != null) {
+                                            swipe_layout_driver.setVisibility(View.VISIBLE);
+                                            llCashBackDriver.setVisibility(View.VISIBLE);
+                                            txt_cashbackTitle_driver.setText(response.body().getCashback().getTitle());
+                                            txt_description_driver.setText(response.body().getCashback().getSubDesc());
+
+                                            if (response.body().getCashback().getCashbackeyList().size() > 0) {
+                                                for (int i = 0; i < response.body().getCashback().getCashbackeyList().size(); i++) {
+                                                    if (response.body().getCashback().getCashbackeyList().get(i).getKey().equals("Ride Left")) {
+                                                        txt_ride_left_driver.setText(response.body().getCashback().getCashbackeyList().get(i).getValues());
+                                                    }
+                                                }
+                                            }
+
+                                        } else {
+                                            swipe_layout_driver.setVisibility(View.GONE);
+                                            llCashBackDriver.setVisibility(View.GONE);
+                                            txt_cashbackTitle_driver.setText("");
+                                            txt_description_driver.setText("");
+                                            txt_ride_left_driver.setText("");
+                                        }
+                                    } else {
+                                        swipe_layout_driver.setVisibility(View.GONE);
+                                        llCashBackDriver.setVisibility(View.GONE);
+                                        txt_cashbackTitle_driver.setText("");
+                                        txt_description_driver.setText("");
+                                        txt_ride_left_driver.setText("");
+                                    }
+
 
                                     if (response.body().getRegions().size() > 0) {
                                         if (regions.size() > 0) {
@@ -6633,7 +6749,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             buttonConfirmSchedule.setText(getResources().getString(R.string.Now) + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
             llPromoCode.setVisibility(View.GONE);
-            relativeCouponCode.setVisibility(View.GONE);
+            relPromoCodeView.setVisibility(View.GONE);
             updateDriverMarker();
 
         }
@@ -6648,7 +6764,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             if(promoSetting.getPromo_id() != 0){
                 appliedPromo = 0;
-                relativeCouponCode.setVisibility(View.VISIBLE);
+                relPromoCodeView.setVisibility(View.VISIBLE);
                 tvEnterCode.setText(mContext.getString(R.string.enter_code));
                 tvCouponCodeTitle.setText(promoSetting.getPromo_title());
                 tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
@@ -6665,10 +6781,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
                 tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
             }else{
-                relativeCouponCode.setVisibility(View.GONE);
+                relPromoCodeView.setVisibility(View.GONE);
             }
         }else{
-            relativeCouponCode.setVisibility(View.GONE);
+            relPromoCodeView.setVisibility(View.GONE);
         }
     }
 
@@ -7430,7 +7546,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 JSONObject jsonObject = jObj.getJSONObject("data");
                                 appliedPromo = jsonObject.getInt("applied_promo_id");
                                 tvEnterCode.setText(mContext.getString(R.string.coupon_applied_new));
-                                relativeCouponCode.setVisibility(View.GONE);
+                                relPromoCodeView.setVisibility(View.GONE);
                                 tvError.setTextColor(mContext.getColor(R.color.green));
                                 tvError.setVisibility(View.VISIBLE);
                                 tvError.setText(jObj.getString("message"));

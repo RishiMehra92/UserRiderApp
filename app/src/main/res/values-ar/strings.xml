@@ -1363,8 +1363,8 @@
     <string name="your_promo_will_appear_here">خلّك قريب ،عروض الترويجية تظهر هنا </string>
     <string name="your_upcoming_promo">خلّك قريب ، وانتظر العروض الترويجية والمكافآت القادمة .</string>
     <string name="maximum_cashback">"الحد الأقصى للكاش باك "</string>
-    <string name="day_left">" متبقي يوم واحد فقط"</string>
-    <string name="hours_left">" متبقي ساعات"</string>
+    <string name="day_left">باقي يوم</string>
+    <string name="hours_left">باقي ساعات</string>
     <string name="loading_view">جاري التحميل . . .</string>
     <string name="support_case">حالة الدعم</string>
     <string name="get_help_with_recent_ride">احصل على مساعدة في رحلتك الحالية</string>
@@ -1432,7 +1432,7 @@
     <string name="add_note">إضافة ملاحظة</string>
     <string name="note_of_recipient">ملاحظة المتلقي</string>
     <string name="send_credit">إرسال رصيد</string>
-	<string name="apply_code">Apply Code</string>
+	<string name="apply_code"> تطبيق الكود</string>
 
     <string name="rasie_ticket_text">إفتح تذكرة من خلال رسالة نصية</string>
     <string name="raise_ticket_audio">إفتح تذكرة من خلال رسالة صوتية</string>
@@ -1469,6 +1469,8 @@
     <string name="manage_this_ride">تعديل الرحلة</string>
     <string name="no_keep_ride">لا، استمر بالرحلة</string>
     <string name="yes_cancel">نعم، قم بالإلغاء</string>
+	<string name="applied">مُطبَّق</string>
+	<string name="t_c">الشروط والأحكام:</string>
 
 </resources>
 

@@ -1631,6 +1631,8 @@
     <string name="manage_this_ride">Manage this ride</string>
 	<string name="no_keep_ride">No, keep ride</string>
     <string name="yes_cancel">Yes, cancel</string>
+    <string name="applied">Applied</string>
+    <string name="t_c">T&amp;C :</string>
 
 
 </resources>

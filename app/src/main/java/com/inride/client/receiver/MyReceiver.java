@@ -35,6 +35,10 @@ public class MyReceiver extends BroadcastReceiver {
         this.mActivity = myActivity;
     }
 
+    public MyReceiver() {
+        // No args constructor
+    }
+
 
     @Override
     public void onReceive(final Context context, final Intent intent) {

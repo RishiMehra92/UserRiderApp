@@ -88,6 +88,7 @@
             android:layout_gravity="center"
             android:background="@drawable/ripple"
             android:clickable="true"
+            android:visibility="gone"
             android:orientation="horizontal"
             android:paddingStart="@dimen/_20sdp"
             android:paddingTop="@dimen/_14sdp"

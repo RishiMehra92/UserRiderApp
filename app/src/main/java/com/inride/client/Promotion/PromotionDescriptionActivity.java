@@ -95,7 +95,7 @@ public class PromotionDescriptionActivity extends BaseActivity {
         }
         tvTitle.setText(title);
         tvDescription.setText(description);
-        tvterms_cond.setText("T&C : "+terms_n_conds);
+        tvterms_cond.setText(getString(R.string.t_c)+terms_n_conds);
         relMaster.setBackgroundColor(Color.parseColor(bg_color));
         ll_promocashback.setBackgroundColor(Color.parseColor(bg_color));
         tvTitle.setTextColor(Color.parseColor(font_color));

@@ -2,6 +2,7 @@ package com.inride.client.adapters;
 
 import android.content.Context;
 import android.content.Intent;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,8 +10,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -18,7 +21,10 @@ import java.util.List;
 import java.util.Locale;
 
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import com.inride.client.Promotion.Pmodel.Cashbackey;
 import com.inride.client.Promotion.Pmodel.Promotion;
+import com.inride.client.Promotion.PromotionCashbackAdapter;
 import com.inride.client.Promotion.PromotionDescriptionActivity;
 import com.inride.client.R;
 import com.inride.client.common.Preferences;
@@ -46,10 +52,17 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final Promotion promotion = userData.get(position);
 
+
+        String mx = context.getString(R.string.maximum_cashback);
+        if (promotion.getCashbackeyList().size()>0){
+            mx = promotion.getCashbackeyList().get(0).getKey();
+        }
+
         holder.tvTitle.setText(promotion.getTitle());
-        holder.tvMaxPromo.setText(context.getString(R.string.maximum_cashback)+" "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
+        holder.tvMaxPromo.setText(mx+" "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
         daysLedt = false;
         long time =  getCurretDateAndTimeForRide(promotion.getEndOn());
+        Log.e("daysLedt",daysLedt+"");
         if (daysLedt){
             if (time==1){
                 holder.txt_time_left.setText(""+time+" "+context.getString(R.string.day_left));
@@ -59,8 +72,6 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
         }else{
             holder.txt_time_left.setText(""+time+" "+context.getString(R.string.hours_left));
         }
-
-
 
 
         try {
@@ -113,15 +124,28 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
             }
         });
 
+
+        if(position == 0){
+            holder.llMaster.setBackground(context.getResources().getDrawable(R.drawable.background_blue));
+            holder.tvTitle.setTextColor(context.getColor(R.color.white));
+            holder.tvMaxPromo.setTextColor(context.getColor(R.color.white));
+            holder.txt_time_left.setTextColor(context.getColor(R.color.white));
+        }else{
+            holder.llMaster.setBackground(context.getResources().getDrawable(R.drawable.background_grey));
+            holder.tvTitle.setTextColor(context.getColor(R.color.icon_tint));
+            holder.tvMaxPromo.setTextColor(context.getColor(R.color.icon_tint));
+            holder.txt_time_left.setTextColor(context.getColor(R.color.icon_tint));
+        }
+
     }
 
     public long getCurretDateAndTimeForRide(String scheduleDate){
-        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm:ss.000'Z'", Locale.getDefault());
+        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.000'Z'", Locale.getDefault());
         String cdate = currentdate.format(new Date());
         String start_date = cdate;
         String end_date =   scheduleDate;
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm:ss.000'Z'");
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.000'Z'");
         try {
             Date d1 = sdf.parse(start_date);
             Date d2 = sdf.parse(end_date);
@@ -149,9 +173,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
             }else{
                 daysLedt = true;
                 return difference_In_Days;
-
             }
-
 
            /* else if (difference_In_Days==0 && difference_In_Hours==0){
                 return difference_In_Minutes;

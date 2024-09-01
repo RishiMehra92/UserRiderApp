@@ -59,6 +59,7 @@
     <color name="grey_light_new">#f2f2f2</color>
     <color name="stroke_color_light">#CDCDCD</color>
     <color name="background">#dddddd</color>
+    <color name="background_grey_new">#E9EAEE</color>
 
     <color name="dull_background">#eeeeee</color>
 

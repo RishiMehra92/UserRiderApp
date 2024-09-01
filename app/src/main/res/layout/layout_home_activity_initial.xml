@@ -336,21 +336,16 @@
 
 
 
-    <com.zerobranch.layout.SwipeLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        xmlns:app="http://schemas.android.com/apk/res-auto"
+    <RelativeLayout
         android:id="@+id/swipe_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:draggedItem="@id/llCashBack"
-        app:leftItem="@id/llCashBack"
-        app:rightItem="@id/llCashBack"
         android:layout_gravity="bottom"
         android:gravity="bottom"
         android:visibility="gone"
         android:layout_marginBottom="@dimen/_310sdp"
         android:layout_centerHorizontal="true"
-        app:swipeDirection="left|right">
+        >
         <RelativeLayout
             android:id="@+id/llCashBack"
             android:layout_width="match_parent"
@@ -443,7 +438,7 @@
         </RelativeLayout>
 
         </RelativeLayout>
-    </com.zerobranch.layout.SwipeLayout>
+    </RelativeLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/slidingLayoutInital"
