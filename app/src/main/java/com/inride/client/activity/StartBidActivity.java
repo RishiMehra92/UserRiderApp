@@ -512,6 +512,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("customer_base_fare", mainFare + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+                params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");
+
                 if(bidding_structure != null && !bidding_structure.equals("")){
                     params.put("bidding_structure", bidding_structure);
                 }

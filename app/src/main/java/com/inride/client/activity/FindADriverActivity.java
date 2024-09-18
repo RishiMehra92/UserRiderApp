@@ -1299,6 +1299,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
                 params.put("fare", enteredAmount + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+                params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-Prams", "" + new JSONObject(params));

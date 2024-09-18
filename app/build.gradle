@@ -10,14 +10,15 @@ ext {
 }
 android {
 
+
     compileSdk 34
 
     defaultConfig {
         applicationId "com.inride.client"
         minSdk 21
         targetSdk 34
-        versionCode 538
-        versionName "1.0.38"
+        versionCode 540
+        versionName "1.0.40"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -145,7 +146,8 @@ dependencies {
     //fb sdk
     implementation 'com.facebook.android:facebook-android-sdk:15.2.0'
 
-
+    implementation 'com.google.firebase:firebase-config-ktx:21.1.2'
+    implementation 'com.google.firebase:firebase-analytics-ktx:21.1.1'
 
 
 }

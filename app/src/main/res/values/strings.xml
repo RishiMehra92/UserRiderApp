@@ -1633,6 +1633,9 @@
     <string name="yes_cancel">Yes, cancel</string>
     <string name="applied">Applied</string>
     <string name="t_c">T&amp;C :</string>
+    <string name="cash_payment">Cash Payment</string>
+    <string name="wallet_payment">Wallet Payment</string>
+    <string name="your_wallet_payment">Your wallet payment is </string>
 
 
 </resources>

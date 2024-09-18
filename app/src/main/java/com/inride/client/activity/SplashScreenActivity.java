@@ -45,8 +45,12 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.LocationSettingsResult;
 import com.google.android.gms.location.LocationSettingsStatusCodes;
+import com.google.firebase.FirebaseApp;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.gson.Gson;
 
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
@@ -78,6 +82,8 @@ import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
+import com.inride.client.socketcode.SocketConstant;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -97,6 +103,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
     private static final int STORAGE_PERMISSION_CODE = 201;
     boolean isDialodShow = true;
 
+    private FirebaseRemoteConfig mFirebaseRemoteConfig;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -114,6 +123,24 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         setContentView(R.layout.activity_splash_screen);
         Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false);
         Preferences.save(mContext, Preferences.POPUP_URL, "");
+
+        FirebaseApp.initializeApp(this);
+
+        mFirebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
+
+        FirebaseRemoteConfigSettings configSettings = new FirebaseRemoteConfigSettings.Builder()
+                .setMinimumFetchIntervalInSeconds(0) // 1 min
+                .build();
+        mFirebaseRemoteConfig.setConfigSettingsAsync(configSettings);
+
+        // Set default values for Remote Config parameters
+        mFirebaseRemoteConfig.setDefaultsAsync(R.xml.remote_config_defaults);
+
+        mFirebaseRemoteConfig.reset();
+
+        // Fetch and apply the latest config values
+        fetchRemoteConfig();
+
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
@@ -141,26 +168,60 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             return;
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (permissionsToRequest.size() > 0) {
-                requestPermissions((String[]) permissionsToRequest.toArray(new String[permissionsToRequest.size()]), ALL_PERMISSIONS_RESULT);
+    }
+
+
+    private void fetchRemoteConfig() {
+        // Fetch config data
+        mFirebaseRemoteConfig.fetchAndActivate()
+                .addOnCompleteListener(this, task -> {
+                    if (task.isSuccessful()) {
+                        // Config fetch was successful
+                        boolean updated = task.getResult();
+                        //Toast.makeText(SplashActivity.this, "Config params updated: " + updated, Toast.LENGTH_SHORT).show();
+                        applyConfig();
+                    } else {
+                        Toast.makeText(SplashScreenActivity.this, "Failed to fetch data, please try again after reopen the app", Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void applyConfig() {
+        // Get the remote config value and use it in the app
+        String jsonString = mFirebaseRemoteConfig.getString("url_config");
+
+        try {
+            // Parse the JSON string
+            JSONObject jsonConfig = new JSONObject(jsonString);
+
+            // Access values inside the JSON object
+            Constants.BASE_URL = jsonConfig.getString("prod_url_client");
+            String DRIVER_URL = jsonConfig.getString("dev_url");
+            SocketConstant.SERVER_URL = jsonConfig.getString("socket_url");
+            fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+
+            permissions.add(ACCESS_FINE_LOCATION);
+            permissions.add(ACCESS_COARSE_LOCATION);
+            locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            permissionsToRequest = findUnAskedPermissions(permissions);
+            //get the permissions we have asked for before but are not granted..
+            //we will store this in a global list to access later.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (permissionsToRequest.size() > 0) {
+                    requestPermissions((String[]) permissionsToRequest.toArray(new String[permissionsToRequest.size()]), ALL_PERMISSIONS_RESULT);
+                } else {
+                    showLocation();
+                }
             } else {
                 showLocation();
             }
-        } else {
-            showLocation();
+
+        } catch (JSONException e) {
+            e.printStackTrace();
+            Toast.makeText(SplashScreenActivity.this, "Error while fetch data, Please try after sometime", Toast.LENGTH_SHORT).show();
         }
-
-        // checkPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, STORAGE_PERMISSION_CODE);
-
-//        runOnUiThread(new Runnable() {
-//            public void run() {
-//                fetchCurrentLatLong();
-//            }
-//        });
-
-
     }
+
 
     @Override
     protected void onResume() {
@@ -249,8 +310,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 }else {
                     showLocation();
                 }
-
-
                 break;
 
         }

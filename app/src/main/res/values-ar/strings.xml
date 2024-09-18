@@ -1471,6 +1471,9 @@
     <string name="yes_cancel">نعم، قم بالإلغاء</string>
 	<string name="applied">مُطبَّق</string>
 	<string name="t_c">الشروط والأحكام:</string>
+    <string name="cash_payment">Cash Payment</string>
+    <string name="wallet_payment">Wallet Payment</string>
+    <string name="your_wallet_payment">Your wallet payment is </string>
 
 </resources>
 

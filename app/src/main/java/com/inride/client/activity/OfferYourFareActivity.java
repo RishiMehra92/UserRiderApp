@@ -327,6 +327,8 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                 params.put("customer_base_fare", regionObj.getFare()+"");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+                params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");
+
                 if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
                     params.put("bidding_structure", mRegionObj.getBidding_structure()+"");
                 }

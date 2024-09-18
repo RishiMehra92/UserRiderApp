@@ -401,6 +401,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView tvCouponCodeDesc,tvCouponCodeTitle;
     ImageView imgPromoIcon;
 
+    String paymentPrereference = "";
+    TextView textViewPaymentModeValueConfirm;
+
     boolean isErrorShow = true;
     public int getStatusBarHeight() {
         int result = 0;
@@ -440,8 +443,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         StrictMode.setThreadPolicy(policy);
 
-
-
+        if(Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE).equals("")){
+            Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,"1");
+            paymentPrereference = "1";
+        }else{
+            paymentPrereference = Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE);
+        }
 
         LocationRequest mLocationRequest = LocationRequest.create();
         mLocationRequest.setInterval(6000);
@@ -736,6 +743,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
         RR_Loader = findViewById(R.id.RR_Loader);
         tvEnterCode = findViewById(R.id.tvEnterCode);
+        textViewPaymentModeValueConfirm = findViewById(R.id.textViewPaymentModeValueConfirm);
 
         btnApplyPromoCodeTop = findViewById(R.id.btnApplyPromoCodeTop);
         tvCouponCodeDesc = findViewById(R.id.tvCouponCodeDesc);
@@ -752,6 +760,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         img_back_driver = findViewById(R.id.img_back_driver);
 
         checkPromoAppliedStrip();
+
+        if(paymentPrereference.equals("1")){
+            textViewPaymentModeValueConfirm.setText(getString(R.string.cash_payment));
+        }else{
+            textViewPaymentModeValueConfirm.setText(getString(R.string.wallet_payment));
+        }
 
         btnApplyPromoCodeTop.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -946,7 +960,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onClick(View view) {
                 Intent i = new Intent(mContext, WalletBalanceActivity.class);
                 i.putExtra("isFromWhereTo",true);
-                startActivity(i);
+                //startActivity(i);
+                startActivityForResult(i,1011);
             }
         });
 
@@ -3705,6 +3720,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llNoRegionFound.setVisibility(View.GONE);
                 }
             }, 3000);
+        }else if(resultCode != 0 && requestCode == 1011){
+            paymentPrereference = data.getStringExtra("paymentPreference");
+            Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPrereference);
+            if(paymentPrereference.equals("1")){
+                textViewPaymentModeValueConfirm.setText(getString(R.string.cash_payment));
+            }else{
+                textViewPaymentModeValueConfirm.setText(getString(R.string.wallet_payment));
+            }
         }
     }
 
@@ -7617,6 +7640,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("customer_base_fare", mRegionObj.getFare()+"");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+                params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");
                 if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
                     params.put("bidding_structure", mRegionObj.getBidding_structure()+"");
                 }

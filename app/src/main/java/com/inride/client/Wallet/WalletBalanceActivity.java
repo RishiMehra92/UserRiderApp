@@ -6,10 +6,12 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -17,6 +19,8 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.CompoundButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.RadioButton;
@@ -24,6 +28,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -78,7 +83,10 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
     Boolean isFromWhereTo = false;
     RadioButton radioCash;
     LinearLayout  ll_withdrawalHistory,ll_TransferHistory;
-
+    SwitchCompat swtWallet;
+    ImageView imgCardPay;
+    TextView tvWalletAmt;
+    String paymentPreference  = "1";
     ArrayList<TestCardSaveModel> testCards= new ArrayList<>();
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
@@ -100,6 +108,11 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         setContentView(R.layout.activity_wallet_balance);
         mReciever = new MyReceiver(this);
         broadcastIntent();
+        paymentPreference = Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE);
+
+        swtWallet =   findViewById(R.id.swtWallet);
+        tvWalletAmt =   findViewById(R.id.tvWalletAmt);
+        imgCardPay =   findViewById(R.id.imgCardPay);
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
         slidingLayoutAssigning =   findViewById(R.id.slidingLayoutAssigning);
         txt_ViewTransaction =   findViewById(R.id.txt_ViewTransaction);
@@ -129,6 +142,45 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
         isFromWhereTo = getIntent().getBooleanExtra("isFromWhereTo",false);
+
+        swtWallet.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(swtWallet.isChecked()){
+                    paymentPreference = "2";
+                    imgCardPay.setImageResource(R.drawable.ic_radio_button);
+                    Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
+                }
+                else{
+                    paymentPreference = "1";
+                    imgCardPay.setImageResource(R.drawable.ic_selected_radio);
+                    Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
+                }
+
+                if(isFromWhereTo){
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            Intent gfgResultAnalyze = new Intent();
+                            gfgResultAnalyze.putExtra("paymentPreference", paymentPreference);
+                            setResult(1011,gfgResultAnalyze);
+                            finish();
+                        }
+                    },1000);
+                }
+            }
+        });
+
+
+        if(paymentPreference.equals("1")){
+            imgCardPay.setImageResource(R.drawable.ic_selected_radio);
+            swtWallet.setChecked(false);
+        }else{
+            imgCardPay.setImageResource(R.drawable.ic_radio_button);
+            swtWallet.setChecked(true);
+        }
+
+
         rr_backView.setOnClickListener(new OnClickListener() {
 
             @Override
@@ -138,7 +190,6 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         });
 
         tvAddMore.setOnClickListener(new OnClickListener() {
-
             @Override
             public void onClick(View v) {
                 addCards();
@@ -163,7 +214,20 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
             @Override
             public void onClick(View view) {
                 if(isFromWhereTo){
-                    finish();
+                    paymentPreference = "0";
+                    imgCardPay.setImageResource(R.drawable.ic_selected_radio);
+                    Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
+                    swtWallet.setChecked(false);
+
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            Intent gfgResultAnalyze = new Intent();
+                            gfgResultAnalyze.putExtra("paymentPreference", paymentPreference);
+                            setResult(1011,gfgResultAnalyze);
+                            finish();
+                        }
+                    },1000);
                 }
             }
         });
@@ -382,6 +446,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                                 JSONObject jObjData = jObj.getJSONObject("data");
                                 double walletBalance = jObjData.getDouble("wallet_balace");
                                 txtWalletBalance.setText(String.valueOf(walletBalance));
+                                tvWalletAmt.setText(walletBalance+" "+Preferences.get(mContext,Preferences.CURRENCY));
                                 txtCurrency.setText(Preferences.get(mContext,Preferences.CURRENCY));
                             }
                             else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
