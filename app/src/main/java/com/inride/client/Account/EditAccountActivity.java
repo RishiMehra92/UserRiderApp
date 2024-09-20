@@ -1,15 +1,20 @@
 package com.inride.client.Account;
+import android.Manifest;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Rect;
 import android.net.ConnectivityManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -26,25 +31,41 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 
+import com.canhub.cropper.CropImageContract;
+import com.canhub.cropper.CropImageContractOptions;
+import com.canhub.cropper.CropImageOptions;
+import com.canhub.cropper.CropImageView;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.Gson;
+import com.inride.client.BuildConfig;
 import com.inride.client.LocaleHelper;
 import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.activity.Signup.Gender;
 import com.inride.client.activity.Signup.GenderDropdownAdapter;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.squareup.picasso.Picasso;
-import com.theartofdev.edmodo.cropper.CropImage;
-import com.theartofdev.edmodo.cropper.CropImageView;
+
+import com.canhub.cropper.CropImage;
+import com.canhub.cropper.CropImageActivity;
 
 
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Objects;
+import java.util.UUID;
 
 import com.inride.client.HomeUtil;
 import com.inride.client.Models.LogouResponse;
@@ -78,6 +99,12 @@ public class EditAccountActivity extends BaseActivity  {
     Spinner spinnerGender;
     TextView tvToolbarTitle;
     private BroadcastReceiver mReciever = null;
+    File mPhotoFile = null;
+    Uri photoTakenUri;
+
+    private static final String[] permissionsArray = {Manifest.permission.CAMERA, Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
+
+
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
@@ -155,13 +182,6 @@ public class EditAccountActivity extends BaseActivity  {
             public void onNothingSelected(AdapterView<?> adapterView) {}
         });
 
-
-
-
-
-
-
-
         /*spinnerGender.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
@@ -176,7 +196,6 @@ public class EditAccountActivity extends BaseActivity  {
 
             }
         });*/
-
 
 
         imgCross.setOnClickListener(new View.OnClickListener() {
@@ -255,7 +274,6 @@ public class EditAccountActivity extends BaseActivity  {
                 }else {
                     imgCross.setVisibility(View.GONE);
                     rr_nameView.setBackgroundDrawable(ContextCompat.getDrawable(EditAccountActivity.this, R.drawable.bg_menu_item_color_f7_r) );
-
                 }
             }
         });
@@ -264,22 +282,17 @@ public class EditAccountActivity extends BaseActivity  {
             @Override
             public void onClick(View view) {
                 if(it_userName.getText().toString().equals("")){
-
                     rr_nameView.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
                 }
                 if( spinnerGender.getSelectedItemPosition() == 0){
                     rlGender.setBackground(ContextCompat.getDrawable(mContext, R.drawable.bg_edittext_border_color_red) );
                     return;
                 }
-
                 else{
                     callApiUpdateUserInfo();
                 }
             }
         });
-
-
-
 
 
         rr_backView.setOnClickListener(new View.OnClickListener() {
@@ -292,15 +305,134 @@ public class EditAccountActivity extends BaseActivity  {
         img_ViewProfileImage.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                int currentapiVersion = Build.VERSION.SDK_INT;
+                // if current version is M or greater than M
+                if(currentapiVersion >= Build.VERSION_CODES.TIRAMISU){
+                    String[] permissionsArray = {Manifest.permission.CAMERA,
+                            Manifest.permission.READ_MEDIA_IMAGES,
+                            Manifest.permission.READ_MEDIA_VIDEO};
 
-                CropImage.activity()
-                        .setGuidelines(CropImageView.Guidelines.ON)
-                        .start(EditAccountActivity.this);
-
+                    if (Utils.hasPermissions(mContext, permissionsArray)) {
+                        callCropCamera();
+                    } else {
+                        Toast.makeText(mContext, getResources().getString(R.string.grant_permission), Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent();
+                        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        Uri uri = Uri.fromParts("package", getPackageName(), null);
+                        intent.setData(uri);
+                        startActivity(intent);
+                    }
+                }else{
+                    if (Utils.hasPermissions(mContext, permissionsArray)) {
+                        callCropCamera();
+                    } else {
+                        Toast.makeText(mContext, getResources().getString(R.string.grant_permission), Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent();
+                        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        Uri uri = Uri.fromParts("package", getPackageName(), null);
+                        intent.setData(uri);
+                        startActivity(intent);
+                    }
+                }
             }
         });
-
     }
+
+    public void callCropCamera() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(mContext);
+        builder.setTitle(mContext.getString(R.string.lbl_set_profile_photo));
+
+        // add a list
+        String[] animals = {mContext.getString(R.string.lbl_take_camera_picture), mContext.getString(R.string.lbl_choose_from_gallery)};
+        builder.setItems(animals, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                switch (which) {
+                    case 0:
+                        takePhoto();
+                        break;
+                    case 1:
+                        Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                        startForResultFromGallery.launch(intent);
+                        break;
+                }
+            }
+        });
+        // create and show the alert dialog
+        AlertDialog dialog = builder.create();
+        dialog.show();
+    }
+
+    private void takePhoto() {
+        String uuid = UUID.randomUUID().toString();
+        File outputDir = getCacheDir();
+        try {
+            mPhotoFile = File.createTempFile(uuid, ".jpg", outputDir);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return;
+        }
+        try {
+            photoTakenUri = FileProvider.getUriForFile(Objects.requireNonNull(
+                            getApplicationContext()),
+                    BuildConfig.APPLICATION_ID + ".provider", mPhotoFile);
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
+            return;
+        }
+
+        takeAPhoto.launch(photoTakenUri);
+    }
+
+    ActivityResultLauncher<Uri> takeAPhoto = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(), result ->
+            {
+                if (!result)
+                    return;
+                cropImageIntent(photoTakenUri);
+            });
+
+    private ActivityResultLauncher startForResultFromGallery = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
+        @Override
+        public void onActivityResult(ActivityResult result) {
+            if (result.getResultCode() == Activity.RESULT_OK) {
+                try {
+                    if (result.getData() != null) {
+                        Uri selectedImageUri = result.getData().getData();
+                        cropImageIntent(selectedImageUri);
+                    }
+                } catch (Exception exception) {
+                    Log.d("TAG", "" + exception.getLocalizedMessage());
+                }
+            }
+        }
+    });
+
+    private void cropImageIntent(Uri selectedImageUri) {
+
+        CropImageContractOptions options = new CropImageContractOptions(selectedImageUri, new CropImageOptions());
+        cropImage.launch(options);
+    }
+
+
+    private final ActivityResultLauncher<CropImageContractOptions> cropImage =
+            registerForActivityResult(new CropImageContract(), new ActivityResultCallback<CropImageView.CropResult>() {
+                @Override
+                public void onActivityResult(CropImageView.CropResult result) {
+                    if (result.isSuccessful()) {
+                        try {
+                            Uri selectedImageUri = result.getUriContent();
+                            Bitmap bitmap = BitmapFactory.decodeStream(getBaseContext().getContentResolver().openInputStream(selectedImageUri));
+                            img_ViewProfileImage.setImageBitmap(bitmap);
+                            HashMap<String, String> params = new HashMap<>();
+                            params.put("updated_user_image", ImageUtil.convert(bitmap));
+                            updateUserProfileImage(params);
+                        } catch (FileNotFoundException e) {
+                            e.printStackTrace();
+                        }
+                    }
+                }
+            });
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
@@ -395,31 +527,7 @@ public class EditAccountActivity extends BaseActivity  {
 
 
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == CropImage.CROP_IMAGE_ACTIVITY_REQUEST_CODE) {
-            CropImage.ActivityResult result = CropImage.getActivityResult(data);
-            if (resultCode == RESULT_OK) {
-                if (result != null){
-                    Uri resultUri = result.getUri();
-                    img_ViewProfileImage.setImageURI(resultUri);
-                    Bitmap bitmap = null;
-                    try {
-                        bitmap = MediaStore.Images.Media.getBitmap(this.getContentResolver(), resultUri);
-                        HashMap<String, String> params = new HashMap<>();
-                        params.put("updated_user_image", ImageUtil.convert(bitmap));
-                        updateUserProfileImage(params);
-                    } catch (IOException e) {
-                        e.printStackTrace();
-                    }
 
-                }
-            } else if (resultCode == CropImage.CROP_IMAGE_ACTIVITY_RESULT_ERROR_CODE) {
-                Exception error = result.getError();
-            }
-        }
-    }
 
     private void updateUserProfileImage(final  HashMap<String, String> params){
         params.put(Constants.KEY_CLIENT_ID,Constants.AUTOS_CLIENT_ID);

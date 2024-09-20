@@ -1475,5 +1475,8 @@
     <string name="wallet_payment">Wallet Payment</string>
     <string name="your_wallet_payment">Your wallet payment is </string>
 
+    <string name="lbl_set_profile_photo">Choose Photo</string>
+    <string name="lbl_take_camera_picture">Take a picture</string>
+    <string name="lbl_choose_from_gallery">Choose from gallery</string>
 </resources>
 
