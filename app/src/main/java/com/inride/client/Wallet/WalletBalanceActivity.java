@@ -214,7 +214,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
             @Override
             public void onClick(View view) {
                 if(isFromWhereTo){
-                    paymentPreference = "0";
+                    paymentPreference = "1";
                     imgCardPay.setImageResource(R.drawable.ic_selected_radio);
                     Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
                     swtWallet.setChecked(false);
