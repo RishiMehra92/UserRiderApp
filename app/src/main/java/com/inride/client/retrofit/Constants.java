@@ -1,7 +1,10 @@
 package com.inride.client.retrofit;
 
 public class Constants {
-     public static   String BASE_URL = "https://engagement.inridenow.com/";
+     //public static   String BASE_URL = "https://engagement.inridenow.com/";
+    // public static   String BASE_URL = "http://40.172.15.150/";
+    public static String BASE_URL = "https://engagement.move-ksa.com/";
+
     // public static final  String BASE_URL = "https://dev-engagement.qbglobal.co/";
     //public static final  String BASE_URL = "https://engagement.in-ride.com/";
     //public static final  String BASE_URL = "https://dev-engagement.in-ride.com/";

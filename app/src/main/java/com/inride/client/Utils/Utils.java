@@ -23,8 +23,13 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.InputStreamReader;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 import com.inride.client.Models.hometab.Datum;
@@ -599,11 +604,11 @@ public class Utils {
 
 
 
-    public static String makeURLForSelf(double sourcelat, double sourcelog, double destlat,
+    public static String makeURLForSelf(String url, double sourcelat, double sourcelog, double destlat,
                                   double destlog) {
         StringBuilder urlString = new StringBuilder();
-        urlString.append("http://maps.in-ride.com:8080/ors/v2/directions/driving-car");
-        urlString.append("?start=");// from
+        urlString.append(url);
+        urlString.append("start=");// from
         urlString.append(sourcelog);
         urlString.append(",");
         urlString.append(sourcelat);
@@ -650,6 +655,53 @@ public class Utils {
             }
         }
         return true;
+    }
+
+    public static String parseDateToyyyMMdd(String time) {
+        String inputPattern = "yyyy-MM-dd hh:mm:ss a";
+        String outputPattern = "yyyy-MM-dd HH:mm:ss";
+        Locale locale = Locale.ENGLISH;
+
+        SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern, locale);
+        SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern, locale);
+
+        Date date = null;
+        String str = null;
+
+        try {
+            date = inputFormat.parse(time);
+            str = outputFormat.format(date);
+        } catch (ParseException e) {
+            e.printStackTrace();
+        }
+        return str;
+    }
+
+    public static String getCurrentTime() {
+        long foo = System.currentTimeMillis();
+        Date date = new Date(foo);
+        DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        return formatter.format(date);
+    }
+
+    public static long getTimeDifferenceInMillis(String time1, String time2) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        // Parse the time strings into Date objects
+        Date date1 = null;
+        Date date2 = null;
+        try {
+            if(time1 != null && time2 != null){
+                date1 = sdf.parse(time1);
+                date2 = sdf.parse(time2);
+            }
+        } catch (ParseException e) {
+            return  0;
+        }
+        if(date2 != null && date1 != null) {
+            return date2.getTime() - date1.getTime();
+        }else{
+            return  0;
+        }
     }
 
 

@@ -11,7 +11,7 @@ public class Payment {
     private String lable;
     @SerializedName("amount")
     @Expose
-    private Integer amount;
+    private String amount;
 
     public String getLable() {
         return lable;
@@ -21,11 +21,11 @@ public class Payment {
         this.lable = lable;
     }
 
-    public Integer getAmount() {
+    public String getAmount() {
         return amount;
     }
 
-    public void setAmount(Integer amount) {
+    public void setAmount(String amount) {
         this.amount = amount;
     }
 

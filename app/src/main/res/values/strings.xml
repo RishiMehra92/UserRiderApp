@@ -1640,5 +1640,7 @@
     <string name="lbl_set_profile_photo">Choose Photo</string>
     <string name="lbl_take_camera_picture">Take a picture</string>
     <string name="lbl_choose_from_gallery">Choose from gallery</string>
+    <string name="paid_time">Paid Waiting</string>
+    <string name="free_time">Free Waiting</string>
 
 </resources>

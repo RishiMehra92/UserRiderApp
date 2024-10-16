@@ -104,6 +104,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
     boolean isDialodShow = true;
 
     private FirebaseRemoteConfig mFirebaseRemoteConfig;
+    int letsAttemptAgain = 0;
 
 
     @Override
@@ -139,7 +140,25 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         mFirebaseRemoteConfig.reset();
 
         // Fetch and apply the latest config values
-        fetchRemoteConfig();
+        //fetchRemoteConfig();
+
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+
+        permissions.add(ACCESS_FINE_LOCATION);
+        permissions.add(ACCESS_COARSE_LOCATION);
+        locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        permissionsToRequest = findUnAskedPermissions(permissions);
+        //get the permissions we have asked for before but are not granted..
+        //we will store this in a global list to access later.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (permissionsToRequest.size() > 0) {
+                requestPermissions((String[]) permissionsToRequest.toArray(new String[permissionsToRequest.size()]), ALL_PERMISSIONS_RESULT);
+            } else {
+                showLocation();
+            }
+        } else {
+            showLocation();
+        }
 
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
@@ -169,6 +188,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         }
 
     }
+
 
 
     private void fetchRemoteConfig() {
@@ -217,9 +237,15 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             }
 
         } catch (JSONException e) {
-            e.printStackTrace();
-            Toast.makeText(SplashScreenActivity.this, "Error while fetch data, Please try after sometime", Toast.LENGTH_SHORT).show();
-        }
+            if(letsAttemptAgain == 0){
+                letsAttemptAgain = 1;
+                fetchRemoteConfig();
+            }else{
+                e.printStackTrace();
+                Toast.makeText(SplashScreenActivity.this, "Error while fetch data, Please try after sometime", Toast.LENGTH_SHORT).show();
+            }
+
+         }
     }
 
 
@@ -649,6 +675,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
                                         String update_customer_ride_location_timer = response.body().getData().getUpdate_customer_ride_location_timer();
                                         Preferences.save(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER,update_customer_ride_location_timer);
+                                        Preferences.save(mContext, Preferences.KEY_SIP_SERVER,response.body().getData().getSip_server());
+
 
                                         String blackListString = "";
                                         for (String s : response.body().getData().getBlackListAPI()) {

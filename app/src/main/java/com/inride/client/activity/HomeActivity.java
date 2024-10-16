@@ -404,6 +404,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     String paymentPrereference = "";
     TextView textViewPaymentModeValueConfirm;
 
+    String isRideCancelByUser = "";
+
     boolean isErrorShow = true;
     public int getStatusBarHeight() {
         int result = 0;
@@ -575,17 +577,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             }
         });
-        llRideCancelledStatus = findViewById(R.id.llRideCancelledStatus);
-        //Ride Cancel
-        String rideCancel = getIntent().getStringExtra("RideCancel");
-        if (rideCancel != null && !rideCancel.equalsIgnoreCase("")){
-            llRideCancelledStatus.setVisibility(View.VISIBLE);
-            llRideCancelledStatus.postDelayed(new Runnable() {
-                public void run() {
-                    llRideCancelledStatus.setVisibility(View.GONE);
-                }
-            }, 3000);
-        }
 
         if (getIntent().getBooleanExtra("isFromSignup", false)) {
             if (this.getIntent().getExtras() != null && this.getIntent().getExtras().containsKey("referralCode")) {
@@ -2087,6 +2078,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 openTwitterProfile();
             }
         });
+
+        llRideCancelledStatus = findViewById(R.id.llRideCancelledStatus);
+        //Ride Cancel
+        isRideCancelByUser = getIntent().getStringExtra("RideCancel");
+        if (isRideCancelByUser != null && !isRideCancelByUser.equalsIgnoreCase("")){
+            openFindADriverScreen();
+            llRideCancelledStatus.setVisibility(View.VISIBLE);
+            llRideCancelledStatus.postDelayed(new Runnable() {
+                public void run() {
+                    llRideCancelledStatus.setVisibility(View.GONE);
+
+                }
+            }, 3000);
+        }
     }
 
     public void openTwitterProfile() {
@@ -2713,7 +2718,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             ll_now_findD_schedule.setVisibility(View.VISIBLE);
             txtfindDriverScheduleTime.setText("");
             txtfindDriverScheduleTime.setVisibility(View.GONE);
-
         }
 
         regions.clear();
@@ -2728,7 +2732,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
         mDriverList.clear();
-        mMap.clear();
+        if (isRideCancelByUser != null && !isRideCancelByUser.equalsIgnoreCase("")){
+
+        }else{
+            mMap.clear();
+            mMap.setMyLocationEnabled(false);
+        }
+
         if (vehiclesRegionAdapter!=null){
             vehiclesSecondRegionAdapter.notifyDataSetChanged();
             vehiclesRegionAdapter.notifyDataSetChanged();
@@ -2739,8 +2749,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         txt_main_heading.setVisibility(View.GONE);
         menuImgViewForNoInternet.setVisibility(View.GONE);
         relativeFindDriver.setVisibility(View.VISIBLE);
-
-        mMap.setMyLocationEnabled(false);
 
         sourceLatitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LAT));
         sourceLongitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LONG));
@@ -2761,16 +2769,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void run() {
                         if(relativeFindDriver.getVisibility() == View.VISIBLE){
-                            //  callApiOpenStreetPolyline();
-                            //  googleApiToPolyline();
-
-
                             filterPolylineData() ;
                             callApiGetRegionFare();
                         }
                     }
                 },1000);
-
             }
         });
         behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
@@ -2802,7 +2805,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     callApiOpenStreetPolyline(linePosition,modify);
                 }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                     //Self_URL
-                    String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
+                    String selfServerUrl = mapPolylineList.get(0).getInfo().getUrl();
+                    String urlTopass = makeURLForSelf(selfServerUrl,sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
                     callSelfDirection(urlTopass,linePosition,modify);
                     Log.e("SelfAPIURL","-"+urlTopass);
                 }
@@ -2826,7 +2830,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 callApiOpenStreetPolyline(updatePosition, modify);
             } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                 //Self_URL
-                String urlTopass = makeURLForSelf(sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                String selfServerUrl = modify.get(updatePosition).getInfo().getUrl();
+                String urlTopass = makeURLForSelf(selfServerUrl,sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
                 callSelfDirection(urlTopass, updatePosition,modify);
                 Log.e("SelfAPIURL", "-" + urlTopass);
             }
@@ -6780,7 +6785,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     private void checkPromoAppliedStrip(){
-        if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
+        /*if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
             Gson gsonpromo = new GsonBuilder().create();
             PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
             }.getType());
@@ -6808,7 +6813,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }else{
             relPromoCodeView.setVisibility(View.GONE);
-        }
+        }*/
     }
 
     /////////************** Place Picker ******************//////////////

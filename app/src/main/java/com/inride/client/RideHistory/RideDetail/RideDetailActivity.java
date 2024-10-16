@@ -401,6 +401,7 @@ public class RideDetailActivity extends BaseActivity {
                 }
                 @Override
                 public void onFailure(Call<RideHistoryDetails> call, Throwable t) {
+                    t.printStackTrace();
                     buttonneedHelp.setClickable(true);
                     pdLoading.setVisibility(View.GONE);
 

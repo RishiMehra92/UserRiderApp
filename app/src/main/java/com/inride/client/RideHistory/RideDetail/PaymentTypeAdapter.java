@@ -34,15 +34,15 @@ public class PaymentTypeAdapter extends RecyclerView.Adapter<PaymentTypeAdapter.
 
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
-       int amount = listArrayList.get(position).getAmount();
-       if (amount>0){
+       String amount = listArrayList.get(position).getAmount();
+       if (!amount.equals("SAR0")){
            holder.text_PayType.setText(""+listArrayList.get(position).getLable());
-           holder.textViewPayAmount.setText(""+currency+listArrayList.get(position).getAmount());
+           holder.textViewPayAmount.setText(""+listArrayList.get(position).getAmount());
            holder.textViewPayAmount.setTextColor(mcContext.getResources().getColor(R.color.black));
            holder.text_PayType.setTextColor(mcContext.getResources().getColor(R.color.black));
        }else{
            holder.text_PayType.setText(""+listArrayList.get(position).getLable());
-           holder.textViewPayAmount.setText(""+currency+listArrayList.get(position).getAmount());
+           holder.textViewPayAmount.setText(""+listArrayList.get(position).getAmount());
            holder.textViewPayAmount.setTextColor(mcContext.getResources().getColor(R.color.pink_new));
            holder.text_PayType.setTextColor(mcContext.getResources().getColor(R.color.pink_new));
        }

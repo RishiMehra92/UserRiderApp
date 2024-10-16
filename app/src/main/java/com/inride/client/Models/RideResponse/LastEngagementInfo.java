@@ -262,6 +262,18 @@ public class LastEngagementInfo {
     @Expose
     private Integer total_messages = 0;
 
+    @SerializedName("arrived_at")
+    @Expose
+    private String arrived_at;
+
+
+    public String getArrived_at() {
+        return arrived_at;
+    }
+
+    public void setArrived_at(String arrived_at) {
+        this.arrived_at = arrived_at;
+    }
 
     public Integer getTotal_messages() {
         return total_messages;

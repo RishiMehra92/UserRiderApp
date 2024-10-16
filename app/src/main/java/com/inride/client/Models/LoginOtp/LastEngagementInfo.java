@@ -71,6 +71,9 @@ public class LastEngagementInfo {
     @Expose
     private Integer rebooked_after_cancel = 0;
 
+    @SerializedName("arrived_at")
+    @Expose
+    private String arrived_at;
 
     @SerializedName("tip_amount")
     @Expose
@@ -252,6 +255,14 @@ public class LastEngagementInfo {
     @SerializedName("encrypted")
     @Expose
     private String encrypted;
+
+    public String getArrived_at() {
+        return arrived_at;
+    }
+
+    public void setArrived_at(String arrived_at) {
+        this.arrived_at = arrived_at;
+    }
 
     public Integer getRebooked_after_cancel() {
         return rebooked_after_cancel;

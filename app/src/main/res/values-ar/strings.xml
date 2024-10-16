@@ -1471,12 +1471,16 @@
     <string name="yes_cancel">نعم، قم بالإلغاء</string>
 	<string name="applied">مُطبَّق</string>
 	<string name="t_c">الشروط والأحكام:</string>
-    <string name="cash_payment">Cash Payment</string>
-    <string name="wallet_payment">Wallet Payment</string>
-    <string name="your_wallet_payment">Your wallet payment is </string>
+    <string name="cash_payment">الدفع النقدي</string>
+    <string name="wallet_payment">الدفع بالمحفظة</string>
+    <string name="your_wallet_payment">رصيد محفظتك هو </string>
 
     <string name="lbl_set_profile_photo">Choose Photo</string>
     <string name="lbl_take_camera_picture">Take a picture</string>
     <string name="lbl_choose_from_gallery">Choose from gallery</string>
+
+    <string name="paid_time">إنتظار مدفوع الأجر</string>
+    <string name="free_time">إنتظار مجاني</string>
+
 </resources>
 

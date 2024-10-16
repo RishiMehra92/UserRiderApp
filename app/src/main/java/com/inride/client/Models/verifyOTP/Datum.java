@@ -159,6 +159,10 @@ public class Datum {
     @Expose
     private String update_customer_ride_location_timer;
 
+    @SerializedName("sip_server")
+    @Expose
+    private String sip_server;
+
     @SerializedName("blackListAPI")
     @Expose
     private List<String> blackListAPI;
@@ -425,5 +429,13 @@ public class Datum {
 
     public void setPromo_code_setting(PromoSetting promo_code_setting) {
         this.promo_code_setting = promo_code_setting;
+    }
+
+    public String getSip_server() {
+        return sip_server;
+    }
+
+    public void setSip_server(String sip_server) {
+        this.sip_server = sip_server;
     }
 }

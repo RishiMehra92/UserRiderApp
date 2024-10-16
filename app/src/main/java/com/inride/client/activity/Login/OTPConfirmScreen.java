@@ -377,6 +377,8 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                 String update_customer_ride_location_timer = response.body().getData().getUpdate_customer_ride_location_timer();
                                 Preferences.save(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER,update_customer_ride_location_timer);
+                                Preferences.save(mContext, Preferences.KEY_SIP_SERVER,response.body().getData().getSip_server());
+
 
                                 String blackListString = "";
                                 for (String s : response.body().getData().getBlackListAPI())

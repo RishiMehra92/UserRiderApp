@@ -108,6 +108,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.TimeUnit;
 
 import com.google.maps.android.PolyUtil;
 import com.inride.client.ChangeLocation.ChangeDropLocationActivity;
@@ -256,6 +257,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
      RelativeLayout relCustomerWarningMessage;
      TextView tvCustomerWarning;
 
+    RelativeLayout relPaidWaitingTime;
+    TextView tvPaidWaitingTime;
+    View vvPaidTimer;
+
+    RelativeLayout relWaitingTime;
+    TextView tvFreeWaitingTime;
+    View vvFreeTimer;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -276,6 +285,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         scView = findViewById(R.id.scView);
         relCustomerWarningMessage = findViewById(R.id.relCustomerWarningMessage);
         tvCustomerWarning = findViewById(R.id.tvCustomerWarning);
+
+        relPaidWaitingTime = findViewById(R.id.relPaidWaitingTime);
+        tvPaidWaitingTime = findViewById(R.id.tvPaidWaitingTime);
+        vvPaidTimer = findViewById(R.id.vvPaidTimer);
+
+
+        relWaitingTime = findViewById(R.id.relWaitingTime);
+        tvFreeWaitingTime = findViewById(R.id.tvFreeWaitingTime);
+        vvFreeTimer = findViewById(R.id.vvFreeTimer);
 
         tvCallSafety = findViewById(R.id.tvCallSafety);
         tvDisableSafety = findViewById(R.id.tvDisableSafety);
@@ -338,7 +356,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         pdLoading = findViewById(R.id.pdLoading);
 
         if(!Preferences.get(mContext,Preferences.LAST_SESSION_DATA).equals("")){
-            callApiLoginAccessToken(mContext);
+            callApiLoginAccessToken(mContext,"");
         }
 
         bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -751,7 +769,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 destinationLatitude   = Double.parseDouble(data.getStringExtra("drop_lat"));
                 destinationLongitude = Double.parseDouble(data.getStringExtra("drop_long"));
                 tvDropLoc.setText(sds);
-                callApiLoginAccessToken(this);
+                callApiLoginAccessToken(this,"");
             }
         }
     }
@@ -968,7 +986,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
         changeScreenAsPerRideStatus();
-        callApiLoginAccessToken(mContext);
+        callApiLoginAccessToken(mContext,"");
         if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
 
         }else{
@@ -1009,7 +1027,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     vvCouponCode.setVisibility(View.INVISIBLE);
                 }
 
-                }
+            }
             if(lastEngagementInfo.getTotal_messages() != null &&lastEngagementInfo.getTotal_messages() != 0){
                 lottiChat.setVisibility(View.VISIBLE);
             }else{
@@ -1219,8 +1237,44 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     callApiPolyLineUpdate(encodeddValue);
                 }
 
+                Preferences.save(mContext, Preferences.RIDE_ARRIVED_TIME, lastEngagementInfo.getArrived_at());
+                String formatteDate = Utils.parseDateToyyyMMdd(lastEngagementInfo.getArrived_at());
+
+                int mTimeSec = lastEngagementInfo.getFareDetails().getDriverWaitTimeAfterArrival();
+
+                SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                Date d = null;
+                try {
+                    d = df.parse(formatteDate);
+                } catch (ParseException e) {
+                    e.printStackTrace();
+                }
+
+                Calendar cal = Calendar.getInstance();
+                cal.setTime(d);
+                cal.add(Calendar.MINUTE, mTimeSec);
+                String timeAfter5Min = df.format(cal.getTime());
+
+                Preferences.save(mContext, Preferences.RIDE_ARRIVED_5_MINTIME, timeAfter5Min);
+                Log.e("getTimeDifferencetime1", timeAfter5Min);
+
+                relCustomerWarningMessage.setVisibility(View.GONE);
+                vvCouponCode.setVisibility(View.GONE);
+                checkCancelRequestTimer(lastEngagementInfo);
+                initiateCancelTimer(lastEngagementInfo);
             }
             else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus()) {
+
+                relCustomerWarningMessage.setVisibility(View.VISIBLE);
+                vvCouponCode.setVisibility(View.VISIBLE);
+
+                relWaitingTime.setVisibility(View.GONE);
+                relPaidWaitingTime.setVisibility(View.GONE);
+                vvPaidTimer.setVisibility(View.GONE);
+                vvFreeTimer.setVisibility(View.GONE);
+
+                clearCancelHandler();
+
                 // COMMENTED
                 if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
                     // Perform action if required
@@ -1242,6 +1296,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }*/
 
             } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus()) {
+                clearCancelHandler();
                 llCancelRide.setVisibility(View.VISIBLE);
             }
             else{
@@ -1254,6 +1309,93 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     startShowingETA();
                 }
             }
+        }
+    }
+
+    Handler handlerCancelRefresh;
+    Runnable runnableCancelRefresh;
+
+    public void initiateCancelTimer(LastEngagementInfo lastEngagementInfo) {
+        handlerCancelRefresh = new Handler();
+        runnableCancelRefresh = new Runnable() {
+            @Override
+            public void run() {
+                if (handlerCancelRefresh != null) {
+                    handlerCancelRefresh.postDelayed(runnableCancelRefresh, 1000);
+                    checkCancelRequestTimer(lastEngagementInfo);
+                }
+            }
+        };
+
+        handlerCancelRefresh.postDelayed(runnableCancelRefresh, 1000);
+    }
+
+    long elapsedTime = 0;
+    public void checkCancelRequestTimer(LastEngagementInfo lastEngagementInfo) {
+        String currentDateandTime = Utils.getCurrentTime();
+
+        String time1 = Utils.parseDateToyyyMMdd(Preferences.get(mContext, Preferences.RIDE_ARRIVED_TIME));
+        String time2 = currentDateandTime;
+        int mTimeSec = lastEngagementInfo.getFareDetails().getDriverWaitTimeAfterArrival();
+
+        long minute3ToMill = mTimeSec * 60 * 1000;
+        long totalTimeInMills = Utils.getTimeDifferenceInMillis(time1, time2);
+        long finalRemainingTime = totalTimeInMills - minute3ToMill;
+        Log.e("TimingCalculation=1=", time2 + "");
+        Log.e("TimingCalculation=2==", time1 + "");
+        Log.e("TimingCalculation=3==", finalRemainingTime + "");
+
+
+        if (finalRemainingTime > 0) {
+            // For displaying paid time
+            elapsedTime = finalRemainingTime;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+
+                    elapsedTime += 1000; // Increase by 1 second
+                    long seconds = elapsedTime / 1000;
+                    long minutes = seconds / 60;
+                    seconds = seconds % 60;
+                    tvPaidWaitingTime.setText(String.format("%02d:%02d", minutes, seconds));
+
+                    relWaitingTime.setVisibility(View.GONE);
+                    vvFreeTimer.setVisibility(View.GONE);
+                    vvPaidTimer.setVisibility(View.VISIBLE);
+                    relPaidWaitingTime.setVisibility(View.VISIBLE);
+                }
+            });
+        } else {
+            // For displaying free time
+            relWaitingTime.setVisibility(View.VISIBLE);
+            vvFreeTimer.setVisibility(View.VISIBLE);
+            vvPaidTimer.setVisibility(View.GONE);
+            relPaidWaitingTime.setVisibility(View.GONE);
+
+            long millisUntilFinished = DateOperations.getTimeDifference(Preferences.get(mContext, Preferences.RIDE_ARRIVED_5_MINTIME), currentDateandTime);
+            //long timeDiffInSec = timeDiff / 1000;
+
+            String text = String.format(Locale.getDefault(), "%02d:%02d",
+                    TimeUnit.MILLISECONDS.toMinutes(millisUntilFinished) % 60,
+                    TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) % 60);
+
+            tvFreeWaitingTime.setText(text);
+            if (text.equals("00.00")) {
+                relPaidWaitingTime.setVisibility(View.VISIBLE);
+                relWaitingTime.setVisibility(View.GONE);
+                vvFreeTimer.setVisibility(View.GONE);
+                vvPaidTimer.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
+
+    public void clearCancelHandler() {
+        if (handlerCancelRefresh != null && runnableCancelRefresh != null) {
+            Preferences.save(mContext, Preferences.RIDE_ARRIVED_5_MINTIME, "");
+            Preferences.save(mContext, Preferences.RIDE_ARRIVED_TIME, "");
+            handlerCancelRefresh.removeCallbacks(runnableCancelRefresh);
+            handlerCancelRefresh = null;
         }
     }
 
@@ -1652,7 +1794,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     // Accepter
                                     Log.e("CHECKStatus--",mDataObj.getInt("status")+"--"+currentStatus );
                                     if(mDataObj.getInt("status") != currentStatus){
-                                        callApiLoginAccessToken(mContext);
+                                        callApiLoginAccessToken(mContext,"");
                                     }
                                     //tvTest.setText(mDataObj.toString());
 
@@ -1875,24 +2017,26 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                 }
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 317) {
-                    callApiLoginAccessToken(this);
+                    callApiLoginAccessToken(this,"");
                 }
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 319) {
                     Toast.makeText(mContext, jObj.getString(KEY_MESSAGE), Toast.LENGTH_SHORT).show();
-                    callApiLoginAccessToken(this);
+                    callApiLoginAccessToken(this,"");
                 }
-                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 7) {
+
+                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal()) {
                     String title = jObj.optString(KEY_TITLE, getResources().getString(R.string.app_name));
                     notificationManager(this, title, "" + jObj.getString(KEY_MESSAGE));
+
                     new Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            callApiLoginAccessToken(mContext);
+                            callApiLoginAccessToken(mContext,"7");
                         }
                     },500);
                 }
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 321) {
-                    callApiLoginAccessToken(mContext);
+                    callApiLoginAccessToken(mContext,"");
                 }
 
             }catch (Exception e){
@@ -1938,7 +2082,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                         // Accepter
                         Log.e("CHECKStatus--",mDataObj.getInt("status")+"--"+currentStatus );
                         if(mDataObj.getInt("status") != currentStatus){
-                            callApiLoginAccessToken(mContext);
+                            callApiLoginAccessToken(mContext,"");
                         }
                         //tvTest.setText(mDataObj.toString());
 
@@ -2021,15 +2165,15 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }
             }
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
-                callApiLoginAccessToken(this);
+                callApiLoginAccessToken(this,"");
             }
             if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag) {
                 Log.i("GCMIntentServices","DRIVER_ARRIVED :");
-                callApiLoginAccessToken(this);
+                callApiLoginAccessToken(this,"");
             }
             if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
                 Log.i("GCMIntentServices","RIDE_STARTED :");
-                callApiLoginAccessToken(this);
+                callApiLoginAccessToken(this,"");
             }
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 304) {
                 openUpdateFareDialog(jObj.getString("message"),jObj.getInt("ride_id"),jObj.getString("fare"));
@@ -2048,23 +2192,24 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
                 Log.i("GCMIntentServices","RIDE_ENDED :"+jObj.get("total_fare"));
                 Preferences.save(this,Preferences.LAST_ENGAGEMENT_DATA,"");
-                callApiLoginAccessToken(this);
+                callApiLoginAccessToken(this,"");
             }
+
             if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
-                callApiLoginAccessToken(mContext);
+                callApiLoginAccessToken(mContext,"7");
             }
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 19) {
-                callApiLoginAccessToken(this);
+                callApiLoginAccessToken(this,"");
             }
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 317) {
-                callApiLoginAccessToken(this);
+                callApiLoginAccessToken(this,"");
             }
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 319) {
                 Toast.makeText(mContext, jObj.getString(KEY_MESSAGE), Toast.LENGTH_SHORT).show();
-                callApiLoginAccessToken(this);
+                callApiLoginAccessToken(this,"");
             }
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 321) {
-                callApiLoginAccessToken(mContext);
+                callApiLoginAccessToken(mContext,"");
             }
         }catch (Exception e){
             e.printStackTrace();
@@ -2713,6 +2858,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 callApiOpenStreetPolyline(updatePosition,modify,  type,driverLatLng, source,destination,isZoomPerform);
             }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                 //Self_URL
+
                 callSelfDirection1(updatePosition,modify,  type,driverLatLng, source,destination,isZoomPerform);
             }
         }
@@ -3139,8 +3285,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }
                 Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
                 Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
+                String selfServerUrl = modify.get(linePosition).getInfo().getUrl();
 
-                String urlTopass = makeURLForSelf(Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
+                String urlTopass = makeURLForSelf(selfServerUrl,Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
                         Double.parseDouble(polyDestinationLongitude));
 
 
@@ -3691,8 +3838,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 Log.i("polySourceLatlong", "" + driverLatLng.latitude+","+driverLatLng.longitude  +"-"+polyDestinationLatitude+","+polyDestinationLongitude);
                 Log.i("polyDestinationLatlong", "" + polyDestinationLatitude+","+polyDestinationLongitude);
 
-
-                String urlTopass = makeURLForSelf(Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
+                String selfServerUrl = modify.get(linePosition).getInfo().getUrl();
+                String urlTopass = makeURLForSelf(selfServerUrl,Double.parseDouble(polySourceLatitude),Double.parseDouble(polySourceLongitude),Double.parseDouble(polyDestinationLatitude),
                         Double.parseDouble(polyDestinationLongitude));
 
 
@@ -4062,7 +4209,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         addTextToTextView("API Failure Polyline: "+t.getMessage());
                         callPolylineAterFail(linePosition,modify,type,driverLatLng,source,destination,isZoomPerform);
-
                     }
                 });
             }
@@ -4094,7 +4240,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 dialogLookingDriverTimeout();
                         }
                     });
-
                 }
             }
         };
@@ -4217,7 +4362,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     }
 
 
-    private void callApiLoginAccessToken(Context mContext) {
+    private void callApiLoginAccessToken(Context mContext,String type) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 Utils.hideKeyboard(this);
@@ -4372,7 +4517,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                         RedirectToHome("1");
                                                     }
                                                 } else {
-                                                    RedirectToHome("1");
+                                                    if(type.equals("7")){
+                                                        Intent in = new Intent(mContext, HomeActivity.class);
+                                                        in.putExtra("RideCancel","Yes");
+                                                        startActivity(in);
+                                                        finishAffinity();
+                                                    }else{
+                                                        RedirectToHome("1");
+                                                    }
                                                 }
                                             }, 1000);
                                         }
@@ -4393,7 +4545,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     } else {
                                         RedirectToHome("2");
                                     }
-
                                 }
                             }
                         }
@@ -4419,6 +4570,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     }
 
     private void RedirectToHome(String from){
+        clearCancelHandler();
         if (from.equalsIgnoreCase("1")){
             Intent intent = new Intent(mContext, HomeActivity.class);
             startActivity(intent);

@@ -1549,7 +1549,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     callApiOpenStreetPolyline(linePosition,modify);
                 }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                     //Self_URL
-                    String urlTopass = makeURLForSelf(sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
+                    String selfServerUrl = mapPolylineList.get(0).getInfo().getUrl();
+                    String urlTopass = makeURLForSelf(selfServerUrl,sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
                     callSelfDirection(urlTopass,linePosition,modify);
                     Log.e("SelfAPIURL","-"+urlTopass);
                 }
@@ -1572,7 +1573,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 callApiOpenStreetPolyline(updatePosition, modify);
             } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                 //Self_URL
-                String urlTopass = makeURLForSelf(sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                String selfServerUrl = modify.get(updatePosition).getInfo().getUrl();
+                String urlTopass = makeURLForSelf(selfServerUrl,sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
                 callSelfDirection(urlTopass, updatePosition,modify);
                 Log.e("SelfAPIURL", "-" + urlTopass);
             }

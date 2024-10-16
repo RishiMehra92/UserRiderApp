@@ -158,15 +158,10 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                 }
 
                 if(isFromWhereTo){
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            Intent gfgResultAnalyze = new Intent();
-                            gfgResultAnalyze.putExtra("paymentPreference", paymentPreference);
-                            setResult(1011,gfgResultAnalyze);
-                            finish();
-                        }
-                    },1000);
+                    Intent gfgResultAnalyze = new Intent();
+                    gfgResultAnalyze.putExtra("paymentPreference", paymentPreference);
+                    setResult(1011,gfgResultAnalyze);
+                    finish();
                 }
             }
         });
@@ -219,15 +214,10 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                     Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
                     swtWallet.setChecked(false);
 
-                    new Handler().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            Intent gfgResultAnalyze = new Intent();
-                            gfgResultAnalyze.putExtra("paymentPreference", paymentPreference);
-                            setResult(1011,gfgResultAnalyze);
-                            finish();
-                        }
-                    },1000);
+                    Intent gfgResultAnalyze = new Intent();
+                    gfgResultAnalyze.putExtra("paymentPreference", paymentPreference);
+                    setResult(1011,gfgResultAnalyze);
+                    finish();
                 }
             }
         });
