@@ -5016,6 +5016,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             txt_ride_left.setText("");
                                         }
                                     } else {
+                                        checkPromoAppliedStrip();
                                         swipe_layout.setVisibility(View.GONE);
                                         llCashBack.setVisibility(View.GONE);
                                         txt_cashbackTitle.setText("");
@@ -6785,7 +6786,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     private void checkPromoAppliedStrip(){
-        /*if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
+        if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
             Gson gsonpromo = new GsonBuilder().create();
             PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
             }.getType());
@@ -6811,9 +6812,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }else{
                 relPromoCodeView.setVisibility(View.GONE);
             }
-        }else{
-            relPromoCodeView.setVisibility(View.GONE);
-        }*/
+        }
     }
 
     /////////************** Place Picker ******************//////////////
