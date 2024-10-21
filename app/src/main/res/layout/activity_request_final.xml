@@ -1087,7 +1087,7 @@
                                     </LinearLayout>
                                 </RelativeLayout>
                                 <RelativeLayout
-                                    android:id="@+id/rr_shareRideDetails"
+                                    android:id="@+id/buttonCallDriver"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_below="@+id/rrUpdateFare"
@@ -1113,13 +1113,14 @@
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_gravity="center_vertical"
+
                                             android:layout_marginStart="20dp"
                                             android:fontFamily="@font/ubermovetextregular"
                                             android:layoutDirection="locale"
                                             android:maxLines="1"
                                             android:paddingStart="10dp"
                                             android:singleLine="true"
-                                            android:text="@string/share_detail"
+                                            android:text="@string/call_driver_phone"
                                             android:textColor="@color/black"
                                             android:textSize="@dimen/_14sdp" />
 
@@ -1144,27 +1145,16 @@
 
 
 
-                                            <ImageView
-
-                                                android:layout_width="30dp"
-                                                android:layout_height="30dp"
-                                                android:layout_alignParentEnd="true"
-                                                android:layout_centerVertical="true"
-                                                android:layout_marginEnd="20px"
-                                                android:backgroundTint="@color/black"
-                                                android:background="@drawable/baseline_keyboard_arrow_right_24"
-                                                />
-
 
                                         </RelativeLayout>
 
                                     </LinearLayout>
                                 </RelativeLayout>
                                 <LinearLayout
-                                    android:id="@+id/buttonCallDriver"
+                                    android:id="@+id/buttonInrideAudio"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_below="@+id/rr_shareRideDetails"
+                                    android:layout_below="@+id/buttonCallDriver"
                                     android:layout_marginStart="@dimen/_7sdp"
                                     android:layout_marginTop="10dp"
                                     android:layout_marginEnd="@dimen/_7sdp"
@@ -1173,45 +1163,22 @@
                                         android:layout_width="match_parent"
                                         android:layout_height="50dp"
                                         android:orientation="horizontal">
-                                        <ImageView
-                                            android:layout_width="20dp"
-                                            android:layout_height="20dp"
-                                            android:layout_gravity="center_vertical"
-                                            android:background="@drawable/contact_icon_ic"
-                                            android:scaleType="fitXY" />
-
                                         <TextView
                                             android:id="@+id/textDriverContact"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
                                             android:layout_gravity="center_vertical"
-                                            android:layout_marginStart="20dp"
+                                            android:layout_marginStart="40dp"
                                             android:paddingStart="10dp"
                                             android:fontFamily="@font/ubermovetextregular"
                                             android:layoutDirection="locale"
                                             android:maxLines="1"
                                             android:singleLine="true"
-                                            android:text="@string/contact_driver"
+                                            android:text="@string/inride_audio"
                                             android:textColor="@color/black"
                                             android:textSize="@dimen/_14sdp" />
 
-                                        <RelativeLayout
-                                            android:layout_gravity="center_vertical"
-                                            android:layout_width="match_parent"
-                                            android:layout_height="wrap_content">
 
-                                            <ImageView
-                                                android:layout_width="30dp"
-                                                android:layout_height="30dp"
-                                                android:layout_alignParentEnd="true"
-                                                android:layout_centerVertical="true"
-                                                android:layout_marginEnd="20px"
-                                                android:backgroundTint="@color/black"
-                                                android:background="@drawable/baseline_keyboard_arrow_right_24"
-                                                />
-
-
-                                        </RelativeLayout>
 
                                     </LinearLayout>
                                 </LinearLayout>
@@ -1219,7 +1186,7 @@
                                     android:id="@+id/llCancelRide"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_below="@+id/buttonCallDriver"
+                                    android:layout_below="@+id/buttonInrideAudio"
                                     android:layout_marginStart="@dimen/_7sdp"
                                     android:layout_marginTop="10dp"
                                     android:layout_marginEnd="@dimen/_7sdp"

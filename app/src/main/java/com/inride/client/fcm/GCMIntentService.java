@@ -22,6 +22,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.app.NotificationCompat;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
@@ -47,6 +48,8 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
 import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.activity.ArrvingDriverActivity;
+import com.inride.client.activity.CallActivity;
+import com.inride.client.activity.CallTestActivity;
 import com.inride.client.activity.ChooseLoginActivity;
 import com.inride.client.activity.HomeActivity;
 import com.inride.client.activity.RatingScreenActivity;
@@ -54,9 +57,11 @@ import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.activity.StartBidActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
+import com.inride.client.incomingcall.IncomingConstants;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
+import com.sip.app.EventManager;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -792,10 +797,34 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						Log.i("GCMIntentServices","CUSTOMER_EMERGENCY_LOCATION :");
 					}
 					else if(PushFlags.FETCH_WALLET_API_HIT.getOrdinal()==flag){
-
 						Log.i("GCMIntentServices","FETCH_WALLET_API_HIT :");
 					} else if(PushFlags.NO_DRIVER_FOUND_HELP.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","NO_DRIVER_FOUND_HELP :");
+					}else if(PushFlags.INCOMING_CALL.getOrdinal() == flag) {
+						Log.i("GCMIntentServices","Incoming call : "+ CallActivity.activity);
+						try
+						{
+							if(CallActivity.activity == null)
+							{
+
+								Intent receiveCallAction = new Intent(getApplicationContext(), CallTestActivity.class);
+								receiveCallAction.putExtra(IncomingConstants.MY_SIP_LOGIN, message1);
+								receiveCallAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+								startActivity(receiveCallAction);
+
+								/*Intent intent = new Intent(getApplicationContext(), IncomingService.class);
+								intent.putExtra(IncomingConstants.MY_SIP_LOGIN , message1 );
+								ContextCompat.startForegroundService(getApplicationContext(), intent );*/
+							}
+						}catch(Exception e){
+							e.printStackTrace();
+						}
+
+					} else if(PushFlags.START_OUTGOING.getOrdinal() == flag) {
+						Log.i("GCMIntentServices","Start outgoing :");
+						Intent intent1 = new Intent(EventManager.BROADCAST_EVENT);
+						intent1.putExtra("value", PushFlags.START_OUTGOING.getOrdinal());
+						LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(intent1);
 					}
 				} catch (Exception e) {
 					e.printStackTrace();

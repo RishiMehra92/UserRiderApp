@@ -11,6 +11,7 @@ import static com.inride.client.fcm.NotificationConstant.KEY_TITLE;
 import static java.lang.Math.abs;
 import static java.lang.Math.atan;
 
+import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.Dialog;
 import android.app.Notification;
@@ -111,6 +112,8 @@ import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
 
 import com.google.maps.android.PolyUtil;
+import com.inride.client.Account.AccountActivity;
+import com.inride.client.Account.ProfileModel;
 import com.inride.client.ChangeLocation.ChangeDropLocationActivity;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
@@ -139,6 +142,8 @@ import com.inride.client.database.LocationModel;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.home.movecar.AnimationCarUtils;
+import com.inride.client.incomingcall.ChatNotificationRequest;
+import com.inride.client.incomingcall.NotificationMessageRequest;
 import com.inride.client.locationservuce.ForegroundLocationService;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -180,7 +185,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     RelativeLayout relativeLayoutInRideCoupon;
     TextView textViewInRidePromoName, tvTest,textViewInRideState;
     TextView textViewInRideDriverCarNumber, textViewInRideDriverName,textViewFinalDropLocationClick;
-    LinearLayout buttonCallDriver,llDriverImage;
+    LinearLayout llDriverImage;
+    RelativeLayout buttonCallDriver;
     RelativeLayout llCancelRide,backgroundTransparent,backgroundTransparent_second;
 
 
@@ -235,7 +241,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     LottieAnimationView lottiChat;
 
     boolean fromUpdatefare = false;
-    RelativeLayout rr_shareRideDetails;
+    LinearLayout buttonInrideAudio;
     boolean islocationUpdate = false;
     NestedScrollView nestedscroll;
     LottieAnimationView pdLoadingAnimation,pdLoading;
@@ -305,7 +311,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         rr_card_one = findViewById(R.id.rr_card_one);
         rr_card_two_looking = findViewById(R.id.rr_card_two_looking);
          progressLine = findViewById(R.id.progressLine);
-        rr_shareRideDetails = findViewById(R.id.rr_shareRideDetails);
+        buttonInrideAudio = findViewById(R.id.buttonInrideAudio);
         rr_emergencyAssist = findViewById(R.id.rr_emergencyAssist);
         textViewPayAmount = findViewById(R.id.tv_PayAmount);
         tvRemainingMessage = findViewById(R.id.tvRemainingMessage);
@@ -701,16 +707,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         });
 
-        rr_shareRideDetails.setOnClickListener(new View.OnClickListener() {
+        buttonInrideAudio.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String url =  Preferences.get(mContext,Preferences.SharingUrl);
-
-                Intent sendIntent = new Intent();
-                sendIntent.setAction(Intent.ACTION_SEND);
-                sendIntent.putExtra(Intent.EXTRA_TEXT, url+shareEncyryptedId);
-                sendIntent.setType("text/plain");
-                startActivity(sendIntent);
+                Intent i = new Intent(mContext,CallActivity.class);
+                startActivity(i);
             }
         });
     }
@@ -1063,7 +1064,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     rr_card_one.setVisibility(View.VISIBLE);
                     rr_card_two_looking.setVisibility(View.GONE);
                     rrUpdateFare.setVisibility(View.VISIBLE);
-                    rr_shareRideDetails.setVisibility(View.VISIBLE);
+                    buttonInrideAudio.setVisibility(View.VISIBLE);
                     buttonCallDriver.setVisibility(View.VISIBLE);
                     llDropLocationFinal.setVisibility(View.VISIBLE);
                 }
@@ -4486,7 +4487,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                     bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
 
                                                     rrUpdateFare.setVisibility(View.GONE);
-                                                    rr_shareRideDetails.setVisibility(View.GONE);
+                                                    buttonInrideAudio.setVisibility(View.GONE);
                                                     buttonCallDriver.setVisibility(View.GONE);
                                                     llDropLocationFinal.setVisibility(View.GONE);
                                                     startTimerForLookingDriver();

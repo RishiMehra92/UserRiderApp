@@ -51,6 +51,8 @@
     <string name="distance">Distance</string>
 
     <string name="call_driver">Call Driver</string>
+    <string name="call_driver_phone">Call Driver By Phone</string>
+    <string name="inride_audio">Inride Audio</string>
 
     <string name="cancel_request">Cancel Request</string>
 
@@ -1642,5 +1644,8 @@
     <string name="lbl_choose_from_gallery">Choose from gallery</string>
     <string name="paid_time">Paid Waiting</string>
     <string name="free_time">Free Waiting</string>
+    <string name="speaker">Speaker</string>
+    <string name="end_call">End Call</string>
+    <string name="mute">Mute</string>
 
 </resources>

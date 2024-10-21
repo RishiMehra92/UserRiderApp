@@ -46,7 +46,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Bee"
         tools:targetApi="31"
-        tools:replace="android:allowBackup,android:fullBackupContent">
+        tools:replace="android:allowBackup,android:fullBackupContent,android:label">
+
+        <activity
+            android:name="com.sip.app.MainActivity"
+            tools:node="remove" />
+
         <activity
             android:name=".Wallet.PayToWallet"
             android:exported="false" />
@@ -463,6 +468,31 @@
             android:name=".database.AndroidDatabaseManager"
             android:exported="true"
             android:screenOrientation="landscape" />
+
+        <activity
+            android:name=".activity.CallActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".activity.CallTestActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <receiver
+            android:name=".incomingcall.IncomingBroadCastReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="RECEIVE_CALL" />
+            </intent-filter>
+        </receiver>
+
+        <service android:name=".incomingcall.IncomingService"
+            android:foregroundServiceType="location"
+            android:exported="false"
+            />
+
+
 
         <receiver
             android:name=".receiver.MyReceiver"

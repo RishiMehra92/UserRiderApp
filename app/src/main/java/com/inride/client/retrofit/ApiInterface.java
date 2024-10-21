@@ -48,6 +48,7 @@ import com.inride.client.Wallet.model.StripeCardResponse;
 import com.inride.client.Promotion.Pmodel.PromotionModel;
 import com.inride.client.Wallet.payoutlist.PayloutListResponse;
 import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel;
+import com.inride.client.incomingcall.ChatNotificationRequest;
 import com.inride.client.requestModel.RequestDeleteAddress;
 import com.inride.client.requestModel.RequestRideReasoneModel;
 import com.inride.client.responseModel.changelangugage.ChangeLanguageModel;
@@ -453,5 +454,10 @@ public interface ApiInterface {
     @FormUrlEncoded
     @POST("/generate_support_ticket")
     Call<JsonObject>  generateSupportTicketVoice(@FieldMap Map<String, String> params);
+
+
+    @POST("v8/driver/chat_notification")
+    Call<JsonObject> sendChatNotification(@Body ChatNotificationRequest request);
+
 
 }

@@ -140,9 +140,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         mFirebaseRemoteConfig.reset();
 
         // Fetch and apply the latest config values
-        //fetchRemoteConfig();
+        fetchRemoteConfig();
 
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        /*fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
         permissions.add(ACCESS_FINE_LOCATION);
         permissions.add(ACCESS_COARSE_LOCATION);
@@ -158,7 +158,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             }
         } else {
             showLocation();
-        }
+        }*/
 
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
