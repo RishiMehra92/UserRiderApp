@@ -138,7 +138,7 @@ public class MyApplication extends MultiDexApplication  implements Application.A
                             Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
                             Preferences.save(mInstance, Preferences.KEY_DEVICE_TOKEN, token[0]);
                             if(!Preferences.get(mInstance,Preferences.ACCESS_TOKEN).equals("")){
-                                refreshDeviceToken();
+                               // refreshDeviceToken();
                             }
                         }
                     }

@@ -312,6 +312,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         rr_card_two_looking = findViewById(R.id.rr_card_two_looking);
          progressLine = findViewById(R.id.progressLine);
         buttonInrideAudio = findViewById(R.id.buttonInrideAudio);
+        buttonInrideAudio.setVisibility(View.GONE);
         rr_emergencyAssist = findViewById(R.id.rr_emergencyAssist);
         textViewPayAmount = findViewById(R.id.tv_PayAmount);
         tvRemainingMessage = findViewById(R.id.tvRemainingMessage);
@@ -707,6 +708,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         });
 
+        buttonInrideAudio.setVisibility(View.GONE);
         buttonInrideAudio.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1064,7 +1066,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     rr_card_one.setVisibility(View.VISIBLE);
                     rr_card_two_looking.setVisibility(View.GONE);
                     rrUpdateFare.setVisibility(View.VISIBLE);
-                    buttonInrideAudio.setVisibility(View.VISIBLE);
+                 //   buttonInrideAudio.setVisibility(View.VISIBLE);
                     buttonCallDriver.setVisibility(View.VISIBLE);
                     llDropLocationFinal.setVisibility(View.VISIBLE);
                 }

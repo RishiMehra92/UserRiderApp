@@ -800,31 +800,27 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						Log.i("GCMIntentServices","FETCH_WALLET_API_HIT :");
 					} else if(PushFlags.NO_DRIVER_FOUND_HELP.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","NO_DRIVER_FOUND_HELP :");
+
 					}else if(PushFlags.INCOMING_CALL.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","Incoming call : "+ CallActivity.activity);
-						try
+						/*try
 						{
 							if(CallActivity.activity == null)
 							{
-
 								Intent receiveCallAction = new Intent(getApplicationContext(), CallTestActivity.class);
 								receiveCallAction.putExtra(IncomingConstants.MY_SIP_LOGIN, message1);
 								receiveCallAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 								startActivity(receiveCallAction);
-
-								/*Intent intent = new Intent(getApplicationContext(), IncomingService.class);
-								intent.putExtra(IncomingConstants.MY_SIP_LOGIN , message1 );
-								ContextCompat.startForegroundService(getApplicationContext(), intent );*/
 							}
 						}catch(Exception e){
 							e.printStackTrace();
-						}
+						}*/
 
 					} else if(PushFlags.START_OUTGOING.getOrdinal() == flag) {
-						Log.i("GCMIntentServices","Start outgoing :");
+						/*Log.i("GCMIntentServices","Start outgoing :");
 						Intent intent1 = new Intent(EventManager.BROADCAST_EVENT);
 						intent1.putExtra("value", PushFlags.START_OUTGOING.getOrdinal());
-						LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(intent1);
+						LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(intent1);*/
 					}
 				} catch (Exception e) {
 					e.printStackTrace();
@@ -844,7 +840,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		super.onNewToken(s);
 		Preferences.save(this,Preferences.KEY_DEVICE_TOKEN,s);
 		if(!Preferences.get(this,Preferences.ACCESS_TOKEN).equals("")){
-			refreshDeviceToken();
+			//refreshDeviceToken();
 		}
 
 	}
