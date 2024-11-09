@@ -682,6 +682,9 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						String updateFaremessage = String.valueOf(data.get(KEY_MESSAGE));
 						notificationOfferByDriver(this,updateFaremessage);
 					}else if (PushFlags.RIDE_ACCEPTED.getOrdinal() == flag) {
+						if(jObj.has("request_from_cron") && jObj.getInt("request_from_cron") == 1) {
+							GCMIntentService.startRing(this,1);
+						}
 						Log.i("GCMIntentServices","RIDE_ACCEPTED :");
 						callApiLoginAccessToken(this);
 						notificationManager(this, title, "" + message1, playSound,flag);
@@ -802,25 +805,26 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						Log.i("GCMIntentServices","NO_DRIVER_FOUND_HELP :");
 
 					}else if(PushFlags.INCOMING_CALL.getOrdinal() == flag) {
-						Log.i("GCMIntentServices","Incoming call : "+ CallActivity.activity);
-						/*try
+						try
 						{
-							if(CallActivity.activity == null)
-							{
-								Intent receiveCallAction = new Intent(getApplicationContext(), CallTestActivity.class);
-								receiveCallAction.putExtra(IncomingConstants.MY_SIP_LOGIN, message1);
+								JSONObject breakJson = new JSONObject(jObj.getString(KEY_MESSAGE));
+								String callerName = breakJson.getString("otherusername");
+								//String callerImage = breakJson.getString("sender_image");
+								Intent receiveCallAction = new Intent(getApplicationContext(), CallActivity.class);
+								receiveCallAction.putExtra("callerName",callerName);
+								//receiveCallAction.putExtra("callerImage",callerImage);
 								receiveCallAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 								startActivity(receiveCallAction);
-							}
+
 						}catch(Exception e){
 							e.printStackTrace();
-						}*/
+						}
 
 					} else if(PushFlags.START_OUTGOING.getOrdinal() == flag) {
-						/*Log.i("GCMIntentServices","Start outgoing :");
+						Log.i("GCMIntentServices","Start outgoing :");
 						Intent intent1 = new Intent(EventManager.BROADCAST_EVENT);
 						intent1.putExtra("value", PushFlags.START_OUTGOING.getOrdinal());
-						LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(intent1);*/
+						LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(intent1);
 					}
 				} catch (Exception e) {
 					e.printStackTrace();

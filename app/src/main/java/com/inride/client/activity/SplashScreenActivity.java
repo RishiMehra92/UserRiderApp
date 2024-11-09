@@ -9,6 +9,7 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -34,6 +35,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.google.android.gms.common.api.GoogleApiClient;
 import com.google.android.gms.common.api.PendingResult;
@@ -83,6 +85,7 @@ import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
 import com.inride.client.socketcode.SocketConstant;
+import com.sip.app.EventManager;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -134,16 +137,10 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 .build();
         mFirebaseRemoteConfig.setConfigSettingsAsync(configSettings);
 
-        // Set default values for Remote Config parameters
-        mFirebaseRemoteConfig.setDefaultsAsync(R.xml.remote_config_defaults);
-
-        mFirebaseRemoteConfig.reset();
-
         // Fetch and apply the latest config values
         fetchRemoteConfig();
 
         /*fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
-
         permissions.add(ACCESS_FINE_LOCATION);
         permissions.add(ACCESS_COARSE_LOCATION);
         locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
@@ -186,7 +183,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             }, 1500);
             return;
         }
-
     }
 
 
@@ -676,7 +672,18 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                         String update_customer_ride_location_timer = response.body().getData().getUpdate_customer_ride_location_timer();
                                         Preferences.save(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER,update_customer_ride_location_timer);
                                         Preferences.save(mContext, Preferences.KEY_SIP_SERVER,response.body().getData().getSip_server());
+                                        Preferences.save(mContext, Preferences.KEY_USER_ID, response.body().getData().getUserId());
 
+                                        String userid = Preferences.get(mContext,Preferences.KEY_USER_ID);
+                                        String domain = Preferences.get(mContext,Preferences.KEY_SIP_SERVER);
+                                        MyApplication.getInstance().setmActivity(SplashScreenActivity.this);
+
+                                        LocalBroadcastManager.getInstance(mContext).registerReceiver(MyApplication.getInstance().mMessageReceiver,new IntentFilter(EventManager.BROADCAST_EVENT));
+                                        try {
+                                            MyApplication.eventManager    = new EventManager(mContext , userid , userid , domain);
+                                        } catch (Exception e) {
+                                            e.printStackTrace();
+                                        }
 
                                         String blackListString = "";
                                         for (String s : response.body().getData().getBlackListAPI()) {
@@ -696,7 +703,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                         Preferences.save(mContext, Preferences.EmailVerify, emailVerify);
                                         // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
                                         Preferences.save(SplashScreenActivity.this, Preferences.USER_IMAGE, userImage);
-                                        Preferences.save(mContext, Preferences.KEY_USER_ID, response.body().getData().getUserId());
 
                                         Gson gzson = new Gson();
                                         String json = gzson.toJson(response.body());

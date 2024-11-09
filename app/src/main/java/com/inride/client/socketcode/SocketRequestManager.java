@@ -61,11 +61,11 @@ public class SocketRequestManager {
     public Emitter.Listener onConnectError = new Emitter.Listener() {
         @Override
         public void call(Object... args) {
-            try{
+            /*try{
                 Log.w("SocketManager", "onConnectError: " + new JSONObject(args[0].toString()));
             }catch (Exception e){
                 e.printStackTrace();
-            }
+            }*/
         }
     };
 

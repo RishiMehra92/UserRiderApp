@@ -111,7 +111,7 @@ public class SocketManager {
         if (mSocket != null && mSocket.connected())  return mSocket;
         try {
             HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor();
-            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.BODY);
+            httpLoggingInterceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
             Log.w("SocketManager okhttp3", httpLoggingInterceptor.toString());
 
             OkHttpClient okHttpClient = new OkHttpClient.Builder()

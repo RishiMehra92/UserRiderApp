@@ -49,17 +49,14 @@
 
 
 		<LinearLayout
-			android:id="@+id/llCallReceived"
 			android:layout_width="match_parent"
 			android:layout_height="match_parent"
 			android:orientation="vertical"
 			android:layout_gravity="bottom"
 			android:gravity="bottom">
 
-
-
 			<TextView
-				android:id="@+id/tvTimer"
+				android:id="@+id/tvIncomingCallStatus"
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:textColor="@color/pink_new"
@@ -67,11 +64,13 @@
 				android:layout_marginBottom="@dimen/_15sdp"
 				android:fontFamily="@font/ubermovetextregular"
 				android:layout_gravity="center_horizontal"
-				android:text="Calling...">
+				android:text="Incoming Call">
 
 			</TextView>
 
 			<LinearLayout
+				android:id="@+id/llCallReceived"
+				android:visibility="gone"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_marginBottom="@dimen/_50sdp"
@@ -96,6 +95,7 @@
 					</ImageView>
 
 					<TextView
+						android:id="@+id/tvSpeaker"
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textSize="@dimen/_14sdp"
@@ -161,6 +161,7 @@
 
 
 					<TextView
+						android:id="@+id/tvMute"
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textSize="@dimen/_14sdp"
@@ -175,7 +176,56 @@
 
 			</LinearLayout>
 
+
+			<LinearLayout
+				android:id="@+id/llIncomingCall"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginBottom="@dimen/_50sdp"
+				android:orientation="horizontal">
+
+				<RelativeLayout
+					android:id="@+id/relAcceptCall"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+
+					>
+
+					<ImageView
+						android:layout_width="@dimen/_50sdp"
+						android:layout_height="@dimen/_50sdp"
+						android:layout_centerInParent="true"
+						android:background="@drawable/callaccpeted">
+
+					</ImageView>
+
+				</RelativeLayout>
+
+				<RelativeLayout
+					android:id="@+id/relRejectCall"
+					android:layout_width="wrap_content"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+
+					>
+
+					<ImageView
+						android:layout_width="@dimen/_50sdp"
+						android:layout_height="@dimen/_50sdp"
+						android:layout_centerInParent="true"
+						android:background="@drawable/callrejected">
+
+					</ImageView>
+				</RelativeLayout>
+
+
+
+
+			</LinearLayout>
+
 		</LinearLayout>
+
 
 	</LinearLayout>
 

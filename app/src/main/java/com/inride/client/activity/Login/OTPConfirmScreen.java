@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -16,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -51,11 +53,14 @@ import com.inride.client.activity.BaseActivity;
 import com.inride.client.activity.HomeActivity;
 import com.inride.client.activity.RatingScreenActivity;
 import com.inride.client.activity.Signup.SignupNameActivity;
+import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
+import com.sip.app.EventManager;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -352,7 +357,6 @@ public class OTPConfirmScreen extends BaseActivity {
                     @Override
                     public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
 
-
                         if(response.body() != null && response.body().getFlag() != null){
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
                                 Gson gson = new Gson();
@@ -364,7 +368,6 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                     Preferences.save(mContext, Preferences.SESSION_TIMER,""+response.body().getData().getSession_timer());
                                 }
-
 
                                 String google_key = response.body().getData().getGoogleKey();
                                 Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,google_key);
@@ -378,7 +381,18 @@ public class OTPConfirmScreen extends BaseActivity {
                                 String update_customer_ride_location_timer = response.body().getData().getUpdate_customer_ride_location_timer();
                                 Preferences.save(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER,update_customer_ride_location_timer);
                                 Preferences.save(mContext, Preferences.KEY_SIP_SERVER,response.body().getData().getSip_server());
+                                Preferences.save(mContext, Preferences.KEY_USER_ID, response.body().getData().getUserId());
 
+                                String userid = Preferences.get(mContext,Preferences.KEY_USER_ID);
+                                String domain = Preferences.get(mContext,Preferences.KEY_SIP_SERVER);
+                                MyApplication.getInstance().setmActivity(OTPConfirmScreen.this);
+
+                                LocalBroadcastManager.getInstance(mContext).registerReceiver(MyApplication.getInstance().mMessageReceiver,new IntentFilter(EventManager.BROADCAST_EVENT));
+                                try {
+                                    MyApplication.eventManager    = new EventManager(mContext , userid , userid , domain);
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
 
                                 String blackListString = "";
                                 for (String s : response.body().getData().getBlackListAPI())

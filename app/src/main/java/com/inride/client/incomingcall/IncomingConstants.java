@@ -5,4 +5,6 @@ public class IncomingConstants {
     public static final boolean CALL_CANCEL_ACTION = true;
     public static final boolean CALL_RECEIVE_ACTION = true;
     public static final String MY_SIP_LOGIN = "my_sip_login";
+    public static final String MY_SIP_FLAG = "my_sip_flag";
+
 }

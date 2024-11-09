@@ -508,6 +508,9 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name=".incomingcall.VoIPCallReceiver"></receiver>
+        <receiver android:name=".incomingcall.CallActionReceiver"></receiver>
+
         <service
             android:name=".locationservuce.ForegroundLocationService"
             android:enabled="true"

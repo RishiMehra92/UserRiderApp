@@ -11,6 +11,7 @@ import static com.inride.client.fcm.NotificationConstant.KEY_TITLE;
 import static java.lang.Math.abs;
 import static java.lang.Math.atan;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.Dialog;
@@ -21,6 +22,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -58,6 +60,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
@@ -312,7 +315,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         rr_card_two_looking = findViewById(R.id.rr_card_two_looking);
          progressLine = findViewById(R.id.progressLine);
         buttonInrideAudio = findViewById(R.id.buttonInrideAudio);
-        buttonInrideAudio.setVisibility(View.GONE);
         rr_emergencyAssist = findViewById(R.id.rr_emergencyAssist);
         textViewPayAmount = findViewById(R.id.tv_PayAmount);
         tvRemainingMessage = findViewById(R.id.tvRemainingMessage);
@@ -708,12 +710,20 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         });
 
-        buttonInrideAudio.setVisibility(View.GONE);
         buttonInrideAudio.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(mContext,CallActivity.class);
-                startActivity(i);
+                if (ContextCompat.checkSelfPermission(ArrvingDriverActivity.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(ArrvingDriverActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, 2);
+                }else{
+                    Intent i = new Intent(mContext,CallActivity.class);
+                    driverName = lastEngagementInfo.getUserName();
+                    String driverImage = lastEngagementInfo.getUserImage();
+                    i.putExtra("callerName",driverName);
+                    i.putExtra("callerImage",driverImage);
+                    i.putExtra("callerID",driverID);
+                    startActivity(i);
+                }
             }
         });
     }
@@ -1066,7 +1076,9 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     rr_card_one.setVisibility(View.VISIBLE);
                     rr_card_two_looking.setVisibility(View.GONE);
                     rrUpdateFare.setVisibility(View.VISIBLE);
-                 //   buttonInrideAudio.setVisibility(View.VISIBLE);
+
+                    buttonInrideAudio.setVisibility(View.VISIBLE);
+
                     buttonCallDriver.setVisibility(View.VISIBLE);
                     llDropLocationFinal.setVisibility(View.VISIBLE);
                 }

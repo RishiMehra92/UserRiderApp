@@ -2,6 +2,7 @@ package com.inride.client.activity.Signup;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
@@ -16,6 +17,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -45,12 +47,15 @@ import com.inride.client.Utils.Utils;
 import com.inride.client.activity.BaseActivity;
 import com.inride.client.activity.ChooseLoginActivity;
 import com.inride.client.activity.HomeActivity;
+import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.mydialog.DialogPopup;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
+import com.sip.app.EventManager;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -601,6 +606,7 @@ public class SignupEmailActivity extends BaseActivity {
                             // Preferences.save(mContext, Preferences.CusetomerSupportNumber,supportNumber);
                             Preferences.save(mContext, Preferences.USER_IMAGE,userImage);
                             Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
+                            Preferences.save(mContext, Preferences.KEY_SIP_SERVER,response.body().getData().getSip_server());
 
                             if(response.body().getData().getLocale() != null && !response.body().getData().getLocale().equals("")){
                                 Preferences.save(mContext, Preferences.KEY_LANGUAGE, response.body().getData().getLocale());
@@ -612,6 +618,17 @@ public class SignupEmailActivity extends BaseActivity {
                                     current_deviceLanguage = Preferences.get(mContext, Preferences.KEY_LANGUAGE);
                                 }
                                 Preferences.save(mContext, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+                            }
+
+                            String userid = Preferences.get(mContext,Preferences.KEY_USER_ID);
+                            String domain = Preferences.get(mContext,Preferences.KEY_SIP_SERVER);
+                            MyApplication.getInstance().setmActivity(SignupEmailActivity.this);
+
+                            LocalBroadcastManager.getInstance(mContext).registerReceiver(MyApplication.getInstance().mMessageReceiver,new IntentFilter(EventManager.BROADCAST_EVENT));
+                            try {
+                                MyApplication.eventManager    = new EventManager(mContext , userid , userid , domain);
+                            } catch (Exception e) {
+                                e.printStackTrace();
                             }
 
                             ChangeLang();

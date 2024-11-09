@@ -2,7 +2,9 @@ package com.inride.client.Utils;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
@@ -36,10 +38,12 @@ import java.util.Locale;
 import com.inride.client.HomeUtil;
 import com.inride.client.R;
 import com.inride.client.common.Preferences;
+import com.inride.client.common.PushFlags;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.socketcode.SocketManager;
 import com.inride.client.socketcode.SocketRequestManager;
+import com.sip.app.EventManager;
 
 import io.socket.client.Socket;
 
@@ -69,6 +73,9 @@ public class MyApplication extends MultiDexApplication  implements Application.A
 
     public static SocketRequestManager mSocketManager5012;
     public static Socket mSocketRequest5012;
+
+    public static EventManager eventManager;
+
 
     public Activity getmCurrentActivity() {
         return this.mCurrentActivity;
@@ -358,5 +365,45 @@ public class MyApplication extends MultiDexApplication  implements Application.A
     @Override
     public void onActivityDestroyed(@NonNull Activity activity) {
     }
+
+    public BroadcastReceiver mMessageReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            mActivity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    int event = intent.getIntExtra(EventManager.BROADCAST_VALUE,-1);
+                    if(event == EventManager.REG_FAILED)
+                    {
+                        Toast.makeText(mActivity , "Unable to connect with sip",Toast.LENGTH_SHORT).show();
+                    }
+                    else if(event == EventManager.REGISTERED)
+                    {
+                        /* now inform the server to send push to receiver */
+                        Toast.makeText(mActivity , "Registered",Toast.LENGTH_SHORT).show();
+                    }
+                    else if(event == PushFlags.START_OUTGOING.getOrdinal()) {
+                        Toast.makeText(mActivity , "Outgoing",Toast.LENGTH_SHORT).show();
+                    }
+                    else if(event == EventManager.INCOMINGCALL) {
+                        Toast.makeText(mActivity , "Incoming",Toast.LENGTH_SHORT).show();
+
+                    }
+                    else if(event == EventManager.RINGING) {
+                        Toast.makeText(mActivity , "Ringing",Toast.LENGTH_SHORT).show();
+
+                    }
+                    else if(event == EventManager.CALL_PICKEDUP) {
+                        Toast.makeText(mActivity , "Call Picked",Toast.LENGTH_SHORT).show();
+
+                    }
+                    else if(event == EventManager.REMOTE_HANGUP) {
+                        Toast.makeText(mActivity , "End",Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+
+        }
+    };
 
 }
