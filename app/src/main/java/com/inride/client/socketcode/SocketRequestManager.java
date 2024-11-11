@@ -5,6 +5,7 @@ import android.util.Log;
 
 
 import com.inride.client.common.Preferences;
+import com.inride.client.retrofit.Constants;
 
 import org.greenrobot.eventbus.EventBus;
 import org.json.JSONException;
@@ -101,7 +102,6 @@ public class SocketRequestManager {
     };
 
 
-    
 
     public Socket connectSocket(Context mContext) {
 

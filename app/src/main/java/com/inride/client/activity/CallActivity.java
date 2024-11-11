@@ -7,11 +7,14 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.media.audiofx.AcousticEchoCanceler;
+import android.media.audiofx.AudioEffect;
+import android.media.audiofx.BassBoost;
 import android.media.audiofx.NoiseSuppressor;
 import android.net.Uri;
 import android.os.Build;
@@ -49,7 +52,13 @@ import com.inride.client.retrofit.ApiInterface;
 import com.sip.app.EventManager;
 import com.squareup.picasso.Picasso;
 
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONObject;
+
+import java.io.IOException;
+import java.util.Map;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 import retrofit2.Call;
@@ -80,6 +89,8 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
     private int audioSessionId;
     String callerName = "";
     String callerID = "";
+    String callStatus = "";
+
 
 
     @Override
@@ -100,13 +111,35 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
         relRejectCall   = findViewById(R.id.relRejectCall);
         relAcceptCall   = findViewById(R.id.relAcceptCall);
 
+        LocalBroadcastManager.getInstance(this).registerReceiver(mMessageReceiver,new IntentFilter(EventManager.BROADCAST_EVENT));
+
         imgSpeaker.setOnClickListener(this);
         imgMute.setOnClickListener(this);
         imgEndCall.setOnClickListener(this);
         mAudioMgr = (AudioManager)getSystemService(Context.AUDIO_SERVICE);
         mAudioMgr.setMode(AudioManager.MODE_IN_COMMUNICATION);
         mAudioMgr.setSpeakerphoneOn(false);
-        audioSessionId = 12345;
+
+
+        try {
+            MediaPlayer silentPlayer = new MediaPlayer();
+            silentPlayer.setAudioStreamType(AudioManager.STREAM_VOICE_CALL);
+            silentPlayer.setVolume(0, 0); // Mute the sound
+            silentPlayer.prepare();
+            audioSessionId = silentPlayer.getAudioSessionId();
+            BassBoost bassBoost = new BassBoost(0, audioSessionId);
+            bassBoost.setEnabled(true);
+        } catch (UnsupportedOperationException e) {
+            Log.e("AudioEffect", "BassBoost not supported on this device", e);
+        } catch (IllegalArgumentException e) {
+            Log.e("AudioEffect", "Invalid parameters", e);
+        } catch (RuntimeException e) {
+            Log.e("AudioEffect", "Error initializing BassBoost", e);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+
         if (AcousticEchoCanceler.isAvailable()) {
             mEchoCanceler = AcousticEchoCanceler.create(audioSessionId);
             if (mEchoCanceler != null) {
@@ -126,6 +159,14 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.RECORD_AUDIO}, 2);
         }
 
+        if(getIntent().hasExtra("callerName")){
+            callStatus = getIntent().getStringExtra("callerName");
+            if(callStatus.equalsIgnoreCase("Incoming")){
+                initiateRingtone();
+                playRigntone();
+                tvIncomingCallStatus.setText("Incoming Call");
+            }
+        }
         callerName = getIntent().getStringExtra("callerName");
         callerID = getIntent().getStringExtra("callerID");
         String callerImage = getIntent().getStringExtra("callerImage");
@@ -155,7 +196,6 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
         });
 
 
-        LocalBroadcastManager.getInstance(this).registerReceiver(mMessageReceiver,new IntentFilter(EventManager.BROADCAST_EVENT));
         try
         {
             JSONObject jsonObject   = new JSONObject("{}");
@@ -242,7 +282,6 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
                     }
                 }
             });
-
         }
     };
 
@@ -289,6 +328,7 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
         if (mNoiseSuppressor != null) {
             mNoiseSuppressor.release();
         }
+
         super.onDestroy();
     }
 
@@ -407,16 +447,27 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
     Ringtone r;
     public void playRigntone(){
         mAudioMgr.setStreamVolume (AudioManager.STREAM_MUSIC,mAudioMgr.getStreamMaxVolume(AudioManager.STREAM_MUSIC),0);
-        r = RingtoneManager.getRingtone(getApplicationContext(), Settings.System.DEFAULT_RINGTONE_URI);
         if (mAudioMgr != null) {
             // Set audio stream to speaker
             mAudioMgr.setMode(AudioManager.MODE_NORMAL);
             mAudioMgr.setSpeakerphoneOn(true);
         }
-            r.play();
+
+        Uri ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE); // Use default ringtone
+        r = RingtoneManager.getRingtone(getApplicationContext(), ringtoneUri);
+
+        // Optional: Set audio stream to the ringtone stream for better call notification sound
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            r.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             r.setLooping(true);
         }
+        r.play();
+
     }
 
     public void stopRingTone(){
@@ -457,7 +508,7 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
         try
         {
             if(MyApplication.getInstance().eventManager != null){
-                MyApplication.getInstance().eventManager.reject();
+                MyApplication.getInstance().eventManager.hangup();
             }
         }catch (Exception e){
             Toast.makeText(activity, "Something went wrong!", Toast.LENGTH_SHORT).show();
@@ -516,7 +567,6 @@ public class CallActivity extends BaseActivity implements View.OnClickListener {
             mediaPlayer = null;
         }
     }
-
 
 
 }

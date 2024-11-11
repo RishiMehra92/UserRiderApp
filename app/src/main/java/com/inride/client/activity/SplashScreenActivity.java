@@ -108,6 +108,10 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private FirebaseRemoteConfig mFirebaseRemoteConfig;
     int letsAttemptAgain = 0;
+    String baseurl = "";
+    String baseurl1 = "";
+    String baseurl2 = "";
+    String baseurl3 = "";
 
 
     @Override
@@ -212,8 +216,14 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
             // Access values inside the JSON object
             Constants.BASE_URL = jsonConfig.getString("prod_url_client");
+            baseurl = jsonConfig.getString("prod_url_client");
+            baseurl1 = jsonConfig.getString("prod_url_client1");
+            baseurl2 = jsonConfig.getString("prod_url_client2");
+            baseurl3 = jsonConfig.getString("prod_url_client3");
             String DRIVER_URL = jsonConfig.getString("dev_url");
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url");
+
+            SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013");
             fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
             permissions.add(ACCESS_FINE_LOCATION);
@@ -883,8 +893,20 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         intent.putExtra("no_anim", "yes");
                         mContext.startActivity(intent);
                         finish();*/
-                        if (isDialodShow){
-                            somethingWentWrongDialog();
+                        Log.e("Okhttp","Change URL");
+                        if(Constants.BASE_URL.equalsIgnoreCase(baseurl)){
+                            Constants.BASE_URL = baseurl1;
+                            callApiLoginAccessToken();
+                        }else if(Constants.BASE_URL.equalsIgnoreCase(baseurl1)){
+                            Constants.BASE_URL = baseurl2;
+                            callApiLoginAccessToken();
+                        }else if(Constants.BASE_URL.equalsIgnoreCase(baseurl2)){
+                            Constants.BASE_URL = baseurl3;
+                            callApiLoginAccessToken();
+                        }else if(Constants.BASE_URL.equalsIgnoreCase(baseurl3)){
+                            if (isDialodShow){
+                                somethingWentWrongDialog();
+                            }
                         }
                     }
                 });

@@ -30,6 +30,7 @@ import com.google.android.gms.tasks.Task;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.gson.JsonObject;
 
+import org.greenrobot.eventbus.EventBus;
 import org.json.JSONObject;
 
 import java.util.HashMap;
@@ -37,6 +38,7 @@ import java.util.Locale;
 
 import com.inride.client.HomeUtil;
 import com.inride.client.R;
+import com.inride.client.activity.CallActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.retrofit.ApiClient;
@@ -375,30 +377,31 @@ public class MyApplication extends MultiDexApplication  implements Application.A
                     int event = intent.getIntExtra(EventManager.BROADCAST_VALUE,-1);
                     if(event == EventManager.REG_FAILED)
                     {
-                        Toast.makeText(mActivity , "Unable to connect with sip",Toast.LENGTH_SHORT).show();
+                        // Toast.makeText(mActivity , "Unable to connect with sip",Toast.LENGTH_SHORT).show();
                     }
                     else if(event == EventManager.REGISTERED)
                     {
                         /* now inform the server to send push to receiver */
-                        Toast.makeText(mActivity , "Registered",Toast.LENGTH_SHORT).show();
+                        // Toast.makeText(mActivity , "Registered",Toast.LENGTH_SHORT).show();
                     }
                     else if(event == PushFlags.START_OUTGOING.getOrdinal()) {
-                        Toast.makeText(mActivity , "Outgoing",Toast.LENGTH_SHORT).show();
+                       // Toast.makeText(mActivity , "Outgoing",Toast.LENGTH_SHORT).show();
                     }
                     else if(event == EventManager.INCOMINGCALL) {
-                        Toast.makeText(mActivity , "Incoming",Toast.LENGTH_SHORT).show();
-
+                        /*Toast.makeText(mActivity , "Incoming1",Toast.LENGTH_SHORT).show();
+                        Intent i = new Intent(MyApplication.this, CallActivity.class);
+                        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        i.putExtra("callStatus","Incoming");
+                        startActivity(i);*/
                     }
                     else if(event == EventManager.RINGING) {
-                        Toast.makeText(mActivity , "Ringing",Toast.LENGTH_SHORT).show();
-
+                        //Toast.makeText(mActivity , "Ringing",Toast.LENGTH_SHORT).show();
                     }
                     else if(event == EventManager.CALL_PICKEDUP) {
-                        Toast.makeText(mActivity , "Call Picked",Toast.LENGTH_SHORT).show();
-
+                        //Toast.makeText(mActivity , "Call Picked",Toast.LENGTH_SHORT).show();
                     }
                     else if(event == EventManager.REMOTE_HANGUP) {
-                        Toast.makeText(mActivity , "End",Toast.LENGTH_SHORT).show();
+                        // Toast.makeText(mActivity , "End",Toast.LENGTH_SHORT).show();
                     }
                 }
             });

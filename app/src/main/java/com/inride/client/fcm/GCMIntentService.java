@@ -57,6 +57,7 @@ import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.activity.StartBidActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
+import com.inride.client.incomingcall.CallActionReceiver;
 import com.inride.client.incomingcall.IncomingConstants;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -85,6 +86,10 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 	public static final int NOTIFICATION_BIG_ICON = R.drawable.ic_launcher;
 	public static final int NOTIFICATON_SMALL_ICON = R.mipmap.ic_launcher;
 	private static final long WAKELOCK_TIMEOUT = 5000;
+
+	public static final String ACTION_ANSWER_CALL = "com.inride.client.ACTION_ANSWER_CALL";
+	public static final String ACTION_DECLINE_CALL = "com.inride.client.ACTION_DECLINE_CALL";
+
 
 	public GCMIntentService() {
 	}
@@ -503,7 +508,6 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			} else{
 				Notification notification = builder.build();
 				notificationManager.notify(notificationId, notification);
-
 			}
 
 		} catch (Exception e) {
@@ -807,14 +811,18 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 					}else if(PushFlags.INCOMING_CALL.getOrdinal() == flag) {
 						try
 						{
+							String msgPayload = String.valueOf(data.get(KEY_MESSAGE));
+
+
 								JSONObject breakJson = new JSONObject(jObj.getString(KEY_MESSAGE));
 								String callerName = breakJson.getString("otherusername");
+							    notificationForCall(this,msgPayload,callerName);
 								//String callerImage = breakJson.getString("sender_image");
-								Intent receiveCallAction = new Intent(getApplicationContext(), CallActivity.class);
+								/*Intent receiveCallAction = new Intent(getApplicationContext(), CallActivity.class);
 								receiveCallAction.putExtra("callerName",callerName);
 								//receiveCallAction.putExtra("callerImage",callerImage);
 								receiveCallAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-								startActivity(receiveCallAction);
+								startActivity(receiveCallAction);*/
 
 						}catch(Exception e){
 							e.printStackTrace();
@@ -1007,6 +1015,58 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			}
 		}
 	}
+
+	private void notificationForCall(Context context, String message,String callerName) {
+		try {
+			Log.e("Testtestes","testestees");
+			long when = System.currentTimeMillis();
+
+			NotificationManager notificationManager = getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+
+			Intent notificationIntent;
+			notificationIntent = new Intent(context, CallActivity.class);
+
+			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP );
+			notificationIntent.putExtra("messageJson",message);
+			notificationIntent.putExtra("updateFare",true);
+			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, 0|PendingIntent.FLAG_MUTABLE);
+
+
+			Intent answerIntent = new Intent(context, CallActivity.class);  // Replace with your BroadcastReceiver or Service
+			answerIntent.setAction(ACTION_ANSWER_CALL);
+			PendingIntent answerPendingIntent = PendingIntent.getBroadcast(context, 0, answerIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+			Intent declineIntent = new Intent(context, CallActivity.class);  // Replace with your BroadcastReceiver or Service
+			declineIntent.setAction(ACTION_DECLINE_CALL);
+			PendingIntent declinePendingIntent = PendingIntent.getBroadcast(context, 1, declineIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+
+			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT)
+					.setSmallIcon(R.drawable.notification_icon)
+					.setContentTitle(callerName+" Calling..")
+					.setContentText("Imcoming call")
+					.setPriority(NotificationCompat.PRIORITY_HIGH)
+					.setCategory(NotificationCompat.CATEGORY_CALL)
+					.setAutoCancel(true)
+					.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT)
+					.setContentIntent(intent)
+					.addAction(R.drawable.ic_chat_icon, "Answer", answerPendingIntent)
+					.addAction(R.drawable.ic_chat_icon, "Decline", declinePendingIntent)
+					.setDefaults(Notification.DEFAULT_ALL);
+
+			notificationManager.notify(9001, builder.build());
+
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+
+
+
+
 
 
 

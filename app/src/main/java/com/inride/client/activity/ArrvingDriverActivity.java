@@ -1076,9 +1076,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     rr_card_one.setVisibility(View.VISIBLE);
                     rr_card_two_looking.setVisibility(View.GONE);
                     rrUpdateFare.setVisibility(View.VISIBLE);
-
-                    buttonInrideAudio.setVisibility(View.VISIBLE);
-
+                    // Need comment
+                    buttonInrideAudio.setVisibility(View.GONE);
                     buttonCallDriver.setVisibility(View.VISIBLE);
                     llDropLocationFinal.setVisibility(View.VISIBLE);
                 }
@@ -2226,6 +2225,19 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 321) {
                 callApiLoginAccessToken(mContext,"");
             }
+
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 1323) {
+
+                JSONObject breakJson = new JSONObject(jObj.getString(KEY_MESSAGE));
+                String callerName = breakJson.getString("otherusername");
+                //String callerImage = breakJson.getString("sender_image");
+                Intent receiveCallAction = new Intent(getApplicationContext(), CallActivity.class);
+                receiveCallAction.putExtra("callerName",callerName);
+                //receiveCallAction.putExtra("callerImage",callerImage);
+                receiveCallAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(receiveCallAction);
+            }
+
         }catch (Exception e){
             e.printStackTrace();
         }

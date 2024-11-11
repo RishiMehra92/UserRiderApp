@@ -1157,6 +1157,7 @@
                                     android:layout_below="@+id/buttonCallDriver"
                                     android:layout_marginStart="@dimen/_7sdp"
                                     android:layout_marginTop="10dp"
+                                    android:visibility="gone"
                                     android:layout_marginEnd="@dimen/_7sdp"
                                     android:orientation="vertical">
                                     <LinearLayout
