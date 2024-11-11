@@ -208,7 +208,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private void applyConfig() {
         // Get the remote config value and use it in the app
-        String jsonString = mFirebaseRemoteConfig.getString("url_config");
+        String jsonString = mFirebaseRemoteConfig.getString("url_config_test");
 
         try {
             // Parse the JSON string
@@ -893,7 +893,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         intent.putExtra("no_anim", "yes");
                         mContext.startActivity(intent);
                         finish();*/
-                        Log.e("Okhttp","Change URL");
+                        Log.e("Okhttp","Change URL=="+Constants.BASE_URL);
                         if(Constants.BASE_URL.equalsIgnoreCase(baseurl)){
                             Constants.BASE_URL = baseurl1;
                             callApiLoginAccessToken();
