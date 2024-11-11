@@ -4,6 +4,10 @@ public class Constants {
      //public static   String BASE_URL = "https://engagement.inridenow.com/";
     // public static   String BASE_URL = "http://40.172.15.150/";
     public static String BASE_URL = "https://launch.move-ksa.com/";
+    public static String BASE_URL_DEFAULT = "https://launch.move-ksa.com/";
+    public static String BASE_URL1 = "https://launch.move-ksa.com/";
+    public static String BASE_URL2 = "https://launch.move-ksa.com/";
+    public static String BASE_URL3 = "https://launch.move-ksa.com/";
 
     // public static final  String BASE_URL = "https://dev-engagement.qbglobal.co/";
     //public static final  String BASE_URL = "https://engagement.in-ride.com/";

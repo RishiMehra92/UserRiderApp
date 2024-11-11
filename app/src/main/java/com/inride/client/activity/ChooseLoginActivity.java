@@ -17,6 +17,7 @@ import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.widget.ImageView;
@@ -28,6 +29,7 @@ import com.facebook.shimmer.ShimmerFrameLayout;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.inride.client.retrofit.ApiResponseFlags;
+import com.inride.client.retrofit.Constants;
 import com.squareup.picasso.Picasso;
 
 import org.json.JSONObject;
@@ -289,14 +291,28 @@ public class ChooseLoginActivity extends BaseActivity {
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         shimmerImage.setVisibility(View.GONE);
-                        Picasso.get()
-                                .load(R.color.grey_light_text)
-                                .error(R.color.grey_light_text)
-                                .into(image_setup);
-                        t.printStackTrace();
-                        if (!isDialodShow()){
-                            somethingWentWrongDialog();
+
+                        Log.e("Okhttp","Change URL=="+Constants.BASE_URL);
+                        if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL_DEFAULT)){
+                            Constants.BASE_URL = Constants.BASE_URL1;
+                            callDynamicImage();
+                        }else if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL1)){
+                            Constants.BASE_URL = Constants.BASE_URL2;;
+                            callDynamicImage();
+                        }else if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL2)){
+                            Constants.BASE_URL = Constants.BASE_URL3;;
+                            callDynamicImage();
+                        }else if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL3)){
+                            Picasso.get()
+                                    .load(R.color.grey_light_text)
+                                    .error(R.color.grey_light_text)
+                                    .into(image_setup);
+                            t.printStackTrace();
+                            if (!isDialodShow()){
+                                somethingWentWrongDialog();
+                            }
                         }
+
                     }
                 });
             }

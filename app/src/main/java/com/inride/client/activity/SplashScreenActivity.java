@@ -220,6 +220,11 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             baseurl1 = jsonConfig.getString("prod_url_client1");
             baseurl2 = jsonConfig.getString("prod_url_client2");
             baseurl3 = jsonConfig.getString("prod_url_client3");
+
+            Constants.BASE_URL_DEFAULT = baseurl;
+            Constants.BASE_URL1 = baseurl1;
+            Constants.BASE_URL2 = baseurl2;
+            Constants.BASE_URL3 = baseurl3;
             String DRIVER_URL = jsonConfig.getString("dev_url");
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url");
 
@@ -250,7 +255,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 e.printStackTrace();
                 Toast.makeText(SplashScreenActivity.this, "Error while fetch data, Please try after sometime", Toast.LENGTH_SHORT).show();
             }
-
          }
     }
 
