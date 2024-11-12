@@ -41,7 +41,7 @@
 			android:textSize="@dimen/_16sdp"
 			android:layout_marginTop="@dimen/_10sdp"
 			android:fontFamily="@font/ubermovetextsemibold"
-			android:text="Location permission not enabled">
+			android:text="@string/location_permission_not_enabled">
 
 		</TextView>
 
@@ -56,7 +56,7 @@
 			android:layout_marginEnd="@dimen/_20sdp"
 			android:layout_marginTop="@dimen/_10sdp"
 			android:fontFamily="@font/ubermovetextregular"
-			android:text="Sharing location permission help us to improve your ride booking and pickup experience">
+			android:text="@string/sharing_location_permission">
 
 		</TextView>
 
@@ -87,7 +87,7 @@
 				android:fontFamily="@font/ubermovetextbold"
 				android:foreground="?attr/selectableItemBackgroundBorderless"
 				android:gravity="center"
-				android:text="Allow Permission"
+				android:text="@string/allow_permission"
 				android:textColor="@color/white"
 				android:textSize="20dp"
 
@@ -107,7 +107,7 @@
 				android:fontFamily="@font/ubermovetextbold"
 				android:foreground="?attr/selectableItemBackgroundBorderless"
 				android:gravity="center"
-				android:text="@string/cancel"
+				android:text="@string/not_now"
 				android:textColor="@color/white"
 				android:textSize="20dp"
 				android:layout_marginTop="15dp"

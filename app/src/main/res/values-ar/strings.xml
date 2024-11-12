@@ -532,7 +532,7 @@
     <string name="rate_app_dialog_title">هل وجدت  %s مفيدًا؟</string>
     <string name="rate_app_dialog_message">سنكون ممتنين لو تفضلتم بتقييمنا على متجر الألعاب</string>
     <string name="rate_now">تقييم الأن</string>
-    <string name="not_now">ليس الأن</string>
+    <string name="not_now">ليس الان</string>
     <string name="never_ask_again">لا تسأل أبداُ</string>
 
     <string name="getting_address">الحصول على العنوان...</string>
@@ -1485,6 +1485,9 @@
     <string name="inride_audio">Inride Audio</string>
     <string name="end_call">End Call</string>
     <string name="mute">Mute</string>
+	<string name="location_permission_not_enabled">Location permission not enabled</string>
+    <string name="sharing_location_permission">مشاركة الموقع تساعدنا في تحسين تجربة حجز رحلتك والوصول اليك بسهولة</string>
+    <string name="allow_permission">السماح بالاذن</string>
 
 
 </resources>
