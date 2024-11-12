@@ -6,6 +6,7 @@ import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,6 +17,8 @@ import android.widget.TextView;
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
 import com.inride.client.R;
+import com.inride.client.Utils.AppKillService;
+import com.inride.client.common.Preferences;
 
 import java.util.ArrayList;
 
@@ -37,6 +40,28 @@ public class LocationPermissionActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_location_permission);
+
+        String myLangguage  = Preferences.get(mContext,Preferences.KEY_LANGUAGE); // your language
+        String past_Language_of  = Preferences.get(mContext,Preferences.KEY_DEVICE_LANGUAGE); // Device language
+        String current_deviceLanguage  = null;
+        // String current_deviceLanguage  = "ar";
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+            current_deviceLanguage = String.valueOf(Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage());
+        }else{
+            current_deviceLanguage = "ar";
+        }
+        startService(new Intent(this, AppKillService.class));
+        Log.e("current_deviceLanguage-",current_deviceLanguage);
+        if (current_deviceLanguage.equals(past_Language_of)){
+            Preferences.save(this, Preferences.KEY_LANGUAGE, myLangguage);
+        }else {
+            Preferences.save(this, Preferences.KEY_LANGUAGE, current_deviceLanguage);
+            Preferences.save(this, Preferences.KEY_DEVICE_LANGUAGE, current_deviceLanguage);
+        }
+        ChangeLang();
+
+
+
         button_allow = findViewById(R.id.button_allow);
         btn_cancel = findViewById(R.id.btn_cancel);
         btn_cancel.setOnClickListener(new View.OnClickListener() {
