@@ -208,7 +208,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private void applyConfig() {
         // Get the remote config value and use it in the app
-        String jsonString = mFirebaseRemoteConfig.getString("url_config_test");
+        String jsonString = mFirebaseRemoteConfig.getString("url_config");
 
         try {
             // Parse the JSON string
