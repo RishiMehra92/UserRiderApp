@@ -13,7 +13,9 @@ import android.content.IntentFilter;
 import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.location.Criteria;
 import android.location.LocationManager;
@@ -22,6 +24,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.provider.Settings;
+import android.util.Base64;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -55,8 +58,10 @@ import com.google.gson.Gson;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 
 import com.google.gson.JsonObject;
@@ -64,6 +69,7 @@ import com.inride.client.Account.AccountActivity;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.EngagementStatus;
+import com.inride.client.Models.IPCountryCheckModel;
 import com.inride.client.Models.verifyOTP.LastEngagementInfo;
 import com.inride.client.Models.verifyOTP.LastRide;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
@@ -75,6 +81,7 @@ import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
+import com.inride.client.Utils.NetworkUtils;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.Signup.SignupNameActivity;
 import com.inride.client.common.Preferences;
@@ -85,6 +92,7 @@ import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
 import com.inride.client.socketcode.SocketConstant;
+import com.mukesh.countrypicker.Country;
 import com.sip.app.EventManager;
 
 import retrofit2.Call;
@@ -131,7 +139,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         setContentView(R.layout.activity_splash_screen);
         Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false);
         Preferences.save(mContext, Preferences.POPUP_URL, "");
-
         FirebaseApp.initializeApp(this);
 
         mFirebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
@@ -140,6 +147,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 .setMinimumFetchIntervalInSeconds(0) // 1 min
                 .build();
         mFirebaseRemoteConfig.setConfigSettingsAsync(configSettings);
+
+
 
         // Fetch and apply the latest config values
         fetchRemoteConfig();
@@ -229,6 +238,10 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url");
 
             SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013");
+
+            MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
+            getIpAddress(false);
+
             fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
 
             permissions.add(ACCESS_FINE_LOCATION);
@@ -898,6 +911,31 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         mContext.startActivity(intent);
                         finish();*/
                         Log.e("Okhttp","Change URL=="+Constants.BASE_URL);
+                        Log.e("NetworkUtils","ip=="+ Preferences.get(mContext,Preferences.KEY_IP_ADDRESS));
+
+                        HashMap<String, String> params = new HashMap<String, String>();
+                        params.put("deviceModel",MyApplication.getInstance().deviceName());
+                        params.put("connectionType",  MyApplication.getInstance().getNetworkType(mContext));
+                        if(MyApplication.getInstance().getNetworkType(mContext).equalsIgnoreCase("Wi-Fi")){
+                            params.put("isWifi", "true" );
+                            params.put("isMobileData", "false");
+                        }else{
+                            params.put("isWifi", "false" );
+                            params.put("isMobileData", "true" );
+                        }
+
+                        params.put("systemVersion", MyApplication.getInstance().osVersion());
+                        params.put("region", Constants.BASE_URL);
+                        params.put("city", "");
+                        params.put("isp", Preferences.get(mContext,Preferences.KEY_IP_ADDRESS));
+                        params.put("ssid", "");
+                        params.put("uniqueId", System.currentTimeMillis()+"");
+                        params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                        params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+                        Log.i("Akter--", "NetworkInformation param=" + new JSONObject(params)+"");
+
+                        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
+
                         if(Constants.BASE_URL.equalsIgnoreCase(baseurl)){
                             Constants.BASE_URL = baseurl1;
                             callApiLoginAccessToken();
@@ -1095,10 +1133,15 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 if (Preferences.get(mContext, Preferences.ACCESS_TOKEN).equals("")) {
                     if (location.getLongitude() != 0.0) {
                         new Handler().postDelayed(() -> {
-                            Intent i = new Intent(mContext, ChooseLoginActivity.class);
-                            startActivity(i);
-                            finish();
-                            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                            if(Preferences.get(mContext,Preferences.KEY_IP_ADDRESS).equalsIgnoreCase("")){
+                                getIpAddress(true);
+                            }else{
+                                Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                                startActivity(i);
+                                finish();
+                                overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                            }
+
                         }, 100);
 
                     } else {
@@ -1193,4 +1236,49 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         //Toast.makeText(mContext, ""+location.getLatitude(), Toast.LENGTH_SHORT).show();
 
     }
+
+    private void getIpAddress(boolean isMoveToNextScreen) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                Call<IPCountryCheckModel> resultCall = apiInterface.getCountry("http://ip-api.com/json");
+                resultCall.enqueue(new Callback<IPCountryCheckModel>() {
+                    @Override
+                    public void onResponse(Call<IPCountryCheckModel> call, Response<IPCountryCheckModel> response) {
+                        if(response.body().getStatus().equals("success")){
+                            Log.e("ip_address",response.body().getQuery());
+                            Preferences.save(mContext, Preferences.KEY_IP_ADDRESS,response.body().getQuery());
+                            if(isMoveToNextScreen){
+                                Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                                startActivity(i);
+                                finish();
+                                overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<IPCountryCheckModel> call, Throwable t) {
+                        if(isMoveToNextScreen){
+                            Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                            startActivity(i);
+                            finish();
+                            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                        }
+                        t.printStackTrace();
+                    }
+                });
+            } catch (Exception e) {
+                if(isMoveToNextScreen){
+                    Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                    startActivity(i);
+                    finish();
+                    overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                }
+                e.printStackTrace();
+            }
+        }
+    }
+
+
 }

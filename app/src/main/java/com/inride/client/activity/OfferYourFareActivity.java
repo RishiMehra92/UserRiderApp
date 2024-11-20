@@ -164,7 +164,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         BiddingText biddingText  = gson.fromJson(Preferences.get(mContext, Preferences.BID_MESAGE), new TypeToken<BiddingText>() {
         }.getType());
 
-        if (biddingText.getRecommendedFare().getTitle() != null) {
+        if (biddingText != null && biddingText.getRecommendedFare() != null && biddingText.getRecommendedFare().getTitle() != null) {
             lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
             lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
         }

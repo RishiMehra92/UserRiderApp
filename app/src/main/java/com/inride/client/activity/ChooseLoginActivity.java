@@ -41,6 +41,8 @@ import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 
+import java.util.HashMap;
+
 import de.hdodenhof.circleimageview.CircleImageView;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -234,7 +236,7 @@ public class ChooseLoginActivity extends BaseActivity {
             try {
                 String lang =Preferences.get(mContext, Preferences.KEY_LANGUAGE);
 
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+                ApiInterface apiInterface = ApiClient.getOperatiorClient().create(ApiInterface.class);
                 Call<JsonObject> resultCall = apiInterface.getOperatingSetting(lang);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
@@ -293,6 +295,33 @@ public class ChooseLoginActivity extends BaseActivity {
                         shimmerImage.setVisibility(View.GONE);
 
                         Log.e("Okhttp","Change URL=="+Constants.BASE_URL);
+
+                        Log.e("NetworkUtils","ip=="+ Preferences.get(mContext,Preferences.KEY_IP_ADDRESS));
+
+                        HashMap<String, String> params = new HashMap<String, String>();
+                        params.put("deviceModel",MyApplication.getInstance().deviceName());
+                        params.put("connectionType",  MyApplication.getInstance().getNetworkType(mContext));
+                        if(MyApplication.getInstance().getNetworkType(mContext).equalsIgnoreCase("Wi-Fi")){
+                            params.put("isWifi", "true" );
+                            params.put("isMobileData", "false");
+                        }else{
+                            params.put("isWifi", "false" );
+                            params.put("isMobileData", "true" );
+                        }
+
+                        params.put("systemVersion", MyApplication.getInstance().osVersion());
+                        params.put("region", Constants.BASE_URL);
+                        params.put("city", "");
+                        params.put("isp", Preferences.get(mContext,Preferences.KEY_IP_ADDRESS));
+                        params.put("ssid", "");
+                        params.put("uniqueId", System.currentTimeMillis()+"");
+                        params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                        params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+                        Log.i("Akter--", "NetworkInformation param=" + new JSONObject(params)+"");
+
+                        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
+
+
                         if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL_DEFAULT)){
                             Constants.BASE_URL = Constants.BASE_URL1;
                             callDynamicImage();

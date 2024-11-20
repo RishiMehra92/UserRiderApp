@@ -1,6 +1,8 @@
 package com.inride.client.socketcode;
 
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 
@@ -14,6 +16,7 @@ import org.json.JSONObject;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import io.socket.client.Ack;
 import io.socket.client.IO;
 import io.socket.client.Socket;
 import io.socket.emitter.Emitter;
@@ -168,6 +171,26 @@ public class SocketRequestManager {
             }
         }
     }
+
+    public  void emitSocketEvent_NetworkInfo(final String emitEvent, JSONObject jsonObject) {
+        mSocket.emit(emitEvent, jsonObject, new Ack() {
+            @Override
+            public void call(final Object... args) {
+
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    public void run() {
+                        try {
+                            Log.w("SocketManager", "emitSocketEvent " + emitEvent + ": " +
+                                    new JSONObject(args[0].toString()));
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
 
 
 }
