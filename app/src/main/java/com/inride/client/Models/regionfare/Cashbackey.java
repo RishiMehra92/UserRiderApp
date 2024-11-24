@@ -1,5 +1,5 @@
 
-package com.inride.client.Models.regionfare; ;
+package com.inride.client.Models.regionfare;
 
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;

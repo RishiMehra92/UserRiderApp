@@ -10,18 +10,21 @@ ext {
 }
 android {
 
-
-    compileSdk 34
+    namespace 'com.inride.client'
+    compileSdk = 35
 
     defaultConfig {
-        applicationId "com.inride.client"
-        minSdk 21
-        targetSdk 34
+        applicationId = 'com.inride.client'
+        minSdk = 28
+        targetSdk = 35
         versionCode 548
         versionName "1.0.48"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+
+    buildFeatures {
+        buildConfig = true
+    }
     buildTypes {
         release {
             minifyEnabled false
@@ -34,8 +37,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
     }
 
     kotlinOptions {
@@ -150,6 +153,6 @@ dependencies {
 
     implementation 'com.google.firebase:firebase-config-ktx:21.1.2'
     implementation 'com.google.firebase:firebase-analytics-ktx:21.1.1'
-
+    implementation(libs.linphone)
 
 }

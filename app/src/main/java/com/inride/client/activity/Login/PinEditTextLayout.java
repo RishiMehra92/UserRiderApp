@@ -108,43 +108,26 @@ public class PinEditTextLayout implements View.OnFocusChangeListener, View.OnKey
 	@Override
 	public void onFocusChange(View v, boolean hasFocus) {
 		final int id = v.getId();
-		switch (id) {
-			case R.id.pin_first_edittext:
-				if (hasFocus) {
-					setFocus(mPinHiddenEditText);
-					showSoftKeyboard(mPinHiddenEditText);
-				}
-				break;
-
-			case R.id.pin_second_edittext:
-				if (hasFocus) {
-					setFocus(mPinHiddenEditText);
-					showSoftKeyboard(mPinHiddenEditText);
-				}
-				break;
-
-			case R.id.pin_third_edittext:
-				if (hasFocus) {
-					setFocus(mPinHiddenEditText);
-					showSoftKeyboard(mPinHiddenEditText);
-				}
-				break;
-
-			case R.id.pin_forth_edittext:
-				if (hasFocus) {
-					setFocus(mPinHiddenEditText);
-					showSoftKeyboard(mPinHiddenEditText);
-				}
-				break;
-
-//			case R.id.pin_fifth_edittext:
-//				if (hasFocus) {
-//					setFocus(mPinHiddenEditText);
-//					showSoftKeyboard(mPinHiddenEditText);
-//				}
-//				break;
-			default:
-				break;
+		if (id == R.id.pin_first_edittext) {
+			if (hasFocus) {
+				setFocus(mPinHiddenEditText);
+				showSoftKeyboard(mPinHiddenEditText);
+			}
+		}else if (id == R.id.pin_second_edittext) {
+			if (hasFocus) {
+				setFocus(mPinHiddenEditText);
+				showSoftKeyboard(mPinHiddenEditText);
+			}
+		}else if (id == R.id.pin_third_edittext) {
+			if (hasFocus) {
+				setFocus(mPinHiddenEditText);
+				showSoftKeyboard(mPinHiddenEditText);
+			}
+		}else if (id == R.id.pin_forth_edittext) {
+			if (hasFocus) {
+				setFocus(mPinHiddenEditText);
+				showSoftKeyboard(mPinHiddenEditText);
+			}
 		}
 	}
 
@@ -152,38 +135,32 @@ public class PinEditTextLayout implements View.OnFocusChangeListener, View.OnKey
 	public boolean onKey(View v, int keyCode, KeyEvent event) {
 		if (event.getAction() == KeyEvent.ACTION_DOWN) {
 			final int id = v.getId();
-			switch (id) {
-				case R.id.pin_hidden_edittext:
-					if (keyCode == KeyEvent.KEYCODE_DEL) {
+			if (id == R.id.pin_first_edittext) {
+				if (keyCode == KeyEvent.KEYCODE_DEL) {
 //						if (mPinHiddenEditText.getText().length() == 5)
 //							mPinFifthDigitEditText.setText("");
 //						else
-						if (mPinHiddenEditText.getText().length() == 4)
-							mPinForthDigitEditText.setText("");
-						else if (mPinHiddenEditText.getText().length() == 3)
-							mPinThirdDigitEditText.setText("");
-						else if (mPinHiddenEditText.getText().length() == 2)
-							mPinSecondDigitEditText.setText("");
-						else if (mPinHiddenEditText.getText().length() == 1)
-							mPinFirstDigitEditText.setText("");
+					if (mPinHiddenEditText.getText().length() == 4)
+						mPinForthDigitEditText.setText("");
+					else if (mPinHiddenEditText.getText().length() == 3)
+						mPinThirdDigitEditText.setText("");
+					else if (mPinHiddenEditText.getText().length() == 2)
+						mPinSecondDigitEditText.setText("");
+					else if (mPinHiddenEditText.getText().length() == 1)
+						mPinFirstDigitEditText.setText("");
 
-						if (mPinHiddenEditText.length() > 0) {
-							mPinHiddenEditText.setText(mPinHiddenEditText.getText().subSequence(0, mPinHiddenEditText.length() - 1));
-							mPinHiddenEditText.post(new Runnable() {
-								@Override
-								public void run() {
-									mPinHiddenEditText.setSelection(mPinHiddenEditText.getText().toString().length());
-								}
-							});
-						}
-
-						return true;
+					if (mPinHiddenEditText.length() > 0) {
+						mPinHiddenEditText.setText(mPinHiddenEditText.getText().subSequence(0, mPinHiddenEditText.length() - 1));
+						mPinHiddenEditText.post(new Runnable() {
+							@Override
+							public void run() {
+								mPinHiddenEditText.setSelection(mPinHiddenEditText.getText().toString().length());
+							}
+						});
 					}
 
-					break;
-
-				default:
-					return false;
+					return true;
+				}
 			}
 		}
 
