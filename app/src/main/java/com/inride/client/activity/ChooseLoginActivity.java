@@ -271,8 +271,8 @@ public class ChooseLoginActivity extends BaseActivity {
                                     tvSetUpProfile.setText(mDataOperatorParam.getString("label"));
                                 }else{
                                     Picasso.get()
-                                            .load(R.color.grey_light_text)
-                                            .error(R.color.grey_light_text)
+                                            .load(R.drawable.chooselogin)
+                                            .error(R.drawable.chooselogin)
                                             .into(image_setup);
                                 }
                             }else  if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -310,7 +310,7 @@ public class ChooseLoginActivity extends BaseActivity {
                         }
 
                         params.put("systemVersion", MyApplication.getInstance().osVersion());
-                        params.put("region", Constants.BASE_URL);
+                        params.put("region", Constants.BASE_URL+"v8/general/operater-settings?device_type=0");
                         params.put("city", "");
                         params.put("isp", Preferences.get(mContext,Preferences.KEY_IP_ADDRESS));
                         params.put("ssid", "");
@@ -318,6 +318,8 @@ public class ChooseLoginActivity extends BaseActivity {
                         params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
                         params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
                         Log.i("Akter--", "NetworkInformation param=" + new JSONObject(params)+"");
+                        Log.i("SHUBHAM--", "NetworkInformation param=" +MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().isSocketConnected()    );
+
 
                         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
 
@@ -333,13 +335,12 @@ public class ChooseLoginActivity extends BaseActivity {
                             callDynamicImage();
                         }else if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL3)){
                             Picasso.get()
-                                    .load(R.color.grey_light_text)
-                                    .error(R.color.grey_light_text)
+                                    .load(R.drawable.chooselogin)
+                                    .error(R.drawable.chooselogin)
                                     .into(image_setup);
                             t.printStackTrace();
-                            if (!isDialodShow()){
-                                somethingWentWrongDialog();
-                            }
+                            tryAgainDialog();
+
                         }
 
                     }
@@ -347,8 +348,8 @@ public class ChooseLoginActivity extends BaseActivity {
             }
             catch (Exception e) {
                 Picasso.get()
-                        .load(R.color.grey_light_text)
-                        .error(R.color.grey_light_text)
+                        .load(R.drawable.chooselogin)
+                        .error(R.drawable.chooselogin)
                         .into(image_setup);
                 shimmerImage.setVisibility(View.GONE);
                 e.printStackTrace();
@@ -356,12 +357,46 @@ public class ChooseLoginActivity extends BaseActivity {
         } else
         {
             Picasso.get()
-                    .load(R.color.grey_light_text)
-                    .error(R.color.grey_light_text)
+                    .load(R.drawable.chooselogin)
+                    .error(R.drawable.chooselogin)
                     .into(image_setup);
             shimmerImage.setVisibility(View.GONE);
         }
     }
+
+    public void tryAgainDialog() {
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_user_account_delete);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        TextView btnBack = dialog.findViewById(R.id.btnBack);
+        btnBack.setVisibility(View.GONE);
+        TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
+        TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
+        btnBack.setText("Close");
+        lblCancelRequest.setText("Something went wrong");
+        tvCancelRequestMessage.setText("Unable to connect to the server. Please check your internet connection and try again or relaunch the app");
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+
+        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
+        brnCancel.setText("Try Again");
+        brnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                Constants.BASE_URL = Constants.BASE_URL_DEFAULT;
+                callDynamicImage();
+                dialog.dismiss();
+            }
+        });
+        dialog.show();
+    }
+
 
 
 

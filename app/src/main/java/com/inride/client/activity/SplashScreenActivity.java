@@ -217,7 +217,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private void applyConfig() {
         // Get the remote config value and use it in the app
-        String jsonString = mFirebaseRemoteConfig.getString("url_config");
+        String jsonString = mFirebaseRemoteConfig.getString("url_config_test");
+        Log.e("url_config_test",jsonString);
 
         try {
             // Parse the JSON string
@@ -370,7 +371,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(false);
         dialog.setContentView(R.layout.dialog_user_logout);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         TextView btnBack = dialog.findViewById(R.id.btnBack);
         TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
         TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
@@ -925,7 +926,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         }
 
                         params.put("systemVersion", MyApplication.getInstance().osVersion());
-                        params.put("region", Constants.BASE_URL);
+                        params.put("region", Constants.BASE_URL+"v8/customer/login_using_access_token");
                         params.put("city", "");
                         params.put("isp", Preferences.get(mContext,Preferences.KEY_IP_ADDRESS));
                         params.put("ssid", "");
@@ -933,6 +934,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
                         params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
                         Log.i("Akter--", "NetworkInformation param=" + new JSONObject(params)+"");
+                        Log.i("Shubham--", "NetworkInformation param=" +MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().isSocketConnected()    );
+
 
                         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
 
@@ -947,7 +950,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                             callApiLoginAccessToken();
                         }else if(Constants.BASE_URL.equalsIgnoreCase(baseurl3)){
                             if (isDialodShow){
-                                somethingWentWrongDialog();
+                                tryAgainDialog();
                             }
                         }
                     }
@@ -980,7 +983,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         final Dialog dialog = new Dialog(SplashScreenActivity.this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(false);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         dialog.setContentView(R.layout.update_popup);
 
 
@@ -1027,7 +1030,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(false);
         dialog.setContentView(R.layout.dialog_user_account_delete);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         TextView btnBack = dialog.findViewById(R.id.btnBack);
         TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
         TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
@@ -1048,6 +1051,43 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         brnCancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                dialog.dismiss();
+            }
+        });
+        dialog.show();
+    }
+
+
+    public void tryAgainDialog() {
+        isDialodShow =false;
+        final Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setCancelable(false);
+        dialog.setContentView(R.layout.dialog_user_account_delete);
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        TextView btnBack = dialog.findViewById(R.id.btnBack);
+        btnBack.setVisibility(View.GONE);
+        TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
+        TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
+        btnBack.setText("Close");
+        lblCancelRequest.setText("Something went wrong");
+        tvCancelRequestMessage.setText("Unable to connect to the server. Please check your internet connection and try again or relaunch the app");
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dialog.dismiss();
+                isDialodShow =true;
+            }
+        });
+
+        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
+        brnCancel.setText("Try Again");
+        brnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                isDialodShow = true;
+                Constants.BASE_URL = baseurl;
+                callApiLoginAccessToken();
                 dialog.dismiss();
             }
         });
