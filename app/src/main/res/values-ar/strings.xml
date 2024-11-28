@@ -695,7 +695,7 @@
     <string name="back_button">زر الرجوع</string>
     <string name="back">رجوع</string>
     <string name="chat_with_us">دردش معنا</string>
-    <string name="something_went_wrong">هناك خطأ ما</string>
+    <string name="something_went_wrong">حدث خطأ ما</string>
     <string name="label_checkout_request">يرجى قبول طلب جمع من <b>&currency; s% </b> من  %s في تطبيق UPI.</string>
     <string name="label_cancel_payment">يرجى تقديم سبب لنا قبل إلغاء الدفع.</string>
     <string name="label_waiting_connection">في إنتظار إتصال...</string>
@@ -948,7 +948,7 @@
     <string name="convenience_charges_rs_10">رسوم الراحة  &currency;10</string>
     <string name="show_more_camel_case">عرض المزيد</string>
     <string name="cashback_nkjhkj">cashback kjhkj</string>
-    <string name="try_again">حاول مرة أخرى</string>
+    <string name="try_again">حاول ثانية</string>
     <string name="back_caps">الرجوع</string>
     <string name="album_name">أسم الألبوم</string>
     <string name="snippet">قصاصة</string>
@@ -1488,6 +1488,8 @@
 	<string name="location_permission_not_enabled">إذن الوصول الي الموقع غير مفعل</string>
     <string name="sharing_location_permission">مشاركة الموقع تساعدنا في تحسين تجربة حجز رحلتك والوصول اليك بسهولة</string>
     <string name="allow_permission">السماح بالاذن</string>
+    <string name="unable_to_connect_server">غير قادر على الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى أو إعادة تشغيل التطبيق.</string>
+    <string name="please_check_your_internet_connection_and_try_again">Please check your internet connection and try again</string>
 
 
 </resources>

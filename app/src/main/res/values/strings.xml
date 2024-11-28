@@ -1650,5 +1650,7 @@
 	<string name="location_permission_not_enabled">Location permission not enabled</string>
     <string name="sharing_location_permission">Enabling location access helps us provide accurate ride bookings and faster pickups. Please turn on location access for the best experience.</string>
     <string name="allow_permission">Allow Permission</string>
+    <string name="unable_to_connect_server">Unable to connect to the server. Please check your internet connection and try again or relaunch the app</string>
+    <string name="please_check_your_internet_connection_and_try_again">Please check your internet connection and try again</string>
 
 </resources>

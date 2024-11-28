@@ -212,7 +212,7 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
                             }
                             else {
                                 finish();
-                                Toast.makeText(mContext, "Something went wrong", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(mContext, R.string.something_went_wrong, Toast.LENGTH_SHORT).show();
                             }
 
                         } catch (JSONException e) {

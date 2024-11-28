@@ -125,7 +125,7 @@ public class TicketListActivity extends BaseActivity {
                     somethingWentWrongDialog();
                 }
                 else {
-                    Toast.makeText(TicketListActivity.this, "Something Went Wrong", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(TicketListActivity.this, R.string.something_went_wrong, Toast.LENGTH_SHORT).show();
                 }
             }
 

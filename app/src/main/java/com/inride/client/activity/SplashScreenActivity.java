@@ -1035,8 +1035,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
         TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
         btnBack.setText("Close");
-        lblCancelRequest.setText("Something went wrong");
-        tvCancelRequestMessage.setText("Please check your internet connection and try again");
+        lblCancelRequest.setText(R.string.something_went_wrong);
+        tvCancelRequestMessage.setText(R.string.please_check_your_internet_connection_and_try_again);
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1070,8 +1070,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
         TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
         btnBack.setText("Close");
-        lblCancelRequest.setText("Something went wrong");
-        tvCancelRequestMessage.setText("Unable to connect to the server. Please check your internet connection and try again or relaunch the app");
+        lblCancelRequest.setText(R.string.something_went_wrong);
+        tvCancelRequestMessage.setText(R.string.unable_to_connect_server);
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -1081,7 +1081,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         });
 
         TextView brnCancel = dialog.findViewById(R.id.brnCancel);
-        brnCancel.setText("Try Again");
+        brnCancel.setText(getString(R.string.try_again));
         brnCancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

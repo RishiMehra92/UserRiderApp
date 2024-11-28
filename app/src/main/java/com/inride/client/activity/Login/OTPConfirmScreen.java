@@ -238,7 +238,7 @@ public class OTPConfirmScreen extends BaseActivity {
                             startOTPTimer();
                         }else{
                             Toast.makeText(loginMobileActivity,
-                                    "Something went wrong", Toast.LENGTH_SHORT).show();
+                                    R.string.something_went_wrong, Toast.LENGTH_SHORT).show();
 
                         }
 

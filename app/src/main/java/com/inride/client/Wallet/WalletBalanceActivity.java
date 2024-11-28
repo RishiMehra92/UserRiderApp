@@ -477,8 +477,8 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         TextView lblCancelRequest = dialog.findViewById(R.id.lblCancelRequest);
         TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
         btnBack.setText("Close");
-        lblCancelRequest.setText("Something went wrong");
-        tvCancelRequestMessage.setText("Please check your internet connection and try again");
+        lblCancelRequest.setText(R.string.something_went_wrong);
+        tvCancelRequestMessage.setText(R.string.please_check_your_internet_connection_and_try_again);
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
