@@ -54,16 +54,14 @@
         app:layout_constraintTop_toBottomOf="@+id/tvSetUpProfile">
 
 
-        <de.hdodenhof.circleimageview.CircleImageView
+        <ImageView
             android:id="@+id/image_setup"
             android:layout_width="@dimen/_230sdp"
-            android:layout_height="@dimen/_230sdp"
+            android:layout_height="@dimen/_240sdp"
             android:layout_centerInParent="true"
-            android:focusable="true"
             android:padding="@dimen/_5sdp"
-            android:focusableInTouchMode="true"
-            android:tag="@string/dont_touch_me"
-            android:visibility="visible"></de.hdodenhof.circleimageview.CircleImageView>
+            android:src="@drawable/chooselogin"
+            android:visibility="visible"></ImageView>
 
         <ImageView
             android:id="@+id/image_sample"

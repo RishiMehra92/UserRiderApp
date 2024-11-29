@@ -55,7 +55,7 @@ public class ChooseLoginActivity extends BaseActivity {
     TextView termsofUse;
     String url = "http://www.bee-ride.com/";
     Context mContext = this;
-    CircleImageView image_setup;
+    ImageView image_setup;
     ShimmerFrameLayout shimmerImage;
     TextView tvComfort,tvSTerms;
     TextView tvSetUpProfile;

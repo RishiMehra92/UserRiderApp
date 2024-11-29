@@ -189,7 +189,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 			builder.setWhen(when);
 			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
-			builder.setSmallIcon(R.mipmap.notification_icon);
+			builder.setSmallIcon(R.mipmap.new_notification_ic);
 			builder.setContentIntent(intent);
 			if(Build.VERSION.SDK_INT >= 16){
 				builder.setPriority(Notification.PRIORITY_HIGH);
@@ -497,7 +497,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
 
-			builder.setSmallIcon(R.mipmap.notification_icon);
+			builder.setSmallIcon(R.mipmap.new_notification_ic);
 			builder.setContentIntent(intent);
 			if(Build.VERSION.SDK_INT >= 16){
 				builder.setPriority(Notification.PRIORITY_HIGH);
