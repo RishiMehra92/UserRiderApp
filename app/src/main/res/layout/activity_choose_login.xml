@@ -60,8 +60,6 @@
             android:layout_height="@dimen/_230sdp"
             android:layout_centerInParent="true"
             android:focusable="true"
-            android:scaleType="centerInside"
-            android:src="@drawable/chooselogin"
             android:padding="@dimen/_5sdp"
             android:focusableInTouchMode="true"
             android:tag="@string/dont_touch_me"
