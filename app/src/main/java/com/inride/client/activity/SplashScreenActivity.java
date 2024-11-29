@@ -1086,8 +1086,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             @Override
             public void onClick(View view) {
                 isDialodShow = true;
-                Constants.BASE_URL = baseurl;
-                callApiLoginAccessToken();
+                fetchRemoteConfig();
                 dialog.dismiss();
             }
         });

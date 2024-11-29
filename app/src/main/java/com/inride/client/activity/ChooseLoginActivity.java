@@ -389,9 +389,10 @@ public class ChooseLoginActivity extends BaseActivity {
         brnCancel.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Constants.BASE_URL = Constants.BASE_URL_DEFAULT;
-                callDynamicImage();
                 dialog.dismiss();
+                Intent i = new Intent(mContext, SplashScreenActivity.class);
+                startActivity(i);
+                finish();
             }
         });
         dialog.show();
