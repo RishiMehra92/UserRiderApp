@@ -36,32 +36,6 @@ dependencyResolutionManagement {
                 includeModule("com.theartofdev.edmodo", "android-image-cropper")
             }
         }
-
-        def localSdkPath = gradle.startParameter.projectProperties['LinphoneSdkBuildDir']
-        def localSdk = new File("${localSdkPath}/maven_repository/org/linphone/linphone-sdk-android/maven-metadata.xml")
-
-        if (localSdk.exists()) {
-            println "Using locally built SDK from maven repository at ${localSdkPath}/maven_repository/"
-            maven {
-                name = "local linphone-sdk maven repository"
-                url = uri("file://${localSdkPath}/maven_repository/")
-                content {
-                    includeGroup("org.linphone")
-                }
-            }
-        } else {
-            maven {
-                println "Using CI built SDK from maven repository at https://linphone.org/maven_repository"
-                name = "linphone.org maven repository"
-                url = uri("https://linphone.org/maven_repository")
-                content {
-                    includeGroup("org.linphone")
-                }
-            }
-        }
-
-
-
     }
 }
 rootProject.name = "Inride"
