@@ -1,24 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-
-    <base-config cleartextTrafficPermitted="true">
-        <trust-anchors>
-
-            <certificates src="system"></certificates>
-            <certificates src="user"></certificates>
-
-        </trust-anchors>
-    </base-config>
-
-
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">nominatim-api-live.jungleworks.com</domain>
-        <domain includeSubdomains="true">rides.bee-ride.com</domain>
-        <domain includeSubdomains="true">devrides.bee-ride.com</domain>
-        <domain includeSubdomains="true">stage.bee-ride.com</domain>
-        <domain includeSubdomains="true">routing.openstreetmap.de</domain>
-        <domain includeSubdomains="true">live.riyadhappdev.com</domain>
-    </domain-config>
-
-
+<domain-config cleartextTrafficPermitted="false">
+    <domain includeSubdomains="true">move-ksa.com</domain>
+    <trust-anchors>
+        <certificates src="system"/>
+        <certificates src="@raw/inride" />
+    </trust-anchors>
+</domain-config>
 </network-security-config>

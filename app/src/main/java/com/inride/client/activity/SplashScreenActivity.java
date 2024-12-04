@@ -148,6 +148,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 .build();
         mFirebaseRemoteConfig.setConfigSettingsAsync(configSettings);
 
+        MyApplication.getInstance().setmActivity(SplashScreenActivity.this);
 
 
         // Fetch and apply the latest config values
@@ -217,8 +218,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private void applyConfig() {
         // Get the remote config value and use it in the app
-        String jsonString = mFirebaseRemoteConfig.getString("url_config");
-        Log.e("url_config",jsonString);
+        String jsonString = mFirebaseRemoteConfig.getString("url_config_test");
+        Log.e("url_config_test",jsonString);
 
         try {
             // Parse the JSON string
@@ -704,7 +705,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
                                         String userid = Preferences.get(mContext,Preferences.KEY_USER_ID);
                                         String domain = Preferences.get(mContext,Preferences.KEY_SIP_SERVER);
-                                        MyApplication.getInstance().setmActivity(SplashScreenActivity.this);
 
                                         LocalBroadcastManager.getInstance(mContext).registerReceiver(MyApplication.getInstance().mMessageReceiver,new IntentFilter(EventManager.BROADCAST_EVENT));
                                         try {

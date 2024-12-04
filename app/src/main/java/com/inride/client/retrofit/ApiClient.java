@@ -31,6 +31,8 @@ import com.google.gson.GsonBuilder;
 import com.grapesnberries.curllogger.CurlLoggerInterceptor;
 import com.inride.client.BuildConfig;
 import com.inride.client.R;
+import com.inride.client.Utils.MyApplication;
+import com.inride.client.Utils.SSLHelper;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -70,9 +72,8 @@ public class ApiClient extends Application {
 
         SSLContext sslContext = null;
         try {
-            sslContext = createCertificate(instance.getResources().openRawResource(R.raw.qbglobal));
-        } catch (CertificateException | IOException | KeyStoreException | KeyManagementException |
-                 NoSuchAlgorithmException e) {
+            sslContext = SSLHelper.getSSLContext(MyApplication.getInstance().getmActivity(), R.raw.inride);
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
@@ -254,7 +255,6 @@ public class ApiClient extends Application {
     }
 
     private static X509TrustManager systemDefaultTrustManager() {
-
         try {
             TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
             trustManagerFactory.init((KeyStore) null);
