@@ -36,6 +36,7 @@ import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.LoginResponse;
+import com.inride.client.Models.verifyOTP.Datum;
 import com.inride.client.Models.verifyOTP.LastEngagementInfo;
 import com.inride.client.Models.verifyOTP.LastRide;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
@@ -45,6 +46,7 @@ import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.Models.verifyOTP.SESSION_TEXT;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
+import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.UniqueIMEIID;
 import com.inride.client.Utils.Utils;
@@ -363,6 +365,14 @@ public class OTPConfirmScreen extends BaseActivity {
                                 String successResponse = gson.toJson(response.body());
                                 Log.i("ResponseLogin - ", successResponse);
                                 Utils.hideKeyboard(OTPConfirmScreen.this);
+
+                                //aman language
+                                if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("verify_otp")){
+                                    String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptedData());
+                                    Datum mDataResponse = gson.fromJson(decryptedData, Datum.class);
+                                    response.body().setData(mDataResponse);
+                                }
+
 
                                 if(response.body().getData().getSession_timer()!= null){
 

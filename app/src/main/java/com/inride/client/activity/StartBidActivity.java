@@ -981,7 +981,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             EventBus.getDefault().register(this);
         }
         String blackListApi = Preferences.get(mContext,Preferences.KEY_BLACKLIST_API);
-        if(!blackListApi.contains("isIn_ride")){
+        if(blackListApi.contains("isIn_ride")){
             checkDriveStatusTimerStart();
         }
     }

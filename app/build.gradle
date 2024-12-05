@@ -17,8 +17,8 @@ android {
         applicationId = 'com.inride.client'
         minSdk = 28
         targetSdk = 35
-        versionCode 549
-        versionName "1.0.49"
+        versionCode 550
+        versionName "1.0.50"
     }
 
 

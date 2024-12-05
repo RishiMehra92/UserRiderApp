@@ -55,6 +55,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.gson.Gson;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -70,6 +71,7 @@ import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.IPCountryCheckModel;
+import com.inride.client.Models.verifyOTP.Datum;
 import com.inride.client.Models.verifyOTP.LastEngagementInfo;
 import com.inride.client.Models.verifyOTP.LastRide;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
@@ -80,6 +82,7 @@ import com.inride.client.Models.verifyOTP.SESSION_TEXT;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
+import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.NetworkUtils;
 import com.inride.client.Utils.Utils;
@@ -231,6 +234,11 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             baseurl1 = jsonConfig.getString("prod_url_client1");
             baseurl2 = jsonConfig.getString("prod_url_client2");
             baseurl3 = jsonConfig.getString("prod_url_client3");
+
+            JSONArray jsonArray = jsonConfig.getJSONArray("encryptURLCustomer");
+            Log.e("ENCRYPTION_URLS",jsonArray.toString());
+            Preferences.save(mContext,Preferences.ENCRYPTION_URLS,jsonArray.toString());
+
 
             Constants.BASE_URL_DEFAULT = baseurl;
             Constants.BASE_URL1 = baseurl1;
@@ -581,6 +589,12 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                     Utils.hideKeyboard(SplashScreenActivity.this);
 
                                     //aman language
+                                    if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("login_using_access_token")){
+                                        String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptedData());
+                                        Datum mDataResponse = gson.fromJson(decryptedData, Datum.class);
+                                        response.body().setData(mDataResponse);
+                                    }
+
 
                                     if(response.body().getData().getLocale() != null && !response.body().getData().getLocale().equals("")){
                                         Preferences.save(mContext, Preferences.KEY_LANGUAGE, response.body().getData().getLocale());

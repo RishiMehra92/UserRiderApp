@@ -11,6 +11,11 @@ private Integer flag;
 @SerializedName("message")
 @Expose
 private String message;
+
+@SerializedName("encryptData")
+@Expose
+private String encryptedData;
+
 @SerializedName("data")
 @Expose
 private Datum data;
@@ -41,4 +46,11 @@ this.data = data;
 }
 
 
+    public String getEncryptedData() {
+        return encryptedData;
+    }
+
+    public void setEncryptedData(String encryptedData) {
+        this.encryptedData = encryptedData;
+    }
 }

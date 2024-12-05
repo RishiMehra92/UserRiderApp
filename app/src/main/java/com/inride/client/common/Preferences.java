@@ -96,6 +96,8 @@ public class Preferences {
     public static String RIDE_ARRIVED_TIME = "RIDE_ARRIVED_TIME";
     public static String RIDE_ARRIVED_5_MINTIME = "RIDE_ARRIVED_5_MINTIME";
 
+    public static String ENCRYPTION_URLS = "ENCRYPTION_URLS";
+
 
 
     public static String KEY_CURRENT_STATE = "KEY_CURRENT_STATE";

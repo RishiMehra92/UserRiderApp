@@ -444,7 +444,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
     public void onStart() {
         super.onStart();
         String blackListApi = Preferences.get(mContext,Preferences.KEY_BLACKLIST_API);
-        if(!blackListApi.contains("isIn_ride")){
+        if(blackListApi.contains("isIn_ride")){
             checkDriveStatusTimerStart();
         }
     }

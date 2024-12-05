@@ -70,17 +70,17 @@ public class ApiClient extends Application {
             interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
         }
 
-        SSLContext sslContext = null;
+        /*SSLContext sslContext = null;
         try {
             sslContext = SSLHelper.getSSLContext(MyApplication.getInstance().getmActivity(), R.raw.inride);
         } catch (Exception e) {
             e.printStackTrace();
-        }
+        }*/
 
 
         OkHttpClient client = new OkHttpClient.Builder()
                 .addInterceptor(interceptor)
-                .sslSocketFactory(sslContext.getSocketFactory(), systemDefaultTrustManager())
+                //.sslSocketFactory(sslContext.getSocketFactory(), systemDefaultTrustManager())
                 .addInterceptor(new CurlLoggerInterceptor())
                 .readTimeout(60, TimeUnit.SECONDS)
                 .connectTimeout(60, TimeUnit.SECONDS).build();
