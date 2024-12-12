@@ -126,6 +126,7 @@ import com.inride.client.Models.LoginOtp.LastEngagementInfo;
 import com.inride.client.Models.RequestETAModel;
 import com.inride.client.Models.RideResponse.LastRide;
 import com.inride.client.Models.RideResponse.RideStatusResponse;
+import com.inride.client.Models.verifyOTP.Datum;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
@@ -136,6 +137,7 @@ import com.inride.client.R;
 import com.inride.client.RdieCancel.RideCancellationActivity;
 import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.DateOperations;
+import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.Signup.SignupNameActivity;
@@ -4429,6 +4431,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     Gson gson = new Gson();
                                     String successResponse = gson.toJson(response.body());
                                     Log.i("ResponseLogin - ", successResponse);
+
+                                    if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("login_using_access_token")){
+                                        String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptedData());
+                                        Datum mDataResponse = gson.fromJson(decryptedData, Datum.class);
+                                        response.body().setData(mDataResponse);
+                                    }
+
 
                                     if(response.body().getData().getLocale() != null && !response.body().getData().getLocale().equals("")){
                                         Preferences.save(mContext, Preferences.KEY_LANGUAGE, response.body().getData().getLocale());

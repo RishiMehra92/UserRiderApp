@@ -9,9 +9,15 @@ import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 
 public class RideStatusResponse {
 
+
     @SerializedName("flag")
     @Expose
     private Integer flag;
+
+    @SerializedName("encryptData")
+    @Expose
+    private String encryptData;
+
     @SerializedName("last_engagement_info")
     @Expose
     private List<LastEngagementInfo> lastEngagementInfo;
@@ -164,5 +170,13 @@ public class RideStatusResponse {
 
     public void setSearchPriority(List<ReverseApiPriority> searchPriority) {
         this.searchPriority = searchPriority;
+    }
+
+    public String getEncryptData() {
+        return encryptData;
+    }
+
+    public void setEncryptData(String encryptData) {
+        this.encryptData = encryptData;
     }
 }
