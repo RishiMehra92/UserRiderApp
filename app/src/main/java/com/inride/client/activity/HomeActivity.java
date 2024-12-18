@@ -147,6 +147,7 @@ import com.inride.client.Models.regionfare.Driver;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.searchSelf.SelfServerSearchModel;
+import com.inride.client.Models.settingModel.Data;
 import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.Models.settingModel.SideMenu;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
@@ -3533,7 +3534,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onResponse(Call<SettingResponse> call, Response<SettingResponse> response) {
                         try{
                             if(response.body().getFlag() == 200){
+
+                                Gson gson2 = new Gson();
+                                if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("get_settings")){
+                                    String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptData());
+                                    Data settingResponse = gson2.fromJson(decryptedData, Data.class);
+                                    Log.e("EVIPP===",decryptedData+"");
+                                    //decryptedDataGetCurrentUserStatus(mDataResponse);
+                                    response.body().setData(settingResponse);
+                                }
+
+
                                 Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,response.body().getData().getMapKey());
+
 
                                 Gson g_son = new GsonBuilder().create();
                                 String myJson = g_son.toJson(response.body());
@@ -3542,6 +3555,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 newMenu.clear();
                                 mUserMenu = response.body().getData().getSideMenus();
                                 regionImages = response.body().getData().getRegionImages();
+
+                                Log.i("RegionCarResponse", ""+mUserMenu.size()+"");
+
 
 
                                 if(mUserMenu != null && mUserMenu.size()>0) {
