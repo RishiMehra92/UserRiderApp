@@ -26,6 +26,7 @@ import android.widget.TextView;
 import androidx.core.app.ActivityCompat;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -60,6 +61,8 @@ public class ChooseLoginActivity extends BaseActivity {
     TextView tvComfort,tvSTerms;
     TextView tvSetUpProfile;
     ImageView image_sample;
+    FirebaseFirestore firebaseFirestore;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +70,7 @@ public class ChooseLoginActivity extends BaseActivity {
 
         setContentView(R.layout.activity_choose_login);
         MyApplication.getInstance().setmActivity(ChooseLoginActivity.this);
+        firebaseFirestore = FirebaseFirestore.getInstance();
 
         tvComfort = findViewById(R.id.tvComfort);
         tvSTerms = findViewById(R.id.tvSTerms);
@@ -320,8 +324,19 @@ public class ChooseLoginActivity extends BaseActivity {
                         Log.i("Akter--", "NetworkInformation param=" + new JSONObject(params)+"");
                         Log.i("SHUBHAM--", "NetworkInformation param=" +MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().isSocketConnected()    );
 
+                        firebaseFirestore.collection("deviceData") // Replace with your collection name
+                                .add(params) // This will create a new document with an auto-generated ID
+                                .addOnSuccessListener(documentReference -> {
+                                    // Handle success
+                                    Log.d("Firestore", "DocumentSnapshot added with ID: " + documentReference.getId());
+                                })
+                                .addOnFailureListener(e -> {
+                                    // Handle failure
+                                    Log.w("Firestore", "Error adding document", e);
+                                });
 
-                        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
+
+                       // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
 
 
                         if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL_DEFAULT)){

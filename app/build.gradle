@@ -154,5 +154,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-config-ktx:21.1.2'
     implementation 'com.google.firebase:firebase-analytics-ktx:21.1.1'
     //implementation(libs.linphone)
+    implementation 'com.google.firebase:firebase-firestore:24.4.4'
+
 
 }

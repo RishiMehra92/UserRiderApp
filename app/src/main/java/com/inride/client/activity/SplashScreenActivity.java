@@ -51,6 +51,7 @@ import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.LocationSettingsResult;
 import com.google.android.gms.location.LocationSettingsStatusCodes;
 import com.google.firebase.FirebaseApp;
+import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.gson.Gson;
@@ -123,7 +124,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
     String baseurl1 = "";
     String baseurl2 = "";
     String baseurl3 = "";
-
+    FirebaseFirestore firebaseFirestore;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -143,6 +144,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false);
         Preferences.save(mContext, Preferences.POPUP_URL, "");
         FirebaseApp.initializeApp(this);
+
+        firebaseFirestore = FirebaseFirestore.getInstance();
 
         mFirebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
 
@@ -950,8 +953,21 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         Log.i("Akter--", "NetworkInformation param=" + new JSONObject(params)+"");
                         Log.i("Shubham--", "NetworkInformation param=" +MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().isSocketConnected()    );
 
+                        //
 
-                        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
+                        firebaseFirestore.collection("deviceData") // Replace with your collection name
+                                .add(params) // This will create a new document with an auto-generated ID
+                                .addOnSuccessListener(documentReference -> {
+                                    // Handle success
+                                    Log.d("Firestore", "DocumentSnapshot added with ID: " + documentReference.getId());
+                                })
+                                .addOnFailureListener(e -> {
+                                    // Handle failure
+                                    Log.w("Firestore", "Error adding document", e);
+                                });
+
+
+                       // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
 
                         if(Constants.BASE_URL.equalsIgnoreCase(baseurl)){
                             Constants.BASE_URL = baseurl1;
