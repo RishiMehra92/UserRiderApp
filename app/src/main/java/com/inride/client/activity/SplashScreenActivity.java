@@ -50,8 +50,11 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.LocationSettingsResult;
 import com.google.android.gms.location.LocationSettingsStatusCodes;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.gson.Gson;
@@ -144,6 +147,18 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false);
         Preferences.save(mContext, Preferences.POPUP_URL, "");
         FirebaseApp.initializeApp(this);
+
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
+            @Override
+            public void onComplete(@NonNull Task<String> task) {
+                if (task.isSuccessful()){
+                    if (task.isComplete()) {
+                        Log.e("DeviceToken==", "onComplete: new Token got: " + task.getResult());
+                        Preferences.save(mContext, Preferences.KEY_DEVICE_TOKEN, task.getResult());
+                    }
+                }
+            }
+        });
 
         firebaseFirestore = FirebaseFirestore.getInstance();
 
@@ -568,7 +583,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 params.put("longitude", "" + longt);
                 // params.put("client_id", Config.getAutosClientId());
                 params.put("login_type", "0");
+                params.put("device_token", Preferences.get(mContext,Preferences.KEY_DEVICE_TOKEN));
                 //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
+
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("OTPparams", "" + new JSONObject(params));

@@ -85,8 +85,11 @@ import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.Polyline;
 import com.google.android.gms.maps.model.PolylineOptions;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -288,6 +291,18 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
         Log.e("BEEANIIIII","dsdsds");
+
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
+            @Override
+            public void onComplete(@NonNull Task<String> task) {
+                if (task.isSuccessful()){
+                    if (task.isComplete()) {
+                        Log.e("DeviceToken===", "onComplete: new Token got: " + task.getResult());
+                        Preferences.save(mContext, Preferences.KEY_DEVICE_TOKEN, task.getResult());
+                    }
+                }
+            }
+        });
         txt_rideAddress = findViewById(R.id.txt_rideAddress);
         car_details_txt = findViewById(R.id.car_details_txt);
         btnPhoneEmergency = findViewById(R.id.btnPhoneEmergency);
@@ -4407,6 +4422,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 params.put("longitude", "" + longt);
                 // params.put("client_id", Config.getAutosClientId());
                 params.put("login_type", "0");
+                params.put("device_token", Preferences.get(mContext,Preferences.KEY_DEVICE_TOKEN));
+
                 //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
 
                 new HomeUtil().putDefaultParams(params);

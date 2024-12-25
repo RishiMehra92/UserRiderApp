@@ -103,7 +103,6 @@ public class SignupEmailActivity extends BaseActivity {
                         token[0] = task.getResult();
                         Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
                         Preferences.save(mContext, Preferences.KEY_DEVICE_TOKEN, token[0]);
-
                     }
                 }catch (Exception e){
                     e.printStackTrace();
