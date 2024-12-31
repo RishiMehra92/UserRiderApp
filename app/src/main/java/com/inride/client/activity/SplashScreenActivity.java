@@ -59,11 +59,26 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.gson.Gson;
 
+import org.java_websocket.WebSocket;
+import org.java_websocket.WebSocketListener;
+import org.java_websocket.client.WebSocketClient;
+import org.java_websocket.drafts.Draft;
+import org.java_websocket.exceptions.InvalidDataException;
+import org.java_websocket.framing.Framedata;
+import org.java_websocket.framing.PingFrame;
+import org.java_websocket.handshake.ClientHandshake;
+import org.java_websocket.handshake.Handshakedata;
+import org.java_websocket.handshake.ServerHandshake;
+import org.java_websocket.handshake.ServerHandshakeBuilder;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -99,9 +114,12 @@ import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
 import com.inride.client.socketcode.SocketConstant;
+import com.inride.client.socketcode.WebSocketManager;
 import com.mukesh.countrypicker.Country;
 import com.sip.app.EventManager;
 
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -232,14 +250,14 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         //Toast.makeText(SplashActivity.this, "Config params updated: " + updated, Toast.LENGTH_SHORT).show();
                         applyConfig();
                     } else {
-                        Toast.makeText(SplashScreenActivity.this, "Failed to fetch data, please try again after reopen the app", Toast.LENGTH_SHORT).show();
+                        tryAgainDialog();
                     }
                 });
     }
 
     private void applyConfig() {
         // Get the remote config value and use it in the app
-        String jsonString = mFirebaseRemoteConfig.getString("url_config_test");
+        String jsonString = mFirebaseRemoteConfig.getString("url_config");
         Log.e("url_config_test",jsonString);
 
         try {
@@ -252,6 +270,8 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             baseurl1 = jsonConfig.getString("prod_url_client1");
             baseurl2 = jsonConfig.getString("prod_url_client2");
             baseurl3 = jsonConfig.getString("prod_url_client3");
+            String wssPUD = jsonConfig.getString("prod_url_driver3");
+            Preferences.save(mContext,Preferences.WEBSOCKET_URL,wssPUD);
 
             JSONArray jsonArray = jsonConfig.getJSONArray("encryptURLCustomer");
             Log.e("ENCRYPTION_URLS",jsonArray.toString());
@@ -266,6 +286,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url");
 
             SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013");
+
 
             MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
             getIpAddress(false);
@@ -293,11 +314,14 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 letsAttemptAgain = 1;
                 fetchRemoteConfig();
             }else{
+                tryAgainDialog();
                 e.printStackTrace();
-                Toast.makeText(SplashScreenActivity.this, "Error while fetch data, Please try after sometime", Toast.LENGTH_SHORT).show();
             }
          }
     }
+
+
+
 
 
     @Override
@@ -906,7 +930,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                 else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
 
                                     if (isDialodShow) {
-                                        somethingWentWrongDialog();
+                                        tryAgainDialog();
                                     }
                                 }
                                 else {
@@ -932,7 +956,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                 }
                             }else{
                                 if (isDialodShow) {
-                                    somethingWentWrongDialog();
+                                    tryAgainDialog();
                                 }
                             }
                         }
@@ -1014,6 +1038,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private void RedirectToHome(String from){
         if (from.equalsIgnoreCase("1")){
+            WebSocketManager webSocketManager = new WebSocketManager();
+            webSocketManager.connectSocket(mContext);
+
             Intent intent = new Intent(mContext, HomeActivity.class);
             startActivity(intent);
             finishAffinity();

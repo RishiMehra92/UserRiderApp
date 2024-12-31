@@ -454,7 +454,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             paymentPrereference = Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE);
         }
 
-        LocationRequest mLocationRequest = LocationRequest.create();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
+            }
+        }
+
+            LocationRequest mLocationRequest = LocationRequest.create();
         mLocationRequest.setInterval(6000);
         mLocationRequest.setFastestInterval(5000);
         mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);

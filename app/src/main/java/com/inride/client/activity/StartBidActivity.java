@@ -8,12 +8,15 @@ import static com.inride.client.fcm.NotificationConstant.KEY_FLAG;
 import static com.inride.client.fcm.NotificationConstant.KEY_MESSAGE;
 
 import android.app.Dialog;
+import android.app.Notification;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -22,6 +25,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
 import android.net.ConnectivityManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -42,6 +46,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -88,6 +93,7 @@ import com.inride.client.Utils.Utils;
 import com.inride.client.adapters.DriverListAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
+import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.receiver.MyInternetReceiver;
 import com.inride.client.retrofit.ApiClient;
@@ -740,8 +746,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                    // progressChangeStatus.setVisibility(View.GONE);
                 }*/
 
-
-
             }
         });
         btnBack.setOnClickListener(new View.OnClickListener() {
@@ -753,13 +757,11 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         });
 
 
-
-
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(CustomerRequestSocket data) {
-        android.util.Log.e("DheerajJi-Socket","Aman"+data.getMessage());
+        android.util.Log.e("DheerajJi-Socket",""+data.getMessage());
 
         try {
             JSONObject jObj = new JSONObject(data.getMessage());
@@ -802,6 +804,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             }
 
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
+
+                GCMIntentService.notificationForAcceptedRide(mContext,String.valueOf(jObj.getString("title")),jObj.getString("message"));
                 callApiLoginAccessToken(this);
             }
 
@@ -818,12 +822,16 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Map  data) {
         Log.e("DheerajJi-StartBid",""+data);
-        GCMIntentService.clearNotifications(mContext);
+        //GCMIntentService.clearNotifications(mContext);
         if(data!= null){
             String message = String.valueOf(data.get(KEY_MESSAGE));
 
             try {
                 JSONObject jObj = new JSONObject(message);
+
+                if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
+                    GCMIntentService.notificationForAcceptedRide(mContext,String.valueOf(jObj.getString("title")),String.valueOf(data.get("body")));
+                }
 
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
                     GCMIntentService.startRing(this,1);
@@ -2504,5 +2512,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             mContext.startActivity(intent);
         }
     }
+
+
+
 
 }

@@ -97,6 +97,7 @@ public class Preferences {
     public static String RIDE_ARRIVED_5_MINTIME = "RIDE_ARRIVED_5_MINTIME";
 
     public static String ENCRYPTION_URLS = "ENCRYPTION_URLS";
+    public static String WEBSOCKET_URL = "WEBSOCKET_URL";
 
 
 

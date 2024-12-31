@@ -61,6 +61,7 @@ import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
+import com.inride.client.socketcode.WebSocketManager;
 import com.sip.app.EventManager;
 
 import retrofit2.Call;
@@ -567,6 +568,9 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                             Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                             new Handler().postDelayed(() -> {
+                                                WebSocketManager webSocketManager = new WebSocketManager();
+                                                webSocketManager.connectSocket(mContext);
+
                                                 Intent intent = new Intent(mContext, HomeActivity.class);
                                                 startActivity(intent);
                                                 finishAffinity();
@@ -596,6 +600,10 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                         Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                         new Handler().postDelayed(() -> {
+                                            WebSocketManager webSocketManager = new WebSocketManager();
+                                            webSocketManager.connectSocket(mContext);
+
+
                                             Intent intent = new Intent(mContext, HomeActivity.class);
                                             startActivity(intent);
                                             finishAffinity();

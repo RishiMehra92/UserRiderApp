@@ -538,6 +538,59 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 
 
+	public static void notificationForAcceptedRide(Context context, String title,String message) {
+		//clearNotifications(context);
+		try {
+			long when = System.currentTimeMillis();
+
+			NotificationManager notificationManager = getNotificationManager(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			builder.setAutoCancel(true);
+			builder.setContentTitle(title);
+
+			try {
+				builder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
+				builder.setContentText(message);
+				builder.setTicker(message);
+			}catch (Exception e){
+				e.printStackTrace();
+				builder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
+				builder.setContentText(message);
+				builder.setTicker(message);
+			}
+
+			Intent notificationIntent = new Intent(context, SplashScreenActivity.class);
+			PendingIntent intent;
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+				intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+			} else {
+				intent =  PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+			}
+
+
+			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+
+			builder.setWhen(when);
+			builder.setLargeIcon(BitmapFactory.decodeResource(context.getResources(), R.mipmap.ic_launcher));
+			builder.setSmallIcon(R.mipmap.new_notification_ic);
+ 			if(Build.VERSION.SDK_INT >= 16){
+				builder.setPriority(Notification.PRIORITY_HIGH);
+			}
+			builder.setContentIntent(intent);
+			Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
+			Notification notification = builder.build();
+			//hideSmallIcon(notification);
+			notificationManager.notify(202, notification);
+
+
+		} catch (Exception e) {
+			Log.e("cachyyy","fdsf");
+			e.printStackTrace();
+		}
+
+	}
+
+
 
 	public static void clearNotifications(Context context) {
 		NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);

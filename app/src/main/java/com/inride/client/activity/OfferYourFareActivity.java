@@ -45,6 +45,7 @@ import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.common.Preferences;
+import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.receiver.MyInternetReceiver;
 import com.inride.client.receiver.MyReceiver;
@@ -91,8 +92,6 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         setContentView(R.layout.activity_offer_your_fare);
         mReciever = new MyInternetReceiver(this);
         broadcastIntent();
-
-
 
 
         Window window = getWindow();
