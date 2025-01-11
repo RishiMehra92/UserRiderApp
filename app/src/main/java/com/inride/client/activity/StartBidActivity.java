@@ -830,7 +830,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 JSONObject jObj = new JSONObject(message);
 
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
-                    GCMIntentService.notificationForAcceptedRide(mContext,String.valueOf(jObj.getString("title")),String.valueOf(data.get("body")));
+                    //GCMIntentService.notificationForAcceptedRide(mContext,String.valueOf(jObj.getString("title")),String.valueOf(data.get("body")));
                 }
 
                 if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 301) {
