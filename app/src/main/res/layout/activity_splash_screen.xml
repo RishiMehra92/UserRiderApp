@@ -6,6 +6,7 @@
     android:layout_height="match_parent"
     android:layoutDirection="locale"
     android:id="@+id/imgSplash"
+    android:background="@color/pink_new"
 
 
     tools:context=".activity.SplashScreenActivity">
@@ -13,25 +14,27 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <ImageView
+       <!-- <ImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_centerInParent="true"
             android:scaleType="fitXY"
             android:background="@drawable/spash_screen_img"/>
 
+-->
+
 
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/pdLoading"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="@dimen/_300sdp"
+            android:layout_height="match_parent"
             android:layout_marginBottom="20dp"
             android:layout_centerHorizontal="true"
             app:lottie_autoPlay="true"
             app:lottie_loop="true"
             android:layout_alignParentBottom="true"
-            app:lottie_rawRes="@raw/pink" />
+            app:lottie_rawRes="@raw/inriderevised" />
 
 
     </RelativeLayout>

@@ -257,7 +257,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private void applyConfig() {
         // Get the remote config value and use it in the app
-        String jsonString = mFirebaseRemoteConfig.getString("url_config");
+        String jsonString = mFirebaseRemoteConfig.getString("url_config_test");
         Log.e("url_config_test",jsonString);
 
         try {
@@ -565,7 +565,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         startActivity(i);
                         finish();
                         overridePendingTransition(R.anim.left_in, R.anim.left_out);
-                    }, 100);
+                    }, 2000);
 
                 } else {
                     Toast.makeText(mContext, "Unable to fetch your location", Toast.LENGTH_SHORT).show();
@@ -996,17 +996,18 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
                         //
 
-                        firebaseFirestore.collection("deviceData") // Replace with your collection name
-                                .add(params) // This will create a new document with an auto-generated ID
-                                .addOnSuccessListener(documentReference -> {
-                                    // Handle success
-                                    Log.d("Firestore", "DocumentSnapshot added with ID: " + documentReference.getId());
-                                })
-                                .addOnFailureListener(e -> {
-                                    // Handle failure
-                                    Log.w("Firestore", "Error adding document", e);
-                                });
-
+                        if(!Constants.BASE_URL.equalsIgnoreCase("https://launch.move-ksa.com/")){
+                            firebaseFirestore.collection("deviceData") // Replace with your collection name
+                                    .add(params) // This will create a new document with an auto-generated ID
+                                    .addOnSuccessListener(documentReference -> {
+                                        // Handle success
+                                        Log.d("Firestore", "DocumentSnapshot added with ID: " + documentReference.getId());
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        // Handle failure
+                                        Log.w("Firestore", "Error adding document", e);
+                                    });
+                        }
 
                        // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
 
@@ -1231,10 +1232,16 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             //                                          int[] grantResults)
             // to handle the case where the user grants the permission. See the documentation
             // for ActivityCompat#requestPermissions for more details.
-            Intent i = new Intent(mContext, ChooseLoginActivity.class);
-            startActivity(i);
-            finish();
-            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                    startActivity(i);
+                    finish();
+                    overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                }
+            },3000);
+
             return;
         }
         fusedLocationClient.getLastLocation().addOnSuccessListener(this, location -> {
@@ -1254,8 +1261,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                 finish();
                                 overridePendingTransition(R.anim.left_in, R.anim.left_out);
                             }
-
-                        }, 100);
+                        }, 3000);
 
                     } else {
                         Toast.makeText(mContext, "Unable to fetch your location", Toast.LENGTH_SHORT).show();
@@ -1326,7 +1332,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         startActivity(i);
                         finish();
                         overridePendingTransition(R.anim.left_in, R.anim.left_out);
-                    },100);
+                    },3000);
 
                 } else {
                     Toast.makeText(mContext, "Unable to fetch your location", Toast.LENGTH_SHORT).show();
@@ -1362,10 +1368,16 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                             Log.e("ip_address",response.body().getQuery());
                             Preferences.save(mContext, Preferences.KEY_IP_ADDRESS,response.body().getQuery());
                             if(isMoveToNextScreen){
-                                Intent i = new Intent(mContext, ChooseLoginActivity.class);
-                                startActivity(i);
-                                finish();
-                                overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                                new Handler().postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                                        startActivity(i);
+                                        finish();
+                                        overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                                    }
+                                },3000);
+
                             }
                         }
                     }
@@ -1373,20 +1385,30 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                     @Override
                     public void onFailure(Call<IPCountryCheckModel> call, Throwable t) {
                         if(isMoveToNextScreen){
-                            Intent i = new Intent(mContext, ChooseLoginActivity.class);
-                            startActivity(i);
-                            finish();
-                            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                            new Handler().postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                                    startActivity(i);
+                                    finish();
+                                    overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                                }
+                            },3000);
                         }
                         t.printStackTrace();
                     }
                 });
             } catch (Exception e) {
                 if(isMoveToNextScreen){
-                    Intent i = new Intent(mContext, ChooseLoginActivity.class);
-                    startActivity(i);
-                    finish();
-                    overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                            startActivity(i);
+                            finish();
+                            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                        }
+                    },3000);
                 }
                 e.printStackTrace();
             }

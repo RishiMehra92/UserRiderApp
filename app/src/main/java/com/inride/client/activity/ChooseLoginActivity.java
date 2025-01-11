@@ -324,16 +324,18 @@ public class ChooseLoginActivity extends BaseActivity {
                         Log.i("Akter--", "NetworkInformation param=" + new JSONObject(params)+"");
                         Log.i("SHUBHAM--", "NetworkInformation param=" +MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().isSocketConnected()    );
 
-                        firebaseFirestore.collection("deviceData") // Replace with your collection name
-                                .add(params) // This will create a new document with an auto-generated ID
-                                .addOnSuccessListener(documentReference -> {
-                                    // Handle success
-                                    Log.d("Firestore", "DocumentSnapshot added with ID: " + documentReference.getId());
-                                })
-                                .addOnFailureListener(e -> {
-                                    // Handle failure
-                                    Log.w("Firestore", "Error adding document", e);
-                                });
+                        if(!Constants.BASE_URL.equalsIgnoreCase("https://launch.move-ksa.com/")){
+                            firebaseFirestore.collection("deviceData") // Replace with your collection name
+                                    .add(params) // This will create a new document with an auto-generated ID
+                                    .addOnSuccessListener(documentReference -> {
+                                        // Handle success
+                                        Log.d("Firestore", "DocumentSnapshot added with ID: " + documentReference.getId());
+                                    })
+                                    .addOnFailureListener(e -> {
+                                        // Handle failure
+                                        Log.w("Firestore", "Error adding document", e);
+                                    });
+                        }
 
 
                        // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
