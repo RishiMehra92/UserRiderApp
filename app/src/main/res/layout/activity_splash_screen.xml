@@ -23,8 +23,6 @@
 
 -->
 
-
-
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/pdLoading"
             android:layout_width="@dimen/_300sdp"
