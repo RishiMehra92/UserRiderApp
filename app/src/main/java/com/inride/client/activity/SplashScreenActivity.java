@@ -1041,11 +1041,17 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         if (from.equalsIgnoreCase("1")){
             WebSocketManager webSocketManager = new WebSocketManager();
             webSocketManager.connectSocket(mContext);
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    Intent intent = new Intent(mContext, HomeActivity.class);
+                    startActivity(intent);
+                    finishAffinity();
+                    overridePendingTransition(R.anim.left_in, R.anim.left_out);
+                }
+            },2000);
 
-            Intent intent = new Intent(mContext, HomeActivity.class);
-            startActivity(intent);
-            finishAffinity();
-            overridePendingTransition(R.anim.left_in, R.anim.left_out);
+
         }else if(from.equalsIgnoreCase("2")){
             Intent intent = new Intent(mContext, ChooseLoginActivity.class);
             intent.putExtra("no_anim", "yes");
