@@ -9,6 +9,7 @@
         <item name="colorSecondary">@color/black</item>
         <item name="colorSecondaryVariant">@color/black</item>
         <item name="colorOnSecondary">@color/black</item>
+        <item name="android:windowBackground">@color/pink_new</item>
 
         <!-- Status bar color. -->
     </style>
