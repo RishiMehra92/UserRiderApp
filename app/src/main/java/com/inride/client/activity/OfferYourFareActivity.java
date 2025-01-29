@@ -265,11 +265,13 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
 
                             callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
                             //openFareErrorAndRequest(mRegionObj,currency);
-                            lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
-                            lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+                            if(biddingText.getRecommendedFare() != null){
+                                lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+                                lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
 
-                            lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
-                            lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
+                                lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
+                                lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
+                            }
                         }
 
                     }else{

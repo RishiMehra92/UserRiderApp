@@ -1166,9 +1166,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 }else{
                     Toast.makeText(mContext, "No Internet Connection", Toast.LENGTH_SHORT).show();
                 }
-
-
-                //callApiStartBid();
             }
         });
 
@@ -1200,8 +1197,9 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("longitude", sourceLongitude + "");
                 params.put("region_id", region_id + "");
                 params.put("customer_vat", customer_vat + "");
-                params.put("fare", fare_ + "");
-                params.put("customer_base_fare", enteredAmount+"");
+                params.put("fare", enteredAmount + "");
+                params.put("customer_base_fare", mainFare + "");
+                params.put("last_fare", fare_+"");
                 params.put("driver_id", driver_id + "");
                 params.put("session_id", sessionId + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
