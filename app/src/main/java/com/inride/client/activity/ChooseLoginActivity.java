@@ -342,13 +342,16 @@ public class ChooseLoginActivity extends BaseActivity {
 
 
                         if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL_DEFAULT)){
-                            Constants.BASE_URL = Constants.BASE_URL1;
+                            Preferences.save(mContext,Preferences.REMOTE_BASE_URL,Constants.BASE_URL1);
+                            Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                             callDynamicImage();
                         }else if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL1)){
-                            Constants.BASE_URL = Constants.BASE_URL2;;
-                            callDynamicImage();
+                            Preferences.save(mContext,Preferences.REMOTE_BASE_URL,Constants.BASE_URL2);
+                            Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                             callDynamicImage();
                         }else if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL2)){
-                            Constants.BASE_URL = Constants.BASE_URL3;;
+                            Preferences.save(mContext,Preferences.REMOTE_BASE_URL,Constants.BASE_URL3);
+                            Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                             callDynamicImage();
                         }else if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL3)){
                             Picasso.get()

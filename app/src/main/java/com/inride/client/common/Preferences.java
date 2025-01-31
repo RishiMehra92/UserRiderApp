@@ -98,6 +98,8 @@ public class Preferences {
 
     public static String ENCRYPTION_URLS = "ENCRYPTION_URLS";
     public static String WEBSOCKET_URL = "WEBSOCKET_URL";
+    public static String REMOTE_BASE_URL = "REMOTE_BASE_URL";
+
 
 
 

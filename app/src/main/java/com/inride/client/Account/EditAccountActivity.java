@@ -549,7 +549,6 @@ public class EditAccountActivity extends BaseActivity  {
                     public void onResponse(Call<LogouResponse> call, Response<LogouResponse> response) {
                         pdLoading.setVisibility(View.GONE);
 
-
                         int flag = response.body().getFlag();
                         if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){

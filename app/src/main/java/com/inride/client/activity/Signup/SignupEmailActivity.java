@@ -35,6 +35,7 @@ import java.util.Locale;
 
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
+import com.inride.client.Models.verifyOTP.Datum;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.PromoSetting;
@@ -42,6 +43,7 @@ import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.Models.verifyOTP.SESSION_TEXT;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
+import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.BaseActivity;
@@ -330,8 +332,14 @@ public class SignupEmailActivity extends BaseActivity {
                         try {
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
 
-                                if(response.body().getData().getSession_timer()!= null){
+                                if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("customer/update_user_profile")){
+                                    String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptedData());
+                                    Datum mDataResponse = gson.fromJson(decryptedData, Datum.class);
+                                    response.body().setData(mDataResponse);
+                                }
 
+
+                                if(response.body().getData().getSession_timer()!= null){
                                     Preferences.save(mContext, Preferences.SESSION_TIMER,""+response.body().getData().getSession_timer());
                                 }
 

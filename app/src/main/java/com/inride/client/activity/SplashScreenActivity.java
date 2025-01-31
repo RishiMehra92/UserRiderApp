@@ -178,6 +178,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             }
         });
 
+        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
         firebaseFirestore = FirebaseFirestore.getInstance();
 
         mFirebaseRemoteConfig = FirebaseRemoteConfig.getInstance();
@@ -265,7 +266,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             JSONObject jsonConfig = new JSONObject(jsonString);
 
             // Access values inside the JSON object
-            Constants.BASE_URL = jsonConfig.getString("prod_url_client");
+            Preferences.save(mContext,Preferences.REMOTE_BASE_URL,jsonConfig.getString("prod_url_client"));
+            Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+
             baseurl = jsonConfig.getString("prod_url_client");
             baseurl1 = jsonConfig.getString("prod_url_client1");
             baseurl2 = jsonConfig.getString("prod_url_client2");
@@ -1012,13 +1015,16 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                        // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
 
                         if(Constants.BASE_URL.equalsIgnoreCase(baseurl)){
-                            Constants.BASE_URL = baseurl1;
+                            Preferences.save(mContext,Preferences.REMOTE_BASE_URL,baseurl1);
+                            Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                             callApiLoginAccessToken();
                         }else if(Constants.BASE_URL.equalsIgnoreCase(baseurl1)){
-                            Constants.BASE_URL = baseurl2;
+                            Preferences.save(mContext,Preferences.REMOTE_BASE_URL,baseurl2);
+                            Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                             callApiLoginAccessToken();
                         }else if(Constants.BASE_URL.equalsIgnoreCase(baseurl2)){
-                            Constants.BASE_URL = baseurl3;
+                            Preferences.save(mContext,Preferences.REMOTE_BASE_URL,baseurl3);
+                            Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                             callApiLoginAccessToken();
                         }else if(Constants.BASE_URL.equalsIgnoreCase(baseurl3)){
                             if (isDialodShow){

@@ -161,10 +161,6 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
-            android:name=".activity.Signup.SignupActivity"
-            android:exported="true"
-            android:screenOrientation="portrait" />
-        <activity
             android:name=".activity.LocationPermissionActivity"
             android:exported="true"
             android:screenOrientation="portrait"
