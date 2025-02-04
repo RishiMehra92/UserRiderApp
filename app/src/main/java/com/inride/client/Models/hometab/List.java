@@ -17,9 +17,39 @@ private Double longitude;
 @SerializedName("address_des")
 @Expose
 private String addressDes;
+@SerializedName("bg_color")
+@Expose
+private int bg_color;
+
+private  String distanceBetween;
+private  float distanceBetweenInFlaot;
 
 
-private int addressID;
+    public float getDistanceBetweenInFlaot() {
+        return distanceBetweenInFlaot;
+    }
+
+    public void setDistanceBetweenInFlaot(float distanceBetweenInFlaot) {
+        this.distanceBetweenInFlaot = distanceBetweenInFlaot;
+    }
+
+    public String getDistanceBetween() {
+        return distanceBetween;
+    }
+
+    public void setDistanceBetween(String distanceBetween) {
+        this.distanceBetween = distanceBetween;
+    }
+
+    public int getBg_color() {
+        return bg_color;
+    }
+
+    public void setBg_color(int bg_color) {
+        this.bg_color = bg_color;
+    }
+
+    private int addressID;
 
 
 private boolean isFavorite = false;

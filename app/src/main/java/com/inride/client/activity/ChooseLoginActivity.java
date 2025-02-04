@@ -241,7 +241,7 @@ public class ChooseLoginActivity extends BaseActivity {
                 String lang =Preferences.get(mContext, Preferences.KEY_LANGUAGE);
 
                 ApiInterface apiInterface = ApiClient.getOperatiorClient().create(ApiInterface.class);
-                Call<JsonObject> resultCall = apiInterface.getOperatingSetting(lang);
+                Call<JsonObject> resultCall = apiInterface.getOperatingSetting(lang,Preferences.get(mContext,Preferences.KEY_LATITUDE),Preferences.get(mContext,Preferences.KEY_LONGITUDE));
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {

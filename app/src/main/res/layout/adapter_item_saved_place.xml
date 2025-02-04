@@ -103,7 +103,6 @@
 
                 </TextView>
 
-
                 <TextView
         android:layoutDirection="locale"
                     android:id="@+id/textViewSearchAddress"
@@ -123,14 +122,13 @@
 
                 </TextView>
 
-
             </LinearLayout>
 
         </LinearLayout>
 
         <RelativeLayout
             android:id="@+id/llDeleteAdd"
-            android:layout_width="@dimen/_40sdp"
+            android:layout_width="@dimen/_60sdp"
             android:layout_height="@dimen/_40sdp"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
@@ -141,11 +139,23 @@
             android:orientation="horizontal"
             android:weightSum="1">
 
+            <TextView
+                android:id="@+id/tvDistance"
+                android:visibility="gone"
+                android:fontFamily="@font/ubermovetextsemibold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/black"
+                android:text="111km">
+
+            </TextView>
 
             <ImageView
                 android:id="@+id/imgSaveLocation"
                 android:layout_width="18dp"
                 android:layout_height="18dp"
+                android:layout_marginStart="@dimen/_5sdp"
+                android:layout_toEndOf="@+id/tvDistance"
                 android:layout_gravity="center"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/new_saved_location"

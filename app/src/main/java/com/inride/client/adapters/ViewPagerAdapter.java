@@ -32,7 +32,7 @@ public class ViewPagerAdapter extends FragmentStatePagerAdapter {
     public Fragment getItem(int position) {
         if(homeListTab.size()>0){
             return new FragmentHomeList(homeListTab.get(position).getList(),
-                    homeListTab.get(position).getTypeName(),listType);
+                    homeListTab.get(position).getTypeName(),listType,homeListTab.get(position).getTypeId());
         }
         return  null;
      }

@@ -55,7 +55,7 @@ public class ViewPager2Adapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         if(homeListTab.size()>0){
             return new FragmentHomeList(homeListTab.get(position).getList(),
-                    homeListTab.get(position).getTypeName(),listType);
+                    homeListTab.get(position).getTypeName(),listType,homeListTab.get(position).getTypeId());
         }
         return null;
     }

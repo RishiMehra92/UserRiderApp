@@ -276,6 +276,10 @@ public interface ApiInterface {
     Call<JsonObject> fetchWalletBalance(@FieldMap Map<String, String> params);
 
     @FormUrlEncoded
+    @POST("/v8/customer/rides/update_payment_preference")
+    Call<JsonObject> updatePaymentPreference(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
     @POST("/get-card-list")
     Call<CardList> getCardList(@FieldMap Map<String, String> params);
 
@@ -347,7 +351,7 @@ public interface ApiInterface {
     Call<LocChangeModel> addDropLocation(@FieldMap Map<String, String> params);
 
     @GET("/v8/general/operater-settings?device_type=0")
-    Call<JsonObject> getOperatingSetting(@Query("locale") String address);
+    Call<JsonObject> getOperatingSetting(@Query("locale") String locale,@Query("latitude") String latitude,@Query("longitude") String longitude);
 
     @FormUrlEncoded
     @POST("/v8/city/get_settings")

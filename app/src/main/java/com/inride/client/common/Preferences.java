@@ -99,6 +99,7 @@ public class Preferences {
     public static String ENCRYPTION_URLS = "ENCRYPTION_URLS";
     public static String WEBSOCKET_URL = "WEBSOCKET_URL";
     public static String REMOTE_BASE_URL = "REMOTE_BASE_URL";
+    public static String WALLET_BALANCE = "WALLET_BALANCE";
 
 
 
@@ -131,6 +132,18 @@ public class Preferences {
     public static int getInt(Context context, String key) {
         sp = context.getSharedPreferences(APP_PREF, 0);
         return sp.getInt(key, 0);
+    }
+
+    public static void saveFloat(Context context, String key, float value) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        SharedPreferences.Editor edit = sp.edit();
+        edit.putFloat(key, value);
+        edit.commit();
+    }
+
+    public static float getDouble(Context context, String key) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        return sp.getFloat(key, 0);
     }
 
 

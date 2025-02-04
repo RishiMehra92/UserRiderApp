@@ -163,6 +163,7 @@ import com.inride.client.Utils.AppKillService;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
+import com.inride.client.Wallet.RechargeWalletActivity;
 import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.Models.settingModel.RegionImage;
 import com.inride.client.Utils.DateOperations;
@@ -616,11 +617,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         //Intent stopForground = new Intent(mContext, ForegroundLocationService.class);
         //stopService(stopForground);
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE).equals("")) {
-            SimpleDateFormat timeStampFormat = new SimpleDateFormat("dd/MM/yyyy");
-            Date myDate = new Date();
-            String currentDate = timeStampFormat.format(myDate);
-            Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate);
-            Log.d("rajuuuuu", currentDate);
             callFetchAddress("1");
         } else {
             try {
@@ -1282,9 +1278,24 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         }else {
                             if(vehiclesRegionAdapter.getSelectedRegion().getPromo_applied() != 0){
+                                float walletBala = Preferences.getDouble(mContext,Preferences.WALLET_BALANCE);
+                                double farePrice = vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare();
 
-                                callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
-                                        vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
+                                if(Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE).equalsIgnoreCase("2")){
+                                    if(walletBala > farePrice){
+                                        callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
+                                                vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
+                                    }else{
+                                        double amountToBeAdd = farePrice - walletBala;
+                                        Intent in = new Intent(mContext, RechargeWalletActivity.class);
+                                        in.putExtra("amountAdd",amountToBeAdd+"");
+                                        startActivity(in);
+                                    }
+                                }else{
+                                    callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
+                                            vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
+                                }
+
                             }else{
                                 isOfferFareShow = true;
                                 gofromfindDriver = 1;
@@ -3300,7 +3311,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         showLocation(false);
         Preferences.get(mContext, Preferences.KEY_Reverse_SEQUANCE);
         filterReverseGeoCodeData(true,false);
-
+        getWalletBalance();
         setProfileData();
     }
 
@@ -3328,6 +3339,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 logoutUser();
                             }else{
                                 if(response.body().getFlag() == 200){
+
+                                    SimpleDateFormat timeStampFormat = new SimpleDateFormat("dd/MM/yyyy");
+                                    Date myDate = new Date();
+                                    String currentDate = timeStampFormat.format(myDate);
+                                    Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate);
+                                    Log.d("rajuuuuu", currentDate);
+
+
                                     // Clear home tab list
                                     homeTabListModel.clear();
                                     Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, "");
@@ -7863,6 +7882,46 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             mContext.startActivity(intent);
         }
     }
+
+
+    public void getWalletBalance(){
+        if(MyApplication.getInstance().isOnline()) {
+            ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+            String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+           HashMap<String, String> params = new HashMap<>();
+            params.put("access_token", access_token);
+            params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+            params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+            new HomeUtil().putDefaultParams(params);
+             Call<JsonObject> resultCall = apiInterface.fetchWalletBalance(params);
+            resultCall.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    try {
+                        JSONObject jObj = new JSONObject(response.body().toString());
+                        if (jObj != null) {
+                            int flag = jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal());
+
+                            if(flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()){
+                                JSONObject jObjData = jObj.getJSONObject("data");
+                                double walletBalance = jObjData.getDouble("wallet_balace");
+                                float walletBalanceFloat = (float) walletBalance;
+                                Preferences.saveFloat(mContext,Preferences.WALLET_BALANCE,walletBalanceFloat);
+                            }
+                        }
+
+                    } catch (Exception exception) {
+                        exception.printStackTrace();
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                }
+            });
+        }
+    }
+
 
 
 

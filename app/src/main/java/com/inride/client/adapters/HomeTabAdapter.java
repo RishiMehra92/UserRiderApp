@@ -45,18 +45,20 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
     private Context context;
     private String listType;
     private String tabName;
+     private int typeId;
     private String selectedCursor = "DESTINATION";
 
     private ArrayList<com.inride.client.Models.hometab.List> searchResults;
 
     public HomeTabAdapter(Context context, ArrayList<com.inride.client.Models.hometab.List> searchResults,
-                          String tabName,String listType )
+                          String tabName,String listType,int typeId )
             throws IllegalStateException{
         if(context instanceof Activity) {
             this.tabName = tabName;
             this.listType = listType;
             this.context = context;
             this.searchResults = searchResults;
+            this.typeId = typeId;
         }
         else{
             throw new IllegalStateException("context passed is not of Activity type");
@@ -69,11 +71,13 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
         ImageView imageViewType, imgSaveLocation,imgSaved,imgRecentIcon,imgCurrentLocation,imageViewSep;
         RelativeLayout relative;
         RelativeLayout llDeleteAdd;
+        TextView tvDistance;
 
         int id;
 
         public HomePlaceHolder(View v) {
             super(v);
+            tvDistance = v.findViewById(R.id.tvDistance);
             textViewSearchName = v.findViewById(R.id.textViewSearchName);
             textViewSearchAddress = v.findViewById(R.id.textViewSearchAddress);
             imageViewType = v.findViewById(R.id.imageViewType);
@@ -105,10 +109,12 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
     public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
 
         List recentSearchModel = searchResults.get(position);
+
         if(recentSearchModel != null && recentSearchModel.getLatitude() == 0.0){
             holder.relative.setVisibility(View.GONE);
             holder.imageViewSep.setVisibility(View.GONE);
         }else{
+            holder.tvDistance.setVisibility(View.GONE);
             holder.relative.setVisibility(View.VISIBLE);
             if(recentSearchModel.getAddressName().equals("Current Location") && listType.equals("1")){
                 holder.relative.setVisibility(View.GONE);
@@ -126,6 +132,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                     holder.imageViewSep.setVisibility(View.VISIBLE);
                 }
             }
+            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.grey_dark));
             if(recentSearchModel.getAddressDes() != null ){
                 holder.textViewSearchAddress.setText(recentSearchModel.getAddressDes());
             }else{
@@ -164,6 +171,36 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                     holder.llDeleteAdd.setVisibility(View.VISIBLE);
                     holder.imgCurrentLocation.setVisibility(View.GONE);
                 }else {
+
+                    // typeId = 13 or 22 for metro stations
+                    if(typeId == 13 || typeId == 22){
+                        holder.tvDistance.setVisibility(View.VISIBLE);
+                        holder.tvDistance.setText(recentSearchModel.getDistanceBetween()+"Km");
+                        if(recentSearchModel.getBg_color() == 1){
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.green));
+                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_green));
+                        }else if(recentSearchModel.getBg_color() == 2){
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.yellow));
+                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_yellow));
+                        }else if(recentSearchModel.getBg_color() == 3){
+                            holder.textViewSearchAddress.setTextColor(context.getColor(com.google.android.libraries.places.R.color.quantum_orange));
+                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_orange));
+                        }else if(recentSearchModel.getBg_color() == 4){
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.red));
+                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_red));
+                        }else if(recentSearchModel.getBg_color() == 5){
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.blue_bg));
+                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_blue));
+                        }else if(recentSearchModel.getBg_color() == 6){
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.purple_500));
+                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_purple));
+                        }
+                    }else{
+                        holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.ic_search_place));
+                    }
+
+
+
                     holder.imgRecentIcon.setVisibility(View.GONE);
                     holder.imageViewType.setVisibility(View.VISIBLE);
                     holder.llDeleteAdd.setVisibility(View.VISIBLE);

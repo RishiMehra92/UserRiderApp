@@ -314,6 +314,8 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 					notificationIntent = new Intent(context, PayoutHistoryActivity.class);
 				}else if (PushFlags.RECEIVED_MOENY.getOrdinal() == flag){
 					notificationIntent = new Intent(context, WalletBalanceActivity.class);
+				}else if (PushFlags.Nitifi.getOrdinal() == flag){
+					notificationIntent = new Intent();
 				}else {
 					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				}

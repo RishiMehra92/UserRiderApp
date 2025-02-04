@@ -1,15 +1,24 @@
 package com.inride.client;
 import android.content.Context;
+import android.location.Location;
+import android.telephony.TelephonyManager;
 import android.text.TextUtils;
+import android.util.Log;
 import android.widget.ImageView;
 
 import com.inride.client.common.Preferences;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;
 
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.retrofit.Constants;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 /**
  * Created by shankar on 4/3/16.
  */
@@ -44,5 +53,39 @@ public class HomeUtil {
 			imageView.setImageResource(resId);
 		}
 	}
+
+	public static String loadMetroStation(Context mContext) {
+		String json = null;
+		try {
+			InputStream inputStream = mContext.getAssets().open("metro.json"); // Open the file
+			int size = inputStream.available(); // Get the file size
+			byte[] buffer = new byte[size]; // Create a buffer
+			inputStream.read(buffer); // Read the file into the buffer
+			inputStream.close(); // Close the stream
+			json = new String(buffer, StandardCharsets.UTF_8); // Convert to a string
+
+			Log.e("Currentt",json);
+			return json;
+
+		} catch (Exception e) {
+ 			e.printStackTrace();
+		}
+		return "";
+	}
+
+	public static float calculateDistance(double currentLat, double currentLon, double destLat, double destLon) {
+		Location currentLocation = new Location("");
+		currentLocation.setLatitude(currentLat);
+		currentLocation.setLongitude(currentLon);
+
+		Location destinationLocation = new Location("");
+		destinationLocation.setLatitude(destLat);
+		destinationLocation.setLongitude(destLon);
+		float distanceInMeter = currentLocation.distanceTo(destinationLocation);
+		float distanceInKm = distanceInMeter / 1000;
+
+		return distanceInKm;
+	}
+
 
 }

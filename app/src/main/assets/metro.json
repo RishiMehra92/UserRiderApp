@@ -1,0 +1,666 @@
+[
+  {
+    "address_name": "Al Murooj Station",
+    "address_name_ar": "المروج محطة",
+    "bg_color": "5",
+    "latitude": 24.75502777,
+    "longitude": 46.65428162,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "KAFD Station",
+    "address_name_ar": "المركز المالي محطة",
+    "bg_color": "2",
+    "latitude": 24.76809883,
+    "longitude": 46.64290237,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "King Fahad District Station",
+    "address_name_ar": "حي الملك فهد محطة",
+    "bg_color": "5",
+    "latitude": 24.74671936,
+    "longitude": 46.65908813,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Tuwaiq Station",
+    "address_name_ar": "طويق محطة",
+    "bg_color": "3",
+    "latitude": 24.58571434,
+    "longitude": 46.55968475,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Western Station Station",
+    "address_name_ar": "المحطة الغربية محطة",
+    "bg_color": "3",
+    "latitude": 24.58197784,
+    "longitude": 46.61485672,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Sultanah Station",
+    "address_name_ar": "سلطانة محطة",
+    "bg_color": "3",
+    "latitude": 24.61504745,
+    "longitude": 46.68633652,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Ar Rabi Station",
+    "address_name_ar": "الربيع محطة",
+    "bg_color": "2",
+    "latitude": 24.78713417,
+    "longitude": 46.66091919,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "Ad Douh Station",
+    "address_name_ar": "الدوح محطة",
+    "bg_color": "3",
+    "latitude": 24.58282089,
+    "longitude": 46.58835602,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Aishah bint Abi Bakr Station",
+    "address_name_ar": "شارع عائشة بنت أبي بكر محطة",
+    "bg_color": "3",
+    "latitude": 24.60068703,
+    "longitude": 46.64373016,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Al Jarradiyah Station",
+    "address_name_ar": "الجرادية محطة",
+    "bg_color": "3",
+    "latitude": 24.61904144,
+    "longitude": 46.69857025,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Jeddah Road Station",
+    "address_name_ar": "طريق جدة محطة",
+    "bg_color": "3",
+    "latitude": 24.59189034,
+    "longitude": 46.5436821,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Uthman Bin Affan Road Station",
+    "address_name_ar": "طريق عثمان بن عفان محطة",
+    "bg_color": "2",
+    "latitude": 24.80151176,
+    "longitude": 46.69643021,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "Dhahrat Al Badiah Station",
+    "address_name_ar": "ظهرة البديعة محطة",
+    "bg_color": "3",
+    "latitude": 24.60897827,
+    "longitude": 46.65515137,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "SABIC Station",
+    "address_name_ar": "سابك محطة",
+    "bg_color": "2",
+    "latitude": 24.80716133,
+    "longitude": 46.70943451,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "Courts Complex Station",
+    "address_name_ar": "مجمع المحاكم محطة",
+    "bg_color": "3",
+    "latitude": 24.62627602,
+    "longitude": 46.71153641,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "PNU 1 Station",
+    "address_name_ar": "جامعة الأميرة نورة محطة 1",
+    "bg_color": "2",
+    "latitude": 24.84139442,
+    "longitude": 46.71736526,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "PNU 2 Station",
+    "address_name_ar": "جامعة الأميرة نورة محطة 2",
+    "bg_color": "2",
+    "latitude": 24.85962868,
+    "longitude": 46.70459366,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "Qasr Al Hokm Station",
+    "address_name_ar": "قصر الحكم محطة",
+    "bg_color": "3",
+    "latitude": 24.62874603,
+    "longitude": 46.71632385,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Airport T5 Station",
+    "address_name_ar": "الصالة 5 محطة",
+    "bg_color": "2",
+    "latitude": 24.94260406,
+    "longitude": 46.71000671,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "Al Hilla Station",
+    "address_name_ar": "الحلة محطة",
+    "bg_color": "3",
+    "latitude": 24.63242722,
+    "longitude": 46.72196198,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Airport T3 & T4 Station",
+    "address_name_ar": "الصالة 3-4 محطة",
+    "bg_color": "2",
+    "latitude": 24.95666313,
+    "longitude": 46.70157623,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "Al Margab Station",
+    "address_name_ar": "المرقب محطة",
+    "bg_color": "3",
+    "latitude": 24.63449478,
+    "longitude": 46.72631836,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Airport T1& T2 Station",
+    "address_name_ar": "الصالة 1-2 محطة",
+    "bg_color": "2",
+    "latitude": 24.96252632,
+    "longitude": 46.69884872,
+    "address_des": "Yellow Line"
+  },
+  {
+    "address_name": "As Salhiyah Station",
+    "address_name_ar": "الصالحية محطة",
+    "bg_color": "3",
+    "latitude": 24.63778114,
+    "longitude": 46.73286057,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "First Industrial City Station",
+    "address_name_ar": "المدينة الصناعية الأولى محطة",
+    "bg_color": "3",
+    "latitude": 24.64521217,
+    "longitude": 46.73937225,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Railway Station",
+    "address_name_ar": "سكة الحديد محطة",
+    "bg_color": "3",
+    "latitude": 24.64940643,
+    "longitude": 46.74061966,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Al Malaz Station",
+    "address_name_ar": "الملز محطة",
+    "bg_color": "3",
+    "latitude": 24.66149712,
+    "longitude": 46.74300003,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Jarir District Station",
+    "address_name_ar": "حي جرير محطة",
+    "bg_color": "3",
+    "latitude": 24.67318153,
+    "longitude": 46.76035309,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Al Rajhi Grand Mosque Station",
+    "address_name_ar": "جامع الراجحي محطة",
+    "bg_color": "3",
+    "latitude": 24.68032837,
+    "longitude": 46.77925491,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Harun ar Rashid Station",
+    "address_name_ar": "طريق هارون الرشيد محطة",
+    "bg_color": "3",
+    "latitude": 24.68608093,
+    "longitude": 46.79582977,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Hassan Bin Thabit Street Station",
+    "address_name_ar": "شارع حسان بن ثابت محطة",
+    "bg_color": "3",
+    "latitude": 24.71322441,
+    "longitude": 46.84809875,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "Khashm Al An Station",
+    "address_name_ar": "خشم العان محطة",
+    "bg_color": "3",
+    "latitude": 24.7212162,
+    "longitude": 46.86038208,
+    "address_des": "Orange Line"
+  },
+  {
+    "address_name": "An Nuzhah Station",
+    "address_name_ar": "النزهة محطة",
+    "bg_color": "4",
+    "latitude": 24.74833679,
+    "longitude": 46.71230698,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "Khalid Bin Alwaleed Station",
+    "address_name_ar": "طريق خالد بن الوليد محطة",
+    "bg_color": "4",
+    "latitude": 24.76765633,
+    "longitude": 46.75861359,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "Al Khaleej Station",
+    "address_name_ar": "الخليج محطة",
+    "bg_color": "4",
+    "latitude": 24.78371239,
+    "longitude": 46.79395294,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "Ishbiliyah Station",
+    "address_name_ar": "اشبيليا محطة",
+    "bg_color": "4",
+    "latitude": 24.79547882,
+    "longitude": 46.81335068,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "King Fahad Sport City Station",
+    "address_name_ar": "مدينة الملك فهد الرياضية محطة",
+    "bg_color": "4",
+    "latitude": 24.79359245,
+    "longitude": 46.836586,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "King Fahad District Station 2",
+    "address_name_ar": "حي الملك فهد محطة 2",
+    "bg_color": "5",
+    "latitude": 24.73830032,
+    "longitude": 46.66286469,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Al Wurud Station 2",
+    "address_name_ar": "الورود محطة 2",
+    "bg_color": "5",
+    "latitude": 24.72194099,
+    "longitude": 46.67104721,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Al Urubah Station",
+    "address_name_ar": "العروبة محطة",
+    "bg_color": "5",
+    "latitude": 24.71331215,
+    "longitude": 46.67494202,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Alinma Bank Station",
+    "address_name_ar": "مصرف الإنماء محطة",
+    "bg_color": "5",
+    "latitude": 24.70319366,
+    "longitude": 46.68041611,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Bank Albilad Station",
+    "address_name_ar": "بنك البلاد محطة",
+    "bg_color": "5",
+    "latitude": 24.69658089,
+    "longitude": 46.68308258,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "King Fahad Library Station",
+    "address_name_ar": "مكتبة الملك فهد محطة",
+    "bg_color": "5",
+    "latitude": 24.68947601,
+    "longitude": 46.68753815,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Ministry of Interior Station",
+    "address_name_ar": "وزارة الداخلية محطة",
+    "bg_color": "5",
+    "latitude": 24.67447853,
+    "longitude": 46.69498444,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Al Muorabba Station",
+    "address_name_ar": "المربع محطة",
+    "bg_color": "5",
+    "latitude": 24.6648922,
+    "longitude": 46.70218658,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Passport Department Station",
+    "address_name_ar": "الجوازات محطة",
+    "bg_color": "5",
+    "latitude": 24.65971184,
+    "longitude": 46.70464325,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "National Museum Station",
+    "address_name_ar": "المتحف الوطني محطة",
+    "bg_color": "5",
+    "latitude": 24.64587402,
+    "longitude": 46.71372604,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Al Bat’ha Station",
+    "address_name_ar": "البطحاء محطة",
+    "bg_color": "5",
+    "latitude": 24.63904762,
+    "longitude": 46.71432877,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Al Owd Station",
+    "address_name_ar": "العود محطة",
+    "bg_color": "5",
+    "latitude": 24.62689018,
+    "longitude": 46.72148132,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Skirinah Station",
+    "address_name_ar": "سكيرينة محطة",
+    "bg_color": "5",
+    "latitude": 24.61803055,
+    "longitude": 46.72527313,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Manfouhah Station",
+    "address_name_ar": "منفوحة محطة",
+    "bg_color": "5",
+    "latitude": 24.61080933,
+    "longitude": 46.72752762,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Al Iman Hospital Station",
+    "address_name_ar": "مستشفى الإيمان محطة",
+    "bg_color": "5",
+    "latitude": 24.60085106,
+    "longitude": 46.73574448,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Transportation Center Station",
+    "address_name_ar": "مركز النقل العام محطة",
+    "bg_color": "5",
+    "latitude": 24.59857368,
+    "longitude": 46.74510574,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Al Aziziah Station",
+    "address_name_ar": "العزيزية محطة",
+    "bg_color": "5",
+    "latitude": 24.58710861,
+    "longitude": 46.76099014,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Ad Dar Al Baida Station",
+    "address_name_ar": "الدار البيضاء محطة",
+    "bg_color": "5",
+    "latitude": 24.56067657,
+    "longitude": 46.77600861,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "SAB Bank Station",
+    "address_name_ar": "بنك الأول محطة",
+    "bg_color": "5",
+    "latitude": 24.83040428,
+    "longitude": 46.61561584,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "DR SULAIMAN AL HABIB Station",
+    "address_name_ar": "د.سليمان الحبيب محطة",
+    "bg_color": "5",
+    "latitude": 24.8116169,
+    "longitude": 46.62578201,
+    "address_des": "Blue Line"
+  },
+  {
+    "address_name": "Al Yarmuk Station",
+    "address_name_ar": "اليرموك محطة",
+    "bg_color": "6",
+    "latitude": 24.79332352,
+    "longitude": 46.76600266,
+    "address_des": "Purple Line"
+  },
+  {
+    "address_name": "King Abdulaziz Hospital Station",
+    "address_name_ar": "مستشفى الملك عبدالعزيز محطة",
+    "bg_color": "1",
+    "latitude": 24.65961838,
+    "longitude": 46.71773529,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "Al Wizarat Station",
+    "address_name_ar": "الوزارات محطة",
+    "bg_color": "1",
+    "latitude": 24.67600632,
+    "longitude": 46.71837997,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "Ministry of Defence Station",
+    "address_name_ar": "وزارة الدفاع محطة",
+    "bg_color": "1",
+    "latitude": 24.66800308,
+    "longitude": 46.71828461,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "Ministry of Finance Station",
+    "address_name_ar": "وزارة المالية محطة",
+    "bg_color": "1",
+    "latitude": 24.65222359,
+    "longitude": 46.71637344,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "GOSI Station",
+    "address_name_ar": "التأمينات الاجتماعية محطة",
+    "bg_color": "1",
+    "latitude": 24.68629265,
+    "longitude": 46.71828461,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "Officers Club Station",
+    "address_name_ar": "نادي الضباط محطة",
+    "bg_color": "1",
+    "latitude": 24.69784355,
+    "longitude": 46.71800232,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "Abu Dhabi square Station",
+    "address_name_ar": "ميدان أبو ظبي محطة",
+    "bg_color": "1",
+    "latitude": 24.70605087,
+    "longitude": 46.716362,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "Ad Dhabab Station",
+    "address_name_ar": "الضباب محطة",
+    "bg_color": "1",
+    "latitude": 24.70979309,
+    "longitude": 46.70760727,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "As Sulimaniyah Station",
+    "address_name_ar": "السليمانية محطة",
+    "bg_color": "1",
+    "latitude": 24.71284294,
+    "longitude": 46.70046234,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "King Salman Park Station",
+    "address_name_ar": "حديقة الملك سلمان محطة",
+    "bg_color": "1",
+    "latitude": 24.72815323,
+    "longitude": 46.70091248,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "Ministry of Education Station",
+    "address_name_ar": "وزارة التعليم محطة",
+    "bg_color": "1",
+    "latitude": 24.74080276,
+    "longitude": 46.69465637,
+    "address_des": "Green Line"
+  },
+  {
+    "address_name": "Granadia Station",
+    "address_name_ar": "غرناطية محطة",
+    "bg_color": "6",
+    "latitude": 24.7882576,
+    "longitude": 46.73012543,
+    "address_des": "Purple Line"
+  },
+  {
+    "address_name": "Riyadh Exhibition Center Station",
+    "address_name_ar": "مركز الرياض للمعارض محطة",
+    "bg_color": "4",
+    "latitude": 24.75442696,
+    "longitude": 46.72647476,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "Al Hamra Station",
+    "address_name_ar": "الحمراء محطة",
+    "bg_color": "6",
+    "latitude": 24.77598763,
+    "longitude": 46.77667236,
+    "address_des": "Purple Line"
+  },
+  {
+    "address_name": "Al Andalus Station",
+    "address_name_ar": "الأندلس محطة",
+    "bg_color": "6",
+    "latitude": 24.75746536,
+    "longitude": 46.78998947,
+    "address_des": "Purple Line"
+  },
+  {
+    "address_name": "Khurais Road Station",
+    "address_name_ar": "طريق خريص محطة",
+    "bg_color": "6",
+    "latitude": 24.74067688,
+    "longitude": 46.7987442,
+    "address_des": "Purple Line"
+  },
+  {
+    "address_name": "As Salam Station",
+    "address_name_ar": "السلام محطة",
+    "bg_color": "6",
+    "latitude": 24.72283936,
+    "longitude": 46.81132507,
+    "address_des": "Purple Line"
+  },
+  {
+    "address_name": "An Naseem Station",
+    "address_name_ar": "النسيم محطة",
+    "bg_color": "6",
+    "latitude": 24.70054436,
+    "longitude": 46.82746887,
+    "address_des": "Purple Line"
+  },
+  {
+    "address_name": "King Saud University Station",
+    "address_name_ar": "جامعة الملك سعود محطة",
+    "bg_color": "4",
+    "latitude": 24.71039581,
+    "longitude": 46.62825775,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "King Salman Oasis Station",
+    "address_name_ar": "واحة الملك سلمان محطة",
+    "bg_color": "4",
+    "latitude": 24.71709442,
+    "longitude": 46.63854599,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "KACST Station",
+    "address_name_ar": "المدينة التقنية محطة",
+    "bg_color": "4",
+    "latitude": 24.721035,
+    "longitude": 46.64803696,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "At Takhassussi Station",
+    "address_name_ar": "التخصصي محطة",
+    "bg_color": "4",
+    "latitude": 24.7240181,
+    "longitude": 46.65460205,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "STC Station",
+    "address_name_ar": "الاتصالات السعودية محطة",
+    "bg_color": "4",
+    "latitude": 24.72870445,
+    "longitude": 46.66582108,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "Al Wurud Station",
+    "address_name_ar": "الورود محطة",
+    "bg_color": "4",
+    "latitude": 24.73418045,
+    "longitude": 46.67696762,
+    "address_des": "Red Line"
+  },
+  {
+    "address_name": "King Abdulaziz Station",
+    "address_name_ar": "طريق الملك عبدالعزيز محطة",
+    "bg_color": "4",
+    "latitude": 24.73673439,
+    "longitude": 46.68560028,
+    "address_des": "Red Line"
+  }
+]

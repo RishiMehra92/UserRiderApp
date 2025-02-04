@@ -62,6 +62,7 @@ public class RechargeWalletActivity extends BaseActivity {
     EditText et_AmountAdd;
     private BroadcastReceiver mReciever = null;
     boolean isCardPay = true;
+    String amountAdd = "";
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
     }
@@ -131,7 +132,9 @@ public class RechargeWalletActivity extends BaseActivity {
 
         init();
 
-
+        if(getIntent().getStringExtra("amountAdd") != null){
+            et_AmountAdd.setText(getIntent().getStringExtra("amountAdd"));
+        }
     }
 
     private void init(){

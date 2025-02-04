@@ -61,6 +61,7 @@ import com.inride.client.retrofit.ApiResponseFlags;
 import com.oppwa.mobile.connect.checkout.dialog.CheckoutActivity;
 import com.oppwa.mobile.connect.checkout.meta.CheckoutSettings;
 
+import kotlinx.serialization.json.Json;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -150,11 +151,13 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                     paymentPreference = "2";
                     imgCardPay.setImageResource(R.drawable.ic_radio_button);
                     Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
+                    updatePaymentPreference();
                 }
                 else{
                     paymentPreference = "1";
                     imgCardPay.setImageResource(R.drawable.ic_selected_radio);
                     Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
+                    updatePaymentPreference();
                 }
 
                 if(isFromWhereTo){
@@ -212,6 +215,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                     paymentPreference = "1";
                     imgCardPay.setImageResource(R.drawable.ic_selected_radio);
                     Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
+                    updatePaymentPreference();
                     swtWallet.setChecked(false);
 
                     Intent gfgResultAnalyze = new Intent();
@@ -334,6 +338,35 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         startActivityForResult(intent, CheckoutActivity.REQUEST_CODE_CHECKOUT);
     }
 
+
+    public void updatePaymentPreference(){
+        if(MyApplication.getInstance().isOnline()) {
+            //  pdLoading.setVisibility(View.VISIBLE);
+            String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+
+            HashMap<String, String> params = new HashMap<>();
+            params.put("access_token", access_token);
+            params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE));
+            new HomeUtil().putDefaultParams(params);
+             Call<JsonObject> resultCall = apiInterface.updatePaymentPreference(params);
+            resultCall.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+
+                }
+            });
+        }
+
+
+    }
+
+
+
     public void getCardList(){
         if(MyApplication.getInstance().isOnline()) {
             //  pdLoading.setVisibility(View.VISIBLE);
@@ -435,6 +468,8 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                             if(flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()){
                                 JSONObject jObjData = jObj.getJSONObject("data");
                                 double walletBalance = jObjData.getDouble("wallet_balace");
+                                float walletBalanceFloat = (float) walletBalance;
+                                Preferences.saveFloat(mContext,Preferences.WALLET_BALANCE,walletBalanceFloat);
                                 txtWalletBalance.setText(String.valueOf(walletBalance));
                                 tvWalletAmt.setText(walletBalance+" "+Preferences.get(mContext,Preferences.CURRENCY));
                                 txtCurrency.setText(Preferences.get(mContext,Preferences.CURRENCY));

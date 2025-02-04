@@ -46,6 +46,7 @@
     <color name="mylocationcolor">#595969</color>
     <color name="text_color_hint">#BCBCBC</color>
     <color name="green">#32bb78</color>
+    <color name="yellow">#FFC107</color>
     <color name="promo_all_text_color">#ec8c81</color>
     <color name="promo_text_color_light_grey">#8d8d8d</color>
     <color name="feed_grey_black">#d8dbe1</color>
