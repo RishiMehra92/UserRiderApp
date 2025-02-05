@@ -8,6 +8,7 @@ import android.content.IntentFilter;
 import android.graphics.BitmapFactory;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.os.Handler;
 import android.telephony.PhoneNumberFormattingTextWatcher;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -111,12 +112,21 @@ public class AddDifferenceWalletActivity extends BaseActivity {
         imgCardPay=findViewById(R.id.imgCardPay);
         imgStcPay=findViewById(R.id.imgStcPay);
         tvError=findViewById(R.id.tvError);
+        tvErrorEnterAmount.setText(mContext.getString(R.string.wallet_balance_low));
+        tvErrorEnterAmount.setVisibility(View.VISIBLE);
 
         rr_backView.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {
-                finish();
+                Utils.hideKeyboard(AddDifferenceWalletActivity.this);
+                new Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        finish();
+                    }
+                },700);
+
             }
         });
 
@@ -151,7 +161,6 @@ public class AddDifferenceWalletActivity extends BaseActivity {
         rr_next.setClickable(true);
         rr_next.setEnabled(true);
         rr_next.setBackgroundResource(R.drawable.button_capsule);
-        tvErrorEnterAmount.setVisibility(View.GONE);
 
 
         editTextPhoneNumberNew.addTextChangedListener(new PhoneNumberFormattingTextWatcher() {

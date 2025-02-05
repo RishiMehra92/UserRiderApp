@@ -29,6 +29,7 @@ import com.google.android.gms.location.LocationServices;
 import com.inride.client.R;
 import com.inride.client.common.Preferences;
 import com.inride.client.location.IBaseLocationListener;
+import com.inride.client.retrofit.Constants;
 
 import java.util.Locale;
 
@@ -93,6 +94,7 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                Constants.BASE_URL = Preferences.get(BaseActivity.this,Preferences.REMOTE_BASE_URL);
                 dialog.dismiss();
                 isShow= false;
             }
@@ -265,4 +267,6 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
     public void onGpsStatusChanged(int event) {
 
     }
+
+
 }
