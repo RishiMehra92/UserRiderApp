@@ -179,7 +179,7 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                 Preferences.save(context,Preferences.KEY_DESTINATION_LAT,recentSearchModel.getLat()+"");
                 Preferences.save(context,Preferences.KEY_DESTINATION_LONG,recentSearchModel.getLng()+"");
                 Preferences.save(context,Preferences.KEY_DESTINATION_NAME,recentSearchModel.getAddr());
-                ((HomeActivity)context).openFindADriverScreen();
+                ((HomeActivity)context).openFindADriverScreen("RECENTADAPTER");
             }
         });
 

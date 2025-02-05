@@ -133,7 +133,12 @@ public class RechargeWalletActivity extends BaseActivity {
         init();
 
         if(getIntent().getStringExtra("amountAdd") != null){
-            et_AmountAdd.setText(getIntent().getStringExtra("amountAdd"));
+            int mAmt = Integer.parseInt(getIntent().getStringExtra("amountAdd"));
+            if(mAmt > minRecharge){
+                et_AmountAdd.setText(getIntent().getStringExtra("amountAdd"));
+            }else{
+                et_AmountAdd.setText(minRecharge+"");
+            }
         }
     }
 

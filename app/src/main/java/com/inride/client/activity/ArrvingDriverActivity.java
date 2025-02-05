@@ -1171,7 +1171,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 lblVehicle_Model.setText(", "+lastEngagementInfo.getVehicle_model());
             }
             if (lastEngagementInfo.getVehicle_color()!= null && !lastEngagementInfo.getVehicle_color().equals("null") && !lastEngagementInfo.getVehicle_color().equals("")){
-                lblVehicleColor.setText(" "+lastEngagementInfo.getVehicle_color());
+                lblVehicleColor.setText(lastEngagementInfo.getVehicle_color());
             }
 
             tvPickup2.setText(lastEngagementInfo.getPickupLocationAddress());

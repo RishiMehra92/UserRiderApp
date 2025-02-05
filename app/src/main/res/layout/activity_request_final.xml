@@ -481,7 +481,7 @@
                                    android:layout_width="match_parent"
                                    android:layout_height="wrap_content"
                                    android:layout_below="@+id/textViewInRideState"
-                                   android:layout_marginTop="10dp">
+                                   android:layout_marginTop="4dp">
 
                                    <LinearLayout
                                        android:id="@+id/rr_vehicel"
@@ -511,18 +511,23 @@
                                            tools:text="MODEL"
                                            android:textColor="@color/text_color"
                                            android:textSize="@dimen/_14sdp" />
-                                       <TextView
-                                           android:id="@+id/lblVehicleColor"
-                                           android:layout_width="wrap_content"
-                                           android:layout_height="wrap_content"
-                                           android:fontFamily="@font/ubermovetextregular"
-                                           android:layout_centerVertical="true"
-                                           android:layoutDirection="locale"
-                                           android:layout_marginEnd="5dp"
-                                           tools:text="Color"
-                                           android:textColor="@color/text_color"
-                                           android:textSize="@dimen/_14sdp" />
+
                                    </LinearLayout>
+
+                                   <TextView
+                                       android:id="@+id/lblVehicleColor"
+                                       android:layout_width="wrap_content"
+                                       android:layout_height="wrap_content"
+                                       android:fontFamily="@font/ubermovetextregular"
+                                       android:layout_centerVertical="true"
+                                       android:layoutDirection="locale"
+                                       android:gravity="center"
+                                       android:paddingTop="@dimen/_7sdp"
+                                       android:layout_marginStart="@dimen/_10sdp"
+                                       android:layout_marginEnd="5dp"
+                                       tools:text="Color"
+                                       android:textColor="@color/text_color"
+                                       android:textSize="@dimen/_14sdp" />
 
                                    <TextView
                                        android:id="@+id/textViewInRideDriverCarNumber"
@@ -534,6 +539,7 @@
                                        android:background="@drawable/bg_grey_new_car"
                                        android:fontFamily="@font/ubermovetextsemibold"
                                        android:gravity="start"
+                                       android:layout_below="@+id/rr_vehicel"
                                        android:layoutDirection="locale"
                                        android:padding="@dimen/_1sdp"
                                        android:paddingStart="10dp"

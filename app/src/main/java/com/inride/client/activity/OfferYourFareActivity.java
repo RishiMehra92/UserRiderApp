@@ -44,6 +44,7 @@ import com.inride.client.R;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
+import com.inride.client.Wallet.RechargeWalletActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.interfacee.Internetchange;
@@ -220,11 +221,12 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
             public void onClick(View view) {
                 if(!etOfferPrice.getText().toString().equals("")){
                     Utils.hideKeyboard(OfferYourFareActivity.this);
+                    double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
+                    float walletBala = Preferences.getDouble(mContext,Preferences.WALLET_BALANCE);
 
                     buttonConfirmRequest.setVisibility(View.GONE);
                     tvLoading.setVisibility(View.VISIBLE);
                     pdLoading_view.setVisibility(View.VISIBLE);
-                    double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
                     if(mRegionObj.getMinFare() <= enteredFare){
 
                         if(mRegionObj.getMaxFare() < enteredFare){
@@ -241,37 +243,82 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                         }else{
                             Log.e("1","1");
                             com.inride.client.Utils.Utils.hideSoftKeyboard(OfferYourFareActivity.this,etOfferPrice);
-                            etOfferPrice.clearFocus();
 
-                            //call aman
-                            if(mRegionObj != null){
+                            if(Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE).equalsIgnoreCase("2")){
+                                if(walletBala > enteredFare){
+                                    etOfferPrice.clearFocus();
+                                    //call aman
+                                    if(mRegionObj != null){
 
-                                int cancelTime = 0;
-                                int cancelAmount = 0;
-                                if(mRegionObj.getCancel_threshold_time() != null){
-                                    cancelTime = mRegionObj.getCancel_threshold_time();
+                                        int cancelTime = 0;
+                                        int cancelAmount = 0;
+                                        if(mRegionObj.getCancel_threshold_time() != null){
+                                            cancelTime = mRegionObj.getCancel_threshold_time();
+                                        }
+                                        if(mRegionObj.getCancellation_charges() != null){
+                                            cancelAmount = mRegionObj.getCancellation_charges();
+                                        }
+                                        if (cancelTime==0){
+                                            Preferences.save(mContext,Preferences.CANCELATION_TIME, "0");
+                                            Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, "0");
+                                        }else{
+                                            Preferences.save(mContext,Preferences.CANCELATION_TIME, ""+cancelTime);
+                                            Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, ""+cancelAmount);
+                                        }
+                                    }
+
+                                    callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
+                                    //openFareErrorAndRequest(mRegionObj,currency);
+                                    if(biddingText.getRecommendedFare() != null){
+                                        lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+                                        lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+
+                                        lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
+                                        lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
+                                    }
+                                 }else{
+                                    double amountToBeAdd = enteredFare - walletBala;
+                                    int mAmt = (int) Math.ceil(amountToBeAdd);
+                                    Intent in = new Intent(mContext, RechargeWalletActivity.class);
+                                    in.putExtra("amountAdd",mAmt+"");
+                                    startActivity(in);
                                 }
-                                if(mRegionObj.getCancellation_charges() != null){
-                                    cancelAmount = mRegionObj.getCancellation_charges();
+                            }else{
+                                etOfferPrice.clearFocus();
+
+                                //call aman
+                                if(mRegionObj != null){
+
+                                    int cancelTime = 0;
+                                    int cancelAmount = 0;
+                                    if(mRegionObj.getCancel_threshold_time() != null){
+                                        cancelTime = mRegionObj.getCancel_threshold_time();
+                                    }
+                                    if(mRegionObj.getCancellation_charges() != null){
+                                        cancelAmount = mRegionObj.getCancellation_charges();
+                                    }
+                                    if (cancelTime==0){
+                                        Preferences.save(mContext,Preferences.CANCELATION_TIME, "0");
+                                        Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, "0");
+                                    }else{
+                                        Preferences.save(mContext,Preferences.CANCELATION_TIME, ""+cancelTime);
+                                        Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, ""+cancelAmount);
+                                    }
                                 }
-                                if (cancelTime==0){
-                                    Preferences.save(mContext,Preferences.CANCELATION_TIME, "0");
-                                    Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, "0");
-                                }else{
-                                    Preferences.save(mContext,Preferences.CANCELATION_TIME, ""+cancelTime);
-                                    Preferences.save(mContext,Preferences.CANCELATION_AMOUNT, ""+cancelAmount);
+
+                                callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
+                                //openFareErrorAndRequest(mRegionObj,currency);
+                                if(biddingText.getRecommendedFare() != null){
+                                    lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+                                    lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+
+                                    lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
+                                    lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
                                 }
                             }
 
-                            callApiStartBid(mRegionObj,enteredFare,buttonConfirmRequest,tvLoading);
-                            //openFareErrorAndRequest(mRegionObj,currency);
-                            if(biddingText.getRecommendedFare() != null){
-                                lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
-                                lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
 
-                                lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
-                                lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
-                            }
+
                         }
 
                     }else{

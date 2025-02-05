@@ -1481,7 +1481,7 @@
 
     <string name="paid_time">إنتظار مدفوع الأجر</string>
     <string name="free_time">إنتظار مجاني</string>
-    <string name="call_driver_phone">Call Driver By Phone</string>
+    <string name="call_driver_phone">مكالمة السائق عبر الهاتف</string>
     <string name="inride_audio">Inride Audio</string>
     <string name="end_call">End Call</string>
     <string name="mute">Mute</string>

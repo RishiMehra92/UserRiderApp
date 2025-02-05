@@ -192,7 +192,7 @@ public class SelfSearchAutocompleteAdapter extends RecyclerView.Adapter<SelfSear
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getAddress_name());
                                         /*Intent i = new Intent(context, FindADriverActivity.class);
                                         context.startActivity(i);*/
-                                        ((HomeActivity)context).openFindADriverScreen();
+                                        ((HomeActivity)context).openFindADriverScreen("SELFSEARCH");
 
 
                                         HashMap<String, String> params = new HashMap<>();

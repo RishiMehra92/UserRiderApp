@@ -1024,7 +1024,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Preferences.save(mContext,Preferences.KEY_DESTINATION_LONG,selectedLongSetOnMap+"");
                     Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,selectedPlaceSetOnMap+"");
 
-                    openFindADriverScreen();
+                    openFindADriverScreen("OPEN_PLACE_DEST");
                 }else if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER){
 
                     llPlacePickerMain.setVisibility(View.GONE);
@@ -1045,7 +1045,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     if(!isFromMarkerClick) {
                         editTextSearchInitial.setText(selectedPlaceSetOnMap);
                     }
-                    openFindADriverScreen();
+                    openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER");
                 }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER){
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
@@ -1060,7 +1060,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Preferences.save(mContext,Preferences.KEY_DESTINATION_LAT,selectedLatSetOnMap+"");
                     Preferences.save(mContext,Preferences.KEY_DESTINATION_LONG,selectedLongSetOnMap+"");
                     Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,selectedPlaceSetOnMap+"");
-                    openFindADriverScreen();
+                    openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER");
                 }
             }
         });
@@ -1287,8 +1287,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
                                     }else{
                                         double amountToBeAdd = farePrice - walletBala;
+                                        int mAmt = (int) Math.ceil(amountToBeAdd);
                                         Intent in = new Intent(mContext, RechargeWalletActivity.class);
-                                        in.putExtra("amountAdd",amountToBeAdd+"");
+                                        in.putExtra("amountAdd",mAmt+"");
                                         startActivity(in);
                                     }
                                 }else{
@@ -1743,7 +1744,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
 
                 if (fromDriver){
-                    openFindADriverScreen();
+                    openFindADriverScreen("fromDriver");
                 }else{
                     Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
                     Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
@@ -2102,7 +2103,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         //Ride Cancel
         isRideCancelByUser = getIntent().getStringExtra("RideCancel");
         if (isRideCancelByUser != null && !isRideCancelByUser.equalsIgnoreCase("")){
-            openFindADriverScreen();
+            openFindADriverScreen("isRideCancelByUser");
             llRideCancelledStatus.setVisibility(View.VISIBLE);
             llRideCancelledStatus.postDelayed(new Runnable() {
                 public void run() {
@@ -2724,7 +2725,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     // Open Find a Driver Layout
-    public void openFindADriverScreen() {
+    public void openFindADriverScreen(String isFrom) {
 
         checkPromoAppliedStrip();
 
@@ -2777,7 +2778,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         String destinationName = Preferences.get(this, Preferences.KEY_DESTINATION_NAME);
         String sourceName = Preferences.get(this, Preferences.KEY_SOURCE_NAME);
-        textViewDestSearchNew.setText(destinationName);
+        if(isFrom.equalsIgnoreCase("HOMEADAPTER")){
+            textViewDestSearchNew.setText(Preferences.get(this, Preferences.KEY_DESTINATION_NAME_DISPLAY));
+        }else{
+            textViewDestSearchNew.setText(destinationName);
+        }
+
         runOnUiThread(new Runnable() {
             @Override
             public void run() {

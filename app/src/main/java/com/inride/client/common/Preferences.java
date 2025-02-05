@@ -72,6 +72,7 @@ public class Preferences {
     public static String KEY_DESTINATION_LAT = "KEY_DESTINATION_LAT";
     public static String KEY_DESTINATION_LONG = "KEY_DESTINATION_LONG";
     public static String KEY_DESTINATION_NAME = "KEY_DESTINATION_NAME";
+    public static String KEY_DESTINATION_NAME_DISPLAY = "KEY_DESTINATION_NAME_DISPLAY";
     public static String PROMOTION_ID = "PROMOTION_ID";
     public static String LAST_ENGAGEMENT_DATA = "LAST_ENGAGEMENT_DATA";
     public static String LAST_RIDE_DATA = "LAST_RIDE_DATA";

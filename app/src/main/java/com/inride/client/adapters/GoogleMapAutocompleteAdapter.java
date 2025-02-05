@@ -207,7 +207,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getDescription());
                                         /*Intent i = new Intent(context, FindADriverActivity.class);
                                         context.startActivity(i);*/
-                                        ((HomeActivity)context).openFindADriverScreen();
+                                        ((HomeActivity)context).openFindADriverScreen("GOOGLEMAPADAPTER");
 
 
                                         HashMap<String, String> params = new HashMap<>();
