@@ -75,10 +75,12 @@ public class FragmentHomeList extends Fragment {
                         mList.setBg_color(jsonObject.getInt("bg_color"));
                         if(Preferences.get(getActivity(),Preferences.KEY_LANGUAGE).equalsIgnoreCase("ar")){
                             mList.setAddressName(jsonObject.getString("address_name_ar"));
+                            mList.setAddressDes(jsonObject.getString("address_des_ar"));
                         }else{
                             mList.setAddressName(jsonObject.getString("address_name"));
+                            mList.setAddressDes(jsonObject.getString("address_des"));
                         }
-                        mList.setAddressDes(jsonObject.getString("address_des"));
+
 
                         mList.setLatitude(jsonObject.getDouble("latitude"));
                         mList.setLongitude(jsonObject.getDouble("longitude"));
