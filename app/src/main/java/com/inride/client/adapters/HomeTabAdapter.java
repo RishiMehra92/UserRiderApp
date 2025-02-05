@@ -110,6 +110,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
 
         List recentSearchModel = searchResults.get(position);
 
+
         if(recentSearchModel != null && recentSearchModel.getLatitude() == 0.0){
             holder.relative.setVisibility(View.GONE);
             holder.imageViewSep.setVisibility(View.GONE);
