@@ -162,6 +162,7 @@ import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.AppKillService;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
+import com.inride.client.Wallet.AddDifferenceWalletActivity;
 import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
 import com.inride.client.Wallet.RechargeWalletActivity;
 import com.inride.client.Wallet.WalletBalanceActivity;
@@ -1288,7 +1289,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }else{
                                         double amountToBeAdd = farePrice - walletBala;
                                         int mAmt = (int) Math.ceil(amountToBeAdd);
-                                        Intent in = new Intent(mContext, RechargeWalletActivity.class);
+                                        Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
                                         in.putExtra("amountAdd",mAmt+"");
                                         startActivity(in);
                                     }
@@ -3375,6 +3376,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                     @Override
                     public void onFailure(Call<FetchAddress> call, Throwable t) {
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -3384,6 +3386,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 });
             }
             catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -3534,6 +3537,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                     @Override
                     public void onFailure(Call<HomeTabListModel> call, Throwable t) {
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -3543,6 +3547,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 });
             }
             catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -3644,6 +3649,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                     @Override
                     public void onFailure(Call<SettingResponse> call, Throwable t) {
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -3653,6 +3659,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 });
             }
             catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -4992,7 +4999,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         RR_Loader.setVisibility(View.GONE);
                         buttonConfirmSchedule.setClickable(true);
                         buttonConfirmSchedule.setEnabled(true);
-
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -5001,6 +5008,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -5128,6 +5136,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<RegionFareModel> call, Throwable t) {
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -5136,6 +5145,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -5319,6 +5329,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<RegionFareModel> call, Throwable t) {
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -5327,6 +5338,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -5661,6 +5673,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         shimmerLayout.setVisibility(View.GONE);
                         shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
                         t.printStackTrace();
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
                         }
@@ -5668,6 +5682,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -5986,6 +6001,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         shimmerLayout.stopShimmer();
                         shimmerLayout.setVisibility(View.GONE);
                         shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -5994,6 +6010,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -6399,6 +6416,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<RegionFareModel> call, Throwable t) {
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -6407,6 +6425,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -7191,6 +7210,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<IsInRideModel> call, Throwable t) {
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -7199,6 +7219,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -7786,6 +7807,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         buttonConfirmRequest.setVisibility(View.VISIBLE);
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
                             somethingWentWrongDialog();
@@ -7794,6 +7816,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                 });
             } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                 buttonConfirmRequest.setVisibility(View.VISIBLE);
                 e.printStackTrace();
                 if (!isDialodShow()){

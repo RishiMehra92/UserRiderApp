@@ -175,24 +175,24 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                     // typeId = 13 or 22 for metro stations
                     if(typeId == 13 || typeId == 22){
                         holder.tvDistance.setVisibility(View.VISIBLE);
-                        holder.tvDistance.setText(recentSearchModel.getDistanceBetween()+"Km");
+                        holder.tvDistance.setText(recentSearchModel.getDistanceBetween()+context.getString(R.string.km));
                         if(recentSearchModel.getBg_color() == 1){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.green));
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_green));
                             holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_green));
                         }else if(recentSearchModel.getBg_color() == 2){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.yellow));
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_yellow));
                             holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_yellow));
                         }else if(recentSearchModel.getBg_color() == 3){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(com.google.android.libraries.places.R.color.quantum_orange));
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_orange));
                             holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_orange));
                         }else if(recentSearchModel.getBg_color() == 4){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.red));
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_red));
                             holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_red));
                         }else if(recentSearchModel.getBg_color() == 5){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.blue_bg));
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_blue));
                             holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_blue));
                         }else if(recentSearchModel.getBg_color() == 6){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.purple_500));
+                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_purple));
                             holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_purple));
                         }
                     }else{

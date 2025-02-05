@@ -180,8 +180,7 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
 
     @Override
     public void onError(@NotNull PaymentSdkError paymentSdkError) {
-        Toast.makeText(this, "errror"+paymentSdkError, Toast.LENGTH_SHORT).show();
-     //   finish();
+      //   finish();
         try {
             JSONObject json = new JSONObject();
             json.put("transactionReference", "NA");
@@ -203,8 +202,7 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
 
     @Override
     public void onPaymentCancel() {
-        Toast.makeText(this, "onCancel", Toast.LENGTH_SHORT).show();
-        try {
+         try {
             JSONObject json = new JSONObject();
             json.put("transactionReference", "NA");
             JSONObject paymentResult = new JSONObject();

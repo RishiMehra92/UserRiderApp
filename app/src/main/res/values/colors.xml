@@ -131,6 +131,12 @@
     <color name="payment_sdk_card_background_color">#F9FAFD</color>
     <color name="payment_sdk_status_bar_color">#FD15B3</color>
     <color name="lightpink">#E891CC</color>
+    <color name="metro_blue">#00ADE5</color>
+    <color name="metro_yellow">#FFD105</color>
+    <color name="metro_orange">#F68D39</color>
+    <color name="metro_purple">#984C9D</color>
+    <color name="metro_green">#43B649</color>
+    <color name="metro_red">#F0493A</color>
 
 
 

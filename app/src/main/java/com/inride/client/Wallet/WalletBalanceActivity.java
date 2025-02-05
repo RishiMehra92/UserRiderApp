@@ -460,7 +460,6 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                         pdLoading.setVisibility(View.GONE);
                        /* Gson gson = new Gson();
                         String successResponse = gson.toJson(response.body());*/
-                        Log.i("OTPparams", "" +response.body().toString());
                         JSONObject jObj = new JSONObject(response.body().toString());
                         if (jObj != null) {
                             int flag = jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal());
@@ -498,8 +497,6 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                 }
             });
         }
-
-
     }
 
     public void somethingWentWrongDialog() {

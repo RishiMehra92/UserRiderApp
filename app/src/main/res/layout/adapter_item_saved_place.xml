@@ -142,7 +142,7 @@
             <TextView
                 android:id="@+id/tvDistance"
                 android:visibility="gone"
-                android:textSize="@dimen/_11sdp"
+                android:textSize="@dimen/_10sdp"
                 android:fontFamily="@font/ubermovetextsemibold"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

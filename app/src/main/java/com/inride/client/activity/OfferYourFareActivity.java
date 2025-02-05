@@ -44,6 +44,7 @@ import com.inride.client.R;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
+import com.inride.client.Wallet.AddDifferenceWalletActivity;
 import com.inride.client.Wallet.RechargeWalletActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
@@ -277,9 +278,14 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                                         lblOfferReason.setTextColor(getResources().getColor(R.color.enter_code));
                                     }
                                  }else{
+
+                                    buttonConfirmRequest.setVisibility(View.VISIBLE);
+                                    tvLoading.setVisibility(View.GONE);
+                                    pdLoading_view.setVisibility(View.GONE);
+
                                     double amountToBeAdd = enteredFare - walletBala;
                                     int mAmt = (int) Math.ceil(amountToBeAdd);
-                                    Intent in = new Intent(mContext, RechargeWalletActivity.class);
+                                    Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
                                     in.putExtra("amountAdd",mAmt+"");
                                     startActivity(in);
                                 }
@@ -321,7 +327,8 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
 
                         }
 
-                    }else{
+                    }
+                    else{
 
                         lblRecemeded.setText(biddingText.getMinFareError().getTitle()+" "+mCurrency+""+mRegionObj.getFare());
                         lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));

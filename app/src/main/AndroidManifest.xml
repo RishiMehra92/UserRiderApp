@@ -291,6 +291,13 @@
             android:screenOrientation="portrait" />
 
         <activity
+            android:name=".Wallet.AddDifferenceWalletActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".Wallet.SendCreditActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
