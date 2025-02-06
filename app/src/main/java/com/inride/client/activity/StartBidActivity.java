@@ -806,7 +806,25 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
 
                 GCMIntentService.notificationForAcceptedRide(mContext,String.valueOf(jObj.getString("title")),jObj.getString("message"));
-                callApiLoginAccessToken(this);
+
+
+                Gson gson = new Gson();
+                String mLastEngagmentData = data.getMessage();
+                LastEngagementInfo lastEngagementInfo = gson.fromJson(mLastEngagmentData, LastEngagementInfo.class);
+
+
+                if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                        EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus() ||
+                        EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
+                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
+                    cancelDriverETATime();
+                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
+                    Intent i  = new Intent(mContext,ArrvingDriverActivity.class);
+                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                }
+                //callApiLoginAccessToken(this);
             }
 
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 317) {

@@ -761,6 +761,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
     @Override
     protected void onResume() {
         super.onResume();
+        getWalletBalance();
         callApiLoginAccessToken();
     }
 
@@ -849,6 +850,46 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
             mContext.startActivity(intent);
         }
     }
+
+
+    public void getWalletBalance(){
+        if(MyApplication.getInstance().isOnline()) {
+            ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+            String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+            HashMap<String, String> params = new HashMap<>();
+            params.put("access_token", access_token);
+            params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
+            params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+            new HomeUtil().putDefaultParams(params);
+            Call<JsonObject> resultCall = apiInterface.fetchWalletBalance(params);
+            resultCall.enqueue(new Callback<JsonObject>() {
+                @Override
+                public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                    try {
+                        JSONObject jObj = new JSONObject(response.body().toString());
+                        if (jObj != null) {
+                            int flag = jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal());
+
+                            if(flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()){
+                                JSONObject jObjData = jObj.getJSONObject("data");
+                                double walletBalance = jObjData.getDouble("wallet_balace");
+                                float walletBalanceFloat = (float) walletBalance;
+                                Preferences.saveFloat(mContext,Preferences.WALLET_BALANCE,walletBalanceFloat);
+                            }
+                        }
+
+                    } catch (Exception exception) {
+                        exception.printStackTrace();
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<JsonObject> call, Throwable t) {
+                }
+            });
+        }
+    }
+
 
 
 }

@@ -431,7 +431,7 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
                 params.put("region_id", regionId + "");
                 params.put("customer_vat", vehicleTax + "");
                 params.put("fare", fare + "");
-                params.put("customer_base_fare", fare+"");
+                params.put("customer_base_fare", customerBaseFare+"");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
                 params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");

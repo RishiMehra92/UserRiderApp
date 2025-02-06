@@ -135,9 +135,7 @@ public class LastEngagementInfo {
     @SerializedName("is_pooled")
     @Expose
     private Integer isPooled;
-    @SerializedName("is_corporate_ride")
-    @Expose
-    private Boolean isCorporateRide;
+
     @SerializedName("card_id")
     @Expose
     private Object cardId;
@@ -299,13 +297,6 @@ public class LastEngagementInfo {
         this.encrypted = encrypted;
     }
 
-    public Boolean getCorporateRide() {
-        return isCorporateRide;
-    }
-
-    public void setCorporateRide(Boolean corporateRide) {
-        isCorporateRide = corporateRide;
-    }
 
     public String getVehicle_brand() {
         return vehicle_brand;
@@ -619,13 +610,6 @@ public class LastEngagementInfo {
         this.isPooled = isPooled;
     }
 
-    public Boolean getIsCorporateRide() {
-        return isCorporateRide;
-    }
-
-    public void setIsCorporateRide(Boolean isCorporateRide) {
-        this.isCorporateRide = isCorporateRide;
-    }
 
     public Object getCardId() {
         return cardId;
