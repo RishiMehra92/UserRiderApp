@@ -286,7 +286,26 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                                     double amountToBeAdd = enteredFare - walletBala;
                                     int mAmt = (int) Math.ceil(amountToBeAdd);
                                     Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
+
+                                    in.putExtra("rideDistance",regionObj.getRideDistance()+"");
+                                    in.putExtra("sourceLatitude",sourceLatitude+"");
+                                    in.putExtra("sourceLongitude",sourceLongitude+"");
+                                    in.putExtra("destinationLatitude",destinationLatitude+"");
+                                    in.putExtra("destinationLongitude",destinationLongitude+"");
+                                    in.putExtra("regionId",regionObj.getRegionId()+"");
+                                    in.putExtra("vehicleTax",regionObj.getVehicleTax()+"");
+                                    in.putExtra("customerBaseFare",regionObj.getFare()+"");
+                                    in.putExtra("fare",enteredFare+"");
+                                    in.putExtra("biddingStructure",regionObj.getBidding_structure()+"");
+                                    in.putExtra("nearestDriverEta",mAmt+"");
+                                    in.putExtra("maxFare",regionObj.getMaxFare()+"");
+                                    in.putExtra("minFare",regionObj.getMinFare()+"");
+                                    in.putExtra("mCurrency",mCurrency+"");
+                                    in.putExtra("fareInterval",regionObj.getFareInterval()+"");
+                                    in.putExtra("appliedPromo",0);
+
                                     in.putExtra("amountAdd",mAmt+"");
+
                                     startActivity(in);
                                 }
                             }else{

@@ -78,13 +78,37 @@ public class AddDifferenceWalletActivity extends BaseActivity {
     AppCompatTextView tvError,tvErrorEnterAmount;
     ScrollView scrollviewPay;
      RelativeLayout rr_next;
-
+     String rideDistance,sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude,regionId;
+     String vehicleTax,customerBaseFare,fare,biddingStructure,nearestDriverEta,maxFare,minFare;
+     String mCurrency,fareInterval;
+     int appliedPromo = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.recharge_wallet_layout);
         broadcastIntent();
+
+
+        rideDistance = getIntent().getStringExtra("rideDistance");
+        sourceLatitude = getIntent().getStringExtra("sourceLatitude");
+        sourceLongitude = getIntent().getStringExtra("sourceLongitude");
+        destinationLatitude = getIntent().getStringExtra("destinationLatitude");
+        destinationLongitude = getIntent().getStringExtra("destinationLongitude");
+        regionId = getIntent().getStringExtra("regionId");
+        vehicleTax = getIntent().getStringExtra("vehicleTax");
+        customerBaseFare = getIntent().getStringExtra("customerBaseFare");
+        fare = getIntent().getStringExtra("fare");
+        biddingStructure = getIntent().getStringExtra("biddingStructure");
+        nearestDriverEta = getIntent().getStringExtra("nearestDriverEta");
+        maxFare = getIntent().getStringExtra("maxFare");
+        minFare = getIntent().getStringExtra("minFare");
+        mCurrency = getIntent().getStringExtra("mCurrency");
+        fareInterval = getIntent().getStringExtra("fareInterval");
+        appliedPromo = getIntent().getIntExtra("appliedPromo",0);
+
+
+
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
         scrollviewPay =   findViewById(R.id.scrollviewPay);
         tvToolbarTitle.setText(mContext.getString(R.string.add_funds));
@@ -424,6 +448,25 @@ public class AddDifferenceWalletActivity extends BaseActivity {
                                     in.putExtra("tnx_id",tnx_id);
                                     in.putExtra("amount",amt);
                                     in.putExtra("mobile",mob);
+                                    in.putExtra("isFromDifference",true);
+
+                                    in.putExtra("rideDistance",rideDistance);
+                                    in.putExtra("sourceLatitude",sourceLatitude);
+                                    in.putExtra("sourceLongitude",sourceLongitude);
+                                    in.putExtra("destinationLatitude",destinationLatitude);
+                                    in.putExtra("destinationLongitude",destinationLongitude);
+                                    in.putExtra("regionId",regionId);
+                                    in.putExtra("vehicleTax",vehicleTax);
+                                    in.putExtra("customerBaseFare",customerBaseFare);
+                                    in.putExtra("fare",fare);
+                                    in.putExtra("biddingStructure",biddingStructure);
+                                    in.putExtra("nearestDriverEta",nearestDriverEta);
+                                    in.putExtra("maxFare",maxFare);
+                                    in.putExtra("minFare",minFare);
+                                    in.putExtra("mCurrency",mCurrency);
+                                    in.putExtra("fareInterval",fareInterval);
+                                    in.putExtra("appliedPromo",appliedPromo);
+
                                     startActivity(in);
                                     finish();
                                 }

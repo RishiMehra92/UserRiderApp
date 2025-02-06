@@ -16,9 +16,12 @@ import com.airbnb.lottie.LottieAnimationView;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.inride.client.HomeUtil;
+import com.inride.client.Models.regionfare.Region;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.activity.BaseActivity;
+import com.inride.client.activity.OfferYourFareActivity;
+import com.inride.client.activity.StartBidActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -60,6 +63,14 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
     TextView txt_payment,txt_done,txt_status;
     LottieAnimationView lottie_annimation;
     ProgressBar pdLoading;
+
+    String rideDistance,sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude,regionId;
+    String vehicleTax,customerBaseFare,fare,biddingStructure,nearestDriverEta,maxFare,minFare;
+    String mCurrency,fareInterval;
+    int appliedPromo = 0;
+    Boolean isFromDifference;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -76,6 +87,28 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
         tnx_id = in.getIntExtra("tnx_id",0);
         String  addAmount = in.getStringExtra("amount");
         String  userMobile = in.getStringExtra("mobile");
+
+        isFromDifference = getIntent().getBooleanExtra("isFromDifference",false);
+
+        if(isFromDifference){
+            rideDistance = getIntent().getStringExtra("rideDistance");
+            sourceLatitude = getIntent().getStringExtra("sourceLatitude");
+            sourceLongitude = getIntent().getStringExtra("sourceLongitude");
+            destinationLatitude = getIntent().getStringExtra("destinationLatitude");
+            destinationLongitude = getIntent().getStringExtra("destinationLongitude");
+            regionId = getIntent().getStringExtra("regionId");
+            vehicleTax = getIntent().getStringExtra("vehicleTax");
+            customerBaseFare = getIntent().getStringExtra("customerBaseFare");
+            fare = getIntent().getStringExtra("fare");
+            biddingStructure = getIntent().getStringExtra("biddingStructure");
+            nearestDriverEta = getIntent().getStringExtra("nearestDriverEta");
+            maxFare = getIntent().getStringExtra("maxFare");
+            minFare = getIntent().getStringExtra("minFare");
+            mCurrency = getIntent().getStringExtra("mCurrency");
+            fareInterval = getIntent().getStringExtra("fareInterval");
+            appliedPromo = getIntent().getIntExtra("appliedPromo",0);
+        }
+
 
         startPayment(isCard,tnx_id,addAmount,userMobile);
 
@@ -293,14 +326,18 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
                                 Gson gson = new Gson();
                                 String json = gson.toJson(mJSonObj.toString());
                                 if (Status.equalsIgnoreCase("SUCCESS")){
-                                    int   tnx_id = mJSonObj.getInt("wallet_balance");
-                                    rr_payment.setVisibility(View.VISIBLE);
-                                    txt_done.setVisibility(View.VISIBLE);
-                                    lottie_annimation.setAnimation(R.raw.payment_done);
-                                    txt_status.setVisibility(View.VISIBLE);
-                                    txt_status.setText(getString(R.string.transaction_successful));
-                                    txt_payment.setText(getString(R.string.updated_wallet_balance)+" "+tnx_id  +" "+Preferences.get(mContext,Preferences.CURRENCY));
 
+                                    if(isFromDifference){
+                                        callApiStartBid();
+                                    }else{
+                                        int   tnx_id = mJSonObj.getInt("wallet_balance");
+                                        rr_payment.setVisibility(View.VISIBLE);
+                                        txt_done.setVisibility(View.VISIBLE);
+                                        lottie_annimation.setAnimation(R.raw.payment_done);
+                                        txt_status.setVisibility(View.VISIBLE);
+                                        txt_status.setText(getString(R.string.transaction_successful));
+                                        txt_payment.setText(getString(R.string.updated_wallet_balance)+" "+tnx_id  +" "+Preferences.get(mContext,Preferences.CURRENCY));
+                                    }
                                 }else{
                                     rr_payment.setVisibility(View.VISIBLE);
                                     txt_done.setVisibility(View.VISIBLE);
@@ -362,6 +399,137 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
             }
         }
     }
+
+
+
+    private void callApiStartBid() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", rideDistance);
+                params.put("latitude", sourceLatitude + "");
+                params.put("op_drop_latitude", destinationLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+
+                if(appliedPromo != 0){
+                    params.put("promo_to_apply", appliedPromo+"");
+                    params.put("promo_applied", "1");
+                }else{
+                    params.put("promo_to_apply", "-1");
+                    params.put("promo_applied", "0");
+                }
+
+                params.put("ride_time", "20");
+                params.put("op_drop_longitude", destinationLongitude + "");
+                params.put("longitude", sourceLongitude + "");
+                params.put("region_id", regionId + "");
+                params.put("customer_vat", vehicleTax + "");
+                params.put("fare", fare + "");
+                params.put("customer_base_fare", fare+"");
+                params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
+                params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+                params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");
+
+                if(biddingStructure != null && !biddingStructure.equals("")){
+                    params.put("bidding_structure", biddingStructure+"");
+                }
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+
+                Call<JsonObject> resultCall = apiInterface.startBid(params);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        try {
+                            JSONObject jObj = new JSONObject(response.body().toString());
+                            if(jObj.getInt("flag") == 200){
+                                //dialogOffer.dismiss();
+                                JSONObject mJSonObj = jObj.getJSONObject("data");
+                                int   sessionId = mJSonObj.getInt("session_id");
+
+                                Intent i = new Intent(mContext, StartBidActivity.class);
+                                i.putExtra("isFromFindDriver", true);
+                                i.putExtra("sessionId", sessionId);
+                                i.putExtra("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                                i.putExtra("ride_distance", rideDistance+"");
+                                i.putExtra("latitude", sourceLatitude);
+                                i.putExtra("op_drop_latitude", destinationLatitude);
+                                i.putExtra("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+
+                                if(appliedPromo != 0){
+                                    i.putExtra("promo_to_apply", appliedPromo+"");
+                                 }else{
+                                    i.putExtra("promo_to_apply", "-1");
+                                }
+
+                                i.putExtra("ride_time", "20");
+                                i.putExtra("driver_eta_time", nearestDriverEta+"");
+                                i.putExtra("op_drop_longitude", destinationLongitude);
+                                i.putExtra("longitude", sourceLongitude );
+                                i.putExtra("maxFare", Double.parseDouble(maxFare) );
+                                i.putExtra("minFare", Double.parseDouble(minFare) );
+                                i.putExtra("enteredAmount", fare );
+                                i.putExtra("fare_interval", fareInterval );
+                                i.putExtra("mainFare", fare+"" );
+                                i.putExtra("currency", mCurrency);
+                                i.putExtra("region_id", regionId);
+                                if(biddingStructure != null && !biddingStructure.equals("")){
+                                    i.putExtra("bidding_structure", biddingStructure);
+                                }
+
+                                startActivity(i);
+                                finish();
+                                // bottomSheetDialog.dismiss();
+
+                            }else if (jObj.getInt("flag") == 426) {
+                                Intent in = new Intent();
+                                in.putExtra("msg",jObj.getString("message")+"");
+                                setResult(1001,in);
+                                finish();
+                                //lowWalletDialog(jObj.getString("message"));
+                            }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.client.Utils.Utils.logoutUser(mContext, PayActivity.this);
+                            }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
+
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+                if (!isDialodShow()){
+                    somethingWentWrongDialog();
+                }
+
+            }
+        }
+    }
+
 
 
 

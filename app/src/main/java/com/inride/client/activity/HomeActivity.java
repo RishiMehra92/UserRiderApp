@@ -1291,6 +1291,24 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         int mAmt = (int) Math.ceil(amountToBeAdd);
                                         Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
                                         in.putExtra("amountAdd",mAmt+"");
+
+                                        in.putExtra("rideDistance",vehiclesRegionAdapter.getSelectedRegion().getRideDistance()+"");
+                                        in.putExtra("sourceLatitude",sourceLatitude+"");
+                                        in.putExtra("sourceLongitude",sourceLongitude+"");
+                                        in.putExtra("destinationLatitude",destinationLatitude+"");
+                                        in.putExtra("destinationLongitude",destinationLongitude+"");
+                                        in.putExtra("regionId",vehiclesRegionAdapter.getSelectedRegion().getRegionId()+"");
+                                        in.putExtra("vehicleTax",vehiclesRegionAdapter.getSelectedRegion().getVehicleTax()+"");
+                                        in.putExtra("customerBaseFare",vehiclesRegionAdapter.getSelectedRegion().getFare()+"");
+                                        in.putExtra("fare",vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare()+"");
+                                        in.putExtra("biddingStructure",vehiclesRegionAdapter.getSelectedRegion().getBidding_structure()+"");
+                                         in.putExtra("nearestDriverEta",mAmt+"");
+                                        in.putExtra("maxFare",vehiclesRegionAdapter.getSelectedRegion().getMaxFare()+"");
+                                        in.putExtra("minFare",vehiclesRegionAdapter.getSelectedRegion().getMinFare()+"");
+                                        in.putExtra("mCurrency",mCurrency+"");
+                                        in.putExtra("fareInterval",vehiclesRegionAdapter.getSelectedRegion().getFareInterval()+"");
+                                        in.putExtra("appliedPromo",appliedPromo);
+
                                         startActivity(in);
                                     }
                                 }else{
