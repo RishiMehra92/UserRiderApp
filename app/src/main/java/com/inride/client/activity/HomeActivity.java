@@ -2746,7 +2746,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     // Open Find a Driver Layout
     public void openFindADriverScreen(String isFrom) {
 
-        checkPromoAppliedStrip();
+        relPromoCodeView.setVisibility(View.GONE);
+        //checkPromoAppliedStrip();
 
         isFromDriver = true;
         if (isScheduleON){

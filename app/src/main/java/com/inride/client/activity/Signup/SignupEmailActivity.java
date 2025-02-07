@@ -332,7 +332,7 @@ public class SignupEmailActivity extends BaseActivity {
                         try {
                             if (ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.body().getFlag()) {
 
-                                if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("customer/update_user_profile")){
+                                if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("update_user_profile")){
                                     String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptedData());
                                     Datum mDataResponse = gson.fromJson(decryptedData, Datum.class);
                                     response.body().setData(mDataResponse);
