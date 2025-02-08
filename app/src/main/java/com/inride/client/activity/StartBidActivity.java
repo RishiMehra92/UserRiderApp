@@ -448,7 +448,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         }
                     }, 2000);
 
-
                     //Toast.makeText(mContext, "Min fare for this ride is "+currency+""+minFare, Toast.LENGTH_SHORT).show();
                 }else{
                     enteredAmount = calculatedAmt;
@@ -457,7 +456,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 }
             }
         });
-
 
     }
 
@@ -475,7 +473,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         addCustomerMarker(addCustomerPointB(mMap,new LatLng(destinationLatitude,destinationLongitude),timeRide));
 
         addCustomerMarker(addCustomerPointA(mMap,new LatLng(sourceLatitude,sourceLongitude),driverETA));
-
 
     }
 
@@ -517,8 +514,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 if(bidding_structure != null && !bidding_structure.equals("")){
                     params.put("bidding_structure", bidding_structure);
                 }
-
-                Toast.makeText(mContext, "fare="+enteredAmount+"===customer_base_fare="+mainFare, Toast.LENGTH_SHORT).show();
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-Prams-callApiStartBid", "" + new JSONObject(params));

@@ -193,10 +193,10 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
                     .hideCardScanner(true)
                     .build();
 
-            PaymentSdkActivity.startPaymentWithSavedCards(
+            PaymentSdkActivity.startCardPayment(
                     this,
-                    configData,
-                    true,this);
+                    configData
+                    ,this);
         }
 
        /*  PaymentSdkActivity.startCardPayment(
