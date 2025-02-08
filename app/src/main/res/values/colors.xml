@@ -118,7 +118,7 @@
 
 
     // to override colors
-    <color name="payment_sdk_primary_color">#5C13DF</color>
+    <color name="payment_sdk_primary_color">#ffffff</color>
     <color name="payment_sdk_secondary_color">#FD15B3</color>
     <color name="payment_sdk_primary_font_color">#2F313E</color>
     <color name="payment_sdk_secondary_font_color">#FD15B3</color>
