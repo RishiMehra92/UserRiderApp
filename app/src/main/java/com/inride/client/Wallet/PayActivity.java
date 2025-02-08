@@ -459,8 +459,8 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
                                 i.putExtra("sessionId", sessionId);
                                 i.putExtra("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
                                 i.putExtra("ride_distance", rideDistance+"");
-                                i.putExtra("latitude", sourceLatitude);
-                                i.putExtra("op_drop_latitude", destinationLatitude);
+                                i.putExtra("latitude", Double.parseDouble(sourceLatitude));
+                                i.putExtra("op_drop_latitude", Double.parseDouble(destinationLatitude));
                                 i.putExtra("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
 
                                 if(appliedPromo != 0){
@@ -469,17 +469,19 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
                                     i.putExtra("promo_to_apply", "-1");
                                 }
 
+
+                                i.putExtra("customer_vat", Integer.parseInt(vehicleTax));
                                 i.putExtra("ride_time", "20");
                                 i.putExtra("driver_eta_time", nearestDriverEta+"");
-                                i.putExtra("op_drop_longitude", destinationLongitude);
-                                i.putExtra("longitude", sourceLongitude );
+                                i.putExtra("op_drop_longitude", Double.parseDouble(destinationLongitude));
+                                i.putExtra("longitude", Double.parseDouble(sourceLongitude ));
                                 i.putExtra("maxFare", Double.parseDouble(maxFare) );
                                 i.putExtra("minFare", Double.parseDouble(minFare) );
-                                i.putExtra("enteredAmount", fare );
-                                i.putExtra("fare_interval", fareInterval );
+                                i.putExtra("enteredAmount", Double.parseDouble(fare) );
+                                i.putExtra("fare_interval", Double.parseDouble(fareInterval) );
                                 i.putExtra("mainFare", fare+"" );
                                 i.putExtra("currency", mCurrency);
-                                i.putExtra("region_id", regionId);
+                                i.putExtra("region_id", Integer.parseInt(regionId));
                                 if(biddingStructure != null && !biddingStructure.equals("")){
                                     i.putExtra("bidding_structure", biddingStructure);
                                 }
