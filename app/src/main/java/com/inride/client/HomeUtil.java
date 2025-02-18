@@ -64,7 +64,7 @@ public class HomeUtil {
 			inputStream.close(); // Close the stream
 			json = new String(buffer, StandardCharsets.UTF_8); // Convert to a string
 
-			Log.e("Currentt",json);
+			//Log.e("Currentt",json);
 			return json;
 
 		} catch (Exception e) {

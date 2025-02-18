@@ -11,10 +11,27 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 545,
-      "versionName": "1.0.45",
+      "versionCode": 557,
+      "versionName": "1.0.56",
       "outputFile": "InRideCustomer.apk"
     }
   ],
-  "elementType": "File"
+  "elementType": "File",
+  "baselineProfiles": [
+    {
+      "minApi": 28,
+      "maxApi": 30,
+      "baselineProfiles": [
+        "baselineProfiles/1/InRideCustomer.dm"
+      ]
+    },
+    {
+      "minApi": 31,
+      "maxApi": 2147483647,
+      "baselineProfiles": [
+        "baselineProfiles/0/InRideCustomer.dm"
+      ]
+    }
+  ],
+  "minSdkVersionForDexing": 28
 }

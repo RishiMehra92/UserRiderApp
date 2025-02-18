@@ -286,6 +286,66 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 	}
 
+	private void displayNotification(Context context, String title, String message, int playSound, int flag) {
+		Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
+
+		try {
+			long when = System.currentTimeMillis();
+
+			NotificationManager notificationManager = getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+
+			Intent notificationIntent;
+			if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
+				notificationIntent = new Intent();
+			} else{
+				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+			}
+			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
+			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			builder.setAutoCancel(true);
+			builder.setContentTitle(title);
+			builder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
+			builder.setContentText(message);
+			builder.setTicker(message);
+			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			setPlaySound(builder, playSound);
+			builder.setWhen(when);
+			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
+			builder.setSmallIcon(R.mipmap.new_notification_ic);
+			builder.setContentIntent(intent);
+			if(Build.VERSION.SDK_INT >= 16){
+				builder.setPriority(Notification.COLOR_DEFAULT);
+			}
+			Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
+			Notification notification = builder.build();
+			//hideSmallIcon(notification);
+
+			Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
+			if(MyApplication.appMinimized){
+				if (notificationManager != null) {
+					Log.v("SHUBHAMmessage111","20902090");
+					notificationManager.notify(2090, notification);
+				}
+			}else{
+				Log.v("SHUBHAMmessage1110","Inn"+MyApplication.appActivity);
+
+				if(MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")){
+
+				}else{
+					Log.v("SHUBHAMmessage2222","Inn");
+					if (notificationManager != null) {
+						notificationManager.notify(NOTIFICATION_ID, notification);
+					}
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+
 
 	private void notificationManager(Context context, String title, String message, int playSound, int flag) {
 		clearNotifications(context);
@@ -682,10 +742,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-
 	}
-
-
 
 	@Override
 	public void onMessageReceived(RemoteMessage remoteMessage) {
@@ -741,7 +798,8 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						startRing(this,1);
 						String updateFaremessage = String.valueOf(data.get(KEY_MESSAGE));
 						notificationOfferByDriver(this,updateFaremessage);
-					}else if (PushFlags.RIDE_ACCEPTED.getOrdinal() == flag) {
+					}
+					else if (PushFlags.RIDE_ACCEPTED.getOrdinal() == flag) {
 						if(jObj.has("request_from_cron") && jObj.getInt("request_from_cron") == 1) {
 							GCMIntentService.startRing(this,1);
 						}
@@ -749,56 +807,68 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						callApiLoginAccessToken(this);
 						notificationManager(this, title, "" + message1, playSound,flag);
 
-					}else if (PushFlags.FLAG_REQUEST_DIRECTLY.getOrdinal() == flag) {
+					}
+					else if (PushFlags.FLAG_REQUEST_DIRECTLY.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","FLAG_REQUEST_DIRECTLY :");
 						notificationManager(this, title, "" + message1, playSound,flag);
 						callApiLoginAccessToken(this);
 						GCMIntentService.startRing(this,1);
-					} else if (PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() == flag) {
+					}
+					else if (PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","ACCEPTED_RIDE_OF_RIDE :");
 						callApiLoginAccessToken(this);
 						notificationManager(this, title, "" + message1, playSound,flag);
-					} else if (PushFlags.UPDATE_FARE_REQUEST.getOrdinal() == flag) {
+					}
+					else if (PushFlags.UPDATE_FARE_REQUEST.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","DRIVER_ARRIVED :");
 						String updateFaremessage = String.valueOf(data.get(KEY_MESSAGE));
 						notificationForUpdateFare(this,updateFaremessage);
-					}else if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag) {
+					}
+					else if (PushFlags.DRIVER_ARRIVED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","DRIVER_ARRIVED :");
 						notificationManager(this, title, "" + message1, playSound,flag);
 						callApiLoginAccessToken(this);
-					} else if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
+					}
+					else if (PushFlags.RIDE_STARTED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","RIDE_STARTED :");
 						String message1s = jObj.optString(KEY_MESSAGE, getString(R.string.your_ride_has_started));
 						notificationManager(this, title, "" + message1, playSound,flag);
 						callApiLoginAccessToken(this);
 
-					} else if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
+					}
+					else if (PushFlags.RIDE_ENDED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","RIDE_ENDED :"+jObj.get("total_fare"));
 						Preferences.save(this,Preferences.LAST_ENGAGEMENT_DATA,"");
 						notificationManager(this, title, "" + message1, playSound,flag);
 						callApiLoginAccessToken(this);
-					} else if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
+					}
+					else if (PushFlags.RIDE_REJECTED_BY_DRIVER.getOrdinal() == flag) {
 						notificationManager(this, title, "" + message1, playSound,flag);
 //						Intent intent  = new Intent(this,HomeActivity.class);
 //						intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 //						startActivity(intent);
 
 						//Prefs.with(this).save(KEY_SP_LAST_OPENED_CLIENT_ID, Config.getAutosClientId());
-					} else if (PushFlags.WAITING_STARTED.getOrdinal() == flag
+					}
+					else if (PushFlags.WAITING_STARTED.getOrdinal() == flag
 							|| PushFlags.WAITING_ENDED.getOrdinal() == flag) {
 						message1 = jObj.getString("message");
 						notificationManager(this, title, "" + message1, playSound,flag);
 
-					} else if (PushFlags.Nitifi.getOrdinal() == flag) {
+					}
+					else if (PushFlags.Nitifi.getOrdinal() == flag) {
 						message1 = jObj.getString("message");
-						notificationManager(this, title, "" + message1, playSound,flag);
+						displayNotification(this, title, "" + message1, playSound,flag);
 
-					}else if (PushFlags.NO_DRIVERS_AVAILABLE.getOrdinal() == flag) {
+					}
+					else if (PushFlags.NO_DRIVERS_AVAILABLE.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","NO_DRIVERS_AVAILABLE :");
-					} else if (PushFlags.CHANGE_STATE.getOrdinal() == flag) {
+					}
+					else if (PushFlags.CHANGE_STATE.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","CHANGE_STATE :");
 
-					} else if (PushFlags.DISPLAY_MESSAGE.getOrdinal() == flag
+					}
+					else if (PushFlags.DISPLAY_MESSAGE.getOrdinal() == flag
 							|| PushFlags.PROS_STATUS_SILENT.getOrdinal() == flag || PushFlags.SHOW_NOTIFICATION_WITH_DEEPLINK.getOrdinal()==flag) {
 						if (jObj.has("client_id") && PushFlags.SHOW_NOTIFICATION_WITH_DEEPLINK.getOrdinal()!=flag) {
 							String clientId = jObj.getString("client_id");
@@ -818,53 +888,65 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 						}
 
-					} else if (PushFlags.CHAT_MSG.getOrdinal() == flag) {
+					}
+					else if (PushFlags.CHAT_MSG.getOrdinal() == flag) {
 						String chatMessage = String.valueOf(data.get(KEY_MESSAGE));
 						Log.i("GCMIntentServices","PAYMENT_RECEIVED :");
 						notificationManagerResumeAction(this, chatMessage, false);
 
-					}else if (PushFlags.CHAT_MSG.getOrdinal() == flag) {
+					}
+					else if (PushFlags.CHAT_MSG.getOrdinal() == flag) {
 						String chatMessage = String.valueOf(data.get(KEY_MESSAGE));
 						Log.i("GCMIntentServices","PAYMENT_RECEIVED :");
 						notificationManagerResumeAction(this, chatMessage, false);
 
-					}else if (PushFlags.PAYMENT_RECEIVED.getOrdinal() == flag) {
+					}
+					else if (PushFlags.PAYMENT_RECEIVED.getOrdinal() == flag) {
 						double balance = jObj.getDouble("balance");
 						Log.i("GCMIntentServices","PAYMENT_RECEIVED :");
 						notificationManager(this, title, message1, playSound,flag);
 
-					} else if (PushFlags.EMERGENCY_CONTACT_VERIFIED.getOrdinal() == flag) {
+					}
+					else if (PushFlags.EMERGENCY_CONTACT_VERIFIED.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","EMERGENCY_CONTACT_VERIFIED :");
 						notificationManager(this, title, message1, playSound,flag);
 
-					} else if (PushFlags.OTP_VERIFIED_BY_CALL.getOrdinal() == flag) {
+					}
+					else if (PushFlags.OTP_VERIFIED_BY_CALL.getOrdinal() == flag) {
 						String otp = jObj.getString("message");
 						Log.i("GCMIntentServices","OTP_VERIFIED_BY_CALL :");
 						notificationManagerCustomID(this, title, getString(R.string.your_account_has_been_verified), NOTIFICATION_ID, -1,
 								null, "", playSound, 0, 1, 0, flag);
 
-					} else if (PushFlags.CLEAR_ALL_MESSAGE.getOrdinal() == flag) {
+					}
+					else if (PushFlags.CLEAR_ALL_MESSAGE.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","CLEAR_ALL_MESSAGE :");
-					} else if (PushFlags.DELETE_NOTIFICATION_ID.getOrdinal() == flag) {
+					}
+					else if (PushFlags.DELETE_NOTIFICATION_ID.getOrdinal() == flag) {
 						if(jObj.has(KEY_NOTIFICATION_ID)) {
 							Log.i("GCMIntentServices","KEY_NOTIFICATION_ID :");
 						}
-					}else if(PushFlags.DRIVER_ETA.getOrdinal() == flag){
+					}
+					else if(PushFlags.DRIVER_ETA.getOrdinal() == flag){
 						String eta = jObj.optString(KEY_ETA, "-1");
 						String phoneNo = jObj.optString(KEY_PHONE_NO, "");
 						Log.i("GCMIntentServices","DRIVER_ETA :");
-					}  else if(PushFlags.UPDATE_POOL_RIDE_STATUS.getOrdinal() == flag){
+					}
+					else if(PushFlags.UPDATE_POOL_RIDE_STATUS.getOrdinal() == flag){
 						Log.i("GCMIntentServices","UPDATE_POOL_RIDE_STATUS :");
 
-					}else if (PushFlags.CUSTOMER_EMERGENCY_LOCATION.getOrdinal() == flag){
+					}
+					else if (PushFlags.CUSTOMER_EMERGENCY_LOCATION.getOrdinal() == flag){
 						Log.i("GCMIntentServices","CUSTOMER_EMERGENCY_LOCATION :");
 					}
 					else if(PushFlags.FETCH_WALLET_API_HIT.getOrdinal()==flag){
 						Log.i("GCMIntentServices","FETCH_WALLET_API_HIT :");
-					} else if(PushFlags.NO_DRIVER_FOUND_HELP.getOrdinal() == flag) {
+					}
+					else if(PushFlags.NO_DRIVER_FOUND_HELP.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","NO_DRIVER_FOUND_HELP :");
 
-					}else if(PushFlags.INCOMING_CALL.getOrdinal() == flag) {
+					}
+					else if(PushFlags.INCOMING_CALL.getOrdinal() == flag) {
 						try
 						{
 							String msgPayload = String.valueOf(data.get(KEY_MESSAGE));
@@ -884,7 +966,8 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 							e.printStackTrace();
 						}
 
-					} else if(PushFlags.START_OUTGOING.getOrdinal() == flag) {
+					}
+					else if(PushFlags.START_OUTGOING.getOrdinal() == flag) {
 						Log.i("GCMIntentServices","Start outgoing :");
 						Intent intent1 = new Intent(EventManager.BROADCAST_EVENT);
 						intent1.putExtra("value", PushFlags.START_OUTGOING.getOrdinal());

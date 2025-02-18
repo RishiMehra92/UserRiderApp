@@ -103,6 +103,12 @@ private Integer operatorId;
 @SerializedName("tip_amount")
 @Expose
 private Integer tipAmount;
+
+    @SerializedName("payment_preference")
+    @Expose
+    private Integer paymentPreference;
+
+
 @SerializedName("toll_charge")
 @Expose
 private Integer tollCharge = 0;
@@ -204,7 +210,15 @@ private Integer showTipOption;
 @Expose
 private Integer totalRidesAsUser;
 
-public Integer getEngagementId() {
+    public Integer getPaymentPreference() {
+        return paymentPreference;
+    }
+
+    public void setPaymentPreference(Integer paymentPreference) {
+        this.paymentPreference = paymentPreference;
+    }
+
+    public Integer getEngagementId() {
 return engagementId;
 }
 

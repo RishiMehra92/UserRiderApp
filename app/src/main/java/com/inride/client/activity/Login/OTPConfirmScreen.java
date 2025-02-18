@@ -568,9 +568,6 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                             Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                             new Handler().postDelayed(() -> {
-                                                WebSocketManager webSocketManager = new WebSocketManager();
-                                                webSocketManager.connectSocket(mContext);
-
                                                 Intent intent = new Intent(mContext, HomeActivity.class);
                                                 startActivity(intent);
                                                 finishAffinity();
@@ -600,10 +597,6 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                         Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                         new Handler().postDelayed(() -> {
-                                            WebSocketManager webSocketManager = new WebSocketManager();
-                                            webSocketManager.connectSocket(mContext);
-
-
                                             Intent intent = new Intent(mContext, HomeActivity.class);
                                             startActivity(intent);
                                             finishAffinity();

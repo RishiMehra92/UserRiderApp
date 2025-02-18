@@ -58,6 +58,7 @@ import retrofit2.Response;
 public class RatingScreenActivity extends BaseActivity {
 
     TextView textViewRSCashPaidValue;
+    TextView textViewRSCashToBEPaid;
     View view_line;
     LinearLayout llRideEndTotalFareToBEPaid;
     TextView textViewRSCashPaidValueToBEPaid;
@@ -97,6 +98,7 @@ public class RatingScreenActivity extends BaseActivity {
         linearLayoutRideSummary=findViewById(R.id.linearLayoutRideSummary);
         llFeedbackMain=findViewById(R.id.llFeedbackMain);
 
+        textViewRSCashToBEPaid=findViewById(R.id.textViewRSCashToBEPaid);
         textViewRSCashPaidValue=findViewById(R.id.textViewRSCashPaidValue);
         textViewRSCashPaidValueToBEPaid=findViewById(R.id.textViewRSCashPaidValueToBEPaid);
         ratingBarRSFeedback=findViewById(R.id.ratingBarRSFeedback);
@@ -208,15 +210,26 @@ public class RatingScreenActivity extends BaseActivity {
 
             double amountToPay = lastRide.getToPay();
             textViewRSCashPaidValue.setText(lastRide.getCurrency()+""+String.format("%.2f", fare));
-            textViewRSCashPaidValueToBEPaid.setText(lastRide.getCurrency()+""+String.format("%.2f", amountToPay));
+            textViewRSCashPaidValueToBEPaid.setText(lastRide.getCurrency()+""+String.format("%.2f", fare));
 
-            if (amountToPay==fare){
+            if(lastRide.getPaymentPreference() == 1){
+                textViewRSCashToBEPaid.setText(mContext.getString(R.string.cash_payment));
+            }else{
+                textViewRSCashToBEPaid.setText(mContext.getString(R.string.wallet_payment));
+            }
+
+
+            /*if (amountToPay==fare){
                 view_line.setVisibility(View.GONE);
                 llRideEndTotalFareToBEPaid.setVisibility(View.GONE);
             }else{
                 view_line.setVisibility(View.VISIBLE);
                 llRideEndTotalFareToBEPaid.setVisibility(View.VISIBLE);
-            }
+            }*/
+
+            view_line.setVisibility(View.VISIBLE);
+            llRideEndTotalFareToBEPaid.setVisibility(View.VISIBLE);
+
         }
         callGetReasonApi();
     }

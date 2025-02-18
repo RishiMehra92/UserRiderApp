@@ -98,6 +98,9 @@ public class SocketRequestManager {
                 customerArrivedSocket.setMessage(String.valueOf(new JSONObject(args[0].toString())));
                 EventBus.getDefault().post(customerArrivedSocket);
 
+
+
+
             } catch (Exception e) {
                 e.printStackTrace();
             }

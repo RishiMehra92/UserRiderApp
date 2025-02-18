@@ -1045,8 +1045,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private void RedirectToHome(String from){
         if (from.equalsIgnoreCase("1")){
-            WebSocketManager webSocketManager = new WebSocketManager();
-            webSocketManager.connectSocket(mContext);
             new Handler().postDelayed(new Runnable() {
                 @Override
                 public void run() {
