@@ -3,9 +3,14 @@ package com.inride.client.activity;
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
 
+import static com.inride.client.fcm.NotificationConstant.KEY_FLAG;
+
 import android.Manifest;
 import android.app.AlertDialog;
 import android.app.Dialog;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -14,6 +19,7 @@ import android.content.IntentSender;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
@@ -37,6 +43,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
@@ -59,6 +66,9 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.gson.Gson;
 
+import org.greenrobot.eventbus.EventBus;
+import org.greenrobot.eventbus.Subscribe;
+import org.greenrobot.eventbus.ThreadMode;
 import org.java_websocket.WebSocket;
 import org.java_websocket.WebSocketListener;
 import org.java_websocket.client.WebSocketClient;
@@ -107,12 +117,15 @@ import com.inride.client.Utils.NetworkUtils;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.Signup.SignupNameActivity;
 import com.inride.client.common.Preferences;
+import com.inride.client.fcm.GCMIntentService;
+import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.location.SingleShotLocationProvider;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
+import com.inride.client.socketcode.CustomerRequestSocket;
 import com.inride.client.socketcode.SocketConstant;
 import com.inride.client.socketcode.WebSocketManager;
 import com.mukesh.countrypicker.Country;
@@ -1424,6 +1437,97 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             }
         }
     }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        if (!EventBus.getDefault().isRegistered(this)) {
+            EventBus.getDefault().register(this);
+        }
+
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (EventBus.getDefault().isRegistered(this)) {
+            EventBus.getDefault().unregister(this);
+        }
+    }
+
+
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    public void onEvent(CustomerRequestSocket data) {
+        android.util.Log.e("DheerajJi-SplashSocket",""+data.getMessage());
+        try {
+            JSONObject jObj = new JSONObject(data.getMessage());
+            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 21) {
+                String title = jObj.optString("title", getResources().getString(R.string.app_name));
+                String message1 = jObj.optString("message", "");
+                displayNotification(mContext,title,message1);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+    }
+
+    private void displayNotification(Context context, String title, String message) {
+        Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
+
+        try {
+            long when = System.currentTimeMillis();
+
+            NotificationManager notificationManager = GCMIntentService.getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+
+            Intent notificationIntent;
+            if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
+                notificationIntent = new Intent();
+            } else{
+                notificationIntent = new Intent(context, ChooseLoginActivity.class);
+            }
+            notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+            builder.setAutoCancel(true);
+            builder.setContentTitle(title);
+            builder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
+            builder.setContentText(message);
+            builder.setTicker(message);
+            builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+            builder.setWhen(when);
+            builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
+            builder.setSmallIcon(R.mipmap.new_notification_ic);
+            builder.setContentIntent(intent);
+            if(Build.VERSION.SDK_INT >= 16){
+                builder.setPriority(Notification.COLOR_DEFAULT);
+            }
+            Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
+            Notification notification = builder.build();
+            //hideSmallIcon(notification);
+
+            Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
+            if(MyApplication.appMinimized){
+                if (notificationManager != null) {
+                    Log.v("SHUBHAMmessage111","20902090");
+                    notificationManager.notify(2090, notification);
+                }
+            }else{
+                Log.v("SHUBHAMmessage1110","Inn"+MyApplication.appActivity);
+
+                if(MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")){
+
+                }else{
+                    Log.v("SHUBHAMmessage2222","Inn");
+                    if (notificationManager != null) {
+                        notificationManager.notify(101, notification);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
 
 
 }
