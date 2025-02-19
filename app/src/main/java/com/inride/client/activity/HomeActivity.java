@@ -1292,7 +1292,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 double farePrice = vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare();
 
                                 if(Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE).equalsIgnoreCase("2")){
-                                    if(walletBala > farePrice){
+                                    if(walletBala >= farePrice){
                                         callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
                                                 vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
                                     }else{

@@ -86,12 +86,20 @@ public class RatingScreenActivity extends BaseActivity {
     int totalSlidinghgt = 0;
     ImageView imgDriver;
     TextView tvDriverName;
+    LinearLayout llWalletAmt;
+    View view_line2;
+    TextView tvWalletAmt,tvPaidWallet;
 
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_rating);
+
+        llWalletAmt=findViewById(R.id.llWalletAmt);
+        view_line2=findViewById(R.id.view_line2);
+        tvWalletAmt=findViewById(R.id.tvWalletAmt);
+        tvPaidWallet=findViewById(R.id.tvPaidWallet);
 
         tvDriverName=findViewById(R.id.tvDriverName);
         imgDriver=findViewById(R.id.imgDriver);
@@ -210,26 +218,31 @@ public class RatingScreenActivity extends BaseActivity {
 
             double amountToPay = lastRide.getToPay();
             textViewRSCashPaidValue.setText(lastRide.getCurrency()+""+String.format("%.2f", fare));
-            textViewRSCashPaidValueToBEPaid.setText(lastRide.getCurrency()+""+String.format("%.2f", fare));
+            tvPaidWallet.setText(lastRide.getCurrency()+""+String.format("%.2f", fare));
+
 
             if(lastRide.getPaymentPreference() == 1){
-                textViewRSCashToBEPaid.setText(mContext.getString(R.string.cash_payment));
-            }else{
-                textViewRSCashToBEPaid.setText(mContext.getString(R.string.wallet_payment));
-            }
-
-
-            /*if (amountToPay==fare){
                 view_line.setVisibility(View.GONE);
                 llRideEndTotalFareToBEPaid.setVisibility(View.GONE);
+                tvWalletAmt.setText(mContext.getString(R.string.cash_payment));
+
             }else{
-                view_line.setVisibility(View.VISIBLE);
-                llRideEndTotalFareToBEPaid.setVisibility(View.VISIBLE);
-            }*/
+                tvWalletAmt.setText(mContext.getString(R.string.wallet_payment));
 
-            view_line.setVisibility(View.VISIBLE);
-            llRideEndTotalFareToBEPaid.setVisibility(View.VISIBLE);
-
+                if (amountToPay==fare){
+                    view_line.setVisibility(View.GONE);
+                    llRideEndTotalFareToBEPaid.setVisibility(View.GONE);
+                }else{
+                    if(amountToPay == 0.0){
+                        view_line.setVisibility(View.GONE);
+                        llRideEndTotalFareToBEPaid.setVisibility(View.GONE);
+                    }else{
+                        view_line.setVisibility(View.VISIBLE);
+                        llRideEndTotalFareToBEPaid.setVisibility(View.VISIBLE);
+                        textViewRSCashPaidValueToBEPaid.setText(lastRide.getCurrency()+""+String.format("%.2f", amountToPay));
+                    }
+                }
+            }
         }
         callGetReasonApi();
     }

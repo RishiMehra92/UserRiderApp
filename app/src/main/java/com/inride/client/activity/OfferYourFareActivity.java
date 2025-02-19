@@ -246,7 +246,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                             com.inride.client.Utils.Utils.hideSoftKeyboard(OfferYourFareActivity.this,etOfferPrice);
 
                             if(Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE).equalsIgnoreCase("2")){
-                                if(walletBala > enteredFare){
+                                if(walletBala >= enteredFare){
                                     etOfferPrice.clearFocus();
                                     //call aman
                                     if(mRegionObj != null){
