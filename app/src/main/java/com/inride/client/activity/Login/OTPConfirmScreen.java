@@ -372,11 +372,14 @@ public class OTPConfirmScreen extends BaseActivity {
                                     String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptedData());
                                     Datum mDataResponse = gson.fromJson(decryptedData, Datum.class);
                                     response.body().setData(mDataResponse);
+                                }else if(response.body().getData() == null){
+                                    String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptedData());
+                                    Datum mDataResponse = gson.fromJson(decryptedData, Datum.class);
+                                    response.body().setData(mDataResponse);
                                 }
 
 
                                 if(response.body().getData().getSession_timer()!= null){
-
                                     Preferences.save(mContext, Preferences.SESSION_TIMER,""+response.body().getData().getSession_timer());
                                 }
 

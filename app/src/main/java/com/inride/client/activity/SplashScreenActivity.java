@@ -623,6 +623,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 params.put("longitude", "" + longt);
                 // params.put("client_id", Config.getAutosClientId());
                 params.put("login_type", "0");
+                params.put("initial_login_after_restart", "1");
                 params.put("device_token", Preferences.get(mContext,Preferences.KEY_DEVICE_TOKEN));
                 //   params.put("reg_wallet_type", String.valueOf(linkedWallet));
 
@@ -1139,6 +1140,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             @Override
             public void onClick(View view) {
                 dialog.dismiss();
+
                 isDialodShow =true;
             }
         });

@@ -1491,7 +1491,9 @@
     <string name="unable_to_connect_server">غير قادر على الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى أو إعادة تشغيل التطبيق.</string>
     <string name="please_check_your_internet_connection_and_try_again">يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى</string>
      <string name="wallet_balance_low">محفظتك لا تحتوي على رصيد كافي لهذه الرحلة، يرجى إضافة المبلغ المتبقي.</string>
-
+    <string name="no_current_notification">ليس هناك إخطارات حالية</string>
+    <string name="read_more">اقرأ المزيد</string>
+    <string name="read_less">اقرأ أقل</string>
 
 </resources>
 

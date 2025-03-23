@@ -53,6 +53,7 @@ import com.inride.client.activity.CallActivity;
 import com.inride.client.activity.CallTestActivity;
 import com.inride.client.activity.ChooseLoginActivity;
 import com.inride.client.activity.HomeActivity;
+import com.inride.client.activity.NotificationCenterActivity;
 import com.inride.client.activity.RatingScreenActivity;
 import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.activity.StartBidActivity;
@@ -296,7 +297,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 			Intent notificationIntent;
 			if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
-				notificationIntent = new Intent();
+				notificationIntent = new Intent(context, NotificationCenterActivity.class);
 			} else{
 				notificationIntent = new Intent(context, ChooseLoginActivity.class);
 			}
@@ -375,7 +376,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				}else if (PushFlags.RECEIVED_MOENY.getOrdinal() == flag){
 					notificationIntent = new Intent(context, WalletBalanceActivity.class);
 				}else if (PushFlags.Nitifi.getOrdinal() == flag){
-					notificationIntent = new Intent();
+					notificationIntent = new Intent(context, NotificationCenterActivity.class);
 				}else {
 					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				}

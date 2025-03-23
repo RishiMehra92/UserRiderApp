@@ -52,7 +52,9 @@ import com.inride.client.incomingcall.ChatNotificationRequest;
 import com.inride.client.requestModel.RequestDeleteAddress;
 import com.inride.client.requestModel.RequestRideReasoneModel;
 import com.inride.client.responseModel.changelangugage.ChangeLanguageModel;
+import com.inride.client.responseModel.driverLook.DriverLookUpModel;
 import com.inride.client.responseModel.finddriver.FindADriverResponse;
+import com.inride.client.responseModel.notification.NotificationModel;
 import com.inride.client.responseModel.reasonModel.ReasonListModel;
 import com.inride.client.responseModel.rideissue.RideIssueListModel;
 
@@ -203,7 +205,7 @@ public interface ApiInterface {
 
     @FormUrlEncoded
     @POST("/v8/customer/rides/driver_lookup")
-    Call<NearDriverModel> getDriverNearBy(@FieldMap Map<String, String> params);
+    Call<DriverLookUpModel> getDriverNearBy(@FieldMap Map<String, String> params);
 
     @FormUrlEncoded
     @POST("/insert_pickup_schedule")
@@ -462,6 +464,10 @@ public interface ApiInterface {
 
     @POST("v8/driver/chat_notification")
     Call<JsonObject> sendChatNotification(@Body ChatNotificationRequest request);
+
+    @FormUrlEncoded
+    @POST("/fetch_pushes_for_user")
+    Call<NotificationModel> notificationInbox(@FieldMap Map<String, String> params);
 
 
 }

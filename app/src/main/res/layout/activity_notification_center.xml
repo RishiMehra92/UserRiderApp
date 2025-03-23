@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:id="@+id/relMaster"
+    android:background="@color/white"
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+
+        android:layoutDirection="locale"
+        android:fitsSystemWindows="true"
+        >
+        <RelativeLayout
+            android:id="@+id/relative"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+
+
+            <include
+                android:id="@+id/tool"
+                layout="@layout/topbar"></include>
+
+
+            <RelativeLayout
+                android:id="@+id/relativeLayoutContainer"
+                android:layout_width="match_parent"
+                android:layout_below="@+id/tool"
+                android:layout_height="match_parent"
+                 android:layout_marginTop="6dp"
+                android:background="@color/white"
+                android:orientation="vertical">
+
+                <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                    android:id="@+id/swipe_refresh_layout"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/my_request_recycler"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:fadeScrollbars="true"
+                        android:scrollbars="vertical"
+                        />
+
+
+                </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+            </RelativeLayout>
+
+            <LinearLayout
+                android:id="@+id/linearLayoutNoNotifications"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:visibility="gone"
+                android:orientation="vertical"
+                >
+                <ImageView
+                    android:layout_width="95dp"
+                    android:layout_height="103dp"
+                    android:src="@drawable/ic_bell_no_notiications"
+                    android:tag="@string/dont_touch_me"
+                    />
+
+                <TextView
+                    android:id="@+id/textViewNoNotifications"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerInParent="true"
+                    android:layout_marginTop="30px"
+                    android:text="@string/no_current_notification"
+                    android:textColor="@color/black"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:textSize="32px"
+                    />
+
+            </LinearLayout>
+
+
+
+
+        </RelativeLayout>
+
+        <ProgressBar
+            android:id="@+id/imgWaiting"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_centerHorizontal="true"
+            android:scaleType="centerCrop"
+            android:layout_centerInParent="true"
+            android:indeterminateTint="@color/blue_new"
+            android:layout_gravity="center"
+            />
+
+        <RelativeLayout
+            android:id="@+id/rr_progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_alignParentBottom="true"
+            android:background="@color/white">
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerInParent="true"
+                android:textColor="@color/purple_500"
+                android:textSize="@dimen/_14sdp"
+                android:padding="5dp"
+                android:fontFamily="@font/ubermovetextmedium"
+                android:text="Loading . . ."/>
+
+
+
+        </RelativeLayout>
+
+
+    </RelativeLayout>
+

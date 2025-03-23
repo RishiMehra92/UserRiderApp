@@ -25,6 +25,7 @@ import com.inride.client.RideHistory.RideTransactionsActivity;
 import com.inride.client.TicketActivity;
 import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.activity.HomeActivity;
+import com.inride.client.activity.NotificationCenterActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
 
@@ -64,6 +65,10 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
         }
         else if(menuList.getTag().equals("tickets")){
             holder.imgIcon.setImageResource(R.drawable.nav_ticket);
+        } else if(menuList.getTag().equals("tickets")){
+            holder.imgIcon.setImageResource(R.drawable.nav_ticket);
+        }else if(menuList.getTag().equals("notifications")){
+            holder.imgIcon.setImageResource(R.drawable.menu_notification_ic);
         }
 
 
@@ -90,8 +95,8 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
                             String supportNumber =  Preferences.get(context, Preferences.CusetomerSupportNumber);
                             Utils.openCallIntent((HomeActivity)context,supportNumber);
                         }
-                        else if(menuList.getTag().equals("tickets")){
-                            context.startActivity(new Intent(context, TicketActivity.class));
+                        else if(menuList.getTag().equals("notifications")){
+                            context.startActivity(new Intent(context, NotificationCenterActivity.class));
                         }
                     }
                 }, 180);

@@ -76,6 +76,7 @@ public class RatingScreenActivity extends BaseActivity {
     String feedbackReason = "";
     String feedbackMoreReason = "";
     String feedbackMoreReasonItem = "";
+    String feedbackMoreReasonIds = "";
     String engagementId = "";
     String driverID = "";
     String driverName = "";
@@ -257,6 +258,7 @@ public class RatingScreenActivity extends BaseActivity {
                     for (int j=0;j<mReasonModelList.get(i).getIteam().size();j++){
                         if(mReasonModelList.get(i).getIteam().get(j).isChecked()){
                             feedbackMoreReasonItem = feedbackMoreReasonItem+","+mReasonModelList.get(i).getIteam().get(j).getReasonText();
+                            feedbackMoreReasonIds = feedbackMoreReasonIds+","+mReasonModelList.get(i).getIteam().get(j).getRegionId();
                         }
                     }
                 }
@@ -264,6 +266,7 @@ public class RatingScreenActivity extends BaseActivity {
         }
 
         Log.e("feedbackMoreReasonItem==",feedbackMoreReasonItem);
+        Log.e("feedbackMoreReasonIds==",feedbackMoreReasonIds);
     }
 
     private void callGetReasonApi() {
@@ -392,9 +395,11 @@ public class RatingScreenActivity extends BaseActivity {
                 if(givenRating == 5){
                     params.put("feedback", "");
                     params.put("feedback_reasons", "");
+                    params.put("feedback_reason_ids", "");
                 }else{
                     params.put("feedback", feedbackReason);
                     params.put("feedback_reasons", feedbackMoreReasonItem);
+                    params.put("feedback_reason_ids", feedbackMoreReasonIds);
                 }
 
 
