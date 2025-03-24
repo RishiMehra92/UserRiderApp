@@ -205,7 +205,7 @@ public interface ApiInterface {
 
     @FormUrlEncoded
     @POST("/v8/customer/rides/driver_lookup")
-    Call<DriverLookUpModel> getDriverNearBy(@FieldMap Map<String, String> params);
+    Call<DriverLookUpModel> getDriverLookUp(@FieldMap Map<String, String> params);
 
     @FormUrlEncoded
     @POST("/insert_pickup_schedule")

@@ -196,6 +196,7 @@ import com.inride.client.locationservuce.ForegroundLocationService;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
+import com.inride.client.responseModel.driverLook.DriverLookUpModel;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -3236,12 +3237,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
-                                    callApiWhereToNearMeLoop();
+                                    callApiWhereToDriverLookUpLoop();
                                 }
                             });
                         }else{
                             if(llPlacePickerMain.getVisibility() != View.VISIBLE){
-                                callGetRegionFareLoop();
+                                callGetDriverLookUpLoop();
                             }
                         }
                     } catch (Exception e) {
@@ -5240,7 +5241,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void callApiWhereToNearMeLoop() {
+    private void callApiWhereToDriverLookUpLoop() {
         //mMap.clear();
         clearCustomerMarkers();
         Log.e("Marker-", "CAll-2");
@@ -5264,70 +5265,72 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-callApiWhereToNearMeLoop", "" + new JSONObject(params));
 
-                Call<RegionFareModel> resultCall = apiInterface.getRegionFare(params);
-                resultCall.enqueue(new Callback<RegionFareModel>() {
+                Call<DriverLookUpModel> resultCall = apiInterface.getDriverLookUp(params);
+                resultCall.enqueue(new Callback<DriverLookUpModel>() {
                     @Override
-                    public void onResponse(Call<RegionFareModel> call, Response<RegionFareModel> response) {
+                    public void onResponse(Call<DriverLookUpModel> call, Response<DriverLookUpModel> response) {
                         if (!isFromDriver) {
                             int zoomLevel = (int) mMap.getCameraPosition().zoom;
 
                             try {
                                 if (response.body().getFlag() == 200) {
 
-                                    if (response.body().getCashback() != null) {
-                                        if (response.body().getCashback().getTitle() != null) {
-                                            swipe_layout_driver.setVisibility(View.VISIBLE);
-                                            llCashBackDriver.setVisibility(View.VISIBLE);
-                                            txt_cashbackTitle_driver.setText(response.body().getCashback().getTitle());
-                                            txt_description_driver.setText(response.body().getCashback().getSubDesc());
-
-                                            if (response.body().getCashback().getCashbackeyList().size() > 0) {
-                                                for (int i = 0; i < response.body().getCashback().getCashbackeyList().size(); i++) {
-                                                    if (response.body().getCashback().getCashbackeyList().get(i).getKey().equals("Ride Left")) {
-                                                        txt_ride_left_driver.setText(response.body().getCashback().getCashbackeyList().get(i).getValues());
-                                                    }
-                                                }
-                                            }
-
-                                        } else {
-                                            swipe_layout_driver.setVisibility(View.GONE);
-                                            llCashBackDriver.setVisibility(View.GONE);
-                                            txt_cashbackTitle_driver.setText("");
-                                            txt_description_driver.setText("");
-                                            txt_ride_left_driver.setText("");
-                                        }
-                                    } else {
-                                        swipe_layout_driver.setVisibility(View.GONE);
-                                        llCashBackDriver.setVisibility(View.GONE);
-                                        txt_cashbackTitle_driver.setText("");
-                                        txt_description_driver.setText("");
-                                        txt_ride_left_driver.setText("");
-                                    }
-
-
                                     if (mDriverList != null && mDriverList.size() == 0) {
-                                        mDriverList = (ArrayList<Driver>) response.body().getDrivers();
+
+                                        if(response.body().getData().getDrivers().size() > 0){
+                                            for (int i=0;i<response.body().getData().getDrivers().size();i++){
+                                                Driver mRegionDriver = new Driver();
+                                                mRegionDriver.setBearing(response.body().getData().getDrivers().get(i).getBearing());
+                                                mRegionDriver.setDriverId(response.body().getData().getDrivers().get(i).getDriverId());
+                                                 mRegionDriver.setDistance(response.body().getData().getDrivers().get(i).getDistance());
+                                                mRegionDriver.setRegion_id(response.body().getData().getDrivers().get(i).getRegionId());
+                                                mRegionDriver.setHistoryIcon(response.body().getData().getDrivers().get(i).getHistoryIcon());
+                                                mRegionDriver.setLatitude(response.body().getData().getDrivers().get(i).getLatitude());
+                                                mRegionDriver.setLongitude(response.body().getData().getDrivers().get(i).getLongitude());
+                                                mRegionDriver.setVehicleType(response.body().getData().getDrivers().get(i).getVehicleType());
+                                                mDriverList.add(mRegionDriver);
+                                            }
+                                        }
+
+
                                         for (int i = 0; i < mDriverList.size(); i++) {
                                             if (mDriverList.get(i).getVehicleType() == mDriverList.get(0).getVehicleType()) {
-                                                mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
-                                                        response.body().getDrivers().get(i).getLongitude())));
+                                                mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
+                                                        mDriverList.get(i).getLongitude())));
                                                 ZoomIcon.setIconAsPerZoomLevelCategory("3", mContext, zoomLevel, mDriverList.get(i), null, null);
                                             }
                                         }
                                     }
                                     else {
+
                                         ArrayList<Driver> mCurrentList = new ArrayList<>();
                                         mCurrentList.clear();
-                                        for (int i = 0; i < response.body().getDrivers().size(); i++) {
-                                            if (response.body().getDrivers().get(i).getVehicleType() == response.body().getDrivers().get(0).getVehicleType()) {
-                                                response.body().getDrivers().get(i).setMarker(addCarMarkerAndGet(new LatLng(response.body().getDrivers().get(i).getLatitude(),
-                                                        response.body().getDrivers().get(i).getLongitude())));
-                                                response.body().getDrivers().get(i).getMarker().setVisible(false);
-                                                response.body().getDrivers().get(i).getMarker().setAlpha(0);
 
-                                                mCurrentList.add(response.body().getDrivers().get(i));
+                                        if(response.body().getData().getDrivers().size() > 0){
+                                            for (int i=0;i<response.body().getData().getDrivers().size();i++){
+
+                                                if (response.body().getData().getDrivers().get(i).getVehicleType() == response.body().getData().getDrivers().get(0).getVehicleType()) {
+
+                                                    Driver mRegionDriver = new Driver();
+                                                    mRegionDriver.setBearing(response.body().getData().getDrivers().get(i).getBearing());
+                                                    mRegionDriver.setDriverId(response.body().getData().getDrivers().get(i).getDriverId());
+                                                    mRegionDriver.setDistance(response.body().getData().getDrivers().get(i).getDistance());
+                                                    mRegionDriver.setRegion_id(response.body().getData().getDrivers().get(i).getRegionId());
+                                                    mRegionDriver.setHistoryIcon(response.body().getData().getDrivers().get(i).getHistoryIcon());
+                                                    mRegionDriver.setLatitude(response.body().getData().getDrivers().get(i).getLatitude());
+                                                    mRegionDriver.setLongitude(response.body().getData().getDrivers().get(i).getLongitude());
+                                                    mRegionDriver.setVehicleType(response.body().getData().getDrivers().get(i).getVehicleType());
+
+                                                    mRegionDriver.setMarker(addCarMarkerAndGet(new LatLng(response.body().getData().getDrivers().get(i).getLatitude(),
+                                                            response.body().getData().getDrivers().get(i).getLongitude())));
+                                                    mRegionDriver.getMarker().setVisible(false);
+                                                    mRegionDriver.getMarker().setAlpha(0);
+                                                    mCurrentList.add(mRegionDriver);
+
+                                                }
                                             }
                                         }
+
 
                                         // Remove current marker
                                         for (int i = 0; i < mDriverList.size(); i++) {
@@ -5339,11 +5342,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     pastLatLngRide = new LatLng(mDriverList.get(i).getLatitude(),
                                                             mDriverList.get(i).getLongitude());
 
-                                                    newLatLngRide = new LatLng(response.body().getDrivers().get(j).getLatitude(),
-                                                            response.body().getDrivers().get(j).getLongitude());
+                                                    newLatLngRide = new LatLng(mCurrentList.get(j).getLatitude(),
+                                                            mCurrentList.get(j).getLongitude());
                                                     updateBusLocation("3", pastLatLngRide, newLatLngRide, mDriverList.get(i).getMarker());
-                                                    mDriverList.get(i).setLatitude(response.body().getDrivers().get(j).getLatitude());
-                                                    mDriverList.get(i).setLongitude(response.body().getDrivers().get(j).getLongitude());
+                                                    mDriverList.get(i).setLatitude(mCurrentList.get(j).getLatitude());
+                                                    mDriverList.get(i).setLongitude(mCurrentList.get(j).getLongitude());
 
                                                 }
                                             }
@@ -5412,12 +5415,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             } catch (Exception e) {
                                 e.printStackTrace();
                             }
-
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<RegionFareModel> call, Throwable t) {
+                    public void onFailure(Call<DriverLookUpModel> call, Throwable t) {
                         Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
                         if (!isDialodShow()){
@@ -6099,7 +6101,316 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void callGetRegionFareLoop()  {
+    private void callGetDriverLookUpLoop()  {
+        Log.w("IMRAN", "callGetRegionFareLoop");
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", rideDistance);
+                params.put("latitude", sourceLatitude + "");
+                params.put("op_drop_latitude", destinationLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("ride_time", rideTime);
+                params.put("requestType", "LOOP");
+                params.put("op_drop_longitude", destinationLongitude + "");
+                params.put("longitude", sourceLongitude + "");
+
+                if (isScheduleON){
+                    params.put("start_date",scheduleDateTimeFormate);
+                    params.put("promo_to_apply", "-1");
+                    params.put("promo_applied", "0");
+                }else{
+                    if(appliedPromo != 0){
+                        params.put("promo_to_apply", appliedPromo+"");
+                        params.put("promo_applied", "1");
+                    }else{
+                        params.put("promo_to_apply", "-1");
+                        params.put("promo_applied", "0");
+                    }
+                }
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams-Aman", "" + new JSONObject(params));
+
+                Call<DriverLookUpModel> resultCall = apiInterface.getDriverLookUp(params);
+                resultCall.enqueue(new Callback<DriverLookUpModel>() {
+                    @Override
+                    public void onResponse(Call<DriverLookUpModel> call, Response<DriverLookUpModel> response) {
+                        Gson gson = new Gson();
+                        String selectedRegionData = gson.toJson(response.body());
+                        Log.i("FindADriver-Response-Aman", "" + selectedRegionData);
+                        if (isFromDriver) {
+                            try {
+                                if (response.body().getFlag() == 200) {
+
+                                    if (response.body().getData().getActiveRegions().size() > 0) {
+                                        if (regions.size() > 0) {
+                                            for (int i = 0; i < regions.size(); i++) {
+                                                int regId = regions.get(i).getRegionId();
+                                                boolean isOldSelected = regions.get(i).isSelected();
+
+                                                for (int j = 0; j < response.body().getData().getActiveRegions().size(); j++) {
+                                                    int id = response.body().getData().getActiveRegions().get(j).getRegionId();
+                                                    int resionCar = response.body().getData().getActiveRegions().get(j).getNearestDriverEta();
+
+                                                    if (regId == id) {
+
+                                                        regions.get(i).setSelected(isOldSelected);
+                                                        if (resionCar == 0) {
+                                                            regions.get(i).setBusy(true);
+                                                            regions.get(i).setNearestDriverEta(resionCar);
+                                                        } else {
+                                                            regions.get(i).setBusy(false);
+                                                            regions.get(i).setNearestDriverEta(resionCar);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            vehiclesRegionAdapter.notifyDataSetChanged();
+                                        }
+                                        if (Oldregions.size() > 0) {
+                                            for (int i = 0; i < Oldregions.size(); i++) {
+                                                int regId = Oldregions.get(i).getRegionId();
+                                                boolean isOldSelected = Oldregions.get(i).isSelected();
+                                                for (int j = 0; j < response.body().getData().getActiveRegions().size(); j++) {
+                                                    int id = response.body().getData().getActiveRegions().get(j).getRegionId();
+                                                     int resionCar = response.body().getData().getActiveRegions().get(j).getNearestDriverEta();
+
+                                                    if (regId == id) {
+
+                                                        Oldregions.get(i).setSelected(isOldSelected);
+                                                        if (resionCar == 0) {
+                                                            Oldregions.get(i).setBusy(true);
+                                                            Oldregions.get(i).setNearestDriverEta(resionCar);
+                                                        } else {
+                                                            Oldregions.get(i).setBusy(false);
+                                                            Oldregions.get(i).setNearestDriverEta(resionCar);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            // vehiclesRegionAdapter.notifyDataSetChanged();
+                                        }
+                                        if (Secondregions.size() > 0) {
+                                            for (int i = 0; i < Secondregions.size(); i++) {
+                                                int regId = Secondregions.get(i).getRegionId();
+                                                boolean isOldSelected = Secondregions.get(i).isSelected();
+                                                for (int j = 0; j < response.body().getData().getActiveRegions().size(); j++) {
+                                                    int id = response.body().getData().getActiveRegions().get(j).getRegionId();
+                                                    int resionCar = response.body().getData().getActiveRegions().get(j).getNearestDriverEta();
+
+                                                    if (regId == id) {
+
+                                                        Secondregions.get(i).setSelected(isOldSelected);
+                                                        if (resionCar == 0) {
+                                                            Secondregions.get(i).setBusy(true);
+                                                            Secondregions.get(i).setNearestDriverEta(resionCar);
+                                                        } else {
+                                                            Secondregions.get(i).setBusy(false);
+                                                            Secondregions.get(i).setNearestDriverEta(resionCar);
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                                        }
+
+                                    }
+                                    else{
+                                        if(regions != null && regions.size()>0){
+                                            for (int i=0;i<regions.size();i++){
+                                                regions.get(i).setNearestDriverEta(0);
+                                                regions.get(i).setBusy(true);
+                                            }
+                                            vehiclesRegionAdapter.notifyDataSetChanged();
+                                            vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                                        }
+                                    }
+                                    btnConfirmRequestDisabled.setVisibility(View.GONE);
+                                    if (isScheduleON){
+                                        buttonConfirmSchedule.setVisibility(View.VISIBLE);
+                                        buttonConfirmRequest.setVisibility(View.GONE);
+                                    }else{
+                                        buttonConfirmRequest.setVisibility(View.VISIBLE);
+                                        buttonConfirmSchedule.setVisibility(View.GONE);
+                                    }
+
+                                    if (pathToDropLocationPolyline != null && pathToDropLocationPolyline.isVisible()) {
+                                        Log.e("pathToDropLocationPolyline", "1");
+                                    } else {
+                                        Log.e("pathToDropLocationPolyline", "4");
+                                    }
+
+
+                                    //changeTimeInMarkerRegion(response.body().getRegions(),0);
+                                    int zoomLevel = (int) mMap.getCameraPosition().zoom;
+                                    //callApiOpenStreetPolyline();
+                                    if (mDriverList != null && mDriverList.size() == 0) {
+                                        if(response.body().getData().getDrivers().size() > 0){
+                                            for (int i=0;i<response.body().getData().getDrivers().size();i++){
+                                                Driver mRegionDriver = new Driver();
+                                                mRegionDriver.setBearing(response.body().getData().getDrivers().get(i).getBearing());
+                                                mRegionDriver.setDriverId(response.body().getData().getDrivers().get(i).getDriverId());
+                                                mRegionDriver.setDistance(response.body().getData().getDrivers().get(i).getDistance());
+                                                mRegionDriver.setRegion_id(response.body().getData().getDrivers().get(i).getRegionId());
+                                                mRegionDriver.setHistoryIcon(response.body().getData().getDrivers().get(i).getHistoryIcon());
+                                                mRegionDriver.setLatitude(response.body().getData().getDrivers().get(i).getLatitude());
+                                                mRegionDriver.setLongitude(response.body().getData().getDrivers().get(i).getLongitude());
+                                                mRegionDriver.setVehicleType(response.body().getData().getDrivers().get(i).getVehicleType());
+                                                mDriverList.add(mRegionDriver);
+                                            }
+                                        }
+
+
+                                        for (int i = 0; i < mDriverList.size(); i++) {
+                                            if (mDriverList.get(i).getVehicleType() == mDriverList.get(0).getVehicleType()) {
+                                                mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
+                                                        mDriverList.get(i).getLongitude())));
+                                                ZoomIcon.setIconAsPerZoomLevelCategory("3", mContext, zoomLevel, mDriverList.get(i), null, null);
+                                            }
+                                        }
+                                    }
+                                    else {
+                                        ArrayList<Driver> mCurrentList = new ArrayList<>();
+                                        mCurrentList.clear();
+
+                                        if(response.body().getData().getDrivers().size() > 0){
+                                            for (int i=0;i<response.body().getData().getDrivers().size();i++){
+
+                                                if (response.body().getData().getDrivers().get(i).getVehicleType() == response.body().getData().getDrivers().get(0).getVehicleType()) {
+
+                                                    Driver mRegionDriver = new Driver();
+                                                    mRegionDriver.setBearing(response.body().getData().getDrivers().get(i).getBearing());
+                                                    mRegionDriver.setDriverId(response.body().getData().getDrivers().get(i).getDriverId());
+                                                    mRegionDriver.setDistance(response.body().getData().getDrivers().get(i).getDistance());
+                                                    mRegionDriver.setRegion_id(response.body().getData().getDrivers().get(i).getRegionId());
+                                                    mRegionDriver.setHistoryIcon(response.body().getData().getDrivers().get(i).getHistoryIcon());
+                                                    mRegionDriver.setLatitude(response.body().getData().getDrivers().get(i).getLatitude());
+                                                    mRegionDriver.setLongitude(response.body().getData().getDrivers().get(i).getLongitude());
+                                                    mRegionDriver.setVehicleType(response.body().getData().getDrivers().get(i).getVehicleType());
+
+                                                    mRegionDriver.setMarker(addCarMarkerAndGet(new LatLng(response.body().getData().getDrivers().get(i).getLatitude(),
+                                                            response.body().getData().getDrivers().get(i).getLongitude())));
+                                                    mRegionDriver.getMarker().setVisible(false);
+                                                    mRegionDriver.getMarker().setAlpha(0);
+                                                    mCurrentList.add(mRegionDriver);
+
+                                                }
+                                            }
+                                        }
+
+
+                                        // Remove current marker
+                                        for (int i = 0; i < mDriverList.size(); i++) {
+                                            Boolean isAvailable = false;
+                                            for (int j = 0; j < mCurrentList.size(); j++) {
+                                                if (Objects.equals(mDriverList.get(i).getDriverId(), mCurrentList.get(j).getDriverId())) {
+                                                    isAvailable = true;
+
+                                                    pastLatLngRide = new LatLng(mDriverList.get(i).getLatitude(),
+                                                            mDriverList.get(i).getLongitude());
+
+                                                    newLatLngRide = new LatLng(mCurrentList.get(j).getLatitude(),
+                                                            mCurrentList.get(j).getLongitude());
+                                                    updateBusLocation("3", pastLatLngRide, newLatLngRide, mDriverList.get(i).getMarker());
+                                                    mDriverList.get(i).setLatitude(mCurrentList.get(j).getLatitude());
+                                                    mDriverList.get(i).setLongitude(mCurrentList.get(j).getLongitude());
+
+                                                }
+                                            }
+                                            if (isAvailable) {
+                                                Log.e("Priyanshu", "1");
+                                                mDriverList.get(i).getMarker().setVisible(true);
+                                                mDriverList.get(i).getMarker().setAlpha(1);
+                                            } else {
+                                                Log.e("Priyanshu", "2");
+                                                Animator animator = ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 1f, 0f);
+                                                int finalI = i;
+                                                animator.addListener(new Animator.AnimatorListener() {
+                                                    @Override
+                                                    public void onAnimationEnd(Animator animator) {
+                                                        if (mDriverList.get(finalI).getMarker() != null) {
+                                                            mDriverList.get(finalI).getMarker().setVisible(false);
+                                                            mDriverList.get(finalI).getMarker().setAlpha(0);
+                                                        }
+                                                    }
+
+                                                    @Override
+                                                    public void onAnimationStart(Animator animator) {
+                                                    }
+
+                                                    @Override
+                                                    public void onAnimationCancel(Animator animator) {
+                                                    }
+
+                                                    @Override
+                                                    public void onAnimationRepeat(Animator animator) {
+                                                    }
+                                                });
+                                                animator.setDuration(500).start();
+                                            }
+                                        }
+
+                                        // Add New Marker
+                                        for (int i = 0; i < mCurrentList.size(); i++) {
+                                            Boolean isAvailable = false;
+                                            for (int j = 0; j < mDriverList.size(); j++) {
+                                                if (Objects.equals(mDriverList.get(j).getDriverId(), mCurrentList.get(i).getDriverId())) {
+                                                    isAvailable = true;
+                                                }
+                                            }
+                                            if (!isAvailable) {
+                                                Log.e("Priyanshu", "3");
+                                                mDriverList.add(mCurrentList.get(i));
+                                                ObjectAnimator.ofFloat(mCurrentList.get(i).getMarker(), "alpha", 0f, 1f);
+
+                                            }
+                                        }
+
+                                    }
+                                } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                        response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
+
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    cancelFindDriverETATime();
+                                } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                    if (!isDialodShow()) {
+                                        somethingWentWrongDialog();
+                                    }
+
+                                }
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<DriverLookUpModel> call, Throwable t) {
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+    private void regionFareOLD()  {
         Log.w("IMRAN", "callGetRegionFareLoop");
 
         if (MyApplication.getInstance().isOnline()) {
@@ -6342,6 +6653,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
 
                                     }
+
                                     btnConfirmRequestDisabled.setVisibility(View.GONE);
                                     if (isScheduleON){
                                         buttonConfirmSchedule.setVisibility(View.VISIBLE);
@@ -6418,7 +6730,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                                 mDriverList.get(finalI).getMarker().setAlpha(0);
                                                             }
                                                         }catch (Exception e){
-                                                          e.printStackTrace();
+                                                            e.printStackTrace();
                                                         }
                                                     }
 
@@ -6513,6 +6825,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
+
 
 
 
