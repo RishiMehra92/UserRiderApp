@@ -32,6 +32,7 @@ public class Preferences {
     public static String KEY_CURRENT_LOCATION = "KEY_CURRENT_LOCATION";
     public static String KEY_NAME = "KEY_NAME";
     public static String KEY_GOOGLE_MAP_KEY = "KEY_GOOGLE_MAP_KEY";
+    public static String KEY_IS_HOURLY_RIDE = "KEY_IS_HOURLY_RIDE";
     public static String KEY_LANGUAGE = "KEY_LANGUAGE";
     public static String KEY_MAP_SEQUANCE = "KEY_MAP_SEQUANCE";
     public static String KEY_Reverse_SEQUANCE = "KEY_Reverse_SEQUANCE";
@@ -94,6 +95,7 @@ public class Preferences {
     public static String KEY_PAYMENT_PREFERENCE = "KEY_PAYMENT_PREFERENCE";
     public static String KEY_SIP_SERVER = "KEY_SIP_SERVER";
 
+    public static String RIDE_START_TIME = "RIDE_START_TIME";
     public static String RIDE_ARRIVED_TIME = "RIDE_ARRIVED_TIME";
     public static String RIDE_ARRIVED_5_MINTIME = "RIDE_ARRIVED_5_MINTIME";
 
@@ -101,6 +103,8 @@ public class Preferences {
     public static String WEBSOCKET_URL = "WEBSOCKET_URL";
     public static String REMOTE_BASE_URL = "REMOTE_BASE_URL";
     public static String WALLET_BALANCE = "WALLET_BALANCE";
+
+    public static String HOURLY_LIST = "HOURLY_LIST";
 
 
 

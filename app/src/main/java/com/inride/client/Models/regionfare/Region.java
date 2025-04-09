@@ -3,7 +3,10 @@ package com.inride.client.Models.regionfare;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
-public class Region {
+import java.io.Serializable;
+import java.util.List;
+
+public class Region implements Serializable {
 
     @SerializedName("region_id")
     @Expose
@@ -75,6 +78,174 @@ public class Region {
     @Expose
     private Double after_promo_fare;
 
+
+    @SerializedName("houry_fare_text")
+    @Expose
+    private String houry_fare_text;
+
+    @SerializedName("max_houry_error_message")
+    @Expose
+    private String max_houry_error_message;
+
+    @SerializedName("houry_fare_desc")
+    @Expose
+    private String houry_fare_desc;
+
+
+    @SerializedName("image_detail_banner")
+    @Expose
+    private String image_detail_banner;
+
+    @SerializedName("image_detail_banner_hourly")
+    @Expose
+    private String image_detail_banner_hourly;
+
+    @SerializedName("image_houry")
+    @Expose
+    private String image_houry;
+
+    @SerializedName("popup_heading_top")
+    @Expose
+    private String popup_heading_top;
+
+    @SerializedName("popup_heading_top_houry")
+    @Expose
+    private String popup_heading_top_houry;
+
+    @SerializedName("popup_heading_buttom")
+    @Expose
+    private String popup_heading_buttom;
+
+    @SerializedName("popup_heading_buttom_houry")
+    @Expose
+    private String popup_heading_buttom_houry;
+
+    @SerializedName("region_detail")
+    @Expose
+    private List<RegionDetail> region_detail;
+
+    private Integer slot_matched;
+    private String slot_hour;
+    private String slot_fare;
+
+
+    public String getImage_detail_banner() {
+        return image_detail_banner;
+    }
+
+    public void setImage_detail_banner(String image_detail_banner) {
+        this.image_detail_banner = image_detail_banner;
+    }
+
+    public String getImage_detail_banner_hourly() {
+        return image_detail_banner_hourly;
+    }
+
+    public void setImage_detail_banner_hourly(String image_detail_banner_hourly) {
+        this.image_detail_banner_hourly = image_detail_banner_hourly;
+    }
+
+    public String getImage_houry() {
+        return image_houry;
+    }
+
+    public void setImage_houry(String image_houry) {
+        this.image_houry = image_houry;
+    }
+
+    public String getPopup_heading_top() {
+        return popup_heading_top;
+    }
+
+    public void setPopup_heading_top(String popup_heading_top) {
+        this.popup_heading_top = popup_heading_top;
+    }
+
+    public String getPopup_heading_top_houry() {
+        return popup_heading_top_houry;
+    }
+
+    public void setPopup_heading_top_houry(String popup_heading_top_houry) {
+        this.popup_heading_top_houry = popup_heading_top_houry;
+    }
+
+    public String getPopup_heading_buttom() {
+        return popup_heading_buttom;
+    }
+
+    public void setPopup_heading_buttom(String popup_heading_buttom) {
+        this.popup_heading_buttom = popup_heading_buttom;
+    }
+
+    public String getPopup_heading_buttom_houry() {
+        return popup_heading_buttom_houry;
+    }
+
+    public void setPopup_heading_buttom_houry(String popup_heading_buttom_houry) {
+        this.popup_heading_buttom_houry = popup_heading_buttom_houry;
+    }
+
+    public List<RegionDetail> getRegion_detail() {
+        return region_detail;
+    }
+
+    public void setRegion_detail(List<RegionDetail> region_detail) {
+        this.region_detail = region_detail;
+    }
+
+    public String getSlot_fare() {
+        return slot_fare;
+    }
+
+    public void setSlot_fare(String slot_fare) {
+        this.slot_fare = slot_fare;
+    }
+
+    public String getSlot_hour() {
+        return slot_hour;
+    }
+
+    public void setSlot_hour(String slot_hour) {
+        this.slot_hour = slot_hour;
+    }
+
+    public String getMax_houry_error_message() {
+        return max_houry_error_message;
+    }
+
+    public void setMax_houry_error_message(String max_houry_error_message) {
+        this.max_houry_error_message = max_houry_error_message;
+    }
+
+    public String getHoury_fare_text() {
+        return houry_fare_text;
+    }
+
+    public void setHoury_fare_text(String houry_fare_text) {
+        this.houry_fare_text = houry_fare_text;
+    }
+
+
+    public String getHoury_fare_desc() {
+        return houry_fare_desc;
+    }
+
+    public void setHoury_fare_desc(String houry_fare_desc) {
+        this.houry_fare_desc = houry_fare_desc;
+    }
+
+    public Integer getSlot_matched() {
+        return slot_matched;
+    }
+
+    public void setSlot_matched(Integer slot_matched) {
+        this.slot_matched = slot_matched;
+    }
+
+    public boolean isBusy() {
+        return busy;
+    }
+
     public int getPromo_applied() {
         return promo_applied;
     }
@@ -117,6 +288,34 @@ public class Region {
 
     private boolean isSelected = false;
     private boolean busy = false;
+    private boolean isHourly = false;
+
+    private int hourlyPos = 0;
+    private int isIncreaseDec = -1;
+
+    public int getIsIncreaseDec() {
+        return isIncreaseDec;
+    }
+
+    public void setIsIncreaseDec(int isIncreaseDec) {
+        this.isIncreaseDec = isIncreaseDec;
+    }
+
+    public int getHourlyPos() {
+        return hourlyPos;
+    }
+
+    public void setHourlyPos(int hourlyPos) {
+        this.hourlyPos = hourlyPos;
+    }
+
+    public boolean isHourly() {
+        return isHourly;
+    }
+
+    public void setHourly(boolean hourly) {
+        isHourly = hourly;
+    }
 
     public boolean getBusy() {
         return busy;

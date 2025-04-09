@@ -1494,6 +1494,15 @@
     <string name="no_current_notification">ليس هناك إخطارات حالية</string>
     <string name="read_more">اقرأ المزيد</string>
     <string name="read_less">اقرأ أقل</string>
+	<string name="driver_provided_by">السائق مقدم من:</string>
+    <string name="taxi_company">اسم شركة الأجرة:</string>
+    <string name="license_no">رقم الترخيص:</string>
+    <string name="company_rating">تقييم شركة الأجرة:</string>
+    <string name="dash">--</string>
+    <string name="verified">تم التحقق</string>
+	<string name="hourly_ride">Hourly</string>
+    <string name="reserverd_time">Reserved Time</string>
+     <string name="extra_time">Extra Time</string>
 
 </resources>
 

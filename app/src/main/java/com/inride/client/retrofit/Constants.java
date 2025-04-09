@@ -3,11 +3,11 @@ package com.inride.client.retrofit;
 public class Constants {
      //public static   String BASE_URL = "https://engagement.inridenow.com/";
     // public static   String BASE_URL = "http://40.172.15.150/";
-    public static String BASE_URL = "http://16.24.164.65:5013/";
-    public static String BASE_URL_DEFAULT = "http://16.24.164.65:5013/";
-    public static String BASE_URL1 = "http://16.24.164.65:5013/";
-    public static String BASE_URL2 = "http://16.24.164.65:5013/";
-    public static String BASE_URL3 = "http://16.24.164.65:5013/";
+    public static String BASE_URL = "http://40.172.67.106:5013/";
+    public static String BASE_URL_DEFAULT = "http://40.172.67.106:5013/";
+    public static String BASE_URL1 = "http://40.172.67.106:5013/";
+    public static String BASE_URL2 = "http://40.172.67.106:5013/";
+    public static String BASE_URL3 = "http://40.172.67.106:5013/";
 
     // public static final  String BASE_URL = "https://dev-engagement.qbglobal.co/";
     //public static final  String BASE_URL = "https://engagement.in-ride.com/";

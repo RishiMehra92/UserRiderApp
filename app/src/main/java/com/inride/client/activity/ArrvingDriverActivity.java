@@ -59,6 +59,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.cardview.widget.CardView;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
@@ -275,9 +276,14 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     TextView tvPaidWaitingTime;
     View vvPaidTimer;
 
+    TextView tvLblFreeTime,tvLblPaidTime;
+
     RelativeLayout relWaitingTime;
     TextView tvFreeWaitingTime;
     View vvFreeTimer;
+
+    CardView cardCompanyInfo;
+    TextView tvTaxiCompany,tvLicenseNo,tvCompanyRating;
 
 
     @Override
@@ -303,6 +309,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }
             }
         });
+        tvCompanyRating = findViewById(R.id.tvCompanyRating);
+        tvLicenseNo = findViewById(R.id.tvLicenseNo);
+        tvTaxiCompany = findViewById(R.id.tvTaxiCompany);
+        cardCompanyInfo = findViewById(R.id.cardCompanyInfo);
         txt_rideAddress = findViewById(R.id.txt_rideAddress);
         car_details_txt = findViewById(R.id.car_details_txt);
         btnPhoneEmergency = findViewById(R.id.btnPhoneEmergency);
@@ -315,6 +325,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         relPaidWaitingTime = findViewById(R.id.relPaidWaitingTime);
         tvPaidWaitingTime = findViewById(R.id.tvPaidWaitingTime);
         vvPaidTimer = findViewById(R.id.vvPaidTimer);
+        tvLblFreeTime = findViewById(R.id.tvLblFreeTime);
+        tvLblPaidTime = findViewById(R.id.tvLblPaidTime);
 
 
         relWaitingTime = findViewById(R.id.relWaitingTime);
@@ -1038,6 +1050,20 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             lastEngagementInfo  = gson.fromJson(Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA), new TypeToken<LastEngagementInfo>() {
             }.getType());
 
+            if( lastEngagementInfo.getDriverFleet() != null && lastEngagementInfo.getDriverFleet().getFleet_name() != null){
+                cardCompanyInfo.setVisibility(View.VISIBLE);
+                if(Preferences.get(mContext, Preferences.KEY_LANGUAGE).equalsIgnoreCase("en")){
+                    tvTaxiCompany.setText(lastEngagementInfo.getDriverFleet().getFleet_name());
+                }else{
+                    tvTaxiCompany.setText(lastEngagementInfo.getDriverFleet().getFleet_name_ar());
+                }
+
+                tvLicenseNo.setText(lastEngagementInfo.getDriverFleet().getCommercial_reg_no());
+                tvCompanyRating.setText(lastEngagementInfo.getDriverFleet().getCompany_rating());
+            }else{
+                cardCompanyInfo.setVisibility(View.GONE);
+            }
+
             if(lastEngagementInfo.getCustomer_ride_warning() != null && !lastEngagementInfo.getCustomer_ride_warning().equals("")){
                 relCustomerWarningMessage.setVisibility(View.VISIBLE);
                 tvCustomerWarning.setText(lastEngagementInfo.getCustomer_ride_warning());
@@ -1296,6 +1322,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
             else if (EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.getStatus()) {
 
+                Preferences.save(mContext, Preferences.RIDE_START_TIME, lastEngagementInfo.getRideStartTime());
+
                 relCustomerWarningMessage.setVisibility(View.VISIBLE);
                 vvCouponCode.setVisibility(View.VISIBLE);
 
@@ -1312,19 +1340,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 }else{
                     startShowingETA();
                 }
-                /*Intent i = new Intent(mContext, ForegroundLocationService.class);
-                i.putExtra("type","Started");
-                i.putExtra("driverName",driverName);
-                i.putExtra("driverETA",driverETA);
-                try{
-                    if(isMyServiceRunning(ForegroundLocationService.class)) {
-                        Log.e("SERVICESTART","ALREADY RUNNING");
-                    }else{
-                        context.startService(i);
-                    }
-                }catch (Exception e){
-                    e.printStackTrace();
-                }*/
+
+                relCustomerWarningMessage.setVisibility(View.GONE);
+                vvCouponCode.setVisibility(View.GONE);
+                if(lastEngagementInfo.getSlot_matched() != null && lastEngagementInfo.getSlot_matched() != 0){
+                    initiateHourlyTimer();
+                }
+
 
             } else if (EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus()) {
                 clearCancelHandler();
@@ -1361,8 +1383,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         handlerCancelRefresh.postDelayed(runnableCancelRefresh, 1000);
     }
 
+
     long elapsedTime = 0;
     public void checkCancelRequestTimer(LastEngagementInfo lastEngagementInfo) {
+        tvLblPaidTime.setText(mContext.getString(R.string.paid_time));
+        tvLblFreeTime.setText(mContext.getString(R.string.free_time));
         String currentDateandTime = Utils.getCurrentTime();
 
         String time1 = Utils.parseDateToyyyMMdd(Preferences.get(mContext, Preferences.RIDE_ARRIVED_TIME));
@@ -1427,6 +1452,88 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             Preferences.save(mContext, Preferences.RIDE_ARRIVED_TIME, "");
             handlerCancelRefresh.removeCallbacks(runnableCancelRefresh);
             handlerCancelRefresh = null;
+        }
+    }
+
+
+    Handler handlerHourly;
+    Runnable runnableHourly;
+
+    public void initiateHourlyTimer() {
+        handlerHourly = new Handler();
+        runnableHourly = new Runnable() {
+            @Override
+            public void run() {
+                if (handlerHourly != null) {
+                    handlerHourly.postDelayed(runnableHourly, 1000);
+                    checkHourlyTimer();
+                }
+            }
+        };
+
+        handlerHourly.postDelayed(runnableHourly, 1000);
+    }
+
+
+    long elapsedTimeHourly = 0;
+    public void checkHourlyTimer() {
+        tvLblPaidTime.setText(mContext.getString(R.string.extra_time));
+        tvLblFreeTime.setText(mContext.getString(R.string.reserverd_time));
+
+        String currentDateandTime = Utils.getCurrentTime();
+
+        String time1 = Utils.parseDateToyyyMMdd(Preferences.get(mContext, Preferences.RIDE_START_TIME));
+        String time2 = currentDateandTime;
+        int mTimeSec = (int) (lastEngagementInfo.getSlot_hour() * 60);
+
+        long minute3ToMill = mTimeSec * 60 * 1000;
+        long totalTimeInMills = Utils.getTimeDifferenceInMillis(time1, time2);
+        long finalRemainingTime = totalTimeInMills - minute3ToMill;
+        Log.e("TimingCalculation=1=", time2 + "");
+        Log.e("TimingCalculation=2==", time1 + "");
+        Log.e("TimingCalculation=3==", finalRemainingTime + "");
+
+
+        if (finalRemainingTime > 0) {
+            // For displaying paid time
+            elapsedTimeHourly = finalRemainingTime;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+
+                    elapsedTimeHourly += 1000; // Increase by 1 second
+                    long seconds = elapsedTimeHourly / 1000;
+                    long minutes = seconds / 60;
+                    seconds = seconds % 60;
+                    tvPaidWaitingTime.setText(String.format("%02d:%02d", minutes, seconds));
+
+                    relWaitingTime.setVisibility(View.GONE);
+                    vvFreeTimer.setVisibility(View.GONE);
+                    vvPaidTimer.setVisibility(View.VISIBLE);
+                    relPaidWaitingTime.setVisibility(View.VISIBLE);
+                }
+            });
+        } else {
+            // For displaying free time
+            relWaitingTime.setVisibility(View.VISIBLE);
+            vvFreeTimer.setVisibility(View.VISIBLE);
+            vvPaidTimer.setVisibility(View.GONE);
+            relPaidWaitingTime.setVisibility(View.GONE);
+
+            long millisUntilFinished = DateOperations.getTimeDifference(Preferences.get(mContext, Preferences.RIDE_ARRIVED_5_MINTIME), currentDateandTime);
+            //long timeDiffInSec = timeDiff / 1000;
+
+            String text = String.format(Locale.getDefault(), "%02d:%02d",
+                    TimeUnit.MILLISECONDS.toMinutes(millisUntilFinished) % 60,
+                    TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) % 60);
+
+            tvFreeWaitingTime.setText(text);
+            if (text.equals("00.00")) {
+                relPaidWaitingTime.setVisibility(View.VISIBLE);
+                relWaitingTime.setVisibility(View.GONE);
+                vvFreeTimer.setVisibility(View.GONE);
+                vvPaidTimer.setVisibility(View.VISIBLE);
+            }
         }
     }
 

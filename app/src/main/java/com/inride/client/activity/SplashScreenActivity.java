@@ -761,8 +761,10 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                         Preferences.save(mContext, Preferences.KEY_INVITE_MESSAGE, response.body().getData().getInvite_message());
 
                                         String google_key = response.body().getData().getGoogleKey();
-
                                         Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY, google_key);
+
+                                        int is_houry_ride_enabled = response.body().getData().getIs_houry_ride_enabled();
+                                        Preferences.saveInt(mContext, Preferences.KEY_IS_HOURLY_RIDE, is_houry_ride_enabled);
 
 
                                         Preferences.save(mContext, Preferences.KEY_PAYOUT_NOTE, response.body().getData().getPayout_note());

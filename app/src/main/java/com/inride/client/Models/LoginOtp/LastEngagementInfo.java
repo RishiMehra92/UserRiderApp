@@ -111,6 +111,11 @@ public class LastEngagementInfo {
     @SerializedName("fare_details")
     @Expose
     private FareDetails fareDetails;
+
+    @SerializedName("driver_fleet")
+    @Expose
+    private DriverFleet driverFleet;
+
     @SerializedName("coupon")
     @Expose
     private String coupon;
@@ -256,6 +261,32 @@ public class LastEngagementInfo {
     @Expose
     private String encrypted;
 
+
+
+    @SerializedName("slot_matched")
+    @Expose
+    private Integer slot_matched;
+
+    @SerializedName("slot_hour")
+    @Expose
+    private Double slot_hour;
+
+    public Integer getSlot_matched() {
+        return slot_matched;
+    }
+
+    public void setSlot_matched(Integer slot_matched) {
+        this.slot_matched = slot_matched;
+    }
+
+    public Double getSlot_hour() {
+        return slot_hour;
+    }
+
+    public void setSlot_hour(Double slot_hour) {
+        this.slot_hour = slot_hour;
+    }
+
     public String getArrived_at() {
         return arrived_at;
     }
@@ -274,6 +305,14 @@ public class LastEngagementInfo {
 
     public String getCustomer_ride_warning() {
         return customer_ride_warning;
+    }
+
+    public DriverFleet getDriverFleet() {
+        return driverFleet;
+    }
+
+    public void setDriverFleet(DriverFleet driverFleet) {
+        this.driverFleet = driverFleet;
     }
 
     public void setCustomer_ride_warning(String customer_ride_warning) {

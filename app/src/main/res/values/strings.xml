@@ -1656,4 +1656,14 @@
     <string name="no_current_notification">No Current Notifications</string>
     <string name="read_less">Read Less</string>
     <string name="read_more">Read More</string>
+	<string name="driver_provided_by">Driver Provided By</string>
+    <string name="taxi_company">Taxi Company Name:</string>
+    <string name="license_no">License No:</string>
+    <string name="company_rating">Company Rating:</string>
+    <string name="dash">--</string>
+    <string name="verified">Verified</string>
+    <string name="hourly_ride">Hourly Ride</string>
+    <string name="reserverd_time">Reserved Time</string>
+    <string name="extra_time">Extra Time</string>
+
 </resources>

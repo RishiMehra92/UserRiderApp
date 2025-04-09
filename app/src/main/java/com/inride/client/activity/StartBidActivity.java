@@ -185,6 +185,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     ProgressBar progressChangeStatus;
     String mainFare = "";
     String bidding_structure = "";
+    int slot_matched = -1;
+    String slot_hour;
 
 
     @Override
@@ -361,6 +363,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             driverEta = getIntent().getStringExtra("driver_eta_time");
             mainFare = getIntent().getStringExtra("mainFare");
             promo_to_apply =  getIntent().getStringExtra("promo_to_apply");
+            slot_matched =  getIntent().getIntExtra("slot_matched",-1);
+            slot_hour =  getIntent().getStringExtra("slot_hour");
             if(getIntent().getStringExtra("promo_applied") != null){
                 promo_applied =  getIntent().getStringExtra("promo_applied");
             }
@@ -505,6 +509,10 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 params.put("region_id", region_id + "");
                 params.put("customer_vat", customer_vat + "");
                 params.put("session_id", sessionId + "");
+                if(slot_hour != null && !slot_hour.equalsIgnoreCase("")){
+                    params.put("slot_matched", slot_matched + "");
+                    params.put("slot_hour", slot_hour + "");
+                }
                 params.put("fare", enteredAmount + "");
                 params.put("customer_base_fare", mainFare + "");
                 params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");

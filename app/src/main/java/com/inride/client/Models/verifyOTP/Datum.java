@@ -190,6 +190,18 @@ public class Datum {
     @Expose
     private PromoSetting promo_code_setting;
 
+    @SerializedName("is_houry_ride_enabled")
+    @Expose
+    private int is_houry_ride_enabled = 1;
+
+
+    public int getIs_houry_ride_enabled() {
+        return is_houry_ride_enabled;
+    }
+
+    public void setIs_houry_ride_enabled(int is_houry_ride_enabled) {
+        this.is_houry_ride_enabled = is_houry_ride_enabled;
+    }
 
     public int getMin_payout_amount() {
         return min_payout_amount;

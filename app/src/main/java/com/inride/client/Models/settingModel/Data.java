@@ -35,6 +35,19 @@ public class Data {
     @Expose
     private List<RegionImage> regionImages;
 
+    @SerializedName("city_hourly_rate_list")
+    @Expose
+    private List<CityHourlyRate> cityHourlyRateList;
+
+
+    public List<CityHourlyRate> getCityHourlyRateList() {
+        return cityHourlyRateList;
+    }
+
+    public void setCityHourlyRateList(List<CityHourlyRate> cityHourlyRateList) {
+        this.cityHourlyRateList = cityHourlyRateList;
+    }
+
     public String getSharingUrl() {
         return sharingUrl;
     }

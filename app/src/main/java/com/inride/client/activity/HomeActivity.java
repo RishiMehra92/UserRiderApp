@@ -153,7 +153,9 @@ import com.inride.client.Models.regionfare.Driver;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.searchSelf.SelfServerSearchModel;
+import com.inride.client.Models.settingModel.CityHourlyRate;
 import com.inride.client.Models.settingModel.Data;
+import com.inride.client.Models.settingModel.HourlyRate;
 import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.Models.settingModel.SideMenu;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
@@ -298,6 +300,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RelativeLayout rlAddressDest;
     String scheduleDateTime = "";
     String scheduleDateTimeFormate = "";
+    LinearLayout ll_hourly_ride;
+    LinearLayout ll_hourly_back;
 
     TextView buttonScheduleTime;
     TextView txt_newScheduleView, txt_scheduleTimeView,txtfindDriverScheduleTime;
@@ -346,6 +350,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private ArrayList<com.inride.client.Models.regionfare.Region> Oldregions = new ArrayList<>();
     private ArrayList<com.inride.client.Models.regionfare.Region> regions = new ArrayList<>();
     private ArrayList<com.inride.client.Models.regionfare.Region> Secondregions = new ArrayList<>();
+
+
+    private ArrayList<CityHourlyRate> regionHourlyRate = new ArrayList<>();
+
+
+
     ConstraintLayout slidingLayoutConfirm,slidingLayoutBottomConfirm;
     BottomSheetBehavior behaviorConfirm;
     boolean isupDonw = false;
@@ -764,6 +774,87 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         rr_backimg_driver = findViewById(R.id.rr_backimg_driver);
         txt_ride_left_driver = findViewById(R.id.txt_ride_left_driver);
         img_back_driver = findViewById(R.id.img_back_driver);
+        ll_hourly_ride = findViewById(R.id.ll_hourly_ride);
+        ll_hourly_back = findViewById(R.id.ll_hourly_back);
+        if(Preferences.getInt(mContext,Preferences.KEY_IS_HOURLY_RIDE) == 1){
+            ll_hourly_ride.setVisibility(View.VISIBLE);
+        }else{
+            ll_hourly_ride.setVisibility(View.GONE);
+        }
+
+        ll_hourly_back.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                checkPromoAppliedStrip();
+                callApiGetRegionFare();
+
+                ll_hourly_back.setVisibility(View.GONE);
+                ll_hourly_ride.setVisibility(View.VISIBLE);
+                ll_finddriver_scheduleride.setVisibility(View.VISIBLE);
+
+                if(regions != null){
+                    for(int i=0;i<regions.size();i++){
+                        regions.get(i).setHourly(false);
+                    }
+                }
+
+                if(Oldregions != null){
+                    for(int i=0;i<Oldregions.size();i++){
+                        Oldregions.get(i).setHourly(false);
+                    }
+                }
+
+                if(Secondregions != null){
+                    for(int i=0;i<Secondregions.size();i++){
+                        Secondregions.get(i).setHourly(false);
+                    }
+                }
+
+                vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                vehiclesRegionAdapter.notifyDataSetChanged();
+
+            }
+        });
+
+
+        ll_hourly_ride.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(swipe_layout.getVisibility() == View.VISIBLE){
+                    swipe_layout_driver.setVisibility(View.GONE);
+                    llCashBackDriver.setVisibility(View.GONE);
+                }
+                relPromoCodeView.setVisibility(View.GONE);
+
+                if(vehiclesRegionAdapter != null){
+                    ll_hourly_back.setVisibility(View.VISIBLE);
+                    ll_hourly_ride.setVisibility(View.GONE);
+                    ll_finddriver_scheduleride.setVisibility(View.GONE);
+                    if(regions != null){
+                        for(int i=0;i<regions.size();i++){
+                            regions.get(i).setHourly(true);
+                        }
+                    }
+
+                    if(Oldregions != null){
+                        for(int i=0;i<Oldregions.size();i++){
+                            Oldregions.get(i).setHourly(true);
+                        }
+                    }
+
+                    if(Secondregions != null){
+                        for(int i=0;i<Secondregions.size();i++){
+                            Secondregions.get(i).setHourly(true);
+                        }
+                    }
+
+                    vehiclesSecondRegionAdapter.notifyDataSetChanged();
+                    vehiclesRegionAdapter.notifyDataSetChanged();
+                }
+
+            }
+        });
 
         checkPromoAppliedStrip();
 
@@ -1272,9 +1363,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 //setConfirmPickupScreenOpen();
                 if (vehiclesRegionAdapter!=null){
 
+                    Log.e("Yaad","1");
                     //  if(vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta()==0 && vehiclesRegionAdapter.getSelectedRegion() != null){
                     if(vehiclesRegionAdapter.getSelectedRegion() != null) {
-
+                        Log.e("Yaad","2");
                         Integer  nearestDriverEta = vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta();
                         if (nearestDriverEta != null && nearestDriverEta.intValue() == 0) {
                             String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " " + getString(R.string.cars_busy);
@@ -1294,54 +1386,81 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                 if(Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE).equalsIgnoreCase("2")){
                                     if(walletBala >= farePrice){
-                                        callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
-                                                vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
-                                    }else{
-                                        double amountToBeAdd = farePrice - walletBala;
-                                        int mAmt = (int) Math.ceil(amountToBeAdd);
-                                        Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
-                                        in.putExtra("amountAdd",mAmt+"");
 
-                                        in.putExtra("rideDistance",vehiclesRegionAdapter.getSelectedRegion().getRideDistance()+"");
-                                        in.putExtra("sourceLatitude",sourceLatitude+"");
-                                        in.putExtra("sourceLongitude",sourceLongitude+"");
-                                        in.putExtra("destinationLatitude",destinationLatitude+"");
-                                        in.putExtra("destinationLongitude",destinationLongitude+"");
-                                        in.putExtra("regionId",vehiclesRegionAdapter.getSelectedRegion().getRegionId()+"");
-                                        in.putExtra("vehicleTax",vehiclesRegionAdapter.getSelectedRegion().getVehicleTax()+"");
-                                        in.putExtra("customerBaseFare",vehiclesRegionAdapter.getSelectedRegion().getFare()+"");
-                                        in.putExtra("fare",vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare()+"");
-                                        in.putExtra("biddingStructure",vehiclesRegionAdapter.getSelectedRegion().getBidding_structure()+"");
-                                         in.putExtra("nearestDriverEta",mAmt+"");
-                                        in.putExtra("maxFare",vehiclesRegionAdapter.getSelectedRegion().getMaxFare()+"");
-                                        in.putExtra("minFare",vehiclesRegionAdapter.getSelectedRegion().getMinFare()+"");
-                                        in.putExtra("mCurrency",mCurrency+"");
-                                        in.putExtra("fareInterval",vehiclesRegionAdapter.getSelectedRegion().getFareInterval()+"");
-                                        in.putExtra("appliedPromo",appliedPromo);
+                                        Log.e("Yaad","Hourly=="+vehiclesRegionAdapter.getSelectedRegion().isHourly());
 
-                                        startActivity(in);
+                                        if(vehiclesRegionAdapter.getSelectedRegion().isHourly()){
+                                            callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(),buttonConfirmRequest);
+                                        }else{
+                                            callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
+                                                    vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
+                                        }
+                                     }else{
+                                        Log.e("Yaad","Hourly22=="+vehiclesRegionAdapter.getSelectedRegion().isHourly());
+
+                                        if(vehiclesRegionAdapter.getSelectedRegion().isHourly()){
+                                            callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(),buttonConfirmRequest);
+                                        }else{
+                                            double amountToBeAdd = farePrice - walletBala;
+                                            int mAmt = (int) Math.ceil(amountToBeAdd);
+                                            Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
+                                            in.putExtra("amountAdd",mAmt+"");
+
+                                            in.putExtra("rideDistance",vehiclesRegionAdapter.getSelectedRegion().getRideDistance()+"");
+                                            in.putExtra("sourceLatitude",sourceLatitude+"");
+                                            in.putExtra("sourceLongitude",sourceLongitude+"");
+                                            in.putExtra("destinationLatitude",destinationLatitude+"");
+                                            in.putExtra("destinationLongitude",destinationLongitude+"");
+                                            in.putExtra("regionId",vehiclesRegionAdapter.getSelectedRegion().getRegionId()+"");
+                                            in.putExtra("vehicleTax",vehiclesRegionAdapter.getSelectedRegion().getVehicleTax()+"");
+                                            in.putExtra("customerBaseFare",vehiclesRegionAdapter.getSelectedRegion().getFare()+"");
+                                            in.putExtra("fare",vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare()+"");
+                                            in.putExtra("biddingStructure",vehiclesRegionAdapter.getSelectedRegion().getBidding_structure()+"");
+                                            in.putExtra("nearestDriverEta",mAmt+"");
+                                            in.putExtra("maxFare",vehiclesRegionAdapter.getSelectedRegion().getMaxFare()+"");
+                                            in.putExtra("minFare",vehiclesRegionAdapter.getSelectedRegion().getMinFare()+"");
+
+                                            in.putExtra("slot_matched",vehiclesRegionAdapter.getSelectedRegion().getMinFare()+"");
+                                            in.putExtra("slot_hour",vehiclesRegionAdapter.getSelectedRegion().getMinFare()+"");
+
+                                            in.putExtra("mCurrency",mCurrency+"");
+                                            in.putExtra("fareInterval",vehiclesRegionAdapter.getSelectedRegion().getFareInterval()+"");
+                                            in.putExtra("appliedPromo",appliedPromo);
+
+                                            startActivity(in);
+                                        }
                                     }
                                 }else{
-                                    callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
-                                            vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
+                                    if(vehiclesRegionAdapter.getSelectedRegion().isHourly()){
+                                        callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(),buttonConfirmRequest);
+                                    }else {
+                                        callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
+                                                vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(), buttonConfirmRequest);
+                                    }
                                 }
-
-                            }else{
-                                isOfferFareShow = true;
-                                gofromfindDriver = 1;
-                                llNoRegionFound.setVisibility(View.GONE);
-                                Gson gson = new Gson();
-                                String selectedRegionData = gson.toJson(vehiclesRegionAdapter.getSelectedRegion());
-                                Intent i = new Intent(mContext,OfferYourFareActivity.class);
-                                i.putExtra("latitude", sourceLatitude);
-                                i.putExtra("longitude", sourceLongitude );
-                                i.putExtra("op_drop_latitude", destinationLatitude);
-                                i.putExtra("op_drop_longitude", destinationLongitude);
-                                i.putExtra("currency", mCurrency);
-                                i.putExtra("selectedRegionData", selectedRegionData);
-                                startActivityForResult(i,1001);
                             }
+                            else{
+                                Log.e("Yaad","Hourly33=="+vehiclesRegionAdapter.getSelectedRegion().isHourly());
 
+
+                                if(vehiclesRegionAdapter.getSelectedRegion().isHourly()){
+                                    callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(),buttonConfirmRequest);
+                                }else{
+                                    isOfferFareShow = true;
+                                    gofromfindDriver = 1;
+                                    llNoRegionFound.setVisibility(View.GONE);
+                                    Gson gson = new Gson();
+                                    String selectedRegionData = gson.toJson(vehiclesRegionAdapter.getSelectedRegion());
+                                    Intent i = new Intent(mContext,OfferYourFareActivity.class);
+                                    i.putExtra("latitude", sourceLatitude);
+                                    i.putExtra("longitude", sourceLongitude );
+                                    i.putExtra("op_drop_latitude", destinationLatitude);
+                                    i.putExtra("op_drop_longitude", destinationLongitude);
+                                    i.putExtra("currency", mCurrency);
+                                    i.putExtra("selectedRegionData", selectedRegionData);
+                                    startActivityForResult(i,1001);
+                                }
+                            }
                         }
                     }else{
 
@@ -2770,6 +2889,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             txtfindDriverScheduleTime.setVisibility(View.GONE);
         }
 
+        if(Preferences.getInt(mContext,Preferences.KEY_IS_HOURLY_RIDE) == 1){
+            ll_hourly_ride.setVisibility(View.VISIBLE);
+        }else{
+            ll_hourly_ride.setVisibility(View.GONE);
+        }
+
+
+        ll_hourly_back.setVisibility(View.GONE);
+        ll_finddriver_scheduleride.setVisibility(View.VISIBLE);
         regions.clear();
         Oldregions.clear();
         Secondregions.clear();
@@ -3633,15 +3761,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 }
                                 Preferences.save(mContext,Preferences.CURRENCY,response.body().getData().getCityData().getCurrency());
                                 Preferences.save(mContext,Preferences.SharingUrl,response.body().getData().getSharingUrl());
+
                                 Gson gson = new Gson();
                                 String bidMessage = gson.toJson(response.body().getData().getBiddingText());
                                 Preferences.save(mContext,Preferences.BID_MESAGE, bidMessage);
                                 String cancellationReason = gson.toJson(response.body().getData().getCancellation());
-
-
-
-
                                 Preferences.save(mContext,Preferences.CANCELATION_REASON, cancellationReason);
+
+
+                                regionHourlyRate = (ArrayList<CityHourlyRate>) response.body().getData().getCityHourlyRateList();
+                                Gson gsonList = new GsonBuilder().create();
+                                String hourlyRateList = gsonList.toJson(response.body().getData().getCityHourlyRateList());
+                                Preferences.save(mContext,Preferences.HOURLY_LIST, hourlyRateList);
+
 
                                 if(response.body().getData().getCityData() != null){
                                     Preferences.save(mContext, Preferences.CusetomerSupportNumber,response.body().getData().getCityData().getCustomer_support_number());
@@ -5108,7 +5240,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         Log.w("IMRAN", "callApiWhereToNearMe");
         mMap.clear();
         clearCustomerMarkers();
-        Log.e("Marker-", "CAll-1");
 
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -5244,8 +5375,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private void callApiWhereToDriverLookUpLoop() {
         //mMap.clear();
         clearCustomerMarkers();
-        Log.e("Marker-", "CAll-2");
-        if (MyApplication.getInstance().isOnline()) {
+         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
@@ -5421,11 +5551,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onFailure(Call<DriverLookUpModel> call, Throwable t) {
                         Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                        Log.e("AithFailure","500");
                         t.printStackTrace();
-                        if (!isDialodShow()){
-                            somethingWentWrongDialog();
-                        }
-
                     }
                 });
             } catch (Exception e) {
@@ -5519,6 +5646,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         if (response.body().getCashback().getTitle() != null) {
                                             swipe_layout_driver.setVisibility(View.VISIBLE);
                                             llCashBackDriver.setVisibility(View.VISIBLE);
+
                                             txt_cashbackTitle_driver.setText(response.body().getCashback().getTitle());
                                             txt_description_driver.setText(response.body().getCashback().getSubDesc());
 
@@ -5568,7 +5696,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     }
 
                                                     if (regId == id) {
-
                                                         regions.get(i).setSelected(isOldSelected);
                                                         regions.get(i).setRideTime(rideTime);
                                                         regions.get(i).setMaxPeople(maxppl);
@@ -5694,10 +5821,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 }
                                             }
 
-                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
+                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,getSupportFragmentManager(),
                                                     Secondregions,
                                                     response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
-                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
+                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,getSupportFragmentManager(),
                                                     regions,
                                                     response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter,isScheduleON);
 
@@ -6020,10 +6147,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 }
                                             }
 
-                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
+                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,getSupportFragmentManager(),
                                                     Secondregions,
                                                     response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
-                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
+                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,getSupportFragmentManager(),
                                                     regions,
                                                     response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter,isScheduleON);
 
@@ -6381,10 +6508,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
                                     cancelFindDriverETATime();
                                 } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                    if (!isDialodShow()) {
-                                        somethingWentWrongDialog();
-                                    }
-
+                                    Log.e("AUTHFAIL","500");
                                 }
                             } catch (Exception e) {
                                 e.printStackTrace();
@@ -6640,11 +6764,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             }
 
 
-                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,
+                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,getSupportFragmentManager(),
                                                     regions,
                                                     response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
 
-                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,
+                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,getSupportFragmentManager(),
                                                     regions,
                                                     response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter,isScheduleON);
 
@@ -7245,7 +7369,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             updateDriverMarker();
 
         }
-
     }
 
     private void checkPromoAppliedStrip(){
@@ -8219,6 +8342,138 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
+
+
+    private void callApiStartBidHourly(Region mRegionObj,TextView buttonConfirmRequest) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+                HashMap<String, String> params = new HashMap<>();
+                params.put("client_id", "EEBUOvQq7RRJBxJm");
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
+                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", mRegionObj.getRideDistance()+"");
+                params.put("latitude", sourceLatitude + "");
+                params.put("op_drop_latitude", destinationLatitude + "");
+                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                params.put("promo_to_apply", "-1");
+                params.put("promo_applied", "0");
+
+                    params.put("ride_time", "20");
+                params.put("op_drop_longitude", destinationLongitude + "");
+                params.put("longitude", sourceLongitude + "");
+                params.put("region_id", mRegionObj.getRegionId() + "");
+                params.put("customer_vat", mRegionObj.getVehicleTax() + "");
+                params.put("customer_base_fare", mRegionObj.getFare()+"");
+                params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
+                params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
+                params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");
+                if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
+                    params.put("bidding_structure", mRegionObj.getBidding_structure()+"");
+                }
+
+                params.put("fare", mRegionObj.getSlot_fare() + "");
+                params.put("slot_matched", mRegionObj.getSlot_matched() + "");
+                params.put("slot_hour", mRegionObj.getSlot_hour() + "");
+
+                new HomeUtil().putDefaultParams(params);
+                Log.i("FindADriver-Prams", "" + new JSONObject(params));
+
+                Call<JsonObject> resultCall = apiInterface.startBid(params);
+                resultCall.enqueue(new Callback<JsonObject>() {
+                    @Override
+                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+
+
+                        try {
+                            JSONObject jObj = new JSONObject(response.body().toString());
+                            if(jObj.getInt("flag") == 200){
+                                //dialogOffer.dismiss();
+                                JSONObject mJSonObj = jObj.getJSONObject("data");
+                                int   sessionId = mJSonObj.getInt("session_id");
+
+                                Intent i = new Intent(mContext,StartBidActivity.class);
+                                i.putExtra("isFromFindDriver", true);
+                                i.putExtra("sessionId", sessionId);
+                                i.putExtra("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                                i.putExtra("ride_distance", mRegionObj.getRideDistance()+"");
+                                i.putExtra("latitude", sourceLatitude);
+                                i.putExtra("op_drop_latitude", destinationLatitude);
+                                i.putExtra("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                                i.putExtra("ride_time", mRegionObj.getRideTime()+"");
+                                i.putExtra("driver_eta_time", mRegionObj.getNearestDriverEta()+"");
+                                i.putExtra("op_drop_longitude", destinationLongitude);
+                                i.putExtra("longitude", sourceLongitude );
+                                i.putExtra("maxFare", ((double) mRegionObj.getMaxFare()) );
+                                i.putExtra("minFare", ((double) mRegionObj.getMinFare()) );
+                                i.putExtra("enteredAmount", Double.parseDouble(mRegionObj.getSlot_fare()) );
+                                i.putExtra("slot_matched", mRegionObj.getSlot_matched() );
+                                i.putExtra("slot_hour", mRegionObj.getSlot_hour() );
+
+                                i.putExtra("fare_interval", mRegionObj.getFareInterval() );
+                                i.putExtra("mainFare", mRegionObj.getFare()+"" );
+                                i.putExtra("currency", mCurrency);
+                                i.putExtra("region_id", mRegionObj.getRegionId());
+                                i.putExtra("promo_to_apply", "-1");
+                                i.putExtra("promo_applied", "0");
+
+                                if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
+                                    i.putExtra("bidding_structure", mRegionObj.getBidding_structure());
+                                }
+
+                                startActivity(i);
+                                // finish();
+                                // bottomSheetDialog.dismiss();
+
+                            }else if (jObj.getInt("flag") == 426) {
+                                buttonConfirmRequest.setVisibility(View.VISIBLE);
+                                Intent in = new Intent();
+                                in.putExtra("msg",jObj.getString("message")+"");
+                                setResult(1001,in);
+                                //   finish();
+                                //lowWalletDialog(jObj.getString("message"));
+                            }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+
+                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                            }
+                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                buttonConfirmRequest.setVisibility(View.VISIBLE);
+                                if (!isDialodShow()){
+                                    somethingWentWrongDialog();
+                                }
+
+                            }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<JsonObject> call, Throwable t) {
+                        buttonConfirmRequest.setVisibility(View.VISIBLE);
+                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                        t.printStackTrace();
+                        if (!isDialodShow()){
+                            somethingWentWrongDialog();
+                        }
+
+                    }
+                });
+            } catch (Exception e) {
+                buttonConfirmRequest.setVisibility(View.VISIBLE);
+                e.printStackTrace();
+                if (!isDialodShow()){
+                    somethingWentWrongDialog();
+                }
+
+            }
+        }
+    }
+
 
     public void decryptedDataGetCurrentUserStatus(RideStatusResponse mDataResponse){
         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.getFlag()) {

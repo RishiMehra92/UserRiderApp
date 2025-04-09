@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
+    xmlns:card_view="http://schemas.android.com/apk/res-auto"
     android:id="@+id/requestFinalLayout"
     android:layout_below="@+id/relTop"
     android:layoutDirection="locale"
@@ -121,14 +122,6 @@
         app:layout_constraintBottom_toTopOf="@+id/contraLayoutAssigning"
         app:layout_constraintEnd_toEndOf="parent" />
 
-
-
-    <RelativeLayout
-        android:id="@+id/backgroundTransparent"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="visible"
-        android:background="#A1B8BAC6"/>
 
     <RelativeLayout
         android:id="@+id/relDriverFinishAnother"
@@ -250,7 +243,7 @@
                 <RelativeLayout
                     android:id="@+id/relCustomerWarningMessage"
                     android:layout_width="match_parent"
-                    android:visibility="visible"
+                    android:visibility="gone"
                     android:background="@drawable/warning_bg"
                     android:layout_height="wrap_content">
 
@@ -298,6 +291,7 @@
 
 
                     <TextView
+                        android:id="@+id/tvLblFreeTime"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="@dimen/_8sdp"
@@ -354,6 +348,7 @@
                     android:layout_height="wrap_content">
 
                     <TextView
+                        android:id="@+id/tvLblPaidTime"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="@dimen/_8sdp"
@@ -401,6 +396,12 @@
                     ></View>
 
 
+                <RelativeLayout
+                    android:id="@+id/backgroundTransparent"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#A1B8BAC6"
+                    android:visibility="visible" />
 
                 <RelativeLayout
                     android:layout_width="match_parent"
@@ -424,6 +425,7 @@
                        <RelativeLayout
                            android:id="@+id/relDriverInfor"
                                android:visibility="visible"
+
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:padding="10dp"
@@ -719,6 +721,201 @@
 
 
                                </LinearLayout>
+
+
+                               <androidx.cardview.widget.CardView
+                                   android:id="@+id/cardCompanyInfo"
+                                   android:layout_width="match_parent"
+                                   android:layout_height="wrap_content"
+                                    android:layout_below="@+id/llDriverImage"
+                                   android:layout_marginTop="@dimen/_10sdp"
+                                   android:layout_marginBottom="@dimen/_10sdp"
+                                   android:layout_gravity="center_horizontal|center_vertical"
+                                   android:layout_marginStart="10dp"
+                                   app:cardElevation="5dp"
+                                   android:layout_marginEnd="10dp"
+                                   app:cardCornerRadius="8dp"
+                                    card_view:cardBackgroundColor="@color/grey_light_new">
+
+
+                                   <LinearLayout
+                                       android:layout_width="match_parent"
+                                       android:layout_height="wrap_content"
+                                       android:padding="@dimen/_8sdp"
+                                       android:orientation="vertical">
+
+
+                                       <LinearLayout
+                                           android:layout_width="match_parent"
+                                           android:layout_height="wrap_content"
+                                            android:layout_marginStart="@dimen/_8sdp"
+                                           android:layout_marginEnd="@dimen/_8sdp"
+                                           android:orientation="horizontal">
+
+
+                                           <TextView
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:textColor="@color/black"
+                                               android:textSize="@dimen/_16sdp"
+                                               android:layout_weight="1"
+                                               android:layout_marginTop="@dimen/_7sdp"
+                                               android:fontFamily="@font/ubermovetextsemibold"
+                                               android:text="@string/driver_provided_by">
+
+                                           </TextView>
+
+                                           <RelativeLayout
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                                 >
+
+
+                                               <TextView
+                                                   android:layout_width="wrap_content"
+                                                   android:layout_height="wrap_content"
+                                                   android:textColor="@color/blue_new"
+                                                   android:textSize="@dimen/_10sdp"
+                                                   android:layout_marginTop="@dimen/_7sdp"
+                                                   android:paddingBottom="@dimen/_3sdp"
+                                                   android:paddingTop="@dimen/_3sdp"
+                                                   android:paddingStart="@dimen/_6sdp"
+                                                   android:paddingEnd="@dimen/_6sdp"
+                                                   android:background="@drawable/rounded_grey_verified"
+                                                   android:fontFamily="@font/ubermovetextsemibold"
+                                                   android:text="@string/verified">
+
+                                               </TextView>
+
+                                               <ImageView
+                                                   android:layout_width="@dimen/_15sdp"
+                                                   android:layout_height="@dimen/_15sdp"
+                                                   android:layout_marginStart="@dimen/_42sdp"
+                                                   android:layout_marginTop="@dimen/_1sdp"
+                                                   android:src="@drawable/ic_verified_blue"></ImageView>
+
+
+
+                                           </RelativeLayout>
+
+
+
+                                       </LinearLayout>
+
+
+                                       <LinearLayout
+                                           android:layout_width="match_parent"
+                                           android:layout_height="wrap_content"
+                                           android:layout_marginTop="@dimen/_5sdp"
+                                           android:layout_marginStart="@dimen/_8sdp"
+                                           android:layout_marginEnd="@dimen/_8sdp"
+                                           android:orientation="horizontal">
+
+
+                                           <TextView
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:textColor="@color/black"
+                                               android:textSize="@dimen/_12sdp"
+                                               android:fontFamily="@font/ubermovetextregular"
+                                               android:text="@string/taxi_company">
+
+                                           </TextView>
+
+
+                                           <TextView
+                                               android:id="@+id/tvTaxiCompany"
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:textColor="@color/black"
+                                               android:layout_marginStart="@dimen/_8sdp"
+                                               android:textSize="@dimen/_12sdp"
+                                               android:fontFamily="@font/ubermovetextregular"
+                                               android:text="@string/dash">
+
+                                           </TextView>
+
+                                       </LinearLayout>
+
+
+                                       <LinearLayout
+                                           android:layout_width="match_parent"
+                                           android:layout_height="wrap_content"
+                                           android:layout_marginTop="@dimen/_5sdp"
+                                           android:layout_marginStart="@dimen/_8sdp"
+                                           android:layout_marginEnd="@dimen/_8sdp"
+                                           android:orientation="horizontal">
+
+
+                                           <TextView
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:textColor="@color/black"
+                                               android:textSize="@dimen/_12sdp"
+                                               android:fontFamily="@font/ubermovetextregular"
+                                               android:text="@string/license_no">
+
+                                           </TextView>
+
+
+                                           <TextView
+                                               android:id="@+id/tvLicenseNo"
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:textColor="@color/black"
+                                               android:layout_marginStart="@dimen/_8sdp"
+                                               android:textSize="@dimen/_14sdp"
+                                               android:fontFamily="@font/ubermovetextregular"
+                                               android:text="@string/dash">
+
+                                           </TextView>
+
+                                       </LinearLayout>
+
+
+                                       <LinearLayout
+                                           android:layout_width="match_parent"
+                                           android:layout_height="wrap_content"
+                                           android:layout_marginTop="@dimen/_5sdp"
+                                           android:layout_marginStart="@dimen/_8sdp"
+                                           android:layout_marginEnd="@dimen/_8sdp"
+                                           android:orientation="horizontal">
+
+
+                                           <TextView
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:textColor="@color/black"
+                                               android:textSize="@dimen/_12sdp"
+                                               android:fontFamily="@font/ubermovetextregular"
+                                               android:text="@string/company_rating">
+
+                                           </TextView>
+
+
+                                           <TextView
+                                               android:id="@+id/tvCompanyRating"
+                                               android:layout_width="wrap_content"
+                                               android:layout_height="wrap_content"
+                                               android:textColor="@color/black"
+                                               android:layout_marginStart="@dimen/_8sdp"
+                                               android:textSize="@dimen/_14sdp"
+                                               android:fontFamily="@font/ubermovetextregular"
+                                               android:text="@string/dash">
+
+                                           </TextView>
+
+                                       </LinearLayout>
+
+                                   </LinearLayout>
+
+
+                               </androidx.cardview.widget.CardView>
+
+
+
+
+
                            </RelativeLayout>
 
 
@@ -773,6 +970,8 @@
                             </RelativeLayout>
 
 
+
+
                         <RelativeLayout
                                 android:id="@+id/rr_card_two"
                                 android:layout_below="@+id/relDriverInfor"
@@ -801,7 +1000,6 @@
                                     android:layout_marginStart="@dimen/_8sdp"
                                     android:layout_marginEnd="@dimen/_8sdp"
                                     android:layout_height="wrap_content"
-                                    android:layout_below="@+id/rr_card_two_looking"
                                     android:layout_marginTop="@dimen/_20sdp"
                                     android:visibility="visible">
 
@@ -1745,6 +1943,7 @@
         android:visibility="gone"
         app:behavior_peekHeight="0dp"
         app:behavior_hideable="true"
+
         android:maxHeight="@dimen/_305sdp"
         app:layout_behavior="@string/bottom_sheet_behavior"
         >

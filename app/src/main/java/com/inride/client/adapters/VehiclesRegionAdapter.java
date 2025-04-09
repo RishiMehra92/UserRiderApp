@@ -13,14 +13,23 @@ import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.common.reflect.TypeToken;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.inride.client.Models.regionfare.Region;
+import com.inride.client.Models.settingModel.CityHourlyRate;
 import com.inride.client.activity.HomeActivity;
+import com.inride.client.common.MyBottomSheetDialog;
+import com.inride.client.common.Preferences;
 import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 import com.inride.client.R;
 import com.inride.client.Utils.DiscountedFareTextView;
@@ -37,11 +46,16 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     Context mContext;
     String currency;
     boolean isScheduleON;
+    private int buttonClick = 0;
+    private FragmentManager fragmentManager;
+
+
     BottomSheetBehavior behaviorConfirm;
     VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter;
-    public VehiclesRegionAdapter(Context mContext, ArrayList<com.inride.client.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm
+    public VehiclesRegionAdapter(Context mContext,FragmentManager fragmentManager, ArrayList<com.inride.client.Models.regionfare.Region> regions, String currency , BottomSheetBehavior behaviorConfirm
             , ArrayList<com.inride.client.Models.regionfare.Region> Oldregions , ArrayList<com.inride.client.Models.regionfare.Region> Secondregions , VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter ,boolean isScheduleON) {
         this.regions = regions;
+        this.fragmentManager = fragmentManager;
         this.Oldregions = Oldregions;
         this.Secondregions = Secondregions;
         this.isScheduleON = isScheduleON;
@@ -96,8 +110,6 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     @Override
     public void onBindViewHolder(VehiclesRegionAdapter.ViewHolder holder, int position) {
 
-        Log.w("IMRAN", "QWQWWQWQWQW");
-
         com.inride.client.Models.regionfare.Region region;
 
         if (behaviorConfirm.getState() == BottomSheetBehavior.STATE_COLLAPSED) {
@@ -107,82 +119,210 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
         }
 
 
-        Picasso.get()
-                .load(region.getImages().getHistoryIcon())
-                .placeholder(R.drawable.ic_car_white)
-                .into(holder.imageViewTab);
+        if(region.isHourly()){
 
-        Picasso.get()
-                .load(region.getImages().getHistoryIcon())
-                .placeholder(R.drawable.ic_car_white)
-                .into(holder.imageViewTab_new);
+            holder.relative.setVisibility(View.GONE);
+            holder.relativeHourly.setVisibility(View.VISIBLE);
+            Picasso.get()
+                    .load(region.getImages().getHistoryIcon())
+                    .placeholder(R.drawable.ic_car_white)
+                    .into(holder.imageViewTabHourly);
 
-        holder.textViewVehicleName.setText(region.getRegionName());
-        holder.tvSeatsValue.setText(" "+region.getMaxPeople()+""+mContext.getString(R.string.seats));
+            Picasso.get()
+                    .load(region.getImages().getHistoryIcon())
+                    .placeholder(R.drawable.ic_car_white)
+                    .into(holder.imageViewTab_newHourly);
 
-        int fare = (int) Math.round(region.getFare());
-        if(region.getPromo_applied()!=0){
-            int promofare = (int) Math.round(region.getAfter_promo_fare());
-            holder.tvVehicleFareStrike.setVisibility(View.VISIBLE);
-            holder.tvVehicleFareStrike.setText(currency + " " + fare);
-            holder.tvVehicleFare.setText(currency + " " + promofare + "");
+            holder.textViewVehicleNameHourly.setText(region.getRegionName());
+            holder.tvSeatsValueHourly.setText(" "+region.getMaxPeople()+""+mContext.getString(R.string.seats));
 
-        }else{
-            holder.tvVehicleFareStrike.setVisibility(View.GONE);
-            holder.tvVehicleFare.setText(currency + " " + fare + "");
-        }
 
-        if (!isScheduleON) {
-            holder.imgTime.setVisibility(View.VISIBLE);
-            holder.tvETA.setVisibility(View.VISIBLE);
-            if (region.isSelected()) {
-                // if (!isScheduleON) {
-                holder.tvSeatsValue.setVisibility(View.VISIBLE);
-                holder.imgSeat.setVisibility(View.VISIBLE);
+
+            String finalFareString = checkHoursTimeDistance(regions.get(position));
+            holder.tvVehicleFareHourly.setText(finalFareString);
+
+            if(regions.get(position).getIsIncreaseDec() == 1){
+                holder.tvHourlyText.setText(region.getHoury_fare_desc());
+                holder.tvHourlyText.setTextColor(mContext.getColor(R.color.red));
+            }else if(regions.get(position).getIsIncreaseDec() == 2){
+                holder.tvHourlyText.setText(region.getMax_houry_error_message());
+                holder.tvHourlyText.setTextColor(mContext.getColor(R.color.red));
+            }else{
+                holder.tvHourlyText.setText(region.getHoury_fare_desc());
+                holder.tvHourlyText.setTextColor(mContext.getColor(R.color.black));
+            }
+
+            Double hourLyTime = checkTime(regions.get(position));
+
+            holder.tvTimeHourly.setText(convertHoursToMinutesIfBelowOne(hourLyTime));
+
+            if (!isScheduleON) {
+                holder.imgTimeHourly.setVisibility(View.VISIBLE);
+                holder.tvETAHourly.setVisibility(View.VISIBLE);
+                if (region.isSelected()) {
+                    // if (!isScheduleON) {
+                    holder.tvSeatsValueHourly.setVisibility(View.VISIBLE);
+                    holder.imgSeatHourly.setVisibility(View.VISIBLE);
+                    if (region.getBusy()) {
+                        holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected));
+                        holder.relative_Shedow.setVisibility(View.VISIBLE);
+                    } else {
+                        holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
+                        //}
+                    }
+
+                    Log.e("HEYYYY","INNNN");
+
+                    ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
+
+                }
+                else {
+                    // holder.tvSeatsValue.setVisibility(View.GONE);
+                    //  holder.imgSeat.setVisibility(View.GONE);
+                    holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
+                    holder.relative_Shedow.setVisibility(View.GONE);
+                }
                 if (region.getBusy()) {
-                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected));
-                    holder.relative_Shedow.setVisibility(View.VISIBLE);
-                } else {
-                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
-                    //}
+                    holder.tvSeatsValueHourly.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
+                    holder.tvVehicleFareHourly.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
+                    holder.textViewVehicleNameHourly.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
+                    //  holder.imgTime.setVisibility(View.GONE);
+                    holder.tvETAHourly.setText(mContext.getString(R.string.busy));
+                    holder.imgTimeHourly.setImageResource(R.drawable.ic_grey_time_new);
+                    //  holder.relative_Shedow.setVisibility(View.VISIBLE);
+                    holder.imgSeatHourly.setImageResource(R.drawable.ic_seat_new);
+                    //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
+                }
+                else {
+                    holder.imgTimeHourly.setVisibility(View.VISIBLE);
+                    holder.tvETAHourly.setVisibility(View.VISIBLE);
+                    holder.tvSeatsValueHourly.setTextColor(mContext.getResources().getColor(R.color.black));
+                    holder.tvVehicleFareHourly.setTextColor(mContext.getResources().getColor(R.color.black));
+                    holder.textViewVehicleNameHourly.setTextColor(mContext.getResources().getColor(R.color.black));
+
+
+                    holder.tvETAHourly.setText(region.getNearestDriverEta() + " " + mContext.getResources().getString(R.string.min));
+                    holder.relative_Shedow.setVisibility(View.GONE);
+                    // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
+                    if (region.isSelected()) {
+                        holder.relativeHourly.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
+                        holder.imgTimeHourly.setImageResource(R.drawable.ic_time_pink_new);
+                        holder.imgSeatHourly.setImageResource(R.drawable.ic_people_new);
+
+                    } else {
+                        holder.imgTimeHourly.setImageResource(R.drawable.ic_grey_time_new);
+                        holder.imgSeatHourly.setImageResource(R.drawable.ic_seat_new);
+                        holder.imageViewTabHourly.setVisibility(View.VISIBLE);
+                        holder.imageViewTab_newHourly.setVisibility(View.GONE);
+                        holder.relativeHourly.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg));
+                    }
                 }
 
-                Log.e("HEYYYY","INNNN");
+            }else{
+                holder.imgTimeHourly.setVisibility(View.GONE);
+                holder.tvETAHourly.setVisibility(View.GONE);
+                if (region.isSelected()) {
+                    holder.tvSeatsValueHourly.setVisibility(View.VISIBLE);
+                    holder.imgSeatHourly.setVisibility(View.VISIBLE);
+                    holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
+                    holder.imgTimeHourly.setImageResource(R.drawable.ic_time_pink_new);
+                    holder.imgSeatHourly.setImageResource(R.drawable.ic_people_new);
 
-                ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
-
-            } else {
-                // holder.tvSeatsValue.setVisibility(View.GONE);
-                //  holder.imgSeat.setVisibility(View.GONE);
-                holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
-                holder.relative_Shedow.setVisibility(View.GONE);
+                }
+                else {
+                    holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
+                    holder.relative_Shedow.setVisibility(View.GONE);
+                    holder.imgTimeHourly.setImageResource(R.drawable.ic_grey_time_new);
+                    holder.imgSeatHourly.setImageResource(R.drawable.ic_seat_new);
+                    holder.imageViewTabHourly.setVisibility(View.VISIBLE);
+                    holder.imageViewTab_newHourly.setVisibility(View.GONE);
+                }
             }
-            if (region.getBusy()) {
-                holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
-                holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
-                holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
-                //  holder.imgTime.setVisibility(View.GONE);
-                holder.tvETA.setText(mContext.getString(R.string.busy));
-                holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
-                //  holder.relative_Shedow.setVisibility(View.VISIBLE);
-                holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
-                //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
-            } else {
+
+        }
+        else{
+
+            holder.relative.setVisibility(View.VISIBLE);
+            holder.relativeHourly.setVisibility(View.GONE);
+
+            Picasso.get()
+                    .load(region.getImages().getHistoryIcon())
+                    .placeholder(R.drawable.ic_car_white)
+                    .into(holder.imageViewTab);
+
+            Picasso.get()
+                    .load(region.getImages().getHistoryIcon())
+                    .placeholder(R.drawable.ic_car_white)
+                    .into(holder.imageViewTab_new);
+
+            holder.textViewVehicleName.setText(region.getRegionName());
+            holder.tvSeatsValue.setText(" "+region.getMaxPeople()+""+mContext.getString(R.string.seats));
+
+            int fare = (int) Math.round(region.getFare());
+            if(region.getPromo_applied()!=0){
+                int promofare = (int) Math.round(region.getAfter_promo_fare());
+                holder.tvVehicleFareStrike.setVisibility(View.VISIBLE);
+                holder.tvVehicleFareStrike.setText(currency + " " + fare);
+                holder.tvVehicleFare.setText(currency + " " + promofare + "");
+
+            }else{
+                holder.tvVehicleFareStrike.setVisibility(View.GONE);
+                holder.tvVehicleFare.setText(currency + " " + fare + "");
+            }
+
+            if (!isScheduleON) {
                 holder.imgTime.setVisibility(View.VISIBLE);
                 holder.tvETA.setVisibility(View.VISIBLE);
-                holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.black));
-                holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.black));
-                holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.black));
-                holder.tvETA.setText(region.getNearestDriverEta() + " " + mContext.getResources().getString(R.string.min));
-                holder.relative_Shedow.setVisibility(View.GONE);
-                // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
                 if (region.isSelected()) {
-                    holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
-                    holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
-                    holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
-                    holder.imgSeat.setImageResource(R.drawable.ic_people_new);
+                    // if (!isScheduleON) {
+                    holder.tvSeatsValue.setVisibility(View.VISIBLE);
+                    holder.imgSeat.setVisibility(View.VISIBLE);
+                    if (region.getBusy()) {
+                        holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected));
+                        holder.relative_Shedow.setVisibility(View.VISIBLE);
+                    } else {
+                        holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
+                        //}
+                    }
 
-                    Animation move = AnimationUtils.loadAnimation(mContext, R.anim.slide_in_left);
+                    Log.e("HEYYYY","INNNN");
+
+                    ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
+
+                } else {
+                    // holder.tvSeatsValue.setVisibility(View.GONE);
+                    //  holder.imgSeat.setVisibility(View.GONE);
+                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
+                    holder.relative_Shedow.setVisibility(View.GONE);
+                }
+                if (region.getBusy()) {
+                    holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
+                    holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
+                    holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.text_color_light));
+                    //  holder.imgTime.setVisibility(View.GONE);
+                    holder.tvETA.setText(mContext.getString(R.string.busy));
+                    holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
+                    //  holder.relative_Shedow.setVisibility(View.VISIBLE);
+                    holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
+                    //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
+                } else {
+                    holder.imgTime.setVisibility(View.VISIBLE);
+                    holder.tvETA.setVisibility(View.VISIBLE);
+                    holder.tvSeatsValue.setTextColor(mContext.getResources().getColor(R.color.black));
+                    holder.tvVehicleFare.setTextColor(mContext.getResources().getColor(R.color.black));
+                    holder.textViewVehicleName.setTextColor(mContext.getResources().getColor(R.color.black));
+
+
+                    holder.tvETA.setText(region.getNearestDriverEta() + " " + mContext.getResources().getString(R.string.min));
+                    holder.relative_Shedow.setVisibility(View.GONE);
+                    // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
+                    if (region.isSelected()) {
+                        holder.txt_fareAdjustable.setVisibility(View.VISIBLE);
+                        holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected));
+                        holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
+                        holder.imgSeat.setImageResource(R.drawable.ic_people_new);
+
+                        Animation move = AnimationUtils.loadAnimation(mContext, R.anim.slide_in_left);
                /* move.setAnimationListener(new Animation.AnimationListener() {
                     @Override
                     public void onAnimationStart(Animation animation) {
@@ -200,44 +340,89 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
                     }
                 });*/
-                    //  holder.imageViewTab.startAnimation(move);
+                        //  holder.imageViewTab.startAnimation(move);
 
-                } else {
-                    holder.txt_fareAdjustable.setVisibility(View.GONE);
+                    } else {
+                        holder.txt_fareAdjustable.setVisibility(View.GONE);
+                        holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
+                        holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
+                        holder.imageViewTab.setVisibility(View.VISIBLE);
+                        holder.imageViewTab_new.setVisibility(View.GONE);
+                        holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg));
+                    }
+                }
+
+            }else{
+                holder.imgTime.setVisibility(View.GONE);
+                holder.tvETA.setVisibility(View.GONE);
+                if (region.isSelected()) {
+                    holder.tvSeatsValue.setVisibility(View.VISIBLE);
+                    holder.imgSeat.setVisibility(View.VISIBLE);
+                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
+                    holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
+                    holder.imgSeat.setImageResource(R.drawable.ic_people_new);
+
+                }
+                else {
+                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
+                    holder.relative_Shedow.setVisibility(View.GONE);
                     holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
                     holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
                     holder.imageViewTab.setVisibility(View.VISIBLE);
                     holder.imageViewTab_new.setVisibility(View.GONE);
-                    holder.relative.setBackground(mContext.getResources().getDrawable(R.drawable.vehicle_list_bg));
                 }
+
             }
-
-        }else{
-            holder.relOfferFare.setVisibility(View.GONE);
-            holder.imgTime.setVisibility(View.GONE);
-            holder.tvETA.setVisibility(View.GONE);
-            if (region.isSelected()) {
-                holder.tvSeatsValue.setVisibility(View.VISIBLE);
-                holder.imgSeat.setVisibility(View.VISIBLE);
-                holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
-                holder.imgTime.setImageResource(R.drawable.ic_time_pink_new);
-                holder.imgSeat.setImageResource(R.drawable.ic_people_new);
-
-            } else {
-                holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg));
-                holder.relative_Shedow.setVisibility(View.GONE);
-                holder.imgTime.setImageResource(R.drawable.ic_grey_time_new);
-                holder.imgSeat.setImageResource(R.drawable.ic_seat_new);
-                holder.imageViewTab.setVisibility(View.VISIBLE);
-                holder.imageViewTab_new.setVisibility(View.GONE);
-            }
-
         }
-        holder.relative.setOnClickListener(new View.OnClickListener() {
+
+
+        holder.relIncrease.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(getHourlyRateSize(region) == (region.getHourlyPos()  + 1) ){
+                    regions.get(position).setIsIncreaseDec(2);
+                }else{
+                    regions.get(position).setIsIncreaseDec(0);
+                    int updatePos = regions.get(position).getHourlyPos() + 1;
+                    regions.get(position).setHourlyPos(updatePos);
+                }
+                notifyDataSetChanged();
+            }
+        });
+
+        holder.relDecrease.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if(region.getHourlyPos() == 0){
+                    regions.get(position).setIsIncreaseDec(1);
+                }else{
+                    regions.get(position).setIsIncreaseDec(0);
+                    int updatePos = regions.get(position).getHourlyPos() - 1;
+                    regions.get(position).setHourlyPos(updatePos);
+                }
+                notifyDataSetChanged();
+
+            }
+        });
+
+         holder.relative.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (MyApplication.getInstance().isOnline()) {
                     behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
+
+                    if(buttonClick == 0){
+                        buttonClick = 2;
+                    }if(buttonClick == 2){
+                        buttonClick = 0;
+
+                        //MyBottomSheetDialog bottomSheet = MyBottomSheetDialog.newInstance(region);
+                        //bottomSheet.show(fragmentManager, "BottomSheet");
+
+                    }else{
+                        buttonClick = 0;
+                    }
+
                     if (region.isSelected()) {
                         // estimateDialog.show(mContext, regions.get(position));
                     } else {
@@ -284,26 +469,14 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
                     }
                     Log.e("clicked main button", "----------");
-                } else {
+                }
+                else {
                     DialogPopup.alertPopup(mContext, "", mContext.getString(R.string.connection_lost_desc));
                 }
 
             }
         });
-
-        holder.relOfferFare.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(!region.getBusy()){
-                }
-
-            }
-        });
     }
-
-
-
-
 
     @Override
     public int getItemCount() {
@@ -327,7 +500,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
     static class ViewHolder extends RecyclerView.ViewHolder {
         public RelativeLayout relative;
         public ImageView imageViewTab;
-        RelativeLayout relOfferFare,relative_Shedow;
+        RelativeLayout relative_Shedow;
         public ImageView imageViewTab_new;
         public ImageView imageViewSelected;
         public TextView tvETA, textViewVehicleName, tvVehicleFare, tvOfferTag;
@@ -336,13 +509,25 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
         TextView tvSeatsValue,txt_fareAdjustable;
 
 
+        public RelativeLayout relativeHourly;
+        public ImageView imageViewTabHourly;
+         public ImageView imageViewTab_newHourly;
+        public ImageView imageViewSelectedHourly;
+        public TextView tvETAHourly, textViewVehicleNameHourly, tvVehicleFareHourly, tvOfferTagHourly;
+        ImageView imgSeatHourly,imgTimeHourly;
+        TextView tvSeatsValueHourly;
+        TextView tvHourlyText;
+        TextView tvTimeHourly;
+        RelativeLayout relIncrease,relDecrease;
+
+
+
         public ViewHolder(View itemView) {
             super(itemView);
             txt_fareAdjustable =  itemView.findViewById(R.id.txt_fareAdjustable);
             imgSeat =  itemView.findViewById(R.id.imgSeat);
             imgTime =  itemView.findViewById(R.id.imgTime);
             tvSeatsValue =  itemView.findViewById(R.id.tvSeatsValue);
-            relOfferFare =  itemView.findViewById(R.id.relOfferFare);
             relative = (RelativeLayout) itemView.findViewById(R.id.relative);
             relative_Shedow = (RelativeLayout) itemView.findViewById(R.id.relative_Shedow);
             imageViewTab = (ImageView) itemView.findViewById(R.id.imageViewTab);
@@ -354,6 +539,105 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             tvOfferTag = (TextView) itemView.findViewById(R.id.tvOfferTag);
             tvVehicleFareStrike = (DiscountedFareTextView) itemView.findViewById(R.id.tvVehicleFareStrike);
 
+
+             imgSeatHourly =  itemView.findViewById(R.id.imgSeatHourly);
+            imgTimeHourly =  itemView.findViewById(R.id.imgTimeHourly);
+            tvSeatsValueHourly =  itemView.findViewById(R.id.tvSeatsValueHourly);
+            relativeHourly = (RelativeLayout) itemView.findViewById(R.id.relativeHourly);
+            imageViewTabHourly = (ImageView) itemView.findViewById(R.id.imageViewTabHourly);
+            imageViewTab_newHourly = (ImageView) itemView.findViewById(R.id.imageViewTab_newHourly);
+            imageViewSelectedHourly = (ImageView) itemView.findViewById(R.id.imageViewSelectedHourly);
+            textViewVehicleNameHourly = (TextView) itemView.findViewById(R.id.textViewVehicleNameHourly);
+            tvETAHourly = (TextView) itemView.findViewById(R.id.tvETAHourly);
+            tvVehicleFareHourly = (TextView) itemView.findViewById(R.id.tvVehicleFareHourly);
+            tvOfferTagHourly = (TextView) itemView.findViewById(R.id.tvOfferTagHourly);
+            tvHourlyText = (TextView) itemView.findViewById(R.id.tvHourlyText);
+            tvTimeHourly = (TextView) itemView.findViewById(R.id.tvTimeHourly);
+            relIncrease =  itemView.findViewById(R.id.relIncrease);
+            relDecrease =  itemView.findViewById(R.id.relDecrease);
+
+        }
+    }
+
+
+    public String checkHoursTimeDistance(Region regionObj){
+        ArrayList<CityHourlyRate> cityHourlyRates   = new ArrayList<>();
+        Gson gsonList = new GsonBuilder().create();
+        cityHourlyRates = gsonList.fromJson(Preferences.get(mContext,Preferences.HOURLY_LIST), new TypeToken<List<CityHourlyRate>>(){}.getType());
+
+        String finalFare = "";
+        if(cityHourlyRates != null && cityHourlyRates.size()>0){
+            for (int i=0;i<cityHourlyRates.size();i++){
+                if(Objects.equals(cityHourlyRates.get(i).getRegionId(), regionObj.getRegionId())){
+                    if(cityHourlyRates.get(i).getHourlyRate() !=  null && cityHourlyRates.get(i).getHourlyRate().size() > 0){
+                        for (int j=0;i<cityHourlyRates.get(i).getHourlyRate().size();j++){
+                            if(regionObj.getHourlyPos() == j){
+                                String getFare = cityHourlyRates.get(i).getHourlyRate().get(j).getFare()+" "+currency+" • "+convertHoursToMinutesIfBelowOne(cityHourlyRates.get(i).getHourlyRate().get(j).getHours())+" • "+cityHourlyRates.get(i).getHourlyRate().get(j).getMaxDistance()+" KMS";
+                                return  getFare;
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        return  finalFare;
+
+    }
+
+
+    public Double checkTime(Region regionObj){
+        ArrayList<CityHourlyRate> cityHourlyRates   = new ArrayList<>();
+        Gson gsonList = new GsonBuilder().create();
+        cityHourlyRates = gsonList.fromJson(Preferences.get(mContext,Preferences.HOURLY_LIST), new TypeToken<List<CityHourlyRate>>(){}.getType());
+
+        Double finalFare = 0.0;
+        if(cityHourlyRates != null && cityHourlyRates.size()>0){
+            for (int i=0;i<cityHourlyRates.size();i++){
+                if(Objects.equals(cityHourlyRates.get(i).getRegionId(), regionObj.getRegionId())){
+                    if(cityHourlyRates.get(i).getHourlyRate() !=  null && cityHourlyRates.get(i).getHourlyRate().size() > 0){
+                        for (int j=0; j < cityHourlyRates.get(i).getHourlyRate().size();j++){
+                            if(regionObj.getHourlyPos() == j) {
+                                Double getHoursInDec = cityHourlyRates.get(i).getHourlyRate().get(j).getHours();
+                                regionObj.setSlot_hour(String.valueOf(getHoursInDec));
+                                regionObj.setSlot_fare(String.valueOf(cityHourlyRates.get(i).getHourlyRate().get(j).getFare()));
+                                regionObj.setSlot_matched(cityHourlyRates.get(i).getHourlyRate().get(j).getRegionId());
+                                return getHoursInDec;
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        return  finalFare;
+
+    }
+
+
+
+    public int getHourlyRateSize(Region regionObj){
+        ArrayList<CityHourlyRate> cityHourlyRates   = new ArrayList<>();
+        Gson gsonList = new GsonBuilder().create();
+        cityHourlyRates = gsonList.fromJson(Preferences.get(mContext,Preferences.HOURLY_LIST), new TypeToken<List<CityHourlyRate>>(){}.getType());
+
+        String finalFare = "";
+        if(cityHourlyRates != null && cityHourlyRates.size()>0){
+            for (int i=0;i<cityHourlyRates.size();i++){
+                if(Objects.equals(cityHourlyRates.get(i).getRegionId(), regionObj.getRegionId())){
+                    return  cityHourlyRates.get(i).getHourlyRate().size();
+                }
+            }
+        }
+        return  0;
+    }
+
+    public String convertHoursToMinutesIfBelowOne(double hours) {
+        if (hours < 1.0) {
+            int minutes = (int)(hours * 60);
+            return minutes + " MIN";
+        } else {
+            return hours + " HRS";
         }
     }
 
