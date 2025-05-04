@@ -386,6 +386,17 @@ public class OTPConfirmScreen extends BaseActivity {
                                 int is_houry_ride_enabled = response.body().getData().getIs_houry_ride_enabled();
                                 Preferences.saveInt(mContext, Preferences.KEY_IS_HOURLY_RIDE, is_houry_ride_enabled);
 
+
+                                int is_wallet_enabled = response.body().getData().getIs_wallet_enabled();
+                                Preferences.saveInt(mContext, Preferences.KEY_IS_WALLET_ENABLE, is_wallet_enabled);
+
+                                if(is_wallet_enabled == 0){
+                                    Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,"1");
+                                }
+
+                                String pay_tab = response.body().getData().getPay_tab();
+                                Preferences.save(mContext, Preferences.KEY_PAY_TAB, pay_tab);
+
                                 String google_key = response.body().getData().getGoogleKey();
                                 Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,google_key);
 

@@ -263,11 +263,21 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
 
             if(userCurrentStatus.getFlag() == 402){
-                getMoreOfferDialog();
+                if(userCurrentStatus != null && userCurrentStatus.getSlot_hour() != null && userCurrentStatus.getSlot_hour() != 0.0
+                        && userCurrentStatus.getSlot_hour() != null){
+                    slot_hour = String.valueOf(userCurrentStatus.getSlot_hour());
+                    slot_matched = userCurrentStatus.getSlot_matched();
+                    //mainFare = String.valueOf(userCurrentStatus.getFinalSettledFare());
+                }
+                getMoreOfferDialog("1");
             }else if (session_started>initialTimer){
-
-
-                getMoreOfferDialog();
+                if( userCurrentStatus != null && userCurrentStatus.getSlot_hour() != 0.0
+                        && userCurrentStatus.getSlot_hour() != null){
+                    slot_hour = String.valueOf(userCurrentStatus.getSlot_hour());
+                    slot_matched = userCurrentStatus.getSlot_matched();
+                    //mainFare = String.valueOf(userCurrentStatus.getFinalSettledFare());
+                }
+                getMoreOfferDialog("2");
             }
             else  if(userCurrentStatus.getFlag() == 105){
 
@@ -676,6 +686,14 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         rr_timerView = (RelativeLayout) driverListDialog.findViewById(R.id.rr_timerView);
         progressBar.setMax(initialTimer);
         progressBar.setProgress(initialTimer);
+
+        if(userCurrentStatus != null &&  userCurrentStatus.getSlot_hour() != 0.0
+                && userCurrentStatus.getSlot_hour() != null){
+            slot_hour = String.valueOf(userCurrentStatus.getSlot_hour());
+            slot_matched = userCurrentStatus.getSlot_matched();
+            //mainFare = String.valueOf(userCurrentStatus.getFinalSettledFare());
+        }
+
         checkDriverList();
 
 
@@ -893,8 +911,6 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             public void run() {
                 Log.e("TImerrrrr",isGetMoreDriverVisible+"");
                 if(rideRequestDriverLists != null && rideRequestDriverLists.size()==0){
-
-
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -916,13 +932,12 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 //    rr_dimmerImage.setVisibility(View.VISIBLE);
                                 rr_timerView.setVisibility(View.GONE);
 
-
                                 clearAllNotification();
                                 cancelDriverETATime();
                                 driverListDialog.dismiss();
                                 isDriverListShow = false;
 
-                                runOnUiThread(() -> getMoreOfferDialog() );
+                                runOnUiThread(() -> getMoreOfferDialog("3") );
                             }
 
                         }
@@ -1074,7 +1089,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     }
 
 
-    public void getMoreOfferDialog(){
+    public void getMoreOfferDialog(String type){
+        Log.e("getMoreOfferDialog",type);
         callCancelRequestMissed();
         //   rr_dimmerImage.setVisibility(View.VISIBLE);
         relative.setVisibility(View.GONE);
@@ -1095,6 +1111,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         getMoreOfferDialog = new Dialog(mContext, R.style.Theme_DialogNew);
         getMoreOfferDialog.setContentView(R.layout.more_offer_dialog);
 
+
         Window window = getMoreOfferDialog.getWindow();
         WindowManager.LayoutParams wlp = window.getAttributes();
 
@@ -1106,10 +1123,16 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         TextView btnGetMoreOffer =  getMoreOfferDialog.findViewById(R.id.btnGetMoreOffer);
         TextView btnChangeFare =  getMoreOfferDialog.findViewById(R.id.btnChangeFare);
         TextView btnCancelRequestNew =  getMoreOfferDialog.findViewById(R.id.btnCancelRequestNew);
+
         TextView tvDidntFind =  getMoreOfferDialog.findViewById(R.id.tvDidntFind);
         TextView lblRecemeded =  getMoreOfferDialog.findViewById(R.id.lblRecemeded);
         ProgressBar pdLoadingCancel =  getMoreOfferDialog.findViewById(R.id.pdLoadingCancel);
 
+        if(slot_hour != null && !slot_hour.equalsIgnoreCase("")){
+            btnChangeFare.setVisibility(View.GONE);
+        }else{
+            btnChangeFare.setVisibility(View.VISIBLE);
+        }
 
 
         if(!Preferences.get(mContext,Preferences.KEY_MORE_OFFER).equals("")) {

@@ -65,6 +65,25 @@ private Double dropLatitude;
 @SerializedName("drop_longitude")
 @Expose
 private Double dropLongitude;
+
+@SerializedName("request_latitude")
+@Expose
+private Double request_latitude;
+
+@SerializedName("request_longitude")
+@Expose
+private Double request_longitude;
+
+
+    @SerializedName("op_drop_latitude")
+    @Expose
+    private Double op_drop_latitude;
+
+    @SerializedName("op_drop_longitude")
+    @Expose
+    private Double op_drop_longitude;
+
+
 @SerializedName("request_received_on")
 @Expose
 private String requestReceivedOn;
@@ -155,7 +174,23 @@ public void setPickupLocationAddress(String pickupLocationAddress) {
 this.pickupLocationAddress = pickupLocationAddress;
 }
 
-public String getDropLocationAddress() {
+    public Double getRequest_latitude() {
+        return request_latitude;
+    }
+
+    public void setRequest_latitude(Double request_latitude) {
+        this.request_latitude = request_latitude;
+    }
+
+    public Double getRequest_longitude() {
+        return request_longitude;
+    }
+
+    public void setRequest_longitude(Double request_longitude) {
+        this.request_longitude = request_longitude;
+    }
+
+    public String getDropLocationAddress() {
 return dropLocationAddress;
 }
 
@@ -435,4 +470,19 @@ public void setMonth(String month) {
 this.month = month;
 }
 
+    public Double getOp_drop_latitude() {
+        return op_drop_latitude;
+    }
+
+    public void setOp_drop_latitude(Double op_drop_latitude) {
+        this.op_drop_latitude = op_drop_latitude;
+    }
+
+    public Double getOp_drop_longitude() {
+        return op_drop_longitude;
+    }
+
+    public void setOp_drop_longitude(Double op_drop_longitude) {
+        this.op_drop_longitude = op_drop_longitude;
+    }
 }

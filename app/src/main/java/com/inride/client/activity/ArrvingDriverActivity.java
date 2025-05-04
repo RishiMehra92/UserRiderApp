@@ -1110,7 +1110,12 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
 
             if (currentStatus == 2) {
-                rrUpdateFare.setVisibility(View.VISIBLE);
+                if(lastEngagementInfo.getSlot_matched() != null && lastEngagementInfo.getSlot_matched() != 0) {
+                    rrUpdateFare.setVisibility(View.GONE);
+                }else{
+                    rrUpdateFare.setVisibility(View.VISIBLE);
+                }
+
                 llCancelRide.setVisibility(View.GONE);
                 relDriverFinishAnother.setVisibility(View.GONE);
                 btnCurrentPolyline.setVisibility(View.VISIBLE);
@@ -1118,7 +1123,11 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 if(currentStatus == 1){
                     rr_card_one.setVisibility(View.VISIBLE);
                     rr_card_two_looking.setVisibility(View.GONE);
-                    rrUpdateFare.setVisibility(View.VISIBLE);
+                    if(lastEngagementInfo.getSlot_matched() != null && lastEngagementInfo.getSlot_matched() != 0) {
+                        rrUpdateFare.setVisibility(View.GONE);
+                    }else{
+                        rrUpdateFare.setVisibility(View.VISIBLE);
+                    }
                     // Need comment
                     buttonInrideAudio.setVisibility(View.GONE);
                     buttonCallDriver.setVisibility(View.VISIBLE);
@@ -1324,6 +1333,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                 Preferences.save(mContext, Preferences.RIDE_START_TIME, lastEngagementInfo.getRideStartTime());
 
+
                 relCustomerWarningMessage.setVisibility(View.VISIBLE);
                 vvCouponCode.setVisibility(View.VISIBLE);
 
@@ -1344,6 +1354,25 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 relCustomerWarningMessage.setVisibility(View.GONE);
                 vvCouponCode.setVisibility(View.GONE);
                 if(lastEngagementInfo.getSlot_matched() != null && lastEngagementInfo.getSlot_matched() != 0){
+
+                    String formatteDate = Utils.parseDateToyyyMMdd(lastEngagementInfo.getRideStartTime());
+                    SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                    Date d = null;
+                    try {
+                        d = df.parse(formatteDate);
+                    } catch (ParseException e) {
+                        e.printStackTrace();
+                    }
+
+                    int mTimeSec = (int) (lastEngagementInfo.getSlot_hour() * 60);
+
+                    Calendar cal = Calendar.getInstance();
+                    cal.setTime(d);
+                    cal.add(Calendar.MINUTE, mTimeSec);
+                    String timeAfter5Min = df.format(cal.getTime());
+
+                    Preferences.save(mContext, Preferences.RIDE_HOURLY_AFTER_COMPLETED, timeAfter5Min);
+
                     initiateHourlyTimer();
                 }
 
@@ -1520,7 +1549,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             vvPaidTimer.setVisibility(View.GONE);
             relPaidWaitingTime.setVisibility(View.GONE);
 
-            long millisUntilFinished = DateOperations.getTimeDifference(Preferences.get(mContext, Preferences.RIDE_ARRIVED_5_MINTIME), currentDateandTime);
+            long millisUntilFinished = DateOperations.getTimeDifference(Preferences.get(mContext, Preferences.RIDE_HOURLY_AFTER_COMPLETED), currentDateandTime);
             //long timeDiffInSec = timeDiff / 1000;
 
             String text = String.format(Locale.getDefault(), "%02d:%02d",

@@ -18,6 +18,7 @@ import com.google.gson.JsonObject;
 import com.inride.client.HomeUtil;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.R;
+import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.activity.BaseActivity;
 import com.inride.client.activity.OfferYourFareActivity;
@@ -152,6 +153,21 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
         );
 
         if (!isCard){
+
+            String secretKeyPaytab = Preferences.get(mContext,Preferences.KEY_PAY_TAB);
+            String descryptSecret = EncryptionUtils.decrypt(secretKeyPaytab);
+            try{
+                JSONObject jsonObject = new JSONObject(descryptSecret);
+                Constants.serverKey = jsonObject.getString("payTabServerKey");
+                Constants.clientKey = jsonObject.getString("payTabClientKey");
+                Constants.profileId = jsonObject.getString("payTabProfileID");
+
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+
+            Log.e("descryptSecret",Constants.profileId);
+
             alternativePaymentMethods = new ArrayList<>();
             alternativePaymentMethods.add(0,PaymentSdkApms.STC_PAY);
             configData = new PaymentSdkConfigBuilder(Constants.profileId, Constants.serverKey, Constants.clientKey, amount, currency)
@@ -174,6 +190,20 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
                     configData,
                     this);
         }else {
+
+            String secretKeyPaytab = Preferences.get(mContext,Preferences.KEY_PAY_TAB);
+            String descryptSecret = EncryptionUtils.decrypt(secretKeyPaytab);
+            try{
+                JSONObject jsonObject = new JSONObject(descryptSecret);
+                Constants.serverKey = jsonObject.getString("payTabServerKey");
+                Constants.clientKey = jsonObject.getString("payTabClientKey");
+                Constants.profileId = jsonObject.getString("payTabProfileID");
+
+            }catch (Exception e){
+                e.printStackTrace();
+            }
+
+            Log.e("descryptSecret",Constants.profileId);
 
             PaymentSdkTokenise tokeniseType =PaymentSdkTokenise.USER_OPTIONAL; // tokenise if optional as per user approval
             configData = new PaymentSdkConfigBuilder(Constants.profileId, Constants.serverKey, Constants.clientKey, amount, currency)

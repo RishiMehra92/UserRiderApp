@@ -64,9 +64,9 @@ public class Constants {
     public static final String KEY_JUGNOO_PAY = "pay";
 
     // Paytab
-    public static final String profileId = "111200";
-    public static final String serverKey = "S6JNJDGB2D-JJH9WJ9RG2-BL2N9RZR2N";
-    public static final String clientKey = "CHKMRQ-BTPV66-HPV6PR-HPPBB9";
+    public static String profileId = "111200";
+    public static String serverKey = "S6JNJDGB2D-JJH9WJ9RG2-BL2N9RZR2N";
+    public static String clientKey = "CHKMRQ-BTPV66-HPV6PR-HPPBB9";
 
     //follow us on
     public static final String instagram = "https://www.instagram.com/inrideksa?igsh=ZGtpcDNkY2VlbXk%3D&utm_source=qr";

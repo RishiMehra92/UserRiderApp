@@ -30,7 +30,10 @@ import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
 import com.inride.client.HomeUtil;
+import com.inride.client.Models.LoginOtp.LastEngagementInfo;
 import com.inride.client.Models.SettleUserDebt;
 import com.inride.client.R;
 import com.inride.client.Utils.ASSL;
@@ -107,6 +110,8 @@ public class RideCancellationActivity extends BaseActivity {
 		buttonCancelRide = (TextView) findViewById(R.id.buttonCancelRide);
 		scrollView = (ScrollView) findViewById(R.id.scrollView);
 		linearLayoutMain = (RelativeLayout) findViewById(R.id.linearLayoutMain);
+
+
 
 		apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
@@ -306,6 +311,15 @@ public class RideCancellationActivity extends BaseActivity {
 				params.put("access_token", access_token);
 				params.put("reasons", reasons);
 				params.put("addn_reason", addtionalReason);
+
+				if(!Preferences.get(mContext,Preferences.LAST_ENGAGEMENT_DATA).equals("")) {
+					Gson gson = new GsonBuilder().create();
+					LastEngagementInfo lastEngagementInfo = gson.fromJson(Preferences.get(mContext, Preferences.LAST_ENGAGEMENT_DATA), new TypeToken<LastEngagementInfo>() {
+					}.getType());
+
+					params.put("op_drop_latitude", lastEngagementInfo.getOpDropLatitude()+"");
+					params.put("op_drop_longitude",lastEngagementInfo.getOpDropLongitude()+"");
+				}
 
 				String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
 				String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);

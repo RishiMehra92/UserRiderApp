@@ -362,7 +362,11 @@ public class ChangeDropLocationActivity extends BaseActivity {
                                 JSONObject newJson = jObj.getJSONObject("data");
                                 String newFare = newJson.getString("newFare");
                                 String oldFare = newJson.getString("old_fare");
-                                fareUpdatedDialog(drop_lat,drop_long,description,newFare,oldFare,description);
+                                if(lastEngagementInfo.getSlot_matched() != null && lastEngagementInfo.getSlot_matched() != 0) {
+                                    updatelocAPI(drop_lat,drop_long,description,true,newFare);
+                                }else{
+                                    fareUpdatedDialog(drop_lat, drop_long, description, newFare, oldFare, description);
+                                }
 
                             }
                         }else if(flag == 408){

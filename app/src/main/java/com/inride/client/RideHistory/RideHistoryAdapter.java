@@ -1,6 +1,8 @@
 package com.inride.client.RideHistory;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +12,8 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.inride.client.activity.HomeActivity;
+import com.inride.client.common.Preferences;
 import com.squareup.picasso.Picasso;
 
 import java.text.DecimalFormat;
@@ -61,7 +65,6 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                 v.setLayoutParams(layoutParams);
                 return new ViewHolder(v, activity);
             }
-
         }
     }
 
@@ -79,7 +82,7 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                 holder.textViewAmount.setText(""+orderHistory.getAmount() + " "+ orderHistory.getCurrency());
             }
 
-            holder.textViewFromValue.setText(orderHistory.getPickupLocationAddress());
+            holder.textViewFromValue.setText(orderHistory.getDropLocationAddress());
 
             if (orderHistory.getHistoryIcon() != null && !orderHistory.getHistoryIcon().equals("")){
                 Picasso.get()
@@ -102,6 +105,35 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                 @Override
                 public void onClick(View view) {
                     callback.onClick(position,orderHistory);
+                }
+            });
+
+            holder.tvBookAgain.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+
+                    Preferences.save(activity, Preferences.KEY_DESTINATION_NAME,orderHistory.getDropLocationAddress());
+                    Preferences.save(activity, Preferences.KEY_SOURCE_NAME,orderHistory.getPickupLocationAddress());
+
+                    Intent i = new Intent(activity, HomeActivity.class);
+                    i.putExtra("isFromBookAgain",true);
+
+                    if(orderHistory.getDropLatitude() != 0.0){
+                        i.putExtra("dropLatitude",orderHistory.getDropLatitude());
+                        i.putExtra("dropLongitude",orderHistory.getDropLongitude());
+                        Log.e("BOOKAGAIN-destinationLatitude",orderHistory.getDropLatitude()+"");
+                        Log.e("BOOKAGAIN-destinationLongitude",orderHistory.getDropLongitude()+"");
+                    }else{
+                        i.putExtra("dropLatitude",orderHistory.getOp_drop_latitude());
+                        i.putExtra("dropLongitude",orderHistory.getOp_drop_longitude());
+
+                        Log.e("BOOKAGAIN-destinationLatitude",orderHistory.getOp_drop_latitude()+"");
+                        Log.e("BOOKAGAIN-destinationLongitude",orderHistory.getOp_drop_longitude()+"");
+                    }
+                    Log.e("BOOKAGAIN-***************","*************");
+
+                    activity.startActivity(i);
+
                 }
             });
 
@@ -147,9 +179,11 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                 textViewDetailsValue, textViewAmount, textViewStatus, textViewStatusValue;
         public ImageView imageViewProductType;
         public RelativeLayout relative;
+        TextView tvBookAgain;
 
         public ViewHolder(View convertView, Activity context) {
             super(convertView);
+            tvBookAgain = (TextView) convertView.findViewById(R.id.tvBookAgain);
             textViewStatusValue = (TextView) convertView.findViewById(R.id.textViewStatusValue);
             textViewFromValue = (TextView) convertView.findViewById(R.id.textViewFromValue);
             textViewDetailsValue = (TextView) convertView.findViewById(R.id.textViewDetailsValue);

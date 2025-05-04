@@ -144,8 +144,8 @@ public class ChooseLoginActivity extends BaseActivity {
         });
 
         Picasso.get()
-                .load(R.color.grey_light_text)
-                .error(R.color.grey_light_text)
+                .load(R.drawable.chooselogin)
+                .error(R.drawable.chooselogin)
                 .into(image_setup);
 
         callDynamicImage();
@@ -259,25 +259,9 @@ public class ChooseLoginActivity extends BaseActivity {
                                 }
                                 if(mData.has("operatorParam")) {
                                     JSONObject mDataOperatorParam = mData.getJSONObject("operatorParam");
-                                    Picasso.get()
-                                            .load(mDataOperatorParam.getString("param_value"))
-                                            .error(R.color.grey_light_text)
-                                            .placeholder(R.color.grey_light_text)
-                                            .into(image_setup);
-                                    image_setup.setVisibility(View.GONE);
-                                    image_sample.setVisibility(View.VISIBLE);
-                                    Picasso.get()
-                                            .load(mDataOperatorParam.getString("param_value"))
-                                            .into(image_sample);
-
 
                                     tvComfort.setText(mDataOperatorParam.getString("comments"));
                                     tvSetUpProfile.setText(mDataOperatorParam.getString("label"));
-                                }else{
-                                    Picasso.get()
-                                            .load(R.drawable.chooselogin)
-                                            .error(R.drawable.chooselogin)
-                                            .into(image_setup);
                                 }
                             }else  if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){

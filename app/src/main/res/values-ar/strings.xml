@@ -316,8 +316,8 @@
     <string name="need_help">بحاجة إلى المساعدة ؟</string>
     <string name="help">مساعدة</string>
     <string name="Payment">الدفع</string>
-    <string name="saved">أنقذ</string>
-    <string name="recent">مؤخرًا</string>
+    <string name="saved">يحفظ</string>
+    <string name="recent">أحدث الأماكن</string>
     <!-- Ride transactions-->
     <string name="show_more">إظهار المزيد</string>
 
@@ -429,7 +429,7 @@
     <string name="activity">الأنشطة</string>
     <string name="enter_promo_code">أدخل الرمز الترويجي</string>
     <string name="valid_until_format">صالح حتى  %s</string>
-    <string name="save">حفظ</string>
+    <string name="save">يحفظ</string>
     <string name="old_password">كلمة المرور</string>
     <string name="new_password">كلمة مرور جديدة</string>
     <string name="retype_password">إعادة كتابة كلمة المرور</string>
@@ -751,8 +751,8 @@
     <string name="txt_no_jugnoo_connections">لا اتصال  %s!</string>
 
     <string name="faqs">الأسئلة الشائعة</string>
-    <string name="mins">دقائق</string>
     <string name="min">دقيقة</string>
+    <string name="mins">دقائق</string>
     <string name="please_enter_one_alphabet">الرجاء إدخال حرف أبجدي واحد على الأقل</string>
     <string name="please_enter_email">الرجاء إدخال معرف البريد الإلكتروني</string>
     <string name="please_enter_phone_number">الرجاء إدخال رقم الهاتف</string>
@@ -791,7 +791,7 @@
     <string name="you_havent_tried_app_yet">لم تجرب  %s حتى الآن.</string>
     <string name="some_error_occured_tap_to_retry">بعض الأخطاء حدثت، إضغط للمحاولة مرة أخرى</string>
     <string name="no_connection_tap_to_retry">No internet connection, tap to retry</string>
-    <string name="km">كيلومتر</string>
+    <string name="km">كم</string>
     <string name="time">الوقت</string>
     <string name="you_can_add_only_three_contacts">يمكنك إضافة ثلاثة جهات اتصال فقط.</string>
     <string name="mobile">الهاتف المحمول</string>
@@ -926,6 +926,8 @@
     <string name="no_current_offers">لا توجد عروض حالية</string>
     <string name="flat_rs_30_off">خصم ثابت &currency;30</string>
     <string name="yes_small">نعم</string>
+    <string name="hrs"> ساعات</string>
+
     <string name="coupon_applied">تم تفعيل العرض:</string>
     <string name="share_the_ride_nsplit_the_fare">شارك الرحلة وقسم الأجرة</string>
     <string name="seems_like_an_error">يبدو إنه خطأ</string>
@@ -1500,9 +1502,12 @@
     <string name="company_rating">تقييم شركة الأجرة:</string>
     <string name="dash">--</string>
     <string name="verified">تم التحقق</string>
-	<string name="hourly_ride">Hourly</string>
-    <string name="reserverd_time">Reserved Time</string>
-     <string name="extra_time">Extra Time</string>
+	<string name="hourly_ride">رحلات بالساعة</string>
+    <string name="reserverd_time">الوقت المحجوز</string>
+    <string name="extra_time">الوقت الاضافي</string>
+	<string name="away">بعيد</string>
+    <string name="next_promotion">Next Promotion</string>
+	<string name="book_again">اعد الحجز</string>
 
 </resources>
 

@@ -385,6 +385,7 @@
                     android:textColor="@color/white"
                     android:textSize="18dp"
                     android:layout_marginTop="5dp"
+                    tools:text="Here is the title"
                     android:fontFamily="@font/ubermovetextbold" />
 
                 <TextView
@@ -399,6 +400,7 @@
                     android:textSize="14dp"
                     android:layout_marginTop="5dp"
                     android:layout_marginBottom="5dp"
+                    tools:text="Here is the Desc"
                     android:fontFamily="@font/ubermovetextregular" />
 
 
@@ -447,7 +449,7 @@
         android:visibility="visible"
         app:behavior_peekHeight="@dimen/_302sdp"
         app:layout_behavior="@string/bottom_sheet_behavior">
-
+<!--
         <ImageView
             android:id="@+id/imgCurrentLocationss"
             android:layout_width="@dimen/_40sdp"
@@ -460,7 +462,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
-        </ImageView>
+        </ImageView>-->
 
 
         <LinearLayout

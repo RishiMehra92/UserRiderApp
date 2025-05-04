@@ -130,7 +130,9 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
             holder.tvTitle.setTextColor(context.getColor(R.color.white));
             holder.tvMaxPromo.setTextColor(context.getColor(R.color.white));
             holder.txt_time_left.setTextColor(context.getColor(R.color.white));
+            holder.llNextPromotion.setVisibility(View.GONE);
         }else{
+            holder.llNextPromotion.setVisibility(View.VISIBLE);
             holder.llMaster.setBackground(context.getResources().getDrawable(R.drawable.background_grey));
             holder.tvTitle.setTextColor(context.getColor(R.color.icon_tint));
             holder.tvMaxPromo.setTextColor(context.getColor(R.color.icon_tint));
@@ -197,7 +199,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
 
     public class ViewHolder extends RecyclerView.ViewHolder{
         TextView tvTitle,tvMaxPromo,txt_time_left;
-        LinearLayout llMaster,llApplied;
+        LinearLayout llMaster,llApplied,llNextPromotion;
 
 
         public ViewHolder(@NonNull View itemView) {
@@ -207,6 +209,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
             tvMaxPromo = itemView.findViewById(R.id.tvMaxPromo);
             txt_time_left = itemView.findViewById(R.id.txt_time_left);
             llApplied = itemView.findViewById(R.id.llApplied);
+            llNextPromotion = itemView.findViewById(R.id.llNextPromotion);
         }
     }
 

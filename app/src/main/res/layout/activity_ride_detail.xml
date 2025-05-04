@@ -370,12 +370,44 @@
 
                             </LinearLayout>
 
+                            <LinearLayout
+                                android:id="@+id/ll_bookagain"
+                                android:layout_marginStart="@dimen/_20sdp"
+                                android:layout_marginEnd="@dimen/_20sdp"
+                                android:layout_marginTop="@dimen/_20sdp"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_below="@+id/ll_helpView"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layoutDirection="locale"
+                                    android:id="@+id/btnBookAgain"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/_20sdp"
+                                    android:layout_marginEnd="@dimen/_20sdp"
+                                    android:layout_weight="1"
+                                    android:clickable="true"
+                                    android:background="@drawable/button_capsule_gray_light"
+                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:gravity="center"
+                                    android:paddingTop="@dimen/_13sdp"
+                                    android:paddingBottom="@dimen/_13sdp"
+                                    android:text="@string/book_again"
+                                    android:textColor="@color/pink_new"
+                                    android:textSize="@dimen/_16sdp"
+                                    android:visibility="visible" />
+
+
+                            </LinearLayout>
+
 
                             <View
                                 android:id="@+id/vvBaseLine"
                                 android:layout_width="match_parent"
                                 android:layout_height="@dimen/_7sdp"
-                                android:layout_below="@+id/ll_helpView"
+                                android:layout_below="@+id/ll_bookagain"
                                 android:layout_marginTop="@dimen/_20sdp"
                                 android:background="@color/greyviewwhere"></View>
 

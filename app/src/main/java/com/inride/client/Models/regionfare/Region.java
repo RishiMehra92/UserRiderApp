@@ -120,14 +120,37 @@ public class Region implements Serializable {
     @Expose
     private String popup_heading_buttom_houry;
 
+    @SerializedName("region_desc")
+    @Expose
+    private String region_desc;
+
     @SerializedName("region_detail")
     @Expose
     private List<RegionDetail> region_detail;
 
+    @SerializedName("slot_matched")
+    @Expose
     private Integer slot_matched;
-    private String slot_hour;
+
+     private Integer selected_slot_matched;
+     private String slot_hour;
     private String slot_fare;
 
+    public Integer getSelected_slot_matched() {
+        return selected_slot_matched;
+    }
+
+    public void setSelected_slot_matched(Integer selected_slot_matched) {
+        this.selected_slot_matched = selected_slot_matched;
+    }
+
+    public String getRegion_desc() {
+        return region_desc;
+    }
+
+    public void setRegion_desc(String region_desc) {
+        this.region_desc = region_desc;
+    }
 
     public String getImage_detail_banner() {
         return image_detail_banner;

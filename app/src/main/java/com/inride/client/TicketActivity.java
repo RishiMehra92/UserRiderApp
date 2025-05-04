@@ -120,7 +120,8 @@ public class TicketActivity extends BaseActivity {
                     Utils.openCallIntent((TicketActivity)mContext,supportNumber);
                 }
             }
-        }); ll_chatwitus.setOnClickListener(new View.OnClickListener() {
+        });
+        ll_chatwitus.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 String supportChat =  Preferences.get(mContext, Preferences.Support_Chat);

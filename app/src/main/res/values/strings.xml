@@ -792,6 +792,7 @@
     <string name="faqs">FAQs</string>
     <string name="mins">mins</string>
     <string name="min"> min</string>
+    <string name="hrs"> hrs</string>
     <string name="please_enter_one_alphabet">Please enter at least one alphabet</string>
     <string name="please_enter_email">Please enter email id</string>
     <string name="please_enter_phone_number">Please enter phone number</string>
@@ -939,7 +940,7 @@
     <string name="wallet_transactions_caps">WALLET TRANSACTIONS</string>
     <string name="no_transactions_currently_camel_case">No Transactions Currently</string>
     <string name="_1234">1234</string>
-    <string name="_15_aug_2016_05_30pm_8_5_km">15 Aug 2016, 05:30PM, 8.5 Km</string>
+    <string name="_15_aug_2016_05_30pm_8_5_km">15 Aug 2016, 05:30PM, 8.5 Km,</string>
     <string name="rate_us_on_play_store">Rate us on Play Store</string>
     <string name="like_us_on_facebook">Like us on Facebook</string>
     <string name="a_z">A - Z</string>
@@ -1665,5 +1666,8 @@
     <string name="hourly_ride">Hourly Ride</string>
     <string name="reserverd_time">Reserved Time</string>
     <string name="extra_time">Extra Time</string>
+    <string name="away">Away</string>
+    <string name="next_promotion">Next Promotion</string>
+    <string name="book_again">Book Again</string>
 
 </resources>

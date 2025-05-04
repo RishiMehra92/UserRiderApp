@@ -203,7 +203,6 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
         MyApplication.getInstance().setmActivity(SplashScreenActivity.this);
 
-
         // Fetch and apply the latest config values
         fetchRemoteConfig();
 
@@ -766,6 +765,15 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                         int is_houry_ride_enabled = response.body().getData().getIs_houry_ride_enabled();
                                         Preferences.saveInt(mContext, Preferences.KEY_IS_HOURLY_RIDE, is_houry_ride_enabled);
 
+                                        int is_wallet_enabled = response.body().getData().getIs_wallet_enabled();
+                                        Preferences.saveInt(mContext, Preferences.KEY_IS_WALLET_ENABLE, is_wallet_enabled);
+
+                                        if(is_wallet_enabled == 0){
+                                            Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,"1");
+                                        }
+
+                                        String pay_tab = response.body().getData().getPay_tab();
+                                        Preferences.save(mContext, Preferences.KEY_PAY_TAB, pay_tab);
 
                                         Preferences.save(mContext, Preferences.KEY_PAYOUT_NOTE, response.body().getData().getPayout_note());
                                         Preferences.save(mContext, Preferences.KEY_PAYOUT_ERROR, response.body().getData().getPayout_error_message());

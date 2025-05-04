@@ -66,6 +66,37 @@
             android:padding="@dimen/_4sdp"
             android:orientation="horizontal">
 
+
+            <LinearLayout
+                android:id="@+id/llNextPromotion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:visibility="visible"
+                 android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="@dimen/_20sdp"
+                    android:layout_height="@dimen/_14sdp"
+                    android:background="@drawable/next">
+
+                </ImageView>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textDirection="locale"
+                    android:layout_marginStart="@dimen/_5sdp"
+                    android:textColor="@color/icon_tint"
+                    android:textSize="@dimen/_12sdp"
+                    android:text="@string/next_promotion">
+
+                </TextView>
+
+            </LinearLayout>
+
+
             <LinearLayout
                 android:id="@+id/llApplied"
                 android:layout_width="wrap_content"
@@ -94,7 +125,11 @@
                     android:text="@string/applied">
                 </TextView>
 
+
+
             </LinearLayout>
+
+
 
 
 

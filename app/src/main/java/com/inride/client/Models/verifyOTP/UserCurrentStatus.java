@@ -130,6 +130,29 @@ public class UserCurrentStatus {
     @Expose
     private List<ActiveBid> activeBids;
 
+    @SerializedName("slot_matched")
+    @Expose
+    private Integer slot_matched;
+
+    @SerializedName("slot_hour")
+    @Expose
+    private Double slot_hour;
+
+    public Integer getSlot_matched() {
+        return slot_matched;
+    }
+
+    public void setSlot_matched(Integer slot_matched) {
+        this.slot_matched = slot_matched;
+    }
+
+    public Double getSlot_hour() {
+        return slot_hour;
+    }
+
+    public void setSlot_hour(Double slot_hour) {
+        this.slot_hour = slot_hour;
+    }
 
     public String getCustomer_ride_warning() {
         return customer_ride_warning;

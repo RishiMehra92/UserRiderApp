@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layoutDirection="locale"
-     xmlns:app="http://schemas.android.com/apk/res-auto"
+       xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_height="match_parent"
      >
 
@@ -12,320 +12,133 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="bottom"
-         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
 
-        <LinearLayout
+        <RelativeLayout
             android:id="@+id/linearLayoutInRideDriverInfo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clickable="false"
-             android:background="@color/white"
             android:orientation="vertical"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
 
-            <View
-                android:id="@+id/vvConfrimLine"
-                android:layout_width="@dimen/_30sdp"
-                android:layout_height="7dp"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_grey_shape"></View>
-
-            <ImageView
-                android:id="@+id/imgRegion"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_120sdp"
-                android:layout_gravity="center"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:src="@drawable/default_user">
-
-            </ImageView>
-
-            <TextView
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Economy"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_gravity="center"
-                android:textSize="@dimen/_15sdp"
-                android:textColor="@color/black"
-                android:fontFamily="@font/ubermovetextsemibold">
-
-            </TextView>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Economy"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_gravity="center"
-                android:textSize="@dimen/_13sdp"
-                android:textColor="@color/black"
-                android:fontFamily="@font/ubermovetextregular"
+                 android:orientation="vertical"
                 >
 
-            </TextView>
-
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/cancellation_of_a_ride_more_than_5_minutes_nafter_the_driver_is_allocated_will_lead_to_ncancellation_charges_of_rs_20"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:layout_gravity="center"
-                android:textSize="@dimen/_13sdp"
-                android:layout_marginStart="@dimen/_14sdp"
-                android:layout_marginEnd="@dimen/_14sdp"
-                android:textColor="@color/black"
-                android:fontFamily="@font/ubermovetextregular">
-
-            </TextView>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/_14sdp"
-                android:layout_marginEnd="@dimen/_14sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
+                <RelativeLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_13sdp"
-                    android:layout_weight="1"
-                    android:text="fare">
+                    >
 
-                </TextView>
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/imgRegion"
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp"
+                         app:shapeAppearanceOverlay="@style/TopRoundedImageShape"/>
 
-                <TextView
-                    android:layout_width="wrap_content"
+                    <View
+                        android:id="@+id/vvConfrimLine"
+                        android:layout_width="@dimen/_30sdp"
+                        android:layout_height="7dp"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginTop="@dimen/_8sdp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_grey_shape"></View>
+
+                </RelativeLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:layout_gravity="end"
-                    android:gravity="end"
-                    android:textSize="@dimen/_13sdp"
-                    android:text="fare">
+                    android:background="@color/white"
+                    android:orientation="vertical">
 
-                </TextView>
+                    <TextView
+                        android:id="@+id/tvRegionName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Economy"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_gravity="center"
+                        android:textSize="@dimen/_15sdp"
+                        android:textColor="@color/black"
+                        android:fontFamily="@font/ubermovetextsemibold">
+
+                    </TextView>
+
+                    <TextView
+                        android:id="@+id/tvRegionDesc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Economy"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_gravity="center"
+                        android:textSize="@dimen/_13sdp"
+                        android:textColor="@color/black"
+                        android:fontFamily="@font/ubermovetextregular"
+                        >
+
+                    </TextView>
+
+                    <TextView
+                        android:id="@+id/tvPopupTop"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/cancellation_of_a_ride_more_than_5_minutes_nafter_the_driver_is_allocated_will_lead_to_ncancellation_charges_of_rs_20"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:layout_gravity="center"
+                        android:textSize="@dimen/_13sdp"
+                        android:layout_marginStart="@dimen/_14sdp"
+                        android:layout_marginEnd="@dimen/_14sdp"
+                        android:textColor="@color/black"
+                        android:fontFamily="@font/ubermovetextregular">
+
+                    </TextView>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_15sdp"
+                        android:layout_marginEnd="@dimen/_15sdp"
+                        android:id="@+id/recyclerRegion">
+
+                    </androidx.recyclerview.widget.RecyclerView>
+
+                    <TextView
+                        android:id="@+id/tvPopupBottom"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/black"
+                        android:textSize="@dimen/_13sdp"
+                        android:textDirection="locale"
+                        android:layout_marginEnd="@dimen/_17sdp"
+                        android:layout_marginStart="@dimen/_17sdp"
+                        android:layout_marginTop="@dimen/_10sdp"
+                        android:text="fare">
+
+                    </TextView>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+
+                    </View>
+
+                </LinearLayout>
 
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_12sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:background="@color/grey_light_more_alpha">
-
-            </View>
-
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/_14sdp"
-                android:layout_marginEnd="@dimen/_14sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_13sdp"
-                    android:layout_weight="1"
-                    android:text="fare">
-
-                </TextView>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:layout_gravity="end"
-                    android:gravity="end"
-                    android:textSize="@dimen/_13sdp"
-                    android:text="fare">
-
-                </TextView>
-
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_12sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:background="@color/grey_light_more_alpha">
-
-            </View>
-
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/_14sdp"
-                android:layout_marginEnd="@dimen/_14sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_13sdp"
-                    android:layout_weight="1"
-                    android:text="fare">
-
-                </TextView>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:layout_gravity="end"
-                    android:gravity="end"
-                    android:textSize="@dimen/_13sdp"
-                    android:text="fare">
-
-                </TextView>
-
-            </LinearLayout>
-
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_12sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:background="@color/grey_light_more_alpha">
-
-            </View>
-
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/_14sdp"
-                android:layout_marginEnd="@dimen/_14sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_13sdp"
-                    android:layout_weight="1"
-                    android:text="fare">
-
-                </TextView>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:layout_gravity="end"
-                    android:gravity="end"
-                    android:textSize="@dimen/_13sdp"
-                    android:text="fare">
-
-                </TextView>
-
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="@dimen/_12sdp"
-                android:layout_marginEnd="@dimen/_12sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:background="@color/grey_light_more_alpha">
-
-            </View>
-
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/_14sdp"
-                android:layout_marginEnd="@dimen/_14sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_13sdp"
-                    android:layout_weight="1"
-                    android:text="fare">
-
-                </TextView>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/black"
-                    android:layout_weight="1"
-                    android:layout_gravity="end"
-                    android:gravity="end"
-                    android:textSize="@dimen/_13sdp"
-                    android:text="fare">
-
-                </TextView>
-
-            </LinearLayout>
-
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:background="@color/grey_light_more_alpha">
-
-            </View>
-
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/black"
-                android:textSize="@dimen/_13sdp"
-                android:layout_weight="1"
-                android:layout_marginEnd="@dimen/_10sdp"
-                android:layout_marginStart="@dimen/_10sdp"
-                android:layout_marginTop="@dimen/_10sdp"
-                android:text="fare">
-
-            </TextView>
-
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-
-            </View>
-
-
-        </LinearLayout>
+        </RelativeLayout>
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -191,10 +191,6 @@ public interface ApiInterface {
     Call<PromotionModel> getCouponsAndPromotions(@FieldMap Map<String, String> params);
 
     @FormUrlEncoded
-    @POST("/get_coupons_and_promotions")
-    Call<JsonObject> getCouponsAndPromotionsss(@FieldMap Map<String, String> params);
-
-    @FormUrlEncoded
     @POST("/v2/customer/find_a_driver")
     Call<FindADriverResponse> getFindADriver(@FieldMap Map<String, String> params);
 

@@ -194,6 +194,30 @@ public class Datum {
     @Expose
     private int is_houry_ride_enabled = 1;
 
+    @SerializedName("is_wallet_enabled")
+    @Expose
+    private int is_wallet_enabled = 1;
+
+    @SerializedName("pay_tab")
+    @Expose
+    private String pay_tab;
+
+
+    public int getIs_wallet_enabled() {
+        return is_wallet_enabled;
+    }
+
+    public void setIs_wallet_enabled(int is_wallet_enabled) {
+        this.is_wallet_enabled = is_wallet_enabled;
+    }
+
+    public String getPay_tab() {
+        return pay_tab;
+    }
+
+    public void setPay_tab(String pay_tab) {
+        this.pay_tab = pay_tab;
+    }
 
     public int getIs_houry_ride_enabled() {
         return is_houry_ride_enabled;

@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -13,10 +14,18 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -38,7 +47,9 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.inride.client.Models.ridedetails.Payment;
+import com.inride.client.Utils.Utils;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+import com.inride.client.activity.HomeActivity;
 import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.makeramen.roundedimageview.RoundedImageView;
@@ -46,6 +57,7 @@ import com.squareup.picasso.Picasso;
 
 import org.json.JSONObject;
 
+import java.io.File;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -84,6 +96,9 @@ public class RideDetailActivity extends BaseActivity {
     RecyclerView rr_payment_structure;
     PaymentTypeAdapter adapter;
     LinearLayout llInvoice;
+    TextView btnBookAgain;
+    Double sourceLatitude,sourceLongitude;
+    Double dropLatitude, dropLongitude;
 
     ArrayList<Payment> paymentTypeList = new ArrayList<>();
     @Override
@@ -92,6 +107,7 @@ public class RideDetailActivity extends BaseActivity {
 
         setContentView(R.layout.activity_ride_detail);
         llInvoice =  findViewById(R.id.llInvoice);
+        btnBookAgain =  findViewById(R.id.btnBookAgain);
         img_ViewProfileImage =  findViewById(R.id.img_ViewProfileImage);
         textViewEndRideDriverName = (TextView) findViewById(R.id.textViewEndRideDriverName);
         textViewDetailsValue = (TextView)  findViewById(R.id.textViewDetailsValue);
@@ -125,6 +141,38 @@ public class RideDetailActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 if(invoiceURL != null){
+
+                    /*int currentapiVersion = Build.VERSION.SDK_INT;
+                    // if current version is M or greater than M
+                    if(currentapiVersion >= Build.VERSION_CODES.TIRAMISU){
+                        String[] permissionsArray = {
+                                Manifest.permission.READ_MEDIA_IMAGES,
+                                Manifest.permission.READ_MEDIA_VIDEO};
+
+                        if (Utils.hasPermissions(mContext, permissionsArray)) {
+                            createPDFAndDownload();
+                        } else {
+                            Toast.makeText(mContext, getResources().getString(R.string.grant_permission), Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent();
+                            intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                            Uri uri = Uri.fromParts("package", getPackageName(), null);
+                            intent.setData(uri);
+                            startActivity(intent);
+                        }
+                    }else{
+                        String[] permissionsArray = { Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
+
+                        if (Utils.hasPermissions(mContext, permissionsArray)) {
+                            createPDFAndDownload();
+                        } else {
+                            Toast.makeText(mContext, getResources().getString(R.string.grant_permission), Toast.LENGTH_SHORT).show();
+                            Intent intent = new Intent();
+                            intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                            Uri uri = Uri.fromParts("package", getPackageName(), null);
+                            intent.setData(uri);
+                            startActivity(intent);
+                        }
+                    }*/
                     Intent browserIntent = new Intent(Intent.ACTION_VIEW);
                     browserIntent.setData(Uri.parse(invoiceURL));
                     startActivity(browserIntent);
@@ -177,13 +225,24 @@ public class RideDetailActivity extends BaseActivity {
         buttonneedHelp.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent in = new Intent(RideDetailActivity.this, SupportRideIssuesActivity.class);
+                Intent in = new Intent(mContext, SupportRideIssuesActivity.class);
                 in.putExtra("E_id",engagementID);
                 in.putExtra("status",status);
                 startActivity(in);
             }
         });
 
+        btnBookAgain.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                Intent i = new Intent(mContext, HomeActivity.class);
+                i.putExtra("isFromBookAgain",true);
+                i.putExtra("dropLatitude",dropLatitude);
+                i.putExtra("dropLongitude",dropLongitude);
+                startActivity(i);
+            }
+        });
         rr_menu.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -358,6 +417,21 @@ public class RideDetailActivity extends BaseActivity {
 
 
                             }
+
+                            sourceLatitude = response.body().getData().getPickupLatitude();
+                            sourceLongitude = response.body().getData().getPickupLongitude();
+                            if(response.body().getData().getDropLatitude() != 0.0){
+                                dropLatitude = response.body().getData().getDropLatitude();
+                                dropLongitude = response.body().getData().getDropLongitude();
+                            }else{
+                                dropLatitude = response.body().getData().getOp_drop_latitude();
+                                dropLongitude = response.body().getData().getOp_drop_longitude();
+                            }
+
+                            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME,response.body().getData().getDropAddress());
+                            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME,response.body().getData().getPickupAddress());
+
+
                             LatLng PickupLatLOng = new LatLng(response.body().getData().getPickupLatitude(), response.body().getData().getPickupLongitude());
                             LatLng DropLatLOng = new LatLng(response.body().getData().getDropLatitude(), response.body().getData().getDropLongitude());
                             mapLite.addMarker(
@@ -483,5 +557,35 @@ public class RideDetailActivity extends BaseActivity {
             e.printStackTrace();
         }
     }
+
+    public void createPDFAndDownload(){
+        WebView webView = new WebView(this);
+        webView.getSettings().setJavaScriptEnabled(true);
+        webView.loadUrl(invoiceURL);
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                File downloadsFolder = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                File file = new File(downloadsFolder, "Invoice_" + System.currentTimeMillis() + ".pdf");
+
+                CustomPrintDocumentAdapter adapter = new CustomPrintDocumentAdapter(webView, file, new CustomPrintDocumentAdapter.Listener() {
+                    @Override
+                    public void onSuccess() {
+                        Toast.makeText(getApplicationContext(), "Invoice Saved Successfully!", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onFailure(Exception e) {
+                        Toast.makeText(getApplicationContext(), "Failed to Save Invoice: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+                PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                printManager.print("invoice", adapter, new PrintAttributes.Builder().build());
+            }
+        });
+    }
+
 
 }

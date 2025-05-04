@@ -47,6 +47,7 @@ import com.inride.client.Hyper.activity.BasePaymentActivity;
 import com.inride.client.Hyper.receiver.CheckoutBroadcastReceiver;
 import com.inride.client.Hyper.task.PaymentStatusRequestListener;
 import com.inride.client.R;
+import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.Fund.AddFundsActivity;
 import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
@@ -87,6 +88,9 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
     SwitchCompat swtWallet;
     ImageView imgCardPay;
     TextView tvWalletAmt;
+    ImageView imageViewSep2;
+    ImageView imageViewSep;
+    LinearLayout ll_wallet;
     String paymentPreference  = "1";
     ArrayList<TestCardSaveModel> testCards= new ArrayList<>();
     public void broadcastIntent() {
@@ -113,7 +117,13 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
 
         swtWallet =   findViewById(R.id.swtWallet);
         tvWalletAmt =   findViewById(R.id.tvWalletAmt);
+
+        imageViewSep =   findViewById(R.id.imageViewSep);
+        imageViewSep2 =   findViewById(R.id.imageViewSep2);
+        ll_wallet =   findViewById(R.id.ll_wallet);
         imgCardPay =   findViewById(R.id.imgCardPay);
+
+
         tvToolbarTitle =   findViewById(R.id.tvToolbarTitle);
         slidingLayoutAssigning =   findViewById(R.id.slidingLayoutAssigning);
         txt_ViewTransaction =   findViewById(R.id.txt_ViewTransaction);
@@ -143,6 +153,19 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
         isFromWhereTo = getIntent().getBooleanExtra("isFromWhereTo",false);
+
+        if(Preferences.getInt(mContext,Preferences.KEY_IS_WALLET_ENABLE) == 0){
+            ll_recharge.setVisibility(View.GONE);
+            ll_wallet.setVisibility(View.GONE);
+            imageViewSep2.setVisibility(View.GONE);
+            imageViewSep.setVisibility(View.GONE);
+            imgCardPay.setImageResource(R.drawable.ic_selected_radio);
+            paymentPreference = "1";
+            Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
+        }
+
+
+
 
         swtWallet.setOnClickListener(new OnClickListener() {
             @Override
@@ -222,6 +245,12 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                     gfgResultAnalyze.putExtra("paymentPreference", paymentPreference);
                     setResult(1011,gfgResultAnalyze);
                     finish();
+                }else{
+                    paymentPreference = "1";
+                    imgCardPay.setImageResource(R.drawable.ic_selected_radio);
+                    Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPreference);
+                    updatePaymentPreference();
+                    swtWallet.setChecked(false);
                 }
             }
         });
