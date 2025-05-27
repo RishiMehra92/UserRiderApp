@@ -23,9 +23,12 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.inride.client.Models.ridedetails.Data;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.help.GetHelpActivity;
 import com.inride.client.responseModel.rideissue.RideIssueListModel;
 import com.inride.client.retrofit.ApiResponseFlags;
+import com.inride.client.socketcode.SocketManager;
+import com.inride.client.socketcode.SocketRequestManager;
 import com.makeramen.roundedimageview.RoundedImageView;
 
 import java.util.ArrayList;
@@ -38,11 +41,14 @@ import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class SupportRideIssuesActivity extends BaseActivity {
+public class SupportRideIssuesActivity extends BaseActivity  {
 
     LottieAnimationView pdLoading;
     private ApiInterface apiInterface;
@@ -183,8 +189,18 @@ public class SupportRideIssuesActivity extends BaseActivity {
                                         public void onClick(int position, com.inride.client.responseModel.rideissue.Datum item) {
 
 
-                                            View container = null;
+                                            /*View container = null;
                                             Intent in = new Intent(SupportRideIssuesActivity.this, GetHelpActivity.class);
+                                            in.putExtra("Issue",item.getText());
+                                            in.putExtra("description",item.getItems().getText());
+                                            in.putExtra("phone",Preferences.get(mContext,Preferences.USER_PHONE));
+                                            in.putExtra("engagementID",engagementID);
+                                            in.putExtra("rideCancel",isRideCancel);
+                                            in.putExtra("supportID", String.valueOf(item.getItems().getSupportId()));
+                                            in.putExtra("date", String.valueOf(rideDetailModel.getDate()));
+                                            startActivity(in);*/
+
+                                            Intent in = new Intent(SupportRideIssuesActivity.this, SupportChatActivity.class);
                                             in.putExtra("Issue",item.getText());
                                             in.putExtra("description",item.getItems().getText());
                                             in.putExtra("phone",Preferences.get(mContext,Preferences.USER_PHONE));
@@ -227,4 +243,15 @@ public class SupportRideIssuesActivity extends BaseActivity {
 
         }
     }
+
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
+    }
+
+
+
+
 }

@@ -630,7 +630,11 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                     }
 
                     region.setSelected(true);
+
+                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                    ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
                     notifyDataSetChanged();
+
                 }
             }
         });
@@ -648,6 +652,9 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                     }
 
                     region.setSelected(true);
+
+                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                    ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
                     notifyDataSetChanged();
                 }
             }

@@ -10,6 +10,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.Constants;
 
 import org.greenrobot.eventbus.EventBus;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -27,6 +28,9 @@ public class SocketRequestManager {
     private Socket mSocket;
 
     private Listesner_Welcome listesner_welcome;
+    private EmitSuccessCallback_SendSupportMessage sendSupportMessageSocket;
+    private EmitSuccessCallback_ReceiveSupportMessage receiveSupportMessageSocket;
+
 
     public interface Listesner_Welcome {
         void onEmitListesner_Welcome(JSONObject object) throws JSONException;
@@ -108,6 +112,19 @@ public class SocketRequestManager {
     };
 
 
+    public Emitter.Listener onSocketSupportReply = new Emitter.Listener() {
+        @Override
+        public void call(Object... args) {
+            try {
+                Log.w("Socket onSocketNotification", "onSocketSupportReply: " + new JSONObject(args[0].toString()));
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    };
+
+
 
     public Socket connectSocket(Context mContext) {
 
@@ -146,6 +163,7 @@ public class SocketRequestManager {
             mSocket.on(Socket.EVENT_CONNECT_TIMEOUT, onConnectError);
             mSocket.on("welcome", onSocketWelcome);
             mSocket.on("notification", onSocketNotification);
+            mSocket.on("newEngagementChatMessage", onSocketSupportReply);
 
             mSocket.connect();
 
@@ -192,6 +210,70 @@ public class SocketRequestManager {
                 });
             }
         });
+    }
+
+    public  void emitSocketEvent_SendSupportMessage(final String emitEvent, JSONObject jsonObject,
+                                             final int ordinal) {
+        mSocket.emit(emitEvent, jsonObject, new Ack() {
+            @Override
+            public void call(final Object... args) {
+
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    public void run() {
+                        try {
+                            Log.w("SocketManager", "emitSocketEvent " + emitEvent + ": " +
+                                    new JSONObject(args[0].toString()));
+                            JSONObject object = new JSONObject(args[0].toString());
+
+                            sendSupportMessageSocket.onEmitSuccessCallback_SendSupportMessage(object);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    public void setEmitSuccessCallback_SendSupportMessage(EmitSuccessCallback_SendSupportMessage emitSuccessCallback20) {
+        this.sendSupportMessageSocket = emitSuccessCallback20;
+    }
+
+    public interface EmitSuccessCallback_SendSupportMessage {
+        void onEmitSuccessCallback_SendSupportMessage(JSONObject object) throws JSONException;
+    }
+
+
+
+    public  void emitSocketEvent_ReceiveSupportMessage(final String emitEvent, JSONObject jsonObject) {
+        mSocket.emit(emitEvent, jsonObject, new Ack() {
+            @Override
+            public void call(final Object... args) {
+
+                new Handler(Looper.getMainLooper()).post(new Runnable() {
+                    public void run() {
+                        try {
+                            Log.w("SocketManager", "emitSocketEvent_ReceiveSupportMessage " + emitEvent + ": " +
+                                    new JSONArray(args[0].toString()));
+                            JSONArray object = new JSONArray(args[0].toString());
+                            receiveSupportMessageSocket.onEmitSuccessCallback_ReceiveSupportMessage(object);
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    public void setEmitSuccessCallback_ReceiveSupportMessage(EmitSuccessCallback_ReceiveSupportMessage emitSuccessCallback20) {
+        this.receiveSupportMessageSocket = emitSuccessCallback20;
+    }
+
+    public interface EmitSuccessCallback_ReceiveSupportMessage {
+        void onEmitSuccessCallback_ReceiveSupportMessage(JSONArray object) throws JSONException;
     }
 
 

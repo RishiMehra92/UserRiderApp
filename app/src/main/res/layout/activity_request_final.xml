@@ -243,7 +243,7 @@
                 <RelativeLayout
                     android:id="@+id/relCustomerWarningMessage"
                     android:layout_width="match_parent"
-                    android:visibility="gone"
+                    android:visibility="visible"
                     android:background="@drawable/warning_bg"
                     android:layout_height="wrap_content">
 
@@ -514,22 +514,23 @@
                                            android:textColor="@color/text_color"
                                            android:textSize="@dimen/_14sdp" />
 
+                                       <TextView
+                                           android:id="@+id/lblVehicleColor"
+                                           android:layout_width="wrap_content"
+                                           android:layout_height="wrap_content"
+                                           android:fontFamily="@font/ubermovetextregular"
+                                           android:layout_centerVertical="true"
+                                           android:layoutDirection="locale"
+                                           android:gravity="center"
+                                           android:layout_marginStart="5dp"
+                                           android:layout_marginEnd="5dp"
+                                           tools:text="Color"
+                                           android:textColor="@color/text_color"
+                                           android:textSize="@dimen/_14sdp" />
+
                                    </LinearLayout>
 
-                                   <TextView
-                                       android:id="@+id/lblVehicleColor"
-                                       android:layout_width="wrap_content"
-                                       android:layout_height="wrap_content"
-                                       android:fontFamily="@font/ubermovetextregular"
-                                       android:layout_centerVertical="true"
-                                       android:layoutDirection="locale"
-                                       android:gravity="center"
-                                       android:paddingTop="@dimen/_7sdp"
-                                       android:layout_marginStart="@dimen/_10sdp"
-                                       android:layout_marginEnd="5dp"
-                                       tools:text="Color"
-                                       android:textColor="@color/text_color"
-                                       android:textSize="@dimen/_14sdp" />
+
 
                                    <TextView
                                        android:id="@+id/textViewInRideDriverCarNumber"
@@ -571,7 +572,7 @@
                                    android:layout_height="wrap_content"
                                    android:layout_below="@+id/vvBaseLine"
                                    android:layout_marginStart="@dimen/_8sdp"
-                                   android:layout_marginTop="@dimen/_15sdp"
+                                   android:layout_marginTop="@dimen/_5sdp"
                                    android:layout_marginEnd="@dimen/_8sdp"
                                    android:layoutDirection="locale"
                                    android:orientation="horizontal">

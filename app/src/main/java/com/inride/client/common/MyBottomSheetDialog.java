@@ -67,7 +67,7 @@ public class MyBottomSheetDialog extends BottomSheetDialogFragment {
 
             if(isHourly){
                 tvPopupTop.setText(region.getPopup_heading_top_houry());
-                tvPopupBottom.setText(region.getPopup_heading_buttom());
+                tvPopupBottom.setText(region.getPopup_heading_buttom_houry());
 
                 if(region.getRegion_detail() != null && region.getRegion_detail().size()>0){
                     for (int i=0;i<region.getRegion_detail().size();i++){
@@ -79,7 +79,7 @@ public class MyBottomSheetDialog extends BottomSheetDialogFragment {
 
             }else{
                 tvPopupTop.setText(region.getPopup_heading_top());
-                tvPopupBottom.setText(region.getPopup_heading_buttom_houry());
+                tvPopupBottom.setText(region.getPopup_heading_buttom());
 
                 if(region.getRegion_detail() != null && region.getRegion_detail().size()>0){
                     for (int i=0;i<region.getRegion_detail().size();i++){
@@ -98,16 +98,12 @@ public class MyBottomSheetDialog extends BottomSheetDialogFragment {
                 if(region.getImage_houry() != null){
                     Picasso.get()
                             .load(region.getImage_detail_banner_hourly())
-                            .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
-                            .networkPolicy(NetworkPolicy.NO_CACHE, NetworkPolicy.NO_STORE)
                             .into(imgRegion);
                 }
             }else{
                 if(region.getImage_detail_banner() != null){
                     Picasso.get()
                             .load(region.getImage_detail_banner())
-                            .memoryPolicy(MemoryPolicy.NO_CACHE, MemoryPolicy.NO_STORE)
-                            .networkPolicy(NetworkPolicy.NO_CACHE, NetworkPolicy.NO_STORE)
                             .into(imgRegion);
                 }
             }

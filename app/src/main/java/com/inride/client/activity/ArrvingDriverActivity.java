@@ -1334,8 +1334,16 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 Preferences.save(mContext, Preferences.RIDE_START_TIME, lastEngagementInfo.getRideStartTime());
 
 
-                relCustomerWarningMessage.setVisibility(View.VISIBLE);
-                vvCouponCode.setVisibility(View.VISIBLE);
+                if(lastEngagementInfo.getCustomer_ride_warning() != null && !lastEngagementInfo.getCustomer_ride_warning().equals("")){
+                    relCustomerWarningMessage.setVisibility(View.VISIBLE);
+                    vvCouponCode.setVisibility(View.VISIBLE);
+                    tvCustomerWarning.setText(lastEngagementInfo.getCustomer_ride_warning());
+                }else{
+                    relCustomerWarningMessage.setVisibility(View.GONE);
+                    vvCouponCode.setVisibility(View.GONE);
+                }
+
+
 
                 relWaitingTime.setVisibility(View.GONE);
                 relPaidWaitingTime.setVisibility(View.GONE);
@@ -1351,8 +1359,6 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     startShowingETA();
                 }
 
-                relCustomerWarningMessage.setVisibility(View.GONE);
-                vvCouponCode.setVisibility(View.GONE);
                 if(lastEngagementInfo.getSlot_matched() != null && lastEngagementInfo.getSlot_matched() != 0){
 
                     String formatteDate = Utils.parseDateToyyyMMdd(lastEngagementInfo.getRideStartTime());

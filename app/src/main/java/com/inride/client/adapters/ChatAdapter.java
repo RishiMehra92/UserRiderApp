@@ -80,7 +80,7 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     public class ViewHolder extends RecyclerView.ViewHolder {
 
-        TextView tv_time_sender;
+        TextView tv_time;
         LinearLayout dateLayout;
 
         TextView messageText;
@@ -88,14 +88,14 @@ public class ChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             messageText = itemView.findViewById(R.id.tvMessage);
-            tv_time_sender = itemView.findViewById(R.id.tv_time_sender);
+            tv_time = itemView.findViewById(R.id.tv_time);
 
         }
         void bind(ChatListModel message) {
             messageText.setText(message.getMessage());
             String time =   DateOperations.parseChatDateChange(message.getCreatedAt());
 
-            tv_time_sender.setText(time);
+            tv_time.setText(time);
             // Format the stored timestamp into a readable String using method.
         }
     }

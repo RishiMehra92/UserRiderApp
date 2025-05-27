@@ -293,8 +293,6 @@
     </RelativeLayout>
 
 
-
-
     <RelativeLayout
         android:id="@+id/relativeHourly"
         android:visibility="gone"
