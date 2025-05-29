@@ -74,6 +74,43 @@ public class Datum1 {
     @Expose
     private Object name;
 
+    @SerializedName("ticket_status")
+    @Expose
+    private Integer ticket_status;
+
+    @SerializedName("last_message_on")
+    @Expose
+    private String last_message_on;
+
+    @SerializedName("message")
+    @Expose
+    private String message;
+
+
+    public String getLast_message_on() {
+        return last_message_on;
+    }
+
+    public void setLast_message_on(String last_message_on) {
+        this.last_message_on = last_message_on;
+    }
+
+    public String getMessage() {
+        return message;
+    }
+
+    public void setMessage(String message) {
+        this.message = message;
+    }
+
+    public Integer getTicket_status() {
+        return ticket_status;
+    }
+
+    public void setTicket_status(Integer ticket_status) {
+        this.ticket_status = ticket_status;
+    }
+
     public Integer getId() {
         return id;
     }

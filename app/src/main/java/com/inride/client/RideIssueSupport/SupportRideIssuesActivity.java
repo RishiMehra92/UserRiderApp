@@ -74,6 +74,7 @@ public class SupportRideIssuesActivity extends BaseActivity  {
     LinearLayout linearLayoutRideShortInfo;
     CardView cvRoot;
     Context mContext = this;
+    int ticket_status = 0;
     private BroadcastReceiver mReciever = null;
     public void broadcastIntent() {
         registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
@@ -117,6 +118,7 @@ public class SupportRideIssuesActivity extends BaseActivity  {
         Intent in = getIntent();
         engagementID =  in.getStringExtra("E_id") ;
         status =  in.getStringExtra("status") ;
+        ticket_status =  in.getIntExtra("ticket_status",0) ;
         getRideSummaryAPI();
 
         Preferences.get(SupportRideIssuesActivity.this, Preferences.RIDE_DETAIL_RESPONSE);
@@ -202,12 +204,10 @@ public class SupportRideIssuesActivity extends BaseActivity  {
 
                                             Intent in = new Intent(SupportRideIssuesActivity.this, SupportChatActivity.class);
                                             in.putExtra("Issue",item.getText());
-                                            in.putExtra("description",item.getItems().getText());
-                                            in.putExtra("phone",Preferences.get(mContext,Preferences.USER_PHONE));
-                                            in.putExtra("engagementID",engagementID);
-                                            in.putExtra("rideCancel",isRideCancel);
-                                            in.putExtra("supportID", String.valueOf(item.getItems().getSupportId()));
-                                            in.putExtra("date", String.valueOf(rideDetailModel.getDate()));
+                                            in.putExtra("support_id",item.getSupportId());
+                                            in.putExtra("engagementID",engagementID+"");
+                                            in.putExtra("ticket_status",ticket_status);
+                                             in.putExtra("date", String.valueOf(rideDetailModel.getDate()));
                                             startActivity(in);
 
 

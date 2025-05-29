@@ -13,14 +13,20 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.TimeZone;
 
 import com.inride.client.Models.Datum1;
 import com.inride.client.R;
+import com.inride.client.RideIssueSupport.SupportRideIssuesActivity;
 import com.inride.client.TicketDetailsActivity;
 import com.inride.client.Utils.DateOperations;
+import com.inride.client.activity.SupportChatActivity;
 
 public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.ViewHolder>{
     List<Datum1> userData;
@@ -45,81 +51,35 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final Datum1 userDataDataList = userData.get(position);
 
-        holder.tvSubject.setText("Subject :");
-        holder.tvDescription.setText("Description :");
-        holder.tvEngagmentId.setText("ID:");
-        holder.subject.setText(userDataDataList.getSubject());
-
-        if(userDataDataList.getDescription().contains("https://")){
-            holder.description.setText(context.getString(R.string.voice_ticket));
-
-        }else{
-            holder.description.setText(userDataDataList.getDescription());
-
+        holder.tvLastMessage.setText(userDataDataList.getMessage());
+        holder.tvTime.setText(formatDate(userDataDataList.getLast_message_on()));
+        if(userDataDataList.getTicket_status() == 0){
+            holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
+        }else {
+            holder.tvStatus.setText(context.getResources().getString(R.string.status_closed));
         }
 
-        //holder.engagmentId.setText(String.valueOf(userDataDataList.getEngagementId()));
-        holder.engagmentId.setText(String.valueOf(DateOperations.convertDateViaFormatTZ(userDataDataList.getCreatedAt())));
 
-        if(userDataDataList.getStatus() == 2){
-            holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
-            holder.tvStatus.setTextColor(context.getColor(R.color.theme_red_color));
-        }else if(userDataDataList.getStatus() == 3){
-            holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
-            holder.tvStatus.setTextColor(context.getColor(R.color.theme_red_color));
-        }else if(userDataDataList.getStatus() == 4){
-            holder.tvStatus.setText(context.getResources().getString(R.string.status_closed));
-            holder.tvStatus.setTextColor(context.getColor(R.color.green));
-        }else if(userDataDataList.getStatus() == 5){
-            holder.tvStatus.setText(context.getResources().getString(R.string.status_closed));
-            holder.tvStatus.setTextColor(context.getColor(R.color.green));
-        }
-
-       /* if(userDataDataList.getStatus()==2){
-            holder.tvShowMore.setVisibility(View.GONE);
-            holder.imgArrow.setVisibility(View.GONE);
-        }else{
-            holder.tvShowMore.setVisibility(View.VISIBLE);
-            holder.imgArrow.setVisibility(View.VISIBLE);
-        }*/
-        holder.tvReply.setText("Reply");
-        //holder.tvReply.setText(userDataDataList.getComment());
-        holder.tvName.setText("name");
-//        if(userDataDataList.getCommentDate() != null){
-//            holder.tvDateTime.setText(printDifference(userDataDataList.getCreatedAt(),userDataDataList.getCommentDate()));
-//        }else{
-//            holder.tvDateTime.setText("NA");
-//        }
-
-        holder.tvShowMore.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(userDataDataList.getStatus() == 2){
-
-                }else{
-                    if(holder.llShowMore.getVisibility() == View.VISIBLE){
-                        holder.imgArrow.setVisibility(View.VISIBLE);
-                        holder.tvShowMore.setVisibility(View.VISIBLE);
-                        holder.llShowMore.setVisibility(View.GONE);
-                    }else{
-                        holder.imgArrow.setVisibility(View.GONE);
-                        holder.tvShowMore.setVisibility(View.GONE);
-                        holder.llShowMore.setVisibility(View.VISIBLE);
-                    }
-                }
-            }
-        });
-
-        holder.relMainData.setOnClickListener(new View.OnClickListener() {
+        holder.llRelativeMain.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
 
-                Intent in = new Intent(context, TicketDetailsActivity.class);
+                /*Intent in = new Intent(context, TicketDetailsActivity.class);
                 in.putExtra("status",userDataDataList.getStatus());
                 in.putExtra("subject",userDataDataList.getSubject());
                 in.putExtra("description",userDataDataList.getDescription());
                 in.putExtra("Comment",userDataDataList.getComment());
+                context.startActivity(in);*/
+
+                Intent in = new Intent(context, SupportChatActivity.class);
+                in.putExtra("Issue",userDataDataList.getSubject());
+                in.putExtra("support_id",userDataDataList.getSupportId());
+                in.putExtra("engagementID",userDataDataList.getEngagementId()+"");
+                in.putExtra("ticket_status",userDataDataList.getTicket_status());
+                in.putExtra("supportID", String.valueOf(userDataDataList.getSupportId()));
+                in.putExtra("date", String.valueOf(userDataDataList.getUpdatedAt()));
                 context.startActivity(in);
+
 
             }
         });
@@ -132,96 +92,63 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder{
-        TextView tvSubject;
-        TextView subject;
-        TextView description;
-        TextView engagmentId;
-        TextView tvShowLess;
         TextView tvStatus;
-        TextView tvShowMore;
-        TextView tvEngagmentId;
-        TextView tvDescription,tvReply,tvName,tvDateTime;
-        LinearLayout llShowMore;
-        ImageView imgArrow;
-        ImageView imgArrowLess;
-        RelativeLayout relMainData;
+        TextView tvTime;
+        TextView tvLastMessage;
+        LinearLayout llRelativeMain;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
-            tvSubject = itemView.findViewById(R.id.tvSubject);
-            subject = itemView.findViewById(R.id.subject);
-            description = itemView.findViewById(R.id.description);
-            engagmentId = itemView.findViewById(R.id.engagmentId);
-            tvShowMore = itemView.findViewById(R.id.tvShowMore);
+            tvTime = itemView.findViewById(R.id.tvTime);
+            tvLastMessage = itemView.findViewById(R.id.tvLastMessage);
             tvStatus = itemView.findViewById(R.id.tvStatus);
-            tvEngagmentId = itemView.findViewById(R.id.tvEngagmentId);
-            tvDescription = itemView.findViewById(R.id.tvDescription);
-            tvReply = itemView.findViewById(R.id.tvReply);
-            tvName = itemView.findViewById(R.id.tvName);
-            tvDateTime = itemView.findViewById(R.id.tvDateTime);
-            llShowMore = itemView.findViewById(R.id.llShowMore);
-            imgArrow = itemView.findViewById(R.id.imgArrow);
-            relMainData = itemView.findViewById(R.id.relMainData);
-            tvShowLess = itemView.findViewById(R.id.tvShowLess);
-            imgArrowLess = itemView.findViewById(R.id.imgArrowLess);
+            llRelativeMain = itemView.findViewById(R.id.llRelativeMain);
         }
     }
 
 
-    public String printDifference(String startDate, String endDate) {
-
-
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-        Date date1 = null;
-        Date date2 = null;
+    public static String formatDate(String isoDate) {
         try {
-            date1 = simpleDateFormat.parse(startDate);
-            date2 = simpleDateFormat.parse(endDate);
+            // Parse the input ISO date (UTC)
+            SimpleDateFormat isoFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault());
+            isoFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
+            Date date = isoFormat.parse(isoDate);
 
-            //milliseconds
-            long different = date2.getTime() - date1.getTime();
+            // Get current date and calendar instances
+            Calendar now = Calendar.getInstance();
+            Calendar inputCal = Calendar.getInstance();
+            inputCal.setTime(date);
 
-            System.out.println("startDate : " + startDate);
-            System.out.println("endDate : "+ endDate);
-            System.out.println("different : " + different);
+            // Format for time (e.g., 08:00 am)
+            SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm a", Locale.getDefault());
 
-            long secondsInMilli = 1000;
-            long minutesInMilli = secondsInMilli * 60;
-            long hoursInMilli = minutesInMilli * 60;
-            long daysInMilli = hoursInMilli * 24;
-
-            long elapsedDays = different / daysInMilli;
-            different = different % daysInMilli;
-
-            long elapsedHours = different / hoursInMilli;
-            different = different % hoursInMilli;
-
-            long elapsedMinutes = different / minutesInMilli;
-            different = different % minutesInMilli;
-
-            long elapsedSeconds = different / secondsInMilli;
-
-            System.out.printf(
-                    "%d days, %d hours, %d minutes, %d seconds%n",
-                    elapsedDays, elapsedHours, elapsedMinutes, elapsedSeconds);
-
-            String finalTime = "NA";
-            if(elapsedDays!=0 && elapsedHours != 0 && elapsedMinutes != 0){
-                finalTime = elapsedDays+"day "+elapsedHours+" hr "+elapsedMinutes+" min";
-            }else if(elapsedHours != 0 && elapsedMinutes != 0){
-                finalTime = elapsedHours+" hr "+elapsedMinutes+" min";
-            }else if(elapsedMinutes != 0){
-                finalTime = elapsedMinutes+" min";
-            }else if(elapsedSeconds != 0){
-                finalTime = elapsedSeconds+" sec";
+            // Check if the date is today
+            if (isSameDay(now, inputCal)) {
+                return "Today " + timeFormat.format(date);
             }
-            return finalTime;
 
-        } catch (Exception e) {
+            // Check if the date is yesterday
+            Calendar yesterday = (Calendar) now.clone();
+            yesterday.add(Calendar.DATE, -1);
+            if (isSameDay(yesterday, inputCal)) {
+                return "Yesterday " + timeFormat.format(date);
+            }
+
+            // Else show full date and time
+            SimpleDateFormat fullFormat = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
+            return fullFormat.format(date);
+
+        } catch (ParseException e) {
             e.printStackTrace();
-            return "NA";
+            return isoDate;
         }
     }
+
+    private static boolean isSameDay(Calendar cal1, Calendar cal2) {
+        return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR)
+                && cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR);
+    }
+
 
 
 }

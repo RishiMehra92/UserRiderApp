@@ -40,9 +40,9 @@
                 <de.hdodenhof.circleimageview.CircleImageView
                     xmlns:app="http://schemas.android.com/apk/res-auto"
                     android:id="@+id/profile_image"
-                    android:layout_width="45dp"
-                    android:layout_height="45dp"
-                    android:src="@drawable/default_user"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:src="@drawable/logo_on_home"
                     />
 
             </LinearLayout>
@@ -56,19 +56,17 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/txt_userName"
-                    android:layout_width="wrap_content"
+                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="18dp"
                     android:singleLine="true"
                     android:maxLines="1"
                     android:fontFamily="@font/ubermovetextmedium"
                     android:textColor="@color/black"
-                    android:text="Aman Rai"/>
+                    android:text="Team Inride"/>
 
                 <TextView
-                    android:id="@+id/txt_userDetail"
-                    android:layout_width="wrap_content"
+                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="14dp"
                     android:singleLine="true"
@@ -76,7 +74,7 @@
                     android:layout_marginTop="3dp"
                     android:fontFamily="@font/ubermovetextregular"
                     android:textColor="@color/icon_tint"
-                    android:text="Hyundai Accent.3070 VCD"/>
+                    android:text="Last Active 5 min ago"/>
 
 
             </LinearLayout>

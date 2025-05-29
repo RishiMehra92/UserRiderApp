@@ -767,9 +767,8 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 			str = outputFormat.format(date);
 		} catch (ParseException e) {
 			e.printStackTrace();
+			str = "now";
 		}
-		Calendar calendar = Calendar.getInstance();
-		int year = calendar.get(Calendar.YEAR);
 		return  str;
 	}
 

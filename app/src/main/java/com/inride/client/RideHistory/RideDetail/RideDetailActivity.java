@@ -99,6 +99,7 @@ public class RideDetailActivity extends BaseActivity {
     TextView btnBookAgain;
     Double sourceLatitude,sourceLongitude;
     Double dropLatitude, dropLongitude;
+    int ticket_status = -1;
 
     ArrayList<Payment> paymentTypeList = new ArrayList<>();
     @Override
@@ -129,7 +130,7 @@ public class RideDetailActivity extends BaseActivity {
         Intent in = getIntent();
         engagementID = String.valueOf(in.getIntExtra("E_id",0));
         status = String.valueOf(in.getStringExtra("status"));
-        if(status.equals("3")){
+         if(status.equals("3")){
 
             llInvoice.setVisibility(View.VISIBLE);
         }else{
@@ -228,6 +229,7 @@ public class RideDetailActivity extends BaseActivity {
                 Intent in = new Intent(mContext, SupportRideIssuesActivity.class);
                 in.putExtra("E_id",engagementID);
                 in.putExtra("status",status);
+                in.putExtra("ticket_status",ticket_status);
                 startActivity(in);
             }
         });
@@ -358,6 +360,10 @@ public class RideDetailActivity extends BaseActivity {
                             String dropAdd =  response.body().getData().getDropAddress();
                             String dropTime =  response.body().getData().getDrop_time()+"";
                             invoiceURL = response.body().getData().getInvoice_url();
+
+                            if(response.body().getData().getLast_message_on() != null){
+                                ticket_status = response.body().getData().getTicket_status();
+                            }
 
                             double droplat =  response.body().getData().getDropLatitude() ;
                             double droplong =  response.body().getData().getDropLongitude() ;

@@ -22,13 +22,11 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
 
 
     private Context mContext;
-    private String customerName;
-    private List<SupportChatListModel> mMessageList;
+     private List<SupportChatListModel> mMessageList;
 
-    public SupportChatAdapter(Context mContext, String customerName, List<SupportChatListModel> mMessageList) {
+    public SupportChatAdapter(Context mContext, List<SupportChatListModel> mMessageList) {
         this.mContext = mContext;
-        this.customerName = customerName;
-        this.mMessageList = mMessageList;
+         this.mMessageList = mMessageList;
     }
 
     @NonNull
@@ -93,8 +91,12 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         }
         void bind(SupportChatListModel message) {
             messageText.setText(message.getMessage());
-            String time =   DateOperations.parseChatDateChangeSupport(message.getCreatedAt());
-            tv_time.setText(time);
+            if(message.getCreatedAt() != null && !message.getCreatedAt().equalsIgnoreCase("")){
+                String time =   DateOperations.parseChatDateChangeSupport(message.getCreatedAt());
+                tv_time.setText(time);
+            }else{
+                tv_time.setText("now");
+            }
             // Format the stored timestamp into a readable String using method.
         }
     }
@@ -112,8 +114,12 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             messageText.setText(message.getMessage());
           //  nameText.setText(customerName);
 
-            String time =   DateOperations.parseChatDateChangeSupport(message.getCreatedAt());
-            tv_time.setText(time);
+            if(message.getCreatedAt() != null && !message.getCreatedAt().equalsIgnoreCase("")){
+                String time =   DateOperations.parseChatDateChangeSupport(message.getCreatedAt());
+                tv_time.setText(time);
+            }else{
+                tv_time.setText("now");
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.util.Log;
 
 
+import com.google.gson.Gson;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.Constants;
 
@@ -102,9 +103,6 @@ public class SocketRequestManager {
                 customerArrivedSocket.setMessage(String.valueOf(new JSONObject(args[0].toString())));
                 EventBus.getDefault().post(customerArrivedSocket);
 
-
-
-
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -118,6 +116,15 @@ public class SocketRequestManager {
             try {
                 Log.w("Socket onSocketNotification", "onSocketSupportReply: " + new JSONObject(args[0].toString()));
 
+                 JSONObject mJsonObj  = new JSONObject(args[0].toString());
+                 CustomerSupportArrivedSocket customerSupportArrivedSocket = new CustomerSupportArrivedSocket();
+                 JSONObject mData = mJsonObj.getJSONObject("data");
+
+                Gson gson= new Gson();
+                Data obj = gson.fromJson(mData.toString(),Data.class);
+                customerSupportArrivedSocket.setData(obj);
+
+                EventBus.getDefault().post(customerSupportArrivedSocket);
             } catch (Exception e) {
                 e.printStackTrace();
             }

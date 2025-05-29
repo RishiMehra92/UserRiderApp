@@ -5,319 +5,95 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
+    android:id="@+id/llRelativeMain"
     android:layoutDirection="locale"
+    android:padding="@dimen/_10sdp"
     android:background="@color/white">
 
 
-    <androidx.cardview.widget.CardView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="10dp"
-        app:cardCornerRadius="10dp"
-        app:cardElevation="8dp"
-        android:backgroundTint="@color/white">
+        android:orientation="horizontal"
+        >
 
-        <RelativeLayout
-            android:id="@+id/relMainData"
+        <de.hdodenhof.circleimageview.CircleImageView
+            android:layout_width="@dimen/_45sdp"
+            android:layout_height="@dimen/_45sdp"
+            android:background="@drawable/logo_round">
+
+        </de.hdodenhof.circleimageview.CircleImageView>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_gravity="center"
+
+             android:orientation="vertical">
 
             <LinearLayout
-                android:id="@+id/llSource"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:gravity="center_vertical"
-                android:layoutDirection="locale"
-                android:orientation="horizontal">
-                <RelativeLayout
-
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="@dimen/_2sdp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/tvStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="15sp"
-                        android:text="Date"
-                        android:fontFamily="@font/ubermovetextmedium"
-                        android:textColor="@color/black"
-                        android:textSize="18dp" />
-
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/tvEngagmentId"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_toStartOf="@id/engagmentId"
-                        android:layout_marginStart="15sp"
-                        android:layout_marginEnd="@dimen/_5sdp"
-                        android:text="Status"
-                        android:fontFamily="@font/ubermovetextmedium"
-                        android:visibility="gone"
-                        android:textColor="@color/black"
-                        android:textSize="16dp" />
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/engagmentId"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginStart="5dp"
-                        android:layout_marginEnd="@dimen/_20sdp"
-                        android:text="ID"
-                        android:fontFamily="@font/ubermovetextregular"
-                        android:textColor="@color/black"
-                        android:textSize="16dp" />
-
-                </RelativeLayout>
-            </LinearLayout>
-            <View
-                android:id="@+id/viewLine"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_below="@+id/llSource"
-                android:layout_marginTop="2dp"
-                android:background="@color/grey_light" />
-
-
-
-
-
-
-
-            <LinearLayout
-                android:id="@+id/llSubject"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_below="@+id/viewLine"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
-
-
-
-                <TextView
-                    android:layoutDirection="locale"
-                    android:id="@+id/tvSubject"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/tvEngagmentId"
-                    android:layout_marginStart="15sp"
-                    android:text="Name"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:textColor="@color/black"
-                    android:textSize="18dp" />
-                <TextView
-                    android:layoutDirection="locale"
-                    android:id="@+id/subject"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/tvEngagmentId"
-                    android:layout_marginStart="15sp"
-                    android:text="Subject"
-                    android:fontFamily="@font/ubermovetextregular"
-                    android:textColor="@color/black"
-                    android:textSize="16dp" />
-
-            </LinearLayout>
-
-
-            <LinearLayout
-                android:id="@+id/llDescription"
-                android:layout_marginTop="10dp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/llSubject"
-                android:orientation="horizontal">
-
-
-
-                <TextView
-                    android:layoutDirection="locale"
-                    android:id="@+id/tvDescription"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/llSubject"
-                    android:layout_marginStart="15sp"
-                    android:layout_marginTop="5dp"
-                    android:text="Description"
-                    android:layout_marginBottom="10dp"
-                    android:fontFamily="@font/ubermovetextmedium"
-                    android:textColor="@color/black"
-                    android:textSize="18dp" />
-                <TextView
-                    android:layoutDirection="locale"
-                    android:id="@+id/description"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/llSubject"
-                    android:layout_marginStart="15sp"
-                    android:layout_marginTop="5dp"
-                    android:layout_marginBottom="10dp"
-                    android:fontFamily="@font/ubermovetextregular"
-                    android:text="Description"
-                    android:textColor="@color/black"
-                    android:textSize="16dp" />
-
-            </LinearLayout>
-
-
-            <TextView
-                android:layoutDirection="locale"
-                android:id="@+id/tvShowMore"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/llDescription"
-                android:layout_centerHorizontal="true"
-                android:layout_marginTop="5dp"
-                android:layout_marginEnd="6dp"
-                android:layout_toStartOf="@+id/imgArrow"
-                android:text="@string/show_more"
-                android:visibility="gone"
-                android:textColor="@color/blue_light"
-                android:textSize="14sp" />
-
-            <ImageView
-                android:id="@+id/imgArrow"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/llDescription"
-                android:layout_marginTop="11dp"
-                android:visibility="gone"
-                android:layout_alignParentEnd="true"
-                android:layout_marginEnd="@dimen/_10sdp"
-                android:src="@drawable/ic_arrow_down_vector_blue">
-
-            </ImageView>
-
-
-            <LinearLayout
-                android:id="@+id/llShowMore"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_below="@+id/tvShowMore"
                 android:layout_marginStart="@dimen/_10sdp"
-                android:layout_marginTop="5dp"
-                android:layout_marginEnd="@dimen/_10sdp"
-                android:orientation="vertical"
-                android:visibility="gone">
+                android:orientation="horizontal">
 
+                <TextView
 
-                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    android:textColor="@color/black"
+                    android:fontFamily="@font/ubermovetextbold"
+                    android:textSize="@dimen/_14sdp"
+                    android:text="Team Ride">
 
+                </TextView>
 
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/tvReply"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:text="Agent Reply:"
-                        android:textColor="@color/black"
-                        android:textSize="14sp">
-
-                    </TextView>
-
-                </LinearLayout>
-
-                <LinearLayout
+                <TextView
+                    android:id="@+id/tvStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:orientation="horizontal">
+                    android:textColor="@color/pink_new"
+                    android:textSize="@dimen/_10sdp"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:text="Status : Open">
 
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/agent_name"
-                        android:textColor="@color/black"
-                        android:textSize="14sp"
-                        android:textStyle="bold">
+                </TextView>
 
-                    </TextView>
-
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/tvName"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:text="@string/agent_name"
-                        android:textColor="@color/black"
-                        android:textSize="14sp">
-
-                    </TextView>
-
-                </LinearLayout>
-
-
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvTime"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
-                    android:orientation="horizontal">
+                    android:textColor="@color/pink_new"
+                    android:textSize="@dimen/_10sdp"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:text="Today : Open">
 
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/agent_response_time"
-                        android:textColor="@color/black"
-                        android:textSize="14sp"
-                        android:textStyle="bold">
-
-                    </TextView>
-
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/tvDateTime"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="5dp"
-                        android:text=""
-                        android:textColor="@color/black"
-                        android:textSize="14sp">
-
-                    </TextView>
-
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/tvShowLess"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="end"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:gravity="end"
-                        android:text="@string/show_less"
-                        android:textColor="@color/blue_light"
-                        android:textSize="14sp" />
-
-                    <ImageView
-                        android:id="@+id/imgArrowLess"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/_5sdp"
-                        android:rotation="180"
-                        android:src="@drawable/ic_arrow_down_vector_blue">
-
-                    </ImageView>
-
-                </LinearLayout>
-
+                </TextView>
 
             </LinearLayout>
 
-        </RelativeLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_10sdp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvLastMessage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/black"
+                    android:textSize="@dimen/_14sdp"
+                    android:fontFamily="@font/ubermovetextregular"
+                    android:text="Last mesage">
+
+                </TextView>
+
+            </LinearLayout>
+
+        </LinearLayout>
 
 
-    </androidx.cardview.widget.CardView>
-</LinearLayout>
+    </LinearLayout>
+
+ </LinearLayout>
