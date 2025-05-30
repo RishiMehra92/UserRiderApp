@@ -364,8 +364,8 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         }
         SupportChatListModel supportChatListModel = new SupportChatListModel();
         supportChatListModel.setMessage(customerSupportArrivedSocket.getData().getMessage());
-        supportChatListModel.setSenderId(Integer.parseInt(Preferences.get(mContext,Preferences.KEY_USER_ID)));
-        //supportChatListModel.setCreatedAt();
+        supportChatListModel.setSenderId(1);
+        supportChatListModel.setCreatedAt(customerSupportArrivedSocket.getData().getCreated_at());
         //supportChatListModel.setMessageType(customerSupportArrivedSocket.getData().getMessageType());
         supportChatListModel.setSenderType(1);
         mMessageList.add(0,supportChatListModel);

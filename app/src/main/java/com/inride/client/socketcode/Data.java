@@ -3,16 +3,25 @@ package com.inride.client.socketcode;
 import java.util.List;
 
 public class Data {
-        private String senderType;
+        private String sender_type;
         private int messageType;
         private String message;
+        private String created_at;
 
         public String getSenderType() {
-            return senderType;
+            return sender_type;
         }
 
-        public void setSenderType(String senderType) {
-            this.senderType = senderType;
+    public String getCreated_at() {
+        return created_at;
+    }
+
+    public void setCreated_at(String created_at) {
+        this.created_at = created_at;
+    }
+
+    public void setSenderType(String senderType) {
+            this.sender_type = senderType;
         }
 
         public int getMessageType() {

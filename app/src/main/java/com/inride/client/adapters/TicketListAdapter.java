@@ -51,8 +51,17 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final Datum1 userDataDataList = userData.get(position);
 
-        holder.tvLastMessage.setText(userDataDataList.getMessage());
-        holder.tvTime.setText(formatDate(userDataDataList.getLast_message_on()));
+        if(userDataDataList.getMessage() != null){
+            holder.tvLastMessage.setText(userDataDataList.getMessage());
+        }else{
+            holder.tvLastMessage.setText("--");
+        }
+        if(userDataDataList.getLast_message_on() != null){
+            holder.tvTime.setText(formatDate(userDataDataList.getLast_message_on()));
+        }else{
+            holder.tvTime.setText("--");
+        }
+
         if(userDataDataList.getTicket_status() == 0){
             holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
         }else {
