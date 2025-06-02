@@ -71,6 +71,7 @@ public class TicketActivity extends BaseActivity {
     LinearLayout ll_contactUs;
     LinearLayout ll_email_us;
     LinearLayout ll_chatwitus;
+    TextView textViewDetailsValue;
     @Override
     public void onCreate(Bundle savedInstanceState) {
 
@@ -94,6 +95,11 @@ public class TicketActivity extends BaseActivity {
         recyclerViewRideTransactions =   findViewById(R.id.recyclerViewRideTransactions);
         shimmer_view_container =   findViewById(R.id.shimmer_view_container);
         text_selectOlderRide =   findViewById(R.id.text_selectOlderRide);
+        textViewDetailsValue =   findViewById(R.id.textViewDetailsValue);
+
+        if(!Preferences.get(mContext,Preferences.LAST_MESSAGE).equalsIgnoreCase("")){
+            textViewDetailsValue.setText(Preferences.get(mContext,Preferences.LAST_MESSAGE));
+        }
 
         tvToolbarTitle.setText(mContext.getString(R.string.issue_box));
         // apiFunction();

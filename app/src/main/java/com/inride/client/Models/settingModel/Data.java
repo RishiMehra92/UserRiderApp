@@ -17,6 +17,14 @@ public class Data {
     @Expose
     private String mapKey;
 
+    @SerializedName("last_message")
+    @Expose
+    private String last_message;
+
+    @SerializedName("un_read_message_count")
+    @Expose
+    private String un_read_message_count;
+
     @SerializedName("sharingUrl")
     @Expose
     private String sharingUrl;
@@ -112,4 +120,19 @@ public class Data {
         this.biddingText = biddingText;
     }
 
+    public String getLast_message() {
+        return last_message;
+    }
+
+    public void setLast_message(String last_message) {
+        this.last_message = last_message;
+    }
+
+    public String getUn_read_message_count() {
+        return un_read_message_count;
+    }
+
+    public void setUn_read_message_count(String un_read_message_count) {
+        this.un_read_message_count = un_read_message_count;
+    }
 }

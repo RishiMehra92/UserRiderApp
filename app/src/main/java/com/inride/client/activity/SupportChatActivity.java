@@ -99,6 +99,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         engagementID = getIntent().getStringExtra("engagementID");
 
 
+
         profile_image = findViewById(R.id.profile_image);
 
         HashMap<String, String> params = new HashMap<String, String>();

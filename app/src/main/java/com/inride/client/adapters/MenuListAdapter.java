@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
+import com.airbnb.lottie.LottieAnimationView;
 import com.inride.client.Models.settingModel.SideMenu;
 import com.inride.client.Promotion.PromotionActivity;
 import com.inride.client.R;
@@ -71,6 +72,11 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
             holder.imgIcon.setImageResource(R.drawable.menu_notification_ic);
         }
 
+        if(menuList.isNotificationShow()){
+            holder.lottiNotification.setVisibility(View.VISIBLE);
+        }else{
+            holder.lottiNotification.setVisibility(View.GONE);
+        }
 
         holder.llMenuMaster.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -120,6 +126,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
         ImageView imgIcon;
         TextView tvMenuTitle,tvMenuTitleNew;
         LinearLayout llMenuMaster;
+        LottieAnimationView lottiNotification;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -127,6 +134,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
             tvMenuTitle = itemView.findViewById(R.id.tvMenuTitle);
             imgIcon = itemView.findViewById(R.id.imgIcon);
             tvMenuTitleNew = itemView.findViewById(R.id.tvMenuTitleNew);
+            lottiNotification = itemView.findViewById(R.id.lottiNotification);
         }
     }
 

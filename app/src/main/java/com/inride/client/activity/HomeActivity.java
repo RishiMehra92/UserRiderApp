@@ -3754,6 +3754,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                 Log.i("RegionCarResponse", ""+mUserMenu.size()+"");
 
+                                String last_message = "";
+                                String un_read_message_count = "";
+                                if(response.body().getData().getLast_message() != null){
+                                    last_message = response.body().getData().getLast_message();
+                                }
+                                if(response.body().getData().getUn_read_message_count() != null){
+                                    un_read_message_count = response.body().getData().getUn_read_message_count();
+                                }
+
+                                Preferences.save(mContext,Preferences.LAST_MESSAGE,last_message);
 
 
                                 if(mUserMenu != null && mUserMenu.size()>0) {
@@ -3762,6 +3772,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         if (!menuTag.equals("call_support")){
                                             newMenu.add(mUserMenu.get(i));
                                         }
+                                        newMenu.get(i).setNotificationShow(false);
+                                        if (menuTag.equals("tickets")){
+                                            if(!un_read_message_count.equalsIgnoreCase("")){
+                                                newMenu.get(i).setNotificationShow(true);
+                                            }
+                                        }
+
                                     }
                                     MenuListAdapter menuListAdapter = new MenuListAdapter(newMenu,mContext,drawerLayout);
                                     recyclerMenuList.setAdapter(menuListAdapter);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/llMenuMaster"
     android:layout_width="match_parent"
     android:layoutDirection="locale"
@@ -60,6 +60,21 @@
             android:background="@drawable/button_capsule_red"
             android:textColor="@color/white"
             android:textSize="@dimen/_10sdp" />
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/lottiNotification"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_centerInParent="true"
+            android:layout_gravity="center"
+            android:layout_marginEnd="20px"
+            android:visibility="gone"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_rawRes="@raw/notification">
+
+        </com.airbnb.lottie.LottieAnimationView>
+
 
 
     </LinearLayout>

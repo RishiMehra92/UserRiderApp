@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -18,20 +19,33 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.airbnb.lottie.LottieAnimationView;
+import com.google.android.gms.maps.CameraUpdate;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
+import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import com.inride.client.HomeUtil;
 import com.inride.client.Models.ridedetails.Data;
+import com.inride.client.Models.ridedetails.Payment;
+import com.inride.client.Models.ridedetails.RideHistoryDetails;
+import com.inride.client.RideHistory.RideDetail.PaymentTypeAdapter;
+import com.inride.client.RideHistory.RideDetail.RideDetailActivity;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.help.GetHelpActivity;
 import com.inride.client.responseModel.rideissue.RideIssueListModel;
 import com.inride.client.retrofit.ApiResponseFlags;
+import com.inride.client.retrofit.Constants;
 import com.inride.client.socketcode.SocketManager;
 import com.inride.client.socketcode.SocketRequestManager;
 import com.makeramen.roundedimageview.RoundedImageView;
 
+import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
@@ -40,6 +54,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
+import com.squareup.picasso.Picasso;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -249,7 +264,60 @@ public class SupportRideIssuesActivity extends BaseActivity  {
     protected void onResume() {
         super.onResume();
          MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
+        getRideDetails();
     }
+
+    public void getRideDetails() {
+        if (MyApplication.getInstance().isOnline()) {
+            String access_token =    Preferences.get(this, Preferences.ACCESS_TOKEN);
+            HashMap<String, String> params = new HashMap<>();
+            params.put(Constants.KEY_ACCESS_TOKEN, access_token);
+            params.put("ride_id", String.valueOf(engagementID));
+            params.put("product_type", String.valueOf(1));
+            params.put("show_ride_menu", "1");
+
+            RequestTransactionHistoryModel requestTransactionHistoryModel = new RequestTransactionHistoryModel();
+            requestTransactionHistoryModel.setAccessToken(access_token);
+            requestTransactionHistoryModel.setAppVersion(String.valueOf(MyApplication.getInstance().appVersion()));
+            requestTransactionHistoryModel.setClientId("EEBUOvQq7RRJBxJm");
+            requestTransactionHistoryModel.setOperatorToken("249469694e7e17f335cf23e203dd64ba");
+            requestTransactionHistoryModel.setLoginType("1");
+            requestTransactionHistoryModel.setDeviceType("1");
+            requestTransactionHistoryModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
+            requestTransactionHistoryModel.setParPageLimit(10);
+            requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
+            requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
+            requestTransactionHistoryModel.setParPageLimit(10);
+            requestTransactionHistoryModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
+            requestTransactionHistoryModel.setRide_id(engagementID);
+
+
+            new HomeUtil().putDefaultParams(params);
+
+            Log.e("ride_summary_params", new JSONObject(params)+"");
+            Call<RideHistoryDetails> resultCall = apiInterface.getRideDetails(requestTransactionHistoryModel);
+            resultCall.enqueue(new  Callback<RideHistoryDetails>() {
+                @Override
+                public void onResponse(Call<RideHistoryDetails> call, Response<RideHistoryDetails> response) {
+                    try {
+                        if (response.code() == 200) {
+                            if (response.body().getData().getLast_message_on() != null) {
+                                ticket_status = response.body().getData().getTicket_status();
+                            }
+                        }
+                    }catch (Exception exception) {
+                        exception.printStackTrace();
+                    }
+                }
+                @Override
+                public void onFailure(Call<RideHistoryDetails> call, Throwable t) {
+                    t.printStackTrace();
+                  }
+            });
+
+        }
+    }
+
 
 
 

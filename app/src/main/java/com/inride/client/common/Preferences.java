@@ -108,6 +108,7 @@ public class Preferences {
     public static String WALLET_BALANCE = "WALLET_BALANCE";
 
     public static String HOURLY_LIST = "HOURLY_LIST";
+    public static String LAST_MESSAGE = "LAST_MESSAGE";
 
 
 

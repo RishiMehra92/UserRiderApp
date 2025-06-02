@@ -18,7 +18,18 @@ private String name;
 @Expose
 private Integer minAppversion;
 
-public Integer getId() {
+public boolean isNotificationShow = false;
+
+
+    public boolean isNotificationShow() {
+        return isNotificationShow;
+    }
+
+    public void setNotificationShow(boolean notificationShow) {
+        isNotificationShow = notificationShow;
+    }
+
+    public Integer getId() {
 return id;
 }
 
