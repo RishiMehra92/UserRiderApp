@@ -50,6 +50,7 @@ public enum PushFlags {
 	REQUESTED_MOENY(324),
 	INCOMING_CALL(1323),
 	START_OUTGOING(1324),
+	SUPPORT_CHAT_MESSAGE(327),
 	RECEIVED_MOENY(323);
 
 	private int ordinal;

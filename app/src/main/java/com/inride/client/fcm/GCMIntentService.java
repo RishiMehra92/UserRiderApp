@@ -57,6 +57,7 @@ import com.inride.client.activity.NotificationCenterActivity;
 import com.inride.client.activity.RatingScreenActivity;
 import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.activity.StartBidActivity;
+import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.incomingcall.CallActionReceiver;
@@ -286,6 +287,69 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		}
 
 	}
+
+
+	private void supportChatNotification(Context context, String title, String message, int playSound, long engagement_id) {
+		Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
+
+		try {
+			long when = System.currentTimeMillis();
+
+			NotificationManager notificationManager = getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+
+			Intent notificationIntent;
+			if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
+				notificationIntent = new Intent(context, SupportChatActivity.class);
+			} else{
+				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+			}
+			notificationIntent.putExtra("engagementID",engagement_id+"");
+			notificationIntent.putExtra("ticket_status",0);
+			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
+			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			builder.setAutoCancel(true);
+			builder.setContentTitle(title);
+			builder.setStyle(new NotificationCompat.BigTextStyle().bigText(message));
+			builder.setContentText(message);
+			builder.setTicker(message);
+			builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
+			setPlaySound(builder, playSound);
+			builder.setWhen(when);
+			builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
+			builder.setSmallIcon(R.mipmap.new_notification_ic);
+			builder.setContentIntent(intent);
+			if(Build.VERSION.SDK_INT >= 16){
+				builder.setPriority(Notification.COLOR_DEFAULT);
+			}
+			Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
+			Notification notification = builder.build();
+			//hideSmallIcon(notification);
+
+			Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
+			if(MyApplication.appMinimized){
+				if (notificationManager != null) {
+					Log.v("SHUBHAMmessage111","20902090");
+					notificationManager.notify(2090, notification);
+				}
+			}else{
+				Log.v("SHUBHAMmessage1110","Inn"+MyApplication.appActivity);
+
+				if(MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")){
+
+				}else{
+					Log.v("SHUBHAMmessage2222","Inn");
+					if (notificationManager != null) {
+						notificationManager.notify(NOTIFICATION_ID, notification);
+					}
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
 
 	private void displayNotification(Context context, String title, String message, int playSound, int flag) {
 		Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
@@ -860,6 +924,10 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 					else if (PushFlags.Nitifi.getOrdinal() == flag) {
 						message1 = jObj.getString("message");
 						displayNotification(this, title, "" + message1, playSound,flag);
+
+					}else if (PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal() == flag) {
+						message1 = jObj.getString("message");
+						supportChatNotification(this, title, "" + message1, playSound,flag);
 
 					}
 					else if (PushFlags.NO_DRIVERS_AVAILABLE.getOrdinal() == flag) {

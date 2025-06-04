@@ -206,6 +206,27 @@ public class SupportRideIssuesActivity extends BaseActivity  {
                                         public void onClick(int position, com.inride.client.responseModel.rideissue.Datum item) {
 
 
+                                            if(item.getSupportId() == 6){
+                                                Intent in = new Intent(SupportRideIssuesActivity.this, RideSuccessIssueSupportActivity.class);
+                                                in.putExtra("Issue",item.getText());
+                                                in.putExtra("description",item.getItems().getText());
+                                                in.putExtra("phone", Preferences.get(mContext,Preferences.USER_PHONE));
+                                                in.putExtra("engagementID",engagementID+"");
+                                                in.putExtra("rideCancel",isRideCancel);
+                                                in.putExtra("supportID",String.valueOf(item.getItems().getSupportId()));
+                                                in.putExtra("date", String.valueOf(rideDetailModel.getDate()));
+                                                startActivity(in);
+                                                overridePendingTransition(R.anim.right_in, R.anim.right_out);
+                                            }else{
+                                                Intent in = new Intent(SupportRideIssuesActivity.this, SupportChatActivity.class);
+                                                in.putExtra("Issue",item.getText());
+                                                in.putExtra("support_id",item.getSupportId());
+                                                in.putExtra("engagementID",engagementID+"");
+                                                in.putExtra("ticket_status",ticket_status);
+                                                in.putExtra("date", String.valueOf(rideDetailModel.getDate()));
+                                                startActivity(in);
+
+                                            }
                                             /*View container = null;
                                             Intent in = new Intent(SupportRideIssuesActivity.this, GetHelpActivity.class);
                                             in.putExtra("Issue",item.getText());
@@ -217,13 +238,7 @@ public class SupportRideIssuesActivity extends BaseActivity  {
                                             in.putExtra("date", String.valueOf(rideDetailModel.getDate()));
                                             startActivity(in);*/
 
-                                            Intent in = new Intent(SupportRideIssuesActivity.this, SupportChatActivity.class);
-                                            in.putExtra("Issue",item.getText());
-                                            in.putExtra("support_id",item.getSupportId());
-                                            in.putExtra("engagementID",engagementID+"");
-                                            in.putExtra("ticket_status",ticket_status);
-                                             in.putExtra("date", String.valueOf(rideDetailModel.getDate()));
-                                            startActivity(in);
+
 
 
                                         }

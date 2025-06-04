@@ -25,7 +25,7 @@
     <color name="greyviewwhere2">#E9EAEC</color>
     <color name="grey_light">#CCC3C3</color>
     <color name="icon_tint">#818391</color>
-    <color name="white_dark1">#EFEFEF</color>
+    <color name="white_dark1">#F4F0F0</color>
     <color name="blue_light_new">#5B68F6</color>
     <color name="blue_light_promotion">#848fff</color>
     <color name="text_color_light">#A4A4A4</color>
@@ -52,7 +52,7 @@
     <color name="feed_grey_black">#d8dbe1</color>
     <color name="feed_grey_text_heading">#474655</color>
     <color name="greennew">#64b483</color>
-    <color name="grey_dark">#737681</color>
+    <color name="grey_dark">#6F7178</color>
     <color name="fatafat_divider_color">#d6d9df</color>
     <color name="google_path_polyline_color">#2F313E</color>
     <color name="logout_text_color">#adadb5</color>

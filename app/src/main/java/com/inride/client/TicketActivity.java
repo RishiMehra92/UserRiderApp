@@ -98,7 +98,7 @@ public class TicketActivity extends BaseActivity {
         textViewDetailsValue =   findViewById(R.id.textViewDetailsValue);
 
         if(!Preferences.get(mContext,Preferences.LAST_MESSAGE).equalsIgnoreCase("")){
-            textViewDetailsValue.setText(Preferences.get(mContext,Preferences.LAST_MESSAGE));
+            textViewDetailsValue.setText(mContext.getString(R.string.txt_new_message));
         }
 
         tvToolbarTitle.setText(mContext.getString(R.string.issue_box));

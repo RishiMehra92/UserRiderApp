@@ -51,6 +51,7 @@ import com.inride.client.Utils.Utils;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.activity.HomeActivity;
 import com.inride.client.activity.SessionExpiredActivity;
+import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
@@ -226,11 +227,19 @@ public class RideDetailActivity extends BaseActivity {
         buttonneedHelp.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent in = new Intent(mContext, SupportRideIssuesActivity.class);
-                in.putExtra("E_id",engagementID);
-                in.putExtra("status",status);
-                in.putExtra("ticket_status",ticket_status);
-                startActivity(in);
+                if(ticket_status != -1){
+                    Intent in = new Intent(mContext, SupportChatActivity.class);
+                    in.putExtra("engagementID",engagementID+"");
+                    in.putExtra("ticket_status",ticket_status);
+                    startActivity(in);
+                }else{
+                    Intent in = new Intent(mContext, SupportRideIssuesActivity.class);
+                    in.putExtra("E_id",engagementID);
+                    in.putExtra("status",status);
+                    in.putExtra("ticket_status",ticket_status);
+                    startActivity(in);
+                }
+
             }
         });
 
@@ -363,6 +372,11 @@ public class RideDetailActivity extends BaseActivity {
 
                             if(response.body().getData().getLast_message_on() != null){
                                 ticket_status = response.body().getData().getTicket_status();
+                            }
+                            if(ticket_status == -1){
+                                buttonneedHelp.setText(mContext.getString(R.string.need_help));
+                            }else{
+                                buttonneedHelp.setText(mContext.getString(R.string.chat_with_us));
                             }
 
                             double droplat =  response.body().getData().getDropLatitude() ;

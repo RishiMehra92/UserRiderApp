@@ -111,11 +111,6 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
 
         init();
         etMessage.requestFocus();
-        Picasso.get()
-                .load(userImage)
-                .error(R.drawable.ic_profile)
-                .placeholder(R.drawable.ic_profile)
-                .into(profile_image);
 
 
         // FlexboxLayoutManager layoutManager = new FlexboxLayoutManager(getApplicationContext());
@@ -197,7 +192,8 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         rr_back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                onBackPressed();
+               Intent i = new Intent(mContext,HomeActivity.class);
+               startActivity(i);
             }
         });
 
@@ -330,13 +326,6 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        // MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
-        MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
-    }
-
 
     @Override
     protected void onStart() {
@@ -390,18 +379,18 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                 try{
                     SupportChatListModel supportChatListModel = new SupportChatListModel();
                     supportChatListModel.setMessage(jsonObject1.getString("message"));
-                     supportChatListModel.setSenderId(jsonObject1.getInt("senderId"));
+                    supportChatListModel.setSenderId(jsonObject1.getInt("sender_id"));
                     supportChatListModel.setCreatedAt(jsonObject1.getString("created_at"));
 
                     boolean isMsgInserted = true;
-                    if(mMessageList != null && mMessageList.size()>0){
+                    /*if(mMessageList != null && mMessageList.size()>0){
                         for (int i=0;i<mMessageList.size();i++){
-                            if(mMessageList.get(i).getId() == jsonObject1.getInt("chat_message_id")){
+                            if(mMessageList.get(i).getMessage().equalsIgnoreCase(jsonObject1.getString("message"))){
                                 isMsgInserted = false;
                                 break;
                             }
                         }
-                    }
+                    }*/
 
                     if(isMsgInserted){
                         mMessageList.add(0,supportChatListModel);

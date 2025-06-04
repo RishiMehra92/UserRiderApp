@@ -17,19 +17,22 @@
         <RelativeLayout
             android:id="@+id/rr_back"
             android:layout_width="50dp"
+            android:layout_alignParentEnd="true"
+            android:layout_marginEnd="@dimen/_10sdp"
             android:layout_height="match_parent"
             >
 
             <ImageView
-                android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:layout_centerInParent="true"
-                android:background="@drawable/baseline_arrow_back_24" />
+
+                android:background="@drawable/cross_button" />
         </RelativeLayout>
         <LinearLayout
-            android:layout_toEndOf="@+id/rr_back"
-            android:layout_width="match_parent"
+             android:layout_width="match_parent"
             android:layout_marginEnd="10dp"
+            android:layout_marginStart="@dimen/_5sdp"
             android:layout_height="match_parent">
 
             <LinearLayout
@@ -37,13 +40,14 @@
                 android:gravity="center"
                 android:layout_height="match_parent">
 
+
                 <de.hdodenhof.circleimageview.CircleImageView
-                    xmlns:app="http://schemas.android.com/apk/res-auto"
-                    android:id="@+id/profile_image"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:src="@drawable/logo_on_home"
-                    />
+                    android:layout_width="@dimen/_35sdp"
+                    android:layout_height="@dimen/_35sdp"
+                    android:background="@drawable/logo_round">
+
+                </de.hdodenhof.circleimageview.CircleImageView>
+
 
             </LinearLayout>
 
@@ -56,7 +60,7 @@
                 android:orientation="vertical">
 
                 <TextView
-                     android:layout_width="wrap_content"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="18dp"
                     android:singleLine="true"

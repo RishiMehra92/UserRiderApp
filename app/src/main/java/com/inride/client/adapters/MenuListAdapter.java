@@ -56,7 +56,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
         holder.tvMenuTitle.setText(menuList.getName());
         if(menuList.getTag().equals("offers")){
             holder.imgIcon.setImageResource(R.drawable.nav_offer);
-            holder.tvMenuTitleNew.setVisibility(View.VISIBLE);
+            holder.imgMenuTitleNew.setVisibility(View.VISIBLE);
         }else if(menuList.getTag().equals("wallet")){
             holder.imgIcon.setImageResource(R.drawable.ic_nav_wallet);
         }else if(menuList.getTag().equals("history")){
@@ -73,9 +73,9 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
         }
 
         if(menuList.isNotificationShow()){
-            holder.lottiNotification.setVisibility(View.VISIBLE);
+            holder.imgMenuNotification.setVisibility(View.VISIBLE);
         }else{
-            holder.lottiNotification.setVisibility(View.GONE);
+            holder.imgMenuNotification.setVisibility(View.GONE);
         }
 
         holder.llMenuMaster.setOnClickListener(new View.OnClickListener() {
@@ -123,18 +123,17 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder{
-        ImageView imgIcon;
-        TextView tvMenuTitle,tvMenuTitleNew;
+        ImageView imgIcon,imgMenuTitleNew,imgMenuNotification;
+        TextView tvMenuTitle;
         LinearLayout llMenuMaster;
-        LottieAnimationView lottiNotification;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             llMenuMaster = itemView.findViewById(R.id.llMenuMaster);
             tvMenuTitle = itemView.findViewById(R.id.tvMenuTitle);
             imgIcon = itemView.findViewById(R.id.imgIcon);
-            tvMenuTitleNew = itemView.findViewById(R.id.tvMenuTitleNew);
-            lottiNotification = itemView.findViewById(R.id.lottiNotification);
+            imgMenuTitleNew = itemView.findViewById(R.id.imgMenuTitleNew);
+            imgMenuNotification = itemView.findViewById(R.id.imgMenuNotification);
         }
     }
 

@@ -93,19 +93,11 @@ public class RideSuccessIssueSupportActivity extends BaseActivity {
 
 
 
-        if ("Forgot an item".equalsIgnoreCase(IssueHeading)){
-            editTextMessage.setVisibility(View.GONE);
-            textViewRSOtherError.setVisibility(View.GONE);
-            buttonSubmit.setVisibility(View.GONE);
-            relativeLayoutCallDriver.setVisibility(View.VISIBLE);
-        }
-        else{
-            editTextMessage.setVisibility(View.VISIBLE);
-            textViewRSOtherError.setVisibility(View.VISIBLE);
-            buttonSubmit.setVisibility(View.VISIBLE);
-            relativeLayoutCallDriver.setVisibility(View.GONE);
+        editTextMessage.setVisibility(View.GONE);
+        textViewRSOtherError.setVisibility(View.GONE);
+        buttonSubmit.setVisibility(View.GONE);
+        relativeLayoutCallDriver.setVisibility(View.VISIBLE);
 
-        }
         tvToolbarTitle.setText(getString(R.string.support_main_title));
         textViewSubtitle.setText(IssueHeading);
         textViewDescription.setText(subHeading);

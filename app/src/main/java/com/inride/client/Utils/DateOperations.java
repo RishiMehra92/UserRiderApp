@@ -754,7 +754,7 @@ public static String getAmPmFromServerDateFormat(String dateTime) {
 		String outputPattern = "";
 		String inputPattern = "";
 		inputPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'";
-		outputPattern = "HH:mm a";
+		outputPattern = "dd MMM YY HH:mm a";
 
 		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern,Locale.ENGLISH);
 		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern ,Locale.ENGLISH);
