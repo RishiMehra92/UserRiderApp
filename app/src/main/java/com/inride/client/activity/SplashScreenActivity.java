@@ -304,6 +304,9 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
             SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013");
 
+            Preferences.save(mContext,Preferences.PAYOUT_BASE_URL,jsonConfig.getString("payout_url"));
+
+
 
             MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
             getIpAddress(false);

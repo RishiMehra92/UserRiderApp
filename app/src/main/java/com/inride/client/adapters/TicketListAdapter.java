@@ -62,10 +62,10 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
             holder.tvTime.setText("--");
         }
 
-        if(userDataDataList.getTicket_status() == 0){
-            holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
-        }else {
+        if(userDataDataList.getTicket_status() != null &&  userDataDataList.getTicket_status() == 1){
             holder.tvStatus.setText(context.getResources().getString(R.string.status_closed));
+        }else {
+            holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
         }
 
 

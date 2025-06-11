@@ -30,6 +30,7 @@ import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.rideHistory.RideHistoryModel;
 import com.inride.client.Models.ridedetails.RideHistoryDetails;
 import com.inride.client.Models.settingModel.SettingResponse;
+import com.inride.client.Models.supportchat.SupportHistoryModel;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.NewSchedule.ScheduleNewModel;
 import com.inride.client.RideHistory.UpcomingRideResponse;
@@ -464,6 +465,10 @@ public interface ApiInterface {
     @FormUrlEncoded
     @POST("/fetch_pushes_for_user")
     Call<NotificationModel> notificationInbox(@FieldMap Map<String, String> params);
+
+    @FormUrlEncoded
+    @POST
+    Call<SupportHistoryModel> getRideChat(@Url String url, @FieldMap Map<String, String> params);
 
 
 }

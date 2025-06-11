@@ -89,7 +89,6 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
     String rideDate ="";
 
 
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

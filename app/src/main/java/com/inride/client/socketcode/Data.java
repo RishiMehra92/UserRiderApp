@@ -4,7 +4,7 @@ import java.util.List;
 
 public class Data {
         private String sender_type;
-        private int messageType;
+        private int message_type;
         private String message;
         private String created_at;
 
@@ -25,11 +25,11 @@ public class Data {
         }
 
         public int getMessageType() {
-            return messageType;
+            return message_type;
         }
 
         public void setMessageType(int messageType) {
-            this.messageType = messageType;
+            this.message_type = messageType;
         }
 
         public String getMessage() {

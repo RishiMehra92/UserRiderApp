@@ -105,6 +105,7 @@ public class Preferences {
     public static String ENCRYPTION_URLS = "ENCRYPTION_URLS";
     public static String WEBSOCKET_URL = "WEBSOCKET_URL";
     public static String REMOTE_BASE_URL = "REMOTE_BASE_URL";
+    public static String PAYOUT_BASE_URL = "PAYOUT_BASE_URL";
     public static String WALLET_BALANCE = "WALLET_BALANCE";
 
     public static String HOURLY_LIST = "HOURLY_LIST";

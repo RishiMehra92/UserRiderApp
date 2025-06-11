@@ -607,5 +607,69 @@ public class RideDetailActivity extends BaseActivity {
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+         getRideDetails();
+    }
+
+    public void getRideDetails() {
+        if (MyApplication.getInstance().isOnline()) {
+            String access_token =    Preferences.get(this, Preferences.ACCESS_TOKEN);
+            HashMap<String, String> params = new HashMap<>();
+            params.put(Constants.KEY_ACCESS_TOKEN, access_token);
+            params.put("ride_id", String.valueOf(engagementID));
+            params.put("product_type", String.valueOf(1));
+            params.put("show_ride_menu", "1");
+
+            RequestTransactionHistoryModel requestTransactionHistoryModel = new RequestTransactionHistoryModel();
+            requestTransactionHistoryModel.setAccessToken(access_token);
+            requestTransactionHistoryModel.setAppVersion(String.valueOf(MyApplication.getInstance().appVersion()));
+            requestTransactionHistoryModel.setClientId("EEBUOvQq7RRJBxJm");
+            requestTransactionHistoryModel.setOperatorToken("249469694e7e17f335cf23e203dd64ba");
+            requestTransactionHistoryModel.setLoginType("1");
+            requestTransactionHistoryModel.setDeviceType("1");
+            requestTransactionHistoryModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
+            requestTransactionHistoryModel.setParPageLimit(10);
+            requestTransactionHistoryModel.setLatitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
+            requestTransactionHistoryModel.setLongitude(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
+            requestTransactionHistoryModel.setParPageLimit(10);
+            requestTransactionHistoryModel.setLocale(Preferences.get(mContext, Preferences.KEY_LANGUAGE));
+            requestTransactionHistoryModel.setRide_id(engagementID);
+
+
+            new HomeUtil().putDefaultParams(params);
+
+            Log.e("ride_summary_params", new JSONObject(params)+"");
+            Call<RideHistoryDetails> resultCall = apiInterface.getRideDetails(requestTransactionHistoryModel);
+            resultCall.enqueue(new  Callback<RideHistoryDetails>() {
+                @Override
+                public void onResponse(Call<RideHistoryDetails> call, Response<RideHistoryDetails> response) {
+                    try {
+                        if (response.code() == 200) {
+                            if (response.body().getData().getLast_message_on() != null) {
+                                ticket_status = response.body().getData().getTicket_status();
+                                if(ticket_status == -1){
+                                    buttonneedHelp.setText(mContext.getString(R.string.need_help));
+                                }else{
+                                    buttonneedHelp.setText(mContext.getString(R.string.chat_with_us));
+                                }
+
+                            }
+                        }
+                    }catch (Exception exception) {
+                        exception.printStackTrace();
+                    }
+                }
+                @Override
+                public void onFailure(Call<RideHistoryDetails> call, Throwable t) {
+                    t.printStackTrace();
+                }
+            });
+
+        }
+    }
+
+
 
 }

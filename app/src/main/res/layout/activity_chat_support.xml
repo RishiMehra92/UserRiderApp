@@ -42,6 +42,7 @@
 
 
                 <de.hdodenhof.circleimageview.CircleImageView
+                    android:id="@+id/imgProfilee"
                     android:layout_width="@dimen/_35sdp"
                     android:layout_height="@dimen/_35sdp"
                     android:background="@drawable/logo_round">
@@ -60,6 +61,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/tvTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textSize="18dp"
@@ -67,7 +69,7 @@
                     android:maxLines="1"
                     android:fontFamily="@font/ubermovetextmedium"
                     android:textColor="@color/black"
-                    android:text="Team Inride"/>
+                    android:text="@string/team_inride"/>
 
                 <TextView
                      android:layout_width="wrap_content"
@@ -144,10 +146,22 @@
         android:layout_width="match_parent"
         android:layout_height="60dp"
         android:layout_alignParentBottom="true">
+
+        <ImageView
+            android:id="@+id/imgAttachement"
+            android:layout_width="35dp"
+            android:layout_height="30dp"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="@dimen/_8sdp"
+            android:src="@drawable/attachment" />
+
+
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:layout_toEndOf="@+id/imgAttachement"
             android:background="@drawable/chat_box_corner">
+
 
             <EditText
                 android:id="@+id/etMessage"
@@ -159,7 +173,7 @@
                 android:layout_marginEnd="5dp"
                 android:layout_alignParentStart="true"
                 android:layout_marginBottom="5dp"
-                android:layout_toStartOf="@+id/rr_sendMsg"
+                 android:layout_toStartOf="@+id/rr_sendMsg"
                 android:background="@null"
                 android:ellipsize="end"
                 android:fontFamily="@font/ubermovetextregular"
