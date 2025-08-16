@@ -467,7 +467,6 @@
                                    android:id="@+id/textViewInRideState"
                                    android:layout_width="match_parent"
                                    android:layout_height="wrap_content"
-
                                    android:layout_marginTop="10dp"
                                    android:fontFamily="@font/ubermovetextbold"
                                    android:layoutDirection="locale"
@@ -568,7 +567,7 @@
                                </View>
                                <LinearLayout
                                    android:id="@+id/llDriverImage"
-                                   android:layout_width="match_parent"
+                                    android:layout_width="match_parent"
                                    android:layout_height="wrap_content"
                                    android:layout_below="@+id/vvBaseLine"
                                    android:layout_marginStart="@dimen/_8sdp"
@@ -760,7 +759,7 @@
                                                android:textColor="@color/black"
                                                android:textSize="@dimen/_16sdp"
                                                android:layout_weight="1"
-                                               android:layout_marginTop="@dimen/_7sdp"
+                                               android:layout_marginTop="@dimen/_5sdp"
                                                android:fontFamily="@font/ubermovetextsemibold"
                                                android:text="@string/driver_provided_by">
 
@@ -807,106 +806,161 @@
                                        <LinearLayout
                                            android:layout_width="match_parent"
                                            android:layout_height="wrap_content"
-                                           android:layout_marginTop="@dimen/_5sdp"
-                                           android:layout_marginStart="@dimen/_8sdp"
-                                           android:layout_marginEnd="@dimen/_8sdp"
                                            android:orientation="horizontal">
 
 
-                                           <TextView
-                                               android:layout_width="wrap_content"
+                                           <LinearLayout
+                                               android:layout_weight="1"
+                                               android:layout_width="match_parent"
                                                android:layout_height="wrap_content"
-                                               android:textColor="@color/black"
-                                               android:textSize="@dimen/_12sdp"
-                                               android:fontFamily="@font/ubermovetextregular"
-                                               android:text="@string/taxi_company">
+                                               android:orientation="vertical">
 
-                                           </TextView>
+                                               <LinearLayout
+                                                   android:layout_width="match_parent"
+                                                   android:layout_height="wrap_content"
+                                                   android:layout_marginTop="@dimen/_5sdp"
+                                                   android:layout_marginStart="@dimen/_8sdp"
+                                                   android:layout_marginEnd="@dimen/_8sdp"
+                                                   android:orientation="vertical">
 
 
-                                           <TextView
-                                               android:id="@+id/tvTaxiCompany"
-                                               android:layout_width="wrap_content"
-                                               android:layout_height="wrap_content"
-                                               android:textColor="@color/black"
-                                               android:layout_marginStart="@dimen/_8sdp"
-                                               android:textSize="@dimen/_12sdp"
-                                               android:fontFamily="@font/ubermovetextregular"
-                                               android:text="@string/dash">
+                                                   <TextView
+                                                       android:layout_width="wrap_content"
+                                                       android:layout_height="wrap_content"
+                                                       android:textColor="@color/black"
+                                                       android:textSize="@dimen/_11sdp"
+                                                       android:fontFamily="@font/ubermovetextmedium"
+                                                       android:text="@string/taxi_company">
 
-                                           </TextView>
+                                                   </TextView>
+
+
+                                                   <TextView
+                                                       android:id="@+id/tvTaxiCompany"
+                                                       android:layout_width="wrap_content"
+                                                       android:layout_height="wrap_content"
+                                                       android:textColor="@color/black"
+                                                       android:textSize="@dimen/_11sdp"
+                                                       android:fontFamily="@font/ubermovetextregular"
+                                                       android:text="@string/dash">
+
+                                                   </TextView>
+
+                                               </LinearLayout>
+
+
+                                               <LinearLayout
+                                                   android:layout_width="match_parent"
+                                                   android:layout_height="wrap_content"
+                                                   android:layout_marginTop="@dimen/_2sdp"
+                                                   android:layout_marginStart="@dimen/_8sdp"
+                                                   android:layout_marginEnd="@dimen/_8sdp"
+                                                   android:orientation="vertical">
+
+
+                                                   <TextView
+                                                       android:layout_width="wrap_content"
+                                                       android:layout_height="wrap_content"
+                                                       android:textColor="@color/black"
+                                                       android:textSize="@dimen/_11sdp"
+                                                       android:fontFamily="@font/ubermovetextmedium"
+                                                       android:text="@string/driver_card_number">
+
+                                                   </TextView>
+
+
+                                                   <TextView
+                                                       android:id="@+id/tvLicenseNo"
+                                                       android:layout_width="wrap_content"
+                                                       android:layout_height="wrap_content"
+                                                       android:textColor="@color/black"
+                                                       android:textSize="@dimen/_11sdp"
+                                                       android:fontFamily="@font/ubermovetextregular"
+                                                       android:text="@string/dash">
+
+                                                   </TextView>
+
+                                               </LinearLayout>
+
+
+                                               <LinearLayout
+                                                   android:layout_width="match_parent"
+                                                   android:layout_height="wrap_content"
+                                                   android:layout_marginTop="@dimen/_5sdp"
+                                                   android:layout_marginStart="@dimen/_8sdp"
+                                                   android:layout_marginEnd="@dimen/_8sdp"
+                                                   android:orientation="vertical">
+
+
+                                                   <TextView
+                                                       android:layout_width="wrap_content"
+                                                       android:layout_height="wrap_content"
+                                                       android:textColor="@color/black"
+                                                       android:textSize="@dimen/_11sdp"
+                                                       android:fontFamily="@font/ubermovetextmedium"
+                                                       android:text="@string/company_info">
+
+                                                   </TextView>
+
+                                                   <TextView
+                                                       android:id="@+id/tvCompanyNumber"
+                                                       android:layout_width="wrap_content"
+                                                       android:layout_height="wrap_content"
+                                                       android:textColor="@color/black"
+                                                       android:layout_marginStart="@dimen/_8sdp"
+                                                       android:textSize="@dimen/_11sdp"
+                                                       android:fontFamily="@font/ubermovetextmedium"
+                                                       android:text="@string/dash">
+
+                                                   </TextView>
+
+                                                   <LinearLayout
+                                                       android:layout_width="match_parent"
+                                                       android:layout_height="wrap_content"
+                                                       android:orientation="horizontal">
+
+                                                       <TextView
+                                                           android:layout_width="wrap_content"
+                                                           android:layout_height="wrap_content"
+                                                           android:textColor="@color/black"
+                                                           android:textSize="@dimen/_11sdp"
+                                                           android:fontFamily="@font/ubermovetextmedium"
+                                                           android:text="@string/company_rating">
+
+                                                       </TextView>
+
+                                                       <TextView
+                                                           android:id="@+id/tvCompanyRating"
+                                                           android:layout_width="wrap_content"
+                                                           android:layout_height="wrap_content"
+                                                           android:textColor="@color/black"
+                                                           android:layout_marginStart="@dimen/_8sdp"
+                                                           android:textSize="@dimen/_11sdp"
+                                                           android:fontFamily="@font/ubermovetextregular"
+                                                           android:text="@string/dash">
+
+                                                       </TextView>
+
+                                                   </LinearLayout>
+
+
+                                               </LinearLayout>
+
+                                           </LinearLayout>
+
+                                           <com.makeramen.roundedimageview.RoundedImageView
+                                               android:id="@+id/imgCompanyLogo"
+                                               android:layout_width="@dimen/_45sdp"
+                                               android:layout_height="@dimen/_45sdp"
+                                               android:layout_gravity="center_vertical"
+                                               android:layout_marginEnd="@dimen/_20sdp"
+                                               android:src="@drawable/placeholder"
+                                               android:scaleType="centerCrop"
+                                               app:riv_oval="true"/>
+
 
                                        </LinearLayout>
 
-
-                                       <LinearLayout
-                                           android:layout_width="match_parent"
-                                           android:layout_height="wrap_content"
-                                           android:layout_marginTop="@dimen/_5sdp"
-                                           android:layout_marginStart="@dimen/_8sdp"
-                                           android:layout_marginEnd="@dimen/_8sdp"
-                                           android:orientation="horizontal">
-
-
-                                           <TextView
-                                               android:layout_width="wrap_content"
-                                               android:layout_height="wrap_content"
-                                               android:textColor="@color/black"
-                                               android:textSize="@dimen/_12sdp"
-                                               android:fontFamily="@font/ubermovetextregular"
-                                               android:text="@string/license_no">
-
-                                           </TextView>
-
-
-                                           <TextView
-                                               android:id="@+id/tvLicenseNo"
-                                               android:layout_width="wrap_content"
-                                               android:layout_height="wrap_content"
-                                               android:textColor="@color/black"
-                                               android:layout_marginStart="@dimen/_8sdp"
-                                               android:textSize="@dimen/_14sdp"
-                                               android:fontFamily="@font/ubermovetextregular"
-                                               android:text="@string/dash">
-
-                                           </TextView>
-
-                                       </LinearLayout>
-
-
-                                       <LinearLayout
-                                           android:layout_width="match_parent"
-                                           android:layout_height="wrap_content"
-                                           android:layout_marginTop="@dimen/_5sdp"
-                                           android:layout_marginStart="@dimen/_8sdp"
-                                           android:layout_marginEnd="@dimen/_8sdp"
-                                           android:orientation="horizontal">
-
-
-                                           <TextView
-                                               android:layout_width="wrap_content"
-                                               android:layout_height="wrap_content"
-                                               android:textColor="@color/black"
-                                               android:textSize="@dimen/_12sdp"
-                                               android:fontFamily="@font/ubermovetextregular"
-                                               android:text="@string/company_rating">
-
-                                           </TextView>
-
-
-                                           <TextView
-                                               android:id="@+id/tvCompanyRating"
-                                               android:layout_width="wrap_content"
-                                               android:layout_height="wrap_content"
-                                               android:textColor="@color/black"
-                                               android:layout_marginStart="@dimen/_8sdp"
-                                               android:textSize="@dimen/_14sdp"
-                                               android:fontFamily="@font/ubermovetextregular"
-                                               android:text="@string/dash">
-
-                                           </TextView>
-
-                                       </LinearLayout>
 
                                    </LinearLayout>
 

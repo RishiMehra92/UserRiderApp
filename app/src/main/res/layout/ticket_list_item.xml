@@ -51,6 +51,21 @@
 
                 </TextView>
 
+
+                <TextView
+                    android:id="@+id/tvUnreadCount"
+                    android:background="@drawable/circle_red_new"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:gravity="center"
+                    android:layout_marginStart="@dimen/_10sdp"
+                    android:textSize="@dimen/_8sdp"
+                     android:textColor="@color/white"
+                     android:text="2">
+
+                </TextView>
+
                 <TextView
                     android:id="@+id/tvStatus"
                     android:layout_width="match_parent"

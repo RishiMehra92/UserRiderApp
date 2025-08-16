@@ -536,8 +536,8 @@ public class PickupDropAddSelectActivity extends BaseActivity implements OnMapRe
 
                                         tvPlaceAddressOnSetOnMap.setText(splitName);
                                         selectedPlaceSetOnMap = splitName;
-                                        Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
 
+                                        Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
 
                                     }else{
                                         String splitName = mObj.getString("display_name");

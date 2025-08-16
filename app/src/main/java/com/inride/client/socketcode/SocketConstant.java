@@ -13,6 +13,6 @@ public class SocketConstant {
  public static final String CHANNEL_NAME_LIST_MESSAGE = "list_of_message";
  //public static final String SERVER_URL_REQUEST = "https://live.riyadhappdev.com:5012/";
  //  public static final String SERVER_URL_REQUEST = "https://engagement.in-ride.com";
- public static String SERVER_URL_REQUEST = "http://40.172.238.170:5013/";
+ public static String SERVER_URL_REQUEST = "http://40.172.238.170:5013";
 
 }

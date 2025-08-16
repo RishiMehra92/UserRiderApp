@@ -285,12 +285,11 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
-
 	}
 
 
-	private void supportChatNotification(Context context, String title, String message, int playSound, long engagement_id) {
-		Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
+	private void supportChatNotification(Context context, String title, String message, int playSound, long engagement_id,long mEngagemId) {
+		Log.v("SHUBHAMmessage111","supportChatNotification"+engagement_id);
 
 		try {
 			long when = System.currentTimeMillis();
@@ -303,7 +302,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			} else{
 				notificationIntent = new Intent(context, ChooseLoginActivity.class);
 			}
-			notificationIntent.putExtra("engagementID",engagement_id+"");
+			notificationIntent.putExtra("engagementID",mEngagemId+"");
 			notificationIntent.putExtra("ticket_status",0);
 			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
@@ -927,7 +926,8 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 					}else if (PushFlags.SUPPORT_CHAT_MESSAGE.getOrdinal() == flag) {
 						message1 = jObj.getString("message");
-						supportChatNotification(this, title, "" + message1, playSound,flag);
+						long engagementId = jObj.getLong("engagement_id");
+						supportChatNotification(this, title, "" + message1, playSound,engagementId,engagementId);
 
 					}
 					else if (PushFlags.NO_DRIVERS_AVAILABLE.getOrdinal() == flag) {

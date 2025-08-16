@@ -88,6 +88,9 @@ public class Preferences {
     public static String KEY_INVITE_MESSAGE = "invite_msg";
     public static String MIN_RECHARGE = "MIN_RECHARGE";
 
+    public static String KEY_DESTINATION_NAME_SHORT = "KEY_DESTINATION_NAME_SHORT";
+    public static String KEY_SOURCE_NAME_SHORT = "KEY_SOURCE_NAME_SHORT";
+
 
     public static String KEY_SESSION_TEXT = "KEY_SESSION_TEXT";
     public static String KEY_PROMO_SETTING = "KEY_PROMO_SETTING";

@@ -425,23 +425,26 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(CustomerSupportArrivedSocket customerSupportArrivedSocket) {
-        if(customerSupportArrivedSocket.getData().getSenderType().equalsIgnoreCase("3")){
-            ticket_status = 0;
-        }
-        SupportChatListModel supportChatListModel = new SupportChatListModel();
-        supportChatListModel.setMessage(customerSupportArrivedSocket.getData().getMessage());
-        supportChatListModel.setSenderId(1);
-        supportChatListModel.setCreatedAt(customerSupportArrivedSocket.getData().getCreated_at());
-        supportChatListModel.setMessageType(customerSupportArrivedSocket.getData().getMessageType());
-        supportChatListModel.setSenderType(1);
-         mMessageList.add(0,supportChatListModel);
-        supportChatAdapter.addAll(mMessageList);
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                recyclerChatList.smoothScrollToPosition(0);
+
+        if(engagementID.equalsIgnoreCase(customerSupportArrivedSocket.getData().getEngagement_id())){
+            if(customerSupportArrivedSocket.getData().getSenderType().equalsIgnoreCase("3")){
+                ticket_status = 0;
             }
-        },500);
+            SupportChatListModel supportChatListModel = new SupportChatListModel();
+            supportChatListModel.setMessage(customerSupportArrivedSocket.getData().getMessage());
+            supportChatListModel.setSenderId(1);
+            supportChatListModel.setCreatedAt(customerSupportArrivedSocket.getData().getCreated_at());
+            supportChatListModel.setMessageType(customerSupportArrivedSocket.getData().getMessageType());
+            supportChatListModel.setSenderType(1);
+            mMessageList.add(0,supportChatListModel);
+            supportChatAdapter.addAll(mMessageList);
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    recyclerChatList.smoothScrollToPosition(0);
+                }
+            },500);
+        }
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -453,32 +456,27 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
             try {
                 JSONObject jsonObject1 = new JSONObject(message);
                 try{
-                    SupportChatListModel supportChatListModel = new SupportChatListModel();
-                    supportChatListModel.setMessage(jsonObject1.getString("message"));
-                    supportChatListModel.setSenderId(jsonObject1.getInt("sender_id"));
-                    supportChatListModel.setCreatedAt(jsonObject1.getString("created_at"));
+                    if(jsonObject1.getString("engagement_id").equalsIgnoreCase(engagementID)){
+                        SupportChatListModel supportChatListModel = new SupportChatListModel();
+                        supportChatListModel.setMessage(jsonObject1.getString("message"));
+                        supportChatListModel.setSenderId(jsonObject1.getInt("sender_id"));
+                        supportChatListModel.setSenderType(jsonObject1.getInt("sender_type"));
+                        supportChatListModel.setCreatedAt(jsonObject1.getString("created_at"));
 
-                    boolean isMsgInserted = true;
-                    /*if(mMessageList != null && mMessageList.size()>0){
-                        for (int i=0;i<mMessageList.size();i++){
-                            if(mMessageList.get(i).getMessage().equalsIgnoreCase(jsonObject1.getString("message"))){
-                                isMsgInserted = false;
-                                break;
-                            }
+                        boolean isMsgInserted = true;
+                        if(isMsgInserted){
+                            mMessageList.add(0,supportChatListModel);
+                            new Handler().postDelayed(new Runnable() {
+                                @Override
+                                public void run() {
+                                    recyclerChatList.smoothScrollToPosition(0);
+                                }
+                            },500);
                         }
-                    }*/
 
-                    if(isMsgInserted){
-                        mMessageList.add(0,supportChatListModel);
-                        new Handler().postDelayed(new Runnable() {
-                            @Override
-                            public void run() {
-                                recyclerChatList.smoothScrollToPosition(0);
-                            }
-                        },500);
+                        supportChatAdapter.notifyDataSetChanged();
                     }
 
-                    supportChatAdapter.notifyDataSetChanged();
                 }catch (Exception e){
                     e.printStackTrace();
                 }
@@ -546,7 +544,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                 resultCall.enqueue(new Callback<SupportHistoryModel>() {
                     @Override
                     public void onResponse(Call<SupportHistoryModel> call, Response<SupportHistoryModel> response) {
-                        if(response.body().getFlag() == 200){
+                        if(response.body() != null &&  response.body().getFlag() != null && response.body().getFlag() == 200){
                             mMessageList = response.body().getData().getChatHistory();
                             if(supportChatAdapter != null){
                                 supportChatAdapter.notifyDataSetChanged();

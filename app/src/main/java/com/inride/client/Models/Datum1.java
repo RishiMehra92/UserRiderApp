@@ -86,6 +86,17 @@ public class Datum1 {
     @Expose
     private String message;
 
+    @SerializedName("un_read_message")
+    @Expose
+    private Integer un_read_message;
+
+    public Integer getUn_read_message() {
+        return un_read_message;
+    }
+
+    public void setUn_read_message(Integer un_read_message) {
+        this.un_read_message = un_read_message;
+    }
 
     public String getLast_message_on() {
         return last_message_on;

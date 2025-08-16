@@ -68,6 +68,13 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
             holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
         }
 
+        if(userDataDataList.getUn_read_message() == 0){
+            holder.tvUnreadCount.setVisibility(View.GONE);
+        }else{
+            holder.tvUnreadCount.setText(userDataDataList.getUn_read_message()+"");
+            holder.tvUnreadCount.setVisibility(View.VISIBLE);
+        }
+
 
         holder.llRelativeMain.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -105,6 +112,7 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
         TextView tvTime;
         TextView tvLastMessage;
         LinearLayout llRelativeMain;
+        TextView tvUnreadCount;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -112,6 +120,7 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
             tvLastMessage = itemView.findViewById(R.id.tvLastMessage);
             tvStatus = itemView.findViewById(R.id.tvStatus);
             llRelativeMain = itemView.findViewById(R.id.llRelativeMain);
+            tvUnreadCount = itemView.findViewById(R.id.tvUnreadCount);
         }
     }
 

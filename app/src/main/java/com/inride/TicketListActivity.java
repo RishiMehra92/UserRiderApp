@@ -160,4 +160,9 @@ public class TicketListActivity extends BaseActivity {
         }
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        apiFunction();
+    }
 }

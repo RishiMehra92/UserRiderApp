@@ -3774,11 +3774,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
                                         newMenu.get(i).setNotificationShow(false);
                                         if (menuTag.equals("tickets")){
-                                            if(!un_read_message_count.equalsIgnoreCase("")){
+                                            if(!un_read_message_count.equalsIgnoreCase("") && !un_read_message_count.equalsIgnoreCase("0")){
                                                 newMenu.get(i).setNotificationShow(true);
                                             }
                                         }
-
                                     }
                                     MenuListAdapter menuListAdapter = new MenuListAdapter(newMenu,mContext,drawerLayout);
                                     recyclerMenuList.setAdapter(menuListAdapter);
@@ -4192,13 +4191,92 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         selectedPlaceSetOnMap = splitName;
                                         Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
 
+
+                                        Preferences.save(mContext,Preferences.KEY_SOURCE_NAME_SHORT,"");
+                                        // Short Name
+                                        String nameOnly = mObj.getString("name");
+                                        String suburbOrNeighbour = "";
+                                        JSONObject addressObj = mObj.optJSONObject("address"); // get nested address
+                                        if (addressObj != null) {
+                                            String road = addressObj.optString("road", "");
+                                            String neighbourhood = addressObj.optString("neighbourhood", "");
+                                            String suburb = addressObj.optString("suburb", "");
+                                            String state = addressObj.optString("state", "");
+
+                                            // Example usage
+                                            Log.d("LOCATION", "Road: " + road);
+                                            Log.d("LOCATION", "Suburb: " + suburb);
+                                            Log.d("LOCATION", "neighbourhood: " + neighbourhood);
+                                            Log.d("LOCATION", "State: " + state);
+
+                                            if(road.equalsIgnoreCase("")){
+                                                road = nameOnly;
+                                            }
+
+                                            if(suburb.equalsIgnoreCase("")){
+                                                suburbOrNeighbour = neighbourhood;
+                                            }else if(neighbourhood.equalsIgnoreCase("")){
+                                                suburbOrNeighbour = suburb;
+                                            }
+
+                                            if(suburbOrNeighbour.equalsIgnoreCase("")){
+                                                Preferences.save(mContext,Preferences.KEY_SOURCE_NAME_SHORT,splitName);
+                                            }else{
+                                                String locationSummary = road + ", " + suburbOrNeighbour + ", " + state;
+                                                Preferences.save(mContext,Preferences.KEY_SOURCE_NAME_SHORT,locationSummary);
+                                            }
+                                        } else {
+                                            Log.e("LOCATION", "No address object in response");
+                                            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME_SHORT,splitName);
+                                        }
+
+
+
                                     }else{
                                         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
                                         tvPlaceNameOnSetOnMap.setText(splitName);
                                         tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
                                         selectedPlaceSetOnMap = splitName;
-                                        Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
                                         textViewDestSearchNew.setText(splitName);
+                                        Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
+
+                                        Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME_SHORT,"");
+                                        // Short Name
+                                        String nameOnly = mObj.getString("name");
+                                        String suburbOrNeighbour = "";
+                                        JSONObject addressObj = mObj.optJSONObject("address"); // get nested address
+                                        if (addressObj != null) {
+                                            String road = addressObj.optString("road", "");
+                                            String neighbourhood = addressObj.optString("neighbourhood", "");
+                                            String suburb = addressObj.optString("suburb", "");
+                                             String state = addressObj.optString("state", "");
+
+                                            // Example usage
+                                            Log.d("LOCATION", "Road: " + road);
+                                            Log.d("LOCATION", "Suburb: " + suburb);
+                                            Log.d("LOCATION", "neighbourhood: " + neighbourhood);
+                                             Log.d("LOCATION", "State: " + state);
+
+                                            if(road.equalsIgnoreCase("")){
+                                                road = nameOnly;
+                                            }
+
+                                            if(suburb.equalsIgnoreCase("")){
+                                                suburbOrNeighbour = neighbourhood;
+                                            }else if(neighbourhood.equalsIgnoreCase("")){
+                                                suburbOrNeighbour = suburb;
+                                            }
+
+                                            if(suburbOrNeighbour.equalsIgnoreCase("")){
+                                                Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME_SHORT,splitName);
+                                            }else{
+                                                String locationSummary = road + ", " + suburbOrNeighbour + ", " + state;
+                                                Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME_SHORT,locationSummary);
+                                            }
+                                        } else {
+                                            Log.e("LOCATION", "No address object in response");
+                                            Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME_SHORT,splitName);
+                                        }
                                     }
 
                                 }else{
@@ -8276,6 +8354,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
                 params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+
+                if(Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT).equalsIgnoreCase("")){
+                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                }else{
+                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT) + "");
+                }
+
+
+                if(Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT).equalsIgnoreCase("")){
+                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                }else{
+                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT) + "");
+                }
+
+
                 if(appliedPromo != 0){
                     params.put("promo_to_apply", appliedPromo+"");
                     params.put("promo_applied", "1");
@@ -8429,6 +8522,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("fare", mRegionObj.getSlot_fare() + "");
                 params.put("slot_matched", mRegionObj.getSelected_slot_matched() + "");
                 params.put("slot_hour", mRegionObj.getSlot_hour() + "");
+
+                if(Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT).equalsIgnoreCase("")){
+                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                }else{
+                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT) + "");
+                }
+
+                if(Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT).equalsIgnoreCase("")){
+                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                }else{
+                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT) + "");
+                }
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-Prams", "" + new JSONObject(params));

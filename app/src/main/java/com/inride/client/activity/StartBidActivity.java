@@ -533,6 +533,18 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     params.put("bidding_structure", bidding_structure);
                 }
 
+                if(Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT).equalsIgnoreCase("")){
+                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                }else{
+                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT) + "");
+                }
+
+                if(Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT).equalsIgnoreCase("")){
+                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                }else{
+                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT) + "");
+                }
+
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-Prams-callApiStartBid", "" + new JSONObject(params));
 
