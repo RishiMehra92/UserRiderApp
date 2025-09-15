@@ -410,6 +410,7 @@ public class OTPConfirmScreen extends BaseActivity {
                                 Preferences.save(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER,update_customer_ride_location_timer);
                                 Preferences.save(mContext, Preferences.KEY_SIP_SERVER,response.body().getData().getSip_server());
                                 Preferences.save(mContext, Preferences.KEY_USER_ID, response.body().getData().getUserId());
+                                Preferences.saveInt(mContext, Preferences.IS_NEW_PROMO, response.body().getData().getIs_new_promo());
 
                                 String userid = Preferences.get(mContext,Preferences.KEY_USER_ID);
                                 String domain = Preferences.get(mContext,Preferences.KEY_SIP_SERVER);

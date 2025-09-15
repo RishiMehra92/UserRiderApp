@@ -360,6 +360,14 @@
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".activity.WebViewInvoiceActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+
         <activity
             android:name=".RideIssueSupport.SupportRideIssuesActivity"
             android:clearTaskOnLaunch="true"

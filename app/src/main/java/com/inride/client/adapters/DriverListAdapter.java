@@ -32,7 +32,6 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
     public void addAll(ArrayList<RideRequestDriverList> rideRequestDriverListsUpdate){
         this.rideRequestDriverLists = rideRequestDriverListsUpdate;
         notifyDataSetChanged();
-
     }
 
     public DriverListAdapter(Context context,ArrayList<RideRequestDriverList> rideRequestDriverLists)  throws IllegalStateException{
@@ -63,15 +62,12 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
             btnLoading = v.findViewById(R.id.btnLoading);
             rr_provider = v.findViewById(R.id.rr_provider);
             txt_profiver = v.findViewById(R.id.txt_profiver);
-
         }
-
     }
 
 
     @Override
     public HomePlaceHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-
         View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_driver_request, parent, false);
         HomePlaceHolder vh = new HomePlaceHolder(v);
         return vh;
@@ -81,7 +77,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
     public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
 
         holder.tvBrandName.setText(rideRequestDriverLists.get(position).getModel());
-        holder.tvDriverName.setText(rideRequestDriverLists.get(position).getDriverName());
+        holder.tvDriverName.setText(rideRequestDriverLists.get(position).getDriverName()+" ("+rideRequestDriverLists.get(position).getTotal_ride_taken()+" "+context.getString(R.string.rides)+")");
         holder.tvRating.setText(rideRequestDriverLists.get(position).getRating()+"");
         holder.tvPriceName.setText(rideRequestDriverLists.get(position).getDriverFare()+" "+Preferences.get(context, Preferences.CURRENCY));
         holder.tvTime.setText(rideRequestDriverLists.get(position).getPickupTime());

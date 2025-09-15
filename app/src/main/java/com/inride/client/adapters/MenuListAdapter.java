@@ -56,7 +56,11 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
         holder.tvMenuTitle.setText(menuList.getName());
         if(menuList.getTag().equals("offers")){
             holder.imgIcon.setImageResource(R.drawable.nav_offer);
-            holder.imgMenuTitleNew.setVisibility(View.VISIBLE);
+            if(Preferences.getInt(context,Preferences.IS_NEW_PROMO)== 1){
+                holder.imgMenuTitleNew.setVisibility(View.VISIBLE);
+            }else{
+                holder.imgMenuTitleNew.setVisibility(View.GONE);
+            }
         }else if(menuList.getTag().equals("wallet")){
             holder.imgIcon.setImageResource(R.drawable.ic_nav_wallet);
         }else if(menuList.getTag().equals("history")){

@@ -33,6 +33,7 @@ import com.inride.client.BuildConfig;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.SSLHelper;
+import com.inride.client.common.Preferences;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -88,6 +89,8 @@ public class ApiClient extends Application {
         Gson gson = new GsonBuilder()
                 .setLenient()
                 .create();
+
+
 
         retrofit = new Retrofit.Builder()
                 .baseUrl(Constants.BASE_URL)

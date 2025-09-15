@@ -113,6 +113,7 @@ public class Preferences {
 
     public static String HOURLY_LIST = "HOURLY_LIST";
     public static String LAST_MESSAGE = "LAST_MESSAGE";
+    public static String IS_NEW_PROMO = "IS_NEW_PROMO";
 
 
 

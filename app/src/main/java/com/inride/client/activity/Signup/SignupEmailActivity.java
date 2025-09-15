@@ -425,6 +425,7 @@ public class SignupEmailActivity extends BaseActivity {
                                 String update_customer_ride_location_timer = response.body().getData().getUpdate_customer_ride_location_timer();
                                 Preferences.save(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER,update_customer_ride_location_timer);
                                 Preferences.save(mContext, Preferences.KEY_SIP_SERVER,response.body().getData().getSip_server());
+                                Preferences.saveInt(mContext, Preferences.IS_NEW_PROMO, response.body().getData().getIs_new_promo());
 
                                 String blackListString = "";
                                 for (String s : response.body().getData().getBlackListAPI())
@@ -623,6 +624,7 @@ public class SignupEmailActivity extends BaseActivity {
                             Preferences.save(mContext, Preferences.USER_IMAGE,userImage);
                             Preferences.save(mContext, Preferences.KEY_USER_ID,response.body().getData().getUserId());
                             Preferences.save(mContext, Preferences.KEY_SIP_SERVER,response.body().getData().getSip_server());
+                            Preferences.saveInt(mContext, Preferences.IS_NEW_PROMO, response.body().getData().getIs_new_promo());
 
                             if(response.body().getData().getLocale() != null && !response.body().getData().getLocale().equals("")){
                                 Preferences.save(mContext, Preferences.KEY_LANGUAGE, response.body().getData().getLocale());

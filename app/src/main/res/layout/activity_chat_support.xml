@@ -197,10 +197,19 @@
 
                 <ImageView
                     android:id="@+id/imgSend"
+                    android:visibility="gone"
                     android:layout_width="35dp"
                     android:layout_height="30dp"
                     android:layout_centerInParent="true"
                     android:src="@drawable/ic_send_icon" />
+
+                <ImageView
+                    android:id="@+id/imgRecording"
+                    android:layout_width="35dp"
+                    android:layout_height="35dp"
+                    android:layout_centerInParent="true"
+                    android:src="@drawable/mic" />
+
 
             </RelativeLayout>
         </RelativeLayout>

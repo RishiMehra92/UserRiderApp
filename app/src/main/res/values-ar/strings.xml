@@ -1510,6 +1510,8 @@
 	<string name="book_again">اعد الحجز</string>
 	<string name="driver_card_number">Driver Card Number</string>
 	<string name="company_info">Company Info:</string>
+	<string name="view_pdf">View PDF</string>
+	<string name="downloads">Download</string>
 
 </resources>
 

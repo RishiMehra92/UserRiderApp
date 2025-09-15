@@ -50,8 +50,9 @@ import com.inride.client.Models.ridedetails.Payment;
 import com.inride.client.Utils.Utils;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.activity.HomeActivity;
-import com.inride.client.activity.SessionExpiredActivity;
+ import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.activity.SupportChatActivity;
+import com.inride.client.activity.WebViewInvoiceActivity;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
@@ -126,7 +127,6 @@ public class RideDetailActivity extends BaseActivity {
         rr_backView =   findViewById(R.id.rr_backView);
         rr_menu =   findViewById(R.id.rr_menu);
         rr_payment_structure =   findViewById(R.id.rr_payment_structure);
-        rr_menu.setVisibility(View.VISIBLE);
 
         Intent in = getIntent();
         engagementID = String.valueOf(in.getIntExtra("E_id",0));
@@ -143,41 +143,12 @@ public class RideDetailActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 if(invoiceURL != null){
-
-                    /*int currentapiVersion = Build.VERSION.SDK_INT;
-                    // if current version is M or greater than M
-                    if(currentapiVersion >= Build.VERSION_CODES.TIRAMISU){
-                        String[] permissionsArray = {
-                                Manifest.permission.READ_MEDIA_IMAGES,
-                                Manifest.permission.READ_MEDIA_VIDEO};
-
-                        if (Utils.hasPermissions(mContext, permissionsArray)) {
-                            createPDFAndDownload();
-                        } else {
-                            Toast.makeText(mContext, getResources().getString(R.string.grant_permission), Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent();
-                            intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                            Uri uri = Uri.fromParts("package", getPackageName(), null);
-                            intent.setData(uri);
-                            startActivity(intent);
-                        }
-                    }else{
-                        String[] permissionsArray = { Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
-
-                        if (Utils.hasPermissions(mContext, permissionsArray)) {
-                            createPDFAndDownload();
-                        } else {
-                            Toast.makeText(mContext, getResources().getString(R.string.grant_permission), Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent();
-                            intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                            Uri uri = Uri.fromParts("package", getPackageName(), null);
-                            intent.setData(uri);
-                            startActivity(intent);
-                        }
-                    }*/
-                    Intent browserIntent = new Intent(Intent.ACTION_VIEW);
-                    browserIntent.setData(Uri.parse(invoiceURL));
-                    startActivity(browserIntent);
+                    Intent i = new Intent(mContext, WebViewInvoiceActivity.class);
+                    i.putExtra("invoiceURL",invoiceURL);
+                    startActivity(i);
+//                    Intent browserIntent = new Intent(Intent.ACTION_VIEW);
+//                    browserIntent.setData(Uri.parse(invoiceURL));
+//                    startActivity(browserIntent);
                 }
             }
         });
@@ -257,7 +228,13 @@ public class RideDetailActivity extends BaseActivity {
         rr_menu.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                // create an instance of the snackbar
+                if(invoiceURL != null){
+                    Intent i = new Intent(mContext, WebViewInvoiceActivity.class);
+                    i.putExtra("invoiceURL",invoiceURL);
+                    startActivity(i);
+                }
+
+                /*// create an instance of the snackbar
                 final Snackbar snackbar = Snackbar.make(view, "", Snackbar.LENGTH_LONG);
                 // inflate the custom_snackbar_view created previously
                 View customSnackView = getLayoutInflater().inflate(R.layout.snackbar_layout_send_recet, null);
@@ -284,10 +261,13 @@ public class RideDetailActivity extends BaseActivity {
                 // add the custom snack bar layout to snackbar layout
                 snackbarLayout.addView(customSnackView, 0);
 
-                snackbar.show();
+                snackbar.show();*/
             }
         });
     }
+
+
+
     private void secontSnackbar(View v){
         final Snackbar snackbar = Snackbar.make(v, "", Snackbar.LENGTH_LONG);
         View customSnackView = getLayoutInflater().inflate(R.layout.confirm_snackbar, null);
@@ -610,7 +590,8 @@ public class RideDetailActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-         getRideDetails();
+        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+        getRideDetails();
     }
 
     public void getRideDetails() {

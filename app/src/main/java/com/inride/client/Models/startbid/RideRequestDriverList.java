@@ -9,6 +9,7 @@ public class RideRequestDriverList {
     String pickupTime = "";
     String provider_name = "";
     int year = 0;
+    int total_ride_taken = 0;
     String brand = "";
      int driverActualTimer = 0;
      int driverTimer = 0;
@@ -18,6 +19,14 @@ public class RideRequestDriverList {
     boolean isAcceptclick = false;
 
     boolean isSamePrice = false;
+
+    public int getTotal_ride_taken() {
+        return total_ride_taken;
+    }
+
+    public void setTotal_ride_taken(int total_ride_taken) {
+        this.total_ride_taken = total_ride_taken;
+    }
 
     public String getProvider_name() {
         return provider_name;

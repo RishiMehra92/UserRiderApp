@@ -199,7 +199,7 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                     .load(message.getMessage())
                     .into(imgMessage);
 
-            if(message.getCreatedAt() != null && !message.getCreatedAt().equalsIgnoreCase("")){
+            if(message.getCreatedAt() != null && !message.getCreatedAt().equalsIgnoreCase("") && !message.getCreatedAt().equalsIgnoreCase("now")){
                 String time =   DateOperations.parseChatDateChangeSupport(message.getCreatedAt());
                 tv_time.setText(time);
             }else{

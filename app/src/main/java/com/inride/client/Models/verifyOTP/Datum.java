@@ -163,6 +163,10 @@ public class Datum {
     @Expose
     private String sip_server;
 
+    @SerializedName("is_new_promo")
+    @Expose
+    private Integer is_new_promo = 0;
+
     @SerializedName("blackListAPI")
     @Expose
     private List<String> blackListAPI;
@@ -473,5 +477,14 @@ public class Datum {
 
     public void setSip_server(String sip_server) {
         this.sip_server = sip_server;
+    }
+
+
+    public Integer getIs_new_promo() {
+        return is_new_promo;
+    }
+
+    public void setIs_new_promo(Integer is_new_promo) {
+        this.is_new_promo = is_new_promo;
     }
 }

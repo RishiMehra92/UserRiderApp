@@ -67,8 +67,7 @@
 
                 <RelativeLayout
                     android:id="@+id/rr_menu"
-                    android:visibility="gone"
-                    android:layout_width="@dimen/_40sdp"
+                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/_40sdp"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
@@ -77,8 +76,18 @@
                     android:gravity="center_vertical"
                     android:padding="@dimen/_2sdp">
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/blue_new"
+                        android:textSize="@dimen/_12sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:text="@string/get_invoice">
+
+                    </TextView>
                     <ImageView
                         android:id="@+id/imageMenu"
+                        android:visibility="gone"
                         android:layout_width="@dimen/_15sdp"
                         android:layout_height="@dimen/_15sdp"
                         android:layout_centerInParent="true"

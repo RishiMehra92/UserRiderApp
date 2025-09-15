@@ -5,8 +5,10 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.media.MediaRecorder;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
@@ -14,7 +16,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.telephony.PhoneNumberFormattingTextWatcher;
+import android.text.Editable;
 import android.util.Log;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -27,6 +32,7 @@ import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.FileProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -103,12 +109,14 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
     EditText etMessage;
     RelativeLayout relBottomFixMessage;
     ImageView imgSend;
+    ImageView imgRecording;
     RelativeLayout rr_sendMsg;
     Context mContext = this;
     List<SupportChatListModel> mMessageList = new ArrayList<>();
     String threadId = "";
     String userImage;
     CircleImageView profile_image ;
+    private static final int REQUEST_ID_PERMISSIONS = 1010;
 
     String IssueHeading ="";
     String date ="";
@@ -122,6 +130,9 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
     File mPhotoFile = null;
     Uri photoTakenUri;
     ImageView imgProfilee;
+    MediaRecorder mRecorder;
+    String outPath;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -202,6 +213,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         rr_editview = findViewById(R.id.rr_editview);
         etMessage = findViewById(R.id.etMessage);
         imgSend = findViewById(R.id.imgSend);
+        imgRecording = findViewById(R.id.imgRecording);
         relBottomFixMessage = findViewById(R.id.relBottomFixMessage);
         relBottomFixMessage.setVisibility(View.GONE);
         rr_sendMsg = findViewById(R.id.rr_sendMsg);
@@ -271,7 +283,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
             }
         });
 
-        rr_sendMsg.setOnClickListener(new View.OnClickListener() {
+        imgSend.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 if(!etMessage.getText().toString().trim().equals("")){
@@ -318,6 +330,57 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         if (lang.equals("ar")){
             imgSend.setRotation(180);
         }
+
+
+        etMessage.addTextChangedListener(new PhoneNumberFormattingTextWatcher() {
+
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                Log.e("test", "test");
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                // nothing to do here =D
+
+
+                if (s.length() > 0) {
+                    imgRecording.setVisibility(View.GONE);
+                    imgSend.setVisibility(View.VISIBLE);
+                } else {
+                    imgRecording.setVisibility(View.VISIBLE);
+                    imgSend.setVisibility(View.GONE);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+
+            }
+        });
+
+        if (!checkStoragePermission()) {
+            requestStoragePermission();
+        }
+
+
+        imgRecording.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        startRecording();
+                        animateButton(imgRecording, 1.5f); // Increase size
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        stopRecording();
+                        animateButton(imgRecording, 1.0f); // Reset size
+                        return true;
+                }
+                return false;
+            }
+        });
+
 
         getChatHistory();
 
@@ -396,6 +459,50 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
 
     }
 
+
+    private boolean checkStoragePermission() {
+        int currentapiVersion = Build.VERSION.SDK_INT;
+        // if current version is M or greater than M
+        if (currentapiVersion >= Build.VERSION_CODES.TIRAMISU) {
+            return (ActivityCompat.checkSelfPermission(mContext,
+                    android.Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED &&
+                    ActivityCompat.checkSelfPermission(mContext,
+                            android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+        } else {
+            return (ActivityCompat.checkSelfPermission(mContext,
+                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
+                    ActivityCompat.checkSelfPermission(mContext,
+                            Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
+        }
+
+    }
+
+    private void requestStoragePermission() {
+        int currentapiVersion = Build.VERSION.SDK_INT;
+        // if current version is M or greater than M
+        if (currentapiVersion >= Build.VERSION_CODES.TIRAMISU) {
+
+            String[] array = {
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO,
+                    Manifest.permission.READ_MEDIA_AUDIO,
+                    Manifest.permission.RECORD_AUDIO,
+            };
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                requestPermissions(array, REQUEST_ID_PERMISSIONS);
+            }
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                                Manifest.permission.RECORD_AUDIO},
+                        REQUEST_ID_PERMISSIONS);
+            }
+        }
+
+    }
+
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -461,6 +568,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                         supportChatListModel.setMessage(jsonObject1.getString("message"));
                         supportChatListModel.setSenderId(jsonObject1.getInt("sender_id"));
                         supportChatListModel.setSenderType(jsonObject1.getInt("sender_type"));
+                        supportChatListModel.setMessageType(jsonObject1.getInt("message_type"));
                         supportChatListModel.setCreatedAt(jsonObject1.getString("created_at"));
 
                         boolean isMsgInserted = true;
@@ -777,6 +885,72 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+
+    private void startRecording() {
+        mRecorder = new MediaRecorder();
+        mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+        mRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+        outPath = makeRingtoneFilename();
+        mRecorder.setOutputFile(outPath);
+        mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+
+        try {
+            mRecorder.prepare();
+        } catch (IOException e) {
+
+            Log.e("LOG_TAG", "prepare() failed");
+        }
+
+        mRecorder.start();
+    }
+
+    private void stopRecording() {
+        if (mRecorder != null) {
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (mRecorder != null) {
+                        mRecorder.stop();
+                        mRecorder.release();
+                        mRecorder = null;
+                        File filetoSend = new File(outPath);
+                        sendAudioToS3(filetoSend);
+                    }
+
+                }
+            }, 1000);
+
+        }
+    }
+
+    private String makeRingtoneFilename() {
+        String subDir;
+
+        String externalRootDir = mContext.getCacheDir().getPath();
+        subDir = "/media/audio/music";
+        String parentDir = externalRootDir + subDir;
+
+        // Create the parent directory
+        File parentDirFile = new File(parentDir);
+        parentDirFile.mkdirs();
+
+        // If we can't write to that special path, try just writing
+        // directly to the sdcard
+        if (!parentDirFile.isDirectory()) {
+            parentDir = externalRootDir;
+        }
+        return parentDir + "/" + System.currentTimeMillis() + "Record.mp4";
+    }
+
+
+    private void animateButton(View button, float scale) {
+        button.animate()
+                .scaleX(scale)
+                .scaleY(scale)
+                .setDuration(200)
+                .start();
     }
 
 

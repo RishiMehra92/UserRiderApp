@@ -253,6 +253,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             fare_interval = userCurrentStatus.getFare_interval();
             region_id = userCurrentStatus.getRegionId();
             customer_vat = userCurrentStatus.getCustomer_vat();
+            mainFare = userCurrentStatus.getFinalSettledFare()+"";
+
 
 
             String timer = Preferences.get(mContext, Preferences.SESSION_TIMER);
@@ -267,16 +269,14 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         && userCurrentStatus.getSlot_hour() != null){
                     slot_hour = String.valueOf(userCurrentStatus.getSlot_hour());
                     slot_matched = userCurrentStatus.getSlot_matched();
-                    //mainFare = String.valueOf(userCurrentStatus.getFinalSettledFare());
-                }
+                 }
                 getMoreOfferDialog("1");
             }else if (session_started>initialTimer){
                 if( userCurrentStatus != null && userCurrentStatus.getSlot_hour() != 0.0
                         && userCurrentStatus.getSlot_hour() != null){
                     slot_hour = String.valueOf(userCurrentStatus.getSlot_hour());
                     slot_matched = userCurrentStatus.getSlot_matched();
-                    //mainFare = String.valueOf(userCurrentStatus.getFinalSettledFare());
-                }
+                 }
                 getMoreOfferDialog("2");
             }
             else  if(userCurrentStatus.getFlag() == 105){
@@ -301,6 +301,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                             rideRequestDriverList.setYear(jObj.getInt("year"));
                             rideRequestDriverList.setProvider_name(jObj.getString("provider_name"));
+                            rideRequestDriverList.setTotal_ride_taken(jObj.getInt("total_ride_taken"));
 
                             if (jObj.getDouble("driver_fare") == enteredAmount){
                                 rideRequestDriverList.setSamePrice(true);
@@ -337,6 +338,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                                     rideRequestDriverList.setProvider_name(jObj.getString("provider_name"));
                                     rideRequestDriverList.setYear(jObj.getInt("year"));
+                                    rideRequestDriverList.setTotal_ride_taken(jObj.getInt("total_ride_taken"));
                                     if (jObj.getDouble("driver_fare") == enteredAmount){
                                         rideRequestDriverList.setSamePrice(true);
                                     }
@@ -699,17 +701,13 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         progressBar.setMax(initialTimer);
         progressBar.setProgress(initialTimer);
 
-        if(userCurrentStatus != null &&  userCurrentStatus.getSlot_hour() != 0.0
-                && userCurrentStatus.getSlot_hour() != null){
+        if(userCurrentStatus != null && userCurrentStatus.getSlot_hour() != null
+        && userCurrentStatus.getSlot_hour() != 0.0){
             slot_hour = String.valueOf(userCurrentStatus.getSlot_hour());
             slot_matched = userCurrentStatus.getSlot_matched();
-            //mainFare = String.valueOf(userCurrentStatus.getFinalSettledFare());
-        }
+         }
 
         checkDriverList();
-
-
-
 
 
         slidingLayoutSafty = driverListDialog.findViewById(R.id.slidingLayoutSafty);
@@ -827,6 +825,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                     rideRequestDriverList.setProvider_name(jObj.getString("provider_name"));
                     rideRequestDriverList.setYear(jObj.getInt("year"));
+                    rideRequestDriverList.setTotal_ride_taken(jObj.getInt("total_ride_taken"));
 
                     if (jObj.getDouble("driver_fare") == enteredAmount || jObj.getDouble("driver_fare") < enteredAmount){
                         rideRequestDriverList.setSamePrice(true);
@@ -901,6 +900,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     rideRequestDriverList.setDriverID(jObj.getInt("driver_id"));
                     rideRequestDriverList.setProvider_name(jObj.getString("provider_name"));
                     rideRequestDriverList.setYear(jObj.getInt("year"));
+                    rideRequestDriverList.setTotal_ride_taken(jObj.getInt("total_ride_taken"));
 
                     if (jObj.getDouble("driver_fare") == enteredAmount){
                         rideRequestDriverList.setSamePrice(true);

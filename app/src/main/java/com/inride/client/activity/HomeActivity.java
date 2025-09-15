@@ -2956,23 +2956,32 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             textViewDestSearchNew.setText(destinationName);
         }
 
-        runOnUiThread(new Runnable() {
+        if(relativeFindDriver.getVisibility() == View.VISIBLE){
+            callApiGetRegionFare();
+        }
+
+
+        LatLng sourceLocation = new LatLng(sourceLatitude, sourceLongitude);
+        LatLng destinationLocation = new LatLng(destinationLatitude, destinationLongitude);
+
+        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+        builder.include(sourceLocation).include(destinationLocation);
+
+        int bottom = (int) (screenHeight / 100.0f) * 38;
+        int top = (int) (screenHeight / 100.0f) * 11;
+        int padding = (int) (screenHeight / 100.0f) * 11;
+        mMap.setPadding(60, top, 60, bottom);
+        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 800, null);
+
+        new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                //mDriverList.clear();
-                isToLong = false;
-
-                new Handler().postDelayed(new Runnable() {
-                    @Override
-                    public void run() {
-                        if(relativeFindDriver.getVisibility() == View.VISIBLE){
-                            filterPolylineData() ;
-                            callApiGetRegionFare();
-                        }
-                    }
-                },1000);
+                if(relativeFindDriver.getVisibility() == View.VISIBLE){
+                    filterPolylineData() ;
+                }
             }
-        });
+        },3000);
+
         behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
     }
 

@@ -146,7 +146,9 @@ public class TicketActivity extends BaseActivity {
                     startActivity(new Intent(mContext, SendEmailActivity.class));
                 }
             }
-        });relative.setOnClickListener(new View.OnClickListener() {
+        });
+
+        relative.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 mContext.startActivity(new Intent(mContext, TicketListActivity.class));
