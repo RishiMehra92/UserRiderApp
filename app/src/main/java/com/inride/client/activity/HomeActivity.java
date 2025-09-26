@@ -628,14 +628,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME).equals("")) {
             ShowMarketingPopup();
         }else{
-            String lastTimeDiff = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME);
-            long timeDiff = getTimeDiffForMarketing(lastTimeDiff);
-            long dayDiff = getDayDiffForMarketing(lastTimeDiff);
-            if (dayDiff>0){
-                ShowMarketingPopup();
-            }else if (timeDiff>=2){
-                ShowMarketingPopup();
-            }
+//            String lastTimeDiff = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME);
+//            long timeDiff = getTimeDiffForMarketing(lastTimeDiff);
+//            long dayDiff = getDayDiffForMarketing(lastTimeDiff);
+//            if (dayDiff>0){
+//                ShowMarketingPopup();
+//            }else if (timeDiff>=2){
+//                ShowMarketingPopup();
+//            }
+
+            ShowMarketingPopup();
         }
 
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE).equals("")) {
@@ -2376,10 +2378,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if (!Preferences.get(mContext, Preferences.POPUP_URL).equals("") &&
                 !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)){
 
-            Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED,true);
+            Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED,false);
             Dialog dialog=new Dialog(mContext,android.R.style.Theme_Translucent_NoTitleBar);
             dialog.setContentView(R.layout.popup_from_api);
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            //dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
             ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
             ImageView imgBack=dialog.findViewById(R.id.imgBack);
             //   RoundedImageView nav_imageProfile = dialog.findViewById(R.id.nav_imageProfile);

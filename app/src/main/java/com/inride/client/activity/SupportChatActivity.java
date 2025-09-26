@@ -148,6 +148,8 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
     int top;
     int right;
     int bottom;
+    private boolean isRecording = false;
+
 
 
     @Override
@@ -982,6 +984,8 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
     }
 
 
+
+
     private void startRecording() {
         mRecorder = new MediaRecorder();
         mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
@@ -992,6 +996,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
 
         try {
             mRecorder.prepare();
+            isRecording = true;
         } catch (IOException e) {
 
             Log.e("LOG_TAG", "prepare() failed");
@@ -1001,21 +1006,16 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
     }
 
     private void stopRecording() {
-        if (mRecorder != null) {
-            new Handler().postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (mRecorder != null) {
-                        mRecorder.stop();
-                        mRecorder.release();
-                        mRecorder = null;
-                        //File filetoSend = new File(outPath);
-                        //sendAudioToS3(filetoSend,"Audio");
-                    }
-
-                }
-            }, 1000);
-
+        if (mRecorder != null && isRecording) {
+            try {
+                mRecorder.stop();
+            } catch (RuntimeException e) {
+                e.printStackTrace(); // handle error gracefully
+            } finally {
+                mRecorder.release();
+                mRecorder = null;
+                isRecording = false;
+            }
         }
     }
 
