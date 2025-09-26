@@ -1208,7 +1208,7 @@
                                             android:id="@+id/tvBeePayment"
                                             android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:fontFamily="@font/ubermovetextregular"
+                                            android:fontFamily="@font/ubermovetextmedium"
                                             android:text="@string/Payment"
                                             android:gravity="center_vertical"
                                             android:visibility="visible"
@@ -1217,13 +1217,13 @@
                                             />
 
                                         <ImageView
-                                            android:layout_width="@dimen/_11sdp"
+                                            android:layout_width="@dimen/_9sdp"
                                             android:layout_height="@dimen/_11sdp"
                                             android:layout_marginStart="8dp"
                                             android:layout_marginTop="2dp"
                                             android:layout_centerVertical="true"
                                             android:layout_toEndOf="@+id/textViewOffersConfirm"
-                                            android:src="@drawable/ic_arrow_down_vector_otp">
+                                            android:src="@drawable/downarrow_new">
 
                                         </ImageView>
 
@@ -1289,20 +1289,20 @@
                                             android:layout_height="wrap_content"
                                             android:layout_centerVertical="true"
                                             android:layout_marginStart="@dimen/_5sdp"
-                                            android:fontFamily="@font/ubermovetextregular"
+                                            android:fontFamily="@font/ubermovetextmedium"
                                             android:gravity="center"
                                             android:text="@string/discount"
                                             android:textColor="@color/text_color"
                                             android:textSize="@dimen/_13sdp" />
 
                                         <ImageView
-                                            android:layout_width="@dimen/_11sdp"
+                                            android:layout_width="@dimen/_9sdp"
                                             android:layout_height="@dimen/_11sdp"
                                             android:layout_marginStart="8dp"
                                             android:layout_marginTop="2dp"
                                             android:layout_centerVertical="true"
                                             android:layout_toEndOf="@+id/textViewOffersConfirm"
-                                            android:src="@drawable/ic_arrow_down_vector_otp">
+                                            android:src="@drawable/downarrow_new">
 
                                         </ImageView>
 

@@ -30,6 +30,17 @@ public class SupportChatListModel {
     @Expose
     private Integer isRead;
 
+    Boolean isPlay = false;
+
+    public Boolean getPlay() {
+        return isPlay;
+    }
+
+    public void setPlay(Boolean play) {
+        isPlay = play;
+    }
+
+
     public Integer getId() {
         return id;
     }

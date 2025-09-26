@@ -36,7 +36,7 @@ import java.util.Locale;
 
 public class BaseActivity extends AppCompatActivity implements IBaseLocationListener {
     Context context = this;
-    private FusedLocationProviderClient fusedLocationClient;
+    protected FusedLocationProviderClient fusedLocationClient;
     protected LocationManager locationManager;
     boolean isShow= false;
 

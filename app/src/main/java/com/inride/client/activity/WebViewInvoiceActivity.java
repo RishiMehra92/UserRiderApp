@@ -1,6 +1,7 @@
 package com.inride.client.activity;
 
 import android.Manifest;
+import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Context;
@@ -28,6 +29,8 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
@@ -270,14 +273,14 @@ public class WebViewInvoiceActivity extends AppCompatActivity {
         if (currentapiVersion >= Build.VERSION_CODES.TIRAMISU) {
             if (Utils.hasPermissions(mContext, permissionsArray)) {
                 // Page fully loaded here
-                String filePath = getExternalFilesDir(null).getAbsolutePath() + "/invoice.pdf";
+                String filePath = getExternalFilesDir(null).getAbsolutePath() + "/InRideReceipt.pdf";
                 saveWebViewAsPdf(webpdfView, filePath);
             } else {
                 requestPermissions(permissionsArray,100);
             }
         } else {
             if (Utils.hasPermissions(mContext, permissionsArray)) {
-                String filePath = getExternalFilesDir(null).getAbsolutePath() + "/invoice.pdf";
+                String filePath = getExternalFilesDir(null).getAbsolutePath() + "/InRideReceipt.pdf";
                 saveWebViewAsPdf(webpdfView, filePath);
             } else {
                 requestPermissions(permissionsArray,100);
@@ -285,6 +288,22 @@ public class WebViewInvoiceActivity extends AppCompatActivity {
         }
     }
 
-
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 100) {
+            // If request is cancelled, the result arrays are empty
+            if (grantResults.length > 0
+                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                String filePath = getExternalFilesDir(null).getAbsolutePath() + "/InRideReceipt.pdf";
+                saveWebViewAsPdf(webpdfView, filePath);
+            } else {
+                // Permission denied
+                Log.d("Permission", "Permission denied for reading contacts");
+                // You can show a message or handle the denial case as needed
+            }
+        }
+    }
 
 }

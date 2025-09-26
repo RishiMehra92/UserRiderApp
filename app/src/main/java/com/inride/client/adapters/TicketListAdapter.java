@@ -51,8 +51,15 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final Datum1 userDataDataList = userData.get(position);
 
+        holder.tvTitle.setText(context.getString(R.string.team_inride)+" #"+userDataDataList.getEngagementId());
+
         if(userDataDataList.getMessage() != null){
-            holder.tvLastMessage.setText(userDataDataList.getMessage());
+            if(userDataDataList.getMessage().contains(".mp4")){
+                holder.tvLastMessage.setText("Media");
+            }else{
+                holder.tvLastMessage.setText(userDataDataList.getMessage());
+            }
+
         }else{
             holder.tvLastMessage.setText("--");
         }
@@ -111,6 +118,7 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
         TextView tvStatus;
         TextView tvTime;
         TextView tvLastMessage;
+        TextView tvTitle;
         LinearLayout llRelativeMain;
         TextView tvUnreadCount;
 
@@ -121,6 +129,7 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
             tvStatus = itemView.findViewById(R.id.tvStatus);
             llRelativeMain = itemView.findViewById(R.id.llRelativeMain);
             tvUnreadCount = itemView.findViewById(R.id.tvUnreadCount);
+            tvTitle = itemView.findViewById(R.id.tvTitle);
         }
     }
 

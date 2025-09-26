@@ -16,8 +16,54 @@
         android:orientation="vertical"
         android:layout_marginEnd="40dp">
 
+
+        <LinearLayout
+            android:id="@+id/llAudio"
+              android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:gravity="center_vertical"
+             android:orientation="horizontal">
+
+
+            <ImageView
+                android:id="@+id/playPauseButton"
+                android:layout_width="55dp"
+                android:layout_height="55dp"
+                android:src="@drawable/play_blue"
+                android:padding="8dp" />
+
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                >
+
+
+
+                <com.inride.client.Utils.CustomWaveSeekBar
+                    android:id="@+id/waveformSeekBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:paddingEnd="@dimen/_8sdp"
+                    android:paddingStart="@dimen/_5sdp"
+                    android:paddingTop="@dimen/_3sdp"
+                    android:paddingBottom="@dimen/_3sdp"
+                    />
+
+
+
+            </RelativeLayout>
+            <!-- Waveform SeekBar -->
+
+        </LinearLayout>
+
+
+
         <ImageView
             android:id="@+id/imgMessage"
+            android:visibility="gone"
             android:layout_width="@dimen/_200sdp"
             android:layout_height="@dimen/_200sdp"
             android:text="@string/app_name"

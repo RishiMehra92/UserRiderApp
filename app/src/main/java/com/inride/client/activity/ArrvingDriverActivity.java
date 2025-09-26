@@ -33,11 +33,14 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Address;
+import android.location.Criteria;
 import android.location.Geocoder;
 import android.location.Location;
+import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -153,6 +156,7 @@ import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.home.movecar.AnimationCarUtils;
 import com.inride.client.incomingcall.ChatNotificationRequest;
 import com.inride.client.incomingcall.NotificationMessageRequest;
+import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.locationservuce.ForegroundLocationService;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -169,7 +173,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCallback {
+public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCallback, IBaseLocationListener {
 
     Context mContext = this;
     private GoogleMap mMap;
@@ -1713,6 +1717,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             if(Preferences.getBool(mContext, Preferences.KEY_IS_SOCKET)){
                                 // Perform action if required
                             }else{
+                                setCurrentLocation();
                                 getArrivingETA();
                             }
 
@@ -1726,6 +1731,33 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+
+    public void setCurrentLocation(){
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        fusedLocationClient.getLastLocation().addOnSuccessListener(ArrvingDriverActivity.this, location -> {
+            if (location != null) {
+                Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
+                Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
+            } else {
+                locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                    Criteria criteria = new Criteria();
+                    criteria.setAccuracy(Criteria.ACCURACY_COARSE);
+                    if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+
+                    }
+                    locationManager.requestSingleUpdate(criteria, this, null);
+                } else if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                    Criteria criteria = new Criteria();
+                    criteria.setAccuracy(Criteria.ACCURACY_COARSE);
+                    locationManager.requestSingleUpdate(criteria, this, null);
+                }
+            }
+        });
     }
 
     private void animateCamera(LatLng latLng) {
@@ -1930,10 +1962,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 mRequestETAModel.setLatitude(Preferences.get(mContext, Preferences.KEY_LATITUDE));
                 mRequestETAModel.setLongitude(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
 
-
-                addTextToTextView("API Call EngagementID: "+engagementID);
-
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
+               ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
                 Call<JsonObject> resultCall = apiInterface.getDriverETA(mRequestETAModel);
                 resultCall.enqueue(new Callback<JsonObject>() {
@@ -4831,6 +4860,36 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+    }
+
+    @Override
+    public void onLocationChanged(Location location) {
+        Log.e("GettingCurrentLocation",""+location.getLatitude());
+        Log.e("--","shubhamjain"+location.getLatitude());
+        if (location != null) {
+            Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
+            Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
+        }
+    }
+
+    @Override
+    public void onProviderDisabled() {
+
+    }
+
+    @Override
+    public void onProviderEnabled() {
+
+    }
+
+    @Override
+    public void onStatusChanged(String provider, int status, Bundle extras) {
+
+    }
+
+    @Override
+    public void onGpsStatusChanged(int event) {
 
     }
 

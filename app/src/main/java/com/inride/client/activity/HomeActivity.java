@@ -292,13 +292,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     List<RegionImage> regionImages = new ArrayList<>();
     List<SideMenu> newMenu = new ArrayList<>();
     ImageView imgCurrentLocation,google_logo;
+
+    int bottomCurrentLocation = 0;
+    int bottomGoogleLogo = 0;
+
     Menu navigationMenu;
     ViewPager2 viewPager;
     ViewPager2 viewPagerInside;
     RoundedImageView RIUserImage;
     RelativeLayout rr_becomeDriverView;
-    RelativeLayout rlAddressDest;
-    String scheduleDateTime = "";
+     String scheduleDateTime = "";
     String scheduleDateTimeFormate = "";
     LinearLayout ll_hourly_ride;
     LinearLayout ll_hourly_back;
@@ -345,7 +348,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RecyclerView recyclerViewVehicle;
     RecyclerView recyclerViewVehicleSecond;
     TextView buttonConfirmRequest,buttonConfirmSchedule, tvBeePayment, textViewOffersConfirm, btnConfirmRequestDisabled;
-    RelativeLayout llNoRegionFound, relBottomConfirm, relativeLayoutSearchContainerNew;
+    RelativeLayout llNoRegionFound, relBottomConfirm;
     TextView tvNoRegionTitle;
     VehiclesRegionAdapter vehiclesRegionAdapter;
     VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter;
@@ -659,8 +662,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
 
-        rlAddressDest = (RelativeLayout) findViewById(R.id.rlAddressDest);
-
         mReciever = new MyReceiver(this);
         broadcastIntent();
 
@@ -685,6 +686,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         imgCurrentLocation = findViewById(R.id.imgCurrentLocation);
         google_logo = findViewById(R.id.google_logo);
+
+        RelativeLayout.LayoutParams defaultParamsCurrent =
+                (RelativeLayout.LayoutParams) imgCurrentLocation.getLayoutParams();
+
+        bottomCurrentLocation = defaultParamsCurrent.bottomMargin;
+
+        RelativeLayout.LayoutParams defaultParamsGoogle =
+                (RelativeLayout.LayoutParams) google_logo.getLayoutParams();
+
+        bottomGoogleLogo = defaultParamsGoogle.bottomMargin;
+
+
         drawerLayout = findViewById(R.id.drawerLayout);
         menuImgView = findViewById(R.id.menuImgView);
         firework_new = findViewById(R.id.firework_new);
@@ -758,6 +771,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         ll_hourly_ride = findViewById(R.id.ll_hourly_ride);
         ll_hourly_back = findViewById(R.id.ll_hourly_back);
         tvRideDetail = findViewById(R.id.tvRideDetail);
+        Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip3");
         checkPromoAppliedStrip();
 
         ll_instagram= findViewById(R.id.ll_instagram);
@@ -812,7 +826,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         buttonConfirmRequest = findViewById(R.id.buttonConfirmRequest);
         buttonConfirmSchedule = findViewById(R.id.buttonConfirmSchedule);
         btnConfirmRequestDisabled = findViewById(R.id.btnConfirmRequestDisabled);
-        relativeLayoutSearchContainerNew = findViewById(R.id.relativeLayoutSearchContainerNew);
         textViewDestSearchNew = findViewById(R.id.textViewDestSearchNew);
         recyclerViewVehicle = findViewById(R.id.recyclerViewVehicle);
         recyclerViewVehicleSecond = findViewById(R.id.recyclerViewVehicleSecond);
@@ -915,6 +928,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     swipe_layout_driver.setVisibility(View.VISIBLE);
                     llCashBackDriver.setVisibility(View.VISIBLE);
                 }else{
+                    Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip4");
                     checkPromoAppliedStrip();
                 }
 
@@ -1002,6 +1016,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         public void run() {
                             relPromoCodeView.setVisibility(View.GONE);
                             tvEnterCode.setText(mContext.getString(R.string.coupon_applied_new));
+                            setupGoogleMap(200);
+                            setupCurrentLocationButton();
                         }
                     },500);
                 }
@@ -1315,6 +1331,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 shimmer_view_container_car_list.setVisibility(View.VISIBLE);
                 shimmer_view_dialogFindDriverConfirm.setVisibility(View.VISIBLE);
                 mMap.clear();
+                setupCurrentLocationButton();
             }
         });
         btnChangeRegion.setOnClickListener(new View.OnClickListener() {
@@ -1334,10 +1351,26 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 rideDistance = "";
                 whereToInitialScreen();
                 openWhereToBotoomSheet();
+
+                new Handler().postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        int start = editTextSearchDestInitial.getSelectionStart();
+                        int end = editTextSearchDestInitial.getSelectionEnd();
+                        if (start != end) {
+                            String selectedText = editTextSearchDestInitial.getText().toString().substring(start, end);
+                            Log.d("SelectedText", selectedText);
+                            llSearchView.setVisibility(View.GONE);
+                        }
+                    }
+                },1000);
+
                 fromDriver = true;
                 String destinationName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME);
                 editTextSearchDestInitial.setText(destinationName);
                 editTextSearchDestInitial.setSelection(editTextSearchDestInitial.getText().length());
+                editTextSearchDestInitial.selectAll();
+                //linearRecentView.setVisibility(View.VISIBLE);
 
                 regions.clear();
                 Oldregions.clear();
@@ -1495,7 +1528,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 //amn back
                 if(mMap != null) {
                     if (relativeFindDriver.getVisibility() == View.VISIBLE) {
-                        int bottom = (int) (screenHeight / 100.0f) * 38;
+                        int bottom = 30;
+                        if(relPromoCodeView.getVisibility() == View.VISIBLE){
+                            bottom = (int) (screenHeight / 100.0f) * 48;
+                        }else{
+                            bottom = (int) (screenHeight / 100.0f) * 38;
+                        }
                         int top = (int) (screenHeight / 100.0f) * 11;
                         int padding = (int) (screenHeight / 100.0f) * 11;
                         Log.e("MapPadding", "3");
@@ -1940,6 +1978,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+                    Log.e("BottomSheetBehavior", "STATE_COLLAPSED");
+
                     fromDriver= false;
                     TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
                     llWhereTo.animate().alpha(1.0f).start();
@@ -1954,7 +1994,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereSourceForBottom.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.GONE);
                     editTextSearchDestInitial.clearFocus();
-                    Log.e("editTextSearchDestInitial KeyboardFocus", "clear");
                     editTextSearchDestInitial.setText("");
                     if (isScheduleON){
                         textScheduleTimeDate.setText(scheduleDateTime);
@@ -1966,6 +2005,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
                 }
                 else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                    Log.e("BottomSheetBehavior", "STATE_EXPANDED");
+
                     TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
                     TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
                     TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
@@ -1978,7 +2019,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     llWhereTo.setVisibility(View.GONE);
                     vvLineinitial12.setVisibility(View.GONE);
-                    //   imgCurrentLocation.setVisibility(View.GONE);
                     llWhereSourceForBottom.setVisibility(View.VISIBLE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);
                     editTextSearchDestInitial.requestFocus();
@@ -1995,8 +2035,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 } else if (slideOffset > 0.7) {
                     llWhereTo.setAlpha(0f);
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
-                    //  imgCurrentLocation.setAlpha(0f);
-                    llWhereDestinationForBottom.animate().alpha(1f).start();
+                     llWhereDestinationForBottom.animate().alpha(1f).start();
                     llWhereSourceForBottom.animate().alpha(1f).start();
                     imgCollepseSheet.animate().alpha(1f).start();
                     textScheduleTimeDate.animate().alpha(1f).start();
@@ -2015,25 +2054,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }catch (Exception e){
 
                     }
-                    //   imgCurrentLocation.setVisibility(View.GONE);
-                    llWhereTo.setAlpha(0.3f);
-                    //  imgCurrentLocation.setAlpha(0.1f);
-                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                     llWhereTo.setAlpha(0.3f);
+                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
                     llWhereDestinationForBottom.animate().alpha(0.5f).start();
                     llWhereSourceForBottom.animate().alpha(0.5f).start();
                     imgCollepseSheet.animate().alpha(0.5f).start();
                     textScheduleTimeDate.animate().alpha(0.5f).start();
                 } else if (slideOffset > 0.5) {
                     llWhereTo.setAlpha(0.5f);
-                    //  imgCurrentLocation.setAlpha(0.3f);
-                    llWhereDestinationForBottom.animate().alpha(0.5f).start();
+                     llWhereDestinationForBottom.animate().alpha(0.5f).start();
                     llWhereSourceForBottom.animate().alpha(0.5f).start();
                     imgCollepseSheet.animate().alpha(0.5f).start();
                     textScheduleTimeDate.animate().alpha(0.5f).start();
                 } else if (slideOffset > 0.4) {
                     llWhereTo.setAlpha(0.7f);
-                    //  imgCurrentLocation.setAlpha(0.5f);
-                    llWhereDestinationForBottom.animate().alpha(0.4f).start();
+                     llWhereDestinationForBottom.animate().alpha(0.4f).start();
                     llWhereSourceForBottom.animate().alpha(0.4f).start();
                     imgCollepseSheet.animate().alpha(0.4f).start();
                     textScheduleTimeDate.animate().alpha(0.4f).start();
@@ -2041,8 +2076,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 } else if (slideOffset > 0.2) {
                     llWhereTo.setAlpha(1f);
-                    //  imgCurrentLocation.setAlpha(0.7f);
-                    llWhereDestinationForBottom.animate().alpha(0.2f).start();
+                     llWhereDestinationForBottom.animate().alpha(0.2f).start();
                     llWhereSourceForBottom.animate().alpha(0.2f).start();
                     imgCollepseSheet.animate().alpha(0.2f).start();
                     textScheduleTimeDate.animate().alpha(0.2f).start();
@@ -2050,8 +2084,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 } else if (slideOffset == 0.0) {
                     llWhereTo.animate().alpha(1f);
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
-                    //  imgCurrentLocation.animate().alpha(1f);
-                    llWhereDestinationForBottom.animate().alpha(0f).start();
+                     llWhereDestinationForBottom.animate().alpha(0f).start();
                     llWhereSourceForBottom.animate().alpha(0f).start();
                     imgCollepseSheet.animate().alpha(0f).start();
                     textScheduleTimeDate.animate().alpha(0f).start();
@@ -2074,8 +2107,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     textScheduleTimeDate.animate().alpha(0.0f).start();
                     Utils.hideKeyboard(HomeActivity.this);
                     llWhereTo.setVisibility(View.VISIBLE);
-                    //  imgCurrentLocation.setVisibility(View.VISIBLE);
-                    llWhereSourceForBottom.setVisibility(View.GONE);
+                     llWhereSourceForBottom.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.GONE);
                     editTextSearchDestInitial.clearFocus();
                     Log.e("editTextSearchDestInitial2 KeyboardFocus", "clear");
@@ -2095,8 +2127,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     textScheduleTimeDate.animate().alpha(1.0f).start();
 
                     llWhereTo.setVisibility(View.GONE);
-                    //   imgCurrentLocation.setVisibility(View.GONE);
-                    llWhereSourceForBottom.setVisibility(View.VISIBLE);
+                     llWhereSourceForBottom.setVisibility(View.VISIBLE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);
                     editTextSearchDestInitial.requestFocus();
                     Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
@@ -2116,8 +2147,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 } else if (slideOffset > 0.7) {
                     llWhereTo.setAlpha(0f);
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
-                    //  imgCurrentLocation.setAlpha(0f);
-                    llWhereDestinationForBottom.animate().alpha(1f).start();
+                     llWhereDestinationForBottom.animate().alpha(1f).start();
                     llWhereSourceForBottom.animate().alpha(1f).start();
                     imgCollepseSheet.animate().alpha(1f).start();
                     textScheduleTimeDate.animate().alpha(1f).start();
@@ -2129,25 +2159,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     imgCollepseSheet.setVisibility(View.VISIBLE);
                     textScheduleTimeDate.setVisibility(View.VISIBLE);
 
-                    //   imgCurrentLocation.setVisibility(View.GONE);
-                    llWhereTo.setAlpha(0.3f);
-                    //  imgCurrentLocation.setAlpha(0.1f);
-                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                     llWhereTo.setAlpha(0.3f);
+                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
                     llWhereDestinationForBottom.animate().alpha(0.5f).start();
                     llWhereSourceForBottom.animate().alpha(0.5f).start();
                     imgCollepseSheet.animate().alpha(0.5f).start();
                     textScheduleTimeDate.animate().alpha(0.5f).start();
                 } else if (slideOffset > 0.5) {
                     llWhereTo.setAlpha(0.5f);
-                    //  imgCurrentLocation.setAlpha(0.3f);
-                    llWhereDestinationForBottom.animate().alpha(0.5f).start();
+                     llWhereDestinationForBottom.animate().alpha(0.5f).start();
                     llWhereSourceForBottom.animate().alpha(0.5f).start();
                     imgCollepseSheet.animate().alpha(0.5f).start();
                     textScheduleTimeDate.animate().alpha(0.5f).start();
                 } else if (slideOffset > 0.4) {
                     llWhereTo.setAlpha(0.7f);
-                    //  imgCurrentLocation.setAlpha(0.5f);
-                    llWhereDestinationForBottom.animate().alpha(0.4f).start();
+                     llWhereDestinationForBottom.animate().alpha(0.4f).start();
                     llWhereSourceForBottom.animate().alpha(0.4f).start();
                     imgCollepseSheet.animate().alpha(0.4f).start();
                     textScheduleTimeDate.animate().alpha(0.4f).start();
@@ -2155,8 +2181,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 } else if (slideOffset > 0.2) {
                     llWhereTo.setAlpha(1f);
-                    //  imgCurrentLocation.setAlpha(0.7f);
-                    llWhereDestinationForBottom.animate().alpha(0.2f).start();
+                     llWhereDestinationForBottom.animate().alpha(0.2f).start();
                     llWhereSourceForBottom.animate().alpha(0.2f).start();
                     imgCollepseSheet.animate().alpha(0.2f).start();
                     textScheduleTimeDate.animate().alpha(0.2f).start();
@@ -2164,8 +2189,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 } else if (slideOffset == 0.0) {
                     llWhereTo.animate().alpha(1f);
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
-                    //  imgCurrentLocation.animate().alpha(1f);
-                    llWhereDestinationForBottom.animate().alpha(0f).start();
+                     llWhereDestinationForBottom.animate().alpha(0f).start();
                     llWhereSourceForBottom.animate().alpha(0f).start();
                     imgCollepseSheet.animate().alpha(0f).start();
                     textScheduleTimeDate.animate().alpha(0f).start();
@@ -2935,7 +2959,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             sourceLatitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LAT));
             sourceLongitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LONG));destinationLatitude = getIntent().getDoubleExtra("dropLatitude", Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LAT)));
             destinationLongitude = getIntent().getDoubleExtra("dropLongitude", Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LONG)));
-
             Log.e("BOOKAGAIN-sourceLatitude",sourceLatitude+"");
             Log.e("BOOKAGAIN-sourceLongitude",sourceLongitude+"");
             Log.e("BOOKAGAIN-destinationLatitude",destinationLatitude+"");
@@ -2960,18 +2983,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             callApiGetRegionFare();
         }
 
-
-        LatLng sourceLocation = new LatLng(sourceLatitude, sourceLongitude);
-        LatLng destinationLocation = new LatLng(destinationLatitude, destinationLongitude);
-
-        LatLngBounds.Builder builder = new LatLngBounds.Builder();
-        builder.include(sourceLocation).include(destinationLocation);
-
-        int bottom = (int) (screenHeight / 100.0f) * 38;
-        int top = (int) (screenHeight / 100.0f) * 11;
-        int padding = (int) (screenHeight / 100.0f) * 11;
-        mMap.setPadding(60, top, 60, bottom);
-        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 800, null);
+        setupGoogleMap(800);
 
         new Handler().postDelayed(new Runnable() {
             @Override
@@ -2980,9 +2992,83 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     filterPolylineData() ;
                 }
             }
-        },3000);
+        },1500);
 
         behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
+    }
+
+    public void setupCurrentLocationButton(){
+        if(whereToLayout.getVisibility() == View.VISIBLE){
+
+            RelativeLayout.LayoutParams paramsGoogleImage = (RelativeLayout.LayoutParams) google_logo.getLayoutParams();
+            int updatedBottomMarginGoogle = bottomGoogleLogo;
+
+            paramsGoogleImage.setMargins(
+                    paramsGoogleImage.leftMargin,
+                    paramsGoogleImage.topMargin,
+                    paramsGoogleImage.rightMargin,
+                    updatedBottomMarginGoogle
+            );
+
+            google_logo.setLayoutParams(paramsGoogleImage);
+
+            RelativeLayout.LayoutParams params =
+                    (RelativeLayout.LayoutParams) imgCurrentLocation.getLayoutParams();
+
+            params.bottomMargin = bottomCurrentLocation;
+            imgCurrentLocation.setLayoutParams(params);
+        }else{
+            int marginPect = 5;
+            if(relPromoCodeView.getVisibility() == View.VISIBLE){
+                marginPect = (int) (screenHeight / 100.0f) * 60;
+                Log.e("relPromoCodeView1",marginPect+"");
+            }else{
+                marginPect = (int) (screenHeight / 100.0f) * 55;
+                Log.e("relPromoCodeView2",marginPect+"");
+            }
+
+            RelativeLayout.LayoutParams paramsGoogleImage = (RelativeLayout.LayoutParams) google_logo.getLayoutParams();
+            int updatedBottomMarginGoogle = marginPect;
+
+            paramsGoogleImage.setMargins(
+                    paramsGoogleImage.leftMargin,
+                    paramsGoogleImage.topMargin,
+                    paramsGoogleImage.rightMargin,
+                    updatedBottomMarginGoogle
+            );
+
+            google_logo.setLayoutParams(paramsGoogleImage);
+            RelativeLayout.LayoutParams params =
+                    (RelativeLayout.LayoutParams) imgCurrentLocation.getLayoutParams();
+
+            params.bottomMargin = marginPect;
+            imgCurrentLocation.setLayoutParams(params);
+        }
+
+    }
+
+    public void setupGoogleMap(int durationMS){
+        int bottom = 30;
+        int top = (int) (screenHeight / 100.0f) * 11;
+        if(relPromoCodeView.getVisibility() == View.VISIBLE){
+            bottom = (int) (screenHeight / 100.0f) * 52;
+            Log.e("sdfdssdfds1",bottom+"");
+        }else{
+            bottom = (int) (screenHeight / 100.0f) * 40;
+            Log.e("sdfdssdfds2",bottom+"");
+        }
+
+        LatLng sourceLocation = new LatLng(sourceLatitude, sourceLongitude);
+        LatLng destinationLocation = new LatLng(destinationLatitude, destinationLongitude);
+
+        LatLngBounds.Builder builder = new LatLngBounds.Builder();
+        builder.include(sourceLocation).include(destinationLocation);
+
+        int padding = (int) (screenHeight / 100.0f) * 11;
+        if(mMap != null){
+            mMap.setPadding(60, top, 60, bottom);
+            mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), durationMS, null);
+        }
     }
 
     private void filterPolylineData(){
@@ -3017,7 +3103,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Log.e("SelfAPIURL","-"+urlTopass);
                 }
             }
-
         }
     }
 
@@ -4752,7 +4837,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     viewPager.setOffscreenPageLimit(homeTabListModel.size());
                 }
 
-
             }else{
 
                 viewPager.setSaveFromParentEnabled(false);
@@ -4878,19 +4962,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                             builder = new LatLngBounds.Builder();
                                                             builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
-                                                            int bottom = (int) (screenHeight / 100.0f) * 38;
-                                                            ;
-                                                            int top = (int) (screenHeight / 100.0f) * 11;
-                                                            ;
-                                                            int padding = (int) (screenHeight / 100.0f) * 11;
-                                                            ;
-
-                                                            Log.e("MapPadding", "7");
-                                                            mMap.setPadding(60, top, 60, bottom);
-
-                                                            Log.e("Google-Animater", "12");
-                                                            mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 800, null);
-
+                                                            setupGoogleMap(800);
 
                                                         } catch (Exception e) {
                                                             callPolylineAterFail(linePosition,modify);
@@ -4989,19 +5061,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                                     builder = new LatLngBounds.Builder();
                                                                     builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
-                                                                    int bottom = (int) (screenHeight / 100.0f) * 38;
-                                                                    ;
-                                                                    int top = (int) (screenHeight / 100.0f) * 11;
-                                                                    ;
-                                                                    int padding = (int) (screenHeight / 100.0f) * 11;
-                                                                    ;
-
-                                                                    Log.e("MapPadding", "7");
-                                                                    mMap.setPadding(60, top, 60, bottom);
-
-                                                                    Log.e("Google-Animater", "12");
-                                                                    mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 800, null);
-
+                                                                    setupGoogleMap(800);
 
                                                                 } catch (Exception e) {
                                                                     e.printStackTrace();
@@ -5123,19 +5183,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                                 builder = new LatLngBounds.Builder();
                                                                 builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
 
-                                                                int bottom = (int) (screenHeight / 100.0f) * 38;
-                                                                ;
-                                                                int top = (int) (screenHeight / 100.0f) * 12;
-                                                                ;
-                                                                int padding = (int) (screenHeight / 100.0f) * 12;
-                                                                ;
-
-                                                                Log.e("MapPadding", "7");
-                                                                mMap.setPadding(60, top, 60, bottom);
-
-                                                                Log.e("Google-Animater", "12");
-                                                                mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 800, null);
-
+                                                                setupGoogleMap(800);
 
                                                             } catch (Exception e) {
                                                                 e.printStackTrace();
@@ -5344,7 +5392,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     private void callApiWhereToNearMe() {
-        Log.w("IMRAN", "callApiWhereToNearMe");
+        Log.w("IMRAN", "callApiWhereToNearMeaa");
         mMap.clear();
         clearCustomerMarkers();
 
@@ -5427,7 +5475,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             txt_ride_left.setText("");
                                         }
                                     } else {
-                                        checkPromoAppliedStrip();
+                                            Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip1");
+
+                                            checkPromoAppliedStrip();
                                         swipe_layout.setVisibility(View.GONE);
                                         llCashBack.setVisibility(View.GONE);
                                         txt_cashbackTitle.setText("");
@@ -7497,7 +7547,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             buttonConfirmRequest.setText(getResources().getString(R.string.select) + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
             llPromoCode.setVisibility(View.VISIBLE);
+            Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip2");
             checkPromoAppliedStrip();
+            setupCurrentLocationButton();
             updateDriverMarker();
         }else{
 
@@ -7517,6 +7569,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }.getType());
 
             if(promoSetting.getPromo_id() != 0){
+                Log.e("helloeooe","dsfdsf");
+
                 appliedPromo = 0;
                 relPromoCodeView.setVisibility(View.VISIBLE);
                 tvEnterCode.setText(mContext.getString(R.string.enter_code));
@@ -7534,6 +7588,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             .into(imgPromoIcon);
                 }
                 tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
+                setupGoogleMap(800);
+
+
             }else{
                 relPromoCodeView.setVisibility(View.GONE);
             }

@@ -812,6 +812,7 @@
                                         android:fontFamily="@font/ubermovetextregular"
                                         android:gravity="center_vertical"
                                         android:textSelectHandle="@color/pink_new"
+                                        android:textColorHighlight="@color/light_pink_new"
                                         android:hint="@string/assigning_state_edit_text_hint"
                                         android:imeOptions="actionDone"
                                         android:inputType="text|textNoSuggestions"
