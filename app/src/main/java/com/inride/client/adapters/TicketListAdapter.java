@@ -55,7 +55,7 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
 
         if(userDataDataList.getMessage() != null){
             if(userDataDataList.getMessage().contains(".mp4")){
-                holder.tvLastMessage.setText("Media");
+                holder.tvLastMessage.setText("Voice Note");
             }else{
                 holder.tvLastMessage.setText(userDataDataList.getMessage());
             }
