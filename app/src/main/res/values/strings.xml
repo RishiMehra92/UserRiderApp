@@ -1674,5 +1674,7 @@
 	<string name="company_info">Company Info:</string>
 	<string name="view_pdf">View PDF</string>
 	<string name="downloads">Download</string>
+	<string name="adjust_your_fare">Adjust your fare</string>
+	<string name="voice_note">Voice Message</string>
 
 </resources>

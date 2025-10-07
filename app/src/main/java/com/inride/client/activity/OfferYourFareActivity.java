@@ -1,5 +1,6 @@
 package com.inride.client.activity;
 
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 
 import android.annotation.SuppressLint;
@@ -7,15 +8,18 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.drawable.Drawable;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.PowerManager;
 import android.text.Editable;
+import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
+import android.text.style.ImageSpan;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -25,6 +29,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.google.gson.Gson;
@@ -87,6 +92,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
     TextView txtfare;
 
 
+
     @SuppressLint("InvalidWakeLockTag")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -117,6 +123,9 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         txtfare = findViewById(R.id.txtfare);
         image_banner = findViewById(R.id.image_banner);
         pdLoading_view = findViewById(R.id.pdLoading_view);
+
+
+
         String getBanner_image = regionObj.getBanner_image();
         if(getBanner_image != null && !getBanner_image .isEmpty()){
             Picasso.get()
@@ -153,15 +162,20 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
     }
     public void showBottomSheetDialog2(Region mRegionObj, String currency) {
         EditText etOfferPrice=findViewById(R.id.etOfferPrice_viewNew);
-        showKeyboard(etOfferPrice);
+        //showKeyboard(etOfferPrice);
 
-        TextView buttonConfirmRequest= findViewById(R.id.buttonConfirmRequest_v_new);
+        SeekBar priceSeekBar= findViewById(R.id.priceSeekBar);
+
+        LinearLayout buttonConfirmRequest= findViewById(R.id.buttonConfirmRequest_v_new);
         TextView tvLoading= findViewById(R.id.tvLoading_new);
         TextView tvCurrency= findViewById(R.id.tvCurrency_new);
+        ImageView imgRiyal= findViewById(R.id.imgRiyal);
         TextView lblRecemeded= findViewById(R.id.lblRecemeded_new);
         TextView lblOfferReason= findViewById(R.id.lblOfferReason_new);
         ImageView imgCollepseOfferSheet= findViewById(R.id.imgCollepseOfferSheet_new);
         LinearLayout llOfferPrice= findViewById(R.id.llOfferPrice_new);
+        ImageView imgMinus= findViewById(R.id.imgMinus);
+        ImageView imgPlus= findViewById(R.id.imgPlus);
         Gson gson = new GsonBuilder().create();
         BiddingText biddingText  = gson.fromJson(Preferences.get(mContext, Preferences.BID_MESAGE), new TypeToken<BiddingText>() {
         }.getType());
@@ -171,7 +185,15 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
             lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
         }
 
-        tvCurrency.setText(currency+" ");
+
+        if(currency.equalsIgnoreCase("SAR")){
+            imgRiyal.setVisibility(View.VISIBLE);
+            tvCurrency.setVisibility(View.GONE);
+        }else{
+            imgRiyal.setVisibility(View.GONE);
+            tvCurrency.setVisibility(View.VISIBLE);
+        }
+
         int fare = (int)Math.round(mRegionObj.getFare() != null ? mRegionObj.getFare() : 0);
         int minFare = (int)Math.round(mRegionObj.getMinFare() != null ? mRegionObj.getMinFare() : 0);
         etOfferPrice.setText(fare+"");
@@ -179,8 +201,79 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         etOfferPrice.setSelection(etOfferPrice.getText().length());
 
 
+        priceSeekBar.setMin(mRegionObj.getMinFare().intValue()-1);
+        priceSeekBar.setMax(mRegionObj.getMaxFare()+1);
+        priceSeekBar.setProgress(fare);
+
+        imgMinus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int currentProgress = priceSeekBar.getProgress() - 1;
+                priceSeekBar.setProgress(currentProgress);
+            }
+        });
+
+        imgPlus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int currentProgress = priceSeekBar.getProgress() + 1;
+                priceSeekBar.setProgress(currentProgress);
+            }
+        });
+
+        priceSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+
+                Log.e("mprogress====", progress+"");
+                etOfferPrice.setText("" + progress);
+
+                if(mRegionObj.getMinFare() <= progress) {
+                    if (mRegionObj.getMaxFare() < progress) {
+                        Log.e("1", "1");
+
+                        lblRecemeded.setText(biddingText.getMaxFareError().getTitle());
+                        lblOfferReason.setText(biddingText.getMaxFareError().getDesc());
+                        lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
+                        buttonConfirmRequest.setVisibility(View.VISIBLE);
+                        tvLoading.setVisibility(View.GONE);
+                        pdLoading_view.setVisibility(View.GONE);
+                    }else{
+                        if (biddingText != null && biddingText.getRecommendedFare() != null && biddingText.getRecommendedFare().getTitle() != null) {
+                            lblRecemeded.setText(biddingText.getRecommendedFare().getTitle());
+                            lblOfferReason.setText(biddingText.getRecommendedFare().getDesc());
+                            lblRecemeded.setTextColor(getResources().getColor(R.color.enter_code));
+                        }
+                    }
+                }else{
+
+                    lblRecemeded.setText(biddingText.getMinFareError().getTitle()+" "+mCurrency+""+mRegionObj.getFare());
+                    lblRecemeded.setTextColor(getResources().getColor(R.color.red_new));
+
+                    SpannableStringBuilder builder = new SpannableStringBuilder();
+
+                    String greyColor = biddingText.getMinFareError().getDesc();
+                    SpannableString redSpannable= new SpannableString(greyColor);
+                    redSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.enter_code)), 0, greyColor.length(), 0);
+                    builder.append(redSpannable);
+
+                    String pinkNew = " "+mCurrency+""+mRegionObj.getMinFare();
+                    SpannableString whiteSpannable= new SpannableString(pinkNew);
+                    whiteSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pink_new)), 0, pinkNew.length(), 0);
+                    builder.append(whiteSpannable);
+
+                    lblOfferReason.setText(builder, TextView.BufferType.SPANNABLE);
+                }
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+
+
+
           length = etOfferPrice.getText().length();
-        etOfferPrice.addTextChangedListener(new TextWatcher() {
+          etOfferPrice.addTextChangedListener(new TextWatcher() {
 
             @Override
             public void afterTextChanged(Editable s) {}
@@ -194,10 +287,6 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
             @Override
             public void onTextChanged(CharSequence s, int start,
                                       int before, int count) {
-                if (length>s.length()){
-                    etOfferPrice.setText("");
-                }
-
                 if(s.length() == 0)
                     etOfferPrice.setSelection(0);
 
@@ -229,7 +318,6 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                     tvLoading.setVisibility(View.VISIBLE);
                     pdLoading_view.setVisibility(View.VISIBLE);
                     if(mRegionObj.getMinFare() <= enteredFare){
-
                         if(mRegionObj.getMaxFare() < enteredFare){
                             Log.e("1","1");
                             // com.inride.android.Utils.Utils.hideSoftKeyboard(HomeActivity.this,etOfferPrice);
@@ -378,7 +466,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         });
     }
 
-    private void callApiStartBid(Region mRegionObj,Double enteredAmount,TextView buttonConfirmRequest,TextView tvLoading) {
+    private void callApiStartBid(Region mRegionObj,Double enteredAmount,LinearLayout buttonConfirmRequest,TextView tvLoading) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);

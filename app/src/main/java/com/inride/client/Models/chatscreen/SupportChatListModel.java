@@ -26,6 +26,11 @@ public class SupportChatListModel {
     @SerializedName("created_at")
     @Expose
     private String createdAt;
+
+    @SerializedName("chat_details")
+    @Expose
+    private String chat_details;
+
     @SerializedName("is_read")
     @Expose
     private Integer isRead;
@@ -103,5 +108,13 @@ public class SupportChatListModel {
 
     public void setIsRead(Integer isRead) {
         this.isRead = isRead;
+    }
+
+    public String getChat_details() {
+        return chat_details;
+    }
+
+    public void setChat_details(String chat_details) {
+        this.chat_details = chat_details;
     }
 }

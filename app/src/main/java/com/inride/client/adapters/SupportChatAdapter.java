@@ -22,6 +22,8 @@ import com.inride.client.Utils.DateOperations;
 import com.inride.client.common.Preferences;
 import com.squareup.picasso.Picasso;
 
+import org.json.JSONObject;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -200,6 +202,8 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         TextView tv_time;
         ImageView imgMessage;
         LinearLayout llAudio;
+        TextView tvDuration;
+        TextView tvLabel;
         CustomWaveSeekBar waveformSeekBar;
         ImageView playPauseButton;
 
@@ -208,6 +212,8 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             imgMessage = itemView.findViewById(R.id.imgMessage);
             tv_time = itemView.findViewById(R.id.tv_time);
             llAudio = itemView.findViewById(R.id.llAudio);
+            tvDuration = itemView.findViewById(R.id.tvDuration);
+            tvLabel = itemView.findViewById(R.id.tvLabel);
             playPauseButton = itemView.findViewById(R.id.playPauseButton);
             waveformSeekBar = itemView.findViewById(R.id.waveformSeekBar);
             waveformSeekBar.setAmplitudes(dummyIntegerValue);
@@ -249,12 +255,31 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                 }
             });
 
-            if(message.getCreatedAt() != null && !message.getCreatedAt().equalsIgnoreCase("")){
+            if(message.getCreatedAt() != null && !message.getCreatedAt().equalsIgnoreCase("") && !message.getCreatedAt().equalsIgnoreCase("now")){
                 String time =   DateOperations.parseChatDateChangeSupport(message.getCreatedAt());
                 tv_time.setText(time);
             }else{
                 tv_time.setText("now");
             }
+
+            if(message.getChat_details() != null){
+                try{
+                    tvDuration.setVisibility(View.VISIBLE);
+                    tvLabel.setVisibility(View.VISIBLE);
+                    JSONObject jsonObject = new JSONObject(message.getChat_details());
+                    tvDuration.setText(jsonObject.getString("length"));
+                    tvLabel.setText(jsonObject.getString("label"));
+                }catch (Exception e){
+                    tvDuration.setVisibility(View.GONE);
+                    tvLabel.setVisibility(View.GONE);
+                    e.printStackTrace();
+                }
+            }else{
+                tvDuration.setVisibility(View.GONE);
+                tvLabel.setVisibility(View.GONE);
+            }
+
+
             // Format the stored timestamp into a readable String using method.
         }
 
@@ -321,6 +346,8 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
         TextView  tv_time;
         ImageView imgMessage;
         LinearLayout llAudio;
+        TextView tvDuration;
+        TextView tvLabel;
         CustomWaveSeekBar waveformSeekBar;
         ImageView playPauseButton;
 
@@ -330,6 +357,8 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
             tv_time = view.findViewById(R.id.tv_time);
             imgMessage = view.findViewById(R.id.imgMessage);
             llAudio = view.findViewById(R.id.llAudio);
+            tvDuration = view.findViewById(R.id.tvDuration);
+            tvLabel = view.findViewById(R.id.tvLabel);
             playPauseButton = view.findViewById(R.id.playPauseButton);
             waveformSeekBar = itemView.findViewById(R.id.waveformSeekBar);
             waveformSeekBar.setAmplitudes(dummyIntegerValue);
@@ -376,6 +405,23 @@ public class SupportChatAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                 tv_time.setText(time);
             }else{
                 tv_time.setText("now");
+            }
+
+            if(message.getChat_details() != null){
+                try{
+                    tvDuration.setVisibility(View.VISIBLE);
+                    tvLabel.setVisibility(View.VISIBLE);
+                    JSONObject jsonObject = new JSONObject(message.getChat_details());
+                    tvDuration.setText(jsonObject.getString("length"));
+                    tvLabel.setText(jsonObject.getString("label"));
+                }catch (Exception e){
+                    tvDuration.setVisibility(View.GONE);
+                    tvLabel.setVisibility(View.GONE);
+                    e.printStackTrace();
+                }
+            }else{
+                tvDuration.setVisibility(View.GONE);
+                tvLabel.setVisibility(View.GONE);
             }
         }
 

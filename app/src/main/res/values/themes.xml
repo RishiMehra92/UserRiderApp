@@ -93,5 +93,10 @@
         <item name="android:maxHeight">5dip</item>
     </style>
 
+    <style name="CustomSeekBar" parent="Widget.AppCompat.SeekBar">
+        <item name="android:minHeight">8dp</item>
+        <item name="android:maxHeight">8dp</item>
+    </style>
+
 
 </resources>

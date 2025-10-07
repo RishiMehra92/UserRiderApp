@@ -103,6 +103,7 @@ public class LoginMobileActivity extends BaseActivity implements OnCountryPicker
 
 
         MyApplication.getInstance().setmActivity(LoginMobileActivity.this);
+
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
         permissions.add(ACCESS_FINE_LOCATION);

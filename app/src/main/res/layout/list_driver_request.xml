@@ -39,6 +39,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:progress="45"
+                    android:visibility="gone"
                     android:progressDrawable="@drawable/greenprogress" />
 
                 <LinearLayout
@@ -217,27 +218,40 @@ android:id="@+id/btnView"
                         android:textSize="@dimen/_12sdp"
                         android:visibility="visible" />
 
-                    <TextView
-                        android:layoutDirection="locale"
-                        android:id="@+id/btnAccept"
+
+                    <FrameLayout
+                        android:id="@+id/frameAccept"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/rounded_dialog_pink_filled"
                         android:clickable="true"
-                        android:layout_weight="1"
+                        android:layout_weight="1">
 
-                        android:fontFamily="@font/ubermovetextsemibold"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:gravity="center"
-                        android:paddingStart="@dimen/_20sdp"
-                        android:paddingTop="@dimen/_8sdp"
-                        android:paddingEnd="@dimen/_20sdp"
-                        android:paddingBottom="@dimen/_8sdp"
-                        android:text="@string/accept"
-                        android:layout_marginStart="@dimen/_6sdp"
-                        android:textColor="@color/white"
-                        android:textSize="@dimen/_12sdp"
-                        />
+                        <ProgressBar
+                            android:id="@+id/btnAcceptProgress"
+                            style="@android:style/Widget.ProgressBar.Horizontal"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:max="100"
+                            android:progress="0"
+                            android:progressDrawable="@drawable/accept_button_progress"/>
+
+                        <TextView
+                            android:id="@+id/btnAccept"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                             android:text="Accept"
+                            android:paddingStart="@dimen/_20sdp"
+                            android:paddingTop="@dimen/_8sdp"
+                            android:paddingEnd="@dimen/_20sdp"
+                            android:paddingBottom="@dimen/_8sdp"
+                            android:fontFamily="@font/ubermovetextsemibold"
+                            android:foreground="?attr/selectableItemBackgroundBorderless"
+                            android:gravity="center"
+                             android:textSize="@dimen/_12sdp"
+                            android:layout_marginStart="@dimen/_6sdp"
+                            android:textColor="@color/white"
+                            android:clickable="true"/>
+                    </FrameLayout>
 
                     <TextView
                         android:id="@+id/btnLoading"

@@ -4,6 +4,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -44,7 +45,9 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
         TextView tvBrandName, tvDriverName,tvRating,tvPriceName,tvTime,tvDistance,txt_profiver;
         CircleImageView imageViewTab;
         TextView btnDeclined,btnAccept,btnLoading;
-        ProgressBar progressLine;
+         ProgressBar btnAcceptProgress;
+         FrameLayout frameAccept;
+
 
         RelativeLayout rr_provider;
         public HomePlaceHolder(View v) {
@@ -58,10 +61,11 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
             tvDistance = v.findViewById(R.id.tvDistance);
             btnDeclined = v.findViewById(R.id.btnDeclined);
             btnAccept = v.findViewById(R.id.btnAccept);
-            progressLine = v.findViewById(R.id.progressLine);
-            btnLoading = v.findViewById(R.id.btnLoading);
+             btnLoading = v.findViewById(R.id.btnLoading);
             rr_provider = v.findViewById(R.id.rr_provider);
             txt_profiver = v.findViewById(R.id.txt_profiver);
+            btnAcceptProgress = v.findViewById(R.id.btnAcceptProgress);
+            frameAccept = v.findViewById(R.id.frameAccept);
         }
     }
 
@@ -82,7 +86,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
         holder.tvPriceName.setText(rideRequestDriverLists.get(position).getDriverFare()+" "+Preferences.get(context, Preferences.CURRENCY));
         holder.tvTime.setText(rideRequestDriverLists.get(position).getPickupTime());
         holder.tvDistance.setText(rideRequestDriverLists.get(position).getPickupDistance());
-        holder.progressLine.setMax(rideRequestDriverLists.get(position).getDriverTimer());
+        holder.btnAcceptProgress.setMax(rideRequestDriverLists.get(position).getDriverTimer());
 
         if (rideRequestDriverLists.get(position).isSamePrice()){
             holder.tvPriceName.setTextColor(ContextCompat.getColor(context, R.color.green));
@@ -103,17 +107,17 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
         }
 
         if(rideRequestDriverLists.get(position).isAcceptclick()){
-            holder.btnAccept.setVisibility(View.GONE);
+            holder.frameAccept.setVisibility(View.GONE);
             holder.btnLoading.setVisibility(View.VISIBLE);
         }else{
             holder.btnLoading.setVisibility(View.GONE);
-            holder.btnAccept.setVisibility(View.VISIBLE);
+            holder.frameAccept.setVisibility(View.VISIBLE);
         }
 
         holder.tvBrandName.setText(rideRequestDriverLists.get(position).getBrand()+"-"+rideRequestDriverLists.get(position).getModel());
 
-        holder.progressLine.setMax(rideRequestDriverLists.get(position).getDriverActualTimer());
-        holder.progressLine.setProgress(rideRequestDriverLists.get(position).getDriverTimer());
+        holder.btnAcceptProgress.setMax(rideRequestDriverLists.get(position).getDriverActualTimer());
+        holder.btnAcceptProgress.setProgress(rideRequestDriverLists.get(position).getDriverTimer());
 
 
         if (rideRequestDriverLists.get(position).getProvider_name().equals("")){

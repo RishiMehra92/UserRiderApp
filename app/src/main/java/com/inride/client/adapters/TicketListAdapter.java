@@ -54,10 +54,12 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
         holder.tvTitle.setText(context.getString(R.string.team_inride)+" #"+userDataDataList.getEngagementId());
 
         if(userDataDataList.getMessage() != null){
-            if(userDataDataList.getMessage().contains(".mp4")){
-                holder.tvLastMessage.setText("Voice Note");
-            }else{
+            if(userDataDataList.getMessage_type().equalsIgnoreCase("1")){
                 holder.tvLastMessage.setText(userDataDataList.getMessage());
+                holder.imgMic.setVisibility(View.GONE);
+            }else{
+                holder.tvLastMessage.setText(R.string.voice_note);
+                holder.imgMic.setVisibility(View.VISIBLE);
             }
 
         }else{
@@ -121,6 +123,7 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
         TextView tvTitle;
         LinearLayout llRelativeMain;
         TextView tvUnreadCount;
+        ImageView imgMic;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -130,6 +133,7 @@ public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.Vi
             llRelativeMain = itemView.findViewById(R.id.llRelativeMain);
             tvUnreadCount = itemView.findViewById(R.id.tvUnreadCount);
             tvTitle = itemView.findViewById(R.id.tvTitle);
+            imgMic = itemView.findViewById(R.id.imgMic);
         }
     }
 

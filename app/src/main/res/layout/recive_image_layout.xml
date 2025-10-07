@@ -19,43 +19,82 @@
 
         <LinearLayout
             android:id="@+id/llAudio"
-              android:layout_width="match_parent"
+             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
             android:gravity="center_vertical"
-             android:orientation="horizontal">
+            android:orientation="vertical">
 
-
-            <ImageView
-                android:id="@+id/playPauseButton"
-                android:layout_width="55dp"
-                android:layout_height="55dp"
-                android:src="@drawable/play_blue"
-                android:padding="8dp" />
-
-
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                >
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/playPauseButton"
+                    android:layout_width="55dp"
+                    android:layout_height="55dp"
+                    android:src="@drawable/play_blue"
+                    android:padding="8dp" />
 
 
-
-                <com.inride.client.Utils.CustomWaveSeekBar
-                    android:id="@+id/waveformSeekBar"
+                <RelativeLayout
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:layout_weight="1"
-                    android:paddingEnd="@dimen/_8sdp"
-                    android:paddingStart="@dimen/_5sdp"
-                    android:paddingTop="@dimen/_3sdp"
-                    android:paddingBottom="@dimen/_3sdp"
-                    />
+                    android:layout_height="wrap_content"
+                    >
 
 
 
-            </RelativeLayout>
-            <!-- Waveform SeekBar -->
+                    <com.inride.client.Utils.CustomWaveSeekBar
+                        android:id="@+id/waveformSeekBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_weight="1"
+                        android:paddingEnd="@dimen/_8sdp"
+                        android:paddingStart="@dimen/_5sdp"
+                        android:paddingTop="@dimen/_3sdp"
+                        android:paddingBottom="@dimen/_3sdp"
+                        />
+
+
+
+                </RelativeLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/_55sdp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvDuration"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/grey_dark"
+                    android:text="00:003"
+                    android:textSize="@dimen/_12sdp"
+                    ></TextView>
+
+
+                <TextView
+                    android:id="@+id/tvLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/grey_dark"
+                    android:text="Voice Note Sent"
+                    android:layout_marginStart="@dimen/_12sdp"
+                    android:textSize="@dimen/_12sdp"
+                    ></TextView>
+
+
+            </LinearLayout>
+
+
+
+
+
 
         </LinearLayout>
 

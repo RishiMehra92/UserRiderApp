@@ -1,0 +1,27 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Grey line (background track) -->
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <size android:height="2dp" />
+            <corners android:radius="10dp" />
+            <solid android:color="@color/grey_light"/> <!-- grey -->
+        </shape>
+    </item>
+
+    <!-- Pink line (progress) -->
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <size android:height="2dp" />
+                <corners android:radius="10dp" />
+                <solid android:color="@color/pink_new"/> <!-- pink -->
+            </shape>
+        </clip>
+    </item>
+
+</layer-list>
+
+
+
+

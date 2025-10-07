@@ -82,6 +82,10 @@ public class Datum1 {
     @Expose
     private String last_message_on;
 
+    @SerializedName("message_type")
+    @Expose
+    private String message_type;
+
     @SerializedName("message")
     @Expose
     private String message;
@@ -306,4 +310,11 @@ public class Datum1 {
         this.name = name;
     }
 
+    public String getMessage_type() {
+        return message_type;
+    }
+
+    public void setMessage_type(String message_type) {
+        this.message_type = message_type;
+    }
 }

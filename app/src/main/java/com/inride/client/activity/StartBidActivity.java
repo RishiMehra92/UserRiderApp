@@ -676,7 +676,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             @Override
             public void onClick(View view) {
 
-                btn_ok.setText("Yes");
+                btn_ok.setText(mContext.getString(R.string.yes));
                 bottomSheetBehaviorChangeStatus.setState(BottomSheetBehavior.STATE_EXPANDED);
                 if(bottomSheetBehaviorChangeStatus.getState() == BottomSheetBehavior.STATE_EXPANDED){
                     coord_Offline.setBackgroundColor(ContextCompat.getColor(mContext, R.color.dim));

@@ -636,8 +636,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 //            }else if (timeDiff>=2){
 //                ShowMarketingPopup();
 //            }
-
-            ShowMarketingPopup();
+            if (!Preferences.getBool(mContext, Preferences.KEY_DISPLAY_POPUP_IMAGE)) {
+                Preferences.saveBool(mContext, Preferences.KEY_DISPLAY_POPUP_IMAGE,true);
+                ShowMarketingPopup();
+            }
         }
 
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_DATE).equals("")) {
@@ -4148,7 +4150,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     Log.e("GeoCodeAPI","OPENSTREET");
                     callApiOpenStreetGeoCode(linePosition,fromOnResume,modify,isFromSetOnMap);
                 }else if(mapName.equalsIgnoreCase("GOOGLE")){
-                    Log.e("GeoCodeAPI","GoogleAPI");
+                    Log.e("GeoCodeAPI","GoogleAPI-Home");
                     callGoogleGeoCodeApi(linePosition,fromOnResume,modify,isFromSetOnMap);
                 } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                     callApiOpenStreetGeoCodeSelfServer(linePosition,fromOnResume,modify,isFromSetOnMap);
@@ -4413,7 +4415,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 Log.e("GeoCodeAPI","OPENSTREET");
                 callApiOpenStreetGeoCode(updatePosition,isFromResume,modify,isFromSetOnMap);
             } else if(mapName.equalsIgnoreCase("GOOGLE")){
-                Log.e("GeoCodeAPI","GoogleAPI");
+                Log.e("GeoCodeAPI","GoogleAPI-Home2");
                 callGoogleGeoCodeApi(linePosition,isFromResume,modify,isFromSetOnMap);
             }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                 callApiOpenStreetGeoCodeSelfServer(updatePosition,isFromResume,modify,isFromSetOnMap);

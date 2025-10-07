@@ -110,8 +110,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
     EditText etMessage;
     RelativeLayout relBottomFixMessage;
     ImageView imgSend;
-    RelativeLayout rr_sendMsg;
-    Context mContext = this;
+     Context mContext = this;
     List<SupportChatListModel> mMessageList = new ArrayList<>();
     String threadId = "";
     String userImage;
@@ -235,8 +234,8 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         imgRedDot = findViewById(R.id.imgRedDot);
         relBottomFixMessage = findViewById(R.id.relBottomFixMessage);
         relBottomFixMessage.setVisibility(View.GONE);
-        rr_sendMsg = findViewById(R.id.rr_sendMsg);
-        recyclerChatList = findViewById(R.id.recyclerChatList);
+         recyclerChatList = findViewById(R.id.recyclerChatList);
+
         tvTimer = findViewById(R.id.tvTimer);
         imgDelete = findViewById(R.id.imgDelete);
         llRecordingDot = findViewById(R.id.llRecordingDot);
@@ -352,6 +351,9 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                         params.put("receiver_type", "1");
                         params.put("message_type", "1");
 
+
+
+
                         params.put("locale", Preferences.get(mContext,Preferences.KEY_LANGUAGE));
 
                         Log.i("Akter--", "SendMessage param=" + new JSONObject(params)+"");
@@ -367,7 +369,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                         supportChatListModel.setMessageType(1);
                         supportChatListModel.setSenderType(2);
                         mMessageList.add(0,supportChatListModel);
-                        supportChatAdapter.notifyDataSetChanged();
+                        supportChatAdapter.addAll(mMessageList);
                         new Handler().postDelayed(new Runnable() {
                             @Override
                             public void run() {
@@ -382,10 +384,6 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
             }
         });
         String lang =   Preferences.get(this, Preferences.KEY_LANGUAGE);
-
-        if (lang.equals("ar")){
-            imgSend.setRotation(180);
-        }
 
 
         etMessage.addTextChangedListener(new PhoneNumberFormattingTextWatcher() {
@@ -415,51 +413,54 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
             }
         });
 
-        if (!checkStoragePermission()) {
-            requestStoragePermission();
-        }
-
-
         imgRecording.setOnTouchListener(new View.OnTouchListener() {
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
-                        imgRecording.setPadding(0, 0, 0, 0); // shrink look
-                        llRecordingDot.setVisibility(View.VISIBLE);
-                        imgDelete.setVisibility(View.GONE);
-                        llRecroding.setVisibility(View.VISIBLE);
-                        etMessage.setVisibility(View.GONE);
-                        imgRecording.setImageResource(R.drawable.red_mic);
-                        startRecording();
-                        animateButton(imgRecording, 0.96f); // Increase size
+                        if (!checkStoragePermission()) {
+                            requestStoragePermission();
+                        }else{
+                            imgRecording.setPadding(0, 0, 0, 0); // shrink look
+                            llRecordingDot.setVisibility(View.VISIBLE);
+                            imgDelete.setVisibility(View.GONE);
+                            llRecroding.setVisibility(View.VISIBLE);
+                            etMessage.setVisibility(View.GONE);
+                            imgRecording.setImageResource(R.drawable.red_mic);
+                            startRecording();
+                            animateButton(imgRecording, 0.96f); // Increase size
 
-                        startTime = System.currentTimeMillis();
-                        timerRunnable = new Runnable() {
-                            @Override
-                            public void run() {
-                                long millis = System.currentTimeMillis() - startTime;
-                                int seconds = (int) (millis / 1000);
-                                int minutes = seconds / 60;
-                                seconds = seconds % 60;
-                                tvTimer.setText(String.format("%02d:%02d", minutes, seconds));
+                            startTime = System.currentTimeMillis();
+                            timerRunnable = new Runnable() {
+                                @Override
+                                public void run() {
+                                    long millis = System.currentTimeMillis() - startTime;
+                                    int seconds = (int) (millis / 1000);
+                                    int minutes = seconds / 60;
+                                    seconds = seconds % 60;
+                                    tvTimer.setText(String.format("%02d:%02d", minutes, seconds));
 
-                                timerHandler.postDelayed(this, 500); // update every 0.5 sec
-                            }
-                        };
-                        timerHandler.postDelayed(timerRunnable, 0);
-
+                                    timerHandler.postDelayed(this, 1000);
+                                }
+                            };
+                            timerHandler.postDelayed(timerRunnable, 0);
+                        }
                         return true;
                     case MotionEvent.ACTION_UP:
-                        imgRecording.setPadding(left, top, right, bottom);
-                        llRecordingDot.setVisibility(View.GONE);
-                        imgDelete.setVisibility(View.VISIBLE);
-                        imgRecording.setImageResource(R.drawable.mic_blue);
-                        imgRecording.setVisibility(View.GONE);
-                        imgSend.setVisibility(View.VISIBLE);
-                        stopRecording();
-                        animateButton(imgRecording, 1.0f); // Reset size
-                        timerHandler.removeCallbacks(timerRunnable);
+                        if (!checkStoragePermission()) {
+                            requestStoragePermission();
+                        }else{
+                            imgRecording.setPadding(left, top, right, bottom);
+                            llRecordingDot.setVisibility(View.GONE);
+                            imgDelete.setVisibility(View.VISIBLE);
+                            imgRecording.setImageResource(R.drawable.mic_blue);
+                            imgRecording.setVisibility(View.GONE);
+                            imgSend.setVisibility(View.VISIBLE);
+                            stopRecording();
+                            animateButton(imgRecording, 1.0f); // Reset size
+                            timerHandler.removeCallbacks(timerRunnable);
+                        }
+
                         return true;
                 }
                 return false;
@@ -506,7 +507,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                 .setEmitSuccessCallback_ReceiveSupportMessage(new SocketRequestManager.EmitSuccessCallback_ReceiveSupportMessage() {
                     @Override
                     public void onEmitSuccessCallback_ReceiveSupportMessage(JSONArray jsonArray) throws JSONException {
-                        Log.w("setEmitSuccessCallback_ListOfMessages",  jsonArray.length()+"");
+                         Log.w("setEmitSuccessCallback_ListOfMessages",  jsonArray.toString()+"");
                         try{
                             if(jsonArray != null && jsonArray.length() > 0){
                                 for (int i=0;i<jsonArray.length();i++){
@@ -520,9 +521,14 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                                     supportChatListModel.setSenderType(jsonObject1.getInt("sender_type"));
                                     supportChatListModel.setId(jsonObject1.getInt("id"));
 
+
+
                                     HashMap<String, String> params = new HashMap<String, String>();
                                     params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
                                     mMessageList.add(supportChatListModel);
+
+                                    Log.w("setEmitSuccessCallback_mMessageList",  mMessageList.size()+"");
+
                                 }
                                 supportChatAdapter.notifyDataSetChanged();
                                 new Handler().postDelayed(new Runnable() {
@@ -550,13 +556,9 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         // if current version is M or greater than M
         if (currentapiVersion >= Build.VERSION_CODES.TIRAMISU) {
             return (ActivityCompat.checkSelfPermission(mContext,
-                    android.Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED &&
-                    ActivityCompat.checkSelfPermission(mContext,
                             android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
         } else {
             return (ActivityCompat.checkSelfPermission(mContext,
-                    android.Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED &&
-                    ActivityCompat.checkSelfPermission(mContext,
                             Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
         }
 
@@ -568,10 +570,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         if (currentapiVersion >= Build.VERSION_CODES.TIRAMISU) {
 
             String[] array = {
-                    Manifest.permission.READ_MEDIA_IMAGES,
-                    Manifest.permission.READ_MEDIA_VIDEO,
-                    Manifest.permission.READ_MEDIA_AUDIO,
-                    Manifest.permission.RECORD_AUDIO,
+                    Manifest.permission.RECORD_AUDIO
             };
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -579,8 +578,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
             }
         } else {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                                Manifest.permission.RECORD_AUDIO},
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},
                         REQUEST_ID_PERMISSIONS);
             }
         }
@@ -617,7 +615,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(CustomerSupportArrivedSocket customerSupportArrivedSocket) {
-        Log.e("SupportedChat-Dheeraj",customerSupportArrivedSocket.toString());
+        Log.e("Priyanshu",customerSupportArrivedSocket.toString());
 
         if(engagementID.equalsIgnoreCase(customerSupportArrivedSocket.getData().getEngagement_id())){
             if(customerSupportArrivedSocket.getData().getSenderType().equalsIgnoreCase("3")){
@@ -643,7 +641,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(Map data) {
 
-        Log.e("DheerajJi", "" + data);
+        Log.e("Kamleshji", "" + data);
         if (data != null) {
             String message = String.valueOf(data.get("message"));
             try {
@@ -667,8 +665,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                                 }
                             },500);
                         }
-
-                        supportChatAdapter.notifyDataSetChanged();
+                        supportChatAdapter.addAll(mMessageList);
                     }
 
                 }catch (Exception e){
@@ -698,6 +695,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                 params.put("engagement_id", ""+engagementID);
                 params.put("ride_date", date);
 
+
                 new HomeUtil().putDefaultParams(params);
                 Log.i("ScheduledRide","getAllUpcomingRide : params : "+params);
 
@@ -706,6 +704,13 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                     @Override
                     public void onResponse(Call<SettleUserDebt> call, Response<SettleUserDebt> response) {
                         Log.i("ResponseGenerteTicket", "" + response.body());
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                getChatHistory();
+                            }
+                        },1000);
+
                     }
                     @Override
                     public void onFailure(Call<SettleUserDebt> call, Throwable t) {
@@ -741,7 +746,8 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                         if(response.body() != null &&  response.body().getFlag() != null && response.body().getFlag() == 200){
                             mMessageList = response.body().getData().getChatHistory();
                             if(supportChatAdapter != null){
-                                supportChatAdapter.notifyDataSetChanged();
+                                supportChatAdapter.addAll(mMessageList);
+                               // supportChatAdapter.notifyDataSetChanged();
                             }else{
                                 supportChatAdapter = new SupportChatAdapter(mContext,mMessageList);
                                 recyclerChatList.setAdapter(supportChatAdapter);
@@ -952,7 +958,15 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                                 params.put("message_type", "3");
                             }
 
+                            JSONObject jsonObject = new JSONObject();
+                            try{
+                                jsonObject.put("length",tvTimer.getText().toString());
+                                jsonObject.put("label", "Voice Note Sent");
+                            }catch (Exception e){
+                                e.printStackTrace();
+                            }
 
+                            params.put("chat_details", jsonObject.toString());
                             params.put("locale", Preferences.get(mContext,Preferences.KEY_LANGUAGE));
 
                             Log.i("Akter--", "SendMessage Image=" + new JSONObject(params)+"");
@@ -984,26 +998,29 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
     }
 
 
-
-
     private void startRecording() {
         mRecorder = new MediaRecorder();
         mRecorder.setAudioSource(MediaRecorder.AudioSource.MIC);
         mRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+
         outPath = makeRingtoneFilename();
         mRecorder.setOutputFile(outPath);
+
         mRecorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+
+        // Improve quality
+        mRecorder.setAudioEncodingBitRate(128000);   // 128 kbps
+        mRecorder.setAudioSamplingRate(44100);       // CD quality
 
         try {
             mRecorder.prepare();
             isRecording = true;
+            mRecorder.start();
         } catch (IOException e) {
-
-            Log.e("LOG_TAG", "prepare() failed");
+            Log.e("LOG_TAG", "prepare() failed", e);
         }
-
-        mRecorder.start();
     }
+
 
     private void stopRecording() {
         if (mRecorder != null && isRecording) {

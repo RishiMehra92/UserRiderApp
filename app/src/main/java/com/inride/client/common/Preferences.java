@@ -21,6 +21,7 @@ public class Preferences {
     public static String KEY_HOME_TAB_LIST = "KEY_HOME_TAB_LIST";
     public static String KEY_LAST_SYNC_DATE = "KEY_LAST_SYNC_DATE";
     public static String KEY_LAST_SYNC_TIME = "KEY_LAST_SYNC_TIME";
+    public static String KEY_DISPLAY_POPUP_IMAGE = "KEY_DISPLAY_POPUP_IMAGE";
     public static String CreditUserName = "CreditUserName";
     public static String CreditUserNumber = "CreditUserNumber";
     public static String KEY_PAYOUT_MIN_AMT = "KEY_PAYOUT_MIN_AMT";
@@ -178,6 +179,7 @@ public class Preferences {
         String COUNTRY_FLAG =  Preferences.get(mContext,Preferences.COUNTRY_FLAG);
         String COUNTRY_CODE = Preferences.get(mContext,Preferences.COUNTRY_CODE);
         String MOBILE_NUMBER = Preferences.get(mContext,Preferences.USER_MOBILE);
+        String REMOTE_BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
 
         sp = mContext.getSharedPreferences(APP_PREF, Context.MODE_PRIVATE);
         SharedPreferences.Editor edit = sp.edit();
@@ -187,6 +189,7 @@ public class Preferences {
         Preferences.save(mContext,Preferences.COUNTRY_FLAG,COUNTRY_FLAG);
         Preferences.save(mContext,Preferences.COUNTRY_CODE,COUNTRY_CODE);
         Preferences.save(mContext,Preferences.USER_MOBILE,MOBILE_NUMBER);
+        Preferences.save(mContext,Preferences.REMOTE_BASE_URL,REMOTE_BASE_URL);
 
     }
 

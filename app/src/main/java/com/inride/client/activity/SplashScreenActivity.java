@@ -192,6 +192,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 }
             }
         });
+        Preferences.saveBool(mContext, Preferences.KEY_DISPLAY_POPUP_IMAGE,false);
 
         Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
         firebaseFirestore = FirebaseFirestore.getInstance();
@@ -303,9 +304,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url");
 
             SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013");
-
             Preferences.save(mContext,Preferences.PAYOUT_BASE_URL,jsonConfig.getString("payout_url"));
-
 
 
             MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);

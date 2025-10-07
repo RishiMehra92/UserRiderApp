@@ -1,0 +1,19 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Background shape -->
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="@dimen/_40sdp"/>
+            <solid android:color="@color/light_pink"/> <!-- your original button color -->
+        </shape>
+    </item>
+
+    <!-- Progress layer -->
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="@dimen/_40sdp"/>
+                <solid android:color="@color/pink_new"/> <!-- progress fill -->
+            </shape>
+        </clip>
+    </item>
+</layer-list>
