@@ -2419,6 +2419,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
             });
 
+            Log.e("POPUP_URL",Preferences.get(mContext, Preferences.POPUP_URL));
+
             Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
             //   Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
             dialog.show();

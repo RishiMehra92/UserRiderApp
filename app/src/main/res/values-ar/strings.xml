@@ -137,6 +137,7 @@
     <string name="total_fare_colon">الأجرة الكلية: </string>
     <string name="Cash_to_be_paid">المبلغ المطلوب</string>
     <string name="view_invoice">عرض الفاتورة</string>
+    <string name="get_invoice">عرض الفاتورة</string>
     <string name="submit_feedback_caps">إرسال التقييم</string>
     <string name="skip">تخطي</string>
     <string name="star_required">* مطلوب</string>
@@ -1511,10 +1512,11 @@
 	<string name="driver_card_number">Driver Card Number</string>
 	<string name="company_info">Company Info:</string>
 	<string name="view_pdf">View PDF</string>
-	<string name="downloads">Download</string>
+	<string name="downloads">تحميل</string>
     <string name="team_inride">فريق إن رايد</string>
     <string name="adjust_your_fare">حدد أجرتك اللي تناسبك</string>
 	<string name="voice_note">رسالة صوتية</string>
+	<string name="voice_message_sent">تم إرسال رسالة صوتية</string>
 
 
 </resources>

@@ -961,7 +961,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                             JSONObject jsonObject = new JSONObject();
                             try{
                                 jsonObject.put("length",tvTimer.getText().toString());
-                                jsonObject.put("label", "Voice Note Sent");
+                                jsonObject.put("label", mContext.getString(R.string.voice_message_sent));
                             }catch (Exception e){
                                 e.printStackTrace();
                             }

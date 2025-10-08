@@ -1676,5 +1676,6 @@
 	<string name="downloads">Download</string>
 	<string name="adjust_your_fare">Adjust your fare</string>
 	<string name="voice_note">Voice Message</string>
+    <string name="voice_message_sent">Voice Message Sent</string>
 
 </resources>
