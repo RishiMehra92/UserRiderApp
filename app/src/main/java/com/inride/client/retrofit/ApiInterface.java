@@ -165,11 +165,14 @@ public interface ApiInterface {
                                 @Query("lon") String longt,
                                 @Query("locale") String locale);
 
-      @FormUrlEncoded
-      @POST("/update_user_profile")
-       Call<LogouResponse> updateUserProfile(@FieldMap Map<String, String> params);
+    @Multipart
+    @POST("/v8/customer/upload_image")
+    Call<LogouResponse> updateUserProfile(@PartMap HashMap<String, RequestBody> params, @Part MultipartBody.Part voiceNote);
 //    void updateUserProfile(@Body MultipartTypedOutput params,
 //                           Callback<SettleUserDebt> callback);
+
+
+
 
 
     @FormUrlEncoded

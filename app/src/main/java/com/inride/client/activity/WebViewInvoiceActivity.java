@@ -257,28 +257,15 @@ public class WebViewInvoiceActivity extends AppCompatActivity {
     private void requestPermission() {
         String[] permissionsArray;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissionsArray = new String[]{
-                    Manifest.permission.READ_MEDIA_VIDEO,
-                    Manifest.permission.READ_MEDIA_AUDIO,
-                    Manifest.permission.READ_MEDIA_IMAGES,
-            };
+            String filePath = getExternalFilesDir(null).getAbsolutePath() + "/InRideReceipt.pdf";
+            saveWebViewAsPdf(webpdfView, filePath);
+
         } else {
             permissionsArray = new String[]{
                     Manifest.permission.WRITE_EXTERNAL_STORAGE,
                     Manifest.permission.READ_EXTERNAL_STORAGE,
             };
-        }
 
-        int currentapiVersion = Build.VERSION.SDK_INT;
-        if (currentapiVersion >= Build.VERSION_CODES.TIRAMISU) {
-            if (Utils.hasPermissions(mContext, permissionsArray)) {
-                // Page fully loaded here
-                String filePath = getExternalFilesDir(null).getAbsolutePath() + "/InRideReceipt.pdf";
-                saveWebViewAsPdf(webpdfView, filePath);
-            } else {
-                requestPermissions(permissionsArray,100);
-            }
-        } else {
             if (Utils.hasPermissions(mContext, permissionsArray)) {
                 String filePath = getExternalFilesDir(null).getAbsolutePath() + "/InRideReceipt.pdf";
                 saveWebViewAsPdf(webpdfView, filePath);

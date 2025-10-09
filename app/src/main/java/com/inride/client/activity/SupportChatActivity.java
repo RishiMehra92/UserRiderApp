@@ -188,9 +188,8 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
                 int currentapiVersion = Build.VERSION.SDK_INT;
                 // if current version is M or greater than M
                 if(currentapiVersion >= Build.VERSION_CODES.TIRAMISU){
-                    String[] permissionsArray = {Manifest.permission.CAMERA,
-                            Manifest.permission.READ_MEDIA_IMAGES,
-                            Manifest.permission.READ_MEDIA_VIDEO};
+                    String[] permissionsArray = {Manifest.permission.CAMERA
+                            };
 
                     if (com.inride.client.Utils.Utils.hasPermissions(mContext, permissionsArray)) {
                         callCropCamera();

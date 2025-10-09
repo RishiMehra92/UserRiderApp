@@ -9,6 +9,7 @@ import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Rect;
+import android.media.MediaScannerConnection;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Build;
@@ -36,6 +37,7 @@ import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
@@ -59,10 +61,13 @@ import com.canhub.cropper.CropImageActivity;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.UUID;
@@ -80,6 +85,9 @@ import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.Constants;
 
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -308,30 +316,22 @@ public class EditAccountActivity extends BaseActivity  {
                 int currentapiVersion = Build.VERSION.SDK_INT;
                 // if current version is M or greater than M
                 if(currentapiVersion >= Build.VERSION_CODES.TIRAMISU){
-                    String[] permissionsArray = {Manifest.permission.CAMERA,
-                            Manifest.permission.READ_MEDIA_IMAGES,
-                            Manifest.permission.READ_MEDIA_VIDEO};
+                    String[] permissionsArray = {Manifest.permission.CAMERA};
 
                     if (Utils.hasPermissions(mContext, permissionsArray)) {
                         callCropCamera();
                     } else {
-                        Toast.makeText(mContext, getResources().getString(R.string.grant_permission), Toast.LENGTH_SHORT).show();
-                        Intent intent = new Intent();
-                        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                        Uri uri = Uri.fromParts("package", getPackageName(), null);
-                        intent.setData(uri);
-                        startActivity(intent);
+                        ActivityCompat.requestPermissions(EditAccountActivity.this,
+                                new String[]{Manifest.permission.CAMERA},
+                                1010);
                     }
                 }else{
                     if (Utils.hasPermissions(mContext, permissionsArray)) {
                         callCropCamera();
                     } else {
-                        Toast.makeText(mContext, getResources().getString(R.string.grant_permission), Toast.LENGTH_SHORT).show();
-                        Intent intent = new Intent();
-                        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                        Uri uri = Uri.fromParts("package", getPackageName(), null);
-                        intent.setData(uri);
-                        startActivity(intent);
+                        ActivityCompat.requestPermissions(EditAccountActivity.this,
+                                permissionsArray,
+                                1010);
                     }
                 }
             }
@@ -424,9 +424,10 @@ public class EditAccountActivity extends BaseActivity  {
                             Uri selectedImageUri = result.getUriContent();
                             Bitmap bitmap = BitmapFactory.decodeStream(getBaseContext().getContentResolver().openInputStream(selectedImageUri));
                             img_ViewProfileImage.setImageBitmap(bitmap);
-                            HashMap<String, String> params = new HashMap<>();
-                            params.put("updated_user_image", ImageUtil.convert(bitmap));
-                            updateUserProfileImage(params);
+                            saveImage(bitmap);
+//                            HashMap<String, String> params = new HashMap<>();
+//                            params.put("updated_user_image", ImageUtil.convert(bitmap));
+//                            updateUserProfileImage(params);
                         } catch (FileNotFoundException e) {
                             e.printStackTrace();
                         }
@@ -462,6 +463,39 @@ public class EditAccountActivity extends BaseActivity  {
         InputMethodManager inputMethodManager =(InputMethodManager)getSystemService(Activity.INPUT_METHOD_SERVICE);
         inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
     }
+
+
+    public String saveImage(Bitmap myBitmap) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        myBitmap.compress(Bitmap.CompressFormat.JPEG, 30, bytes);
+        //   File wallpaperDirectory = new File(
+        //           Environment.getExternalStorageDirectory() + IMAGE_DIRECTORY);
+        File wallpaperDirectory = new File(mContext.getExternalFilesDir(null).getAbsolutePath());
+
+        if (!wallpaperDirectory.exists()) {
+            wallpaperDirectory.mkdirs();
+        }
+
+        try {
+            File f = new File(wallpaperDirectory, Calendar.getInstance()
+                    .getTimeInMillis() + ".jpg");
+            f.createNewFile();
+            FileOutputStream fo = new FileOutputStream(f);
+            fo.write(bytes.toByteArray());
+            MediaScannerConnection.scanFile(mContext,
+                    new String[]{f.getPath()},
+                    new String[]{"image/jpeg"}, null);
+            fo.close();
+
+            updateUserProfileImage(f);
+
+            return f.getAbsolutePath();
+        } catch (IOException e1) {
+            e1.printStackTrace();
+        }
+        return "";
+    }
+
 
     private void callApiUpdateUserInfo() {
         Utils.hideKeyboard(this);
@@ -529,8 +563,12 @@ public class EditAccountActivity extends BaseActivity  {
 
 
 
-    private void updateUserProfileImage(final  HashMap<String, String> params){
-        params.put(Constants.KEY_CLIENT_ID,Constants.AUTOS_CLIENT_ID);
+    private void updateUserProfileImage(File mFlie){
+        HashMap<String, RequestBody> params = new HashMap<String, RequestBody>();
+        RequestBody clientID = RequestBody.create(MediaType.parse("text/plain"), Constants.AUTOS_CLIENT_ID);
+
+
+        params.put(Constants.KEY_CLIENT_ID,clientID);
 
         if (MyApplication.getInstance().isOnline()) {
             try {
@@ -538,32 +576,45 @@ public class EditAccountActivity extends BaseActivity  {
                 pdLoading.setVisibility(View.VISIBLE);
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 Utils.hideKeyboard(EditAccountActivity.this);
-                params.put("access_token", access_token);
-                params.put("locale", local);
-                params.put(Constants.KEY_CLIENT_ID, Constants.AUTOS_CLIENT_ID);
+                String operator_token = "249469694e7e17f335cf23e203dd64ba";
+
+                RequestBody access_token_req = RequestBody.create(MediaType.parse("text/plain"), access_token);
+                RequestBody local_req = RequestBody.create(MediaType.parse("text/plain"), local);
+                RequestBody operator_token_req = RequestBody.create(MediaType.parse("text/plain"), operator_token);
+
+                params.put("access_token", access_token_req);
+                params.put("locale", local_req);
+                params.put("operator_token", operator_token_req);
+
+                RequestBody imgBody = RequestBody.create(MediaType.parse("updated_user_image/*"),mFlie);
+                MultipartBody.Part part = MultipartBody.Part.createFormData("updated_user_image", mFlie.getName(), imgBody);
+
 
                 //   Log.i("OTPparams", "" + new JSONObject(params));
-                Call<LogouResponse> resultCall = apiInterface.updateUserProfile(params);
+                Call<LogouResponse> resultCall = apiInterface.updateUserProfile(params,part);
                 resultCall.enqueue(new Callback<LogouResponse>() {
                     @Override
                     public void onResponse(Call<LogouResponse> call, Response<LogouResponse> response) {
                         pdLoading.setVisibility(View.GONE);
 
-                        int flag = response.body().getFlag();
-                        if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
+                        if( response.code() == 401){
                             com.inride.client.Utils.Utils.logoutUser(mContext, EditAccountActivity.this);
+                        }else if( response.code() == 200){
+                            int flag = response.body().getFlag();
+                            if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                        } else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                com.inride.client.Utils.Utils.logoutUser(mContext, EditAccountActivity.this);
 
-                            somethingWentWrongDialog();
+                            } else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                somethingWentWrongDialog();
+                            }else{
+                                Toast.makeText(mContext, "Profile pic has been updated", Toast.LENGTH_SHORT).show();
+                                finish();
+                            }
                         }else{
-                            Gson gson = new Gson();
-                            String successResponse = gson.toJson(response.body());
-                            Log.i("OTPparams", "" + successResponse);
-                            Toast.makeText(mContext, "Done", Toast.LENGTH_SHORT).show();
-                            finish();
+                            somethingWentWrongDialog();
                         }
                     }
                     @Override

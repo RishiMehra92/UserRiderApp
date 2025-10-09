@@ -274,8 +274,6 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
         // if current version is M or greater than M
         if(currentapiVersion >= Build.VERSION_CODES.TIRAMISU){
             return (ActivityCompat.checkSelfPermission(mContext,
-                    android.Manifest.permission.READ_MEDIA_AUDIO) == PackageManager.PERMISSION_GRANTED &&
-                    ActivityCompat.checkSelfPermission(mContext,
                             android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED);
         }else{
             return (ActivityCompat.checkSelfPermission(mContext,
@@ -292,9 +290,6 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
         if(currentapiVersion >= Build.VERSION_CODES.TIRAMISU){
 
             String[] array = {
-                    Manifest.permission.READ_MEDIA_IMAGES,
-                    Manifest.permission.READ_MEDIA_VIDEO,
-                    Manifest.permission.READ_MEDIA_AUDIO,
                     Manifest.permission.RECORD_AUDIO,
             };
 
