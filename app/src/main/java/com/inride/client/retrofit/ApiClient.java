@@ -81,10 +81,16 @@ public class ApiClient extends Application {
 
         OkHttpClient client = new OkHttpClient.Builder()
                 .addInterceptor(interceptor)
+                .addInterceptor(chain -> {
+                    okhttp3.Request request = chain.request();
+                    String url = request.url().toString();
+                    android.util.Log.d("FULL_API_URL", url);
+                    return chain.proceed(request);
+                })
                 //.sslSocketFactory(sslContext.getSocketFactory(), systemDefaultTrustManager())
                 .addInterceptor(new CurlLoggerInterceptor())
-                .readTimeout(60, TimeUnit.SECONDS)
-                .connectTimeout(60, TimeUnit.SECONDS).build();
+                .readTimeout(30, TimeUnit.SECONDS)
+                .connectTimeout(30, TimeUnit.SECONDS).build();
 
         Gson gson = new GsonBuilder()
                 .setLenient()
@@ -110,6 +116,12 @@ public class ApiClient extends Application {
 
         OkHttpClient client = new OkHttpClient.Builder()
                 .addInterceptor(interceptor)
+                .addInterceptor(chain -> {
+                    okhttp3.Request request = chain.request();
+                    String url = request.url().toString();
+                    android.util.Log.d("FULL_API_URL", url);
+                    return chain.proceed(request);
+                })
                 .addInterceptor(new CurlLoggerInterceptor())
                 .readTimeout(8, TimeUnit.SECONDS)
                 .connectTimeout(8, TimeUnit.SECONDS).build();
@@ -134,8 +146,17 @@ public class ApiClient extends Application {
             interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
         }
 
-        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).readTimeout(20, TimeUnit.SECONDS)
-                .connectTimeout(60, TimeUnit.SECONDS).build();
+        OkHttpClient client = new OkHttpClient.Builder()
+                .addInterceptor(interceptor)
+                .addInterceptor(chain -> {
+                    okhttp3.Request request = chain.request();
+                    String url = request.url().toString();
+                    android.util.Log.d("FULL_API_URL", url);
+                    return chain.proceed(request);
+                })
+                .addInterceptor(new CurlLoggerInterceptor())
+                .readTimeout(20, TimeUnit.SECONDS)
+                .connectTimeout(30, TimeUnit.SECONDS).build();
 
         retrofit = new Retrofit.Builder()
                 .baseUrl(Constants.BASE_URL)
@@ -153,7 +174,16 @@ public class ApiClient extends Application {
             interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
         }
 
-        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).readTimeout(20, TimeUnit.SECONDS)
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor)
+                .addInterceptor(chain -> {
+                    okhttp3.Request request = chain.request();
+                    String url = request.url().toString();
+                    android.util.Log.d("FULL_API_URL", url);
+                    return chain.proceed(request);
+                })
+                .addInterceptor(new CurlLoggerInterceptor())
+
+                .readTimeout(20, TimeUnit.SECONDS)
                 .connectTimeout(20, TimeUnit.SECONDS).build();
 
         retrofitOpenStreet = new Retrofit.Builder()
@@ -172,11 +202,19 @@ public class ApiClient extends Application {
             interceptor.setLevel(HttpLoggingInterceptor.Level.NONE);
         }
 
-        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor).build();
+        OkHttpClient client = new OkHttpClient.Builder().addInterceptor(interceptor)
+                .addInterceptor(chain -> {
+                    okhttp3.Request request = chain.request();
+                    String url = request.url().toString();
+                    android.util.Log.d("FULL_API_URL", url);
+                    return chain.proceed(request);
+                })
+                .addInterceptor(new CurlLoggerInterceptor()).build();
 
         retrofitOpenStreetPolyline = new Retrofit.Builder()
                 .baseUrl(Constants.OPEN_STREET_POLYLINE_URL)
                 .addConverterFactory(GsonConverterFactory.create())
+
                 .client(client)
                 .build();
         return retrofitOpenStreetPolyline;

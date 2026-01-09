@@ -222,6 +222,7 @@ public class BaseActivity extends AppCompatActivity implements IBaseLocationList
     protected void onResume() {
         super.onResume();
         Constants.BASE_URL = Preferences.get(context,Preferences.REMOTE_BASE_URL);
+        System.out.println("Base URL"+Constants.BASE_URL);
        /* TextView textView = new TextView(this);
         textView.setText("Hello");
         textView.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300));

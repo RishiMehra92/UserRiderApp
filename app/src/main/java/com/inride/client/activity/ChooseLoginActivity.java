@@ -26,6 +26,7 @@ import android.widget.TextView;
 import androidx.core.app.ActivityCompat;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
+import com.google.common.reflect.TypeToken;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -42,7 +43,10 @@ import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 
+import java.lang.reflect.Type;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
 import de.hdodenhof.circleimageview.CircleImageView;
 import retrofit2.Call;
@@ -63,7 +67,10 @@ public class ChooseLoginActivity extends BaseActivity {
     ImageView image_sample;
     FirebaseFirestore firebaseFirestore;
 
+    List<String> baseUrls = new ArrayList<>();
 
+
+    private boolean defaultRetried = false;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -245,6 +252,7 @@ public class ChooseLoginActivity extends BaseActivity {
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                        resetRetryState();
                         shimmerImage.setVisibility(View.GONE);
                         try{
                             JSONObject jObj = new JSONObject(response.body().toString());
@@ -286,7 +294,7 @@ public class ChooseLoginActivity extends BaseActivity {
 
                         Log.e("NetworkUtils","ip=="+ Preferences.get(mContext,Preferences.KEY_IP_ADDRESS));
 
-                        HashMap<String, String> params = new HashMap<String, String>();
+                      /*  HashMap<String, String> params = new HashMap<String, String>();
                         params.put("deviceModel",MyApplication.getInstance().deviceName());
                         params.put("connectionType",  MyApplication.getInstance().getNetworkType(mContext));
                         if(MyApplication.getInstance().getNetworkType(mContext).equalsIgnoreCase("Wi-Fi")){
@@ -307,8 +315,8 @@ public class ChooseLoginActivity extends BaseActivity {
                         params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
                         Log.i("Akter--", "NetworkInformation param=" + new JSONObject(params)+"");
                         Log.i("SHUBHAM--", "NetworkInformation param=" +MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().isSocketConnected()    );
-
-                        if(!Constants.BASE_URL.equalsIgnoreCase("https://launch.move-ksa.com/")){
+*/
+                      /*  if(!Constants.BASE_URL.equalsIgnoreCase("https://launch.move-ksa.com/")){
                             firebaseFirestore.collection("deviceData") // Replace with your collection name
                                     .add(params) // This will create a new document with an auto-generated ID
                                     .addOnSuccessListener(documentReference -> {
@@ -320,11 +328,11 @@ public class ChooseLoginActivity extends BaseActivity {
                                         Log.w("Firestore", "Error adding document", e);
                                     });
                         }
-
+*/
 
                        // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
 
-
+/*
                         if(Constants.BASE_URL.equalsIgnoreCase(Constants.BASE_URL_DEFAULT)){
                             Preferences.save(mContext,Preferences.REMOTE_BASE_URL,Constants.BASE_URL1);
                             Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
@@ -345,8 +353,9 @@ public class ChooseLoginActivity extends BaseActivity {
                             t.printStackTrace();
                             tryAgainDialog();
 
-                        }
+                        }*/
 
+                        onImageApiFailure(t);
                     }
                 });
             }
@@ -367,7 +376,94 @@ public class ChooseLoginActivity extends BaseActivity {
             shimmerImage.setVisibility(View.GONE);
         }
     }
+    private void onImageApiFailure(Throwable t) {
+        String json = Preferences.get(mContext, Preferences.BASE_URL_LIST);
 
+        if (json != null && !json.isEmpty()) {
+            Type type = new TypeToken<List<String>>() {}.getType();
+            baseUrls = new Gson().fromJson(json, type);
+        }
+        //CASE 1: No dynamic URLs
+        if (baseUrls.isEmpty()) {
+
+            if (!defaultRetried) {
+
+                defaultRetried = true;
+                switchBaseUrl(Constants.BASE_URL_LAST);
+                callDynamicImage();
+                return;
+            }
+
+            // Directly show default image
+            showDefaultImage(t);
+            return;
+        }else {
+
+            // CASE 2: Dynamic URLs available
+            if (!defaultRetried) {
+                String currentUrl = Constants.BASE_URL;
+                int currentIndex = baseUrls.indexOf(currentUrl);
+
+                int nextIndex;
+
+                //  Current URL not in list → start from FIRST
+
+                boolean isFreshRetry =
+                        currentIndex == -1
+                                || currentUrl.equals(Constants.BASE_URL_LAST);
+
+                if (isFreshRetry) {
+                    nextIndex = 0;
+                } else {
+                    nextIndex = currentIndex + 1;
+                }
+                //  Try next dynamic URL
+                if (nextIndex < baseUrls.size()) {
+                    switchBaseUrl(baseUrls.get(nextIndex));
+                    callDynamicImage();
+                    return;
+                }
+            }
+        }
+        //  CASE 3: All dynamic URLs failed
+        // Try hard-coded default ONCE
+
+        if (!defaultRetried) {
+
+            defaultRetried = true;
+            switchBaseUrl(Constants.BASE_URL_LAST);
+            callDynamicImage();
+            return;
+        }
+        // CASE 4: Everything failed
+        resetRetryState();
+        showDefaultImage(t);
+    }
+    private void switchBaseUrl(String url) {
+        Preferences.save(mContext, Preferences.REMOTE_BASE_URL, url);
+        Constants.BASE_URL = url;
+    }
+
+    private void resetRetryState() {
+        defaultRetried = false;
+    }
+    private void showDefaultImage(Throwable t) {
+
+        try {
+            Picasso.get()
+                    .load(R.drawable.chooselogin)
+                    .error(R.drawable.chooselogin)
+                    .into(image_setup);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        if (t != null) {
+            t.printStackTrace();
+        }
+
+        tryAgainDialog();
+    }
     public void tryAgainDialog() {
         final Dialog dialog = new Dialog(this);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);

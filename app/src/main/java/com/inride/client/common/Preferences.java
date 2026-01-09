@@ -118,6 +118,7 @@ public class Preferences {
 
 
 
+    public static String BASE_URL_LIST = "BASE_URL_LIST";
 
     public static String KEY_CURRENT_STATE = "KEY_CURRENT_STATE";
 

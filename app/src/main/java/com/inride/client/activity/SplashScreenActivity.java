@@ -59,6 +59,7 @@ import com.google.android.gms.location.LocationSettingsResult;
 import com.google.android.gms.location.LocationSettingsStatusCodes;
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
+import com.google.common.reflect.TypeToken;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -85,6 +86,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.lang.reflect.Type;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -154,12 +156,14 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
     private FirebaseRemoteConfig mFirebaseRemoteConfig;
     int letsAttemptAgain = 0;
-    String baseurl = "";
+/*    String baseurl = "";
     String baseurl1 = "";
     String baseurl2 = "";
-    String baseurl3 = "";
+    String baseurl3 = "";*/
     FirebaseFirestore firebaseFirestore;
-
+    private boolean defaultRetried = false;
+    int urlCount = 0;
+    List<String> baseUrls = new ArrayList<>();
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -275,19 +279,34 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
         // Get the remote config value and use it in the app
         String jsonString = mFirebaseRemoteConfig.getString("url_config");
         Log.e("url_config_test",jsonString);
-
+        Log.e("url_config","live");
         try {
             // Parse the JSON string
             JSONObject jsonConfig = new JSONObject(jsonString);
+            urlCount = Integer.parseInt(jsonConfig.getString("url_iterator-value"));
 
             // Access values inside the JSON object
             Preferences.save(mContext,Preferences.REMOTE_BASE_URL,jsonConfig.getString("prod_url_client"));
             Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+            for (int i = 0; i < urlCount; i++) {
 
-            baseurl = jsonConfig.getString("prod_url_client");
+                String key = (i == 0)
+                        ? "prod_url_client"
+                        : "prod_url_client" + i;
+
+                if (jsonConfig.has(key)) {
+                    baseUrls.add(jsonConfig.getString(key));
+                }
+            }
+            if (baseUrls != null && !baseUrls.isEmpty()) {
+                String baseUrlsJson = new Gson().toJson(baseUrls);
+                Preferences.save(mContext, Preferences.BASE_URL_LIST, baseUrlsJson);
+            }
+
+            /*baseurl = jsonConfig.getString("prod_url_client");
             baseurl1 = jsonConfig.getString("prod_url_client1");
             baseurl2 = jsonConfig.getString("prod_url_client2");
-            baseurl3 = jsonConfig.getString("prod_url_client3");
+            baseurl3 = jsonConfig.getString("prod_url_client3");*/
             String wssPUD = jsonConfig.getString("prod_url_driver3");
             Preferences.save(mContext,Preferences.WEBSOCKET_URL,wssPUD);
 
@@ -296,10 +315,11 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             Preferences.save(mContext,Preferences.ENCRYPTION_URLS,jsonArray.toString());
 
 
-            Constants.BASE_URL_DEFAULT = baseurl;
+            /*Constants.BASE_URL_DEFAULT = baseurl;
             Constants.BASE_URL1 = baseurl1;
             Constants.BASE_URL2 = baseurl2;
-            Constants.BASE_URL3 = baseurl3;
+            Constants.BASE_URL3 = baseurl3;*/
+
             String DRIVER_URL = jsonConfig.getString("dev_url");
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url");
 
@@ -639,7 +659,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                 resultCall.enqueue(new Callback<VerifyOTPResponse>() {
                     @Override
                     public void onResponse(Call<VerifyOTPResponse> call, Response<VerifyOTPResponse> response) {
-
+                        resetRetryState();
                         if (response.code() == 401 || response.code() == 101) {
                             logoutUser();
                         }else if (response.code() == 502) {
@@ -1002,7 +1022,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         Log.e("Okhttp","Change URL=="+Constants.BASE_URL);
                         Log.e("NetworkUtils","ip=="+ Preferences.get(mContext,Preferences.KEY_IP_ADDRESS));
 
-                        HashMap<String, String> params = new HashMap<String, String>();
+                       /* HashMap<String, String> params = new HashMap<String, String>();
                         params.put("deviceModel",MyApplication.getInstance().deviceName());
                         params.put("connectionType",  MyApplication.getInstance().getNetworkType(mContext));
                         if(MyApplication.getInstance().getNetworkType(mContext).equalsIgnoreCase("Wi-Fi")){
@@ -1038,10 +1058,10 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                         Log.w("Firestore", "Error adding document", e);
                                     });
                         }
-
+*/
                        // MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().emitSocketEvent_NetworkInfo("sendDeviceInfo",new JSONObject(params));
-
-                        if(Constants.BASE_URL.equalsIgnoreCase(baseurl)){
+                        fetchCurrentUrl();
+                    /*    if(Constants.BASE_URL.equalsIgnoreCase(baseurl)){
                             Preferences.save(mContext,Preferences.REMOTE_BASE_URL,baseurl1);
                             Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
                             callApiLoginAccessToken();
@@ -1057,7 +1077,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                             if (isDialodShow){
                                 tryAgainDialog();
                             }
-                        }
+                        }*/
                     }
                 });
             } catch (Exception e) {
@@ -1069,7 +1089,75 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             }
         }
     }
+    private void fetchCurrentUrl() {
 
+        //CASE 1: No dynamic URLs at all
+        if (baseUrls.isEmpty()) {
+
+            if (!defaultRetried) {
+                defaultRetried = true;
+                switchBaseUrl(Constants.BASE_URL_LAST);
+                callApiLoginAccessToken();
+                return;
+            }
+            // Default also failed
+            resetRetryState();
+            if (isDialodShow) tryAgainDialog();
+            return;
+        }else {
+
+            // CASE 2: Dynamic URLs are available
+            if (!defaultRetried) {
+                String currentUrl = Constants.BASE_URL;
+                int currentIndex = baseUrls.indexOf(currentUrl);
+
+                // If current URL not found, start from first
+                int nextIndex;
+
+                boolean isFreshRetry =
+                        currentIndex == -1
+                                || currentUrl.equals(Constants.BASE_URL_LAST);
+
+                if (isFreshRetry) {
+                    nextIndex = 0;
+                } else {
+                    nextIndex = currentIndex + 1;
+                }
+
+                //  Try next dynamic URL
+                if (nextIndex < baseUrls.size()) {
+
+                    switchBaseUrl(baseUrls.get(nextIndex));
+
+                    System.out.println("sahil " +nextIndex + baseUrls.get(nextIndex));
+
+                   callApiLoginAccessToken();
+                    return;
+                }
+            }
+        }
+        //CASE 3: All dynamic URLs failed
+        if (!defaultRetried) {
+            defaultRetried = true;
+            switchBaseUrl(Constants.BASE_URL_LAST);
+
+            System.out.println("sahil "  );
+            callApiLoginAccessToken();
+            return;
+        }
+        //CASE 4: Everything failed
+        resetRetryState();
+        if (isDialodShow) tryAgainDialog();
+    }
+
+    private void switchBaseUrl(String url) {
+        Preferences.save(mContext, Preferences.REMOTE_BASE_URL, url);
+        Constants.BASE_URL = url;
+    }
+    private void resetRetryState() {
+
+        defaultRetried = false;
+    }
     private void RedirectToHome(String from){
         if (from.equalsIgnoreCase("1")){
             new Handler().postDelayed(new Runnable() {
