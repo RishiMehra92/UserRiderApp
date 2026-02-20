@@ -1,4 +1,4 @@
-package com.inride.client.presentation.auth
+package com.inride.client.presentation.auth.location
 
 import android.Manifest
 import android.content.Context
@@ -16,7 +16,9 @@ import com.google.android.gms.location.LocationServices
 import com.inride.client.R
 import com.inride.client.Utils.AppKillService
 import com.inride.client.activity.BaseActivity
+import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.common.Preferences
+import com.inride.client.databinding.ActivityLocationPermissionBinding
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -29,6 +31,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class LocationPermissionActivityNew : BaseActivity() {
 
+    private lateinit var binding: ActivityLocationPermissionBinding
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationManager: LocationManager
 
@@ -63,7 +66,8 @@ class LocationPermissionActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_location_permission)
+        binding = ActivityLocationPermissionBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         setupLanguage()
         startService(Intent(this, AppKillService::class.java))
@@ -105,14 +109,14 @@ class LocationPermissionActivityNew : BaseActivity() {
     }
 
     private fun initViews() {
-        findViewById<android.widget.TextView>(R.id.button_allow).setOnClickListener {
+        binding.buttonAllow.setOnClickListener {
             val permissionsToRequest = findUnGrantedPermissions()
             if (permissionsToRequest.isNotEmpty()) {
                 permissionLauncher.launch(permissionsToRequest.toTypedArray())
             }
         }
 
-        findViewById<android.widget.TextView>(R.id.btn_cancel).setOnClickListener {
+        binding.btnCancel.setOnClickListener {
             goToHomeScreen()
         }
     }

@@ -1,31 +1,29 @@
-package com.inride.client.Account;
+package com.inride.client.Account
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.util.Base64;
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 
-import java.io.ByteArrayOutputStream;
-
-public class ImageUtil {
-    public static Bitmap convert(String base64Str) throws IllegalArgumentException
-    {
-        if(base64Str == null)
-        {
-            base64Str = "";
+object ImageUtil {
+    @Throws(IllegalArgumentException::class)
+    fun convert(base64Str: String?): Bitmap? {
+        var base64Str = base64Str
+        if (base64Str == null) {
+            base64Str = ""
         }
-        byte[] decodedBytes = Base64.decode(
-                base64Str.substring(base64Str.indexOf(",")  + 1),
-                Base64.DEFAULT
-        );
+        val decodedBytes = Base64.decode(
+            base64Str.substring(base64Str.indexOf(",") + 1),
+            Base64.DEFAULT
+        )
 
-        return BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length);
+        return BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.size)
     }
 
-    public static String convert(Bitmap bitmap)
-    {
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream);
+    fun convert(bitmap: Bitmap): String? {
+        val outputStream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, outputStream)
 
-        return Base64.encodeToString(outputStream.toByteArray(), Base64.DEFAULT);
+        return Base64.encodeToString(outputStream.toByteArray(), Base64.DEFAULT)
     }
 }

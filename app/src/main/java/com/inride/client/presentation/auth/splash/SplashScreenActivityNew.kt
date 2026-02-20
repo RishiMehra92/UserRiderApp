@@ -1,4 +1,4 @@
-package com.inride.client.presentation.auth
+package com.inride.client.presentation.auth.splash
 
 import android.Manifest
 import android.app.Dialog
@@ -39,13 +39,15 @@ import com.inride.client.Models.verifyOTP.MapPriority
 import com.inride.client.Models.verifyOTP.ReverseApiPriority
 import com.inride.client.R
 import com.inride.client.Utils.EncryptionUtils
+import com.inride.client.databinding.ActivitySplashScreenBinding
 import com.inride.client.Utils.MyApplication
 import com.inride.client.activity.ArrvingDriverActivity
 import com.inride.client.activity.HomeActivity
 import com.inride.client.activity.NoInternetActivity
 import com.inride.client.activity.RatingScreenActivity
 import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.presentation.auth.SignupNameActivityNew
+import com.inride.client.presentation.auth.signup.SignupNameActivityNew
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.common.Preferences
 import com.inride.client.Models.EngagementStatus
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse
@@ -57,19 +59,14 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
 
-/**
- * NEW Splash screen using MVVM + Hilt.
- * Replaces the old SplashScreenActivity for migrated flow.
- * Old SplashScreenActivity is NOT modified.
- */
 @AndroidEntryPoint
 class SplashScreenActivityNew : AppCompatActivity() {
 
     private val viewModel: SplashViewModel by viewModels()
+    private lateinit var binding: ActivitySplashScreenBinding
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationManager: LocationManager
-    private lateinit var imgSplash: ConstraintLayout
 
     private var mFirebaseRemoteConfig: FirebaseRemoteConfig? = null
     private var isDialogShow = true
@@ -88,7 +85,8 @@ class SplashScreenActivityNew : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupStatusBar()
-        setContentView(R.layout.activity_splash_screen)
+        binding = ActivitySplashScreenBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false)
         Preferences.save(this, Preferences.POPUP_URL, "")
@@ -110,8 +108,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
-        imgSplash = findViewById(R.id.imgSplash)
-        imgSplash.setOnClickListener { showLocation() }
+        binding.imgSplash.setOnClickListener { showLocation() }
 
         if (!MyApplication.getInstance().isOnline) {
             handler.postDelayed({

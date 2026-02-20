@@ -1,0 +1,32 @@
+package com.inride.client.data.repository
+
+import com.inride.client.Models.LogouResponse
+import com.inride.client.Models.verifyOTP.VerifyOTPResponse
+import com.inride.client.core.base.BaseRepository
+import com.inride.client.core.base.BaseResult
+import com.inride.client.data.remote.ApiServiceNew
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import javax.inject.Inject
+
+/**
+ * Repository for edit-account API calls.
+ * Mirrors old EditAccountActivity network logic.
+ */
+class EditAccountRepository @Inject constructor(
+    private val apiServiceNew: ApiServiceNew
+) : BaseRepository() {
+
+    /** Updates user profile info (name, gender) via callSignUpApi */
+    suspend fun updateUserInfo(params: HashMap<String, String>): BaseResult<VerifyOTPResponse> {
+        return execute { apiServiceNew.callSignUpApi(params) }
+    }
+
+    /** Uploads user profile image via multipart upload */
+    suspend fun uploadProfileImage(
+        params: HashMap<String, RequestBody>,
+        imagePart: MultipartBody.Part
+    ): BaseResult<LogouResponse> {
+        return execute { apiServiceNew.uploadUserProfileImage(params, imagePart) }
+    }
+}

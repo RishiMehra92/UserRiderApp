@@ -1,4 +1,4 @@
-package com.inride.client.presentation.auth
+package com.inride.client.presentation.auth.login
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

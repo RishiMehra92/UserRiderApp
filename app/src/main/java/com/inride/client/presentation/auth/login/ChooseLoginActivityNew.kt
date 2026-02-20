@@ -1,4 +1,4 @@
-package com.inride.client.presentation.auth
+package com.inride.client.presentation.auth.login
 
 import android.Manifest
 import android.app.Dialog
@@ -30,6 +30,8 @@ import com.google.gson.reflect.TypeToken
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.activity.BaseActivity
+import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
+import com.inride.client.databinding.ActivityChooseLoginBinding
 import com.inride.client.activity.TermaConditionActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
@@ -48,21 +50,15 @@ import dagger.hilt.android.AndroidEntryPoint
 class ChooseLoginActivityNew : BaseActivity() {
 
     private val viewModel: ChooseLoginViewModel by viewModels()
-
-    private lateinit var btnMobileNumber: TextView
-    private lateinit var tvComfort: TextView
-    private lateinit var tvSTerms: TextView
-    private lateinit var tvSetUpProfile: TextView
-    private lateinit var imageSetup: ImageView
-    private lateinit var imageSample: ImageView
-    private lateinit var shimmerImage: ShimmerFrameLayout
+    private lateinit var binding: ActivityChooseLoginBinding
 
     private var baseUrls = mutableListOf<String>()
     private var defaultRetried = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_choose_login)
+        binding = ActivityChooseLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         MyApplication.getInstance().setmActivity(this)
 
@@ -79,22 +75,12 @@ class ChooseLoginActivityNew : BaseActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun initViews() {
-        tvComfort = findViewById(R.id.tvComfort)
-        tvSTerms = findViewById(R.id.tvSTerms)
-        tvSetUpProfile = findViewById(R.id.tvSetUpProfile)
-        btnMobileNumber = findViewById(R.id.btnMobileNumber)
-        shimmerImage = findViewById(R.id.shimmerImage)
-        imageSample = findViewById(R.id.image_sample)
-        imageSetup = findViewById(R.id.image_setup)
-
-        shimmerImage.startShimmer()
-
-        val termsOfUse = findViewById<TextView>(R.id.terms_of_use)
-        termsOfUse.paintFlags = termsOfUse.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+        binding.shimmerImage.startShimmer()
+        binding.termsOfUse.paintFlags = binding.termsOfUse.paintFlags or Paint.UNDERLINE_TEXT_FLAG
     }
 
     private fun setupClickListeners() {
-        btnMobileNumber.setOnClickListener {
+        binding.btnMobileNumber.setOnClickListener {
             val fineGranted = ActivityCompat.checkSelfPermission(
                 this, Manifest.permission.ACCESS_FINE_LOCATION
             ) == PackageManager.PERMISSION_GRANTED
@@ -109,7 +95,7 @@ class ChooseLoginActivityNew : BaseActivity() {
             }
         }
 
-        tvSTerms.setOnClickListener {
+        binding.tvSTerms.setOnClickListener {
             val intent = Intent(this, TermaConditionActivity::class.java)
             intent.putExtra("Heading", "Terms")
             startActivity(intent)
@@ -119,16 +105,16 @@ class ChooseLoginActivityNew : BaseActivity() {
     private fun setupTermsText() {
         val fullText = getString(R.string.if_you_are_creating_a_)
         val spanText = getString(R.string.terms_conditions)
-        tvSTerms.text = buildClickableTermsText(fullText, spanText)
-        tvSTerms.isClickable = true
-        tvSTerms.movementMethod = LinkMovementMethod.getInstance()
+        binding.tvSTerms.text = buildClickableTermsText(fullText, spanText)
+        binding.tvSTerms.isClickable = true
+        binding.tvSTerms.movementMethod = LinkMovementMethod.getInstance()
     }
 
     private fun loadDefaultImage() {
         com.squareup.picasso.Picasso.get()
             .load(R.drawable.chooselogin)
             .error(R.drawable.chooselogin)
-            .into(imageSetup)
+            .into(binding.imageSetup)
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -144,12 +130,12 @@ class ChooseLoginActivityNew : BaseActivity() {
 
                 is BaseResult.Success -> {
                     resetRetryState()
-                    shimmerImage.visibility = View.GONE
+                    binding.shimmerImage.visibility = View.GONE
                     handleOperatorSettingsSuccess(result.data)
                 }
 
                 is BaseResult.Error -> {
-                    shimmerImage.visibility = View.GONE
+                    binding.shimmerImage.visibility = View.GONE
                     Log.e(TAG, "Operator settings error: ${result.message}")
                     onImageApiFailure()
                 }
@@ -164,7 +150,7 @@ class ChooseLoginActivityNew : BaseActivity() {
     private fun callDynamicImage() {
         if (!MyApplication.getInstance().isOnline) {
             loadDefaultImage()
-            shimmerImage.visibility = View.GONE
+            binding.shimmerImage.visibility = View.GONE
             return
         }
 
@@ -175,7 +161,7 @@ class ChooseLoginActivityNew : BaseActivity() {
             viewModel.fetchOperatorSettings(lang, lat, lng)
         } catch (e: Exception) {
             loadDefaultImage()
-            shimmerImage.visibility = View.GONE
+            binding.shimmerImage.visibility = View.GONE
             e.printStackTrace()
         }
     }
@@ -189,8 +175,8 @@ class ChooseLoginActivityNew : BaseActivity() {
                     val data = jsonObject.getAsJsonObject("data") ?: return
                     if (data.has("operatorParam")) {
                         val operatorParam = data.getAsJsonObject("operatorParam")
-                        tvComfort.text = operatorParam.get("comments")?.asString ?: ""
-                        tvSetUpProfile.text = operatorParam.get("label")?.asString ?: ""
+                        binding.tvComfort.text = operatorParam.get("comments")?.asString ?: ""
+                        binding.tvSetUpProfile.text = operatorParam.get("label")?.asString ?: ""
                     }
                 }
 
@@ -274,7 +260,7 @@ class ChooseLoginActivityNew : BaseActivity() {
             com.squareup.picasso.Picasso.get()
                 .load(R.drawable.chooselogin)
                 .error(R.drawable.chooselogin)
-                .into(imageSetup)
+                .into(binding.imageSetup)
         } catch (e: Exception) {
             e.printStackTrace()
         }

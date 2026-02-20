@@ -10,7 +10,9 @@
     android:fitsSystemWindows="true"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
-    <include layout="@layout/topbar">
+    <include
+        android:id="@+id/toolBar"
+        layout="@layout/topbar">
     </include>
     <RelativeLayout
         android:visibility="visible"

@@ -181,7 +181,7 @@
 
         <!-- NEW migrated Location Permission screen (Kotlin + Hilt) - LAUNCHER -->
         <activity
-            android:name=".presentation.auth.LocationPermissionActivityNew"
+            android:name=".presentation.auth.location.LocationPermissionActivityNew"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
@@ -194,7 +194,7 @@
 
         <!-- NEW migrated Splash screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.SplashScreenActivityNew"
+            android:name=".presentation.auth.splash.SplashScreenActivityNew"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
@@ -202,14 +202,14 @@
 
         <!-- NEW migrated ChooseLogin screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.ChooseLoginActivityNew"
+            android:name=".presentation.auth.login.ChooseLoginActivityNew"
             android:exported="true"
             android:screenOrientation="portrait">
         </activity>
 
         <!-- NEW migrated LoginMobile screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.LoginMobileActivityNew"
+            android:name=".presentation.auth.login.LoginMobileActivityNew"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize">
@@ -217,14 +217,14 @@
 
         <!-- NEW migrated OTPConfirmScreen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.OTPConfirmScreenNew"
+            android:name=".presentation.auth.otp.OTPConfirmScreenNew"
             android:exported="true"
             android:screenOrientation="portrait">
         </activity>
 
         <!-- NEW migrated SignupName screen (Hilt) -->
         <activity
-            android:name=".presentation.auth.SignupNameActivityNew"
+            android:name=".presentation.auth.signup.SignupNameActivityNew"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize">
@@ -232,10 +232,68 @@
 
         <!-- NEW migrated SignupEmail screen (MVVM + Hilt) -->
         <activity
-            android:name=".presentation.auth.SignupEmailActivityNew"
+            android:name=".presentation.auth.signup.SignupEmailActivityNew"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize">
+        </activity>
+
+        <!-- NEW migrated VerifyEmail screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.auth.verifyemail.VerifyEmailActivityNew"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize">
+        </activity>
+
+        <!-- NEW migrated Account screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.account.AccountActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!-- NEW migrated ChangeLanguage screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.account.changelanguage.ChangeLanguageActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!-- NEW migrated EditAccount screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.account.editaccount.EditAccountActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!-- NEW migrated EnterPromocode screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.promocode.EnterPromocodeActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!-- NEW migrated SavedLocation screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.savedlocation.SavedLocationActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!-- NEW migrated PlacePicker screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.placepicker.PlacePickerActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!-- NEW migrated ConfirmPickupPicker screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.placepicker.ConfirmPickupPickerActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait">
         </activity>
 
 <!--        <activity-->
@@ -257,17 +315,17 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/google_maps_api_key" />
 
-        <activity
-            android:name=".Account.EditAccountActivity"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize" />
-        <activity
-            android:name=".Account.VerifyEmailActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize" />
+<!--        <activity-->
+<!--            android:name=".Account.EditAccountActivity"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
+<!--        <activity-->
+<!--            android:name=".Account.VerifyEmailActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
         <activity
             android:name="com.canhub.cropper.CropImageActivity"
             android:screenOrientation="portrait"
@@ -294,12 +352,12 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
-        <activity
-            android:name=".activity.placepicker.ConfirmPickupPickerActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden" />
+<!--        <activity-->
+<!--            android:name=".activity.placepicker.ConfirmPickupPickerActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateHidden" />-->
         <activity
             android:name=".activity.FindADriverActivity"
             android:exported="false"
@@ -470,10 +528,10 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustPan|stateVisible" />
-        <activity
-            android:name=".NewSchedule.SchedulePlacePickerActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+<!--        <activity-->
+<!--            android:name=".NewSchedule.SchedulePlacePickerActivity"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait" />-->
         <activity
             android:name=".NewSchedule.ScheduleConfirmRequestActivity"
             android:exported="false" />
@@ -506,12 +564,12 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
-        <activity
-            android:name=".Account.EnterPromocodeActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize" />
+<!--        <activity-->
+<!--            android:name=".Account.EnterPromocodeActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
 <!--        <activity-->
 <!--            android:name=".activity.Signup.SignupNameActivity"-->
 <!--            android:exported="true"-->

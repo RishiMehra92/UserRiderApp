@@ -8827,9 +8827,4 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             });
         }
     }
-
-
-
-
-
 }

@@ -108,8 +108,9 @@
     <color name="red">#c91d2b</color>
     <color name="red_new">#E00000</color>
     <color name="green_bar">#32bb78</color>
-    <color name="pink_new">#FD15B3</color>
-    <color name="light_pink_new">#F6B1E1</color>
+<!--    <color name="pink_new">#FD15B3</color>-->
+    <color name="pink_new">#1E2046</color>
+    <color name="light_pink_new">#6F71C3</color>
     <color name="grey_new">#F9FAFB</color>
     <color name="enter_code">#A9ABB9</color>
     <color name="colorAccent">#454545</color>

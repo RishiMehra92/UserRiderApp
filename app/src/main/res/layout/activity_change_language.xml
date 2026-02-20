@@ -12,7 +12,7 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <include layout="@layout/topbar"></include>
+        <include android:id="@+id/toolBar" layout="@layout/topbar" />
 
         <RelativeLayout
             android:layout_width="match_parent"

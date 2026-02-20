@@ -1,11 +1,19 @@
 package com.inride.client.di
 
 import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.data.remote.OpenStreetApiService
+import com.inride.client.data.repository.AccountRepository
+import com.inride.client.data.repository.ChangeLanguageRepository
+import com.inride.client.data.repository.EditAccountRepository
+import com.inride.client.data.repository.EnterPromocodeRepository
+import com.inride.client.data.repository.SavedLocationRepository
 import com.inride.client.data.repository.ChooseLoginRepository
 import com.inride.client.data.repository.LoginMobileRepository
 import com.inride.client.data.repository.OTPConfirmRepository
+import com.inride.client.data.repository.PlacePickerRepository
 import com.inride.client.data.repository.SignupRepository
 import com.inride.client.data.repository.SplashRepositoryNew
+import com.inride.client.data.repository.VerifyEmailRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,5 +56,50 @@ object RepositoryModule {
     @Singleton
     fun provideSignupRepository(apiServiceNew: ApiServiceNew): SignupRepository {
         return SignupRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideVerifyEmailRepository(apiServiceNew: ApiServiceNew): VerifyEmailRepository {
+        return VerifyEmailRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAccountRepository(apiServiceNew: ApiServiceNew): AccountRepository {
+        return AccountRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideChangeLanguageRepository(apiServiceNew: ApiServiceNew): ChangeLanguageRepository {
+        return ChangeLanguageRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideEditAccountRepository(apiServiceNew: ApiServiceNew): EditAccountRepository {
+        return EditAccountRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideEnterPromocodeRepository(apiServiceNew: ApiServiceNew): EnterPromocodeRepository {
+        return EnterPromocodeRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSavedLocationRepository(apiServiceNew: ApiServiceNew): SavedLocationRepository {
+        return SavedLocationRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun providePlacePickerRepository(
+        apiServiceNew: ApiServiceNew,
+        openStreetApiService: OpenStreetApiService
+    ): PlacePickerRepository {
+        return PlacePickerRepository(apiServiceNew, openStreetApiService)
     }
 }

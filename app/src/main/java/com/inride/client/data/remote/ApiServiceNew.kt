@@ -2,11 +2,16 @@ package com.inride.client.data.remote
 
 import com.google.gson.JsonObject
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.FieldMap
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
+import retrofit2.http.PartMap
 import retrofit2.http.Query
 
 /**
@@ -46,4 +51,65 @@ interface ApiServiceNew {
     suspend fun callSignUpApi(
         @FieldMap params: HashMap<String, String>
     ): Response<VerifyOTPResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/customer/send_verify_email")
+    suspend fun sendVerifyEmail(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Models.LogouResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/customer/logout_user")
+    suspend fun logoutUser(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Models.LogouResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/customer/delete_account")
+    suspend fun deleteAccount(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Models.LogouResponse>
+
+    @FormUrlEncoded
+    @POST("/reload_my_profile")
+    suspend fun reloadMyProfile(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Account.ProfileModel>
+
+    @FormUrlEncoded
+    @POST("/fetch_active_locales")
+    suspend fun getLanguageList(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.responseModel.changelangugage.ChangeLanguageModel>
+
+    @Multipart
+    @POST("/v8/customer/upload_image")
+    suspend fun uploadUserProfileImage(
+        @PartMap params: HashMap<String, RequestBody>,
+        @Part image: MultipartBody.Part
+    ): Response<com.inride.client.Models.LogouResponse>
+
+    @FormUrlEncoded
+    @POST("/enter_code")
+    suspend fun enterCode(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Models.PromocodeResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/customer/fetch_user_address")
+    suspend fun fetchUserAddress(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Models.fetchaddress.FetchAddress>
+
+    @FormUrlEncoded
+    @POST("/get_current_city")
+    suspend fun getCurrentCity(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel>
+
+    @FormUrlEncoded
+    @POST("/request_ride")
+    suspend fun requestARide(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Models.RequestRideModel>
 }
