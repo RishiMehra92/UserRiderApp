@@ -94,7 +94,7 @@ public class LocationPermissionActivity extends BaseActivity {
         //get the permissions we have asked for before but are not granted..
         //we will store this in a global list to access later.
         if(permissionsToRequest.size()==0){
-            Intent i0 = new Intent(mContext,SplashScreenActivity.class);
+            Intent i0 = new Intent(mContext, SplashScreenActivity.class);
             startActivity(i0);
             finish();
         }
@@ -136,7 +136,7 @@ public class LocationPermissionActivity extends BaseActivity {
                 if (grantResults[i] == PackageManager.PERMISSION_GRANTED) {
                     // Permission was granted, do what you need for granted permission
                     Log.d("Permissions", "Permission granted for: " + permission);
-                    Intent i0 = new Intent(mContext,SplashScreenActivity.class);
+                    Intent i0 = new Intent(mContext, SplashScreenActivity.class);
                     startActivity(i0);
                     finish();
                     // You can take action here, e.g., proceed with a task that requires the granted permission.

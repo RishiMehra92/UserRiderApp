@@ -173,7 +173,11 @@ public class PinEditTextLayout implements View.OnFocusChangeListener, View.OnKey
 		setDefaultPinBackground(mPinSecondDigitEditText);
 		setDefaultPinBackground(mPinThirdDigitEditText);
 		setDefaultPinBackground(mPinForthDigitEditText);
-		((OTPConfirmScreen)context).setErrorRemove();
+		if (context instanceof OTPConfirmScreen) {
+			((OTPConfirmScreen) context).setErrorRemove();
+		} else if (context instanceof com.inride.client.presentation.auth.OTPConfirmScreenNew) {
+			((com.inride.client.presentation.auth.OTPConfirmScreenNew) context).setErrorRemove();
+		}
 //		setDefaultPinBackground(mPinFifthDigitEditText);
 
 		if (s.length() == 0) {

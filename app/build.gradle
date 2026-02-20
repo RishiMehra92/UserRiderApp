@@ -1,12 +1,15 @@
 plugins {
     id 'com.android.application'
     id 'kotlin-android'
+    id 'com.google.devtools.ksp'
+    id 'com.google.dagger.hilt.android'
     id 'com.google.gms.google-services'
     id 'com.google.firebase.crashlytics'
 
 }
 ext {
     enableCrashlytics = true
+    hilt_version = rootProject.ext.hilt_version
 }
 android {
 
@@ -53,9 +56,8 @@ android {
         abortOnError false
     }
 
-
-
 }
+
 
 dependencies {
     implementation fileTree(include: ['*.aar'], dir: 'libs')
@@ -169,5 +171,25 @@ dependencies {
     implementation 'com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2'
     implementation 'com.squareup.okhttp3:okhttp:5.0.0-alpha.2'
 
+    // ─────────────────────────────────────────────────────────────
+    // NEW MIGRATION DEPENDENCIES (Hilt, Coroutines, Lifecycle)
+    // ─────────────────────────────────────────────────────────────
+
+    // Hilt - Dependency Injection
+    implementation "com.google.dagger:hilt-android:$hilt_version"
+    ksp "com.google.dagger:hilt-compiler:$hilt_version"
+
+    // Coroutines
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+
+    // Lifecycle + ViewModel + LiveData (for MVVM)
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
+
+    // Activity KTX (for viewModels() delegate)
+    implementation 'androidx.activity:activity-ktx:1.8.2'
+    implementation 'androidx.fragment:fragment-ktx:1.6.2'
 
 }

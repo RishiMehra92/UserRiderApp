@@ -31,7 +31,7 @@
      android:roundIcon="@mipmap/ic_launcher_round"-->
 
     <application
-        android:name=".Utils.MyApplication"
+        android:name=".InRideApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -154,17 +154,34 @@
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
-        <activity
-            android:name=".activity.Login.OTPConfirmScreen"
-            android:exported="true"
-            android:screenOrientation="portrait" />
-        <activity
-            android:name=".activity.Login.LoginMobileActivity"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize" />
+<!--        <activity-->
+<!--            android:name=".activity.Login.OTPConfirmScreen"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait" />-->
+<!--        <activity-->
+<!--            android:name=".activity.Login.LoginMobileActivity"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
+        <!-- OLD LocationPermissionActivity kept for backward compatibility -->
         <activity
             android:name=".activity.LocationPermissionActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden">
+        </activity>
+
+        <!-- OLD SplashScreenActivity kept for backward compatibility -->
+        <activity
+            android:name=".activity.SplashScreenActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden">
+        </activity>
+
+        <!-- NEW migrated Location Permission screen (Kotlin + Hilt) - LAUNCHER -->
+        <activity
+            android:name=".presentation.auth.LocationPermissionActivityNew"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
@@ -174,16 +191,57 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- NEW migrated Splash screen (MVVM + Hilt) -->
         <activity
-            android:name=".activity.SplashScreenActivity"
+            android:name=".presentation.auth.SplashScreenActivityNew"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
         </activity>
+
+        <!-- NEW migrated ChooseLogin screen (MVVM + Hilt) -->
         <activity
-            android:name=".activity.ChooseLoginActivity"
+            android:name=".presentation.auth.ChooseLoginActivityNew"
             android:exported="true"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!-- NEW migrated LoginMobile screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.auth.LoginMobileActivityNew"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize">
+        </activity>
+
+        <!-- NEW migrated OTPConfirmScreen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.auth.OTPConfirmScreenNew"
+            android:exported="true"
+            android:screenOrientation="portrait">
+        </activity>
+
+        <!-- NEW migrated SignupName screen (Hilt) -->
+        <activity
+            android:name=".presentation.auth.SignupNameActivityNew"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize">
+        </activity>
+
+        <!-- NEW migrated SignupEmail screen (MVVM + Hilt) -->
+        <activity
+            android:name=".presentation.auth.SignupEmailActivityNew"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize">
+        </activity>
+
+<!--        <activity-->
+<!--            android:name=".activity.ChooseLoginActivity"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait" />-->
         <activity
             android:name=".activity.HomeActivity"
             android:clearTaskOnLaunch="true"
@@ -454,11 +512,11 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
-        <activity
-            android:name=".activity.Signup.SignupNameActivity"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize" />
+<!--        <activity-->
+<!--            android:name=".activity.Signup.SignupNameActivity"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
         <activity
             android:name=".activity.Signup.SignupEmailActivity"
             android:exported="true"
