@@ -30,7 +30,7 @@
         android:textSize="16sp"
         android:padding="15dp"
         android:layout_weight="1"
-        android:fontFamily="@font/ubermovetextmedium"
+        android:fontFamily="@font/poppins_medium"
         android:layout_marginEnd="@dimen/_10sdp"
         android:textDirection="locale"
         />
@@ -44,7 +44,7 @@
         android:textColor="@color/blackupdated"
         android:textSize="16sp"
         android:padding="15dp"
-        android:fontFamily="@font/ubermovetextmedium"
+        android:fontFamily="@font/poppins_medium"
         android:layout_marginEnd="@dimen/_10sdp"
         android:textDirection="locale"
         />

@@ -40,7 +40,7 @@
 			android:textColor="@color/pink_new"
 			android:textSize="@dimen/_16sdp"
 			android:layout_marginTop="@dimen/_10sdp"
-			android:fontFamily="@font/ubermovetextsemibold"
+			android:fontFamily="@font/poppins_semibold"
 			android:text="@string/location_permission_not_enabled">
 
 		</TextView>
@@ -55,7 +55,7 @@
 			android:layout_marginStart="@dimen/_20sdp"
 			android:layout_marginEnd="@dimen/_20sdp"
 			android:layout_marginTop="@dimen/_10sdp"
-			android:fontFamily="@font/ubermovetextregular"
+			android:fontFamily="@font/poppins_regular"
 			android:text="@string/sharing_location_permission">
 
 		</TextView>
@@ -84,7 +84,7 @@
 				android:layout_marginTop="15dp"
 				android:clickable="true"
 
-				android:fontFamily="@font/ubermovetextbold"
+				android:fontFamily="@font/poppins_bold"
 				android:foreground="?attr/selectableItemBackgroundBorderless"
 				android:gravity="center"
 				android:text="@string/allow_permission"
@@ -104,7 +104,7 @@
 				android:layout_marginEnd="25dp"
 				android:background="@drawable/rounded_dialog_pink_filled"
 				android:clickable="true"
-				android:fontFamily="@font/ubermovetextbold"
+				android:fontFamily="@font/poppins_bold"
 				android:foreground="?attr/selectableItemBackgroundBorderless"
 				android:gravity="center"
 				android:text="@string/not_now"

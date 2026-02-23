@@ -40,7 +40,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginEnd="@dimen/_33sdp"
                 android:background="@null"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:hint="@string/enter_your_email"
                 android:inputType="text|textNoSuggestions"
                 android:maxLines="1"
@@ -79,7 +79,7 @@
                     android:textDirection="locale"
                     android:gravity="start"
                     android:textSize="@dimen/_14sdp"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/poppins_regular"
                     android:textColor="@color/black" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -108,7 +108,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_15sdp"
-            android:fontFamily="@font/ubermovetextregular"
+            android:fontFamily="@font/poppins_regular"
             android:text="Incorrect email"
             android:textColor="@color/red_status"
             android:textSize="@dimen/_14sdp"
@@ -134,7 +134,7 @@
             android:layout_marginEnd="@dimen/_15sdp"
             android:layout_marginTop="@dimen/_20sdp"
             android:textSize="22dp"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
             android:textColor="@color/black">
 
         </TextView>
@@ -158,7 +158,7 @@
                 android:background="@null"
                 android:visibility="gone"
                 android:digits="@string/digits_characters_caps_numbers"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:gravity="start|center_vertical"
                 android:hint="@string/referral_code_optional"
                 android:inputType="textCapCharacters"
@@ -202,7 +202,7 @@
                     android:gravity="start"
                     android:textDirection="locale"
                     android:textSize="@dimen/_14sdp"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/poppins_regular"
                     android:textColor="@color/black" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -234,7 +234,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_15sdp"
-            android:fontFamily="@font/ubermovetextregular"
+            android:fontFamily="@font/poppins_regular"
             android:textColor="@color/red_status"
             android:textSize="@dimen/_14sdp"
             />
@@ -255,7 +255,7 @@
         android:layout_marginBottom="20dp"
         android:layout_weight="1"
         android:background="@drawable/button_capsule"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:gravity="center"
         android:clickable="true"
         android:paddingTop="@dimen/_13sdp"

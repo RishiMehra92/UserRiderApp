@@ -39,7 +39,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginEnd="@dimen/_33sdp"
                 android:background="@null"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:hint="@string/fullname"
                 android:inputType="text|textNoSuggestions"
                 android:maxLines="1"
@@ -78,7 +78,7 @@
                     android:singleLine="true"
                     android:maxLength="50"
                     android:textSize="@dimen/_14sdp"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/poppins_regular"
                     android:textColor="@color/black" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -133,7 +133,7 @@
         android:layout_weight="1"
         android:clickable="true"
         android:background="@drawable/button_capsule"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:gravity="center"
         android:paddingTop="@dimen/_13sdp"
         android:paddingBottom="@dimen/_13sdp"

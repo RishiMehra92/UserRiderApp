@@ -39,7 +39,7 @@
                         android:layout_height="wrap_content"
                         android:layout_centerHorizontal="true"
                         android:layout_marginTop="@dimen/_5sdp"
-                        android:fontFamily="@font/ubermovetextbold"
+                        android:fontFamily="@font/poppins_bold"
                         android:layoutDirection="locale"
                         android:text="SAR"
                         android:textColor="#000000"
@@ -53,7 +53,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_toEndOf="@+id/txt_currency"
                         android:background="@null"
-                        android:fontFamily="@font/ubermovetextbold"
+                        android:fontFamily="@font/poppins_bold"
                         android:hint="00"
                         android:inputType="number"
                         android:maxLength="5"
@@ -91,7 +91,7 @@
                     android:layout_marginTop="@dimen/_8sdp"
                     android:layout_marginBottom="@dimen/_5sdp"
                     android:layout_marginEnd="@dimen/_20sdp"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/poppins_regular"
                     android:text="@string/please_enter_valid_amount"
                     android:textColor="@color/red_status"
                     android:textSize="@dimen/_13sdp"
@@ -141,7 +141,7 @@
                             android:padding="2dp"
                             android:layout_marginStart="10dp"
                             android:layout_centerVertical="true"
-                            android:fontFamily="@font/ubermovetextbold"
+                            android:fontFamily="@font/poppins_bold"
                             android:layout_marginTop="@dimen/_10sdp"
                             android:textColor="@color/black"
                             android:textSize="18dp" />
@@ -186,7 +186,7 @@
                             android:text="@string/pay_with_card"
                             android:textColor="@color/black"
                             android:textSize="18dp"
-                            android:fontFamily="@font/ubermovetextregular" />
+                            android:fontFamily="@font/poppins_regular" />
 
 
                         <ImageView
@@ -242,7 +242,7 @@
                             android:text="STC Pay"
                             android:textColor="@color/black"
                             android:textSize="18dp"
-                            android:fontFamily="@font/ubermovetextregular" />
+                            android:fontFamily="@font/poppins_regular" />
 
 
                         <ImageView
@@ -306,7 +306,7 @@
                                 android:drawableStart="@drawable/ic_arrow_down_countrycode"
                                 android:drawablePadding="@dimen/_8sdp"
                                 android:textSize="@dimen/_18sdp"
-                                android:fontFamily="@font/ubermovetextregular"
+                                android:fontFamily="@font/poppins_regular"
                                 android:gravity="center"
                                 android:paddingStart="@dimen/_8sdp"
                                 android:paddingEnd="@dimen/_10sdp"
@@ -323,7 +323,7 @@
                             android:layout_toEndOf="@+id/rlCountryCode"
                             android:background="@null"
                             android:visibility="visible"
-                            android:fontFamily="@font/ubermovetextregular"
+                            android:fontFamily="@font/poppins_regular"
                             android:inputType="phone"
                             android:maxLength="13"
                             android:maxLines="1"
@@ -364,7 +364,7 @@
                         android:layout_marginTop="@dimen/_5sdp"
                         android:layout_marginBottom="@dimen/_20sdp"
                         android:layout_marginEnd="@dimen/_20sdp"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:text="@string/incorrect_number"
                         android:textColor="@color/red_status"
                         android:textSize="@dimen/_14sdp"
@@ -397,7 +397,7 @@
             android:layout_centerInParent="true"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
             android:gravity="center"
             android:layoutDirection="locale"
             android:text="Pay"

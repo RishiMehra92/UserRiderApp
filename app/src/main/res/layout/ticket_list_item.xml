@@ -45,7 +45,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/black"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:textSize="@dimen/_14sdp"
                     android:text="Team Ride">
 
@@ -98,7 +98,7 @@
                     android:singleLine="true"
                     android:maxLines="1"
                     android:ellipsize="end"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/poppins_regular"
                     android:text="Last mesage">
 
                 </TextView>

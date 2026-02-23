@@ -29,7 +29,7 @@
     <style name="MineCustomTabText" parent="TextAppearance.Design.Tab">
         <item name="android:textSize">15sp</item>
         <item name="android:textAllCaps">true</item>
-        <item name="android:fontFamily">@font/ubermovetextsemibold</item>
+        <item name="android:fontFamily">@font/poppins_semibold</item>
     </style>
 
     <style name="Theme_Dialog" parent="android:Theme.Holo.NoActionBar">

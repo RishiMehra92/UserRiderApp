@@ -1,11 +1,14 @@
 package com.inride.client.di
 
 import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
+import com.inride.client.data.remote.PolylineApiService
 import com.inride.client.data.repository.AccountRepository
 import com.inride.client.data.repository.ChangeLanguageRepository
 import com.inride.client.data.repository.EditAccountRepository
 import com.inride.client.data.repository.EnterPromocodeRepository
+import com.inride.client.data.repository.HomeRepository
 import com.inride.client.data.repository.SavedLocationRepository
 import com.inride.client.data.repository.ChooseLoginRepository
 import com.inride.client.data.repository.LoginMobileRepository
@@ -13,6 +16,9 @@ import com.inride.client.data.repository.OTPConfirmRepository
 import com.inride.client.data.repository.PlacePickerRepository
 import com.inride.client.data.repository.SignupRepository
 import com.inride.client.data.repository.SplashRepositoryNew
+import com.inride.client.data.repository.StartBidRepository
+import com.inride.client.data.repository.ChangeLocationRepository
+import com.inride.client.data.repository.SupportChatRepository
 import com.inride.client.data.repository.VerifyEmailRepository
 import dagger.Module
 import dagger.Provides
@@ -101,5 +107,44 @@ object RepositoryModule {
         openStreetApiService: OpenStreetApiService
     ): PlacePickerRepository {
         return PlacePickerRepository(apiServiceNew, openStreetApiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideHomeRepository(
+        apiServiceNew: ApiServiceNew,
+        openStreetApiService: OpenStreetApiService,
+        googleMapsApiService: GoogleMapsApiService,
+        polylineApiService: PolylineApiService
+    ): HomeRepository {
+        return HomeRepository(apiServiceNew, openStreetApiService, googleMapsApiService, polylineApiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSupportChatRepository(
+        apiServiceNew: ApiServiceNew
+    ): SupportChatRepository {
+        return SupportChatRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideStartBidRepository(
+        apiServiceNew: ApiServiceNew,
+        openStreetApiService: OpenStreetApiService,
+        polylineApiService: PolylineApiService
+    ): StartBidRepository {
+        return StartBidRepository(apiServiceNew, openStreetApiService, polylineApiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideChangeLocationRepository(
+        apiServiceNew: ApiServiceNew,
+        googleMapsApiService: GoogleMapsApiService,
+        openStreetApiService: OpenStreetApiService
+    ): ChangeLocationRepository {
+        return ChangeLocationRepository(apiServiceNew, googleMapsApiService, openStreetApiService)
     }
 }

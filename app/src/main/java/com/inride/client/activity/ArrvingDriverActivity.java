@@ -158,6 +158,7 @@ import com.inride.client.incomingcall.ChatNotificationRequest;
 import com.inride.client.incomingcall.NotificationMessageRequest;
 import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.locationservuce.ForegroundLocationService;
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -352,7 +353,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         textViewPayAmount = findViewById(R.id.tv_PayAmount);
         tvRemainingMessage = findViewById(R.id.tvRemainingMessage);
         tvDropLoc = findViewById(R.id.tvDropLoc);
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextregular);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_regular);
         tvDropLoc.setTypeface(typeface);
         tvPickup2 = findViewById(R.id.tvPickup2);
         lblVehiclePlate = findViewById(R.id.lblVehiclePlate);
@@ -2819,7 +2820,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         String textToWrite = text==null?"--":text;
         textView.setText(textToWrite);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         //textView.setGravity(Gravity.CENTER | Gravity.CENTER);
         textView.setTypeface(typeface);
         final Rect boundsText = new Rect();
@@ -2931,7 +2932,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         textView.setText(textToWrite);
 
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         textView.setTypeface(typeface);
         textView.setPadding(0,5,0,0);
         final Rect boundsText = new Rect();
@@ -4784,7 +4785,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     }
                 });
             } catch (Exception e) {
-                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                 intent.putExtra("no_anim", "yes");
                 mContext.startActivity(intent);
                 finish();
@@ -4801,7 +4802,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             finishAffinity();
             overridePendingTransition(R.anim.left_in, R.anim.left_out);
         }else if(from.equalsIgnoreCase("2")){
-            Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
             intent.putExtra("no_anim", "yes");
             mContext.startActivity(intent);
             finish();
@@ -4821,7 +4822,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 notificationIntent = new Intent(context, SplashScreenActivity.class);
             } else{
                 Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
-                notificationIntent = new Intent(context, ChooseLoginActivity.class);
+                notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
             }
             notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);

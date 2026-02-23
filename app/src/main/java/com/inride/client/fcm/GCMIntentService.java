@@ -51,7 +51,6 @@ import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.CallActivity;
 import com.inride.client.activity.CallTestActivity;
-import com.inride.client.activity.ChooseLoginActivity;
 import com.inride.client.activity.HomeActivity;
 import com.inride.client.activity.NotificationCenterActivity;
 import com.inride.client.activity.RatingScreenActivity;
@@ -62,6 +61,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.incomingcall.CallActionReceiver;
 import com.inride.client.incomingcall.IncomingConstants;
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -163,7 +163,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				notificationIntent = new Intent(context, ArrvingDriverActivity.class);
 			} else{
 				Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
-				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+				notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
 			}
 
 			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP );
@@ -222,7 +222,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				notificationIntent = new Intent(context, StartBidActivity.class);
 			} else{
 				Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
-				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+				notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
 			}
 
 			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP );
@@ -300,7 +300,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
 				notificationIntent = new Intent(context, SupportChatActivity.class);
 			} else{
-				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+				notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
 			}
 			notificationIntent.putExtra("engagementID",mEngagemId+"");
 			notificationIntent.putExtra("ticket_status",0);
@@ -362,7 +362,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
 				notificationIntent = new Intent(context, NotificationCenterActivity.class);
 			} else{
-				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+				notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
 			}
 			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
@@ -447,7 +447,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 			} else{
 				Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
-				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+				notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
 			}
 			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
@@ -508,7 +508,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				Log.i("NTS_NEW","GCMIntentService : notificationManager :1");
 			} else{
 				Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
-				notificationIntent = new Intent(context, ChooseLoginActivity.class);
+				notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
 			}
 			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
 			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
@@ -1205,7 +1205,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						}
 						else if(response.body().getFlag()==101 || response.body().getFlag()==401){
 							Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-							Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+							Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
 							intent.putExtra("no_anim", "yes");
 							intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 							intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -1215,7 +1215,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 						else
 						{
 							//Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-//							Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+//							Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
 //							intent.putExtra("no_anim", "yes");
 //							intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
 //							mContext.startActivity(intent);
@@ -1354,7 +1354,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		}
 		else if(mDataResponse.getFlag()==101 || mDataResponse.getFlag()==401){
 			Toast.makeText(mContext, mDataResponse.getError(), Toast.LENGTH_SHORT).show();
-			Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+			Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
 			intent.putExtra("no_anim", "yes");
 			intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 			intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

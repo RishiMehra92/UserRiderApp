@@ -70,7 +70,7 @@
                         android:id="@+id/textViewVehicleName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/ubermovetextbold"
+                        android:fontFamily="@font/poppins_bold"
                         android:gravity="center"
                         android:layoutDirection="locale"
                         android:text="@string/auto"
@@ -106,7 +106,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/_5sdp"
-                                android:fontFamily="@font/ubermovetextregular"
+                                android:fontFamily="@font/poppins_regular"
                                 android:gravity="center"
                                 android:layoutDirection="locale"
                                 android:textDirection="locale"
@@ -137,7 +137,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/_5sdp"
-                                android:fontFamily="@font/ubermovetextregular"
+                                android:fontFamily="@font/poppins_regular"
                                 android:gravity="center"
                                 android:layoutDirection="locale"
                                 android:textDirection="locale"
@@ -178,7 +178,7 @@
                             android:layout_gravity="end"
                             android:ellipsize="end"
                             android:layout_marginStart="@dimen/_5sdp"
-                            android:fontFamily="@font/ubermovetextbold"
+                            android:fontFamily="@font/poppins_bold"
                              android:layoutDirection="locale"
                             android:maxLines="1"
                             android:textAllCaps="true"
@@ -206,7 +206,7 @@
                                     android:textColor="@color/white"
                                     android:layout_centerInParent="true"
                                     android:textSize="@dimen/_15sdp"
-                                    android:fontFamily="@font/ubermovetextbold">
+                                    android:fontFamily="@font/poppins_bold">
 
                                 </TextView>
 
@@ -221,7 +221,7 @@
                                 android:textColor="@color/black"
                                 android:layout_centerInParent="true"
                                 android:textSize="@dimen/_12sdp"
-                                android:fontFamily="@font/ubermovetextbold">
+                                android:fontFamily="@font/poppins_bold">
 
                             </TextView>
 
@@ -238,7 +238,7 @@
                                     android:textColor="@color/white"
                                     android:layout_centerInParent="true"
                                     android:textSize="@dimen/_15sdp"
-                                    android:fontFamily="@font/ubermovetextbold">
+                                    android:fontFamily="@font/poppins_bold">
 
                                 </TextView>
 

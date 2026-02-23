@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="@dimen/_40sdp"
             android:layout_toStartOf="@+id/imageViewCancelOptionCheck"
-            android:fontFamily="@font/ubermovetextregular"
+            android:fontFamily="@font/poppins_regular"
             android:gravity="center_vertical"
             android:padding="16dp"
             android:layoutDirection="locale"

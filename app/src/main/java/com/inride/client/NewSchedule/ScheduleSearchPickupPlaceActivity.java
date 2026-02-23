@@ -177,10 +177,10 @@ public class ScheduleSearchPickupPlaceActivity extends BaseActivity {
                 setUpRecentListOnSearch();
 
                 Typeface faceBold = Typeface.createFromAsset(getAssets(),
-                        "fonts/ubermovetextbold.ttf");
+                        "fonts/poppins_bold.ttf");
 
                 Typeface faceMedium = Typeface.createFromAsset(getAssets(),
-                        "fonts/ubermovetextmedium.ttf");
+                        "fonts/poppins_medium.ttf");
 
                 tvConfirmRecentAddresses.setTypeface(faceBold);
                 tvConfirmSavedPlace.setTypeface(faceMedium);
@@ -200,10 +200,10 @@ public class ScheduleSearchPickupPlaceActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 Typeface faceBold = Typeface.createFromAsset(getAssets(),
-                        "fonts/ubermovetextbold.ttf");
+                        "fonts/poppins_bold.ttf");
 
                 Typeface faceMedium = Typeface.createFromAsset(getAssets(),
-                        "fonts/ubermovetextmedium.ttf");
+                        "fonts/poppins_medium.ttf");
 
                 tvConfirmRecentAddresses.setTypeface(faceMedium);
                 tvConfirmSavedPlace.setTypeface(faceBold);

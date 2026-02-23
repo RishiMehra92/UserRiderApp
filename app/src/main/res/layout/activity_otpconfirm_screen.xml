@@ -58,7 +58,7 @@
                     android:text="@string/autodetecting_otp_sent_to"
                     android:textColor="@color/text_color"
                     android:textSize="16sp"
-                    android:fontFamily="@font/ubermovetextregular"/>
+                    android:fontFamily="@font/poppins_regular"/>
 
                 <TextView
                     android:layoutDirection="locale"
@@ -101,7 +101,7 @@
                         android:layout_gravity="center_horizontal"
                         android:gravity="center"
                         android:text="Receive Code in "
-                        android:fontFamily="@font/ubermovetextmedium"
+                        android:fontFamily="@font/poppins_medium"
                         android:visibility="visible"
                         android:textColor="@color/text_color"
                         android:textSize="@dimen/_16sdp" />
@@ -114,7 +114,7 @@
                         android:layout_gravity="center_horizontal"
                         android:gravity="center"
                         android:text="0:30"
-                        android:fontFamily="@font/ubermovetextmedium"
+                        android:fontFamily="@font/poppins_medium"
                         android:visibility="visible"
                         android:textColor="@color/text_color"
                         android:textSize="@dimen/_16sdp" />
@@ -133,7 +133,7 @@
                     android:clickable="true"
                     android:text="Enter Manually"
                     android:background="@drawable/button_capsule"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     />
 
             </LinearLayout>

@@ -86,7 +86,7 @@
                                 android:id="@+id/textViewName"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="@font/ubermovetextregular"
+                                android:fontFamily="@font/poppins_regular"
                                 android:hint="@string/address"
                                 android:maxLines="1"
                                 android:ellipsize="end"
@@ -107,7 +107,7 @@
                                 android:textColor="@color/text_color"
                                 android:textColorHint="@color/text_color_hint"
                                 android:textSize="@dimen/_10sdp"
-                                android:fontFamily="@font/ubermovetextregular"
+                                android:fontFamily="@font/poppins_regular"
                                 />
 
                         </LinearLayout>
@@ -141,7 +141,7 @@
                     android:layout_height="match_parent"
                     android:layout_marginEnd="@dimen/_15sdp"
                     android:background="@null"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/poppins_regular"
                     android:hint="@string/label_sample"
                     android:inputType="text|textNoSuggestions"
                     android:maxLines="1"
@@ -184,7 +184,7 @@
         android:layout_weight="1"
         android:background="@drawable/button_capsule"
         android:clickable="true"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:gravity="center"
         android:paddingTop="@dimen/_13sdp"
         android:paddingBottom="@dimen/_13sdp"

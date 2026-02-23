@@ -126,7 +126,7 @@
           android:layout_gravity="center"
           android:textColor="@color/blackupdated"
           android:textSize="20sp"
-          android:fontFamily="@font/ubermovetextbold"
+          android:fontFamily="@font/poppins_bold"
           android:text="@string/confirm_location"
           />
 
@@ -145,7 +145,7 @@
                 android:ellipsize="end"
                 android:textColor="@color/grey_dark"
                 android:textSize="14sp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:text="Pickup in "
                 />
 
@@ -157,7 +157,7 @@
                 android:ellipsize="end"
                 android:textColor="@color/grey_dark"
                 android:textSize="14sp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 tools:text="1 min"
                 />
 
@@ -169,7 +169,7 @@
                 android:layout_marginEnd="@dimen/_10sdp"
                 android:textColor="@color/grey_dark"
                 android:textSize="14sp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:background="@drawable/circle_green_delivery_customer_fab"
                 />
 
@@ -181,7 +181,7 @@
                 android:ellipsize="end"
                 android:textColor="@color/grey_dark"
                 android:textSize="14sp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 tools:text="10 SAR"
                 />
 
@@ -230,7 +230,7 @@
                     android:layout_below="@+id/vvBaseLine"
                     android:layout_marginStart="2dp"
                     android:layout_marginEnd="@dimen/_25sdp"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:gravity="center_vertical"
                     android:hint="@string/drop_location"
                     android:singleLine="true"

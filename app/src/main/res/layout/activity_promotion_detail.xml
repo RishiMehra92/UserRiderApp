@@ -72,7 +72,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:layout_marginTop="@dimen/_8sdp"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:gravity="center"
                 android:maxLines="2"
                 android:textColor="@color/black"
@@ -86,7 +86,7 @@
                 android:layout_marginTop="@dimen/_12sdp"
                 android:maxLines="3"
                 android:gravity="center"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:textColor="@color/black"
                 android:textSize="@dimen/_16sdp">
 
@@ -126,7 +126,7 @@
                     android:textColor="@color/white"
                     android:textSize="18dp"
                     android:text="@string/copied"
-                    android:fontFamily="@font/ubermovetextregular" />
+                    android:fontFamily="@font/poppins_regular" />
 
             </LinearLayout>
 
@@ -155,7 +155,7 @@
                 android:gravity="center"
                 android:layout_centerHorizontal="true"
                 android:textSize="@dimen/_12sdp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 >
 
             </TextView>
@@ -170,7 +170,7 @@
                 android:layout_alignParentBottom="true"
                 android:textSize="@dimen/_16sdp"
                 android:layout_gravity="center"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 >
 
             </TextView>
@@ -195,7 +195,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerInParent="true"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:layoutDirection="locale"
                 android:text="@string/invite_friends"
                 android:textColor="@color/white"

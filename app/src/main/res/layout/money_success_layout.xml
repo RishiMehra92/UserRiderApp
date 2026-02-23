@@ -32,7 +32,7 @@
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
                 android:layout_marginEnd="8dp"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/poppins_medium"
                 android:gravity="center"
                 android:layoutDirection="locale"
                 android:layout_marginTop="@dimen/_50sdp"
@@ -48,7 +48,7 @@
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
                 android:layout_marginEnd="8dp"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/poppins_medium"
                 android:gravity="center"
                 android:layoutDirection="locale"
                 android:layout_marginTop="@dimen/_10sdp"
@@ -98,7 +98,7 @@
             android:textColor="@color/black"
             android:visibility="visible"
             android:background="@drawable/capsule_white"
-            android:fontFamily="@font/ubermovetextbold"
+            android:fontFamily="@font/poppins_bold"
             android:id="@+id/btnHome"/>
 
 
@@ -112,7 +112,7 @@
             android:layout_marginBottom="5dp"
             android:layout_weight="1"
             android:background="@drawable/bg_cacnel"
-            android:fontFamily="@font/ubermovetextbold"
+            android:fontFamily="@font/poppins_bold"
             android:gravity="center"
             android:layoutDirection="locale"
             android:text="New Request"

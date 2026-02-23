@@ -33,7 +33,7 @@
         android:textDirection="locale"
         android:text="@string/account"
         android:layout_centerVertical="true"
-        android:fontFamily="@font/ubermovetextregular"
+        android:fontFamily="@font/poppins_regular"
         android:textColor="@color/black"
         android:textSize="@dimen/_15sdp"
 

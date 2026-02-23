@@ -32,6 +32,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
+import com.inride.client.BuildConfig
 import com.inride.client.HomeUtil
 import com.inride.client.LocaleHelper
 import com.inride.client.Models.verifyOTP.Datum
@@ -76,6 +77,14 @@ class SplashScreenActivityNew : AppCompatActivity() {
     private val baseUrls = mutableListOf<String>()
 
     private val handler = Handler(Looper.getMainLooper())
+
+    // Remote Config — app_update > customer_android
+    private var rcLatestVersion = 0
+    private var rcMinVersion = 0
+    private var rcForceUpdate = 0
+    private var rcPlayStoreUrl = ""
+    private var rcUpdateTitle = ""
+    private var rcUpdateText = ""
 
     companion object {
         private const val TAG = "SplashNew"
@@ -166,7 +175,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
 
     private fun applyConfig() {
         try {
-            val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+             val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
@@ -199,6 +208,12 @@ class SplashScreenActivityNew : AppCompatActivity() {
             MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
             getIpAddress(false)
 
+            // Parse app_update from url_config
+            parseAppUpdateConfig(jsonConfig)
+
+            // Check force update BEFORE proceeding with login flow
+            if (checkRemoteConfigForceUpdate()) return
+
             requestLocationAndProceed()
 
         } catch (e: Exception) {
@@ -210,6 +225,121 @@ class SplashScreenActivityNew : AppCompatActivity() {
                 e.printStackTrace()
             }
         }
+    }
+
+    private fun parseAppUpdateConfig(jsonConfig: JSONObject) {
+        try {
+            // Try 1: app_update nested inside url_config
+            var appUpdateObj = jsonConfig.optJSONObject("app_update")
+
+            // Try 2: app_update as a separate Remote Config parameter
+            if (appUpdateObj == null) {
+                val raw = mFirebaseRemoteConfig?.getString("app_update") ?: ""
+                Log.d(TAG, "app_update separate key raw: $raw")
+                if (raw.isNotEmpty()) {
+                    appUpdateObj = JSONObject(raw)
+                }
+            }
+
+            // Try 3: app_update stored via getValue() (non-string type)
+            if (appUpdateObj == null) {
+                val rcValue = mFirebaseRemoteConfig?.getValue("app_update")?.asString() ?: ""
+                Log.d(TAG, "app_update getValue raw: $rcValue")
+                if (rcValue.isNotEmpty()) {
+                    appUpdateObj = JSONObject(rcValue)
+                }
+            }
+
+            if (appUpdateObj == null) {
+                Log.w(TAG, "app_update not found in url_config or as separate key")
+                return
+            }
+
+            Log.d(TAG, "app_update JSON: $appUpdateObj")
+
+            val customerAndroid = appUpdateObj.optJSONObject("customer_android")
+            if (customerAndroid == null) {
+                Log.w(TAG, "customer_android not found inside app_update")
+                return
+            }
+
+            rcLatestVersion = customerAndroid.optInt("latest_version", 0)
+            rcMinVersion = customerAndroid.optInt("min_version", 0)
+            // force_update can be boolean (true/false) or int (0/1) from Remote Config
+            rcForceUpdate = try {
+                customerAndroid.optInt("force_update", 0)
+            } catch (_: Exception) {
+                0
+            }
+            // If optInt returned 0, check if value is actually boolean true
+            if (rcForceUpdate == 0 && customerAndroid.has("force_update")) {
+                try {
+                    if (customerAndroid.optBoolean("force_update", false)) {
+                        rcForceUpdate = 1
+                    }
+                } catch (_: Exception) { }
+            }
+            rcPlayStoreUrl = customerAndroid.optString("play_store_url", "")
+            rcUpdateTitle = customerAndroid.optString("title", "")
+            rcUpdateText = customerAndroid.optString("text", "")
+
+            Log.d(TAG, "app_update parsed: latest=$rcLatestVersion, min=$rcMinVersion, force=$rcForceUpdate, url=$rcPlayStoreUrl")
+            Log.d("APP_VERSION_CODE", BuildConfig.VERSION_CODE.toString())
+        } catch (e: Exception) {
+            Log.e(TAG, "Error parsing app_update config", e)
+        }
+    }
+
+    /**
+     * Checks Remote Config force update BEFORE login flow.
+     * Returns true if update dialog was shown (caller should return early).
+     */
+    private fun checkRemoteConfigForceUpdate(): Boolean {
+        val currentVersion = MyApplication.getInstance().appVersion()
+        Log.d(TAG, "checkRemoteConfigForceUpdate: currentVersion=$currentVersion, rcLatest=$rcLatestVersion, rcMin=$rcMinVersion, rcForce=$rcForceUpdate")
+
+        if (rcLatestVersion > 0 && currentVersion < rcLatestVersion) {
+            val isForce = rcForceUpdate == 1 || currentVersion < rcMinVersion
+            Log.d(TAG, "checkRemoteConfigForceUpdate: update needed, isForce=$isForce")
+            showRemoteConfigUpdateDialog(isForce)
+            return true
+        }
+        return false
+    }
+
+    private fun showRemoteConfigUpdateDialog(isForce: Boolean) {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(false)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setContentView(R.layout.update_popup)
+
+        val textMessage = dialog.findViewById<TextView>(R.id.textMessage)
+        val textHead = dialog.findViewById<TextView>(R.id.textHead)
+        textMessage.text = rcUpdateText
+        textHead.text = rcUpdateTitle
+
+        val btnUpdate = dialog.findViewById<TextView>(R.id.btnUpdate)
+        val btnCancel = dialog.findViewById<TextView>(R.id.btnCancel)
+
+        if (isForce) {
+            btnCancel.visibility = View.GONE
+        } else {
+            btnCancel.visibility = View.VISIBLE
+            btnCancel.setText(R.string.cancel)
+        }
+
+        btnUpdate.setOnClickListener {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(rcPlayStoreUrl))
+            startActivity(intent)
+        }
+
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+            // User skipped optional update — continue normal flow
+            requestLocationAndProceed()
+        }
+        dialog.show()
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -483,7 +613,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
                         finishAffinity()
                     } else {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
-                        handler.postDelayed({ checkForceUpdateAndRedirect(data, response, "1") }, 1000)
+                        handler.postDelayed({ redirectToHome("1") }, 1000)
                     }
                 }
             }
@@ -495,7 +625,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
                     startActivity(Intent(this, ArrvingDriverActivity::class.java))
                     finishAffinity()
                 } else {
-                    checkForceUpdateAndRedirect(data, response, "1")
+                    redirectToHome("1")
                 }
             }
 
@@ -510,31 +640,13 @@ class SplashScreenActivityNew : AppCompatActivity() {
 
             else -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
-                handler.postDelayed({ checkForceUpdateAndRedirect(data, response, "1") }, 1000)
+                handler.postDelayed({ redirectToHome("1") }, 1000)
             }
         }
     }
 
     private fun handleNonSuccessFlag(response: VerifyOTPResponse) {
-        val data = response.data ?: run {
-            redirectToHome("2")
-            return
-        }
-        checkForceUpdateAndRedirect(data, response, "2")
-    }
-
-    private fun checkForceUpdateAndRedirect(data: Datum, response: VerifyOTPResponse, from: String) {
-        val forceUpdate = data.forceUpdate
-        if (forceUpdate?.cur_version != null) {
-            if (forceUpdate.cur_version == MyApplication.getInstance().appVersion()) {
-                redirectToHome(from)
-            } else {
-                val isForce = forceUpdate.is_force == 1
-                showUpdateDialog(isForce, response, from)
-            }
-        } else {
-            redirectToHome(from)
-        }
+        redirectToHome("2")
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -631,40 +743,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
         btnCancel.setOnClickListener {
             isDialogShow = true
             fetchRemoteConfig()
-            dialog.dismiss()
-        }
-        dialog.show()
-    }
-
-    private fun showUpdateDialog(isForce: Boolean, response: VerifyOTPResponse, from: String) {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.setContentView(R.layout.update_popup)
-
-        val textMessage = dialog.findViewById<TextView>(R.id.textMessage)
-        val textHead = dialog.findViewById<TextView>(R.id.textHead)
-        textMessage.text = response.data?.forceUpdate?.text ?: ""
-        textHead.text = response.data?.forceUpdate?.title ?: ""
-
-        val btnUpdate = dialog.findViewById<TextView>(R.id.btnUpdate)
-        val btnCancel = dialog.findViewById<TextView>(R.id.btnCancel)
-
-        if (isForce) {
-            btnCancel.visibility = View.GONE
-        } else {
-            btnCancel.visibility = View.VISIBLE
-            btnCancel.setText(R.string.cancel)
-        }
-
-        btnUpdate.setOnClickListener {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(response.data?.forceUpdate?.link ?: ""))
-            startActivity(intent)
-        }
-
-        btnCancel.setOnClickListener {
-            redirectToHome(from)
             dialog.dismiss()
         }
         dialog.show()

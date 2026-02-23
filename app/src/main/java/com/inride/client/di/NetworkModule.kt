@@ -3,7 +3,9 @@ package com.inride.client.di
  import com.google.gson.GsonBuilder
 import com.inride.client.BuildConfig
 import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
+import com.inride.client.data.remote.PolylineApiService
 import com.inride.client.retrofit.Constants
 import dagger.Module
 import dagger.Provides
@@ -31,6 +33,20 @@ annotation class NewRetrofit
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class OpenStreetRetrofit
+
+/**
+ * Qualifier for the Google Maps Platform Retrofit instance.
+ */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class GoogleMapsRetrofit
+
+/**
+ * Qualifier for the OpenStreetMap Polyline/Routing Retrofit instance.
+ */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class PolylineRetrofit
 
 /**
  * Hilt module providing NEW network dependencies.
@@ -145,5 +161,79 @@ object NetworkModule {
     @Singleton
     fun provideOpenStreetApiService(@OpenStreetRetrofit retrofit: Retrofit): OpenStreetApiService {
         return retrofit.create(OpenStreetApiService::class.java)
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // Google Maps Platform (separate base URL, no dynamic rewrite)
+    // ─────────────────────────────────────────────────────────────
+
+    private const val GOOGLE_MAPS_BASE_URL = "https://maps.googleapis.com/"
+
+    @Provides
+    @Singleton
+    @GoogleMapsRetrofit
+    fun provideGoogleMapsRetrofit(): Retrofit {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor.Level.BODY
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
+        }
+
+        val client = OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .build()
+
+        return Retrofit.Builder()
+            .baseUrl(GOOGLE_MAPS_BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(client)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideGoogleMapsApiService(@GoogleMapsRetrofit retrofit: Retrofit): GoogleMapsApiService {
+        return retrofit.create(GoogleMapsApiService::class.java)
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // OpenStreetMap Polyline/Routing (separate base URL, no dynamic rewrite)
+    // ─────────────────────────────────────────────────────────────
+
+    private const val POLYLINE_BASE_URL = "https://routing.openstreetmap.de/"
+
+    @Provides
+    @Singleton
+    @PolylineRetrofit
+    fun providePolylineRetrofit(): Retrofit {
+        val loggingInterceptor = HttpLoggingInterceptor().apply {
+            level = if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor.Level.BODY
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
+        }
+
+        val client = OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .build()
+
+        return Retrofit.Builder()
+            .baseUrl(POLYLINE_BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(client)
+            .build()
+    }
+
+    @Provides
+    @Singleton
+    fun providePolylineApiService(@PolylineRetrofit retrofit: Retrofit): PolylineApiService {
+        return retrofit.create(PolylineApiService::class.java)
     }
 }

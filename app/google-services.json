@@ -2,117 +2,9 @@
   "project_info": {
     "project_number": "450645797222",
     "project_id": "in-ride",
-    "storage_bucket": "in-ride.appspot.com"
+    "storage_bucket": "in-ride.firebasestorage.app"
   },
   "client": [
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:450645797222:android:3a8385614bdb17008840a7",
-        "android_client_info": {
-          "package_name": "com.example.driverinride"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyC1gHgqHXoJldqesIXpW5NV57ij4bQw-F8"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "450645797222-6haonfvcbg1s9kmfoenvr2ighhjdbtl3.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.bee-logistics.client-app"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:450645797222:android:1478881118d0139a8840a7",
-        "android_client_info": {
-          "package_name": "com.indriver.driver"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyC1gHgqHXoJldqesIXpW5NV57ij4bQw-F8"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "450645797222-6haonfvcbg1s9kmfoenvr2ighhjdbtl3.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.bee-logistics.client-app"
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:450645797222:android:ba3b789dada95b4b8840a7",
-        "android_client_info": {
-          "package_name": "com.inride.android"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyC1gHgqHXoJldqesIXpW5NV57ij4bQw-F8"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "450645797222-6haonfvcbg1s9kmfoenvr2ighhjdbtl3.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.bee-logistics.client-app"
-              }
-            }
-          ]
-        }
-      }
-    },
     {
       "client_info": {
         "mobilesdk_app_id": "1:450645797222:android:703e24c77bb504b88840a7",
@@ -122,7 +14,23 @@
       },
       "oauth_client": [
         {
-          "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
+          "client_id": "450645797222-4t4un9e5h8r68vbgvv60r36dkrdg05h3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inride.client",
+            "certificate_hash": "ccf233848500b657b78351323c41a0545e51d42a"
+          }
+        },
+        {
+          "client_id": "450645797222-q9cnii6jrf5b2sb549i2imgdlq8gp236.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inride.client",
+            "certificate_hash": "4960b0917b65915c451ad826277029002d3990b4"
+          }
+        },
+        {
+          "client_id": "450645797222-b7jhta8phukut1lam3e6lekp04lfdq93.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
@@ -135,7 +43,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
+              "client_id": "115261400159902330305",
               "client_type": 3
             },
             {
@@ -158,7 +66,15 @@
       },
       "oauth_client": [
         {
-          "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
+          "client_id": "450645797222-r1mtnipoificdraa4ji6piijb6eb8vnf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inride.driver",
+            "certificate_hash": "ccf233848500b657b78351323c41a0545e51d42a"
+          }
+        },
+        {
+          "client_id": "450645797222-b7jhta8phukut1lam3e6lekp04lfdq93.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
@@ -171,7 +87,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "450645797222-cc7unjmk1jep64ihuqrtqek0c58asluq.apps.googleusercontent.com",
+              "client_id": "115261400159902330305",
               "client_type": 3
             },
             {

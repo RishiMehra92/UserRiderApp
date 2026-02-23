@@ -39,7 +39,7 @@
             android:textColor="@color/pink_new"
             android:textSize="@dimen/_16sdp"
             android:layout_marginTop="@dimen/_10sdp"
-            android:fontFamily="@font/ubermovetextsemibold"
+            android:fontFamily="@font/poppins_semibold"
             android:text="Driver Name">
 
         </TextView>
@@ -59,7 +59,7 @@
                 android:textColor="@color/pink_new"
                 android:textSize="@dimen/_14sdp"
                 android:layout_marginBottom="@dimen/_15sdp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:layout_gravity="center_horizontal"
                 android:text="Incoming Call">
 
@@ -127,7 +127,7 @@
                 android:textColor="@color/pink_new"
                 android:textSize="@dimen/_14sdp"
                 android:layout_marginBottom="@dimen/_15sdp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:layout_gravity="center_horizontal"
                 android:text="00:00">
 
@@ -162,7 +162,7 @@
                         android:textSize="@dimen/_14sdp"
                         android:textColor="@color/black"
                         android:layout_marginTop="@dimen/_10sdp"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:text="@string/speaker">
 
                     </TextView>
@@ -193,7 +193,7 @@
                         android:textSize="@dimen/_14sdp"
                         android:textColor="@color/black"
                         android:layout_marginTop="@dimen/_10sdp"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:text="@string/end_call">
 
                     </TextView>
@@ -225,7 +225,7 @@
                         android:textSize="@dimen/_14sdp"
                         android:textColor="@color/black"
                         android:layout_marginTop="@dimen/_10sdp"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:text="@string/mute">
 
                     </TextView>

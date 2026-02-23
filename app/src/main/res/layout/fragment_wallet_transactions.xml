@@ -59,7 +59,7 @@
                 android:text="@string/no_transactions_currently_camel_case"
                 android:textColor="@color/text_color"
                 android:textSize="14dp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:layout_marginTop="30px"
                 />
 
@@ -112,7 +112,7 @@
             android:textColor="@color/pink_new"
             android:textSize="@dimen/_14sdp"
             android:padding="5dp"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
             android:text="@string/loading_view"/>
 
         <ProgressBar

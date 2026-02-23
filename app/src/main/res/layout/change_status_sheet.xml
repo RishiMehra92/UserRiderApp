@@ -43,7 +43,7 @@
                     android:layout_centerInParent="true"
                     android:layout_marginStart="@dimen/_13sdp"
                     android:layout_marginEnd="@dimen/_13sdp"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:gravity="center"
                     android:layoutDirection="locale"
                     android:text="@string/cancel_ride"
@@ -73,7 +73,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:layout_gravity="center"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/poppins_medium"
                 android:gravity="center"
                 android:layout_marginStart="@dimen/_13sdp"
                 android:layout_marginEnd="@dimen/_13sdp"
@@ -107,7 +107,7 @@
                         android:id="@+id/btn_okk"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:fontFamily="@font/ubermovetextbold"
+                        android:fontFamily="@font/poppins_bold"
                         android:gravity="center"
                         android:layoutDirection="locale"
                         android:text="@string/yes"
@@ -138,7 +138,7 @@
                     android:textSize="@dimen/_14sdp"
                     android:textColor="@color/black"
                     android:background="@drawable/capsule_white"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:id="@+id/btnBackStatus"/>
 
             </LinearLayout>

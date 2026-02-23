@@ -67,7 +67,7 @@
                     android:textSize="18dp"
                     android:singleLine="true"
                     android:maxLines="1"
-                    android:fontFamily="@font/ubermovetextmedium"
+                    android:fontFamily="@font/poppins_medium"
                     android:textColor="@color/black"
                     android:text="@string/team_inride"/>
 
@@ -78,7 +78,7 @@
                     android:singleLine="true"
                     android:maxLines="1"
                     android:layout_marginTop="3dp"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/poppins_regular"
                     android:textColor="@color/icon_tint"
                     android:text="Last Active 5 min ago"/>
 
@@ -127,7 +127,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="5dp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:text="Start your conversation with Aman Rai"
                 android:textColor="@color/icon_tint"
                 android:textSize="18dp" />
@@ -261,7 +261,7 @@
                  android:layout_toStartOf="@+id/rr_sendMsg"
                 android:background="@null"
                 android:ellipsize="end"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:gravity="center_vertical"
                 android:hint="@string/type_your_message"
                 android:paddingStart="15dp"

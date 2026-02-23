@@ -23,7 +23,7 @@
     style="?android:attr/spinnerDropDownItemStyle"
     android:singleLine="true"
     android:layoutDirection="locale"
-    android:fontFamily="@font/ubermovetextregular"
+    android:fontFamily="@font/poppins_regular"
     android:layout_width="match_parent"
     android:layout_height="55dp"
     android:textSize="@dimen/_14sdp"

@@ -48,7 +48,7 @@
                                 android:text="@string/confirm_stc_pay"
                                 android:textColor="@color/grey_black"
                                 android:textSize="20dp"
-                                android:fontFamily="@font/ubermovetextsemibold"/>
+                                android:fontFamily="@font/poppins_semibold"/>
 
 
                             <EditText
@@ -57,7 +57,7 @@
                                 android:layout_height="wrap_content"
                                 android:background="@null"
                                 android:gravity="center"
-                                android:fontFamily="@font/ubermovetextmedium"
+                                android:fontFamily="@font/poppins_medium"
                                 android:layout_marginStart="@dimen/_10sdp"
                                 android:hint="05132435435"
                                 android:layout_centerHorizontal="true"
@@ -101,7 +101,7 @@
                         android:layout_marginTop="@dimen/_8sdp"
                         android:layout_marginBottom="@dimen/_5sdp"
                         android:layout_marginEnd="@dimen/_10sdp"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:text="@string/please_enter_valid_amount"
                         android:textColor="@color/black_light_new"
                         android:textSize="@dimen/_11sdp"
@@ -140,7 +140,7 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="@dimen/_10sdp"
                     android:background="@drawable/rounded_dialog_grey_stroke"
-                    android:fontFamily="@font/ubermovetextmedium"
+                    android:fontFamily="@font/poppins_medium"
                     android:gravity="center"
                     android:clickable="true"
                     android:paddingTop="@dimen/_4sdp"
@@ -166,7 +166,7 @@
                     android:layout_weight="1"
                     android:layout_marginStart="@dimen/_10sdp"
                     android:background="@drawable/button_light_capsule"
-                    android:fontFamily="@font/ubermovetextmedium"
+                    android:fontFamily="@font/poppins_medium"
                     android:gravity="center"
                     android:clickable="true"
                     android:paddingStart="@dimen/_10sdp"

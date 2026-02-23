@@ -71,7 +71,7 @@
                         android:layout_gravity="center"
                         android:textSize="@dimen/_15sdp"
                         android:textColor="@color/black"
-                        android:fontFamily="@font/ubermovetextsemibold">
+                        android:fontFamily="@font/poppins_semibold">
 
                     </TextView>
 
@@ -84,7 +84,7 @@
                         android:layout_gravity="center"
                         android:textSize="@dimen/_13sdp"
                         android:textColor="@color/black"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         >
 
                     </TextView>
@@ -100,7 +100,7 @@
                         android:layout_marginStart="@dimen/_14sdp"
                         android:layout_marginEnd="@dimen/_14sdp"
                         android:textColor="@color/black"
-                        android:fontFamily="@font/ubermovetextregular">
+                        android:fontFamily="@font/poppins_regular">
 
                     </TextView>
 

@@ -1,0 +1,81 @@
+package com.inride.client.data.repository
+
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.inride.client.ChangeLocation.EstimateFairModel
+import com.inride.client.ChangeLocation.LocChangeModel
+import com.inride.client.Models.fetchaddress.FetchAddress
+import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
+import com.inride.client.core.base.BaseRepository
+import com.inride.client.core.base.BaseResult
+import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.data.remote.GoogleMapsApiService
+import com.inride.client.data.remote.OpenStreetApiService
+import javax.inject.Inject
+
+/**
+ * Repository for ChangeLocation screens — handles location updates,
+ * fare estimation, geocoding, and search autocomplete.
+ * Old API calls remain UNTOUCHED.
+ */
+class ChangeLocationRepository @Inject constructor(
+    private val apiServiceNew: ApiServiceNew,
+    private val googleMapsApiService: GoogleMapsApiService,
+    private val openStreetApiService: OpenStreetApiService
+) : BaseRepository() {
+
+    // ─────────────────────────────────────────────────────────────
+    // Main API (ApiServiceNew)
+    // ─────────────────────────────────────────────────────────────
+
+    suspend fun updateLocation(params: Map<String, String>): BaseResult<JsonObject> =
+        execute { apiServiceNew.updateLocation(params) }
+
+    suspend fun fareEstimateWithNewDrop(params: Map<String, String>): BaseResult<EstimateFairModel> =
+        execute { apiServiceNew.fareEstimateWithNewDrop(params) }
+
+    suspend fun addDropLocation(params: Map<String, String>): BaseResult<LocChangeModel> =
+        execute { apiServiceNew.addDropLocation(params) }
+
+    suspend fun addSavedLocation(params: Map<String, String>): BaseResult<JsonObject> =
+        execute { apiServiceNew.addSavedLocation(params) }
+
+    suspend fun fetchUserAddress(params: Map<String, String>): BaseResult<FetchAddress> =
+        execute { apiServiceNew.fetchUserAddress(params) }
+
+    suspend fun getCurrentCity(params: Map<String, String>): BaseResult<GetCurrenCityModel> =
+        execute { apiServiceNew.getCurrentCity(params) }
+
+    // ─────────────────────────────────────────────────────────────
+    // Google Maps Platform (GoogleMapsApiService)
+    // ─────────────────────────────────────────────────────────────
+
+    suspend fun getAutoCompleteApi(
+        input: String, location: String, radius: String, language: String, key: String
+    ): BaseResult<JsonObject> =
+        execute { googleMapsApiService.getAutoCompleteApi(input, location, radius, language, key) }
+
+    suspend fun geoCodeGoogle(latlng: String, key: String): BaseResult<JsonObject> =
+        execute { googleMapsApiService.geoCodeApi(latlng, key) }
+
+    suspend fun getGooglePlaceApi(placeId: String, key: String): BaseResult<JsonObject> =
+        execute { googleMapsApiService.getGooglePlaceApi(placeId, key) }
+
+    // ─────────────────────────────────────────────────────────────
+    // OpenStreetMap Nominatim (OpenStreetApiService)
+    // ─────────────────────────────────────────────────────────────
+
+    suspend fun geoCodeOpenStreet(
+        format: String, lat: String, lon: String, locale: String
+    ): BaseResult<JsonObject> =
+        execute { openStreetApiService.geoCodeNew(format, lat, lon, locale) }
+
+    suspend fun getGoogleDirection(url: String): BaseResult<JsonObject> =
+        execute { openStreetApiService.getGoogleDirection(url) }
+
+    suspend fun searchAutoComplete(url: String): BaseResult<JsonObject> =
+        execute { openStreetApiService.searchAutoComplete(url) }
+
+    suspend fun searchAutoCompleteOpenPremises(url: String): BaseResult<JsonArray> =
+        execute { openStreetApiService.searchAutoCompleteOpenPremises(url) }
+}

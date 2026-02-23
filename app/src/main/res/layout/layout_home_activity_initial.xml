@@ -52,7 +52,7 @@
                     android:layout_alignParentBottom="true"
                     android:layout_marginStart="@dimen/_20sdp"
                     android:layout_marginBottom="@dimen/_5sdp"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:text="Back Online"
                     android:textColor="@color/white"
                     android:textSize="@dimen/_16sdp">
@@ -96,7 +96,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerInParent="true"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:gravity="center_vertical"
                     android:text="@string/assigning_state_edit_text_hint"
                     android:textAllCaps="false"
@@ -146,7 +146,7 @@
                         android:layout_toStartOf="@+id/imgSetOnMapSources"
                         android:layout_toEndOf="@+id/imageViewSearchGPSIcons"
                         android:background="@color/transparent"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:gravity="center_vertical"
                         android:hint="@string/set_pickup_location"
                         android:textSelectHandle="@color/pink_new"
@@ -232,7 +232,7 @@
                         android:layout_toStartOf="@+id/imgSetOnMapDestinations"
                         android:layout_toEndOf="@+id/imageViewSearchInitals"
                         android:background="@color/transparent"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:gravity="center_vertical"
                         android:hint="@string/assigning_state_edit_text_hint"
                         android:imeOptions="actionDone"
@@ -327,7 +327,7 @@
                 android:textColor="@color/white"
                 android:textSize="18dp"
                 android:text="Ride cancelled"
-                android:fontFamily="@font/ubermovetextregular" />
+                android:fontFamily="@font/poppins_regular" />
 
         </LinearLayout>
 
@@ -386,7 +386,7 @@
                     android:textSize="18dp"
                     android:layout_marginTop="5dp"
                     tools:text="Here is the title"
-                    android:fontFamily="@font/ubermovetextbold" />
+                    android:fontFamily="@font/poppins_bold" />
 
                 <TextView
                     android:layoutDirection="locale"
@@ -401,7 +401,7 @@
                     android:layout_marginTop="5dp"
                     android:layout_marginBottom="5dp"
                     tools:text="Here is the Desc"
-                    android:fontFamily="@font/ubermovetextregular" />
+                    android:fontFamily="@font/poppins_regular" />
 
 
             </LinearLayout>
@@ -421,7 +421,7 @@
                     android:maxLines="1"
                     android:textColor="@color/white"
                     android:textSize="14dp"
-                    android:fontFamily="@font/ubermovetextmedium" />
+                    android:fontFamily="@font/poppins_medium" />
 
 
                 <ImageView
@@ -553,7 +553,7 @@
                                         android:layout_marginStart="@dimen/_5sdp"
                                         android:layout_toEndOf="@+id/imgWhere"
                                         android:drawablePadding="@dimen/_11sdp"
-                                        android:fontFamily="@font/ubermovetextbold"
+                                        android:fontFamily="@font/poppins_bold"
                                         android:gravity="center_vertical"
                                         android:layoutDirection="locale"
                                         android:paddingEnd="20dp"
@@ -599,7 +599,7 @@
                                             android:layout_marginEnd="5dp"
                                             android:drawableEnd="@drawable/ic_down_new"
                                             android:drawablePadding="3dp"
-                                            android:fontFamily="@font/ubermovetextbold"
+                                            android:fontFamily="@font/poppins_bold"
                                             android:gravity="end"
                                             android:padding="3dp"
                                             android:text="@string/Now"
@@ -616,7 +616,7 @@
                                             android:drawablePadding="4dp"
                                             android:gravity="end"
                                             android:padding="4dp"
-                                            android:fontFamily="@font/ubermovetextbold"
+                                            android:fontFamily="@font/poppins_bold"
                                             android:text="Dec 24,45:40 PM"
                                             android:textColor="@color/black"
                                             android:textSize="14dp"
@@ -647,7 +647,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_centerHorizontal="true"
-                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:fontFamily="@font/poppins_bold"
                                     android:gravity="center_vertical"
                                     android:layoutDirection="locale"
                                     android:layout_centerInParent="true"
@@ -720,7 +720,7 @@
                                         android:layout_toStartOf="@+id/imgSetOnMapSource"
                                         android:layout_toEndOf="@+id/imageViewSearchGPSIcon"
                                         android:background="@color/transparent"
-                                        android:fontFamily="@font/ubermovetextregular"
+                                        android:fontFamily="@font/poppins_regular"
                                         android:gravity="center_vertical"
                                         android:hint="@string/set_pickup_location"
                                         android:inputType="text|textNoSuggestions"
@@ -809,7 +809,7 @@
                                         android:layout_toStartOf="@+id/imgSetOnMapDestination"
                                         android:layout_toEndOf="@+id/imageViewSearchInital"
                                         android:background="@color/transparent"
-                                        android:fontFamily="@font/ubermovetextregular"
+                                        android:fontFamily="@font/poppins_regular"
                                         android:gravity="center_vertical"
                                         android:textSelectHandle="@color/pink_new"
                                         android:textColorHighlight="@color/light_pink_new"
@@ -1045,7 +1045,7 @@ app:layout_behavior="@string/bottom_sheet_behavior">
             android:layout_marginBottom="2dp"
             android:layout_weight="1"
             android:drawablePadding="4dp"
-            android:fontFamily="@font/ubermovetextbold"
+            android:fontFamily="@font/poppins_bold"
             android:gravity="start"
             android:text="@string/set_your_pickup_time"
             android:textColor="@color/black"
@@ -1069,7 +1069,7 @@ app:layout_behavior="@string/bottom_sheet_behavior">
             android:id="@+id/single_day_picker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:fontFamily="@font/ubermovetextbold"
+            app:fontFamily="@font/poppins_bold"
             app:picker_curved="true"
             app:picker_curvedMaxAngle="45"
             app:picker_cyclic="false"
@@ -1097,7 +1097,7 @@ app:layout_behavior="@string/bottom_sheet_behavior">
         android:layout_marginEnd="@dimen/_20sdp"
         android:background="@drawable/button_capsule"
         android:clickable="true"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:gravity="center"
         android:paddingTop="@dimen/_13sdp"
         android:paddingBottom="@dimen/_13sdp"
@@ -1115,7 +1115,7 @@ app:layout_behavior="@string/bottom_sheet_behavior">
         android:layout_marginBottom="@dimen/_10sdp"
         android:background="@drawable/ripple_circler"
         android:clickable="true"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:gravity="center"
         android:padding="@dimen/_5sdp"
         android:text="@string/cancel"

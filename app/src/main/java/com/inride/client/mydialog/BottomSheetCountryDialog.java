@@ -34,17 +34,14 @@ public class BottomSheetCountryDialog extends BottomSheetDialogFragment   {
 
         this.mContext = mContext;
         this.activity = activity;
-
     }
 
 
     @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable
-                                                      ViewGroup container, @Nullable Bundle savedInstanceState)
+    public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState)
     {
 
-        View v = inflater.inflate(R.layout.layout_select_country,
-                                  container, false);
+        View v = inflater.inflate(R.layout.layout_select_country, container, false);
   
         ImageView imgBack = v.findViewById(R.id.imgBack);
         EditText etCountryCode = v.findViewById(R.id.etCountryCode);
@@ -68,8 +65,7 @@ public class BottomSheetCountryDialog extends BottomSheetDialogFragment   {
     @NonNull @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
 
-        BottomSheetDialog dialog =
-                new BottomSheetDialog(getActivity());
+        BottomSheetDialog dialog = new BottomSheetDialog(getActivity());
 
         dialog.setContentView(R.layout.layout_select_country);
         dialog.setOnShowListener(new DialogInterface.OnShowListener() {
@@ -83,8 +79,5 @@ public class BottomSheetCountryDialog extends BottomSheetDialogFragment   {
         });
         return dialog;
     }
-
-
-
 
 }

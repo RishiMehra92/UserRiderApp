@@ -57,7 +57,7 @@
                     android:textSize="@dimen/_14sdp"
                     android:textCursorDrawable="@drawable/cursor_black"
                     android:inputType="text|textNoSuggestions"
-                    android:fontFamily="@font/ubermovetextregular"
+                    android:fontFamily="@font/poppins_regular"
                     android:textColor="@color/black" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -79,7 +79,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_15sdp"
-            android:fontFamily="@font/ubermovetextregular"
+            android:fontFamily="@font/poppins_regular"
             android:text="@string/the_promocode_applied"
             android:textColor="@color/icon_tint"
             android:textSize="@dimen/_14sdp"
@@ -99,7 +99,7 @@
         android:layout_marginBottom="20dp"
         android:layout_weight="1"
         android:background="@drawable/button_capsule"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:gravity="center"
         android:clickable="true"
         android:paddingTop="@dimen/_13sdp"

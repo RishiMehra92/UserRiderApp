@@ -9,15 +9,10 @@ import android.text.TextWatcher
 import android.util.Log
 import android.util.Patterns
 import android.view.View
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import com.airbnb.lottie.LottieAnimationView
-import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
@@ -30,28 +25,17 @@ import com.inride.client.databinding.LayoutSignupEmailBinding
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.BaseActivity
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.activity.HomeActivity
+ import com.inride.client.activity.HomeActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.mydialog.DialogPopup
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
 import com.sip.app.EventManager
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 
-/**
- * NEW Kotlin version of SignupEmailActivity (MVVM + Hilt migration).
- * Replaces the old SignupEmailActivity for migrated flow.
- * Old SignupEmailActivity.java is NOT modified or deleted.
- *
- * Two API calls:
- * 1. callSignUpApi (update_user_profile) — main signup
- * 2. callApiLoginAccessToken (login_using_access_token) — post-signup login
- *
- * Flow: SignupNameActivityNew → SignupEmailActivityNew → HomeActivity
- */
 @AndroidEntryPoint
 class SignupEmailActivityNew : BaseActivity() {
 
@@ -96,6 +80,17 @@ class SignupEmailActivityNew : BaseActivity() {
 
     private fun initViews() {
         binding.toolBar.tvToolbarTitle.text = getString(R.string.enter_your_email)
+
+        // Pre-fill email from Google sign-in data (if available)
+        val googleEmail = Preferences.get(this, ChooseLoginActivityNew.PREF_GOOGLE_EMAIL)
+        if (!googleEmail.isNullOrEmpty()) {
+            binding.etEmail.setText(googleEmail)
+            binding.etEmail.setSelection(binding.etEmail.text!!.length)
+            // Clear Google data from preferences after use (one-time pre-fill)
+            Preferences.save(this, ChooseLoginActivityNew.PREF_GOOGLE_NAME, "")
+            Preferences.save(this, ChooseLoginActivityNew.PREF_GOOGLE_EMAIL, "")
+        }
+
         binding.etEmail.requestFocus()
     }
 

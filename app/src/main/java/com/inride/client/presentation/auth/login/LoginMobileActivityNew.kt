@@ -47,6 +47,7 @@ import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.location.SingleShotLocationProvider
 import com.inride.client.picker.Country
+import com.inride.client.core.util.CountryPickerHelper
 import com.inride.client.picker.OnCountryPickerListener
 import com.inride.client.retrofit.ApiClient
 import com.inride.client.retrofit.ApiInterface
@@ -75,6 +76,9 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
     companion object {
         private const val TAG = "LoginMobileNew"
         private const val REQUEST_LOCATION_SETTINGS = 101
+
+        /** Preference key to track if user manually picked a country code on this screen */
+        private const val PREF_USER_PICKED_COUNTRY = "user_picked_country_code"
     }
 
     /**
@@ -97,7 +101,8 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
     }
 
     /**
-     * Modern activity result launcher for SelectCountryActivity.
+     * Country picker launcher — custom implementation that also saves the user's
+     * manual selection to preferences so it persists across back/forward navigation.
      */
     private val countryPickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -106,7 +111,22 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
             val returnValue = result.data?.getStringExtra("countryCode")
             val flag = result.data?.getIntExtra("flag", 0) ?: 0
             if (flag != 0) binding.ivFlag.setImageResource(flag)
-            if (returnValue != null) binding.tvCountryCode.text = returnValue
+            if (returnValue != null) {
+                binding.tvCountryCode.text = returnValue
+                // Mark that user manually picked a country — persist across navigation
+                Preferences.save(this, PREF_USER_PICKED_COUNTRY, "true")
+                Preferences.save(this, Preferences.COUNTRY_CODE, returnValue)
+                // Save flag bitmap to preferences
+                try {
+                    val bm = (binding.ivFlag.drawable as android.graphics.drawable.BitmapDrawable).bitmap
+                    val baos = java.io.ByteArrayOutputStream()
+                    bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, baos)
+                    val imgFlag = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT)
+                    Preferences.save(this, Preferences.COUNTRY_FLAG, imgFlag)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
         }
     }
 
@@ -168,86 +188,27 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
         }
 
         binding.rlCountryCode.setOnClickListener {
-            val intent = Intent(this, SelectCountryActivity::class.java)
-            countryPickerLauncher.launch(intent)
+            CountryPickerHelper.launchCountryPicker(this, countryPickerLauncher)
         }
 
         binding.btnPhoneLogin.setOnClickListener { onLoginButtonClicked() }
     }
 
     // ─────────────────────────────────────────────────────────────
-    // COUNTRY FLAG SETUP (mirrors old code exactly)
+    // COUNTRY FLAG SETUP
+    // If user previously picked a country manually, restore that.
+    // Otherwise show region-based country code (SIM/network/locale).
     // ─────────────────────────────────────────────────────────────
 
     private fun setupCountryFlag() {
-        val savedFlag = Preferences.get(this, Preferences.COUNTRY_FLAG)
-        if (!savedFlag.isNullOrEmpty()) {
-            val imageBytes = Base64.decode(savedFlag.toByteArray(), Base64.DEFAULT)
-            binding.ivFlag.setImageBitmap(BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size))
-            binding.tvCountryCode.text = Preferences.get(this, Preferences.COUNTRY_CODE)
+        val userPicked = Preferences.get(this, PREF_USER_PICKED_COUNTRY)
+        if (userPicked == "true") {
+            // User manually selected a country — restore from saved preferences
+            CountryPickerHelper.setupCountryFlag(this, binding.ivFlag, binding.tvCountryCode)
         } else {
-            binding.ivFlag.setImageDrawable(getDrawable(com.mukesh.countrypicker.R.drawable.flag_sa))
-            binding.tvCountryCode.text = "+966"
-
-            try {
-                val bm = (binding.ivFlag.drawable as BitmapDrawable).bitmap
-                val baos = ByteArrayOutputStream()
-                bm.compress(Bitmap.CompressFormat.PNG, 100, baos)
-                val imgFlag = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT)
-                Preferences.save(this, Preferences.COUNTRY_FLAG, imgFlag)
-                Preferences.save(this, Preferences.COUNTRY_CODE, "+966")
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-
-            checkCountryViaIp()
+            // No manual selection — show region-based country code
+            CountryPickerHelper.setupCountryFlagFromRegion(this, binding.ivFlag, binding.tvCountryCode)
         }
-    }
-
-    /**
-     * IP-based country detection.
-     * Uses old ApiClient since this calls a third-party service (ip-api.com),
-     * not the app's backend. Old ApiClient remains UNTOUCHED.
-     */
-    private fun checkCountryViaIp() {
-        if (!MyApplication.getInstance().isOnline) return
-
-        try {
-            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
-            val resultCall = apiInterface.getCountry("http://ip-api.com/json")
-            resultCall.enqueue(object : retrofit2.Callback<IPCountryCheckModel> {
-                override fun onResponse(
-                    call: retrofit2.Call<IPCountryCheckModel>,
-                    response: retrofit2.Response<IPCountryCheckModel>
-                ) {
-                    if (response.body()?.status == "success") {
-                        val countries = com.mukesh.countrypicker.Country.getAllCountries()
-                        countries?.forEach { country ->
-                            if (country.name.equals(response.body()!!.country, ignoreCase = true)) {
-                                binding.ivFlag.setImageDrawable(getDrawable(country.flag))
-                                binding.tvCountryCode.text = country.dialCode
-
-                                try {
-                                    val bm = (binding.ivFlag.drawable as BitmapDrawable).bitmap
-                                    val baos = ByteArrayOutputStream()
-                                    bm.compress(Bitmap.CompressFormat.PNG, 100, baos)
-                                    val imgFlag = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT)
-                                    Preferences.save(this@LoginMobileActivityNew, Preferences.COUNTRY_FLAG, imgFlag)
-                                    Preferences.save(this@LoginMobileActivityNew, Preferences.COUNTRY_CODE, country.dialCode)
-                                } catch (e: Exception) {
-                                    e.printStackTrace()
-                                }
-                                return
-                            }
-                        }
-                    }
-                }
-
-                override fun onFailure(call: retrofit2.Call<IPCountryCheckModel>, t: Throwable) {
-                    // Silently fail — default country code already set
-                }
-            })
-        } catch (_: Exception) { }
     }
 
     // ─────────────────────────────────────────────────────────────

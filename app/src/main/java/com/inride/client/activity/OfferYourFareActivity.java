@@ -54,6 +54,7 @@ import com.inride.client.Wallet.RechargeWalletActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.interfacee.Internetchange;
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.receiver.MyInternetReceiver;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
@@ -838,7 +839,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
                         else if(response.body().getFlag()==101 || response.body().getFlag()==401){
 
                             Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+                            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                             intent.putExtra("no_anim", "yes");
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -943,7 +944,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
         else if(mDataResponse.getFlag()==101 || mDataResponse.getFlag()==401){
 
             Toast.makeText(mContext, mDataResponse.getError(), Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+            Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
             intent.putExtra("no_anim", "yes");
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

@@ -95,6 +95,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.interfacee.Internetchange;
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.receiver.MyInternetReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -1504,7 +1505,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         textView.setText(textToWrite);
 
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         textView.setTypeface(typeface);
         final Rect boundsText = new Rect();
         int width = (int)(50.0f * 0.85 * 2);
@@ -2038,7 +2039,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         String textToWrite = text==null?"--":text;
         textView.setText(textToWrite);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         //textView.setGravity(Gravity.CENTER | Gravity.CENTER);
         textView.setTypeface(typeface);
         final Rect boundsText = new Rect();
@@ -2210,7 +2211,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         else if(response.body().getFlag()==101 || response.body().getFlag()==401){
                             cancelDriverETATime();
                             Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+                            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                             intent.putExtra("no_anim", "yes");
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -2456,7 +2457,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                         else if(response.body().getFlag()==101 || response.body().getFlag()==401){
                             cancelDriverETATime();
                             Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+                            Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
                             intent.putExtra("no_anim", "yes");
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -2560,7 +2561,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
         else if(mDataResponse.getFlag()==101 || mDataResponse.getFlag()==401){
             cancelDriverETATime();
             Toast.makeText(mContext, mDataResponse.getError(), Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+            Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
             intent.putExtra("no_anim", "yes");
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

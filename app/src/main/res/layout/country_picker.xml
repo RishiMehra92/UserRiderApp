@@ -52,6 +52,6 @@
             android:textColor="#979797"
             android:textSize="10sp"
             android:layout_marginBottom="16dp"
-           android:fontFamily="@font/ubermovetextmedium" />
+           android:fontFamily="@font/poppins_medium" />
     </LinearLayout>
 </RelativeLayout>

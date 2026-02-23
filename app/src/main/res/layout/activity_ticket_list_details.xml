@@ -60,7 +60,7 @@
                                 android:layout_marginStart="@dimen/_5sdp"
                                 android:layout_marginEnd="@dimen/_5sdp"
                                 android:layout_centerHorizontal="true"
-                                android:fontFamily="@font/ubermovetextmedium"
+                                android:fontFamily="@font/poppins_medium"
                                 android:visibility="visible"
                                 android:textColor="@color/black"
                                 android:textSize="18dp" />
@@ -88,7 +88,7 @@
                 android:layout_below="@+id/tvEngagmentId"
                 android:layout_marginStart="15sp"
                 android:text="@string/subject"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/poppins_medium"
                 android:textColor="@color/black"
                 android:textSize="18dp" />
             <TextView
@@ -99,7 +99,7 @@
                 android:layout_below="@+id/tvEngagmentId"
                 android:layout_marginStart="15sp"
                 android:text="@string/subject"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:textColor="@color/black"
                 android:textSize="16dp" />
 
@@ -126,7 +126,7 @@
                 android:layout_marginTop="5dp"
                 android:text="@string/description"
                 android:layout_marginBottom="10dp"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/poppins_medium"
                 android:textColor="@color/black"
                 android:textSize="18dp" />
             <TextView
@@ -138,7 +138,7 @@
                 android:layout_marginStart="15sp"
                 android:layout_marginTop="5dp"
                 android:layout_marginBottom="10dp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:text="Description"
                 android:textColor="@color/black"
                 android:textSize="16dp" />
@@ -193,7 +193,7 @@
                 android:layout_marginTop="5dp"
                 android:text="@string/agent_reply"
                 android:layout_marginBottom="10dp"
-                android:fontFamily="@font/ubermovetextmedium"
+                android:fontFamily="@font/poppins_medium"
                 android:textColor="@color/black"
                 android:textSize="18dp" />
             <TextView
@@ -205,7 +205,7 @@
                 android:layout_marginStart="15sp"
                 android:layout_marginTop="5dp"
                 android:layout_marginBottom="10dp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:text="Description"
                 android:textColor="@color/black"
                 android:textSize="16dp" />

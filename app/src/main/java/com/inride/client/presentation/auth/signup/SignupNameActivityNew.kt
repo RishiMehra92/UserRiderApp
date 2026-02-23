@@ -25,6 +25,8 @@ import com.inride.client.databinding.LayoutSignupNameBinding
 import com.inride.client.activity.BaseActivity
 import com.inride.client.activity.Signup.Gender
 import com.inride.client.activity.Signup.GenderDropdownAdapter
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.auth.signup.SignupEmailActivityNew
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -74,6 +76,14 @@ class SignupNameActivityNew : BaseActivity() {
 
     private fun initViews() {
         binding.toolBar.tvToolbarTitle.text = getString(R.string.enter_your_info)
+
+        // Pre-fill name from Google sign-in data (if available)
+        val googleName = Preferences.get(this, ChooseLoginActivityNew.PREF_GOOGLE_NAME)
+        if (!googleName.isNullOrEmpty()) {
+            binding.etName.setText(googleName)
+            binding.etName.setSelection(binding.etName.text!!.length)
+        }
+
         binding.etName.requestFocus()
     }
 

@@ -33,7 +33,7 @@
                 android:layout_gravity="center"
                 android:layout_weight="1"
                 android:textColor="@color/black"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:text="@string/enter_promo_code"
                 android:textSize="@dimen/_20sdp" />
 
@@ -64,7 +64,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginEnd="@dimen/_33sdp"
                 android:background="@null"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:hint="@string/enter_promo_code"
                 android:inputType="text|textNoSuggestions"
                 android:maxLines="1"
@@ -102,7 +102,7 @@
         android:layout_marginBottom="20dp"
         android:layout_weight="1"
         android:background="@drawable/button_capsule"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:gravity="center"
         android:clickable="true"
         android:paddingTop="@dimen/_13sdp"

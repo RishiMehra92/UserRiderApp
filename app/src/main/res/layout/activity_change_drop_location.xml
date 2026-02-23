@@ -75,7 +75,7 @@
                         android:layout_toStartOf="@+id/imgSetOnMapSourceConfirm"
                         android:layout_toEndOf="@+id/imgIconSourceConfirm"
                         android:background="@color/transparent"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:gravity="center_vertical"
                         android:hint="@string/set_pickup_location"
                         android:inputType="text|textNoSuggestions"
@@ -164,7 +164,7 @@
                         android:layout_toStartOf="@+id/imgSetOnMapDestinationConfirm"
                         android:layout_toEndOf="@+id/imageViewSearchConfirm"
                         android:background="@color/transparent"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:gravity="center_vertical"
                         android:hint="@string/assigning_state_edit_text_hint"
                         android:imeOptions="actionDone"
@@ -254,7 +254,7 @@
                             android:gravity="center"
                             android:singleLine="true"
                             android:text="@string/recent_locations"
-                            android:fontFamily="@font/ubermovetextregular"
+                            android:fontFamily="@font/poppins_regular"
                             android:textColor="@color/greennew"
                             android:textSize="@dimen/_12sdp"
                             android:visibility="visible" />
@@ -284,7 +284,7 @@
                             android:singleLine="true"
                             android:text="@string/saved_places"
                             android:layout_weight="1"
-                            android:fontFamily="@font/ubermovetextregular"
+                            android:fontFamily="@font/poppins_regular"
                             android:textColor="@color/mylocationcolor"
                             android:textSize="@dimen/_12sdp"
                             android:visibility="visible"  />
@@ -325,7 +325,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:text="@string/current_location"
                     android:gravity="center_vertical"
                     android:layout_gravity="center_vertical"
@@ -374,7 +374,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:text="@string/set_location_on_map"
                     android:gravity="center_vertical"
                     android:layout_gravity="center_vertical"
@@ -436,7 +436,7 @@
             android:layout_height="45dp"
             android:layout_marginTop="50px"
             android:layout_marginBottom="10px"
-            android:fontFamily="@font/ubermovetextbold"
+            android:fontFamily="@font/poppins_bold"
             android:gravity="center"
             android:text="Confirm Edit"
             android:textAllCaps="false"
@@ -484,7 +484,7 @@
                     android:textColor="@color/white"
                     android:textSize="18dp"
                     android:text="You can't change the pickup location"
-                    android:fontFamily="@font/ubermovetextregular" />
+                    android:fontFamily="@font/poppins_regular" />
 
             </LinearLayout>
 

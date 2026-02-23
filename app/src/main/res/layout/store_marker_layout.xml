@@ -38,6 +38,6 @@
         android:textColor="@color/white"
         android:textSize="10dp"
         android:text="@string/min"
-        android:fontFamily="@font/ubermovetextregular" />
+        android:fontFamily="@font/poppins_regular" />
 
 </RelativeLayout>

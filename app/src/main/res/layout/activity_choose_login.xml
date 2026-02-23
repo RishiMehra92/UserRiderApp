@@ -6,167 +6,379 @@
     android:layout_height="match_parent"
     android:background="@color/white"
     android:layoutDirection="locale"
-
-    android:layout_gravity="center"
     android:fitsSystemWindows="true">
 
+    <!-- ─── 1. Title (TOP) ─── -->
+
     <TextView
-        android:layoutDirection="locale"
         android:id="@+id/tvSetUpProfile"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_30sdp"
-        android:fontFamily="@font/ubermovetextbold"
+        android:layout_marginTop="@dimen/_20sdp"
+        android:fontFamily="@font/poppins_bold"
+        android:layoutDirection="locale"
         android:textColor="@color/black"
-        android:textSize="26dp"
+        android:textSize="@dimen/_18sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent" />
 
-    </TextView>
+    <!-- ─── 2. Shimmer placeholder while loading ─── -->
 
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/shimmerImage"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_230sdp"
-        android:layout_marginStart="@dimen/_20sdp"
-        android:layout_marginTop="@dimen/_30sdp"
-        android:layout_marginEnd="@dimen/_20sdp"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/_15sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:layout_marginEnd="@dimen/_15sdp"
+        app:layout_constraintDimensionRatio="5:3"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvSetUpProfile">
 
         <View
             android:id="@+id/imageViewType"
-            android:layout_width="@dimen/_230sdp"
-            android:layout_height="@dimen/_230sdp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:layout_gravity="center_horizontal"
-            android:background="@drawable/circle_shimmer"
-            android:visibility="visible"/>
+            android:background="@drawable/banner_shimmer"
+            android:visibility="visible" />
 
     </com.facebook.shimmer.ShimmerFrameLayout>
 
-    <RelativeLayout
-        android:id="@+id/rr_image_setup"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/_20sdp"
-        android:layout_marginTop="@dimen/_30sdp"
-        android:layout_marginEnd="@dimen/_20sdp"
+    <!-- ─── 2. Banner ViewFlipper (rounded corners) ─── -->
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/bannerCard"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/_15sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:layout_marginEnd="@dimen/_15sdp"
+        android:visibility="gone"
+        app:cardCornerRadius="@dimen/_12sdp"
+        app:cardElevation="0dp"
+        app:layout_constraintDimensionRatio="5:3"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvSetUpProfile">
 
+        <ViewFlipper
+            android:id="@+id/bannerFlipper"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:autoStart="true"
+            android:flipInterval="3000"
+            android:inAnimation="@android:anim/fade_in"
+            android:outAnimation="@android:anim/fade_out" />
+
+    </androidx.cardview.widget.CardView>
+
+    <!-- ─── 2. Fallback static image (shown if no banners) ─── -->
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/rr_image_setup"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/_15sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:layout_marginEnd="@dimen/_15sdp"
+        android:visibility="gone"
+        app:layout_constraintDimensionRatio="5:3"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvSetUpProfile">
 
         <ImageView
             android:id="@+id/image_setup"
-            android:layout_width="@dimen/_230sdp"
-            android:layout_height="@dimen/_240sdp"
-            android:layout_centerInParent="true"
-            android:padding="@dimen/_5sdp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
             android:src="@drawable/chooselogin"
-            android:visibility="visible"></ImageView>
+            android:visibility="visible" />
 
         <ImageView
             android:id="@+id/image_sample"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- ─── Barrier below image section ─── -->
+
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/imageBarrier"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="shimmerImage,bannerCard,rr_image_setup" />
+
+    <!-- ─── 3. Subtitle (below banner) ─── -->
+
+    <TextView
+        android:id="@+id/tvComfort"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_25sdp"
+        android:layout_marginTop="@dimen/_20sdp"
+        android:layout_marginEnd="@dimen/_25sdp"
+        android:fontFamily="@font/poppins_medium"
+        android:gravity="center"
+        android:layoutDirection="locale"
+        android:textColor="@color/greyText"
+        android:textSize="@dimen/_13sdp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/imageBarrier" />
+
+    <!-- ─── 4. "Continue with Phone number" header ─── -->
+
+    <TextView
+        android:id="@+id/tvPhoneHeader"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/_20sdp"
+        android:layout_marginTop="@dimen/_22sdp"
+        android:fontFamily="@font/poppins_bold"
+        android:text="Continue with Phone number"
+        android:textColor="@color/black"
+        android:textSize="@dimen/_14sdp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvComfort" />
+
+    <!-- ─── 5. Phone number button (navigates to LoginMobile) ─── -->
+    <RelativeLayout
+        android:id="@+id/rlPhone"
+        android:layoutDirection="locale"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_45sdp"
+        android:layout_marginTop="@dimen/_8sdp"
+        android:layout_marginStart="@dimen/_20sdp"
+        android:layout_marginEnd="@dimen/_20sdp"
+        android:background="@drawable/bg_edittext_border_color"
+        app:layout_constraintTop_toBottomOf="@+id/tvPhoneHeader"
+        android:tag="@string/dont_touch_me">
+
+        <LinearLayout
+            android:id="@+id/rlCountryCode"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="-30dp"
+            android:gravity="center"
+            android:layout_alignParentStart="true"
+            android:includeFontPadding="false"
+            android:orientation="horizontal"
+            android:tag="@string/dont_touch_me">
+
+            <ImageView
+                android:id="@+id/iv_flag"
+                android:layout_width="26dp"
+                android:layout_height="24dp"
+                android:scaleType="fitXY"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="@dimen/_12sdp"
+                />
+
+            <TextView
+                android:layoutDirection="locale"
+                android:id="@+id/tvCountryCode"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:drawableStart="@drawable/ic_arrow_down_countrycode"
+                android:drawablePadding="@dimen/_8sdp"
+                android:textSize="@dimen/_18sdp"
+                android:fontFamily="@font/poppins_regular"
+                android:gravity="center"
+                android:paddingStart="@dimen/_8sdp"
+                android:paddingEnd="@dimen/_10sdp"
+                android:textColor="@color/black" />
+
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/editTextPhoneNumberNew"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@+id/iv_cancel"
+            android:layout_toEndOf="@+id/rlCountryCode"
+            android:background="@null"
+            android:visibility="visible"
+            android:fontFamily="@font/poppins_regular"
+            android:inputType="phone"
+            android:maxLength="14"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:layoutDirection="locale"
+            android:textDirection="anyRtl"
+            android:paddingStart="35dp"
+            android:paddingEnd="10dp"
+            android:textColor="@color/black"
+            android:textColorHint="@color/grey_black_light"
+            android:textCursorDrawable="@drawable/cursor_black"
+            android:textSize="@dimen/_18sdp"/>
+
+        <ImageView
+            android:id="@+id/iv_cancel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="12dp"
+            android:scaleType="fitXY"
             android:visibility="gone"
-            android:layout_width="@dimen/_230sdp"
-            android:layout_height="@dimen/_230sdp"
-            android:layout_centerInParent="true"
-            android:scaleType="fitCenter"/>
+            android:layoutDirection="locale"
+            android:padding="10dp"
+            android:layout_alignParentEnd="true"
+            android:background="@drawable/ic_cross_internal" />
+
+
 
     </RelativeLayout>
     <TextView
-        android:layoutDirection="locale"
-        android:id="@+id/tvComfort"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_30sdp"
-        android:fontFamily="@font/ubermovetextmedium"
-        android:gravity="center"
-        android:textColor="@color/black"
-        android:textSize="@dimen/_20sdp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/rr_image_setup">
-
-    </TextView>
-
-
-
-
-    <TextView
-        android:layoutDirection="locale"
         android:id="@+id/btnMobileNumber"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:layout_alignParentBottom="true"
+        android:layout_height="@dimen/_45sdp"
         android:layout_marginStart="@dimen/_18sdp"
-        android:layout_marginTop="@dimen/_30sdp"
+        android:layout_marginTop="@dimen/_8sdp"
         android:layout_marginEnd="@dimen/_18sdp"
-        android:layout_weight="1"
-        android:background="@drawable/button_capsule"
+        android:background="@drawable/button_capsule_outlined"
         android:clickable="true"
-        android:fontFamily="@font/ubermovetextbold"
-        android:gravity="center"
-        android:paddingTop="@dimen/_11sdp"
-        android:paddingBottom="@dimen/_11sdp"
-        android:text="@string/continue_with_phone"
-        android:textColor="@color/white"
-        android:textSize="@dimen/_16sdp"
-        app:layout_constraintTop_toBottomOf="@+id/tvComfort" />
+        android:visibility="gone"
+        android:focusable="true"
+        android:fontFamily="@font/poppins_medium"
+        android:gravity="center_vertical"
+        android:layoutDirection="locale"
+        android:paddingStart="@dimen/_15sdp"
+        android:paddingEnd="@dimen/_15sdp"
+        android:text="Phone number"
+        android:textColor="@color/greyText"
+        android:textSize="@dimen/_14sdp"
+        app:layout_constraintTop_toBottomOf="@+id/tvPhoneHeader" />
 
+    <!-- ─── 6. OR Divider ─── -->
+
+    <View
+        android:id="@+id/dividerLeft"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/_25sdp"
+        android:layout_marginEnd="@dimen/_10sdp"
+        android:layout_marginTop="@dimen/_10sdp"
+        android:alpha="0.3"
+        android:background="@color/greyText"
+        app:layout_constraintBottom_toBottomOf="@+id/tvOrDivider"
+        app:layout_constraintEnd_toStartOf="@+id/tvOrDivider"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/tvOrDivider" />
+
+    <TextView
+        android:id="@+id/tvOrDivider"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:fontFamily="@font/poppins_medium"
+        android:text="OR"
+        android:textColor="@color/greyText"
+        android:textSize="@dimen/_12sdp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/rlPhone" />
+
+    <View
+        android:id="@+id/dividerRight"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/_10sdp"
+        android:layout_marginEnd="@dimen/_25sdp"
+        android:alpha="0.3"
+        android:background="@color/greyText"
+        app:layout_constraintBottom_toBottomOf="@+id/tvOrDivider"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tvOrDivider"
+        app:layout_constraintTop_toTopOf="@+id/tvOrDivider" />
+
+    <!-- ─── 7. Continue with Google button ─── -->
+
+    <LinearLayout
+        android:id="@+id/btnGoogleSignIn"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_45sdp"
+        android:layout_marginStart="@dimen/_18sdp"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:layout_marginEnd="@dimen/_18sdp"
+        android:background="@drawable/bg_edittext_border_color"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@+id/tvOrDivider">
+
+        <ImageView
+            android:layout_width="@dimen/_20sdp"
+            android:layout_height="@dimen/_20sdp"
+            android:layout_marginEnd="@dimen/_8sdp"
+            android:src="@drawable/google_login" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/poppins_medium"
+            android:text="Continue with Google"
+            android:textColor="@color/black"
+            android:textSize="@dimen/_14sdp" />
+    </LinearLayout>
+
+    <!-- ─── 8. Terms & Conditions ─── -->
 
     <LinearLayout
         android:id="@+id/linearLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_30sdp"
-        android:layout_marginEnd="@dimen/_10sdp"
         android:layout_marginStart="@dimen/_10sdp"
+        android:layout_marginTop="@dimen/_15sdp"
+        android:layout_marginEnd="@dimen/_10sdp"
         android:gravity="center"
         android:layoutDirection="locale"
         android:orientation="vertical"
+        android:visibility="gone"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btnMobileNumber">
+        app:layout_constraintTop_toBottomOf="@id/btnGoogleSignIn">
 
         <TextView
-            android:layoutDirection="locale"
             android:id="@+id/tvSTerms"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="@dimen/_20sdp"
-            android:fontFamily="@font/ubermovetextregular"
-            android:gravity="center"
             android:layout_marginStart="@dimen/_10sdp"
+            android:layout_marginTop="@dimen/_10sdp"
             android:layout_marginEnd="@dimen/_10sdp"
-            tools:text="@string/trms"
+            android:fontFamily="@font/poppins_regular"
+            android:gravity="center"
+            android:layoutDirection="locale"
             android:textColor="@color/greyText"
-            android:textSize="@dimen/_13sdp"
             android:textDirection="locale"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/btnMobileNumber" />
-
+            android:textSize="@dimen/_11sdp"
+            tools:text="@string/trms" />
 
         <TextView
-            android:layoutDirection="locale"
             android:id="@+id/terms_of_use"
-            android:textDirection="locale"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginStart="@dimen/_5sdp"
             android:layout_marginTop="@dimen/_20sdp"
-            android:fontFamily="@font/ubermovetextregular"
+            android:fontFamily="@font/poppins_regular"
             android:gravity="center"
-            android:text="@string/terms_of_use"
+            android:layoutDirection="locale"
             android:maxLines="2"
-            android:visibility="gone"
+            android:text="@string/terms_of_use"
             android:textColor="@color/greyText"
+            android:textDirection="locale"
             android:textSize="@dimen/_13sdp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/tvSTerms"
-            app:layout_constraintTop_toBottomOf="@+id/btnMobileNumber" />
+            android:visibility="gone" />
     </LinearLayout>
-
 
 </androidx.constraintlayout.widget.ConstraintLayout>

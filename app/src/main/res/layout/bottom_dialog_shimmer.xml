@@ -44,7 +44,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_toStartOf="@+id/img_searchIC"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     tools:text="Bee is not available in this region"
                     android:textColor="@color/blackupdated"
                     android:textSize="20dp" />
@@ -78,7 +78,7 @@
                     android:clickable="true"
                     android:background="@drawable/button_capsule"
                     android:layout_marginBottom="5dp"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     tools:text="@string/confirm_destination"
                     />
             </LinearLayout>
@@ -101,7 +101,7 @@
                     android:layout_width="250dp"
                     android:layout_height="18dp"
                     android:ellipsize="end"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:textColor="@color/blackupdated"
                     android:textSize="@dimen/_16sdp"
                     android:background="@drawable/curve_shimmer_bg"
@@ -117,7 +117,7 @@
                         android:id="@+id/text_view_place_address"
                         android:layout_width="150dp"
                         android:layout_height="18dp"
-                        android:fontFamily="@font/ubermovetextmedium"
+                        android:fontFamily="@font/poppins_medium"
                         android:textColor="@color/grey_dark"
                         android:textSize="@dimen/_14sdp"
                         android:singleLine="true"
@@ -133,7 +133,7 @@
                         android:textColor="@color/blackupdated"
                         android:textSize="@dimen/_14sdp"
                         android:visibility="gone"
-                        android:fontFamily="@font/ubermovetextmedium"
+                        android:fontFamily="@font/poppins_medium"
                         android:singleLine="true"
                         android:textStyle="normal"
                         />
@@ -149,7 +149,7 @@
                         android:textColor="@color/icon_tint"
                         android:layout_marginStart="10dp"
                         android:textSize="@dimen/_14sdp"
-                        android:fontFamily="@font/ubermovetextmedium"
+                        android:fontFamily="@font/poppins_medium"
                         android:textStyle="normal"
 
                         />
@@ -166,7 +166,7 @@
                     android:background="@drawable/button_capsule_gray"
                     android:clickable="true"
                     android:layout_marginTop="@dimen/_30sdp"
-                    android:fontFamily="@font/ubermovetextbold"
+                    android:fontFamily="@font/poppins_bold"
                     android:gravity="center"
                     android:layout_gravity="bottom"
                     android:paddingTop="@dimen/_12sdp"

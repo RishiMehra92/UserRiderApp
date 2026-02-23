@@ -768,11 +768,11 @@
     <string name="want_to_pay_online">Want to pay online instead?</string>
     <string name="card">Card</string>
     <string name="montserrat_m">Montserrat Medium</string>
-    <string name="ubermovetextbold" translatable="false">Quicksand Bold</string>
-    <string name="ubermovetextmedium">Quicksand Medium</string>
-    <string name="ubermovetextregular" translatable="false">Quicksand</string>
-    <string name="ubermovetextlight" translatable="false">UberLite</string>
-    <string name="poppins">Poppins</string>
+    <string name="poppins_bold" translatable="false">Poppins Bold</string>
+    <string name="poppins_medium" translatable="false">Poppins Medium</string>
+    <string name="poppins_regular" translatable="false">Poppins</string>
+    <string name="poppins_light" translatable="false">Poppins Light</string>
+    <string name="poppins" translatable="false">Poppins</string>
 
 
     <!-- Fatafat how it works -->

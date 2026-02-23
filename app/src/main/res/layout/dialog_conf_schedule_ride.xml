@@ -17,7 +17,7 @@
         android:textSize="18dp"
         android:visibility="visible"
         android:textColor="@color/black"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:text="Your schedule ride has been confirmed"/>
 
     <RelativeLayout
@@ -68,7 +68,7 @@
                         android:text="Your Pickup"
                         android:textColor="@color/grey_dark"
                         android:textSize="12dp"
-                        android:fontFamily="@font/ubermovetextbold" />
+                        android:fontFamily="@font/poppins_bold" />
 
                     <TextView
         android:layoutDirection="locale"
@@ -82,7 +82,7 @@
                         android:singleLine="true"
                         android:textColor="@color/text_color"
                         android:textSize="14sp"
-                       android:fontFamily="@font/ubermovetextregular" />
+                       android:fontFamily="@font/poppins_regular" />
 
                 </RelativeLayout>
             </RelativeLayout>
@@ -125,7 +125,7 @@
             android:textSize="16dp"
             android:layout_gravity="center"
             android:textColor="@color/blackupdated"
-           android:fontFamily="@font/ubermovetextmedium"
+           android:fontFamily="@font/poppins_medium"
             android:id="@+id/btnBack"/>
     </LinearLayout>
 

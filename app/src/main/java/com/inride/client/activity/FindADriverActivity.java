@@ -452,7 +452,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
         textView.setText(textToWrite);
 
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         textView.setTypeface(typeface);
         textView.setPadding(0,5,0,0);
         final Rect boundsText = new Rect();
@@ -496,7 +496,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
         String textToWrite = text==null?"--":text;
         textView.setText(textToWrite);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         //textView.setGravity(Gravity.CENTER | Gravity.CENTER);
         textView.setTypeface(typeface);
         final Rect boundsText = new Rect();

@@ -30,7 +30,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 tools:text="17 Oct 2018" />
 
             <ImageView
@@ -70,7 +70,7 @@
             android:drawableStart="@drawable/icv_circle_pickup"
             android:drawablePadding="10dp"
             android:textColor="@color/editprofile"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/divider_date"
             tools:text="Chandigarh" />
@@ -82,7 +82,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:drawablePadding="10dp"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
             android:textColor="@color/editprofile"
             android:drawableStart="@drawable/icv_circle_destination"
             android:layout_marginTop="10dp"
@@ -108,7 +108,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="15dp"
             android:textColor="@color/editprofile"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/divider_address"
             tools:text="Vehicle Type: Regular" />
@@ -121,7 +121,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
             android:textColor="@color/editprofile"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tv_vehicle_type"
@@ -176,7 +176,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="20px"
                         android:layout_marginEnd="5dp"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:maxLines="1"
                         android:singleLine="true"
                         android:text="@string/sample_address"
@@ -193,7 +193,7 @@
                         android:layout_marginTop="10px"
                         android:layout_alignParentStart="true"
                         android:gravity="start"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:maxLines="1"
                         android:singleLine="true"
                         android:text="@string/_15_aug_2016_05_30pm_8_5_km"
@@ -215,7 +215,7 @@
                         android:text="@string/or"
                         android:textColor="@color/editprofile"
                         android:textSize="@dimen/_12sdp"
-                        android:fontFamily="@font/ubermovetextregular" />
+                        android:fontFamily="@font/poppins_regular" />
 
                 </RelativeLayout>
 
@@ -244,7 +244,7 @@
                         android:visibility="visible"
                         android:textColor="@color/text_color"
                         android:textSize="14dp"
-                        android:fontFamily="@font/ubermovetextbold" />
+                        android:fontFamily="@font/poppins_bold" />
 
 
 

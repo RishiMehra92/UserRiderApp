@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:layoutDirection="locale"
                 android:padding="2dp"
                 android:paddingStart="@dimen/_20sdp"
@@ -93,7 +93,7 @@
                         android:layout_centerVertical="true"
                         android:textColorHint="@color/grey_dark"
                         android:textCursorDrawable="@drawable/cursor_black"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:textColor="@color/black" />
 
                 <ImageView
@@ -117,7 +117,7 @@
                 android:layout_marginStart="@dimen/_25sdp"
                 android:layout_marginTop="@dimen/_10sdp"
                 android:layout_marginEnd="@dimen/_25sdp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:layoutDirection="locale"
                 android:text="@string/apply_code"
                 android:textColor="@color/red"
@@ -136,7 +136,7 @@
                 android:layout_marginBottom="@dimen/_20sdp"
                 android:background="@drawable/button_capsule"
                 android:clickable="true"
-                android:fontFamily="@font/ubermovetextsemibold"
+                android:fontFamily="@font/poppins_semibold"
                 android:gravity="center"
 
                 android:layoutDirection="locale"
@@ -159,7 +159,7 @@
                 android:layout_marginBottom="@dimen/_20sdp"
                 android:background="@drawable/button_light_capsule"
                 android:clickable="true"
-                android:fontFamily="@font/ubermovetextsemibold"
+                android:fontFamily="@font/poppins_semibold"
                 android:gravity="center"
 
                 android:layoutDirection="locale"

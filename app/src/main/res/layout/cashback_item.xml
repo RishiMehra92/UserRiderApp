@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:textColor="@color/black"
             android:layout_weight="1"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
             android:text="Maximum Promo">
 
         </TextView>
@@ -35,7 +35,7 @@
             android:textColor="@color/black"
             android:layout_weight="1"
             android:gravity="end"
-            android:fontFamily="@font/ubermovetextmedium"
+            android:fontFamily="@font/poppins_medium"
 
             android:text="Maximum Promo">
 

@@ -26,6 +26,7 @@ import android.widget.Toast;
 
 import com.google.gson.Gson;
 import com.inride.client.activity.SessionExpiredActivity;
+import com.inride.client.presentation.account.editaccount.EditAccountActivityNew;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
 
@@ -230,14 +231,14 @@ public class AccountActivity extends BaseActivity {
 
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(AccountActivity.this, EditAccountActivity.class));
+                startActivity(new Intent(AccountActivity.this, EditAccountActivityNew.class));
                 overridePendingTransition(R.anim.right_in, R.anim.right_out);
             }
         }); rr_proEdit.setOnClickListener(new View.OnClickListener() {
 
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(AccountActivity.this, EditAccountActivity.class));
+                startActivity(new Intent(AccountActivity.this, EditAccountActivityNew.class));
                 overridePendingTransition(R.anim.right_in, R.anim.right_out);
             }
         });

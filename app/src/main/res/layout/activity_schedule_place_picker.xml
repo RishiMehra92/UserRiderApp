@@ -184,7 +184,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_toStartOf="@+id/img_searchIC"
-               android:fontFamily="@font/ubermovetextbold"
+               android:fontFamily="@font/poppins_bold"
                 tools:text="Bee is not available in this region"
                 android:textColor="@color/blackupdated"
 
@@ -219,7 +219,7 @@
                 android:textSize="12dp"
                 android:textStyle="bold"
                 android:layout_marginBottom="5dp"
-             android:fontFamily="@font/ubermovetextbold"
+             android:fontFamily="@font/poppins_bold"
                 tools:text="@string/confirm_destination"
                 />
         </LinearLayout>
@@ -275,7 +275,7 @@
                     android:textAllCaps="false"
                     android:textColor="@color/black"
                     android:textSize="@dimen/_12sdp"
-                   android:fontFamily="@font/ubermovetextbold" />
+                   android:fontFamily="@font/poppins_bold" />
             </RelativeLayout>
             <TextView
         android:layoutDirection="locale"

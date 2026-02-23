@@ -30,7 +30,7 @@
             android:text="Payment"
             android:textColor="#000000"
             android:textSize="18dp"
-          android:fontFamily="@font/ubermovetextbold" />
+          android:fontFamily="@font/poppins_bold" />
 
         <ImageView
             android:id="@+id/imageViewBack"

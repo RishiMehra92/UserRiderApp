@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:paddingEnd="12dp"
-            android:fontFamily="@font/ubermovetextregular"
+            android:fontFamily="@font/poppins_regular"
             android:layout_marginStart="@dimen/_12sdp"
             android:paddingTop="7dp"
             android:paddingBottom="7dp"

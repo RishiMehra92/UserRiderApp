@@ -44,7 +44,7 @@
             android:textAllCaps="true"
             android:textColor="@color/text_color"
             android:textSize="@dimen/_14sdp"
-            android:fontFamily="@font/ubermovetextregular"
+            android:fontFamily="@font/poppins_regular"
             />
 
         <TextView
@@ -64,7 +64,7 @@
             android:text="@string/reset"
             android:textColor="@color/white"
             android:textSize="14dp"
-          android:fontFamily="@font/ubermovetextregular"
+          android:fontFamily="@font/poppins_regular"
 
             />
 
@@ -99,7 +99,7 @@
                 android:textColor="@color/text_color_hint"
                 android:textSize="@dimen/_12sdp"
                 android:visibility="visible"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 />
 
             <LinearLayout
@@ -132,7 +132,7 @@
                         android:textColor="@color/text_color_selector"
                         android:textSize="@dimen/_12sdp"
                         android:visibility="visible"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         />
 
 
@@ -175,7 +175,7 @@
                         android:textColor="@color/text_color_selector"
                         android:textSize="@dimen/_12sdp"
                         android:visibility="visible"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         />
 
 
@@ -217,7 +217,7 @@
                         android:textColor="@color/text_color_selector"
                         android:textSize="@dimen/_12sdp"
                         android:visibility="visible"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         />
 
 
@@ -259,7 +259,7 @@
                         android:textColor="@color/text_color_selector"
                         android:textSize="@dimen/_12sdp"
                         android:visibility="visible"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         />
 
 
@@ -296,7 +296,7 @@
                         android:layout_marginTop="@dimen/_10sdp"
                         android:layout_marginBottom="@dimen/_10sdp"
                         android:layout_toEndOf="@+id/ivDeliveryCustomerRadio"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         android:gravity="center_vertical"
                         android:text="New"
                         android:textColor="@color/text_color_selector"
@@ -344,7 +344,7 @@
                         android:textColor="@color/text_color_selector"
                         android:textSize="@dimen/_12sdp"
                         android:visibility="visible"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         />
 
 
@@ -388,7 +388,7 @@
                         android:textColor="@color/text_color_selector"
                         android:textSize="@dimen/_12sdp"
                         android:visibility="visible"
-                        android:fontFamily="@font/ubermovetextregular"
+                        android:fontFamily="@font/poppins_regular"
                         />
 
 

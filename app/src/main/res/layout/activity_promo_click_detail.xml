@@ -92,7 +92,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/_12sdp"
-                                android:fontFamily="@font/ubermovetextbold"
+                                android:fontFamily="@font/poppins_bold"
                                 android:text="hello shubham"
                                 android:textColor="@color/black"
                                 android:layout_gravity="center"
@@ -106,7 +106,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/_8sdp"
-                                android:fontFamily="@font/ubermovetextmedium"
+                                android:fontFamily="@font/poppins_medium"
                                 android:text="20-40 cashbask"
                                 android:textColor="@color/black"
                                 android:textSize="@dimen/_12sdp">
@@ -145,7 +145,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/_8sdp"
-                                android:fontFamily="@font/ubermovetextmedium"
+                                android:fontFamily="@font/poppins_medium"
                                 android:layout_gravity="start"
                                 android:textColor="@color/black"/>
 
@@ -173,7 +173,7 @@
             android:clickable="true"
             android:layout_marginBottom="10dp"
             android:background="@drawable/button_capsule"
-            android:fontFamily="@font/ubermovetextbold"
+            android:fontFamily="@font/poppins_bold"
             android:gravity="center"
             android:padding="@dimen/_8sdp"
             android:text="@string/ok"

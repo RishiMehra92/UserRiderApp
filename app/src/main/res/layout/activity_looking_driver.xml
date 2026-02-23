@@ -153,7 +153,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="@dimen/_3sdp"
-                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:fontFamily="@font/poppins_bold"
                                     android:text="@string/driver_name"
                                     android:textColor="@color/greyText"
                                     android:textSize="@dimen/_9sdp">
@@ -184,7 +184,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="@dimen/_3sdp"
-                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:fontFamily="@font/poppins_bold"
                                     android:text="@string/cancel_request"
                                     android:textColor="@color/theme_red_color"
                                     android:textSize="@dimen/_10sdp">
@@ -238,7 +238,7 @@
                                     android:layout_below="@+id/vvBaseLine"
                                     android:layout_marginEnd="@dimen/_18sdp"
                                     android:layout_marginStart="@dimen/_8sdp"
-                                    android:fontFamily="@font/ubermovetextbold"
+                                    android:fontFamily="@font/poppins_bold"
                                     android:gravity="center_vertical"
                                     android:hint="@string/drop_location"
                                     android:singleLine="true"

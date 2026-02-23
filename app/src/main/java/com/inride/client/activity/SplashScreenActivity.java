@@ -123,6 +123,7 @@ import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.location.SingleShotLocationProvider;
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -473,7 +474,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             @Override
             public void onClick(View view) {
                 dialog.dismiss();
-                Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                Intent i = new Intent(mContext, ChooseLoginActivityNew.class);
                 startActivity(i);
                 finish();
                 overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -600,7 +601,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             if (Preferences.get(mContext, Preferences.ACCESS_TOKEN).equals("")) {
                 if (location.longitude != 0.0) {
                     new Handler().postDelayed(() -> {
-                        Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                        Intent i = new Intent(mContext, ChooseLoginActivityNew.class);
                         startActivity(i);
                         finish();
                         overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -1015,7 +1016,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                     @Override
                     public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
                         t.printStackTrace();
-                       /* Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                       /* Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                         intent.putExtra("no_anim", "yes");
                         mContext.startActivity(intent);
                         finish();*/
@@ -1081,7 +1082,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                     }
                 });
             } catch (Exception e) {
-                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                 intent.putExtra("no_anim", "yes");
                 mContext.startActivity(intent);
                 finish();
@@ -1172,7 +1173,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
 
         }else if(from.equalsIgnoreCase("2")){
-            Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
             intent.putExtra("no_anim", "yes");
             mContext.startActivity(intent);
             finish();
@@ -1320,7 +1321,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                         public void onClick(DialogInterface dialog, int which) {
                             try {
                                 dialog.dismiss();
-                                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                                Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                                 intent.putExtra("no_anim", "yes");
                                 mContext.startActivity(intent);
                                 finish();
@@ -1361,7 +1362,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             new Handler().postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                    Intent i = new Intent(mContext, ChooseLoginActivityNew.class);
                     startActivity(i);
                     finish();
                     overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -1382,7 +1383,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                             if(Preferences.get(mContext,Preferences.KEY_IP_ADDRESS).equalsIgnoreCase("")){
                                 getIpAddress(true);
                             }else{
-                                Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                                Intent i = new Intent(mContext, ChooseLoginActivityNew.class);
                                 startActivity(i);
                                 finish();
                                 overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -1454,7 +1455,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             if(Preferences.get(mContext,Preferences.ACCESS_TOKEN).equals("")){
                 if (location.getLongitude() != 0.0) {
                     new Handler().postDelayed(() -> {
-                        Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                        Intent i = new Intent(mContext, ChooseLoginActivityNew.class);
                         startActivity(i);
                         finish();
                         overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -1497,7 +1498,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                 new Handler().postDelayed(new Runnable() {
                                     @Override
                                     public void run() {
-                                        Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                                        Intent i = new Intent(mContext, ChooseLoginActivityNew.class);
                                         startActivity(i);
                                         finish();
                                         overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -1514,7 +1515,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                             new Handler().postDelayed(new Runnable() {
                                 @Override
                                 public void run() {
-                                    Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                                    Intent i = new Intent(mContext, ChooseLoginActivityNew.class);
                                     startActivity(i);
                                     finish();
                                     overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -1529,7 +1530,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                     new Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            Intent i = new Intent(mContext, ChooseLoginActivity.class);
+                            Intent i = new Intent(mContext, ChooseLoginActivityNew.class);
                             startActivity(i);
                             finish();
                             overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -1586,7 +1587,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
                 notificationIntent = new Intent();
             } else{
-                notificationIntent = new Intent(context, ChooseLoginActivity.class);
+                notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
             }
             notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);

@@ -20,7 +20,7 @@
         android:textStyle="bold"
         android:gravity="center"
         android:textDirection="locale"
-        android:fontFamily="@font/ubermovetextbold"
+        android:fontFamily="@font/poppins_bold"
         android:text="@string/new_destination_fare"/>
 
 
@@ -76,7 +76,7 @@
                 android:id="@+id/tvPickup2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:maxLines="1"
                 android:gravity="start"
                 android:layout_gravity="start"
@@ -91,7 +91,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/textPickupTime"
-                android:layout_marginTop="@dimen/_30sdp"                                android:fontFamily="@font/ubermovetextmedium"
+                android:layout_marginTop="@dimen/_30sdp"                                android:fontFamily="@font/poppins_medium"
                 android:maxLines="1"
                 android:gravity="start"
                 android:layout_gravity="start"
@@ -137,7 +137,7 @@
             android:layoutDirection="locale"
             android:textDirection="locale"
             android:layout_marginStart="@dimen/_10sdp"
-            android:fontFamily="@font/ubermovetextsemibold"
+            android:fontFamily="@font/poppins_semibold"
             android:textColor="@color/black">
 
         </TextView>
@@ -145,7 +145,7 @@
         <TextView
             android:id="@+id/tvOldFare"
             android:layout_width="wrap_content"
-            android:fontFamily="@font/ubermovetextsemibold"
+            android:fontFamily="@font/poppins_semibold"
             android:textColor="@color/black"
             android:textSize="@dimen/_15sdp"
             android:layoutDirection="locale"
@@ -190,7 +190,7 @@
             android:layoutDirection="locale"
             android:textDirection="locale"
             android:layout_marginStart="@dimen/_10sdp"
-            android:fontFamily="@font/ubermovetextsemibold"
+            android:fontFamily="@font/poppins_semibold"
             android:textColor="@color/black">
 
         </TextView>
@@ -198,7 +198,7 @@
         <TextView
             android:id="@+id/tvNewFare"
             android:layout_width="wrap_content"
-            android:fontFamily="@font/ubermovetextsemibold"
+            android:fontFamily="@font/poppins_semibold"
             android:textColor="@color/black"
             android:textSize="@dimen/_15sdp"
             android:layoutDirection="locale"
@@ -259,7 +259,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/capsule_white"
                 android:gravity="center"
-                android:fontFamily="@font/ubermovetextsemibold"
+                android:fontFamily="@font/poppins_semibold"
                 android:textColor="@color/black"
                 android:textSize="18dp"
                 android:id="@+id/btnBack"/>
@@ -281,7 +281,7 @@
                     android:gravity="center"
                     android:textSize="18dp"
                     android:textColor="@color/white"
-                    android:fontFamily="@font/ubermovetextsemibold"
+                    android:fontFamily="@font/poppins_semibold"
                     android:id="@+id/btnConfirm"/>
 
                 <ProgressBar

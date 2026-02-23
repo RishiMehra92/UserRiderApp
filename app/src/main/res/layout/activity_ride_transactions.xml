@@ -57,7 +57,7 @@
                         android:gravity="center"
                         android:singleLine="true"
                         android:text="@string/recent_ride"
-                        android:fontFamily="@font/ubermovetextbold"
+                        android:fontFamily="@font/poppins_bold"
                         android:textColor="@color/mylocationcolor"
                         android:textSize="@dimen/_14sdp"
                         android:visibility="visible" />
@@ -86,7 +86,7 @@
                         android:layout_height="match_parent"
                         android:gravity="center"
                         android:singleLine="true"
-                        android:fontFamily="@font/ubermovetextbold"
+                        android:fontFamily="@font/poppins_bold"
                         android:text="@string/schedule_rides"
                         android:textColor="@color/mylocationcolor"
                         android:textSize="@dimen/_14sdp"

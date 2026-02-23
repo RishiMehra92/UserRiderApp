@@ -47,11 +47,11 @@ import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.activity.ChooseLoginActivity;
-import com.inride.client.activity.HomeActivity;
+ import com.inride.client.activity.HomeActivity;
 import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.mydialog.DialogPopup;
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -674,7 +674,7 @@ public class SignupEmailActivity extends BaseActivity {
                             somethingWentWrongDialog();
                         }
                         else {
-                            Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                             intent.putExtra("no_anim", "yes");
                             mContext.startActivity(intent);
                             finish();
@@ -684,7 +684,7 @@ public class SignupEmailActivity extends BaseActivity {
                     @Override
                     public void onFailure(Call<VerifyOTPResponse> call, Throwable t) {
                         t.printStackTrace();
-                        Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                        Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                         intent.putExtra("no_anim", "yes");
                         mContext.startActivity(intent);
                         finish();
@@ -692,7 +692,7 @@ public class SignupEmailActivity extends BaseActivity {
                     }
                 });
             } catch (Exception e) {
-                Intent intent = new Intent(mContext, ChooseLoginActivity.class);
+                Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                 intent.putExtra("no_anim", "yes");
                 mContext.startActivity(intent);
                 finish();

@@ -53,7 +53,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:fontFamily="@font/ubermovetextbold"
+                android:fontFamily="@font/poppins_bold"
                 android:layoutDirection="locale"
                 android:maxLines="1"
                 android:singleLine="true"
@@ -70,7 +70,7 @@
                 android:layout_height="wrap_content"
                 android:layout_below="@+id/txt_issue"
                 android:layout_marginTop="15dp"
-                android:fontFamily="@font/ubermovetextregular"
+                android:fontFamily="@font/poppins_regular"
                 android:text="@string/issue_info"
                 android:textColor="@color/editprofile"
                 android:textSize="@dimen/_15sdp" />

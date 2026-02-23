@@ -193,8 +193,7 @@ import com.inride.client.common.ZoomIcon;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.location.IBaseLocationListener;
-
-import com.inride.client.locationservuce.ForegroundLocationService;
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
@@ -4761,7 +4760,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
                 notificationIntent = new Intent();
             } else{
-                notificationIntent = new Intent(context, ChooseLoginActivity.class);
+                notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
             }
             notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
@@ -7421,7 +7420,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         textView.setText(textToWrite);
 
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         textView.setTypeface(typeface);
         textView.setPadding(0,5,0,0);
         final Rect boundsText = new Rect();
@@ -7519,7 +7518,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         String textToWrite = text==null?"--":text;
         textView.setText(textToWrite);
         textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
-        Typeface typeface = ResourcesCompat.getFont(context, R.font.ubermovetextsemibold);
+        Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         //textView.setGravity(Gravity.CENTER | Gravity.CENTER);
         textView.setTypeface(typeface);
         final Rect boundsText = new Rect();
@@ -8057,7 +8056,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         else if(response.body().getFlag()==101 || response.body().getFlag()==401){
                             cancelFindDriverETATime();
                             Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+                            Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
                             intent.putExtra("no_anim", "yes");
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8384,7 +8383,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 tvError.setText(jObj.getString("message"));
                             }else  if(jObj.getInt("flag") == 101 || jObj.getInt("flag") == 401){
                                 Toast.makeText(mContext, "Session expired", Toast.LENGTH_SHORT).show();
-                                Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+                                Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                                 intent.putExtra("no_anim", "yes");
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8781,7 +8780,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         else if(mDataResponse.getFlag()==101 || mDataResponse.getFlag()==401){
             cancelFindDriverETATime();
             Toast.makeText(mContext, mDataResponse.getError(), Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(mContext,ChooseLoginActivity.class);
+            Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
             intent.putExtra("no_anim", "yes");
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
