@@ -86,7 +86,7 @@
 
     <color name="feed_grey_background_light">#f7f7f7</color>
     <color name="grey_alpha_66">#44666666</color>
-    <color name="blue_new">#5B68F6</color>
+    <color name="blue_new">#1E2046</color>
     <color name="blue_new_disable">#6D5BDD</color>
 
     <color name="grey_text_driver">#7f7f7f</color>
@@ -109,8 +109,9 @@
     <color name="red_new">#E00000</color>
     <color name="green_bar">#32bb78</color>
 <!--    <color name="pink_new">#FD15B3</color>-->
-    <color name="pink_new">#1E2046</color>
-    <color name="light_pink_new">#6F71C3</color>
+    <color name="dark_blue">#1E2046</color>
+    <color name="border_grey">#F3F4F6</color>
+    <color name="light_blue">#6F71C3</color>
     <color name="grey_new">#F9FAFB</color>
     <color name="enter_code">#A9ABB9</color>
     <color name="colorAccent">#454545</color>

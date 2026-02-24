@@ -19,20 +19,40 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-
+        <EditText
+            android:id="@+id/searchEt"
+            android:layout_width="match_parent"
+            android:layout_height="45dp"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:background="@drawable/bg_edittext_border_color"
+            android:ellipsize="end"
+            android:fontFamily="@font/poppins_regular"
+            android:hint="@string/search"
+            android:maxLength="30"
+            android:maxLines="1"
+            android:paddingStart="15dp"
+            android:paddingEnd="15dp"
+            android:singleLine="true"
+            android:textColor="@color/black"
+            android:textColorHint="@color/enter_code"
+            android:textSize="@dimen/_14sdp"
+            android:layoutDirection="locale"
+            android:textDirection="anyRtl" />
 
         <RelativeLayout
             android:id="@+id/rlNewPhoneNumber"
             android:layout_width="match_parent"
             android:layout_height="50dp"
+            android:layout_below="@+id/searchEt"
             android:layout_marginTop="@dimen/_10sdp"
             android:visibility="visible">
 
-
-            <TextView
+            <Button
+                android:id="@+id/newPhoneNumberBtn"
+                style="?android:attr/borderlessButtonStyle"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:gravity="center_vertical"
+                android:gravity="center_vertical|start"
                 android:fontFamily="@font/poppins_semibold"
                 android:maxLength="30"
                 android:maxLines="1"
@@ -43,11 +63,10 @@
                 android:textColor="@color/blue_new"
                 android:layoutDirection="locale"
                 android:textDirection="anyRtl"
+                android:textAllCaps="false"
                 android:textSize="@dimen/_14sdp"/>
 
         </RelativeLayout>
-
-
 
         <TextView
             android:id="@+id/contactTxt"
@@ -66,7 +85,7 @@
             android:visibility="visible" />
 
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recycler_view"
+            android:id="@+id/contactsRecyclerView"
             android:layout_below="@+id/contactTxt"
             android:layout_marginTop="10dp"
             android:layout_width="match_parent"

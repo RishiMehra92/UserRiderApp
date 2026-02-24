@@ -14,7 +14,7 @@
     </style>
 
     <style name="progressBarBlue" parent="@style/Theme.AppCompat">
-        <item name="colorAccent">@color/pink_new</item>
+        <item name="colorAccent">@color/dark_blue</item>
     </style>
     <style name="progressBarWhite" parent="@style/Theme.AppCompat">
         <item name="colorAccent">@color/white</item>
@@ -29,15 +29,15 @@
 
 
     <style name="EditTextThemeOverlay" parent="ThemeOverlay.AppCompat">
-        <item name="colorAccent">@color/pink_new</item>
-        <item name="colorControlNormal">@color/pink_new</item>
-        <item name="colorOnSurface">@color/pink_new</item>
+        <item name="colorAccent">@color/dark_blue</item>
+        <item name="colorControlNormal">@color/dark_blue</item>
+        <item name="colorOnSurface">@color/dark_blue</item>
     </style>
 
     <style name="MyAlertDialogTheme" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="colorAccent">@color/pink_new</item>
-        <item name="android:colorBackground">@color/pink_new</item>
-        <item name="android:windowBackground">@color/pink_new</item>
+        <item name="colorAccent">@color/dark_blue</item>
+        <item name="android:colorBackground">@color/dark_blue</item>
+        <item name="android:windowBackground">@color/dark_blue</item>
     </style>
 
     <style name="SheetDialog" parent="Theme.Design.Light.BottomSheetDialog">
@@ -54,8 +54,8 @@
 
 
     <style name="AppCompatAlertDialogStyle" parent="Theme.AppCompat.Light.Dialog.Alert">
-        <item name="colorAccent">@color/pink_new</item>
-        <item name="android:textColorPrimary">@color/pink_new</item>
+        <item name="colorAccent">@color/dark_blue</item>
+        <item name="android:textColorPrimary">@color/dark_blue</item>
         <item name="android:background">@color/feed_grey_background_light</item>
     </style>
 

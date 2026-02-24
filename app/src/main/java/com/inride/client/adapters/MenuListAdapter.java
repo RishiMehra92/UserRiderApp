@@ -55,25 +55,25 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
         final SideMenu menuList = userData.get(position);
         holder.tvMenuTitle.setText(menuList.getName());
         if(menuList.getTag().equals("offers")){
-            holder.imgIcon.setImageResource(R.drawable.nav_offer);
+            holder.imgIcon.setImageResource(R.drawable.promotion_new);
             if(Preferences.getInt(context,Preferences.IS_NEW_PROMO)== 1){
                 holder.imgMenuTitleNew.setVisibility(View.VISIBLE);
             }else{
                 holder.imgMenuTitleNew.setVisibility(View.GONE);
             }
         }else if(menuList.getTag().equals("wallet")){
-            holder.imgIcon.setImageResource(R.drawable.ic_nav_wallet);
+            holder.imgIcon.setImageResource(R.drawable.payments_new);
         }else if(menuList.getTag().equals("history")){
-            holder.imgIcon.setImageResource(R.drawable.nav_ride);
+            holder.imgIcon.setImageResource(R.drawable.my_rides_new);
         }else if(menuList.getTag().equals("call_support")){
-            holder.imgIcon.setImageResource(R.drawable.ic_nav_support);
+            holder.imgIcon.setImageResource(R.drawable.support_new);
         }
         else if(menuList.getTag().equals("tickets")){
-            holder.imgIcon.setImageResource(R.drawable.nav_ticket);
+            holder.imgIcon.setImageResource(R.drawable.support_new);
         } else if(menuList.getTag().equals("tickets")){
-            holder.imgIcon.setImageResource(R.drawable.nav_ticket);
+            holder.imgIcon.setImageResource(R.drawable.support_new);
         }else if(menuList.getTag().equals("notifications")){
-            holder.imgIcon.setImageResource(R.drawable.menu_notification_ic);
+            holder.imgIcon.setImageResource(R.drawable.notification_new);
         }
 
         if(menuList.isNotificationShow()){

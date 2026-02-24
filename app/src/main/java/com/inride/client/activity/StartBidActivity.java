@@ -8,15 +8,12 @@ import static com.inride.client.fcm.NotificationConstant.KEY_FLAG;
 import static com.inride.client.fcm.NotificationConstant.KEY_MESSAGE;
 
 import android.app.Dialog;
-import android.app.Notification;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -25,7 +22,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.media.MediaPlayer;
 import android.net.ConnectivityManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -46,7 +42,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -83,7 +78,6 @@ import com.inride.client.Models.startbid.RideRequestDriverList;
 import com.inride.client.Models.verifyOTP.ActiveBid;
 import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
-import com.inride.client.Models.verifyOTP.SESSION_TEXT;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.R;
 import com.inride.client.Utils.ASSL;
@@ -93,7 +87,6 @@ import com.inride.client.Utils.Utils;
 import com.inride.client.adapters.DriverListAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
-import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.receiver.MyInternetReceiver;
@@ -1488,8 +1481,8 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
 
         }
         mapRipple.withNumberOfRipples(2);
-        mapRipple.withFillColor(getColor(R.color.light_pink_new));
-        mapRipple.withStrokeColor(getColor(R.color.light_pink_new));
+        mapRipple.withFillColor(getColor(R.color.light_blue));
+        mapRipple.withStrokeColor(getColor(R.color.light_blue));
         mapRipple.withStrokewidth(1);      // 10dp
         mapRipple.withDistance(500);      // 2000 metres radius
         mapRipple.withRippleDuration(8000);    //12000ms
@@ -1672,7 +1665,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                                 }
                                                 pathToDropLocationPolylineOptions = new PolylineOptions();
 
-                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                         .geodesic(true).zIndex(0);
 
                                                 pathToDropLocationPolylineOptions.width(10);
@@ -1766,7 +1759,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                                                     }
                                                                     pathToDropLocationPolylineOptions = new PolylineOptions();
 
-                                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                             .geodesic(true).zIndex(0);
 
                                                                     pathToDropLocationPolylineOptions.width(10);
@@ -1883,7 +1876,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                                                }
                                                                pathToDropLocationPolylineOptions = new PolylineOptions();
 
-                                                               pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                               pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                        .geodesic(true).zIndex(0);
 
                                                                pathToDropLocationPolylineOptions.width(10);

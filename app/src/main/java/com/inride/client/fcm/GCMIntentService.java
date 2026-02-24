@@ -50,7 +50,6 @@ import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
 import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.CallActivity;
-import com.inride.client.activity.CallTestActivity;
 import com.inride.client.activity.HomeActivity;
 import com.inride.client.activity.NotificationCenterActivity;
 import com.inride.client.activity.RatingScreenActivity;
@@ -59,8 +58,6 @@ import com.inride.client.activity.StartBidActivity;
 import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
-import com.inride.client.incomingcall.CallActionReceiver;
-import com.inride.client.incomingcall.IncomingConstants;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -771,7 +768,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 
 			 if (android.os.Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 				builder.setSmallIcon(GCMIntentService.NOTIFICATON_SMALL_ICON);
-				builder.setColor(context.getResources().getColor(R.color.pink_new));
+				builder.setColor(context.getResources().getColor(R.color.dark_blue));
 			} else {
 				builder.setSmallIcon(GCMIntentService.NOTIFICATON_SMALL_ICON);
 			}

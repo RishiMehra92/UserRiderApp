@@ -5,6 +5,7 @@ import com.inride.client.Models.verifyOTP.VerifyOTPResponse
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.FieldMap
 import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
@@ -179,6 +180,22 @@ interface ApiServiceNew {
     ): Response<JsonObject>
 
     // ─────────────────────────────────────────────────────────────
+    // Schedule endpoints
+    // ─────────────────────────────────────────────────────────────
+
+    @FormUrlEncoded
+    @POST("/v2/customer/find_a_driver")
+    suspend fun getFindADriver(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.responseModel.finddriver.FindADriverResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/customer/fetch_user_address")
+    suspend fun fetchUserAddressSchedule(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Models.FetchAddressModel>
+
+    // ─────────────────────────────────────────────────────────────
     // StartBidActivity endpoints
     // ─────────────────────────────────────────────────────────────
 
@@ -250,6 +267,128 @@ interface ApiServiceNew {
     @FormUrlEncoded
     @POST("/v8/customer/save_address")
     suspend fun addSavedLocation(
+        @FieldMap params: Map<String, String>
+    ): Response<JsonObject>
+
+    // ─────────────────────────────────────────────────────────────
+    // RideIssueSupport endpoints
+    // ─────────────────────────────────────────────────────────────
+
+    // ─────────────────────────── Ride History ──────────────────────────────
+
+    @POST("/v8/customer/rides/get_ride_history")
+    suspend fun getRecentRides(
+        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.Models.rideHistory.RideHistoryModel>
+
+    @POST("/v8/customer/rides/get_schedules_ride")
+    suspend fun upcomingRides(
+        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.RideHistory.UpcomingRideResponse>
+
+    @FormUrlEncoded
+    @POST("/remove_pickup_schedule")
+    suspend fun deleteScheduleRide(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.RideHistory.UpcomingRideResponse>
+
+    @POST("/v8/customer/support/getRideIssue")
+    suspend fun getRideIssue(
+        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.responseModel.rideissue.RideIssueListModel>
+
+    @POST("/v8/customer/rides/get_ride_history")
+    suspend fun getRideDetails(
+        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.Models.ridedetails.RideHistoryDetails>
+
+    // ─────────────────────────────────────────────────────────────
+    // Wallet endpoints
+    // ─────────────────────────────────────────────────────────────
+
+    @FormUrlEncoded
+    @POST("/get-card-list")
+    suspend fun getCardList(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Wallet.CardList>
+
+    @POST("/hyperpay/card/add")
+    suspend fun addCards(
+        @Body params: com.inride.client.Wallet.CardItem
+    ): Response<com.inride.client.Wallet.AddCardModel>
+
+    @POST("/hyperpay/card/update")
+    suspend fun deleteCardHyperpay(
+        @Body params: com.inride.client.Wallet.CardItemDelete
+    ): Response<com.inride.client.Wallet.model.StripeCardResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/customer/rides/update_payment_preference")
+    suspend fun updatePaymentPreference(
+        @FieldMap params: Map<String, String>
+    ): Response<JsonObject>
+
+    @FormUrlEncoded
+    @POST("/v8/payment/init")
+    suspend fun getTransactionID(
+        @FieldMap params: Map<String, String>
+    ): Response<JsonObject>
+
+    @FormUrlEncoded
+    @POST("/v8/payment/updated_payment")
+    suspend fun updatePayment(
+        @FieldMap params: Map<String, String>
+    ): Response<JsonObject>
+
+    @POST("/v8/customer/payment/get_transaction_history")
+    suspend fun getTransactionHistory(
+        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.Wallet.Transaction.Tmodel.TransactionModel>
+
+    @FormUrlEncoded
+    @POST("/get-amountList ")
+    suspend fun getAmountList(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Wallet.AmountModel.AmountListModel>
+
+    @POST("/hyperpay/payUsingCard")
+    suspend fun payCards(
+        @Body params: com.inride.client.Wallet.Fund.CardItemForPay
+    ): Response<com.inride.client.Wallet.AddCardModel>
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/check_user")
+    suspend fun checkUser(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Wallet.CheckUserM.UserCheckResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/send_money")
+    suspend fun sendMoney(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Wallet.CheckUserM.UserCheckResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/request_money")
+    suspend fun requestMoney(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Wallet.CheckUserM.UserCheckResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/payment/wallet/tnx_list")
+    suspend fun getTransactionList(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Wallet.TransactionModel.TranModel>
+
+    @FormUrlEncoded
+    @POST("/v8/payout/list")
+    suspend fun payoutListing(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Wallet.payoutlist.PayloutListResponse>
+
+    @FormUrlEncoded
+    @POST("/v8/payout/init")
+    suspend fun requestPayout(
         @FieldMap params: Map<String, String>
     ): Response<JsonObject>
 }

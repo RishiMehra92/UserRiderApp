@@ -57,7 +57,7 @@
                 android:textSize="@dimen/_12sdp"
                 android:layout_marginTop="@dimen/_3sdp"
                 android:fontFamily="@font/poppins_medium"
-                android:textColor="@color/pink_new"/>
+                android:textColor="@color/dark_blue"/>
         </LinearLayout>
 
     </LinearLayout>

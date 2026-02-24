@@ -555,6 +555,91 @@
             android:name=".NewSchedule.ScheduleConfirmRequestActivity"
             android:exported="false" />
         <activity
+            android:name=".presentation.schedule.ScheduleSearchPickupPlaceActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustPan|stateVisible" />
+        <activity
+            android:name=".presentation.schedule.ScheduleConfirmRequestActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.ridehistory.RideTransactionsActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.ridehistory.RideDetailActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.ridehistory.ScheduleRideDetailsActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Wallet New Activities -->
+        <activity
+            android:name=".presentation.wallet.WalletBalanceActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.RechargeWalletActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.SendCreditActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.WalletTransactionActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.TransferHistoryActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.PayActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.MoneyTransferSuccessActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AccessContactActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AddNotesActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity
+            android:name=".presentation.wallet.WebViewAddCardActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AddCardsActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AddDifferenceWalletActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.PayoutHistoryActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.RequestPayoutActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.AddFundsActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
             android:name=".activity.AddSavedPlaceActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
@@ -683,7 +768,7 @@
         <receiver android:name=".incomingcall.CallActionReceiver"></receiver>
 
         <service
-            android:name=".locationservuce.ForegroundLocationService"
+            android:name=".locationservice.ForegroundLocationService"
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="location" />

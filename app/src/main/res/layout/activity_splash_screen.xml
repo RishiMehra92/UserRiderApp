@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:layoutDirection="locale"
     android:id="@+id/imgSplash"
-    android:background="@color/pink_new"
+    android:background="@color/dark_blue"
 
 
     tools:context=".activity.SplashScreenActivity">

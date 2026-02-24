@@ -36,7 +36,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/pink_new"
+            android:textColor="@color/dark_blue"
             android:textSize="@dimen/_16sdp"
             android:layout_marginTop="@dimen/_10sdp"
             android:fontFamily="@font/poppins_semibold"
@@ -56,7 +56,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/pink_new"
+                android:textColor="@color/dark_blue"
                 android:textSize="@dimen/_14sdp"
                 android:layout_marginBottom="@dimen/_15sdp"
                 android:fontFamily="@font/poppins_regular"
@@ -124,7 +124,7 @@
                 android:id="@+id/tvTimer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/pink_new"
+                android:textColor="@color/dark_blue"
                 android:textSize="@dimen/_14sdp"
                 android:layout_marginBottom="@dimen/_15sdp"
                 android:fontFamily="@font/poppins_regular"

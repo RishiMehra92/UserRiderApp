@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
     android:layoutDirection="locale"
-    android:fitsSystemWindows="true">
+    android:fitsSystemWindows="true"
+    android:fillViewport="true">
 
-    <!-- ─── 1. Title (TOP) ─── -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingBottom="@dimen/_20sdp">
+
 
     <TextView
         android:id="@+id/tvSetUpProfile"
@@ -17,13 +22,12 @@
         android:layout_marginTop="@dimen/_20sdp"
         android:fontFamily="@font/poppins_bold"
         android:layoutDirection="locale"
-        android:textColor="@color/black"
+        android:textColor="@color/dark_blue"
         android:textSize="@dimen/_18sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- ─── 2. Shimmer placeholder while loading ─── -->
 
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/shimmerImage"
@@ -47,7 +51,6 @@
 
     </com.facebook.shimmer.ShimmerFrameLayout>
 
-    <!-- ─── 2. Banner ViewFlipper (rounded corners) ─── -->
 
     <androidx.cardview.widget.CardView
         android:id="@+id/bannerCard"
@@ -75,7 +78,6 @@
 
     </androidx.cardview.widget.CardView>
 
-    <!-- ─── 2. Fallback static image (shown if no banners) ─── -->
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/rr_image_setup"
@@ -106,7 +108,6 @@
             android:visibility="gone" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- ─── Barrier below image section ─── -->
 
     <androidx.constraintlayout.widget.Barrier
         android:id="@+id/imageBarrier"
@@ -115,7 +116,6 @@
         app:barrierDirection="bottom"
         app:constraint_referenced_ids="shimmerImage,bannerCard,rr_image_setup" />
 
-    <!-- ─── 3. Subtitle (below banner) ─── -->
 
     <TextView
         android:id="@+id/tvComfort"
@@ -127,28 +127,26 @@
         android:fontFamily="@font/poppins_medium"
         android:gravity="center"
         android:layoutDirection="locale"
-        android:textColor="@color/greyText"
+        android:textColor="@color/dark_blue"
         android:textSize="@dimen/_13sdp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/imageBarrier" />
 
-    <!-- ─── 4. "Continue with Phone number" header ─── -->
 
     <TextView
         android:id="@+id/tvPhoneHeader"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/_20sdp"
-        android:layout_marginTop="@dimen/_22sdp"
+        android:layout_marginTop="@dimen/_30sdp"
         android:fontFamily="@font/poppins_bold"
         android:text="Continue with Phone number"
-        android:textColor="@color/black"
+        android:textColor="@color/dark_blue"
         android:textSize="@dimen/_14sdp"
+        android:textAlignment="center"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/tvComfort" />
 
-    <!-- ─── 5. Phone number button (navigates to LoginMobile) ─── -->
     <RelativeLayout
         android:id="@+id/rlPhone"
         android:layoutDirection="locale"
@@ -157,7 +155,7 @@
         android:layout_marginTop="@dimen/_8sdp"
         android:layout_marginStart="@dimen/_20sdp"
         android:layout_marginEnd="@dimen/_20sdp"
-        android:background="@drawable/bg_edittext_border_color"
+        android:background="@drawable/bg_edittext_border_grey"
         app:layout_constraintTop_toBottomOf="@+id/tvPhoneHeader"
         android:tag="@string/dont_touch_me">
 
@@ -189,7 +187,7 @@
                 android:layout_height="match_parent"
                 android:drawableStart="@drawable/ic_arrow_down_countrycode"
                 android:drawablePadding="@dimen/_8sdp"
-                android:textSize="@dimen/_18sdp"
+                android:textSize="@dimen/_14sdp"
                 android:fontFamily="@font/poppins_regular"
                 android:gravity="center"
                 android:paddingStart="@dimen/_8sdp"
@@ -211,15 +209,16 @@
             android:inputType="phone"
             android:maxLength="14"
             android:maxLines="1"
+            android:hint="Phone Number"
             android:textAlignment="viewStart"
             android:layoutDirection="locale"
             android:textDirection="anyRtl"
             android:paddingStart="35dp"
             android:paddingEnd="10dp"
             android:textColor="@color/black"
-            android:textColorHint="@color/grey_black_light"
+            android:textColorHint="@color/greyText"
             android:textCursorDrawable="@drawable/cursor_black"
-            android:textSize="@dimen/_18sdp"/>
+            android:textSize="@dimen/_14sdp"/>
 
         <ImageView
             android:id="@+id/iv_cancel"
@@ -258,7 +257,6 @@
         android:textSize="@dimen/_14sdp"
         app:layout_constraintTop_toBottomOf="@+id/tvPhoneHeader" />
 
-    <!-- ─── 6. OR Divider ─── -->
 
     <View
         android:id="@+id/dividerLeft"
@@ -266,7 +264,6 @@
         android:layout_height="1dp"
         android:layout_marginStart="@dimen/_25sdp"
         android:layout_marginEnd="@dimen/_10sdp"
-        android:layout_marginTop="@dimen/_10sdp"
         android:alpha="0.3"
         android:background="@color/greyText"
         app:layout_constraintBottom_toBottomOf="@+id/tvOrDivider"
@@ -300,9 +297,8 @@
         app:layout_constraintStart_toEndOf="@+id/tvOrDivider"
         app:layout_constraintTop_toTopOf="@+id/tvOrDivider" />
 
-    <!-- ─── 7. Continue with Google button ─── -->
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/btnGoogleSignIn"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_45sdp"
@@ -312,26 +308,32 @@
         android:background="@drawable/bg_edittext_border_color"
         android:clickable="true"
         android:focusable="true"
-        android:gravity="center"
-        android:orientation="horizontal"
         app:layout_constraintTop_toBottomOf="@+id/tvOrDivider">
 
-        <ImageView
+         <ImageView
+            android:id="@+id/ivGoogle"
             android:layout_width="@dimen/_20sdp"
             android:layout_height="@dimen/_20sdp"
-            android:layout_marginEnd="@dimen/_8sdp"
-            android:src="@drawable/google_login" />
+            android:layout_marginStart="@dimen/_16sdp"
+            android:src="@drawable/google_login"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
-        <TextView
+         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="@font/poppins_medium"
             android:text="Continue with Google"
-            android:textColor="@color/black"
-            android:textSize="@dimen/_14sdp" />
-    </LinearLayout>
+            android:textColor="@color/dark_blue"
+            android:textSize="@dimen/_14sdp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- ─── 8. Terms & Conditions ─── -->
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     <LinearLayout
         android:id="@+id/linearLayout"
@@ -381,4 +383,6 @@
             android:visibility="gone" />
     </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</ScrollView>

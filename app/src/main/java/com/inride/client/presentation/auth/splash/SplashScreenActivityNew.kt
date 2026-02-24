@@ -122,7 +122,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
         if (!MyApplication.getInstance().isOnline) {
             handler.postDelayed({
                 startActivity(Intent(this, NoInternetActivity::class.java))
-            }, 1500)
+            }, 500)
             return
         }
 
@@ -388,7 +388,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
                 startActivity(Intent(this, ChooseLoginActivityNew::class.java))
                 finish()
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
-            }, 3000)
+            }, 800)
             return
         }
 
@@ -408,7 +408,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
                                 finish()
                                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
                             }
-                        }, 3000)
+                        }, 800)
                     } else {
                         Toast.makeText(this, "Unable to fetch your location", Toast.LENGTH_SHORT).show()
                     }
@@ -613,7 +613,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
                         finishAffinity()
                     } else {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
-                        handler.postDelayed({ redirectToHome("1") }, 1000)
+                        redirectToHome("1")
                     }
                 }
             }
@@ -640,7 +640,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
 
             else -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
-                handler.postDelayed({ redirectToHome("1") }, 1000)
+                redirectToHome("1")
             }
         }
     }
@@ -705,11 +705,9 @@ class SplashScreenActivityNew : AppCompatActivity() {
 
     private fun redirectToHome(from: String) {
         if (from == "1") {
-            handler.postDelayed({
-                startActivity(Intent(this, HomeActivity::class.java))
-                finishAffinity()
-                overridePendingTransition(R.anim.left_in, R.anim.left_out)
-            }, 2000)
+            startActivity(Intent(this, HomeActivity::class.java))
+            finishAffinity()
+            overridePendingTransition(R.anim.left_in, R.anim.left_out)
         } else {
             val intent = Intent(this, ChooseLoginActivityNew::class.java)
             intent.putExtra("no_anim", "yes")
@@ -845,11 +843,9 @@ class SplashScreenActivityNew : AppCompatActivity() {
                     if (response.body()?.status == "success") {
                         Preferences.save(this@SplashScreenActivityNew, Preferences.KEY_IP_ADDRESS, response.body()!!.query)
                         if (isMoveToNextScreen) {
-                            handler.postDelayed({
-                                startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-                                finish()
-                                overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                            }, 3000)
+                            startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
+                            finish()
+                            overridePendingTransition(R.anim.left_in, R.anim.left_out)
                         }
                     }
                 }
@@ -859,22 +855,18 @@ class SplashScreenActivityNew : AppCompatActivity() {
                     t: Throwable
                 ) {
                     if (isMoveToNextScreen) {
-                        handler.postDelayed({
-                            startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-                            finish()
-                            overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                        }, 3000)
+                        startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
+                        finish()
+                        overridePendingTransition(R.anim.left_in, R.anim.left_out)
                     }
                     t.printStackTrace()
                 }
             })
         } catch (e: Exception) {
             if (isMoveToNextScreen) {
-                handler.postDelayed({
-                    startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-                    finish()
-                    overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                }, 3000)
+                startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
+                finish()
+                overridePendingTransition(R.anim.left_in, R.anim.left_out)
             }
             e.printStackTrace()
         }

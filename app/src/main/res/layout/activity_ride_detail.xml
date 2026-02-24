@@ -372,7 +372,7 @@
                                     android:paddingTop="@dimen/_13sdp"
                                     android:paddingBottom="@dimen/_13sdp"
                                     android:text="@string/need_help"
-                                    android:textColor="@color/pink_new"
+                                    android:textColor="@color/dark_blue"
                                     android:textSize="@dimen/_16sdp"
                                     android:visibility="visible" />
 
@@ -404,7 +404,7 @@
                                     android:paddingTop="@dimen/_13sdp"
                                     android:paddingBottom="@dimen/_13sdp"
                                     android:text="@string/book_again"
-                                    android:textColor="@color/pink_new"
+                                    android:textColor="@color/dark_blue"
                                     android:textSize="@dimen/_16sdp"
                                     android:visibility="visible" />
 
@@ -544,7 +544,7 @@
                                         android:paddingTop="@dimen/_13sdp"
                                         android:paddingBottom="@dimen/_13sdp"
                                         android:text="@string/get_invoice"
-                                        android:textColor="@color/pink_new"
+                                        android:textColor="@color/dark_blue"
                                         android:textSize="@dimen/_16sdp"
                                         android:visibility="visible" />
 

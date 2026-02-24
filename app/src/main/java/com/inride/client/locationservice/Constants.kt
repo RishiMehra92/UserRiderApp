@@ -1,4 +1,4 @@
-package com.inride.client.locationservuce
+package com.inride.client.locationservice
 
 class Constants {
     companion object{

@@ -27,6 +27,7 @@ import android.widget.Toast;
 import com.google.gson.Gson;
 import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.presentation.account.editaccount.EditAccountActivityNew;
+import com.inride.client.presentation.auth.verifyemail.VerifyEmailActivityNew;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
 
@@ -130,7 +131,7 @@ public class AccountActivity extends BaseActivity {
         buttonVerify.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                startActivity(new Intent(AccountActivity.this, VerifyEmailActivity.class));
+                startActivity(new Intent(AccountActivity.this, VerifyEmailActivityNew.class));
                 overridePendingTransition(R.anim.right_in, R.anim.right_out);
             }
         });
@@ -247,7 +248,7 @@ public class AccountActivity extends BaseActivity {
 
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(AccountActivity.this, VerifyEmailActivity.class));
+                startActivity(new Intent(AccountActivity.this, VerifyEmailActivityNew.class));
                 overridePendingTransition(R.anim.right_in, R.anim.right_out);
             }
         });

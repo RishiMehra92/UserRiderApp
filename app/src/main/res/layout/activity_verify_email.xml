@@ -74,7 +74,7 @@
                     android:background="@null"
                     android:paddingTop="5dp"
                     android:maxLines="1"
-                    android:textSelectHandle="@color/pink_new"
+                    android:textSelectHandle="@color/dark_blue"
                     android:textCursorDrawable="@drawable/cursor_black"
                     android:singleLine="true"
                     android:maxLength="50"
@@ -163,7 +163,7 @@
     <TextView
         android:id="@+id/btn_verify"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="45dp"
         android:layout_alignParentBottom="true"
         android:layout_marginStart="@dimen/_20sdp"
         android:layout_marginEnd="@dimen/_20sdp"
@@ -174,8 +174,7 @@
         android:fontFamily="@font/poppins_bold"
         android:gravity="center"
         android:layoutDirection="locale"
-        android:paddingTop="@dimen/_13sdp"
-        android:paddingBottom="@dimen/_13sdp"
+
         android:text="@string/verify_email"
         android:maxLines="1"
         android:textColor="@color/white"

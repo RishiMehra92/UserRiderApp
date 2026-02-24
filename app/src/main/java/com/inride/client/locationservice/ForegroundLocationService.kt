@@ -1,4 +1,4 @@
-package com.inride.client.locationservuce
+package com.inride.client.locationservice
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

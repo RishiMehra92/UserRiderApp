@@ -397,7 +397,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/poppins_bold"
                 android:text="Select an older ride"
-                android:textColor="@color/pink_new"
+                android:textColor="@color/dark_blue"
                 android:padding="5dp"
                 android:layout_marginTop="20dp"
                 android:textSize="@dimen/_12sdp" />

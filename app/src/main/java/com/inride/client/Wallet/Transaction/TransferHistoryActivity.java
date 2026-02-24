@@ -1,49 +1,28 @@
 package com.inride.client.Wallet.Transaction;
 
-import android.Manifest;
-import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
-import android.provider.ContactsContract;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.util.Log;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 import com.inride.client.HomeUtil;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
-import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
-import com.inride.client.Wallet.PayoutHistory.PayoutHistoryAdapter;
 import com.inride.client.Wallet.TransactionModel.Tnx;
 import com.inride.client.Wallet.TransactionModel.TranModel;
-import com.inride.client.Wallet.payoutlist.PayloutListResponse;
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.activity.Login.LoginMobileActivity;
-import com.inride.client.adapters.DriverListAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -53,7 +32,6 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -122,13 +100,13 @@ public class TransferHistoryActivity extends BaseActivity {
             ll_scheduleRide.setBackgroundResource(R.drawable.button_tab_bg);
             ll_recentRide.setBackground(null);
             textViewRecentAddresses.setTextColor(mContext.getColor(R.color.mylocationcolor));
-            textViewSavedPlaces.setTextColor(mContext.getColor(R.color.pink_new));
+            textViewSavedPlaces.setTextColor(mContext.getColor(R.color.dark_blue));
         }
         else{
             ll_recentRide.setBackgroundResource(R.drawable.button_tab_bg);
             ll_scheduleRide.setBackground(null);
             textViewSavedPlaces.setTextColor(mContext.getColor(R.color.mylocationcolor));
-            textViewRecentAddresses.setTextColor(mContext.getColor(R.color.pink_new));
+            textViewRecentAddresses.setTextColor(mContext.getColor(R.color.dark_blue));
             isRecentRideClick = true;
         }
 
@@ -142,7 +120,7 @@ public class TransferHistoryActivity extends BaseActivity {
                     ll_recentRide.setBackgroundResource(R.drawable.button_tab_bg);
                     ll_scheduleRide.setBackground(null);
                     textViewSavedPlaces.setTextColor(mContext.getColor(R.color.mylocationcolor));
-                    textViewRecentAddresses.setTextColor(mContext.getColor(R.color.pink_new));
+                    textViewRecentAddresses.setTextColor(mContext.getColor(R.color.dark_blue));
 
                     getTransferHistory("1");
 
@@ -172,7 +150,7 @@ public class TransferHistoryActivity extends BaseActivity {
                     ll_scheduleRide.setBackgroundResource(R.drawable.button_tab_bg);
                     ll_recentRide.setBackground(null);
                     textViewRecentAddresses.setTextColor(mContext.getColor(R.color.mylocationcolor));
-                    textViewSavedPlaces.setTextColor(mContext.getColor(R.color.pink_new));
+                    textViewSavedPlaces.setTextColor(mContext.getColor(R.color.dark_blue));
 
 
 

@@ -6,7 +6,7 @@
     android:shape="rectangle" >
 
     <solid android:color="#11FD15B3"/>
-    <stroke android:width="2dip" android:color="@color/pink_new"/>
+    <stroke android:width="2dip" android:color="@color/dark_blue"/>
     <corners android:topLeftRadius="@dimen/_5sdp"
         android:topRightRadius="@dimen/_5sdp"
         android:bottomLeftRadius="@dimen/_4sdp"

@@ -455,7 +455,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/poppins_regular"
                             android:text="@string/select_an_older_ride"
-                            android:textColor="@color/pink_new"
+                            android:textColor="@color/dark_blue"
                             android:padding="5dp"
                             android:layout_marginStart="@dimen/_20sdp"
                             android:layout_marginEnd="@dimen/_20sdp"

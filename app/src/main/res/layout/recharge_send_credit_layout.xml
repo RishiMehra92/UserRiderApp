@@ -264,7 +264,7 @@
                         android:gravity="center"
                         android:layoutDirection="locale"
                         android:text="@string/change_contact"
-                        android:textColor="@color/pink_new"
+                        android:textColor="@color/dark_blue"
                         android:textSize="@dimen/_14sdp"
                         android:visibility="visible" />
 

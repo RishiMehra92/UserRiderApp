@@ -97,7 +97,7 @@
               android:layout_width="match_parent"
               android:layout_height="wrap_content"
               android:visibility="visible"
-              app:indicatorColor="@color/pink_new"
+              app:indicatorColor="@color/dark_blue"
               android:indeterminate="true" />
 
 

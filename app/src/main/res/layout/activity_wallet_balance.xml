@@ -400,7 +400,7 @@
                         android:layoutDirection="locale"
                         android:padding="2dp"
                         android:text="@string/see_transactions"
-                        android:textColor="@color/pink_new"
+                        android:textColor="@color/dark_blue"
                         android:textDirection="locale"
                         android:textSize="18dp" />
 

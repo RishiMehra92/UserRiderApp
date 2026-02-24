@@ -18,8 +18,12 @@ import com.inride.client.data.repository.SignupRepository
 import com.inride.client.data.repository.SplashRepositoryNew
 import com.inride.client.data.repository.StartBidRepository
 import com.inride.client.data.repository.ChangeLocationRepository
+import com.inride.client.data.repository.RideHistoryRepository
+import com.inride.client.data.repository.RideIssueSupportRepository
+import com.inride.client.data.repository.ScheduleRepository
 import com.inride.client.data.repository.SupportChatRepository
 import com.inride.client.data.repository.VerifyEmailRepository
+import com.inride.client.data.repository.WalletRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -146,5 +150,40 @@ object RepositoryModule {
         openStreetApiService: OpenStreetApiService
     ): ChangeLocationRepository {
         return ChangeLocationRepository(apiServiceNew, googleMapsApiService, openStreetApiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRideHistoryRepository(
+        apiServiceNew: ApiServiceNew
+    ): RideHistoryRepository {
+        return RideHistoryRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRideIssueSupportRepository(
+        apiServiceNew: ApiServiceNew
+    ): RideIssueSupportRepository {
+        return RideIssueSupportRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideScheduleRepository(
+        apiServiceNew: ApiServiceNew,
+        openStreetApiService: OpenStreetApiService,
+        googleMapsApiService: GoogleMapsApiService,
+        polylineApiService: PolylineApiService
+    ): ScheduleRepository {
+        return ScheduleRepository(apiServiceNew, openStreetApiService, googleMapsApiService, polylineApiService)
+    }
+
+    @Provides
+    @Singleton
+    fun provideWalletRepository(
+        apiServiceNew: ApiServiceNew
+    ): WalletRepository {
+        return WalletRepository(apiServiceNew)
     }
 }

@@ -41,7 +41,7 @@
             android:paddingTop="7dp"
             android:paddingBottom="7dp"
             android:text="Menu1"
-            android:textColor="@color/black"
+            android:textColor="@color/dark_blue"
             android:textSize="@dimen/_16sdp" />
 
         <ImageView

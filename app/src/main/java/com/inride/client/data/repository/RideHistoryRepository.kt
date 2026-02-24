@@ -1,0 +1,39 @@
+package com.inride.client.data.repository
+
+import com.inride.client.Models.rideHistory.RideHistoryModel
+import com.inride.client.Models.ridedetails.RideHistoryDetails
+import com.inride.client.RideHistory.UpcomingRideResponse
+import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.core.base.BaseRepository
+import com.inride.client.core.base.BaseResult
+import com.inride.client.data.remote.ApiServiceNew
+import javax.inject.Inject
+
+class RideHistoryRepository @Inject constructor(
+    private val apiServiceNew: ApiServiceNew
+) : BaseRepository() {
+
+    suspend fun getRecentRides(
+        params: RequestTransactionHistoryModel
+    ): BaseResult<RideHistoryModel> {
+        return execute { apiServiceNew.getRecentRides(params) }
+    }
+
+    suspend fun getUpcomingRides(
+        params: RequestTransactionHistoryModel
+    ): BaseResult<UpcomingRideResponse> {
+        return execute { apiServiceNew.upcomingRides(params) }
+    }
+
+    suspend fun getRideDetails(
+        params: RequestTransactionHistoryModel
+    ): BaseResult<RideHistoryDetails> {
+        return execute { apiServiceNew.getRideDetails(params) }
+    }
+
+    suspend fun deleteScheduleRide(
+        params: Map<String, String>
+    ): BaseResult<UpcomingRideResponse> {
+        return execute { apiServiceNew.deleteScheduleRide(params) }
+    }
+}

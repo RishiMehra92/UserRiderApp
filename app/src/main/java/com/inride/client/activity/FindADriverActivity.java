@@ -904,7 +904,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
                                                     }
                                                     pathToDropLocationPolylineOptions = new PolylineOptions();
 
-                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                             .geodesic(true).zIndex(0);
 
                                                     pathToDropLocationPolylineOptions.width(10);
@@ -1255,7 +1255,7 @@ public class FindADriverActivity extends BaseActivity implements OnMapReadyCallb
 
                         String pinkNew = " "+mCurrency+""+mRegionObj.getMinFare();
                         SpannableString whiteSpannable= new SpannableString(pinkNew);
-                        whiteSpannable.setSpan(new ForegroundColorSpan(getColor(R.color.pink_new)), 0, pinkNew.length(), 0);
+                        whiteSpannable.setSpan(new ForegroundColorSpan(getColor(R.color.dark_blue)), 0, pinkNew.length(), 0);
                         builder.append(whiteSpannable);
 
                         lblOfferReason.setText(builder, TextView.BufferType.SPANNABLE);

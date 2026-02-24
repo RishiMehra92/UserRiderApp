@@ -1,6 +1,5 @@
 package com.inride.client.activity;
 
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 
 import android.annotation.SuppressLint;
@@ -8,18 +7,14 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.drawable.Drawable;
 import android.net.ConnectivityManager;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.PowerManager;
 import android.text.Editable;
-import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.SpannableStringBuilder;
 import android.text.TextWatcher;
 import android.text.style.ForegroundColorSpan;
-import android.text.style.ImageSpan;
 import android.util.Log;
 import android.view.View;
 import android.view.Window;
@@ -50,19 +45,15 @@ import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.Wallet.AddDifferenceWalletActivity;
-import com.inride.client.Wallet.RechargeWalletActivity;
 import com.inride.client.common.Preferences;
-import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.receiver.MyInternetReceiver;
-import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.squareup.picasso.Picasso;
 
-import org.greenrobot.eventbus.EventBus;
 import org.json.JSONObject;
 
 import java.util.HashMap;
@@ -260,7 +251,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
 
                     String pinkNew = " "+mCurrency+""+mRegionObj.getMinFare();
                     SpannableString whiteSpannable= new SpannableString(pinkNew);
-                    whiteSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pink_new)), 0, pinkNew.length(), 0);
+                    whiteSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.dark_blue)), 0, pinkNew.length(), 0);
                     builder.append(whiteSpannable);
 
                     lblOfferReason.setText(builder, TextView.BufferType.SPANNABLE);
@@ -450,7 +441,7 @@ public class OfferYourFareActivity extends BaseActivity implements Internetchang
 
                         String pinkNew = " "+mCurrency+""+mRegionObj.getMinFare();
                         SpannableString whiteSpannable= new SpannableString(pinkNew);
-                        whiteSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.pink_new)), 0, pinkNew.length(), 0);
+                        whiteSpannable.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.dark_blue)), 0, pinkNew.length(), 0);
                         builder.append(whiteSpannable);
 
                         lblOfferReason.setText(builder, TextView.BufferType.SPANNABLE);

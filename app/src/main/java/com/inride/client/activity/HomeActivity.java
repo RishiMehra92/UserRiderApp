@@ -51,9 +51,7 @@ import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.location.Address;
 import android.location.Criteria;
-import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationManager;
 import android.net.ConnectivityManager;
@@ -61,7 +59,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.PowerManager;
 import android.os.StrictMode;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -133,7 +130,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.google.maps.android.SphericalUtil;
 import com.inride.client.Account.AccountActivity;
-import com.inride.client.ChangeLocation.GoogleMapEditLocationAutocompleteAdapter;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.EngagementStatus;
@@ -155,10 +151,8 @@ import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.searchSelf.SelfServerSearchModel;
 import com.inride.client.Models.settingModel.CityHourlyRate;
 import com.inride.client.Models.settingModel.Data;
-import com.inride.client.Models.settingModel.HourlyRate;
 import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.Models.settingModel.SideMenu;
-import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.PromoSetting;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
@@ -171,12 +165,9 @@ import com.inride.client.Utils.AppKillService;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.AddDifferenceWalletActivity;
-import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
-import com.inride.client.Wallet.RechargeWalletActivity;
 import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.Models.settingModel.RegionImage;
 import com.inride.client.Utils.DateOperations;
-import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel;
 import com.inride.client.adapters.GoogleMapAutocompleteAdapter;
 import com.inride.client.adapters.MenuListAdapter;
 import com.inride.client.adapters.SelfSearchAutocompleteAdapter;
@@ -205,7 +196,6 @@ import com.inride.client.retrofit.Constants;
 import com.inride.client.socketcode.CustomerRequestSocket;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
-import com.zerobranch.layout.SwipeLayout;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -213,8 +203,6 @@ import org.greenrobot.eventbus.ThreadMode;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.IOException;
-import java.lang.reflect.Array;
 import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -257,7 +245,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     RelativeLayout rr_whereTOBackground;
     CoordinatorLayout whereToLayout;
     TextView cancelTxtView;
-    LinearLayout llSearchView, ll_schedule,ll_finddriver_scheduleride;
+    LinearLayout llSearchView, ll_schedule, ll_finddriver_scheduleride;
     boolean singleClickScheduleRIde = true;
     LinearLayout imgSetOnMapDestination, imgSetOnMapSource;
     ImageView imageViewSearchGPSIcon, imageViewSearchInital;
@@ -269,9 +257,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView tvLogs;
     ScrollView scView;
     RelativeLayout relDestinationWhereTo, relSourceWhereTo, llWhereTo;
-    TextView textScheduleTimeDate,txt_main_heading;
+    TextView textScheduleTimeDate, txt_main_heading;
     EditText editTextSearchDestInitial, editTextSearchInitial;
-    LinearLayout ll_instagram,ll_twitter,ll_facebook;
+    LinearLayout ll_instagram, ll_twitter, ll_facebook;
     int screenHeight = 0;
     double bottomSheetOffset = 0.0;
     RelativeLayout imageViewBackSearch;
@@ -290,7 +278,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     List<SideMenu> mUserMenu = new ArrayList<>();
     List<RegionImage> regionImages = new ArrayList<>();
     List<SideMenu> newMenu = new ArrayList<>();
-    ImageView imgCurrentLocation,google_logo;
+    ImageView imgCurrentLocation, google_logo;
 
     int bottomCurrentLocation = 0;
     int bottomGoogleLogo = 0;
@@ -300,15 +288,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ViewPager2 viewPagerInside;
     RoundedImageView RIUserImage;
     RelativeLayout rr_becomeDriverView;
-     String scheduleDateTime = "";
+    String scheduleDateTime = "";
     String scheduleDateTimeFormate = "";
     LinearLayout ll_hourly_ride;
     LinearLayout ll_hourly_back;
     TextView tvRideDetail;
 
     TextView buttonScheduleTime;
-    TextView txt_newScheduleView, txt_scheduleTimeView,txtfindDriverScheduleTime;
-    LinearLayout inner,ll_now_findD_schedule;
+    TextView txt_newScheduleView, txt_scheduleTimeView, txtfindDriverScheduleTime;
+    LinearLayout inner, ll_now_findD_schedule;
     DrawerLayout drawerLayout;
     ImageView menuImgView, menuImgViewForNoInternet;
     int gofromfindDriver = 0;
@@ -329,7 +317,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public static WhereToKeyboardMode whereToKeyboardMode;
 
     // Find a Driver
-    boolean isToLong =false;
+    boolean isToLong = false;
     double sourceLatitude = 0.0;
     double destinationLatitude = 0.0;
     double sourceLongitude = 0.0;
@@ -346,7 +334,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView selectedDateTxtv;
     RecyclerView recyclerViewVehicle;
     RecyclerView recyclerViewVehicleSecond;
-    TextView buttonConfirmRequest,buttonConfirmSchedule, tvBeePayment, textViewOffersConfirm, btnConfirmRequestDisabled;
+    TextView buttonConfirmRequest, buttonConfirmSchedule, tvBeePayment, textViewOffersConfirm, btnConfirmRequestDisabled;
     RelativeLayout llNoRegionFound, relBottomConfirm;
     TextView tvNoRegionTitle;
     VehiclesRegionAdapter vehiclesRegionAdapter;
@@ -359,8 +347,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private ArrayList<CityHourlyRate> regionHourlyRate = new ArrayList<>();
 
 
-
-    ConstraintLayout slidingLayoutConfirm,slidingLayoutBottomConfirm;
+    ConstraintLayout slidingLayoutConfirm, slidingLayoutBottomConfirm;
     BottomSheetBehavior behaviorConfirm;
     boolean isupDonw = false;
     BottomSheetBehavior behaviorConfirmButton;
@@ -369,7 +356,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     LinearLayout llPaymentDialog;
     LinearLayout llPromoCode;
     View vvCouponCodeConfirm;
-     TextView tvCouponCode;
+    TextView tvCouponCode;
     ArrayList<Driver> mDriverList = new ArrayList<>();
     Dialog dialogOffer;
     BottomSheetDialog bottomSheetDialog;
@@ -377,18 +364,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     //Cashback view
     RelativeLayout llCashBack;
     RelativeLayout swipe_layout;
-    TextView txt_description,txt_cashbackTitle,txt_ride_left;
+    TextView txt_description, txt_cashbackTitle, txt_ride_left;
     RelativeLayout relPromoCodeView;
 
     RelativeLayout swipe_layout_driver;
-    RelativeLayout llCashBackDriver,rr_backimg_driver;
-    TextView txt_cashbackTitle_driver,txt_description_driver,txt_ride_left_driver;
+    RelativeLayout llCashBackDriver, rr_backimg_driver;
+    TextView txt_cashbackTitle_driver, txt_description_driver, txt_ride_left_driver;
     ImageView img_back_driver;
 
 
-
-    BottomSheetDialog  SchedulebottomSheetDialog;;
-    BottomSheetDialog  ConfirmSchedulebottomSheetDialog;;
+    BottomSheetDialog SchedulebottomSheetDialog;
+    ;
+    BottomSheetDialog ConfirmSchedulebottomSheetDialog;
+    ;
     Dialog dialogSchedule;
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
@@ -396,23 +384,23 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     ShimmerFrameLayout shimmer_view_container_two;
     RelativeLayout rr_paymentView;
     int sessionId = 0;
-    LinearLayout llWhereSourceForBottom,   llWhereDestinationForBottom ;
+    LinearLayout llWhereSourceForBottom, llWhereDestinationForBottom;
     ImageView imgCollepseSheet;
     LinearLayout llConfirmScreen;
 
     // Place Picker Layout
     ConstraintLayout llPlacePickerMain;
     AutocompleteSupportFragment placeAutocomplete;
-    ConstraintLayout shimmer_view_dialogFindDriverConfirm,shimmer_view_dialog;
+    ConstraintLayout shimmer_view_dialogFindDriverConfirm, shimmer_view_dialog;
     FrameLayout no_regionDriver_info_layout;
     FrameLayout info_layout;
     TextView tvNodriver_Title;
     TextView btnChangeRegion;
-    TextView tvPlaceNameOnSetOnMap,tvPlaceAddressOnSetOnMapText;
+    TextView tvPlaceNameOnSetOnMap, tvPlaceAddressOnSetOnMapText;
     TextView btnConfirmDestinationOnSetOnMap;
     TextView btnConfirmNoRegionOnSetOnMap;
     RelativeLayout llDataFounOnSetOnMap, llNoLocationOnSetOnMap;
-    RelativeLayout rr_blur_toolbar,llRideCancelledStatus;
+    RelativeLayout rr_blur_toolbar, llRideCancelledStatus;
     ImageView btnMyLocationOnSetOnMap;
     RelativeLayout btnBackOnSetOnMap;
     TextView tvNoPlaceFoundTitle, tvNoPlaceFoundSubTitle;
@@ -426,7 +414,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView tvEnterCode;
 
     TextView btnApplyPromoCodeTop;
-    TextView tvCouponCodeDesc,tvCouponCodeTitle;
+    TextView tvCouponCodeDesc, tvCouponCodeTitle;
     ImageView imgPromoIcon;
 
     String paymentPrereference = "";
@@ -435,6 +423,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     String isRideCancelByUser = "";
 
     boolean isErrorShow = true;
+
     public int getStatusBarHeight() {
         int result = 0;
         int resourceId = getResources().getIdentifier("status_bar_height", "dimen", "android");
@@ -445,6 +434,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     LottieAnimationView firework_new;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -473,11 +463,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         StrictMode.setThreadPolicy(policy);
 
-        if(Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE).equals("")){
-            Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,"1");
+        if (Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE).equals("")) {
+            Preferences.save(mContext, Preferences.KEY_PAYMENT_PREFERENCE, "1");
             paymentPrereference = "1";
-        }else{
-            paymentPrereference = Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE);
+        } else {
+            paymentPrereference = Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE);
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -486,7 +476,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
 
-            LocationRequest mLocationRequest = LocationRequest.create();
+        LocationRequest mLocationRequest = LocationRequest.create();
         mLocationRequest.setInterval(6000);
         mLocationRequest.setFastestInterval(5000);
         mLocationRequest.setPriority(LocationRequest.PRIORITY_HIGH_ACCURACY);
@@ -506,7 +496,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
 
                         clearCurrentLocationMarker();
-                        if(mMap != null){
+                        if (mMap != null) {
                             // addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
                         }
                     }
@@ -593,7 +583,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
 
-
         tabsInside.setOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
@@ -615,10 +604,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if (getIntent().getBooleanExtra("isFromSignup", false)) {
             if (this.getIntent().getExtras() != null && this.getIntent().getExtras().containsKey("referralCode")) {
                 String referralCode = getIntent().getStringExtra("referralCode");
-                if (!referralCode.equalsIgnoreCase("")){
+                if (!referralCode.equalsIgnoreCase("")) {
                     String title = getIntent().getStringExtra("referralTitle");
                     String description = getIntent().getStringExtra("referralDescription");
-                    referralDialog(title,description);
+                    referralDialog(title, description);
                 }
             }
         }
@@ -626,7 +615,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME).equals("")) {
             ShowMarketingPopup();
-        }else{
+        } else {
 //            String lastTimeDiff = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME);
 //            long timeDiff = getTimeDiffForMarketing(lastTimeDiff);
 //            long dayDiff = getDayDiffForMarketing(lastTimeDiff);
@@ -636,7 +625,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 //                ShowMarketingPopup();
 //            }
             if (!Preferences.getBool(mContext, Preferences.KEY_DISPLAY_POPUP_IMAGE)) {
-                Preferences.saveBool(mContext, Preferences.KEY_DISPLAY_POPUP_IMAGE,true);
+                Preferences.saveBool(mContext, Preferences.KEY_DISPLAY_POPUP_IMAGE, true);
                 ShowMarketingPopup();
             }
         }
@@ -711,7 +700,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-        menuImgViewForNoInternet =  findViewById(R.id.menuImgViewForNoInternet);
+        menuImgViewForNoInternet = findViewById(R.id.menuImgViewForNoInternet);
         menuImgViewForNoInternet.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -777,9 +766,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip3");
         checkPromoAppliedStrip();
 
-        ll_instagram= findViewById(R.id.ll_instagram);
-        ll_twitter= findViewById(R.id.ll_twitter);
-         ll_facebook= findViewById(R.id.ll_facebook);
+        ll_instagram = findViewById(R.id.ll_instagram);
+        ll_twitter = findViewById(R.id.ll_twitter);
+        ll_facebook = findViewById(R.id.ll_facebook);
 
         ll_schedule = findViewById(R.id.ll_schedule);
         ll_finddriver_scheduleride = findViewById(R.id.ll_finddriver_scheduleride);
@@ -856,16 +845,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         shimmer_view_container_two = findViewById(R.id.shimmer_view_container_two);
         shimmer_view_container_car_list = findViewById(R.id.shimmer_view_container_car_list);
         rr_paymentView = findViewById(R.id.rr_paymentView);
-        try{
+        try {
             shimmerLayout.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
             shimmer_view_container_car_list.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
             shimmer_view_container_two.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
         // behaviorConfirm.setPeekHeight(400 * 3);
-        behaviorConfirm.setMaxHeight(600*3);
-        behaviorConfirmButton.setMaxHeight(300*3);
+        behaviorConfirm.setMaxHeight(600 * 3);
+        behaviorConfirmButton.setMaxHeight(300 * 3);
 
         //****** Place Picker ********//
 
@@ -894,15 +883,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         fetcurrentLocation();
 
-        if(paymentPrereference.equals("1")){
+        if (paymentPrereference.equals("1")) {
             textViewPaymentModeValueConfirm.setText(getString(R.string.cash_payment));
-        }else{
+        } else {
             textViewPaymentModeValueConfirm.setText(getString(R.string.wallet_payment));
         }
 
-        if(Preferences.getInt(mContext,Preferences.KEY_IS_HOURLY_RIDE) == 1){
+        if (Preferences.getInt(mContext, Preferences.KEY_IS_HOURLY_RIDE) == 1) {
             ll_hourly_ride.setVisibility(View.VISIBLE);
-        }else{
+        } else {
             ll_hourly_ride.setVisibility(View.VISIBLE);
         }
 
@@ -927,10 +916,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
 
-                if(isPromoVisible){
+                if (isPromoVisible) {
                     swipe_layout_driver.setVisibility(View.VISIBLE);
                     llCashBackDriver.setVisibility(View.VISIBLE);
-                }else{
+                } else {
                     Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip4");
                     checkPromoAppliedStrip();
                 }
@@ -941,20 +930,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 ll_hourly_ride.setVisibility(View.VISIBLE);
                 ll_finddriver_scheduleride.setVisibility(View.VISIBLE);
 
-                if(regions != null){
-                    for(int i=0;i<regions.size();i++){
+                if (regions != null) {
+                    for (int i = 0; i < regions.size(); i++) {
                         regions.get(i).setHourly(false);
                     }
                 }
 
-                if(Oldregions != null){
-                    for(int i=0;i<Oldregions.size();i++){
+                if (Oldregions != null) {
+                    for (int i = 0; i < Oldregions.size(); i++) {
                         Oldregions.get(i).setHourly(false);
                     }
                 }
 
-                if(Secondregions != null){
-                    for(int i=0;i<Secondregions.size();i++){
+                if (Secondregions != null) {
+                    for (int i = 0; i < Secondregions.size(); i++) {
                         Secondregions.get(i).setHourly(false);
                     }
                 }
@@ -968,30 +957,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         ll_hourly_ride.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(swipe_layout.getVisibility() == View.VISIBLE){
+                if (swipe_layout.getVisibility() == View.VISIBLE) {
                     swipe_layout_driver.setVisibility(View.GONE);
                     llCashBackDriver.setVisibility(View.GONE);
                 }
                 relPromoCodeView.setVisibility(View.GONE);
 
-                if(vehiclesRegionAdapter != null){
+                if (vehiclesRegionAdapter != null) {
                     ll_hourly_back.setVisibility(View.VISIBLE);
                     ll_hourly_ride.setVisibility(View.GONE);
                     ll_finddriver_scheduleride.setVisibility(View.GONE);
-                    if(regions != null){
-                        for(int i=0;i<regions.size();i++){
+                    if (regions != null) {
+                        for (int i = 0; i < regions.size(); i++) {
                             regions.get(i).setHourly(true);
                         }
                     }
 
-                    if(Oldregions != null){
-                        for(int i=0;i<Oldregions.size();i++){
+                    if (Oldregions != null) {
+                        for (int i = 0; i < Oldregions.size(); i++) {
                             Oldregions.get(i).setHourly(true);
                         }
                     }
 
-                    if(Secondregions != null){
-                        for(int i=0;i<Secondregions.size();i++){
+                    if (Secondregions != null) {
+                        for (int i = 0; i < Secondregions.size(); i++) {
                             Secondregions.get(i).setHourly(true);
                         }
                     }
@@ -1006,14 +995,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         btnApplyPromoCodeTop.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
+                if (!Preferences.get(mContext, Preferences.KEY_PROMO_SETTING).equals("")) {
                     Gson gsonpromo = new GsonBuilder().create();
                     PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
                     }.getType());
                     appliedPromo = promoSetting.getPromo_id();
                     showFireAnimation();
                     callApiGetRegionFare();
-                    Log.e("dsffs",appliedPromo+"");
+                    Log.e("dsffs", appliedPromo + "");
                     new Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
@@ -1022,7 +1011,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             setupGoogleMap(200);
                             setupCurrentLocationButton();
                         }
-                    },500);
+                    }, 500);
                 }
             }
         });
@@ -1073,9 +1062,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 Intent i = new Intent(mContext, WalletBalanceActivity.class);
-                i.putExtra("isFromWhereTo",true);
+                i.putExtra("isFromWhereTo", true);
                 //startActivity(i);
-                startActivityForResult(i,1011);
+                startActivityForResult(i, 1011);
             }
         });
 
@@ -1107,7 +1096,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     public void onMapLoaded() {
 
                         callGetCityApiOnSetOnMap(latitude, longitude);
-                        if(isPickUp)
+                        if (isPickUp)
                             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(latitude, longitude), 17));
                         else
                             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(latitude, longitude), 15));
@@ -1122,29 +1111,29 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 tvPlaceNameOnSetOnMap.setText("");
                 tvPlaceAddressOnSetOnMapText.setText("");
 
-                if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE){
+                if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
                     llPlacePickerMain.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.VISIBLE);
-                    Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,selectedLatSetOnMap+"");
-                    Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,selectedLongSetOnMap+"");
-                    Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,selectedPlaceSetOnMap+"");
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, selectedLatSetOnMap + "");
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, selectedLongSetOnMap + "");
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, selectedPlaceSetOnMap + "");
 
-                    if(!isFromMarkerClick){
-                        Preferences.save(context, Preferences.SELECTED_PLACE,"PLACE_CLICK");
-                        Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,selectedPlaceSetOnMap.length());
+                    if (!isFromMarkerClick) {
+                        Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK");
+                        Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length());
                         editTextSearchInitial.setText(selectedPlaceSetOnMap);
 
                         editTextSearchDestInitial.requestFocus();
                     }
-                }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST){
+                } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
                     llPlacePickerMain.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.VISIBLE);
-                    Preferences.save(mContext,Preferences.KEY_DESTINATION_LAT,selectedLatSetOnMap+"");
-                    Preferences.save(mContext,Preferences.KEY_DESTINATION_LONG,selectedLongSetOnMap+"");
-                    Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,selectedPlaceSetOnMap+"");
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap + "");
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap + "");
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap + "");
 
                     openFindADriverScreen("OPEN_PLACE_DEST");
-                }else if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER){
+                } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
 
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
@@ -1152,19 +1141,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
                     clearCustomerMarkers();
-                    if(pathToDropLocationPolyline!= null){
+                    if (pathToDropLocationPolyline != null) {
                         pathToDropLocationPolyline.remove();
                     }
 
-                    Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,selectedLatSetOnMap+"");
-                    Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,selectedLongSetOnMap+"");
-                    Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,selectedPlaceSetOnMap+"");
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, selectedLatSetOnMap + "");
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, selectedLongSetOnMap + "");
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, selectedPlaceSetOnMap + "");
 
-                    if(!isFromMarkerClick) {
+                    if (!isFromMarkerClick) {
                         editTextSearchInitial.setText(selectedPlaceSetOnMap);
                     }
                     openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER");
-                }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER){
+                } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
                     relativeFindDriver.setEnabled(true);
@@ -1172,12 +1161,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
                     clearCustomerMarkers();
-                    if(pathToDropLocationPolyline!= null){
+                    if (pathToDropLocationPolyline != null) {
                         pathToDropLocationPolyline.remove();
                     }
-                    Preferences.save(mContext,Preferences.KEY_DESTINATION_LAT,selectedLatSetOnMap+"");
-                    Preferences.save(mContext,Preferences.KEY_DESTINATION_LONG,selectedLongSetOnMap+"");
-                    Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,selectedPlaceSetOnMap+"");
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap + "");
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap + "");
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap + "");
                     openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER");
                 }
             }
@@ -1191,7 +1180,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 imgCurrentLocation.setVisibility(View.VISIBLE);
                 google_logo.setVisibility(View.VISIBLE);
                 rr_blur_toolbar.setVisibility(View.VISIBLE);
-                if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE){
+                if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
                     llPlacePickerMain.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.VISIBLE);
                     menuImgView.setVisibility(View.VISIBLE);
@@ -1203,11 +1192,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         currentLongitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
                     }
                     LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
-                    int padding =  (int) (screenHeight / 100.0f) * 42;;
+                    int padding = (int) (screenHeight / 100.0f) * 42;
+                    ;
                     mMap.setPadding(0, 0, 150, padding);
                     mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null);
 
-                }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST){
+                } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
                     llPlacePickerMain.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.VISIBLE);
                     menuImgView.setVisibility(View.VISIBLE);
@@ -1218,22 +1208,23 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         currentLongitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
                     }
                     LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
-                    int padding =  (int) (screenHeight / 100.0f) * 42;;
+                    int padding = (int) (screenHeight / 100.0f) * 42;
+                    ;
                     mMap.setPadding(0, 0, 150, padding);
                     mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null);
 
-                }else if(manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER){
+                } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
                     relativeFindDriver.setEnabled(true);
                     menuImgView.setVisibility(View.GONE);
                     txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
-                    if(markersCustomers != null && markersCustomers.size()>0){
+                    if (markersCustomers != null && markersCustomers.size() > 0) {
                         markersCustomers.get(0).setVisible(true);
                         markersCustomers.get(1).setVisible(true);
                     }
-                    if(pathToDropLocationPolyline!= null){
+                    if (pathToDropLocationPolyline != null) {
                         pathToDropLocationPolyline.setVisible(true);
                     }
 
@@ -1241,40 +1232,43 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         @Override
                         public void run() {
 
-                            Double sourceLat = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_SOURCE_LAT));
-                            Double sourceLong = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_SOURCE_LONG));
-                            LatLng sourceLocation = new LatLng(sourceLat,sourceLong);
+                            Double sourceLat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_SOURCE_LAT));
+                            Double sourceLong = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_SOURCE_LONG));
+                            LatLng sourceLocation = new LatLng(sourceLat, sourceLong);
 
-                            Double destinationLat = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_DESTINATION_LAT));
-                            Double destinationLong = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_DESTINATION_LONG));
-                            LatLng destinationLocation = new LatLng(destinationLat,destinationLong);
+                            Double destinationLat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT));
+                            Double destinationLong = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG));
+                            LatLng destinationLocation = new LatLng(destinationLat, destinationLong);
 
                             LatLngBounds.Builder builder = new LatLngBounds.Builder();
                             builder.include(sourceLocation).include(destinationLocation);
 
-                            int bottom =  (int) (screenHeight / 100.0f) * 45;;
-                            int top =  (int) (screenHeight / 100.0f) * 10;;
-                            int padding =  (int) (screenHeight / 100.0f) * 12;;
+                            int bottom = (int) (screenHeight / 100.0f) * 45;
+                            ;
+                            int top = (int) (screenHeight / 100.0f) * 10;
+                            ;
+                            int padding = (int) (screenHeight / 100.0f) * 12;
+                            ;
                             mMap.setPadding(150, top, 150, bottom);
-                            Log.e("MapPadding","1");
+                            Log.e("MapPadding", "1");
 
 
                             Log.e("Google-Animater", "11");
                             mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
                         }
-                    },1000);
-                }else if(manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER){
+                    }, 1000);
+                } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
                     llPlacePickerMain.setVisibility(View.GONE);
                     relativeFindDriver.setVisibility(View.VISIBLE);
                     relativeFindDriver.setEnabled(true);
                     menuImgView.setVisibility(View.GONE);
                     txt_main_heading.setVisibility(View.GONE);
                     whereToLayout.setVisibility(View.GONE);
-                    if(markersCustomers != null && markersCustomers.size()>0){
+                    if (markersCustomers != null && markersCustomers.size() > 0) {
                         markersCustomers.get(0).setVisible(true);
                         markersCustomers.get(1).setVisible(true);
                     }
-                    if(pathToDropLocationPolyline!= null){
+                    if (pathToDropLocationPolyline != null) {
                         pathToDropLocationPolyline.setVisible(true);
                     }
 
@@ -1282,27 +1276,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         @Override
                         public void run() {
 
-                            Double sourceLat = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_SOURCE_LAT));
-                            Double sourceLong = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_SOURCE_LONG));
-                            LatLng sourceLocation = new LatLng(sourceLat,sourceLong);
+                            Double sourceLat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_SOURCE_LAT));
+                            Double sourceLong = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_SOURCE_LONG));
+                            LatLng sourceLocation = new LatLng(sourceLat, sourceLong);
 
-                            Double destinationLat = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_DESTINATION_LAT));
-                            Double destinationLong = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_DESTINATION_LONG));
-                            LatLng destinationLocation = new LatLng(destinationLat,destinationLong);
+                            Double destinationLat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT));
+                            Double destinationLong = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG));
+                            LatLng destinationLocation = new LatLng(destinationLat, destinationLong);
 
                             LatLngBounds.Builder builder = new LatLngBounds.Builder();
                             builder.include(sourceLocation).include(destinationLocation);
 
-                            int bottom =  (int) (screenHeight / 100.0f) * 45;;
-                            int top =  (int) (screenHeight / 100.0f) * 10;;
-                            int padding =  (int) (screenHeight / 100.0f) * 12;;
+                            int bottom = (int) (screenHeight / 100.0f) * 45;
+                            ;
+                            int top = (int) (screenHeight / 100.0f) * 10;
+                            ;
+                            int padding = (int) (screenHeight / 100.0f) * 12;
+                            ;
                             mMap.setPadding(150, top, 150, bottom);
-                            Log.e("MapPadding","2");
+                            Log.e("MapPadding", "2");
 
                             Log.e("Google-Animater", "11");
                             mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
                         }
-                    },1000);
+                    }, 1000);
                 }
             }
         });
@@ -1314,19 +1311,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 clearCustomerMarkers();
                 rideTime = "";
                 rideDistance = "";
-                if(mDriverList != null && mDriverList.size()>0){
+                if (mDriverList != null && mDriverList.size() > 0) {
                     mDriverList.clear();
                 }
-                Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-                Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude + "");
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude + "");
                 // callCurrentLocation();
                 // callCurrentLocationFromSelfServer();
-                filterReverseGeoCodeData(false,false);
+                filterReverseGeoCodeData(false, false);
                 whereToInitialScreen();
                 regions.clear();
                 Oldregions.clear();
                 Secondregions.clear();
-                if (vehiclesRegionAdapter!=null){
+                if (vehiclesRegionAdapter != null) {
                     vehiclesSecondRegionAdapter.notifyDataSetChanged();
                     vehiclesRegionAdapter.notifyDataSetChanged();
                 }
@@ -1366,7 +1363,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             llSearchView.setVisibility(View.GONE);
                         }
                     }
-                },1000);
+                }, 1000);
 
                 fromDriver = true;
                 String destinationName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME);
@@ -1378,7 +1375,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 regions.clear();
                 Oldregions.clear();
                 Secondregions.clear();
-                if (vehiclesRegionAdapter!=null){
+                if (vehiclesRegionAdapter != null) {
                     vehiclesSecondRegionAdapter.notifyDataSetChanged();
                     vehiclesRegionAdapter.notifyDataSetChanged();
                 }
@@ -1394,10 +1391,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onClick(View view) {
                 // Note that this is not the Android LatLng
                 //setConfirmPickupScreenOpen();
-                if (vehiclesRegionAdapter!=null){
-                    if(vehiclesRegionAdapter.getSelectedRegion() != null) {
-                        Log.e("Yaad","2");
-                        Integer  nearestDriverEta = vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta();
+                if (vehiclesRegionAdapter != null) {
+                    if (vehiclesRegionAdapter.getSelectedRegion() != null) {
+                        Log.e("Yaad", "2");
+                        Integer nearestDriverEta = vehiclesRegionAdapter.getSelectedRegion().getNearestDriverEta();
                         if (nearestDriverEta != null && nearestDriverEta.intValue() == 0) {
                             String title = vehiclesRegionAdapter.getSelectedRegion().getRegionName() + " " + getString(R.string.cars_busy);
                             tvNoRegionTitle.setText(title);
@@ -1409,91 +1406,89 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 }
                             }, 3000);
 
-                        }else {
-                            if(vehiclesRegionAdapter.getSelectedRegion().getPromo_applied() != 0){
-                                float walletBala = Preferences.getDouble(mContext,Preferences.WALLET_BALANCE);
+                        } else {
+                            if (vehiclesRegionAdapter.getSelectedRegion().getPromo_applied() != 0) {
+                                float walletBala = Preferences.getDouble(mContext, Preferences.WALLET_BALANCE);
                                 double farePrice = vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare();
 
-                                if(Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE).equalsIgnoreCase("2")){
-                                    if(walletBala >= farePrice){
+                                if (Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE).equalsIgnoreCase("2")) {
+                                    if (walletBala >= farePrice) {
 
-                                        Log.e("Yaad","Hourly=="+vehiclesRegionAdapter.getSelectedRegion().isHourly());
+                                        Log.e("Yaad", "Hourly==" + vehiclesRegionAdapter.getSelectedRegion().isHourly());
 
-                                        if(vehiclesRegionAdapter.getSelectedRegion().isHourly()){
-                                            callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(),buttonConfirmRequest);
-                                        }else{
+                                        if (vehiclesRegionAdapter.getSelectedRegion().isHourly()) {
+                                            callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(), buttonConfirmRequest);
+                                        } else {
                                             callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
-                                                    vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(),buttonConfirmRequest);
+                                                    vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(), buttonConfirmRequest);
                                         }
-                                     }else{
-                                        Log.e("Yaad","Hourly22=="+vehiclesRegionAdapter.getSelectedRegion().isHourly());
+                                    } else {
+                                        Log.e("Yaad", "Hourly22==" + vehiclesRegionAdapter.getSelectedRegion().isHourly());
 
-                                        if(vehiclesRegionAdapter.getSelectedRegion().isHourly()){
-                                            callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(),buttonConfirmRequest);
-                                        }else{
+                                        if (vehiclesRegionAdapter.getSelectedRegion().isHourly()) {
+                                            callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(), buttonConfirmRequest);
+                                        } else {
                                             double amountToBeAdd = farePrice - walletBala;
                                             int mAmt = (int) Math.ceil(amountToBeAdd);
                                             Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
-                                            in.putExtra("amountAdd",mAmt+"");
+                                            in.putExtra("amountAdd", mAmt + "");
 
-                                            in.putExtra("rideDistance",vehiclesRegionAdapter.getSelectedRegion().getRideDistance()+"");
-                                            in.putExtra("sourceLatitude",sourceLatitude+"");
-                                            in.putExtra("sourceLongitude",sourceLongitude+"");
-                                            in.putExtra("destinationLatitude",destinationLatitude+"");
-                                            in.putExtra("destinationLongitude",destinationLongitude+"");
-                                            in.putExtra("regionId",vehiclesRegionAdapter.getSelectedRegion().getRegionId()+"");
-                                            in.putExtra("vehicleTax",vehiclesRegionAdapter.getSelectedRegion().getVehicleTax()+"");
-                                            in.putExtra("customerBaseFare",vehiclesRegionAdapter.getSelectedRegion().getFare()+"");
-                                            in.putExtra("fare",vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare()+"");
-                                            in.putExtra("biddingStructure",vehiclesRegionAdapter.getSelectedRegion().getBidding_structure()+"");
-                                            in.putExtra("nearestDriverEta",mAmt+"");
-                                            in.putExtra("maxFare",vehiclesRegionAdapter.getSelectedRegion().getMaxFare()+"");
-                                            in.putExtra("minFare",vehiclesRegionAdapter.getSelectedRegion().getMinFare()+"");
+                                            in.putExtra("rideDistance", vehiclesRegionAdapter.getSelectedRegion().getRideDistance() + "");
+                                            in.putExtra("sourceLatitude", sourceLatitude + "");
+                                            in.putExtra("sourceLongitude", sourceLongitude + "");
+                                            in.putExtra("destinationLatitude", destinationLatitude + "");
+                                            in.putExtra("destinationLongitude", destinationLongitude + "");
+                                            in.putExtra("regionId", vehiclesRegionAdapter.getSelectedRegion().getRegionId() + "");
+                                            in.putExtra("vehicleTax", vehiclesRegionAdapter.getSelectedRegion().getVehicleTax() + "");
+                                            in.putExtra("customerBaseFare", vehiclesRegionAdapter.getSelectedRegion().getFare() + "");
+                                            in.putExtra("fare", vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare() + "");
+                                            in.putExtra("biddingStructure", vehiclesRegionAdapter.getSelectedRegion().getBidding_structure() + "");
+                                            in.putExtra("nearestDriverEta", mAmt + "");
+                                            in.putExtra("maxFare", vehiclesRegionAdapter.getSelectedRegion().getMaxFare() + "");
+                                            in.putExtra("minFare", vehiclesRegionAdapter.getSelectedRegion().getMinFare() + "");
 
-                                            in.putExtra("slot_matched",vehiclesRegionAdapter.getSelectedRegion().getMinFare()+"");
-                                            in.putExtra("slot_hour",vehiclesRegionAdapter.getSelectedRegion().getMinFare()+"");
+                                            in.putExtra("slot_matched", vehiclesRegionAdapter.getSelectedRegion().getMinFare() + "");
+                                            in.putExtra("slot_hour", vehiclesRegionAdapter.getSelectedRegion().getMinFare() + "");
 
-                                            in.putExtra("mCurrency",mCurrency+"");
-                                            in.putExtra("fareInterval",vehiclesRegionAdapter.getSelectedRegion().getFareInterval()+"");
-                                            in.putExtra("appliedPromo",appliedPromo);
+                                            in.putExtra("mCurrency", mCurrency + "");
+                                            in.putExtra("fareInterval", vehiclesRegionAdapter.getSelectedRegion().getFareInterval() + "");
+                                            in.putExtra("appliedPromo", appliedPromo);
 
                                             startActivity(in);
                                         }
                                     }
-                                }else{
-                                    if(vehiclesRegionAdapter.getSelectedRegion().isHourly()){
-                                        callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(),buttonConfirmRequest);
-                                    }else {
+                                } else {
+                                    if (vehiclesRegionAdapter.getSelectedRegion().isHourly()) {
+                                        callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(), buttonConfirmRequest);
+                                    } else {
                                         callApiStartBid(vehiclesRegionAdapter.getSelectedRegion(),
                                                 vehiclesRegionAdapter.getSelectedRegion().getAfter_promo_fare(), buttonConfirmRequest);
                                     }
                                 }
-                            }
-                            else{
-                                Log.e("Yaad","Hourly33=="+vehiclesRegionAdapter.getSelectedRegion().isHourly());
+                            } else {
+                                Log.e("Yaad", "Hourly33==" + vehiclesRegionAdapter.getSelectedRegion().isHourly());
 
 
-                                if(vehiclesRegionAdapter.getSelectedRegion().isHourly()){
-                                    callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(),buttonConfirmRequest);
-                                }else{
+                                if (vehiclesRegionAdapter.getSelectedRegion().isHourly()) {
+                                    callApiStartBidHourly(vehiclesRegionAdapter.getSelectedRegion(), buttonConfirmRequest);
+                                } else {
                                     isOfferFareShow = true;
                                     gofromfindDriver = 1;
                                     llNoRegionFound.setVisibility(View.GONE);
                                     Gson gson = new Gson();
                                     String selectedRegionData = gson.toJson(vehiclesRegionAdapter.getSelectedRegion());
-                                    Intent i = new Intent(mContext,OfferYourFareActivity.class);
+                                    Intent i = new Intent(mContext, OfferYourFareActivity.class);
                                     i.putExtra("latitude", sourceLatitude);
-                                    i.putExtra("longitude", sourceLongitude );
+                                    i.putExtra("longitude", sourceLongitude);
                                     i.putExtra("op_drop_latitude", destinationLatitude);
                                     i.putExtra("op_drop_longitude", destinationLongitude);
                                     i.putExtra("currency", mCurrency);
                                     i.putExtra("selectedRegionData", selectedRegionData);
-                                    startActivityForResult(i,1001);
+                                    startActivityForResult(i, 1001);
                                 }
                             }
                         }
-                    }
-                    else{
+                    } else {
 
                         //  if (!isOfferFareShow){
                         isOfferFareShow = true;
@@ -1501,14 +1496,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         llNoRegionFound.setVisibility(View.GONE);
                         Gson gson = new Gson();
                         String selectedRegionData = gson.toJson(vehiclesRegionAdapter.getSelectedRegion());
-                        Intent i = new Intent(mContext,OfferYourFareActivity.class);
+                        Intent i = new Intent(mContext, OfferYourFareActivity.class);
                         i.putExtra("latitude", sourceLatitude);
-                        i.putExtra("longitude", sourceLongitude );
+                        i.putExtra("longitude", sourceLongitude);
                         i.putExtra("op_drop_latitude", destinationLatitude);
                         i.putExtra("op_drop_longitude", destinationLongitude);
                         i.putExtra("currency", mCurrency);
                         i.putExtra("selectedRegionData", selectedRegionData);
-                        startActivityForResult(i,1001);
+                        startActivityForResult(i, 1001);
                         // }
                     }
                 }
@@ -1517,7 +1512,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         buttonConfirmSchedule.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (vehiclesRegionAdapter!=null){
+                if (vehiclesRegionAdapter != null) {
                     callScheduleRideApi(vehiclesRegionAdapter);
 
                 }
@@ -1529,12 +1524,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 //amn back
-                if(mMap != null) {
+                if (mMap != null) {
                     if (relativeFindDriver.getVisibility() == View.VISIBLE) {
                         int bottom = 30;
-                        if(relPromoCodeView.getVisibility() == View.VISIBLE){
+                        if (relPromoCodeView.getVisibility() == View.VISIBLE) {
                             bottom = (int) (screenHeight / 100.0f) * 48;
-                        }else{
+                        } else {
                             bottom = (int) (screenHeight / 100.0f) * 38;
                         }
                         int top = (int) (screenHeight / 100.0f) * 11;
@@ -1543,8 +1538,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         mMap.setPadding(80, top, 80, bottom);
 
                         Log.e("Google-Animater", "12");
-                        if(mMap != null) {
-                            if (builder!=null){
+                        if (mMap != null) {
+                            if (builder != null) {
                                 mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null);
 
                             }
@@ -1570,12 +1565,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     recyclerViewVehicleSecond.setAlpha(0f);
                     recyclerViewVehicle.animate().alpha(1f).start();
 
-                }
-                else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
+                } else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
 
                     behaviorConfirmButton.setHideable(false);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_EXPANDED);
-                    if(vehiclesRegionAdapter != null)
+                    if (vehiclesRegionAdapter != null)
                         vehiclesRegionAdapter.notifyDataSetChanged();
 
 //fade from here
@@ -1589,7 +1583,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
                 imgDimmer.setAlpha(slideOffset);
                 //  behaviorConfirmButton.setDraggable(true);
-                 bottomSheet.requestLayout();
+                bottomSheet.requestLayout();
                 bottomSheet.invalidate();
                 if (slideOffset > 0.8) {
                     isupDonw = true;
@@ -1619,12 +1613,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     recyclerViewVehicle.animate().alpha(slideOffset).start();
                 } else if (slideOffset > 0.5) {
 
-                    if (isupDonw){
+                    if (isupDonw) {
 
-                    }else{
+                    } else {
 
                     }
-
 
 
                     recyclerViewVehicleSecond.setAlpha(0.0f);
@@ -1632,7 +1625,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     recyclerViewVehicle.animate().alpha(slideOffset).start();
                     behaviorConfirmButton.setHideable(true);
                     behaviorConfirmButton.setState(BottomSheetBehavior.STATE_HIDDEN);
-                }  else if (slideOffset > 0.3) {
+                } else if (slideOffset > 0.3) {
 
                     recyclerViewVehicleSecond.setAlpha(0.6f);
                     //  recyclerViewVehicle.animate().alpha(0.4f).start();
@@ -1662,7 +1655,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
         behaviorConfirmButton.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
-            public void onStateChanged(@NonNull View bottomSheet, int newState) {}
+            public void onStateChanged(@NonNull View bottomSheet, int newState) {
+            }
 
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
@@ -1696,18 +1690,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void afterTextChanged(Editable s) {
                 if (!s.toString().equals("")) {
-                    Preferences.saveBool(mContext,Preferences.KEY_IS_DEST_LOCATION_EDIT,true);
+                    Preferences.saveBool(mContext, Preferences.KEY_IS_DEST_LOCATION_EDIT, true);
                     topBehaviour.setState(TopSheetBehavior.STATE_EXPANDED);
                     if (!s.toString().equals("")) {
                         imgCloseDestination.setVisibility(View.VISIBLE);
 
                         if (s.toString().length() > 3) {
-                            Log.e("SearchView","Visibile");
+                            Log.e("SearchView", "Visibile");
                             llSearchView.setVisibility(View.VISIBLE);
                             linearRecentView.setVisibility(View.GONE);
                             if (s.toString().length() % 2 == 0) {
                                 // TODO NEEDTOWORK
-                               // callGoogleMapAutoCompleteApi(s.toString(), "destination");
+                                // callGoogleMapAutoCompleteApi(s.toString(), "destination");
                                 filterSearchAutocompleteApi(s.toString(), "destination");
                             }
                         }
@@ -1743,38 +1737,38 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     if (!s.toString().equals("") && !s.toString().equals(getString(R.string.current_location))) {
 
-                        Log.e("SELECTED_PLACE_editTextSearchInitial",editTextSearchInitial.getText().length()+"");
-                        Log.e("SELECTED_PLACE",Preferences.get(context, Preferences.SELECTED_PLACE)+"");
-                        Log.e("SELECTED_PLACE_LEN",Preferences.getInt(context, Preferences.SELECTED_PLACE_LENGTH)+"");
-                        if(!Preferences.get(context, Preferences.SELECTED_PLACE).equals("") ||
-                                Preferences.get(context, Preferences.SELECTED_PLACE).equals("PLACE_CLICK")){
+                        Log.e("SELECTED_PLACE_editTextSearchInitial", editTextSearchInitial.getText().length() + "");
+                        Log.e("SELECTED_PLACE", Preferences.get(context, Preferences.SELECTED_PLACE) + "");
+                        Log.e("SELECTED_PLACE_LEN", Preferences.getInt(context, Preferences.SELECTED_PLACE_LENGTH) + "");
+                        if (!Preferences.get(context, Preferences.SELECTED_PLACE).equals("") ||
+                                Preferences.get(context, Preferences.SELECTED_PLACE).equals("PLACE_CLICK")) {
 
-                            if(editTextSearchInitial.getText().length() != Preferences.getInt(mContext,Preferences.SELECTED_PLACE_LENGTH)){
-                                Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
-                                Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-                                Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+                            if (editTextSearchInitial.getText().length() != Preferences.getInt(mContext, Preferences.SELECTED_PLACE_LENGTH)) {
+                                Preferences.save(context, Preferences.SELECTED_PLACE, "SEARCHING");
+                                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude + "");
+                                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude + "");
                             }
-                        }else{
-                            Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
-                            Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-                            Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+                        } else {
+                            Preferences.save(context, Preferences.SELECTED_PLACE, "SEARCHING");
+                            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude + "");
+                            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude + "");
                         }
 
 
                         if (s.toString().length() > 3) {
-                            Log.e("SearchView","Visibile2");
-                            if(editTextSearchInitial.getText().length() != Preferences.getInt(mContext,Preferences.SELECTED_PLACE_LENGTH)){
+                            Log.e("SearchView", "Visibile2");
+                            if (editTextSearchInitial.getText().length() != Preferences.getInt(mContext, Preferences.SELECTED_PLACE_LENGTH)) {
                                 llSearchView.setVisibility(View.VISIBLE);
                                 linearRecentView.setVisibility(View.GONE);
 
                                 if (s.toString().length() % 2 == 0) {
-                                   // callGoogleMapAutoCompleteApi(s.toString(), "source");
+                                    // callGoogleMapAutoCompleteApi(s.toString(), "source");
                                     filterSearchAutocompleteApi(s.toString(), "source");
                                 }
                             }
                         }
 
-                        Preferences.saveBool(mContext,Preferences.KEY_IS_SOURCE_LOCATION_EDIT,true);
+                        Preferences.saveBool(mContext, Preferences.KEY_IS_SOURCE_LOCATION_EDIT, true);
                         imgCloseSource.setVisibility(View.VISIBLE);
                     } else {
                         imgCloseSource.setVisibility(View.GONE);
@@ -1791,10 +1785,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onFocusChange(View view, boolean b) {
 
-                if (b){
-                    if (isScheduleON){
+                if (b) {
+                    if (isScheduleON) {
                         textScheduleTimeDate.setText(scheduleDateTime);
-                    }else{
+                    } else {
                         textScheduleTimeDate.setText(getString(R.string.assigning_state_edit_text_hint));
 
                     }
@@ -1809,7 +1803,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     relSourceWhereTo.setBackground(getDrawable(R.drawable.bg_grey_corner));
                     relDestinationWhereTo.setBackground(getDrawable(R.drawable.bg_menu_item_color_black));
 
-                    Log.e("setLocation", "D-1"+Preferences.get(mContext,Preferences.SELECTED_PLACE));
+                    Log.e("setLocation", "D-1" + Preferences.get(mContext, Preferences.SELECTED_PLACE));
 
                     EventBus.getDefault().post(new MessageEvent("DESTINATION"));
 
@@ -1830,11 +1824,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             new Handler().postDelayed(new Runnable() {
                                 @Override
                                 public void run() {
-                                    if(Preferences.get(mContext,Preferences.SELECTED_PLACE).equals("SEARCHING")){
+                                    if (Preferences.get(mContext, Preferences.SELECTED_PLACE).equals("SEARCHING")) {
                                         editTextSearchInitial.setText(getString(R.string.current_location));
                                     }
                                 }
-                            },500);
+                            }, 500);
                         }
                     }
                 }
@@ -1845,11 +1839,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         editTextSearchInitial.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override
             public void onFocusChange(View view, boolean b) {
-                if (b){
+                if (b) {
 
-                    if (isScheduleON){
+                    if (isScheduleON) {
                         textScheduleTimeDate.setText(scheduleDateTime);
-                    }else{
+                    } else {
                         textScheduleTimeDate.setText(getString(R.string.set_pickup_location));
 
                     }
@@ -1876,7 +1870,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         //editTextSearchDestInitial.clearFocus();
                         llSearchView.setVisibility(View.GONE);
                     }
-                },500);
+                }, 500);
 
                 //llSearchView.setVisibility(View.GONE);
                 if (editTextSearchInitial.getText().toString().equals("")) {
@@ -1917,24 +1911,23 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 try {
-                    InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                    InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                     imm.hideSoftInputFromWindow(imgCollepseSheet.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
 
-                }catch (Exception e){
+                } catch (Exception e) {
 
                 }
 
-                if (fromDriver){
+                if (fromDriver) {
                     openFindADriverScreen("fromDriver");
-                }else{
-                    Preferences.save(context, Preferences.SELECTED_PLACE,"SEARCHING");
-                    Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-                    Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+                } else {
+                    Preferences.save(context, Preferences.SELECTED_PLACE, "SEARCHING");
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude + "");
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude + "");
 
                     behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
                 }
-                fromDriver= false;
-
+                fromDriver = false;
 
 
             }
@@ -1983,7 +1976,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     Log.e("BottomSheetBehavior", "STATE_COLLAPSED");
 
-                    fromDriver= false;
+                    fromDriver = false;
                     TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
                     llWhereTo.animate().alpha(1.0f).start();
                     llWhereDestinationForBottom.animate().alpha(0.0f).start();
@@ -1998,16 +1991,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereDestinationForBottom.setVisibility(View.GONE);
                     editTextSearchDestInitial.clearFocus();
                     editTextSearchDestInitial.setText("");
-                    if (isScheduleON){
+                    if (isScheduleON) {
                         textScheduleTimeDate.setText(scheduleDateTime);
-                    }else{
+                    } else {
                         textScheduleTimeDate.setText(getString(R.string.assigning_state_edit_text_hint));
 
                     }
                     TransitionManager.beginDelayedTransition(llWhereDestinationForBottom, new AutoTransition());
                     TransitionManager.beginDelayedTransition(llWhereSourceForBottom, new AutoTransition());
-                }
-                else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
+                } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     Log.e("BottomSheetBehavior", "STATE_EXPANDED");
 
                     TransitionManager.beginDelayedTransition(llWhereTo, new AutoTransition());
@@ -2038,7 +2030,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 } else if (slideOffset > 0.7) {
                     llWhereTo.setAlpha(0f);
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
-                     llWhereDestinationForBottom.animate().alpha(1f).start();
+                    llWhereDestinationForBottom.animate().alpha(1f).start();
                     llWhereSourceForBottom.animate().alpha(1f).start();
                     imgCollepseSheet.animate().alpha(1f).start();
                     textScheduleTimeDate.animate().alpha(1f).start();
@@ -2051,27 +2043,27 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     imgCollepseSheet.setVisibility(View.VISIBLE);
                     textScheduleTimeDate.setVisibility(View.VISIBLE);
                     try {
-                        InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                         imm.hideSoftInputFromWindow(imgCollepseSheet.getWindowToken(), InputMethodManager.RESULT_UNCHANGED_SHOWN);
 
-                    }catch (Exception e){
+                    } catch (Exception e) {
 
                     }
-                     llWhereTo.setAlpha(0.3f);
-                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                    llWhereTo.setAlpha(0.3f);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
                     llWhereDestinationForBottom.animate().alpha(0.5f).start();
                     llWhereSourceForBottom.animate().alpha(0.5f).start();
                     imgCollepseSheet.animate().alpha(0.5f).start();
                     textScheduleTimeDate.animate().alpha(0.5f).start();
                 } else if (slideOffset > 0.5) {
                     llWhereTo.setAlpha(0.5f);
-                     llWhereDestinationForBottom.animate().alpha(0.5f).start();
+                    llWhereDestinationForBottom.animate().alpha(0.5f).start();
                     llWhereSourceForBottom.animate().alpha(0.5f).start();
                     imgCollepseSheet.animate().alpha(0.5f).start();
                     textScheduleTimeDate.animate().alpha(0.5f).start();
                 } else if (slideOffset > 0.4) {
                     llWhereTo.setAlpha(0.7f);
-                     llWhereDestinationForBottom.animate().alpha(0.4f).start();
+                    llWhereDestinationForBottom.animate().alpha(0.4f).start();
                     llWhereSourceForBottom.animate().alpha(0.4f).start();
                     imgCollepseSheet.animate().alpha(0.4f).start();
                     textScheduleTimeDate.animate().alpha(0.4f).start();
@@ -2079,7 +2071,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 } else if (slideOffset > 0.2) {
                     llWhereTo.setAlpha(1f);
-                     llWhereDestinationForBottom.animate().alpha(0.2f).start();
+                    llWhereDestinationForBottom.animate().alpha(0.2f).start();
                     llWhereSourceForBottom.animate().alpha(0.2f).start();
                     imgCollepseSheet.animate().alpha(0.2f).start();
                     textScheduleTimeDate.animate().alpha(0.2f).start();
@@ -2087,11 +2079,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 } else if (slideOffset == 0.0) {
                     llWhereTo.animate().alpha(1f);
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
-                     llWhereDestinationForBottom.animate().alpha(0f).start();
+                    llWhereDestinationForBottom.animate().alpha(0f).start();
                     llWhereSourceForBottom.animate().alpha(0f).start();
                     imgCollepseSheet.animate().alpha(0f).start();
                     textScheduleTimeDate.animate().alpha(0f).start();
-                    fromDriver= false;
+                    fromDriver = false;
                 }
             }
         });
@@ -2110,7 +2102,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     textScheduleTimeDate.animate().alpha(0.0f).start();
                     Utils.hideKeyboard(HomeActivity.this);
                     llWhereTo.setVisibility(View.VISIBLE);
-                     llWhereSourceForBottom.setVisibility(View.GONE);
+                    llWhereSourceForBottom.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.GONE);
                     editTextSearchDestInitial.clearFocus();
                     Log.e("editTextSearchDestInitial2 KeyboardFocus", "clear");
@@ -2130,7 +2122,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     textScheduleTimeDate.animate().alpha(1.0f).start();
 
                     llWhereTo.setVisibility(View.GONE);
-                     llWhereSourceForBottom.setVisibility(View.VISIBLE);
+                    llWhereSourceForBottom.setVisibility(View.VISIBLE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);
                     editTextSearchDestInitial.requestFocus();
                     Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
@@ -2150,7 +2142,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 } else if (slideOffset > 0.7) {
                     llWhereTo.setAlpha(0f);
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
-                     llWhereDestinationForBottom.animate().alpha(1f).start();
+                    llWhereDestinationForBottom.animate().alpha(1f).start();
                     llWhereSourceForBottom.animate().alpha(1f).start();
                     imgCollepseSheet.animate().alpha(1f).start();
                     textScheduleTimeDate.animate().alpha(1f).start();
@@ -2162,21 +2154,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     imgCollepseSheet.setVisibility(View.VISIBLE);
                     textScheduleTimeDate.setVisibility(View.VISIBLE);
 
-                     llWhereTo.setAlpha(0.3f);
-                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
+                    llWhereTo.setAlpha(0.3f);
+                    rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
                     llWhereDestinationForBottom.animate().alpha(0.5f).start();
                     llWhereSourceForBottom.animate().alpha(0.5f).start();
                     imgCollepseSheet.animate().alpha(0.5f).start();
                     textScheduleTimeDate.animate().alpha(0.5f).start();
                 } else if (slideOffset > 0.5) {
                     llWhereTo.setAlpha(0.5f);
-                     llWhereDestinationForBottom.animate().alpha(0.5f).start();
+                    llWhereDestinationForBottom.animate().alpha(0.5f).start();
                     llWhereSourceForBottom.animate().alpha(0.5f).start();
                     imgCollepseSheet.animate().alpha(0.5f).start();
                     textScheduleTimeDate.animate().alpha(0.5f).start();
                 } else if (slideOffset > 0.4) {
                     llWhereTo.setAlpha(0.7f);
-                     llWhereDestinationForBottom.animate().alpha(0.4f).start();
+                    llWhereDestinationForBottom.animate().alpha(0.4f).start();
                     llWhereSourceForBottom.animate().alpha(0.4f).start();
                     imgCollepseSheet.animate().alpha(0.4f).start();
                     textScheduleTimeDate.animate().alpha(0.4f).start();
@@ -2184,7 +2176,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                 } else if (slideOffset > 0.2) {
                     llWhereTo.setAlpha(1f);
-                     llWhereDestinationForBottom.animate().alpha(0.2f).start();
+                    llWhereDestinationForBottom.animate().alpha(0.2f).start();
                     llWhereSourceForBottom.animate().alpha(0.2f).start();
                     imgCollepseSheet.animate().alpha(0.2f).start();
                     textScheduleTimeDate.animate().alpha(0.2f).start();
@@ -2192,7 +2184,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 } else if (slideOffset == 0.0) {
                     llWhereTo.animate().alpha(1f);
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.rounded_dialog));
-                     llWhereDestinationForBottom.animate().alpha(0f).start();
+                    llWhereDestinationForBottom.animate().alpha(0f).start();
                     llWhereSourceForBottom.animate().alpha(0f).start();
                     imgCollepseSheet.animate().alpha(0f).start();
                     textScheduleTimeDate.animate().alpha(0f).start();
@@ -2216,14 +2208,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         ll_schedule.setOnClickListener(v -> {
             /*Intent i = new Intent(mContext, AndroidDatabaseManager.class);
             startActivity(i);*/
-            if (singleClickScheduleRIde){
+            if (singleClickScheduleRIde) {
                 singleClickScheduleRIde = false;
                 openScheduleDialog();
             }
 
 
-        });  ll_finddriver_scheduleride.setOnClickListener(v -> {
-            if (singleClickScheduleRIde){
+        });
+        ll_finddriver_scheduleride.setOnClickListener(v -> {
+            if (singleClickScheduleRIde) {
                 singleClickScheduleRIde = false;
                 openScheduleDialogFromFindDriver();
             }
@@ -2246,13 +2239,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
             }
         });
-      //  ll_twitter= findViewById(R.id.ll_twitter);
-       ll_facebook.setOnClickListener(new View.OnClickListener() {
-           @Override
-           public void onClick(View v) {
-               openFacebookPage();
-           }
-       });
+        //  ll_twitter= findViewById(R.id.ll_twitter);
+        ll_facebook.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openFacebookPage();
+            }
+        });
 
         ll_twitter.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -2264,7 +2257,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llRideCancelledStatus = findViewById(R.id.llRideCancelledStatus);
         //Ride Cancel
         isRideCancelByUser = getIntent().getStringExtra("RideCancel");
-        if (isRideCancelByUser != null && !isRideCancelByUser.equalsIgnoreCase("")){
+        if (isRideCancelByUser != null && !isRideCancelByUser.equalsIgnoreCase("")) {
             openFindADriverScreen("isRideCancelByUser");
             llRideCancelledStatus.setVisibility(View.VISIBLE);
             llRideCancelledStatus.postDelayed(new Runnable() {
@@ -2278,14 +2271,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void openTwitterProfile() {
         String twitterUsername = Constants.twitter;
-        String twitterPackageName = "com.twitter.android"; // Package name for Twitter app
-
-        if (isAppInstalled(context, twitterPackageName)) {
-            // Twitter app is installed, open profile in Twitter app
+        try {
+            // Try opening in Twitter/X app first
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("twitter://user?screen_name=" + twitterUsername));
             context.startActivity(intent);
-        } else {
-            // Twitter app is not installed, open profile in browser
+        } catch (ActivityNotFoundException e) {
+            // Twitter app not installed, open in browser
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(twitterUsername));
             context.startActivity(intent);
         }
@@ -2293,14 +2284,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void openFacebookPage() {
         String facebookUrl = Constants.facebook_link;
-        String facebookPackageName = "com.facebook.katana"; // Package name for Facebook app
-
-        if (isAppInstalled(context, facebookPackageName)) {
-            // Facebook app is installed, open page in Facebook app
+        try {
+            // Try opening in Facebook app first
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("fb://facewebmodal/f?href=" + facebookUrl));
             context.startActivity(intent);
-        } else {
-            // Facebook app is not installed, open page in browser
+        } catch (ActivityNotFoundException e) {
+            // Facebook app not installed or can't handle intent, open in browser
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(facebookUrl));
             context.startActivity(intent);
         }
@@ -2318,11 +2307,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
     //aman time
-    public long getTimeDiffForMarketing(String scheduleDate){
+    public long getTimeDiffForMarketing(String scheduleDate) {
         SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
         String cdate = currentdate.format(new Date());
         String start_date = cdate;
-        String end_date =   scheduleDate;
+        String end_date = scheduleDate;
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a");
         try {
@@ -2338,17 +2327,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
             long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
             return difference_In_Hours;
-        }
-        catch (ParseException e) {
+        } catch (ParseException e) {
             e.printStackTrace();
         }
         return 0;
     }
-    public long getDayDiffForMarketing(String scheduleDate){
+
+    public long getDayDiffForMarketing(String scheduleDate) {
         SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
         String cdate = currentdate.format(new Date());
         String start_date = cdate;
-        String end_date =   scheduleDate;
+        String end_date = scheduleDate;
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a");
         try {
@@ -2364,27 +2353,27 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
             long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
             return difference_In_Days;
-        }
-        catch (ParseException e) {
+        } catch (ParseException e) {
             e.printStackTrace();
         }
         return 0;
     }
-    public void ShowMarketingPopup(){
+
+    public void ShowMarketingPopup() {
 
         SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault());
         String cdate = currentdate.format(new Date());
         Preferences.save(mContext, Preferences.KEY_LAST_SYNC_TIME, cdate);
 
         if (!Preferences.get(mContext, Preferences.POPUP_URL).equals("") &&
-                !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)){
+                !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)) {
 
-            Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED,false);
-            Dialog dialog=new Dialog(mContext,android.R.style.Theme_Translucent_NoTitleBar);
+            Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false);
+            Dialog dialog = new Dialog(mContext, android.R.style.Theme_Translucent_NoTitleBar);
             dialog.setContentView(R.layout.popup_from_api);
             //dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-            ImageView imagefromAPi=dialog.findViewById(R.id.iv_image);
-            ImageView imgBack=dialog.findViewById(R.id.imgBack);
+            ImageView imagefromAPi = dialog.findViewById(R.id.iv_image);
+            ImageView imgBack = dialog.findViewById(R.id.imgBack);
             //   RoundedImageView nav_imageProfile = dialog.findViewById(R.id.nav_imageProfile);
             RelativeLayout relativePp = dialog.findViewById(R.id.relativePp);
 
@@ -2394,12 +2383,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 public void onClick(View view) {
                     String url = Preferences.get(mContext, Preferences.GOTO_URL);
 
-                    if (!url.equalsIgnoreCase("")){
-                        try{
+                    if (!url.equalsIgnoreCase("")) {
+                        try {
                             Intent intent = new Intent(Intent.ACTION_VIEW);
                             intent.setData(Uri.parse(url));
                             startActivity(intent);
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
                         }
 
@@ -2408,17 +2397,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             public void run() {
                                 dialog.dismiss();
                             }
-                        },600);
+                        }, 600);
 
 
-                    }else {
+                    } else {
                         dialog.dismiss();
                     }
 
                 }
             });
 
-            Log.e("POPUP_URL",Preferences.get(mContext, Preferences.POPUP_URL));
+            Log.e("POPUP_URL", Preferences.get(mContext, Preferences.POPUP_URL));
 
             Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi);
             //   Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
@@ -2449,9 +2438,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         buttonScheduleTime = SchedulebottomSheetDialog.findViewById(R.id.buttonScheduleTime);
         cancelTxtView = SchedulebottomSheetDialog.findViewById(R.id.cancelTxtView);
-        if (isScheduleON){
+        if (isScheduleON) {
             cancelTxtView.setText(getString(R.string.set_current_date));
-        }else{
+        } else {
             cancelTxtView.setText(getString(R.string.cancel));
 
         }
@@ -2472,7 +2461,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             if (!scheduleDateTime.equalsIgnoreCase("")) {
                 try {
-                    Log.e("scheduleDateTime===",scheduleDateTime);
+                    Log.e("scheduleDateTime===", scheduleDateTime);
                     String outputFormat = "yyyy-MM-dd HH:mm:ss";
                     // Parse input date
                     SimpleDateFormat inputFormatter = new SimpleDateFormat("EEE dd MMM H:mm", Locale.ENGLISH);
@@ -2489,7 +2478,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     SimpleDateFormat outputFormatter = new SimpleDateFormat(outputFormat, Locale.ENGLISH);
                     String outputDate = outputFormatter.format(date);
 
-                    scheduleDateTimeFormate =outputDate;
+                    scheduleDateTimeFormate = outputDate;
                     Log.i("Current Date+", scheduleDateTimeFormate);
 
                 } catch (ParseException e) {
@@ -2531,10 +2520,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         SchedulebottomSheetDialog.setContentView(R.layout.schedule_dialog_layout);
         SchedulebottomSheetDialog.setCancelable(false);
         SchedulebottomSheetDialog.getWindow().setSoftInputMode(
-                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE |
                         WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         SchedulebottomSheetDialog.getBehavior().setDraggable(false);
-        SchedulebottomSheetDialog.getBehavior().setMaxHeight(600*3);
+        SchedulebottomSheetDialog.getBehavior().setMaxHeight(600 * 3);
 
 
         //new Date picker and set 2 hours later time
@@ -2552,9 +2541,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         singleDateAndTimePicker.addOnDateChangedListener(changeListener);
         buttonScheduleTime = SchedulebottomSheetDialog.findViewById(R.id.buttonScheduleTime);
         cancelTxtView = SchedulebottomSheetDialog.findViewById(R.id.cancelTxtView);
-        if (isScheduleON){
+        if (isScheduleON) {
             cancelTxtView.setText(getString(R.string.set_current_date));
-        }else{
+        } else {
             cancelTxtView.setText(getString(R.string.cancel));
 
         }
@@ -2593,7 +2582,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     SimpleDateFormat outputFormatter = new SimpleDateFormat(outputFormat, Locale.ENGLISH);
                     String outputDate = outputFormatter.format(date);
 
-                    scheduleDateTimeFormate =outputDate;
+                    scheduleDateTimeFormate = outputDate;
                     Log.i("Current Date+", scheduleDateTimeFormate);
 
                 } catch (ParseException e) {
@@ -2639,11 +2628,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         ConfirmSchedulebottomSheetDialog = new BottomSheetDialog(this);
         ConfirmSchedulebottomSheetDialog.setContentView(R.layout.confirm_schedule_dialog_layout);
         ConfirmSchedulebottomSheetDialog.setCancelable(false);
-        TextView   buttonManaegRide = ConfirmSchedulebottomSheetDialog.findViewById(R.id.buttonManaegRide);
-        TextView  ok = ConfirmSchedulebottomSheetDialog.findViewById(R.id.ok);
-        TextView  txt_scheduleTime = ConfirmSchedulebottomSheetDialog.findViewById(R.id.txt_scheduleTime);
-        TextView  tvPickup2 = ConfirmSchedulebottomSheetDialog.findViewById(R.id.tvPickup2);
-        TextView  tvDropLoc = ConfirmSchedulebottomSheetDialog.findViewById(R.id.tvDropLoc);
+        TextView buttonManaegRide = ConfirmSchedulebottomSheetDialog.findViewById(R.id.buttonManaegRide);
+        TextView ok = ConfirmSchedulebottomSheetDialog.findViewById(R.id.ok);
+        TextView txt_scheduleTime = ConfirmSchedulebottomSheetDialog.findViewById(R.id.txt_scheduleTime);
+        TextView tvPickup2 = ConfirmSchedulebottomSheetDialog.findViewById(R.id.tvPickup2);
+        TextView tvDropLoc = ConfirmSchedulebottomSheetDialog.findViewById(R.id.tvDropLoc);
         txt_scheduleTime.setText(scheduleDateTime);
         tvPickup2.setText(response.body().getData().getPickupLocationAddress());
         tvDropLoc.setText(response.body().getData().getDropLocationAddress());
@@ -2674,32 +2663,32 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             imgDestinationBack.performClick();
             ConfirmSchedulebottomSheetDialog.dismiss();
             Intent in = new Intent(context, RideTransactionsActivity.class);
-            in.putExtra("type","2");
+            in.putExtra("type", "2");
             startActivity(in);
 
         });
         ConfirmSchedulebottomSheetDialog.show();
     }
 
-    public void gotoOfferFareActivity(Region mRegionFromFare){
+    public void gotoOfferFareActivity(Region mRegionFromFare) {
         Gson gson = new Gson();
         String selectedRegionData = gson.toJson(mRegionFromFare);
 
         Intent i = new Intent(mContext, OfferYourFareActivity.class);
         i.putExtra("latitude", sourceLatitude);
-        i.putExtra("longitude", sourceLongitude );
+        i.putExtra("longitude", sourceLongitude);
         i.putExtra("op_drop_latitude", destinationLatitude);
         i.putExtra("op_drop_longitude", destinationLongitude);
         i.putExtra("currency", mCurrency);
         i.putExtra("selectedRegionData", selectedRegionData);
-        startActivityForResult(i,1001);
+        startActivityForResult(i, 1001);
     }
 
-    public long getCurretDateAndTimeForRide(String scheduleDate){
+    public long getCurretDateAndTimeForRide(String scheduleDate) {
         SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-MM-dd HH:mm a", Locale.getDefault());
         String cdate = currentdate.format(new Date());
         String start_date = getFormattedCurrentDateTime(cdate);
-        String end_date =   getFormattedDateTime(scheduleDate);
+        String end_date = getFormattedDateTime(scheduleDate);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
         try {
             Date d1 = sdf.parse(start_date);
@@ -2722,21 +2711,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             // years, in days, in hours, in
             // minutes, and in seconds
             return difference_In_Hours;
-        }
-        catch (ParseException e) {
+        } catch (ParseException e) {
             e.printStackTrace();
         }
         return 0;
     }
 
 
-
     private static String getFormattedDateTime(String scheduleDateTime) {
         String date = DateOperations.parseDateChange(scheduleDateTime);
-        return  DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR);
-    }  private static String getFormattedCurrentDateTime(String scheduleDateTime) {
+        return DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR);
+    }
+
+    private static String getFormattedCurrentDateTime(String scheduleDateTime) {
         String date = DateOperations.CurrentDateChange(scheduleDateTime);
-        return  DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR);
+        return DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR);
     }
 
 
@@ -2748,8 +2737,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             if (view != null && view instanceof EditText) {
                 Rect r = new Rect();
                 view.getGlobalVisibleRect(r);
-                int rawX = (int)ev.getRawX();
-                int rawY = (int)ev.getRawY();
+                int rawX = (int) ev.getRawX();
+                int rawY = (int) ev.getRawY();
                 if (!r.contains(rawX, rawY)) {
                     //view.clearFocus();
                     Log.e("view KeyboardFocus", "clear");
@@ -2757,12 +2746,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
             }
 
-            if (behaviorConfirm.getState()==BottomSheetBehavior.STATE_EXPANDED) {
+            if (behaviorConfirm.getState() == BottomSheetBehavior.STATE_EXPANDED) {
 
                 Rect outRect = new Rect();
                 slidingLayoutConfirm.getGlobalVisibleRect(outRect);
 
-                if(!outRect.contains((int)ev.getRawX(), (int)ev.getRawY()))
+                if (!outRect.contains((int) ev.getRawX(), (int) ev.getRawY()))
                     behaviorConfirm.setState(BottomSheetBehavior.STATE_COLLAPSED);
             }
 
@@ -2771,26 +2760,26 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     public void hideKeyboard(View view) {
-        InputMethodManager inputMethodManager =(InputMethodManager)getSystemService(Activity.INPUT_METHOD_SERVICE);
+        InputMethodManager inputMethodManager = (InputMethodManager) getSystemService(Activity.INPUT_METHOD_SERVICE);
         inputMethodManager.hideSoftInputFromWindow(view.getWindowToken(), 0);
     }
 
-    private void callHandler( ) {
+    private void callHandler() {
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
                 showLocation(false);
-                callHandler( );
+                callHandler();
             }
-        },5000);
+        }, 5000);
     }
 
     private void display(Date date) {
         // Toast.makeText(this, toDisplay, Toast.LENGTH_SHORT).show();
 
         SimpleDateFormat sdf = new SimpleDateFormat("EEE dd MMM H:mm a", Locale.ENGLISH);
-          scheduleDateTime = sdf.format(date);
-      //  scheduleDateTime = toDisplay;
+        scheduleDateTime = sdf.format(date);
+        //  scheduleDateTime = toDisplay;
     }
 
 
@@ -2909,20 +2898,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         //checkPromoAppliedStrip();
 
         isFromDriver = true;
-        if (isScheduleON){
+        if (isScheduleON) {
             ll_now_findD_schedule.setVisibility(View.GONE);
             txtfindDriverScheduleTime.setVisibility(View.VISIBLE);
             txtfindDriverScheduleTime.setText(scheduleDateTime);
-        }else{
+        } else {
             ll_now_findD_schedule.setVisibility(View.VISIBLE);
             txtfindDriverScheduleTime.setText("");
             txtfindDriverScheduleTime.setVisibility(View.GONE);
         }
 
-        if(Preferences.getInt(mContext,Preferences.KEY_IS_HOURLY_RIDE) == 1){
+        if (Preferences.getInt(mContext, Preferences.KEY_IS_HOURLY_RIDE) == 1) {
             ll_hourly_ride.setVisibility(View.VISIBLE);
             tvRideDetail.setVisibility(View.GONE);
-        }else{
+        } else {
             ll_hourly_ride.setVisibility(View.GONE);
             tvRideDetail.setVisibility(View.GONE); // Need to be visible
         }
@@ -2934,22 +2923,22 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         Oldregions.clear();
         Secondregions.clear();
 
-        if (mDriverList.size()>0){
-            for (int i = 0; i <mDriverList.size() ; i++) {
-                if(mDriverList != null && mDriverList.get(i).getMarker() != null){
+        if (mDriverList.size() > 0) {
+            for (int i = 0; i < mDriverList.size(); i++) {
+                if (mDriverList != null && mDriverList.get(i).getMarker() != null) {
                     mDriverList.get(i).getMarker().remove();
                 }
             }
         }
         mDriverList.clear();
-        if (isRideCancelByUser != null && !isRideCancelByUser.equalsIgnoreCase("")){
+        if (isRideCancelByUser != null && !isRideCancelByUser.equalsIgnoreCase("")) {
 
-        }else{
+        } else {
             mMap.clear();
             mMap.setMyLocationEnabled(false);
         }
 
-        if (vehiclesRegionAdapter!=null){
+        if (vehiclesRegionAdapter != null) {
             vehiclesSecondRegionAdapter.notifyDataSetChanged();
             vehiclesRegionAdapter.notifyDataSetChanged();
         }
@@ -2960,16 +2949,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         menuImgViewForNoInternet.setVisibility(View.GONE);
         relativeFindDriver.setVisibility(View.VISIBLE);
 
-        if(isFrom.equalsIgnoreCase("BOOK_AGAIN")){
+        if (isFrom.equalsIgnoreCase("BOOK_AGAIN")) {
             sourceLatitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LAT));
-            sourceLongitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LONG));destinationLatitude = getIntent().getDoubleExtra("dropLatitude", Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LAT)));
+            sourceLongitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LONG));
+            destinationLatitude = getIntent().getDoubleExtra("dropLatitude", Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LAT)));
             destinationLongitude = getIntent().getDoubleExtra("dropLongitude", Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LONG)));
-            Log.e("BOOKAGAIN-sourceLatitude",sourceLatitude+"");
-            Log.e("BOOKAGAIN-sourceLongitude",sourceLongitude+"");
-            Log.e("BOOKAGAIN-destinationLatitude",destinationLatitude+"");
-            Log.e("BOOKAGAIN-destinationLongitude",destinationLongitude+"");
+            Log.e("BOOKAGAIN-sourceLatitude", sourceLatitude + "");
+            Log.e("BOOKAGAIN-sourceLongitude", sourceLongitude + "");
+            Log.e("BOOKAGAIN-destinationLatitude", destinationLatitude + "");
+            Log.e("BOOKAGAIN-destinationLongitude", destinationLongitude + "");
 
-        }else{
+        } else {
             sourceLatitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LAT));
             sourceLongitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_SOURCE_LONG));
             destinationLatitude = Double.parseDouble(Preferences.get(this, Preferences.KEY_DESTINATION_LAT));
@@ -2978,13 +2968,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         String destinationName = Preferences.get(this, Preferences.KEY_DESTINATION_NAME);
         String sourceName = Preferences.get(this, Preferences.KEY_SOURCE_NAME);
-        if(isFrom.equalsIgnoreCase("HOMEADAPTER")){
+        if (isFrom.equalsIgnoreCase("HOMEADAPTER")) {
             textViewDestSearchNew.setText(Preferences.get(this, Preferences.KEY_DESTINATION_NAME_DISPLAY));
-        }else{
+        } else {
             textViewDestSearchNew.setText(destinationName);
         }
 
-        if(relativeFindDriver.getVisibility() == View.VISIBLE){
+        if (relativeFindDriver.getVisibility() == View.VISIBLE) {
             callApiGetRegionFare();
         }
 
@@ -2993,17 +2983,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                if(relativeFindDriver.getVisibility() == View.VISIBLE){
-                    filterPolylineData() ;
+                if (relativeFindDriver.getVisibility() == View.VISIBLE) {
+                    filterPolylineData();
                 }
             }
-        },1500);
+        }, 1500);
 
         behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
     }
 
-    public void setupCurrentLocationButton(){
-        if(whereToLayout.getVisibility() == View.VISIBLE){
+    public void setupCurrentLocationButton() {
+        if (whereToLayout.getVisibility() == View.VISIBLE) {
 
             RelativeLayout.LayoutParams paramsGoogleImage = (RelativeLayout.LayoutParams) google_logo.getLayoutParams();
             int updatedBottomMarginGoogle = bottomGoogleLogo;
@@ -3022,14 +3012,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             params.bottomMargin = bottomCurrentLocation;
             imgCurrentLocation.setLayoutParams(params);
-        }else{
+        } else {
             int marginPect = 5;
-            if(relPromoCodeView.getVisibility() == View.VISIBLE){
+            if (relPromoCodeView.getVisibility() == View.VISIBLE) {
                 marginPect = (int) (screenHeight / 100.0f) * 60;
-                Log.e("relPromoCodeView1",marginPect+"");
-            }else{
+                Log.e("relPromoCodeView1", marginPect + "");
+            } else {
                 marginPect = (int) (screenHeight / 100.0f) * 55;
-                Log.e("relPromoCodeView2",marginPect+"");
+                Log.e("relPromoCodeView2", marginPect + "");
             }
 
             RelativeLayout.LayoutParams paramsGoogleImage = (RelativeLayout.LayoutParams) google_logo.getLayoutParams();
@@ -3052,15 +3042,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     }
 
-    public void setupGoogleMap(int durationMS){
+    public void setupGoogleMap(int durationMS) {
         int bottom = 30;
         int top = (int) (screenHeight / 100.0f) * 11;
-        if(relPromoCodeView.getVisibility() == View.VISIBLE){
+        if (relPromoCodeView.getVisibility() == View.VISIBLE) {
             bottom = (int) (screenHeight / 100.0f) * 52;
-            Log.e("sdfdssdfds1",bottom+"");
-        }else{
+            Log.e("sdfdssdfds1", bottom + "");
+        } else {
             bottom = (int) (screenHeight / 100.0f) * 40;
-            Log.e("sdfdssdfds2",bottom+"");
+            Log.e("sdfdssdfds2", bottom + "");
         }
 
         LatLng sourceLocation = new LatLng(sourceLatitude, sourceLongitude);
@@ -3070,56 +3060,57 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         builder.include(sourceLocation).include(destinationLocation);
 
         int padding = (int) (screenHeight / 100.0f) * 11;
-        if(mMap != null){
+        if (mMap != null) {
             mMap.setPadding(60, top, 60, bottom);
             mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), padding), durationMS, null);
         }
     }
 
-    private void filterPolylineData(){
+    private void filterPolylineData() {
         Gson gson = new Gson();
-        String mapSequenceData =  Preferences.get(mContext, Preferences.KEY_MAP_SEQUANCE);
-        if (!mapSequenceData.equalsIgnoreCase("")){
+        String mapSequenceData = Preferences.get(mContext, Preferences.KEY_MAP_SEQUANCE);
+        if (!mapSequenceData.equalsIgnoreCase("")) {
             //  String jsonResponse = "[{\"priorityOrder\": 2,\"mapName\": \"OPENSTREET\",\"info\": {\"URL\": \"https://nominatim.openstreetmap.org/reverse?\",\"paramList\": [\"lat\",\"lon\"]}},{\"priorityOrder\": 1,\"mapName\": \"SELFSERVER\",\"info\": {\"URL\": \"http://maps.in-ride.com:8080/ors/v2/directions/driving-car?\",\"paramList\": [\"start\",\"end\"]}},{\"priorityOrder\": 3,\"mapName\": \"GOOGLE\",\"info\": {\"URL\": \"https://maps.googleapis.com/maps/api/geocode/json?\",\"paramList\": [\"latlng\",\"key\"]}}]";
-            Type mapPriorityListType = new TypeToken<ArrayList<MapPriority>>(){}.getType();
+            Type mapPriorityListType = new TypeToken<ArrayList<MapPriority>>() {
+            }.getType();
             ArrayList<MapPriority> mapPolylineList = gson.fromJson(mapSequenceData, mapPriorityListType);
             ArrayList<MapPriority> modify = gson.fromJson(mapSequenceData, mapPriorityListType);
             for (int i = 0; i < mapPolylineList.size(); i++) {
                 int priorityOrder = mapPolylineList.get(i).getPriorityOrder();
-                modify.set(priorityOrder-1,mapPolylineList.get(i));
+                modify.set(priorityOrder - 1, mapPolylineList.get(i));
             }
             int linePosition = 0;
 
-            if (modify.size()>0){
+            if (modify.size() > 0) {
                 String mapName = mapPolylineList.get(0).getMapName();
-                if(mapName.equalsIgnoreCase("GOOGLE")){
+                if (mapName.equalsIgnoreCase("GOOGLE")) {
                     //aman line
-                    String google_key =  Preferences.get(mContext, Preferences.KEY_GOOGLE_MAP_KEY);
-                    String urlTopass = makeURL(google_key,sourceLatitude,sourceLongitude,destinationLatitude, destinationLongitude);
-                    callGoogleDirection(urlTopass,linePosition,modify);
-                    Log.e("GoogleAPIURL","-"+urlTopass);
+                    String google_key = Preferences.get(mContext, Preferences.KEY_GOOGLE_MAP_KEY);
+                    String urlTopass = makeURL(google_key, sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                    callGoogleDirection(urlTopass, linePosition, modify);
+                    Log.e("GoogleAPIURL", "-" + urlTopass);
                 } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
-                    callApiOpenStreetPolyline(linePosition,modify);
-                }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                    callApiOpenStreetPolyline(linePosition, modify);
+                } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                     //Self_URL
                     String selfServerUrl = mapPolylineList.get(0).getInfo().getUrl();
-                    String urlTopass = makeURLForSelf(selfServerUrl,sourceLatitude,sourceLongitude,destinationLatitude,destinationLongitude);
-                    callSelfDirection(urlTopass,linePosition,modify);
-                    Log.e("SelfAPIURL","-"+urlTopass);
+                    String urlTopass = makeURLForSelf(selfServerUrl, sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                    callSelfDirection(urlTopass, linePosition, modify);
+                    Log.e("SelfAPIURL", "-" + urlTopass);
                 }
             }
         }
     }
 
-    private void callPolylineAterFail(int linePosition,ArrayList<MapPriority> modify ){
-        int updatePosition = linePosition+1;
-        if (updatePosition >=  modify.size()) {
+    private void callPolylineAterFail(int linePosition, ArrayList<MapPriority> modify) {
+        int updatePosition = linePosition + 1;
+        if (updatePosition >= modify.size()) {
             System.out.println("Position is greater than the list size.");
         } else {
             String mapName = modify.get(updatePosition).getMapName();
             if (mapName.equalsIgnoreCase("GOOGLE")) {
-                String google_key =  Preferences.get(mContext, Preferences.KEY_GOOGLE_MAP_KEY);
-                String urlTopass = makeURL(google_key,sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                String google_key = Preferences.get(mContext, Preferences.KEY_GOOGLE_MAP_KEY);
+                String urlTopass = makeURL(google_key, sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
                 callGoogleDirection(urlTopass, updatePosition, modify);
                 Log.e("GoogleAPIURL", "-" + urlTopass);
             } else if (mapName.equalsIgnoreCase("OPENSTREET")) {
@@ -3127,14 +3118,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
                 //Self_URL
                 String selfServerUrl = modify.get(updatePosition).getInfo().getUrl();
-                String urlTopass = makeURLForSelf(selfServerUrl,sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
-                callSelfDirection(urlTopass, updatePosition,modify);
+                String urlTopass = makeURLForSelf(selfServerUrl, sourceLatitude, sourceLongitude, destinationLatitude, destinationLongitude);
+                callSelfDirection(urlTopass, updatePosition, modify);
                 Log.e("SelfAPIURL", "-" + urlTopass);
             }
         }
     }
 
-    private void openWhereToBotoomSheet(){
+    private void openWhereToBotoomSheet() {
         try {
             no_regionDriver_info_layout.setVisibility(View.GONE);
             isPickUp = false;
@@ -3157,7 +3148,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public void whereToInitialScreen() {
         //amnchange
-        fromDriver= false;
+        fromDriver = false;
         appliedPromo = 0;
         whereToLayout.setVisibility(View.VISIBLE);
         menuImgView.setVisibility(View.VISIBLE);
@@ -3217,13 +3208,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             currentLongitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
         }
         LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
-        if(isPickUp){
+        if (isPickUp) {
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16));
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 800, null);
             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
             btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_location));
             btnConfirmNoRegionOnSetOnMap.setText(getString(R.string.confirm_location));
-        }else{
+        } else {
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 18));
             mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 15.0f), 800, null);
 
@@ -3234,11 +3225,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    public void setOnMapSourceClick(){
-        Log.e("MapPadding","4");
+    public void setOnMapSourceClick() {
+        Log.e("MapPadding", "4");
         mMap.setPadding(0, 0, 0, 0);
 
-        if(pathToDropLocationPolyline != null){
+        if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline.remove();
         }
         clearCustomerMarkers();
@@ -3246,18 +3237,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         imgCurrentLocation.setVisibility(View.GONE);
         google_logo.setVisibility(View.GONE);
         rr_blur_toolbar.setVisibility(View.GONE);
-        manageState = ApiResponseFlags.OPEN_PLACE_SOURCE;; // Open Set on Map click on source
+        manageState = ApiResponseFlags.OPEN_PLACE_SOURCE;
+        ; // Open Set on Map click on source
         Utils.hideKeyboard(HomeActivity.this);
         isPickUp = true;
         openPlacePicker();
     }
 
-    public void setOnMapDestinationClick(){
-        Log.e("MapPadding","5");
+    public void setOnMapDestinationClick() {
+        Log.e("MapPadding", "5");
         mMap.setPadding(0, 0, 0, 0);
 
 
-        if(pathToDropLocationPolyline != null){
+        if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline.remove();
         }
         clearCustomerMarkers();
@@ -3275,9 +3267,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     @Override
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
-        Log.e("screenHeight==",screenHeight+"");
+        Log.e("screenHeight==", screenHeight + "");
         int padding = (int) (screenHeight / 100.0f) * 42;
-        mMap.setPadding(0,0,0,padding);
+        mMap.setPadding(0, 0, 0, padding);
         mMap.setOnMarkerClickListener(this);
 
         // Add a marker in Sydney and move the camera
@@ -3304,12 +3296,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         mMap.getUiSettings().setScrollGesturesEnabled(false);
         mMap.getUiSettings().setScrollGesturesEnabledDuringRotateOrZoom(false);
 
-        Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-        Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+        Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude + "");
+        Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude + "");
         callGetSetting();
         callApiWhereToNearMe();
-
-
 
 
         new Handler().postDelayed(new Runnable() {
@@ -3317,7 +3307,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void run() {
                 updateTabAddress();
             }
-        },500);
+        }, 500);
 
 
         new MapStateListener(mMap, mapTouchFragment, this) {
@@ -3340,11 +3330,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void onMapSettled() {
                 // Map settled
 
-                float dis = Utils.distanceFrom_in_Km(currentLatitude,currentLongitude,mMap.getCameraPosition().target.latitude,mMap.getCameraPosition().target.longitude);
-                Log.e("cameramoveeee","testset"+dis);
-                if(dis > 200){
+                float dis = Utils.distanceFrom_in_Km(currentLatitude, currentLongitude, mMap.getCameraPosition().target.latitude, mMap.getCameraPosition().target.longitude);
+                Log.e("cameramoveeee", "testset" + dis);
+                if (dis > 200) {
                     // imgCurrentLocation.setVisibility(View.VISIBLE);
-                }else{
+                } else {
                     //  imgCurrentLocation.setVisibility(View.INVISIBLE);
                 }
             }
@@ -3358,7 +3348,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         mMap.setOnCameraMoveListener(new GoogleMap.OnCameraMoveListener() {
             @Override
             public void onCameraMove() {
-                if(llPlacePickerMain.getVisibility() == View.VISIBLE){
+                if (llPlacePickerMain.getVisibility() == View.VISIBLE) {
                     markerSadowImageView.setVisibility(View.VISIBLE);
                 }
             }
@@ -3368,8 +3358,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onCameraMove() {
                 int zoomLevel = (int) mMap.getCameraPosition().zoom;
-                if(previousZoomLevel != (int) mMap.getCameraPosition().zoom)
-                {
+                if (previousZoomLevel != (int) mMap.getCameraPosition().zoom) {
                     mMap.getUiSettings().setScrollGesturesEnabled(false);
                     mMap.getUiSettings().setScrollGesturesEnabledDuringRotateOrZoom(false);
                 }
@@ -3384,56 +3373,55 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 mMap.getUiSettings().setScrollGesturesEnabledDuringRotateOrZoom(true);
 
                 int zoomLevel = (int) mMap.getCameraPosition().zoom;
-                Log.e("shubham-zoomLevel-onCameraIdle",zoomLevel+"");
+                Log.e("shubham-zoomLevel-onCameraIdle", zoomLevel + "");
 
-                if(mDriverList != null && mDriverList.size()>0){
+                if (mDriverList != null && mDriverList.size() > 0) {
 
-                    if(relativeFindDriver.getVisibility() == View.VISIBLE &&
-                            vehiclesRegionAdapter!= null && vehiclesRegionAdapter.getSelectedRegion() != null ){
+                    if (relativeFindDriver.getVisibility() == View.VISIBLE &&
+                            vehiclesRegionAdapter != null && vehiclesRegionAdapter.getSelectedRegion() != null) {
                         for (int i = 0; i < mDriverList.size(); i++) {
-                            if(mDriverList.get(i).getMarker() != null){
+                            if (mDriverList.get(i).getMarker() != null) {
                                 mDriverList.get(i).getMarker().setVisible(false);
                                 mDriverList.get(i).getMarker().setAlpha(0);
                                 mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
                                         mDriverList.get(i).getLongitude())));
-                                if(Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), mDriverList.get(i).getVehicleType())){
-                                    ZoomIcon.setIconAsPerZoomLevelCategory("1",mContext,zoomLevel,mDriverList.get(i),pastLatLngRide,newLatLngRide);
-                                }else{
+                                if (Objects.equals(vehiclesRegionAdapter.getSelectedRegion().getVehicleType(), mDriverList.get(i).getVehicleType())) {
+                                    ZoomIcon.setIconAsPerZoomLevelCategory("1", mContext, zoomLevel, mDriverList.get(i), pastLatLngRide, newLatLngRide);
+                                } else {
                                     mDriverList.get(i).getMarker().setVisible(false);
                                     mDriverList.get(i).getMarker().setAlpha(0);
                                 }
                             }
                         }
-                    }else{
-                        Log.e("mDriverList--",mDriverList.size()+"");
-                        if(mDriverList != null){
+                    } else {
+                        Log.e("mDriverList--", mDriverList.size() + "");
+                        if (mDriverList != null) {
                             for (int i = 0; i < mDriverList.size(); i++) {
-                                if(mDriverList.get(i).getMarker() != null){
+                                if (mDriverList.get(i).getMarker() != null) {
 //                                    mDriverList.get(i).getMarker().setVisible(false);
 //                                    mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
 //                                            mDriverList.get(i).getLongitude())));
-                                    ZoomIcon.setIconAsPerZoomLevel(mContext,zoomLevel,mDriverList.get(i),pastLatLngRide,newLatLngRide);
+                                    ZoomIcon.setIconAsPerZoomLevel(mContext, zoomLevel, mDriverList.get(i), pastLatLngRide, newLatLngRide);
                                 }
                             }
                         }
                     }
                 }
 
-                if(llPlacePickerMain.getVisibility() == View.VISIBLE){
+                if (llPlacePickerMain.getVisibility() == View.VISIBLE) {
                     markerSadowImageView.setVisibility(View.GONE);
                     LatLng latLng = mMap.getCameraPosition().target;
 
-                    callGetCityApiOnSetOnMap(latLng.latitude,latLng.longitude);
+                    callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude);
                     // Utils.vibration(mContext);
                 }
             }
         });
 
-        if(getIntent().getBooleanExtra("isFromBookAgain",false)){
+        if (getIntent().getBooleanExtra("isFromBookAgain", false)) {
             openFindADriverScreen("BOOK_AGAIN");
         }
     }
-
 
 
     private void setMarkerBounce(final Marker marker) {
@@ -3445,8 +3433,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void run() {
                 long elapsed = SystemClock.uptimeMillis() - startTime;
-                float t = Math.max(1 - interpolator.getInterpolation((float) elapsed/duration), 0);
-                marker.setAnchor(0.5f, 1.0f +  t);
+                float t = Math.max(1 - interpolator.getInterpolation((float) elapsed / duration), 0);
+                marker.setAnchor(0.5f, 1.0f + t);
 
                 if (t > 0.0) {
                     handler.postDelayed(this, 16);
@@ -3459,6 +3447,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     Timer findDriverETATimer;
     TimerTask findDriverETATimerTaskETA;
+
     public void findDriverETATimerStart() {
         //  cancelFindDriverETATime();
         try {
@@ -3467,15 +3456,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 @Override
                 public void run() {
                     try {
-                        if(rideTime.equals("")){
+                        if (rideTime.equals("")) {
                             runOnUiThread(new Runnable() {
                                 @Override
                                 public void run() {
                                     callApiWhereToDriverLookUpLoop();
                                 }
                             });
-                        }else{
-                            if(llPlacePickerMain.getVisibility() != View.VISIBLE){
+                        } else {
+                            if (llPlacePickerMain.getVisibility() != View.VISIBLE) {
                                 callGetDriverLookUpLoop();
                             }
                         }
@@ -3508,9 +3497,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-
     private final Marker addCarMarkerAndGet(LatLng latLng) {
-        BitmapDescriptor var10000 = BitmapDescriptorFactory.fromBitmap(MapUtils.INSTANCE.getCarBitmap((Context)this));
+        BitmapDescriptor var10000 = BitmapDescriptorFactory.fromBitmap(MapUtils.INSTANCE.getCarBitmap((Context) this));
         Intrinsics.checkNotNullExpressionValue(var10000, "BitmapDescriptorFactory.…Utils.getCarBitmap(this))");
         BitmapDescriptor bitmapDescriptor = var10000;
         GoogleMap var3 = this.mMap;
@@ -3521,8 +3509,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         return var3.addMarker((new MarkerOptions()).position(latLng).flat(true).icon(bitmapDescriptor));
     }
 
-    private  void updateBusLocation(String type,final LatLng pastLatLng, final LatLng newLatLng, final Marker marker) {
-        tvLogs.append("Type---"+type);
+    private void updateBusLocation(String type, final LatLng pastLatLng, final LatLng newLatLng, final Marker marker) {
+        tvLogs.append("Type---" + type);
         float[] dist = new float[1];
         Location.distanceBetween(pastLatLng.latitude, pastLatLng.longitude, newLatLng.latitude, newLatLng.longitude, dist);
         if ((dist[0] < 50)) {
@@ -3530,11 +3518,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
         Log.d("MAPS", "Distance" + dist[0]);
         ValueAnimator valueAnimator = AnimationCarUtils.INSTANCE.carAnimator();
-        valueAnimator.addUpdateListener((ValueAnimator.AnimatorUpdateListener)(new ValueAnimator.AnimatorUpdateListener() {
+        valueAnimator.addUpdateListener((ValueAnimator.AnimatorUpdateListener) (new ValueAnimator.AnimatorUpdateListener() {
             public final void onAnimationUpdate(ValueAnimator va) {
                 if (newLatLng != null && pastLatLng != null) {
                     float multiplier = va.getAnimatedFraction();
-                    LatLng nextLocation = new LatLng((double)multiplier * newLatLng.latitude + (1 - multiplier) * pastLatLng.latitude, multiplier * newLatLng.longitude + (1 - multiplier) * pastLatLng.longitude);
+                    LatLng nextLocation = new LatLng((double) multiplier * newLatLng.latitude + (1 - multiplier) * pastLatLng.latitude, multiplier * newLatLng.longitude + (1 - multiplier) * pastLatLng.longitude);
                     marker.setPosition(nextLocation);
                     float rotation = ZoomIcon.getRotation(pastLatLng, nextLocation);
                     if (!Float.isNaN(rotation)) {
@@ -3551,26 +3539,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
     public void setProfileData() {
-        String userName =    Preferences.get(HomeActivity.this, Preferences.USER_NAME);
-        String userImage =    Preferences.get(HomeActivity.this, Preferences.USER_IMAGE);
+        String userName = Preferences.get(HomeActivity.this, Preferences.USER_NAME);
+        String userImage = Preferences.get(HomeActivity.this, Preferences.USER_IMAGE);
 
-        if(!TextUtils.isEmpty(userName)) {
-            if(txt_TextUserName != null){
+        if (!TextUtils.isEmpty(userName)) {
+            if (txt_TextUserName != null) {
                 txt_TextUserName.setVisibility(View.VISIBLE);
                 txt_TextUserName.setText(userName);
             }
-        } else{
+        } else {
             txt_TextUserName.setVisibility(View.GONE);
         }
-        if(!"".equalsIgnoreCase(userImage) && userImage!=null) {
+        if (!"".equalsIgnoreCase(userImage) && userImage != null) {
             Picasso.get()
                     .load(userImage)
                     .error(R.drawable.ic_driver)
                     .placeholder(R.drawable.ic_driver)
                     .into(RIUserImage);
-        }
-        else {
-            RIUserImage.setImageDrawable(ContextCompat.getDrawable(this,R.drawable.ic_driver));
+        } else {
+            RIUserImage.setImageDrawable(ContextCompat.getDrawable(this, R.drawable.ic_driver));
         }
     }
 
@@ -3580,22 +3567,22 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         super.onResume();
         showLocation(false);
         Preferences.get(mContext, Preferences.KEY_Reverse_SEQUANCE);
-        filterReverseGeoCodeData(true,false);
+        filterReverseGeoCodeData(true, false);
         getWalletBalance();
         setProfileData();
     }
 
     public void callFetchAddress(String type) {
-        Log.e("testestest",type);
+        Log.e("testestest", type);
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
                 HashMap<String, String> params = new HashMap<>();
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
-                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
-                params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
-                params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE));
+                params.put("longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE));
                 new HomeUtil().putDefaultParams(params);
                 Log.i("CallFetchAddeess-Req", "" + new JSONObject(params));
 
@@ -3603,12 +3590,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<FetchAddress>() {
                     @Override
                     public void onResponse(Call<FetchAddress> call, Response<FetchAddress> response) {
-                        try{
+                        try {
                             Log.i("CallFetchAddeess-Res", "" + response.body().toString());
-                            if(response.body().getFlag() == 401 || response.body().getFlag() == 101 ){
+                            if (response.body().getFlag() == 401 || response.body().getFlag() == 101) {
                                 logoutUser();
-                            }else{
-                                if(response.body().getFlag() == 200){
+                            } else {
+                                if (response.body().getFlag() == 200) {
 
                                     SimpleDateFormat timeStampFormat = new SimpleDateFormat("dd/MM/yyyy");
                                     Date myDate = new Date();
@@ -3620,51 +3607,50 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     // Clear home tab list
                                     homeTabListModel.clear();
                                     Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, "");
-                                    setupRecentLocationOnHome(response.body().getData().getSavedAddress(),response.body().getData().getRecent());
-                                }else if(response.body().getFlag()==401){
+                                    setupRecentLocationOnHome(response.body().getData().getSavedAddress(), response.body().getData().getRecent());
+                                } else if (response.body().getFlag() == 401) {
                                     logoutUser();
-                                }  else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
 
-                                    if (!isDialodShow()){
+                                    if (!isDialodShow()) {
                                         somethingWentWrongDialog();
                                     }
 
-                                }else{
+                                } else {
                                     callHomeTabList();
                                 }
                             }
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
                         }
                     }
+
                     @Override
                     public void onFailure(Call<FetchAddress> call, Throwable t) {
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
     }
 
 
-
-    public void setupRecentLocationOnHome(List<SavedAddress> mSavedAddress,List<Recent> mRecentUsed){
+    public void setupRecentLocationOnHome(List<SavedAddress> mSavedAddress, List<Recent> mRecentUsed) {
         ArrayList<Datum> mHomeRecentArray = new ArrayList<>();
 
-        if(mSavedAddress.size()>0){
+        if (mSavedAddress.size() > 0) {
             Datum mSavedAddressModel = new Datum();
             mSavedAddressModel.setTypeId(-2);
             mSavedAddressModel.setTypeName(getString(R.string.saved));
             ArrayList<com.inride.client.Models.hometab.List> mHomeList = new ArrayList<>();
 
-            for (int i=0;i<mSavedAddress.size();i++){
+            for (int i = 0; i < mSavedAddress.size(); i++) {
                 com.inride.client.Models.hometab.List mList = new com.inride.client.Models.hometab.List();
                 mList.setAddressDes(mSavedAddress.get(i).getInstr());
                 mList.setAddressName(mSavedAddress.get(i).getAddr());
@@ -3675,17 +3661,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 mHomeList.add(mList);
             }
             mSavedAddressModel.setList(mHomeList);
-            homeTabListModel.add(0,mSavedAddressModel);
+            homeTabListModel.add(0, mSavedAddressModel);
 
         }
 
-        if(mRecentUsed.size()>0){
+        if (mRecentUsed.size() > 0) {
             Datum recentSearchModel = new Datum();
             recentSearchModel.setTypeId(-1);
             recentSearchModel.setTypeName(getString(R.string.recent));
 
             ArrayList<com.inride.client.Models.hometab.List> mHomeList = new ArrayList<>();
-            for (int i=0;i<mRecentUsed.size();i++){
+            for (int i = 0; i < mRecentUsed.size(); i++) {
                 com.inride.client.Models.hometab.List mList = new com.inride.client.Models.hometab.List();
                 mList.setAddressDes(mRecentUsed.get(i).getInstr());
                 mList.setAddressName(mRecentUsed.get(i).getAddr());
@@ -3696,10 +3682,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
 
             recentSearchModel.setList(mHomeList);
-            if(mSavedAddress.size()==0){
-                homeTabListModel.add(0,recentSearchModel);
-            }else{
-                homeTabListModel.add(1,recentSearchModel);
+            if (mSavedAddress.size() == 0) {
+                homeTabListModel.add(0, recentSearchModel);
+            } else {
+                homeTabListModel.add(1, recentSearchModel);
             }
 
         }
@@ -3707,7 +3693,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     }
 
-    public void callHomeTabList( ) {
+    public void callHomeTabList() {
         shimmer_view_home.startShimmer();
         shimmer_view_home.setVisibility(View.VISIBLE);
         if (MyApplication.getInstance().isOnline()) {
@@ -3716,9 +3702,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
-                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
-                params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
-                params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE));
+                params.put("longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE));
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-Prams", "" + new JSONObject(params));
 
@@ -3726,28 +3712,28 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<HomeTabListModel>() {
                     @Override
                     public void onResponse(Call<HomeTabListModel> call, Response<HomeTabListModel> response) {
-                        try{
-                            if(response.code() == 401 || response.code() == 401 ){
+                        try {
+                            if (response.code() == 401 || response.code() == 401) {
                                 logoutUser();
-                            }else{
-                                if(response.body().getFlag() == 200){
+                            } else {
+                                if (response.body().getFlag() == 200) {
                                     // Add home tab list
                                     shimmer_view_home.stopShimmer();
                                     shimmer_view_home.setVisibility(View.GONE);
                                     homeTabListModel.addAll(response.body().getData());
 
-                                    if(homeTabListModel != null && homeTabListModel.size()>0){
-                                        for (int i = 0;i<homeTabListModel.size();i++){
-                                            List<com.inride.client.Models.hometab.List> mHomeTabInside =  homeTabListModel.get(i).getList();
+                                    if (homeTabListModel != null && homeTabListModel.size() > 0) {
+                                        for (int i = 0; i < homeTabListModel.size(); i++) {
+                                            List<com.inride.client.Models.hometab.List> mHomeTabInside = homeTabListModel.get(i).getList();
                                             com.inride.client.Models.hometab.List mTabList = new com.inride.client.Models.hometab.List();
                                             mTabList.setAddressName(getString(R.string.current_location));
                                             mTabList.setAddressDes("Set your current location");
-                                            mHomeTabInside.add(0,mTabList);
+                                            mHomeTabInside.add(0, mTabList);
 
                                             com.inride.client.Models.hometab.List mTabList1 = new com.inride.client.Models.hometab.List();
                                             mTabList1.setAddressName("Set On Map");
                                             mTabList1.setAddressDes("Set location on map");
-                                            mHomeTabInside.add(1,mTabList1);
+                                            mHomeTabInside.add(1, mTabList1);
 
 //                                            for (int j=0;j<homeTabListModel.get(i).getList().size();j++){
 //                                                homeTabListModel.get(i).setList(homeTabListModel.get(i).getList());
@@ -3759,9 +3745,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, myJson);
 
                                     // tabLayout.setupWithViewPager(viewPager);
-                                    viewPagerAdapter = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
+                                    viewPagerAdapter = new ViewPager2Adapter(mContext, getSupportFragmentManager(),
                                             FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                                            homeTabListModel.size(),homeTabListModel,"1",getLifecycle());
+                                            homeTabListModel.size(), homeTabListModel, "1", getLifecycle());
 
                                     for (int i = 0; i < viewPagerAdapter.getItemCount(); i++) {
                                         tabLayout.addTab(tabLayout.newTab().setText(homeTabListModel.get(i).getTypeName()));
@@ -3770,9 +3756,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     tabLayout.setTabGravity(TabLayout.GRAVITY_FILL);
                                     viewPager.setAdapter(viewPagerAdapter);
 
-                                    viewPagerAdapterInside = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
+                                    viewPagerAdapterInside = new ViewPager2Adapter(mContext, getSupportFragmentManager(),
                                             FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                                            homeTabListModel.size(),homeTabListModel,"2",getLifecycle());
+                                            homeTabListModel.size(), homeTabListModel, "2", getLifecycle());
 
                                     for (int i = 0; i < viewPagerAdapterInside.getItemCount(); i++) {
                                         tabsInside.addTab(tabsInside.newTab().setText(homeTabListModel.get(i).getTypeName()));
@@ -3781,45 +3767,44 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     viewPagerInside.setAdapter(viewPagerAdapterInside);
 
 
-                                }else if(response.body().getFlag()==401){
+                                } else if (response.body().getFlag() == 401) {
                                     logoutUser();
-                                }
-                                else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                                } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
 
-                                    if (!isDialodShow()){
+                                    if (!isDialodShow()) {
                                         somethingWentWrongDialog();
                                     }
 
                                 }
                             }
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
                         }
                     }
+
                     @Override
                     public void onFailure(Call<HomeTabListModel> call, Throwable t) {
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
     }
 
-    public void callGetSetting(){
+    public void callGetSetting() {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
-                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
-                params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
-                params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
+                params.put("latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE));
+                params.put("longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE));
                 new HomeUtil().putDefaultParams(params);
                 Log.i("callGetSetting-params", "" + new JSONObject(params));
 
@@ -3827,174 +3812,172 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<SettingResponse>() {
                     @Override
                     public void onResponse(Call<SettingResponse> call, Response<SettingResponse> response) {
-                        try{
-                            if(response.body().getFlag() == 200){
+                        try {
+                            if (response.body().getFlag() == 200) {
 
                                 Gson gson2 = new Gson();
-                                if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("get_settings")){
+                                if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
                                     String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptData());
                                     Data settingResponse = gson2.fromJson(decryptedData, Data.class);
-                                    Log.e("EVIPP===",decryptedData+"");
+                                    Log.e("EVIPP===", decryptedData + "");
                                     //decryptedDataGetCurrentUserStatus(mDataResponse);
                                     response.body().setData(settingResponse);
                                 }
 
 
-                                Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY,response.body().getData().getMapKey());
+                                Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY, response.body().getData().getMapKey());
 
 
                                 Gson g_son = new GsonBuilder().create();
                                 String myJson = g_son.toJson(response.body());
-                                Log.i("RegionCarResponse", ""+myJson);
+                                Log.i("RegionCarResponse", "" + myJson);
 //amanmenu
                                 newMenu.clear();
                                 mUserMenu = response.body().getData().getSideMenus();
                                 regionImages = response.body().getData().getRegionImages();
 
-                                Log.i("RegionCarResponse", ""+mUserMenu.size()+"");
+                                Log.i("RegionCarResponse", "" + mUserMenu.size() + "");
 
                                 String last_message = "";
                                 String un_read_message_count = "";
-                                if(response.body().getData().getLast_message() != null){
+                                if (response.body().getData().getLast_message() != null) {
                                     last_message = response.body().getData().getLast_message();
                                 }
-                                if(response.body().getData().getUn_read_message_count() != null){
+                                if (response.body().getData().getUn_read_message_count() != null) {
                                     un_read_message_count = response.body().getData().getUn_read_message_count();
                                 }
 
-                                Preferences.save(mContext,Preferences.LAST_MESSAGE,last_message);
+                                Preferences.save(mContext, Preferences.LAST_MESSAGE, last_message);
 
 
-                                if(mUserMenu != null && mUserMenu.size()>0) {
+                                if (mUserMenu != null && mUserMenu.size() > 0) {
                                     for (int i = 0; i < mUserMenu.size(); i++) {
-                                        String menuTag =  mUserMenu.get(i).getTag();
-                                        if (!menuTag.equals("call_support")){
+                                        String menuTag = mUserMenu.get(i).getTag();
+                                        if (!menuTag.equals("call_support")) {
                                             newMenu.add(mUserMenu.get(i));
                                         }
                                         newMenu.get(i).setNotificationShow(false);
-                                        if (menuTag.equals("tickets")){
-                                            if(!un_read_message_count.equalsIgnoreCase("") && !un_read_message_count.equalsIgnoreCase("0")){
+                                        if (menuTag.equals("tickets")) {
+                                            if (!un_read_message_count.equalsIgnoreCase("") && !un_read_message_count.equalsIgnoreCase("0")) {
                                                 newMenu.get(i).setNotificationShow(true);
                                             }
                                         }
                                     }
-                                    MenuListAdapter menuListAdapter = new MenuListAdapter(newMenu,mContext,drawerLayout);
+                                    MenuListAdapter menuListAdapter = new MenuListAdapter(newMenu, mContext, drawerLayout);
                                     recyclerMenuList.setAdapter(menuListAdapter);
                                 }
-                                Preferences.save(mContext,Preferences.CURRENCY,response.body().getData().getCityData().getCurrency());
-                                Preferences.save(mContext,Preferences.SharingUrl,response.body().getData().getSharingUrl());
+                                Preferences.save(mContext, Preferences.CURRENCY, response.body().getData().getCityData().getCurrency());
+                                Preferences.save(mContext, Preferences.SharingUrl, response.body().getData().getSharingUrl());
 
                                 Gson gson = new Gson();
                                 String bidMessage = gson.toJson(response.body().getData().getBiddingText());
-                                Preferences.save(mContext,Preferences.BID_MESAGE, bidMessage);
+                                Preferences.save(mContext, Preferences.BID_MESAGE, bidMessage);
                                 String cancellationReason = gson.toJson(response.body().getData().getCancellation());
-                                Preferences.save(mContext,Preferences.CANCELATION_REASON, cancellationReason);
+                                Preferences.save(mContext, Preferences.CANCELATION_REASON, cancellationReason);
 
 
                                 regionHourlyRate = (ArrayList<CityHourlyRate>) response.body().getData().getCityHourlyRateList();
                                 Gson gsonList = new GsonBuilder().create();
                                 String hourlyRateList = gsonList.toJson(response.body().getData().getCityHourlyRateList());
-                                Preferences.save(mContext,Preferences.HOURLY_LIST, hourlyRateList);
+                                Preferences.save(mContext, Preferences.HOURLY_LIST, hourlyRateList);
 
 
-                                if(response.body().getData().getCityData() != null){
-                                    Preferences.save(mContext, Preferences.CusetomerSupportNumber,response.body().getData().getCityData().getCustomer_support_number());
-                                    Preferences.save(mContext, Preferences.Support_Chat,response.body().getData().getCityData().getWhatApp_chat_number());
+                                if (response.body().getData().getCityData() != null) {
+                                    Preferences.save(mContext, Preferences.CusetomerSupportNumber, response.body().getData().getCityData().getCustomer_support_number());
+                                    Preferences.save(mContext, Preferences.Support_Chat, response.body().getData().getCityData().getWhatApp_chat_number());
                                     try {
                                         JSONObject jObj = new JSONObject(response.body().getData().getCityData().getSocial_links());
                                         String support_email = jObj.getString("support_email");
                                         Preferences.save(mContext, Preferences.Support_Email, support_email);
-                                    }
-                                    catch (Exception e){
+                                    } catch (Exception e) {
                                         e.printStackTrace();
                                     }
                                 }
 
-                            }else  if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                            } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
                                 com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
-                            }
-                            else if(response.body().getFlag()== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                            } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
 
-                                if (!isDialodShow()){
+                                if (!isDialodShow()) {
                                     somethingWentWrongDialog();
                                 }
 
                             }
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
                         }
                     }
+
                     @Override
                     public void onFailure(Call<SettingResponse> call, Throwable t) {
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
 
     }
 
-    private void callGoogleMapAutoCompleteApi(String searchKey,String sourceType) {
+    private void callGoogleMapAutoCompleteApi(String searchKey, String sourceType) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
-                String langugage =   Preferences.get(this, Preferences.KEY_LANGUAGE);
-                String googleMapKey =   Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
+                String lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
+                String langugage = Preferences.get(this, Preferences.KEY_LANGUAGE);
+                String googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
                 ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
 
-                String location = lat+","+longt;
+                String location = lat + "," + longt;
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey,local);
+                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey, location, "100", langugage, googleMapKey, local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
+                        try {
                             JSONObject mObj = new JSONObject(response.body().toString());
                             Gson g_son = new GsonBuilder().create();
                             String myJson = g_son.toJson(mObj.toString());
-                            Log.i("SearchResponse", ""+myJson);
+                            Log.i("SearchResponse", "" + myJson);
                             PlacesAutocompleteResponse placesAutocompleteResponse =
                                     new GsonBuilder().create().fromJson(mObj.toString(), PlacesAutocompleteResponse.class);
 
                             GoogleMapAutocompleteAdapter googleMapAutocompleteAdapter = new GoogleMapAutocompleteAdapter(mContext,
-                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(),sourceType);
+                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(), sourceType);
                             recyclerAutoCompleteSearch.setAdapter(googleMapAutocompleteAdapter);
 
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
                         }
 
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
 
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
                         // Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
     }
 
-    public  void logoutUser() {
+    public void logoutUser() {
         try {
             Preferences.clearPreference(mContext);
 
@@ -4018,15 +4001,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    public void setSourceTextFromAdapter(String source,String sourceType){
-        if(sourceType.equals("source")){
+    public void setSourceTextFromAdapter(String source, String sourceType) {
+        if (sourceType.equals("source")) {
             //Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,source);
-            Log.e("setLocation","3");
+            Log.e("setLocation", "3");
             editTextSearchInitial.setText(source);
 
-            Log.e("","3");
+            Log.e("", "3");
             editTextSearchDestInitial.requestFocus();
-        }else{
+        } else {
             editTextSearchDestInitial.setText(source);
             Utils.hideKeyboard(HomeActivity.this);
             //       behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
@@ -4035,21 +4018,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
-        Log.e("resultCode",resultCode+"=="+requestCode);
+        Log.e("resultCode", resultCode + "==" + requestCode);
         super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode == RESULT_OK && requestCode == 2022){
-            Double latitude = data.getDoubleExtra("sourceLatitude",Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)));
-            Double longitude = data.getDoubleExtra("sourceLongitude",Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
+        if (resultCode == RESULT_OK && requestCode == 2022) {
+            Double latitude = data.getDoubleExtra("sourceLatitude", Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE)));
+            Double longitude = data.getDoubleExtra("sourceLongitude", Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE)));
             String fullAddress = data.getStringExtra("fullAddress");
 
-            Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,latitude+"");
-            Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,longitude+"");
-            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,fullAddress+"");
-            Log.e("setLocation","4");
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude + "");
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude + "");
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, fullAddress + "");
+            Log.e("setLocation", "4");
             editTextSearchInitial.setText(fullAddress);
             editTextSearchDestInitial.requestFocus();
 
-        }else if(resultCode != 0 && requestCode == 1001){
+        } else if (resultCode != 0 && requestCode == 1001) {
             tvNoRegionTitle.setText(data.getStringExtra("msg"));
             llNoRegionFound.setVisibility(View.VISIBLE);
             llNoRegionFound.postDelayed(new Runnable() {
@@ -4057,12 +4040,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llNoRegionFound.setVisibility(View.GONE);
                 }
             }, 3000);
-        }else if(resultCode != 0 && requestCode == 1011){
+        } else if (resultCode != 0 && requestCode == 1011) {
             paymentPrereference = data.getStringExtra("paymentPreference");
-            Preferences.save(mContext,Preferences.KEY_PAYMENT_PREFERENCE,paymentPrereference);
-            if(paymentPrereference.equals("1")){
+            Preferences.save(mContext, Preferences.KEY_PAYMENT_PREFERENCE, paymentPrereference);
+            if (paymentPrereference.equals("1")) {
                 textViewPaymentModeValueConfirm.setText(getString(R.string.cash_payment));
-            }else{
+            } else {
                 textViewPaymentModeValueConfirm.setText(getString(R.string.wallet_payment));
             }
         }
@@ -4071,34 +4054,34 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     @Override
     public void onBackPressed() {
 
-        if (isOfferFareShow){
+        if (isOfferFareShow) {
             //dialogOffer.dismiss();
-            if (bottomSheetDialog!=null){
+            if (bottomSheetDialog != null) {
                 bottomSheetDialog.dismiss();
 
             }
-            isOfferFareShow= false;
+            isOfferFareShow = false;
         }
-        if(relativeFindDriver.getVisibility() == View.VISIBLE){
+        if (relativeFindDriver.getVisibility() == View.VISIBLE) {
             isFromDriver = false;
             clearCustomerMarkers();
 
             rideTime = "";
             rideDistance = "";
             // For avoiding double car image for single location
-            if(mDriverList != null && mDriverList.size()>0){
+            if (mDriverList != null && mDriverList.size() > 0) {
                 mDriverList.clear();
             }
 
             whereToInitialScreen();
             behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
-            Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,currentLatitude+"");
-            Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,currentLongitude+"");
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude + "");
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, currentLongitude + "");
             //callCurrentLocation();
             //callCurrentLocationFromSelfServer();
-            filterReverseGeoCodeData(false,false);
+            filterReverseGeoCodeData(false, false);
 
-        }else{
+        } else {
             isBackButtonPress = true;
             new Handler().postDelayed(new Runnable() {
                 @Override
@@ -4106,121 +4089,121 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     isBackPress = false;
                     isBackButtonPress = false;
                 }
-            },300);
+            }, 300);
             Utils.hideKeyboard(HomeActivity.this);
             editTextSearchDestInitial.clearFocus();
 
-            if (llPlacePickerMain.getVisibility()==View.VISIBLE){
+            if (llPlacePickerMain.getVisibility() == View.VISIBLE) {
                 imgCurrentLocation.setVisibility(View.GONE);
                 google_logo.setVisibility(View.GONE);
 
                 int padding = (int) (screenHeight / 100.0f) * 40;
-                mMap.setPadding(0,0,0,padding);
+                mMap.setPadding(0, 0, 0, padding);
 
-            }else{
+            } else {
                 imgCurrentLocation.setVisibility(View.VISIBLE);
                 google_logo.setVisibility(View.VISIBLE);
             }
 
             Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear");
-            if(behaviorInitial.getState() == BottomSheetBehavior.STATE_EXPANDED||topBehaviour.getState() == TopSheetBehavior.STATE_EXPANDED){
+            if (behaviorInitial.getState() == BottomSheetBehavior.STATE_EXPANDED || topBehaviour.getState() == TopSheetBehavior.STATE_EXPANDED) {
                 backFromSearchToInitial();
-            }
-            else{
+            } else {
                 super.onBackPressed();
             }
         }
     }
 
 
-    private void filterReverseGeoCodeData(boolean fromOnResume,boolean isFromSetOnMap){
-        if(isFromSetOnMap){
+    private void filterReverseGeoCodeData(boolean fromOnResume, boolean isFromSetOnMap) {
+        if (isFromSetOnMap) {
             shimmer_view_dialog.setVisibility(View.VISIBLE);
         }
         Gson gson = new Gson();
-        String geoCodeSequenceData =  Preferences.get(mContext, Preferences.KEY_Reverse_SEQUANCE);
-        if (!geoCodeSequenceData.equalsIgnoreCase("")){
-            Type reversePriorityListType = new TypeToken<ArrayList<ReverseApiPriority>>(){}.getType();
+        String geoCodeSequenceData = Preferences.get(mContext, Preferences.KEY_Reverse_SEQUANCE);
+        if (!geoCodeSequenceData.equalsIgnoreCase("")) {
+            Type reversePriorityListType = new TypeToken<ArrayList<ReverseApiPriority>>() {
+            }.getType();
             // ArrayList<ReverseApiPriority> mapPolylineList = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
             ArrayList<ReverseApiPriority> modify = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
 
             int linePosition = 0;
-            if (modify.size()>0){
+            if (modify.size() > 0) {
                 String mapName = modify.get(0).getMapName();
-                if(mapName.equalsIgnoreCase("OPENSTREET")){
-                    Log.e("GeoCodeAPI","OPENSTREET");
-                    callApiOpenStreetGeoCode(linePosition,fromOnResume,modify,isFromSetOnMap);
-                }else if(mapName.equalsIgnoreCase("GOOGLE")){
-                    Log.e("GeoCodeAPI","GoogleAPI-Home");
-                    callGoogleGeoCodeApi(linePosition,fromOnResume,modify,isFromSetOnMap);
+                if (mapName.equalsIgnoreCase("OPENSTREET")) {
+                    Log.e("GeoCodeAPI", "OPENSTREET");
+                    callApiOpenStreetGeoCode(linePosition, fromOnResume, modify, isFromSetOnMap);
+                } else if (mapName.equalsIgnoreCase("GOOGLE")) {
+                    Log.e("GeoCodeAPI", "GoogleAPI-Home");
+                    callGoogleGeoCodeApi(linePosition, fromOnResume, modify, isFromSetOnMap);
                 } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                    callApiOpenStreetGeoCodeSelfServer(linePosition,fromOnResume,modify,isFromSetOnMap);
-                    Log.e("GeoCodeAPI","SELFAPI");
+                    callApiOpenStreetGeoCodeSelfServer(linePosition, fromOnResume, modify, isFromSetOnMap);
+                    Log.e("GeoCodeAPI", "SELFAPI");
                 }
             }
         }
     }
 
-    private void callGoogleGeoCodeApi(int position ,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap) {
+    private void callGoogleGeoCodeApi(int position, boolean isFromResume, ArrayList<ReverseApiPriority> modify, boolean isFromSetOnMap) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 String lat = "";
                 String longt = "";
-                if(isFromSetOnMap){
-                    lat =  selectedLatSetOnMap.toString();
-                    longt =   selectedLongSetOnMap.toString();
-                }else{
-                    lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                    longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                if (isFromSetOnMap) {
+                    lat = selectedLatSetOnMap.toString();
+                    longt = selectedLongSetOnMap.toString();
+                } else {
+                    lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                    longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
                 }
 
-                String googleMapKey =   Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
+                String googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
                 ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
 
-                String location = lat+","+longt;
+                String location = lat + "," + longt;
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.GeoCodeApi(location,googleMapKey);
+                Call<JsonObject> resultCall = apiInterface.GeoCodeApi(location, googleMapKey);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
+                        try {
                             JSONObject mObj = new JSONObject(response.body().toString());
                             JSONArray jsonArrayResult = mObj.getJSONArray("results");
-                            if(jsonArrayResult.length()>0){
+                            if (jsonArrayResult.length() > 0) {
                                 JSONObject jsonObject = jsonArrayResult.getJSONObject(0);
 
-                                if (isFromResume){
+                                if (isFromResume) {
                                     String splitName = jsonObject.getString("formatted_address");
-                                    Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
-                                    Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,jsonObject.getString("formatted_address"));
-                                }else {
-                                    if(isFromSetOnMap){
+                                    Preferences.save(mContext, Preferences.KEY_CURRENT_LOCATION, splitName);
+                                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, jsonObject.getString("formatted_address"));
+                                } else {
+                                    if (isFromSetOnMap) {
                                         String splitName = jsonObject.getString("formatted_address");
 
                                         shimmer_view_dialog.setVisibility(View.GONE);
                                         llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
                                         llNoLocationOnSetOnMap.setVisibility(View.GONE);
-                                        if(isPickUp){
+                                        if (isPickUp) {
                                             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
                                             tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
                                             tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
                                             selectedPlaceSetOnMap = splitName;
-                                            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
+                                            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, splitName);
 
 
-                                        }else{
+                                        } else {
                                             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
                                             tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
                                             tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
                                             selectedPlaceSetOnMap = splitName;
-                                            Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
+                                            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, splitName);
 
                                         }
 
-                                    }else{
+                                    } else {
                                         String splitName = jsonObject.getString("formatted_address");
-                                        Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                        Preferences.save(mContext, Preferences.KEY_CURRENT_LOCATION, splitName);
                                         editTextSearchInitial.setText(getString(R.string.current_location));
                                         editTextSearchDestInitial.requestFocus();
                                     }
@@ -4228,70 +4211,70 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             }
 
 
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
-                            callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
                         }
 
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
-                        callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
-                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
             }
         }
     }
 
-    private void callApiOpenStreetGeoCode(int position ,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap) {
+    private void callApiOpenStreetGeoCode(int position, boolean isFromResume, ArrayList<ReverseApiPriority> modify, boolean isFromSetOnMap) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 String lat = "";
                 String longt = "";
-                if(isFromSetOnMap){
-                    lat =  selectedLatSetOnMap.toString();
-                    longt =   selectedLongSetOnMap.toString();
-                }else{
-                    lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                    longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                if (isFromSetOnMap) {
+                    lat = selectedLatSetOnMap.toString();
+                    longt = selectedLongSetOnMap.toString();
+                } else {
+                    lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                    longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
                 }
                 ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.geoCodeNew("json",lat,longt,local);
+                Call<JsonObject> resultCall = apiInterface.geoCodeNew("json", lat, longt, local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
+                        try {
                             JSONObject mObj = new JSONObject(response.body().toString());
 
-                            Log.e("DISPLAYNAME===",mObj.getString("display_name"));
+                            Log.e("DISPLAYNAME===", mObj.getString("display_name"));
 
-                            if (isFromResume){
+                            if (isFromResume) {
                                 String splitName = mObj.getString("display_name");
-                                Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
-                                Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,mObj.getString("display_name"));
-                            }else {
-                                if(isFromSetOnMap){
+                                Preferences.save(mContext, Preferences.KEY_CURRENT_LOCATION, splitName);
+                                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, mObj.getString("display_name"));
+                            } else {
+                                if (isFromSetOnMap) {
                                     String splitName = mObj.getString("display_name");
 
                                     shimmer_view_dialog.setVisibility(View.GONE);
                                     llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
                                     llNoLocationOnSetOnMap.setVisibility(View.GONE);
 
-                                    if(isPickUp){
+                                    if (isPickUp) {
                                         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
                                         tvPlaceNameOnSetOnMap.setText(splitName);
                                         tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
                                         selectedPlaceSetOnMap = splitName;
-                                        Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
+                                        Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, splitName);
 
 
-                                        Preferences.save(mContext,Preferences.KEY_SOURCE_NAME_SHORT,"");
+                                        Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, "");
                                         // Short Name
                                         String nameOnly = mObj.getString("name");
                                         String suburbOrNeighbour = "";
@@ -4308,38 +4291,37 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             Log.d("LOCATION", "neighbourhood: " + neighbourhood);
                                             Log.d("LOCATION", "State: " + state);
 
-                                            if(road.equalsIgnoreCase("")){
+                                            if (road.equalsIgnoreCase("")) {
                                                 road = nameOnly;
                                             }
 
-                                            if(suburb.equalsIgnoreCase("")){
+                                            if (suburb.equalsIgnoreCase("")) {
                                                 suburbOrNeighbour = neighbourhood;
-                                            }else if(neighbourhood.equalsIgnoreCase("")){
+                                            } else if (neighbourhood.equalsIgnoreCase("")) {
                                                 suburbOrNeighbour = suburb;
                                             }
 
-                                            if(suburbOrNeighbour.equalsIgnoreCase("")){
-                                                Preferences.save(mContext,Preferences.KEY_SOURCE_NAME_SHORT,splitName);
-                                            }else{
+                                            if (suburbOrNeighbour.equalsIgnoreCase("")) {
+                                                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, splitName);
+                                            } else {
                                                 String locationSummary = road + ", " + suburbOrNeighbour + ", " + state;
-                                                Preferences.save(mContext,Preferences.KEY_SOURCE_NAME_SHORT,locationSummary);
+                                                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, locationSummary);
                                             }
                                         } else {
                                             Log.e("LOCATION", "No address object in response");
-                                            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME_SHORT,splitName);
+                                            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME_SHORT, splitName);
                                         }
 
 
-
-                                    }else{
+                                    } else {
                                         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
                                         tvPlaceNameOnSetOnMap.setText(splitName);
                                         tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
                                         selectedPlaceSetOnMap = splitName;
                                         textViewDestSearchNew.setText(splitName);
-                                        Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
+                                        Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, splitName);
 
-                                        Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME_SHORT,"");
+                                        Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, "");
                                         // Short Name
                                         String nameOnly = mObj.getString("name");
                                         String suburbOrNeighbour = "";
@@ -4348,133 +4330,133 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             String road = addressObj.optString("road", "");
                                             String neighbourhood = addressObj.optString("neighbourhood", "");
                                             String suburb = addressObj.optString("suburb", "");
-                                             String state = addressObj.optString("state", "");
+                                            String state = addressObj.optString("state", "");
 
                                             // Example usage
                                             Log.d("LOCATION", "Road: " + road);
                                             Log.d("LOCATION", "Suburb: " + suburb);
                                             Log.d("LOCATION", "neighbourhood: " + neighbourhood);
-                                             Log.d("LOCATION", "State: " + state);
+                                            Log.d("LOCATION", "State: " + state);
 
-                                            if(road.equalsIgnoreCase("")){
+                                            if (road.equalsIgnoreCase("")) {
                                                 road = nameOnly;
                                             }
 
-                                            if(suburb.equalsIgnoreCase("")){
+                                            if (suburb.equalsIgnoreCase("")) {
                                                 suburbOrNeighbour = neighbourhood;
-                                            }else if(neighbourhood.equalsIgnoreCase("")){
+                                            } else if (neighbourhood.equalsIgnoreCase("")) {
                                                 suburbOrNeighbour = suburb;
                                             }
 
-                                            if(suburbOrNeighbour.equalsIgnoreCase("")){
-                                                Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME_SHORT,splitName);
-                                            }else{
+                                            if (suburbOrNeighbour.equalsIgnoreCase("")) {
+                                                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, splitName);
+                                            } else {
                                                 String locationSummary = road + ", " + suburbOrNeighbour + ", " + state;
-                                                Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME_SHORT,locationSummary);
+                                                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, locationSummary);
                                             }
                                         } else {
                                             Log.e("LOCATION", "No address object in response");
-                                            Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME_SHORT,splitName);
+                                            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME_SHORT, splitName);
                                         }
                                     }
 
-                                }else{
+                                } else {
                                     String splitName = mObj.getString("display_name");
-                                    Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                    Preferences.save(mContext, Preferences.KEY_CURRENT_LOCATION, splitName);
                                     editTextSearchInitial.setText(getString(R.string.current_location));
                                     editTextSearchDestInitial.requestFocus();
                                 }
                             }
 
                             // callApiFindDriver();
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
-                            callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
                         }
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
                     }
                 });
-            }
-            catch (Exception e) {
-                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+            } catch (Exception e) {
+                callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
                 e.printStackTrace();
             }
         }
     }
 
-    private void callGeoCodeAterFail(int linePosition,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap ){
-        int updatePosition = linePosition+1;
-        if (updatePosition >=  modify.size()) {
+    private void callGeoCodeAterFail(int linePosition, boolean isFromResume, ArrayList<ReverseApiPriority> modify, boolean isFromSetOnMap) {
+        int updatePosition = linePosition + 1;
+        if (updatePosition >= modify.size()) {
             System.out.println("Position is greater than the list size.");
         } else {
             String mapName = modify.get(updatePosition).getMapName();
-            if(mapName.equalsIgnoreCase("OPENSTREET")){
-                Log.e("GeoCodeAPI","OPENSTREET");
-                callApiOpenStreetGeoCode(updatePosition,isFromResume,modify,isFromSetOnMap);
-            } else if(mapName.equalsIgnoreCase("GOOGLE")){
-                Log.e("GeoCodeAPI","GoogleAPI-Home2");
-                callGoogleGeoCodeApi(linePosition,isFromResume,modify,isFromSetOnMap);
-            }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                callApiOpenStreetGeoCodeSelfServer(updatePosition,isFromResume,modify,isFromSetOnMap);
-                Log.e("GeoCodeAPI","SELFAPI");
+            if (mapName.equalsIgnoreCase("OPENSTREET")) {
+                Log.e("GeoCodeAPI", "OPENSTREET");
+                callApiOpenStreetGeoCode(updatePosition, isFromResume, modify, isFromSetOnMap);
+            } else if (mapName.equalsIgnoreCase("GOOGLE")) {
+                Log.e("GeoCodeAPI", "GoogleAPI-Home2");
+                callGoogleGeoCodeApi(linePosition, isFromResume, modify, isFromSetOnMap);
+            } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                callApiOpenStreetGeoCodeSelfServer(updatePosition, isFromResume, modify, isFromSetOnMap);
+                Log.e("GeoCodeAPI", "SELFAPI");
             }
         }
     }
 
-    private void callApiOpenStreetGeoCodeSelfServer(int position,boolean isFromResume,ArrayList<ReverseApiPriority> modify,boolean isFromSetOnMap) {
+    private void callApiOpenStreetGeoCodeSelfServer(int position, boolean isFromResume, ArrayList<ReverseApiPriority> modify, boolean isFromSetOnMap) {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                String lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
 
-                String urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat="+lat+"&lon="+longt+"&zoom=18&format=jsonv2&accept-language="+local;
+                String urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat=" + lat + "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local;
                 Call<JsonObject> resultCall = apiInterface.getGoogleDirection(urlForSelf);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
+                        try {
 
 
                             JSONObject mObj = new JSONObject(response.body().toString());
-                            if(mObj.has("error")){
-                                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
-                            }else{
-                                if (isFromResume){
+                            if (mObj.has("error")) {
+                                callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
+                            } else {
+                                if (isFromResume) {
                                     String splitName = mObj.getString("display_name");
-                                    Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
-                                    Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,mObj.getString("display_name"));
-                                }else {
-                                    if(isFromSetOnMap){
+                                    Preferences.save(mContext, Preferences.KEY_CURRENT_LOCATION, splitName);
+                                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, mObj.getString("display_name"));
+                                } else {
+                                    if (isFromSetOnMap) {
                                         String splitName = mObj.getString("display_name");
 
                                         shimmer_view_dialog.setVisibility(View.GONE);
                                         llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
                                         llNoLocationOnSetOnMap.setVisibility(View.GONE);
-                                        if(isPickUp){
+                                        if (isPickUp) {
                                             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
                                             tvPlaceNameOnSetOnMap.setText(splitName);
                                             tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
                                             selectedPlaceSetOnMap = splitName;
-                                            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,splitName);
+                                            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, splitName);
 
-                                        }else{
+                                        } else {
                                             markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
                                             tvPlaceNameOnSetOnMap.setText(splitName);
                                             tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
                                             selectedPlaceSetOnMap = splitName;
-                                            Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,splitName);
+                                            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, splitName);
                                             textViewDestSearchNew.setText(splitName);
                                         }
 
-                                    }else{
+                                    } else {
                                         String splitName = mObj.getString("display_name");
-                                        Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName);
+                                        Preferences.save(mContext, Preferences.KEY_CURRENT_LOCATION, splitName);
                                         editTextSearchInitial.setText(getString(R.string.current_location));
                                         editTextSearchDestInitial.requestFocus();
                                     }
@@ -4483,57 +4465,56 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                             }
 
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
-                            callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                            callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
                         }
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+                        callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
                     }
                 });
-            }
-            catch (Exception e) {
-                callGeoCodeAterFail(position,isFromResume,modify,isFromSetOnMap);
+            } catch (Exception e) {
+                callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap);
                 e.printStackTrace();
             }
         }
     }
 
-    private void callCurrentLocation( ) {
+    private void callCurrentLocation() {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                String lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
                 ApiInterface apiInterface = ApiClient.getOpenStreetClient().create(ApiInterface.class);
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
 
-                Call<JsonObject> resultCall = apiInterface.geoCodeNew("json",lat,longt,local);
+                Call<JsonObject> resultCall = apiInterface.geoCodeNew("json", lat, longt, local);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
+                        try {
                             JSONObject mObj = new JSONObject(response.body().toString());
                             String splitName[] = mObj.getString("display_name").split(",");
-                            Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
+                            Preferences.save(mContext, Preferences.KEY_CURRENT_LOCATION, splitName[0]);
                             editTextSearchInitial.setText(getString(R.string.current_location));
                             editTextSearchDestInitial.requestFocus();
 
 
-
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
                         }
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
 
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -4542,33 +4523,33 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private void callCurrentLocationFromSelfServer() {
         if (MyApplication.getInstance().isOnline()) {
             try {
-                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
+                String lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-                String urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat="+lat+
-                        "&lon="+longt+"&zoom=18&format=jsonv2&accept-language="+local;
+                String urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat=" + lat +
+                        "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local;
                 Call<JsonObject> resultCall = apiInterface.getGoogleDirection(urlForSelf);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
+                        try {
                             JSONObject mObj = new JSONObject(response.body().toString());
                             String splitName[] = mObj.getString("display_name").split(",");
-                            Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,splitName[0]);
+                            Preferences.save(mContext, Preferences.KEY_CURRENT_LOCATION, splitName[0]);
                             editTextSearchInitial.setText(getString(R.string.current_location));
                             editTextSearchDestInitial.requestFocus();
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
                         }
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
 
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -4584,10 +4565,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 if (location.getLongitude() != 0.0) {
                     Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
                     Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
-                    if(isApiCall){
+                    if (isApiCall) {
                         //callCurrentLocation();
                         //callCurrentLocationFromSelfServer();
-                        filterReverseGeoCodeData(false,false);
+                        filterReverseGeoCodeData(false, false);
                     }
 
                     if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
@@ -4665,14 +4646,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     @Override
     public void onLocationChanged(Location location) {
-        Log.e("--","lll"+location.getLatitude());
+        Log.e("--", "lll" + location.getLatitude());
         if (location != null) {
             Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
             Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
             //mapFragment.getMapAsync(this);
             //callCurrentLocation();
             // callCurrentLocationFromSelfServer();
-            filterReverseGeoCodeData(false,false);
+            filterReverseGeoCodeData(false, false);
 
             if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {
                 currentLatitude = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
@@ -4726,8 +4707,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     }
 
-    public  boolean getCurrentEditFocus(){
-        return  isPickUp ;
+    public boolean getCurrentEditFocus() {
+        return isPickUp;
     }
 
     @Override
@@ -4735,8 +4716,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         super.onStart();
         EventBus.getDefault().register(this);
         findDriverETATimerStart();
-        String blackListApi = Preferences.get(mContext,Preferences.KEY_BLACKLIST_API);
-        if(blackListApi.contains("isIn_ride")){
+        String blackListApi = Preferences.get(mContext, Preferences.KEY_BLACKLIST_API);
+        if (blackListApi.contains("isIn_ride")) {
             checkDriveStatusTimerStart();
         }
     }
@@ -4749,7 +4730,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     private void displayNotification(Context context, String title, String message) {
-        Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
+        Log.v("SHUBHAMmessage111", "Inn" + MyApplication.appMinimized);
 
         try {
             long when = System.currentTimeMillis();
@@ -4757,9 +4738,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             NotificationManager notificationManager = GCMIntentService.getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
 
             Intent notificationIntent;
-            if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
+            if (!Preferences.get(context, Preferences.ACCESS_TOKEN).equals("")) {
                 notificationIntent = new Intent();
-            } else{
+            } else {
                 notificationIntent = new Intent(context, ChooseLoginActivityNew.class);
             }
             notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -4771,30 +4752,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             builder.setContentText(message);
             builder.setTicker(message);
             builder.setChannelId(NotificationConstant.NOTIF_CHANNEL_DEFAULT);
-             builder.setWhen(when);
+            builder.setWhen(when);
             builder.setLargeIcon(BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher));
             builder.setSmallIcon(R.mipmap.new_notification_ic);
             builder.setContentIntent(intent);
-            if(Build.VERSION.SDK_INT >= 16){
+            if (Build.VERSION.SDK_INT >= 16) {
                 builder.setPriority(Notification.COLOR_DEFAULT);
             }
-            Log.i("NTS_NEW","GCMIntentService : notificationManager :3");
+            Log.i("NTS_NEW", "GCMIntentService : notificationManager :3");
             Notification notification = builder.build();
             //hideSmallIcon(notification);
 
-            Log.v("SHUBHAMmessage111","Inn"+MyApplication.appMinimized);
-            if(MyApplication.appMinimized){
+            Log.v("SHUBHAMmessage111", "Inn" + MyApplication.appMinimized);
+            if (MyApplication.appMinimized) {
                 if (notificationManager != null) {
-                    Log.v("SHUBHAMmessage111","20902090");
+                    Log.v("SHUBHAMmessage111", "20902090");
                     notificationManager.notify(2090, notification);
                 }
-            }else{
-                Log.v("SHUBHAMmessage1110","Inn"+MyApplication.appActivity);
+            } else {
+                Log.v("SHUBHAMmessage1110", "Inn" + MyApplication.appActivity);
 
-                if(MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")){
+                if (MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")) {
 
-                }else{
-                    Log.v("SHUBHAMmessage2222","Inn");
+                } else {
+                    Log.v("SHUBHAMmessage2222", "Inn");
                     if (notificationManager != null) {
                         notificationManager.notify(101, notification);
                     }
@@ -4803,54 +4784,54 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         } catch (Exception e) {
             e.printStackTrace();
         }
-}
+    }
 
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(CustomerRequestSocket data) {
-        android.util.Log.e("DheerajJi-HomeSocket",""+data.getMessage());
+        android.util.Log.e("DheerajJi-HomeSocket", "" + data.getMessage());
         try {
             JSONObject jObj = new JSONObject(data.getMessage());
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 21) {
                 String title = jObj.optString("title", getResources().getString(R.string.app_name));
                 String message1 = jObj.optString("message", "");
-                displayNotification(mContext,title,message1);
+                displayNotification(mContext, title, message1);
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    public void  updateTabAddress(){
-        if(!Preferences.get(mContext,Preferences.KEY_HOME_TAB_LIST).equals("")){
+    public void updateTabAddress() {
+        if (!Preferences.get(mContext, Preferences.KEY_HOME_TAB_LIST).equals("")) {
             Gson gson = new GsonBuilder().create();
             homeTabListModel = gson.fromJson(Preferences.get(mContext, Preferences.KEY_HOME_TAB_LIST), new TypeToken<List<Datum>>() {
             }.getType());
             shimmer_view_home.setVisibility(View.GONE);
 
-            if(viewPagerAdapter == null){
-                viewPagerAdapter = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
+            if (viewPagerAdapter == null) {
+                viewPagerAdapter = new ViewPager2Adapter(mContext, getSupportFragmentManager(),
                         FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                        homeTabListModel.size(),homeTabListModel,"1",getLifecycle());
+                        homeTabListModel.size(), homeTabListModel, "1", getLifecycle());
 
                 for (int i = 0; i < viewPagerAdapter.getItemCount(); i++) {
                     tabLayout.addTab(tabLayout.newTab().setText(homeTabListModel.get(i).getTypeName()));
                 }
                 tabLayout.setTabGravity(TabLayout.GRAVITY_FILL);
                 viewPager.setAdapter(viewPagerAdapter);
-                if(homeTabListModel.size() > 0){
+                if (homeTabListModel.size() > 0) {
                     viewPager.setOffscreenPageLimit(homeTabListModel.size());
                 }
 
-            }else{
+            } else {
 
                 viewPager.setSaveFromParentEnabled(false);
                 viewPagerAdapter = null;
                 tabLayout.removeAllTabs();
 
-                viewPagerAdapter = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
+                viewPagerAdapter = new ViewPager2Adapter(mContext, getSupportFragmentManager(),
                         FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                        homeTabListModel.size(),homeTabListModel,"1",getLifecycle());
+                        homeTabListModel.size(), homeTabListModel, "1", getLifecycle());
 
 
                 for (int i = 0; i < viewPagerAdapter.getItemCount(); i++) {
@@ -4862,11 +4843,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
 
 
-            if(viewPagerAdapterInside == null){
+            if (viewPagerAdapterInside == null) {
 
-                viewPagerAdapterInside = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
+                viewPagerAdapterInside = new ViewPager2Adapter(mContext, getSupportFragmentManager(),
                         FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                        homeTabListModel.size(),homeTabListModel,"2",getLifecycle());
+                        homeTabListModel.size(), homeTabListModel, "2", getLifecycle());
 
                 for (int i = 0; i < viewPagerAdapterInside.getItemCount(); i++) {
                     tabsInside.addTab(tabsInside.newTab().setText(homeTabListModel.get(i).getTypeName()));
@@ -4876,15 +4857,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 viewPagerInside.setOffscreenPageLimit(homeTabListModel.size());
 
 
-            }else{
+            } else {
 
                 viewPagerInside.setSaveFromParentEnabled(false);
                 viewPagerAdapterInside = null;
                 tabsInside.removeAllTabs();
 
-                viewPagerAdapterInside = new ViewPager2Adapter(mContext,getSupportFragmentManager(),
+                viewPagerAdapterInside = new ViewPager2Adapter(mContext, getSupportFragmentManager(),
                         FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                        homeTabListModel.size(),homeTabListModel,"2",getLifecycle());
+                        homeTabListModel.size(), homeTabListModel, "2", getLifecycle());
 
 
                 for (int i = 0; i < viewPagerAdapterInside.getItemCount(); i++) {
@@ -4897,15 +4878,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-    /////////************** Find a Driver ******************//////////////
+    /// //////************** Find a Driver ******************//////////////
 
-    private void callApiOpenStreetPolyline(int linePosition,ArrayList<MapPriority> modify) {
-        Log.e("callApiOpenStreetPolyline","callApiOpenStreetPolyline");
+    private void callApiOpenStreetPolyline(int linePosition, ArrayList<MapPriority> modify) {
+        Log.e("callApiOpenStreetPolyline", "callApiOpenStreetPolyline");
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface.class);
                 String local = LocaleHelper.getLanguage(MyApplication.getInstance());
-                Log.e("ForPolyLine","Open street");
+                Log.e("ForPolyLine", "Open street");
                 Call<JsonObject> resultCall = apiInterface.createPolyLine(sourceLongitude + "", sourceLatitude + "",
                         destinationLongitude + "", destinationLatitude + "",
                         "false", "polyline", "true");
@@ -4926,13 +4907,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
                                         }
                                         //for polyline
-                                        callPolylineAterFail(linePosition,modify);
+                                        callPolylineAterFail(linePosition, modify);
                                     } else {
                                         JSONObject mObj = new JSONObject(response.body().toString());
                                         if (mObj.getString("code").equals("NoRoute")) {
                                             Toast.makeText(mContext, mObj.getString("message"), Toast.LENGTH_SHORT).show();
                                             //for polyline
-                                            callPolylineAterFail(linePosition,modify);
+                                            callPolylineAterFail(linePosition, modify);
                                         } else {
                                             JSONArray mArray = mObj.getJSONArray("routes");
                                             JSONObject routes = mArray.getJSONObject(0);
@@ -4950,7 +4931,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                             }
                                                             pathToDropLocationPolylineOptions = new PolylineOptions();
 
-                                                            pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                            pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                     .geodesic(true).zIndex(0);
 
                                                             pathToDropLocationPolylineOptions.width(10);
@@ -4970,14 +4951,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                             setupGoogleMap(800);
 
                                                         } catch (Exception e) {
-                                                            callPolylineAterFail(linePosition,modify);
+                                                            callPolylineAterFail(linePosition, modify);
                                                             e.printStackTrace();
                                                         }
                                                     }
                                                 });
-                                            }else {
+                                            } else {
                                                 //for polyline
-                                                callPolylineAterFail(linePosition,modify);
+                                                callPolylineAterFail(linePosition, modify);
                                             }
                                         }
                                     }
@@ -4987,16 +4968,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         } catch (Exception e) {
                             e.printStackTrace();
                             //for polyline
-                            callPolylineAterFail(linePosition,modify);
+                            callPolylineAterFail(linePosition, modify);
                         }
                     }
 
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         callPolylineAterFail(linePosition, modify);
-                        if(t.getMessage().toLowerCase().contains("failed to connect")){
+                        if (t.getMessage().toLowerCase().contains("failed to connect")) {
                             Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
-                        }else{
+                        } else {
                             Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
 
                         }
@@ -5008,12 +4989,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-    private void callSelfDirection(String url,int linePosition,ArrayList<MapPriority> modify) {
+
+    private void callSelfDirection(String url, int linePosition, ArrayList<MapPriority> modify) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 Call<JsonObject> resultCall = apiInterface.getGoogleDirection(url);
-                Log.e("ForPolyLine","Self Server");
+                Log.e("ForPolyLine", "Self Server");
 
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
@@ -5026,8 +5008,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 if (!isToLong) {
                                     if (response.code() == 400) {
                                         //for polyline
-                                        callPolylineAterFail(linePosition,modify);
-                                    } else  if (response.code() == 200){
+                                        callPolylineAterFail(linePosition, modify);
+                                    } else if (response.code() == 200) {
 
                                         try {
                                             JSONObject jsonObject = new JSONObject(response.body().toString());
@@ -5049,7 +5031,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                                     }
                                                                     pathToDropLocationPolylineOptions = new PolylineOptions();
 
-                                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                             .geodesic(true).zIndex(0);
 
                                                                     pathToDropLocationPolylineOptions.width(10);
@@ -5073,17 +5055,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                                 }
                                                             }
                                                         });
-                                                    }else {
+                                                    } else {
                                                         //for polyline
-                                                        callPolylineAterFail(linePosition,modify);
+                                                        callPolylineAterFail(linePosition, modify);
                                                     }
 
                                                 } else {
                                                     //for polyline
                                                     callPolylineAterFail(linePosition, modify);
                                                 }
-                                            }
-                                            else {
+                                            } else {
                                                 //for polyline
                                                 callPolylineAterFail(linePosition, modify);
                                             }
@@ -5092,7 +5073,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             //for polyline
                                             callPolylineAterFail(linePosition, modify);
                                         }
-                                    }else {
+                                    } else {
                                         //for polyline
                                         callPolylineAterFail(linePosition, modify);
                                     }
@@ -5106,6 +5087,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         }
 
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
@@ -5120,11 +5102,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-    private void callGoogleDirection(String url,int linePosition, ArrayList<MapPriority> modify ) {
+
+    private void callGoogleDirection(String url, int linePosition, ArrayList<MapPriority> modify) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-                Log.e("ForPolyLine","Google");
+                Log.e("ForPolyLine", "Google");
                 Call<JsonObject> resultCall = apiInterface.getGoogleDirection(url);
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
@@ -5143,13 +5126,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             Toast.makeText(mContext, response.errorBody().string(), Toast.LENGTH_SHORT).show();
                                         }
                                         //for polyline
-                                        callPolylineAterFail(linePosition,modify);
+                                        callPolylineAterFail(linePosition, modify);
                                     } else {
                                         try {
                                             // Tranform the string into a json object
                                             final JSONObject json = new JSONObject(response.body().toString());
                                             JSONArray routeArray = json.getJSONArray("routes");
-                                            if (routeArray.length()>0){
+                                            if (routeArray.length() > 0) {
 
 
                                                 JSONObject routes = routeArray.getJSONObject(0);
@@ -5171,7 +5154,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                                 }
                                                                 pathToDropLocationPolylineOptions = new PolylineOptions();
 
-                                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                         .geodesic(true).zIndex(0);
 
                                                                 pathToDropLocationPolylineOptions.width(10);
@@ -5193,23 +5176,23 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                             } catch (Exception e) {
                                                                 e.printStackTrace();
                                                                 //for polyline
-                                                                callPolylineAterFail(linePosition,modify);
+                                                                callPolylineAterFail(linePosition, modify);
                                                             }
                                                         }
                                                     });
-                                                }else{
+                                                } else {
                                                     //for polyline
-                                                    callPolylineAterFail(linePosition,modify);
+                                                    callPolylineAterFail(linePosition, modify);
                                                 }
-                                            }else {
-                                                callPolylineAterFail(linePosition,modify);
+                                            } else {
+                                                callPolylineAterFail(linePosition, modify);
                                             }
 
 
                                         } catch (Exception e) {
                                             e.printStackTrace();
                                             //for polyline
-                                            callPolylineAterFail(linePosition,modify);
+                                            callPolylineAterFail(linePosition, modify);
                                         }
                                     }
                                 }
@@ -5220,10 +5203,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             callPolylineAterFail(linePosition, modify);
                         }
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         //for polyline
-                        callPolylineAterFail(linePosition,modify);
+                        callPolylineAterFail(linePosition, modify);
                     }
                 });
             } catch (Exception e) {
@@ -5233,18 +5217,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-
-    private void showCurvedPolyline (LatLng p1, LatLng p2, double k) {
+    private void showCurvedPolyline(LatLng p1, LatLng p2, double k) {
         //Calculate distance and heading between two points
-        double d = SphericalUtil.computeDistanceBetween(p1,p2);
+        double d = SphericalUtil.computeDistanceBetween(p1, p2);
         double h = SphericalUtil.computeHeading(p1, p2);
 
         //Midpoint position
-        LatLng p = SphericalUtil.computeOffset(p1, d*0.5, h);
+        LatLng p = SphericalUtil.computeOffset(p1, d * 0.5, h);
 
         //Apply some mathematics to calculate position of the circle center
-        double x = (1-k*k)*d*0.5/(2*k);
-        double r = (1+k*k)*d*0.5/(2*k);
+        double x = (1 - k * k) * d * 0.5 / (2 * k);
+        double r = (1 + k * k) * d * 0.5 / (2 * k);
 
         LatLng c = SphericalUtil.computeOffset(p, x, h + 90.0);
 
@@ -5258,9 +5241,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         //Calculate positions of points on circle border and add them to polyline options
         int numpoints = 100;
-        double step = (h2 -h1) / numpoints;
+        double step = (h2 - h1) / numpoints;
 
-        for (int i=0; i < numpoints; i++) {
+        for (int i = 0; i < numpoints; i++) {
             LatLng pi = SphericalUtil.computeOffset(c, r, h1 + i * step);
             options.add(pi);
         }
@@ -5273,17 +5256,17 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
         //  Log.i("polyLineAman", "" + mLatLongListForPolyline.get(0));
         int bottom = 650;
-        Log.e("MapPadding","8");
+        Log.e("MapPadding", "8");
         mMap.setPadding(150, 150, 150, bottom);
 
 
         Log.e("Google-Animater", "11");
         mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null);
-        mMap.addPolyline(options.width(10).color(getColor(R.color.pink_new)).geodesic(false).pattern(pattern));
+        mMap.addPolyline(options.width(10).color(getColor(R.color.dark_blue)).geodesic(false).pattern(pattern));
 //aman poly
     }
 
-    public   String  ConvertInUtc(String dateTime) {
+    public String ConvertInUtc(String dateTime) {
 
         String inputDateString = dateTime;
         // Define input and output date formats
@@ -5308,8 +5291,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-
-    private void callScheduleRideApi(VehiclesRegionAdapter vehiclesRegionAdapter)  {
+    private void callScheduleRideApi(VehiclesRegionAdapter vehiclesRegionAdapter) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 RR_Loader.setVisibility(View.VISIBLE);
@@ -5317,25 +5299,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 buttonConfirmSchedule.setEnabled(false);
                 Log.i("scheduleDateTime", "" + scheduleDateTimeFormate);
 
-                String utcScheduleDateTime =  ConvertInUtc(scheduleDateTimeFormate);
+                String utcScheduleDateTime = ConvertInUtc(scheduleDateTimeFormate);
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME));
                 params.put("promo_to_apply", "-1");
-                params.put("pickup_time",utcScheduleDateTime);
+                params.put("pickup_time", utcScheduleDateTime);
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
                 params.put("region_id", vehiclesRegionAdapter.getSelectedRegion().getRegionId() + "");
                 params.put("preferred_payment_mode", "1");
-                params.put("ride_distance", ""+vehiclesRegionAdapter.getSelectedRegion().getRideDistance());
-                params.put("vehicle_type",""+vehiclesRegionAdapter.getSelectedRegion().getVehicleType());
-                params.put("fare", ""+vehiclesRegionAdapter.getSelectedRegion().getFare());
+                params.put("ride_distance", "" + vehiclesRegionAdapter.getSelectedRegion().getRideDistance());
+                params.put("vehicle_type", "" + vehiclesRegionAdapter.getSelectedRegion().getVehicleType());
+                params.put("fare", "" + vehiclesRegionAdapter.getSelectedRegion().getFare());
 
                 new HomeUtil().putDefaultParams(params);
                 Log.i("FindADriver-ScheduleRide", "" + new JSONObject(params));
@@ -5347,13 +5329,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         Gson gson = new Gson();
                         String selectedRegionData = gson.toJson(response.body());
                         Log.i("INsretSchedule-Response", "" + selectedRegionData);
-                        if (response.body().getFlag()==143){
+                        if (response.body().getFlag() == 143) {
                             isScheduleON = false;
                             ConfirmScheduleDialog(response);
-                        }else if (response.body().getFlag()==103){
-                            errorDialog("Fail",response.body().getError());
-                        }
-                        else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                        } else if (response.body().getFlag() == 103) {
+                            errorDialog("Fail", response.body().getError());
+                        } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
                             com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
@@ -5363,34 +5344,34 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             buttonConfirmSchedule.setClickable(true);
                             buttonConfirmSchedule.setEnabled(true);
 
-                            if (!isDialodShow()){
+                            if (!isDialodShow()) {
                                 somethingWentWrongDialog();
                             }
-                        }
-                        else {
+                        } else {
                             RR_Loader.setVisibility(View.GONE);
                             buttonConfirmSchedule.setClickable(true);
                             buttonConfirmSchedule.setEnabled(true);
-                            if (!isDialodShow()){
+                            if (!isDialodShow()) {
                                 somethingWentWrongDialog();
                             }
 
                         }
                     }
+
                     @Override
                     public void onFailure(Call<ScheduleNewModel> call, Throwable t) {
                         RR_Loader.setVisibility(View.GONE);
                         buttonConfirmSchedule.setClickable(true);
                         buttonConfirmSchedule.setEnabled(true);
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
                     }
                 });
             } catch (Exception e) {
-                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -5408,11 +5389,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
                 params.put("ride_distance", "0");
                 params.put("latitude", currentLatitude + "");
                 params.put("op_drop_latitude", currentLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME));
                 params.put("promo_to_apply", "-1");
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
@@ -5430,7 +5411,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             try {
                                 if (response.body().getFlag() == 200) {
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
-                                        if (response.body().getCashback() != null) {
+                                    if (response.body().getCashback() != null) {
                                         if (response.body().getCashback().getTitle() != null) {
                                             swipe_layout.setVisibility(View.VISIBLE);
                                             llCashBack.setVisibility(View.VISIBLE);
@@ -5480,9 +5461,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             txt_ride_left.setText("");
                                         }
                                     } else {
-                                            Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip1");
+                                        Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip1");
 
-                                            checkPromoAppliedStrip();
+                                        checkPromoAppliedStrip();
                                         swipe_layout.setVisibility(View.GONE);
                                         llCashBack.setVisibility(View.GONE);
                                         txt_cashbackTitle.setText("");
@@ -5546,16 +5527,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<RegionFareModel> call, Throwable t) {
-                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                        Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
                     }
                 });
             } catch (Exception e) {
-                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
@@ -5564,18 +5545,18 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     private void callApiWhereToDriverLookUpLoop() {
         //mMap.clear();
         clearCustomerMarkers();
-         if (MyApplication.getInstance().isOnline()) {
+        if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 HashMap<String, String> params = new HashMap<>();
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
                 params.put("ride_distance", "0");
                 params.put("latitude", currentLatitude + "");
                 params.put("op_drop_latitude", currentLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME));
                 params.put("promo_to_apply", "-1");
                 params.put("ride_time", "0");
                 params.put("requestType", "LOOP");
@@ -5596,12 +5577,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                                     if (mDriverList != null && mDriverList.size() == 0) {
 
-                                        if(response.body().getData().getDrivers().size() > 0){
-                                            for (int i=0;i<response.body().getData().getDrivers().size();i++){
+                                        if (response.body().getData().getDrivers().size() > 0) {
+                                            for (int i = 0; i < response.body().getData().getDrivers().size(); i++) {
                                                 Driver mRegionDriver = new Driver();
                                                 mRegionDriver.setBearing(response.body().getData().getDrivers().get(i).getBearing());
                                                 mRegionDriver.setDriverId(response.body().getData().getDrivers().get(i).getDriverId());
-                                                 mRegionDriver.setDistance(response.body().getData().getDrivers().get(i).getDistance());
+                                                mRegionDriver.setDistance(response.body().getData().getDrivers().get(i).getDistance());
                                                 mRegionDriver.setRegion_id(response.body().getData().getDrivers().get(i).getRegionId());
                                                 mRegionDriver.setHistoryIcon(response.body().getData().getDrivers().get(i).getHistoryIcon());
                                                 mRegionDriver.setLatitude(response.body().getData().getDrivers().get(i).getLatitude());
@@ -5619,14 +5600,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 ZoomIcon.setIconAsPerZoomLevelCategory("3", mContext, zoomLevel, mDriverList.get(i), null, null);
                                             }
                                         }
-                                    }
-                                    else {
+                                    } else {
 
                                         ArrayList<Driver> mCurrentList = new ArrayList<>();
                                         mCurrentList.clear();
 
-                                        if(response.body().getData().getDrivers().size() > 0){
-                                            for (int i=0;i<response.body().getData().getDrivers().size();i++){
+                                        if (response.body().getData().getDrivers().size() > 0) {
+                                            for (int i = 0; i < response.body().getData().getDrivers().size(); i++) {
 
                                                 if (response.body().getData().getDrivers().get(i).getVehicleType() == response.body().getData().getDrivers().get(0).getVehicleType()) {
 
@@ -5719,8 +5699,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
                                     }
 
-                                }
-                                else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
                                     com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
@@ -5739,8 +5718,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<DriverLookUpModel> call, Throwable t) {
-                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
-                        Log.e("AithFailure","500");
+                        Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
+                        Log.e("AithFailure", "500");
                         t.printStackTrace();
                     }
                 });
@@ -5750,7 +5729,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void callApiGetRegionFare()  {
+    private void callApiGetRegionFare() {
         //mMap.clear();
         //clearCustomerMarkers();
         isPromoVisible = false;
@@ -5770,25 +5749,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("ride_distance", "0");
 
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME));
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
 
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
 
-                if (isScheduleON){
-                    params.put("start_date",scheduleDateTimeFormate);
+                if (isScheduleON) {
+                    params.put("start_date", scheduleDateTimeFormate);
                     params.put("promo_to_apply", "-1");
                     params.put("promo_applied", "0");
-                }else{
-                    if(appliedPromo != 0){
-                        params.put("promo_to_apply", appliedPromo+"");
+                } else {
+                    if (appliedPromo != 0) {
+                        params.put("promo_to_apply", appliedPromo + "");
                         params.put("promo_applied", "1");
-                    }else{
+                    } else {
                         params.put("promo_to_apply", "-1");
                         params.put("promo_applied", "0");
                     }
@@ -5881,7 +5860,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
 
@@ -5922,7 +5901,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
 
@@ -5968,7 +5947,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
 
@@ -6011,12 +5990,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 }
                                             }
 
-                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,getSupportFragmentManager(),
+                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext, getSupportFragmentManager(),
                                                     Secondregions,
-                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
-                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,getSupportFragmentManager(),
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions, isScheduleON);
+                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext, getSupportFragmentManager(),
                                                     regions,
-                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter,isScheduleON);
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter, isScheduleON);
 
                                             recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
                                             recyclerViewVehicleSecond.setAdapter(vehiclesSecondRegionAdapter);
@@ -6025,16 +6004,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }
 
                                     btnConfirmRequestDisabled.setVisibility(View.GONE);
-                                    if (isScheduleON){
+                                    if (isScheduleON) {
                                         buttonConfirmSchedule.setVisibility(View.VISIBLE);
                                         buttonConfirmRequest.setVisibility(View.GONE);
-                                    }else{
+                                    } else {
                                         buttonConfirmRequest.setVisibility(View.VISIBLE);
                                         buttonConfirmSchedule.setVisibility(View.GONE);
 
                                     }
 
-                                    changeTimeInMarkerRegion("1",response.body().getRegions(), 0);
+                                    changeTimeInMarkerRegion("1", response.body().getRegions(), 0);
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
 
                                     Log.i("mDriverListSize", "" + mDriverList.size());
@@ -6080,7 +6059,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         shimmerLayout.setVisibility(View.GONE);
                         shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
@@ -6091,7 +6070,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         }
     }
-    private void callApiGetRegionFareFromSchedule()  {
+
+    private void callApiGetRegionFareFromSchedule() {
         //mMap.clear();
         //clearCustomerMarkers();
 
@@ -6110,23 +6090,23 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
                 params.put("ride_distance", "0");
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME));
                 params.put("ride_time", "0");
                 params.put("requestType", "SEARCH");
 
-                if (isScheduleON){
-                    params.put("start_date",scheduleDateTimeFormate);
+                if (isScheduleON) {
+                    params.put("start_date", scheduleDateTimeFormate);
                     params.put("promo_to_apply", "-1");
                     params.put("promo_applied", "0");
-                }else{
-                    if(appliedPromo != 0){
-                        params.put("promo_to_apply", appliedPromo+"");
+                } else {
+                    if (appliedPromo != 0) {
+                        params.put("promo_to_apply", appliedPromo + "");
                         params.put("promo_applied", "1");
-                    }else{
+                    } else {
                         params.put("promo_to_apply", "-1");
                         params.put("promo_applied", "0");
                     }
@@ -6165,13 +6145,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             try {
                                 if (response.body().getFlag() == 200) {
 
-                                    if (mDriverList.size()>0){
-                                        for (int i = 0; i <mDriverList.size() ; i++) {
+                                    if (mDriverList.size() > 0) {
+                                        for (int i = 0; i < mDriverList.size(); i++) {
                                             mDriverList.get(i).getMarker().remove();
                                         }
                                     }
                                     mDriverList.clear();
-
 
 
                                     imgCurrentLocation.setVisibility(View.VISIBLE);
@@ -6184,8 +6163,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     recyclerViewVehicle.setVisibility(View.GONE);
                                     recyclerViewVehicleSecond.setVisibility(View.VISIBLE);
                                     rr_paymentView.setVisibility(View.VISIBLE);
-
-
 
 
                                     if (response.body().getRegions().size() > 0) {
@@ -6206,7 +6183,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
 
@@ -6249,7 +6226,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
 
@@ -6294,7 +6271,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
 
@@ -6337,12 +6314,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 }
                                             }
 
-                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,getSupportFragmentManager(),
+                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext, getSupportFragmentManager(),
                                                     Secondregions,
-                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
-                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,getSupportFragmentManager(),
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions, isScheduleON);
+                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext, getSupportFragmentManager(),
                                                     regions,
-                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter,isScheduleON);
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter, isScheduleON);
 
                                             recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
                                             recyclerViewVehicleSecond.setAdapter(vehiclesSecondRegionAdapter);
@@ -6351,16 +6328,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }
 
                                     btnConfirmRequestDisabled.setVisibility(View.GONE);
-                                    if (isScheduleON){
+                                    if (isScheduleON) {
                                         buttonConfirmSchedule.setVisibility(View.VISIBLE);
                                         buttonConfirmRequest.setVisibility(View.GONE);
-                                    }else{
+                                    } else {
                                         buttonConfirmRequest.setVisibility(View.VISIBLE);
                                         buttonConfirmSchedule.setVisibility(View.GONE);
 
                                     }
 
-                                    changeTimeInMarkerRegion("2",response.body().getRegions(), 0);
+                                    changeTimeInMarkerRegion("2", response.body().getRegions(), 0);
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
 
                                     Log.i("mDriverListSize", "" + mDriverList.size());
@@ -6406,7 +6383,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         shimmerLayout.setVisibility(View.GONE);
                         shimmer_view_dialogFindDriverConfirm.setVisibility(View.GONE);
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
@@ -6418,7 +6395,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void callGetDriverLookUpLoop()  {
+    private void callGetDriverLookUpLoop() {
         Log.w("IMRAN", "callGetRegionFareLoop");
 
         if (MyApplication.getInstance().isOnline()) {
@@ -6429,25 +6406,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
                 params.put("ride_distance", rideDistance);
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME));
                 params.put("ride_time", rideTime);
                 params.put("requestType", "LOOP");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
 
-                if (isScheduleON){
-                    params.put("start_date",scheduleDateTimeFormate);
+                if (isScheduleON) {
+                    params.put("start_date", scheduleDateTimeFormate);
                     params.put("promo_to_apply", "-1");
                     params.put("promo_applied", "0");
-                }else{
-                    if(appliedPromo != 0){
-                        params.put("promo_to_apply", appliedPromo+"");
+                } else {
+                    if (appliedPromo != 0) {
+                        params.put("promo_to_apply", appliedPromo + "");
                         params.put("promo_applied", "1");
-                    }else{
+                    } else {
                         params.put("promo_to_apply", "-1");
                         params.put("promo_applied", "0");
                     }
@@ -6498,7 +6475,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 boolean isOldSelected = Oldregions.get(i).isSelected();
                                                 for (int j = 0; j < response.body().getData().getActiveRegions().size(); j++) {
                                                     int id = response.body().getData().getActiveRegions().get(j).getRegionId();
-                                                     int resionCar = response.body().getData().getActiveRegions().get(j).getNearestDriverEta();
+                                                    int resionCar = response.body().getData().getActiveRegions().get(j).getNearestDriverEta();
 
                                                     if (regId == id) {
 
@@ -6539,14 +6516,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             vehiclesSecondRegionAdapter.notifyDataSetChanged();
                                         }
 
-                                    }
-                                    else{
-                                        if(regions != null && regions.size()>0){
-                                            for (int i=0;i<regions.size();i++){
+                                    } else {
+                                        if (regions != null && regions.size() > 0) {
+                                            for (int i = 0; i < regions.size(); i++) {
                                                 regions.get(i).setNearestDriverEta(0);
                                                 regions.get(i).setBusy(true);
                                             }
-                                            if(vehiclesRegionAdapter != null){
+                                            if (vehiclesRegionAdapter != null) {
                                                 vehiclesRegionAdapter.notifyDataSetChanged();
                                                 vehiclesSecondRegionAdapter.notifyDataSetChanged();
                                             }
@@ -6554,10 +6530,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         }
                                     }
                                     btnConfirmRequestDisabled.setVisibility(View.GONE);
-                                    if (isScheduleON){
+                                    if (isScheduleON) {
                                         buttonConfirmSchedule.setVisibility(View.VISIBLE);
                                         buttonConfirmRequest.setVisibility(View.GONE);
-                                    }else{
+                                    } else {
                                         buttonConfirmRequest.setVisibility(View.VISIBLE);
                                         buttonConfirmSchedule.setVisibility(View.GONE);
                                     }
@@ -6573,8 +6549,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     int zoomLevel = (int) mMap.getCameraPosition().zoom;
                                     //callApiOpenStreetPolyline();
                                     if (mDriverList != null && mDriverList.size() == 0) {
-                                        if(response.body().getData().getDrivers().size() > 0){
-                                            for (int i=0;i<response.body().getData().getDrivers().size();i++){
+                                        if (response.body().getData().getDrivers().size() > 0) {
+                                            for (int i = 0; i < response.body().getData().getDrivers().size(); i++) {
                                                 Driver mRegionDriver = new Driver();
                                                 mRegionDriver.setBearing(response.body().getData().getDrivers().get(i).getBearing());
                                                 mRegionDriver.setDriverId(response.body().getData().getDrivers().get(i).getDriverId());
@@ -6596,13 +6572,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 ZoomIcon.setIconAsPerZoomLevelCategory("3", mContext, zoomLevel, mDriverList.get(i), null, null);
                                             }
                                         }
-                                    }
-                                    else {
+                                    } else {
                                         ArrayList<Driver> mCurrentList = new ArrayList<>();
                                         mCurrentList.clear();
 
-                                        if(response.body().getData().getDrivers().size() > 0){
-                                            for (int i=0;i<response.body().getData().getDrivers().size();i++){
+                                        if (response.body().getData().getDrivers().size() > 0) {
+                                            for (int i = 0; i < response.body().getData().getDrivers().size(); i++) {
 
                                                 if (response.body().getData().getDrivers().get(i).getVehicleType() == response.body().getData().getDrivers().get(0).getVehicleType()) {
 
@@ -6701,7 +6676,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
                                     cancelFindDriverETATime();
                                 } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                    Log.e("AUTHFAIL","500");
+                                    Log.e("AUTHFAIL", "500");
                                 }
                             } catch (Exception e) {
                                 e.printStackTrace();
@@ -6711,23 +6686,23 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<DriverLookUpModel> call, Throwable t) {
-                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                        Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
                     }
                 });
             } catch (Exception e) {
-                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
     }
 
 
-    private void regionFareOLD()  {
+    private void regionFareOLD() {
         Log.w("IMRAN", "callGetRegionFareLoop");
 
         if (MyApplication.getInstance().isOnline()) {
@@ -6738,25 +6713,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
                 params.put("ride_distance", rideDistance);
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME));
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME));
                 params.put("ride_time", rideTime);
                 params.put("requestType", "LOOP");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
 
-                if (isScheduleON){
-                    params.put("start_date",scheduleDateTimeFormate);
+                if (isScheduleON) {
+                    params.put("start_date", scheduleDateTimeFormate);
                     params.put("promo_to_apply", "-1");
                     params.put("promo_applied", "0");
-                }else{
-                    if(appliedPromo != 0){
-                        params.put("promo_to_apply", appliedPromo+"");
+                } else {
+                    if (appliedPromo != 0) {
+                        params.put("promo_to_apply", appliedPromo + "");
                         params.put("promo_applied", "1");
-                    }else{
+                    } else {
                         params.put("promo_to_apply", "-1");
                         params.put("promo_applied", "0");
                     }
@@ -6825,7 +6800,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
 
@@ -6870,7 +6845,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
 
@@ -6914,10 +6889,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     int fare_max = response.body().getRegions().get(j).getMaxFare();
                                                     int promo_applied = response.body().getRegions().get(j).getPromo_applied();
                                                     double promo_fare = 0;
-                                                    if(response.body().getRegions().get(j).getAfter_promo_fare()!=null){
+                                                    if (response.body().getRegions().get(j).getAfter_promo_fare() != null) {
                                                         promo_fare = response.body().getRegions().get(j).getAfter_promo_fare();
                                                     }
-
 
 
                                                     if (regId == id) {
@@ -6957,13 +6931,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                             }
 
 
-                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext,getSupportFragmentManager(),
+                                            vehiclesSecondRegionAdapter = new VehiclesSecondRegionAdapter(mContext, getSupportFragmentManager(),
                                                     regions,
-                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions,isScheduleON);
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, regions, isScheduleON);
 
-                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext,getSupportFragmentManager(),
+                                            vehiclesRegionAdapter = new VehiclesRegionAdapter(mContext, getSupportFragmentManager(),
                                                     regions,
-                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter,isScheduleON);
+                                                    response.body().getCurrency(), behaviorConfirm, Oldregions, Secondregions, vehiclesSecondRegionAdapter, isScheduleON);
 
                                             recyclerViewVehicle.setAdapter(vehiclesRegionAdapter);
                                             recyclerViewVehicleSecond.setAdapter(vehiclesSecondRegionAdapter);
@@ -6972,10 +6946,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     }
 
                                     btnConfirmRequestDisabled.setVisibility(View.GONE);
-                                    if (isScheduleON){
+                                    if (isScheduleON) {
                                         buttonConfirmSchedule.setVisibility(View.VISIBLE);
                                         buttonConfirmRequest.setVisibility(View.GONE);
-                                    }else{
+                                    } else {
                                         buttonConfirmRequest.setVisibility(View.VISIBLE);
                                         buttonConfirmSchedule.setVisibility(View.GONE);
                                     }
@@ -6997,8 +6971,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                     response.body().getDrivers().get(i).getLongitude())));
                                             ZoomIcon.setIconAsPerZoomLevelCategory("5", mContext, zoomLevel, mDriverList.get(i), null, null);
                                         }
-                                    }
-                                    else {
+                                    } else {
                                         ArrayList<Driver> mCurrentList = new ArrayList<>();
                                         mCurrentList.clear();
                                         for (int i = 0; i < response.body().getDrivers().size(); i++) {
@@ -7041,12 +7014,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                                 animator.addListener(new Animator.AnimatorListener() {
                                                     @Override
                                                     public void onAnimationEnd(Animator animator) {
-                                                        try{
+                                                        try {
                                                             if (mDriverList.get(finalI).getMarker() != null) {
                                                                 mDriverList.get(finalI).getMarker().setVisible(false);
                                                                 mDriverList.get(finalI).getMarker().setAlpha(0);
                                                             }
-                                                        }catch (Exception e){
+                                                        } catch (Exception e) {
                                                             e.printStackTrace();
                                                         }
                                                     }
@@ -7128,22 +7101,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                     @Override
                     public void onFailure(Call<RegionFareModel> call, Throwable t) {
-                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                        Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
                     }
                 });
             } catch (Exception e) {
-                Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                 e.printStackTrace();
             }
         }
     }
-
-
 
 
     private void hideMarker(View v, int duration) {
@@ -7155,62 +7126,71 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-    public void updateDriverMarker(){
-        Log.e("dsfddsdfds",recyclerViewVehicle.getVisibility()+"");
-        Log.e("dsfddsdfds222",recyclerViewVehicleSecond.getVisibility()+"");
+    public void updateDriverMarker() {
+        Log.e("dsfddsdfds", recyclerViewVehicle.getVisibility() + "");
+        Log.e("dsfddsdfds222", recyclerViewVehicleSecond.getVisibility() + "");
         int zoomLevel = (int) mMap.getCameraPosition().zoom;
-        if(vehiclesRegionAdapter != null){
+        if (vehiclesRegionAdapter != null) {
             Region selectedRegion = vehiclesRegionAdapter.getSelectedRegion();
 
-            if(mDriverList.size()>0 && selectedRegion.getRegionName() != null){
+            if (mDriverList.size() > 0 && selectedRegion.getRegionName() != null) {
                 for (int i = 0; i < mDriverList.size(); i++) {
-                    if(selectedRegion != null && Objects.equals(selectedRegion.getVehicleType(), mDriverList.get(i).getVehicleType())){
+                    if (selectedRegion != null && Objects.equals(selectedRegion.getVehicleType(), mDriverList.get(i).getVehicleType())) {
                         mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
                                 mDriverList.get(i).getLongitude())));
 
-                        ZoomIcon.setIconAsPerZoomLevelCategory("6",mContext,zoomLevel,mDriverList.get(i),pastLatLngRide,newLatLngRide);
+                        ZoomIcon.setIconAsPerZoomLevelCategory("6", mContext, zoomLevel, mDriverList.get(i), pastLatLngRide, newLatLngRide);
                         // Fade In Fade Out Car Marker
                         ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 0f, 1f).setDuration(500).start();
 
-                    }else{
+                    } else {
                         // Fade Out Car Marker
                         Animator animator = ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 1f, 0f);
                         int finalI = i;
                         animator.addListener(new Animator.AnimatorListener() {
                             @Override
                             public void onAnimationEnd(Animator animator) {
-                                if(mDriverList.get(finalI).getMarker() != null){
+                                if (mDriverList.get(finalI).getMarker() != null) {
                                     mDriverList.get(finalI).getMarker().remove();
                                 }
                             }
-                            @Override public void onAnimationStart(Animator animator) {}
-                            @Override public void onAnimationCancel(Animator animator) {}
-                            @Override public void onAnimationRepeat(Animator animator) {}
+
+                            @Override
+                            public void onAnimationStart(Animator animator) {
+                            }
+
+                            @Override
+                            public void onAnimationCancel(Animator animator) {
+                            }
+
+                            @Override
+                            public void onAnimationRepeat(Animator animator) {
+                            }
                         });
                         animator.setDuration(500).start();
 
                         //ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 0f, 1f).setDuration(500).start();
                     }
                 }
-            }else{
+            } else {
                 for (int i = 0; i < mDriverList.size(); i++) {
                     mDriverList.get(i).setMarker(addCarMarkerAndGet(new LatLng(mDriverList.get(i).getLatitude(),
                             mDriverList.get(i).getLongitude())));
 
 
-                    ZoomIcon.setIconAsPerZoomLevelCategory("7",mContext,zoomLevel,mDriverList.get(i),null,null);
+                    ZoomIcon.setIconAsPerZoomLevelCategory("7", mContext, zoomLevel, mDriverList.get(i), null, null);
                     LatLng pastLatLng = new LatLng(mDriverList.get(i).getLatitude(),
                             mDriverList.get(i).getLongitude());
 
                     mDriverList.get(i).setMarker(addCarMarkerAndGet(pastLatLng));
 
                     for (int j = 0; j < mDriverList.size(); j++) {
-                        if(mDriverList.get(i).getDriverId() == mDriverList.get(j).getDriverId()){
+                        if (mDriverList.get(i).getDriverId() == mDriverList.get(j).getDriverId()) {
                             //Log.e("CarMoveee","chall");
-                            LatLng newLatLng = new LatLng( mDriverList.get(j).getLatitude(),
+                            LatLng newLatLng = new LatLng(mDriverList.get(j).getLatitude(),
                                     mDriverList.get(j).getLongitude());
 
-                            updateBusLocation("2",pastLatLng, newLatLng,mDriverList.get(i).getMarker());
+                            updateBusLocation("2", pastLatLng, newLatLng, mDriverList.get(i).getMarker());
                         }
                     }
                 }
@@ -7218,68 +7198,68 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    public void changeTimeInMarkerRegion(String type,List<Region> regions, int pos){
-        Log.e("changeTimeInMarkerRegion",type);
+    public void changeTimeInMarkerRegion(String type, List<Region> regions, int pos) {
+        Log.e("changeTimeInMarkerRegion", type);
         LatLng currentLocationz = new LatLng(sourceLatitude, sourceLongitude);
         LatLng destLoc = new LatLng(destinationLatitude, destinationLongitude);
         int timeToReachCustomer = 0;
         int timeToReachDestination = 0;
-        if(regions!= null && regions.size()>0){
-            for (int i=0;i<regions.size();i++){
-                if(i == pos){
+        if (regions != null && regions.size() > 0) {
+            for (int i = 0; i < regions.size(); i++) {
+                if (i == pos) {
                     timeToReachCustomer = regions.get(i).getNearestDriverEta();
                     timeToReachDestination = regions.get(i).getRideTime();
                     break;
                 }
             }
             clearCustomerMarkers();
-            if (!isScheduleON){
-                if(regions.get(pos).getBusy()){
-                    addCustomerMarker("1",addCustomerPointNoneA(mMap,currentLocationz));
-                    addCustomerMarker("2",addCustomerPointNoneB(mMap,destLoc));
-                }else{
-                    addCustomerMarker("3",addCustomerPointA(mMap,currentLocationz,""+timeToReachCustomer));
+            if (!isScheduleON) {
+                if (regions.get(pos).getBusy()) {
+                    addCustomerMarker("1", addCustomerPointNoneA(mMap, currentLocationz));
+                    addCustomerMarker("2", addCustomerPointNoneB(mMap, destLoc));
+                } else {
+                    addCustomerMarker("3", addCustomerPointA(mMap, currentLocationz, "" + timeToReachCustomer));
 
                     Calendar currentTimeNow = Calendar.getInstance();
                     System.out.println("Current time now : " + currentTimeNow.getTime());
-                    currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer+timeToReachDestination) );
+                    currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer + timeToReachDestination));
                     Date tenMinsFromNow = currentTimeNow.getTime();
                     SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
                     String currentDateandTime = sdf.format(tenMinsFromNow);
-                    addCustomerMarker("4",addCustomerPointB(mMap,destLoc,currentDateandTime));
+                    addCustomerMarker("4", addCustomerPointB(mMap, destLoc, currentDateandTime));
                 }
-            }else{
+            } else {
                 // new Marker aman
-                addCustomerMarker("5",addCustomerSchedulePointA(mMap,currentLocationz,""+timeToReachCustomer));
+                addCustomerMarker("5", addCustomerSchedulePointA(mMap, currentLocationz, "" + timeToReachCustomer));
                 Calendar currentTimeNow = Calendar.getInstance();
                 System.out.println("Current time now : " + currentTimeNow.getTime());
-                currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer+timeToReachDestination) );
+                currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer + timeToReachDestination));
                 Date tenMinsFromNow = currentTimeNow.getTime();
                 SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
                 String currentDateandTime = sdf.format(tenMinsFromNow);
-                addCustomerMarker("6",addCustomerPointB(mMap,destLoc,currentDateandTime));
+                addCustomerMarker("6", addCustomerPointB(mMap, destLoc, currentDateandTime));
             }
 
             //setMarkerBounce(markersCustomers.get(0));
-        }else{
-            addCustomerMarker("7",addCustomerPointA(mMap,currentLocationz,"NA"));
-            addCustomerMarker("8",addCustomerPointB(mMap,destLoc,"NA"));
+        } else {
+            addCustomerMarker("7", addCustomerPointA(mMap, currentLocationz, "NA"));
+            addCustomerMarker("8", addCustomerPointB(mMap, destLoc, "NA"));
         }
     }
 
-    public void changeMarkerRegion(List<Region> regions, int pos){
+    public void changeMarkerRegion(List<Region> regions, int pos) {
         LatLng currentLocationz = new LatLng(sourceLatitude, sourceLongitude);
         LatLng destLoc = new LatLng(destinationLatitude, destinationLongitude);
         int timeToReachCustomer = 0;
         int timeToReachDestination = 0;
-            for (int i=0;i<regions.size();i++){
-                if(i == pos){
-                    timeToReachCustomer = regions.get(i).getNearestDriverEta();
-                    timeToReachDestination = regions.get(i).getRideTime();
-                    break;
-                }
+        for (int i = 0; i < regions.size(); i++) {
+            if (i == pos) {
+                timeToReachCustomer = regions.get(i).getNearestDriverEta();
+                timeToReachDestination = regions.get(i).getRideTime();
+                break;
             }
-            clearCustomerMarkers();
+        }
+        clearCustomerMarkers();
                 /*if(regions.get(pos).getBusy()){
                     addCustomerMarker(addCustomerPointNoneA(mMap,currentLocationz));
                     addCustomerMarker(addCustomerPointNoneB(mMap,destLoc));
@@ -7297,17 +7277,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-    public Marker addCustomerPointB(GoogleMap map, LatLng latLng,String time) {
+    public Marker addCustomerPointB(GoogleMap map, LatLng latLng, String time) {
         MarkerOptions poolMarkerOptionEnd = new MarkerOptions();
         poolMarkerOptionEnd.title("End");
         poolMarkerOptionEnd.position(latLng);
         poolMarkerOptionEnd.zIndex(2.0f);
         // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
         poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(
-                getArriveTextBitmapSvg(mContext, mContext.getString(R.string.arrived_by)+""+time, 15)));
+                getArriveTextBitmapSvg(mContext, mContext.getString(R.string.arrived_by) + "" + time, 15)));
 
         return map.addMarker(poolMarkerOptionEnd);
-    } public Marker addCustomerSchedulePointA(GoogleMap map, LatLng latLng,String time) {
+    }
+
+    public Marker addCustomerSchedulePointA(GoogleMap map, LatLng latLng, String time) {
         MarkerOptions poolMarkerOptionEnd = new MarkerOptions();
         poolMarkerOptionEnd.title("Start");
         poolMarkerOptionEnd.position(latLng);
@@ -7319,7 +7301,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         return map.addMarker(poolMarkerOptionEnd);
     }
 
-    public Marker addCustomerPointA(GoogleMap map, LatLng latLng,String time) {
+    public Marker addCustomerPointA(GoogleMap map, LatLng latLng, String time) {
         MarkerOptions poolMarkerOptionStart = new MarkerOptions();
         poolMarkerOptionStart.title("Pickup location");
         poolMarkerOptionStart.position(latLng);
@@ -7334,7 +7316,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         MarkerOptions markerOptions = new MarkerOptions().position(latLng)
                 .title(getString(R.string.current_location))
                 .snippet("Thinking of finding some thing...")
-                .icon(bitmapDescriptorFromVector(mContext,R.drawable.ic_source_no_driver));
+                .icon(bitmapDescriptorFromVector(mContext, R.drawable.ic_source_no_driver));
 
         return map.addMarker(markerOptions);
 
@@ -7343,7 +7325,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public Marker addSourceSetOnMapMarker(GoogleMap map, LatLng latLng) {
 
         MarkerOptions markerOptions = new MarkerOptions().position(latLng)
-                .icon(bitmapDescriptorFromVector(mContext,R.drawable.ic_setmap_source));
+                .icon(bitmapDescriptorFromVector(mContext, R.drawable.ic_setmap_source));
 
         return map.addMarker(markerOptions);
 
@@ -7351,15 +7333,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     public Marker addCurrentLocationMarker(GoogleMap map, LatLng latLng) {
 
-        Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,latLng.latitude+"");
-        Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,latLng.longitude+"");
-
+        Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latLng.latitude + "");
+        Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, latLng.longitude + "");
 
 
         MarkerOptions markerOptions = new MarkerOptions().position(latLng)
                 .title(getString(R.string.current_location))
                 .snippet("Current")
-                .icon(bitmapDescriptorFromVector(mContext,R.drawable.current_location_pin));
+                .icon(bitmapDescriptorFromVector(mContext, R.drawable.current_location_pin));
         return map.addMarker(markerOptions);
 
     }
@@ -7377,7 +7358,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         MarkerOptions markerOptions = new MarkerOptions().position(latLng)
                 .title(getString(R.string.current_location))
                 .snippet("Thinking of finding some thing...")
-                .icon(bitmapDescriptorFromVector(mContext,R.drawable.ic_destination_no_driver));
+                .icon(bitmapDescriptorFromVector(mContext, R.drawable.ic_destination_no_driver));
 
         return map.addMarker(markerOptions);
 
@@ -7392,8 +7373,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         markersCustomers.clear();
     }
 
-    private void addCustomerMarker(String type,Marker marker) {
-        Log.e("MarkerAdd","ADD---"+type);
+    private void addCustomerMarker(String type, Marker marker) {
+        Log.e("MarkerAdd", "ADD---" + type);
         markersCustomers.add(marker);
     }
 
@@ -7411,21 +7392,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-
     public Bitmap getTextBitmap(final Context context, String text, final int fontSize) {
 // ic_centre_pin_big
         float scale = Math.min(ASSL.Xscale(), ASSL.Yscale());
         final TextView textView = new TextView(context);
-        String textToWrite = text==null?"--":text;
+        String textToWrite = text == null ? "--" : text;
         textView.setText(textToWrite);
 
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int) (2 * (float) fontSize));
         Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         textView.setTypeface(typeface);
-        textView.setPadding(0,5,0,0);
+        textView.setPadding(0, 5, 0, 0);
         final Rect boundsText = new Rect();
-        int width = (int)(57.0f * 0.85 * 2);
-        int height = (int)(95.0f * 0.85 * 2);
+        int width = (int) (57.0f * 0.85 * 2);
+        int height = (int) (95.0f * 0.85 * 2);
 
         final Bitmap.Config conf = Bitmap.Config.ARGB_8888;
         final Bitmap bmpText = Bitmap.createBitmap(width, height, conf);
@@ -7441,19 +7421,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         Drawable shape = context.getResources().getDrawable(R.drawable.marker_newpink);
         shape.setBounds(0, 0, bmpText.getWidth(), bmpText.getHeight());
         shape.draw(canvasText);
-        if(text!=null){
+        if (text != null) {
             String minsText = context.getString(R.string.min).toUpperCase();
-            try{
+            try {
                 minsText = Math.round(Double.parseDouble(text)) > 1 ? context.getString(R.string.mins).toUpperCase() : context.getString(R.string.min).toUpperCase();
-            } catch (Exception e){
+            } catch (Exception e) {
                 e.printStackTrace();
             }
-            int extraMargin = text.equalsIgnoreCase("-") ? (int)(50f*2):0;
-            canvasText.drawText(minsText, canvasText.getWidth() / 2, (int)(23f*2) + boundsText.height() + extraMargin, paint);
-            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (20f*2), paint);
+            int extraMargin = text.equalsIgnoreCase("-") ? (int) (50f * 2) : 0;
+            canvasText.drawText(minsText, canvasText.getWidth() / 2, (int) (23f * 2) + boundsText.height() + extraMargin, paint);
+            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (20f * 2), paint);
 
-        }else{
-            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (23f*2), paint);
+        } else {
+            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (23f * 2), paint);
 
         }
         return bmpText;
@@ -7498,6 +7478,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         markerLayout.draw(canvas);
         return bitmap;
     }
+
     private Bitmap getScheduleDateTextBitmapSvg(final Context context, String text, final int fontSize) {
         View markerLayout = getLayoutInflater().inflate(R.layout.schedule_marker_layout, null);
         ImageView markerImage = (ImageView) markerLayout.findViewById(R.id.marker_image);
@@ -7515,15 +7496,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public Bitmap getArriveTextBitmap(final Context context, String text, final int fontSize) {
 // ic_centre_pin_big
         final TextView textView = new TextView(context);
-        String textToWrite = text==null?"--":text;
+        String textToWrite = text == null ? "--" : text;
         textView.setText(textToWrite);
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int)(2 * (float)fontSize));
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (int) (2 * (float) fontSize));
         Typeface typeface = ResourcesCompat.getFont(context, R.font.poppins_semibold);
         //textView.setGravity(Gravity.CENTER | Gravity.CENTER);
         textView.setTypeface(typeface);
         final Rect boundsText = new Rect();
-        int width = (int)(220.0f * 0.85 * 2);
-        int height = (int)(100.0f * 0.85 * 2);
+        int width = (int) (220.0f * 0.85 * 2);
+        int height = (int) (100.0f * 0.85 * 2);
 
         final Bitmap.Config conf = Bitmap.Config.ARGB_8888;
         final Bitmap bmpText = Bitmap.createBitmap(width, height, conf);
@@ -7539,16 +7520,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         Drawable shape = context.getResources().getDrawable(R.drawable.arrived_marker_ic);
         shape.setBounds(0, 0, bmpText.getWidth(), bmpText.getHeight());
         shape.draw(canvasText);
-        if(text!=null){
-            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (25f*2), paint);
-        }else{
-            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (25f*2), paint);
+        if (text != null) {
+            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (25f * 2), paint);
+        } else {
+            canvasText.drawText(textToWrite, canvasText.getWidth() / 2, (25f * 2), paint);
         }
         return bmpText;
     }
 
     public void changeConfirmButtonName(String name) {
-        if (!isScheduleON){
+        if (!isScheduleON) {
             buttonConfirmRequest.setText(getResources().getString(R.string.select) + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
             llPromoCode.setVisibility(View.VISIBLE);
@@ -7556,7 +7537,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             checkPromoAppliedStrip();
             setupCurrentLocationButton();
             updateDriverMarker();
-        }else{
+        } else {
 
             buttonConfirmSchedule.setText(getResources().getString(R.string.Now) + " " + name);
             llPaymentDialog.setVisibility(View.VISIBLE);
@@ -7567,26 +7548,25 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void checkPromoAppliedStrip(){
-        if(!Preferences.get(mContext,Preferences.KEY_PROMO_SETTING).equals("")){
+    private void checkPromoAppliedStrip() {
+        if (!Preferences.get(mContext, Preferences.KEY_PROMO_SETTING).equals("")) {
             Gson gsonpromo = new GsonBuilder().create();
             PromoSetting promoSetting = gsonpromo.fromJson(Preferences.get(mContext, Preferences.KEY_PROMO_SETTING), new TypeToken<PromoSetting>() {
             }.getType());
 
-            if(promoSetting.getPromo_id() != 0){
-                Log.e("helloeooe","dsfdsf");
+            if (promoSetting.getPromo_id() != 0) {
 
                 appliedPromo = 0;
                 relPromoCodeView.setVisibility(View.VISIBLE);
                 tvEnterCode.setText(mContext.getString(R.string.enter_code));
                 tvCouponCodeTitle.setText(promoSetting.getPromo_title());
                 tvCouponCodeDesc.setText(promoSetting.getPromo_desc());
-                if(promoSetting.getPromo_icon() != null && !promoSetting.getPromo_icon().equals("")){
+                if (promoSetting.getPromo_icon() != null && !promoSetting.getPromo_icon().equals("")) {
                     Picasso.get().
                             load(promoSetting.getPromo_icon())
                             .placeholder(R.drawable.discount)
                             .into(imgPromoIcon);
-                }else{
+                } else {
                     Picasso.get().
                             load(R.drawable.discount)
                             .placeholder(R.drawable.discount)
@@ -7596,159 +7576,24 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 setupGoogleMap(800);
 
 
-            }else{
+            } else {
                 relPromoCodeView.setVisibility(View.GONE);
             }
         }
     }
 
-    /////////************** Place Picker ******************//////////////
+    /// //////************** Place Picker ******************//////////////
 
-    private void callGetCityApiOnSetOnMap(Double selectedLat,Double selectLong) {
+    private void callGetCityApiOnSetOnMap(Double selectedLat, Double selectLong) {
         selectedLatSetOnMap = selectedLat;
         selectedLongSetOnMap = selectLong;
 
-        filterReverseGeoCodeData(false,true);
-
-        /*if (MyApplication.getInstance().isOnline()) {
-            try {
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-
-                HashMap<String, String> params = new HashMap<>();
-                params.put("client_id", "EEBUOvQq7RRJBxJm");
-                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
-                params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                if(isPickUp){
-                    params.put("to_lat", selectedLat + "");
-                    params.put("to_long", selectLong+"");
-                }else{
-                    params.put("to_lat", Preferences.get(mContext,Preferences.KEY_SOURCE_LAT) + "");
-                    params.put("to_long", Preferences.get(mContext,Preferences.KEY_SOURCE_LONG) +"");
-                    params.put("from_lat", selectedLat + "");
-                    params.put("from_long", selectLong + "");
-                }
-
-                params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
-                params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
-                if(isPickUp){
-                    params.put("pickup_changed", "YES");
-                    params.put("drop_changed", "NO");
-                }else{
-                    params.put("pickup_changed", "NO");
-                    params.put("drop_changed", "YES");
-                }
-
-                new HomeUtil().putDefaultParams(params);
-                Log.i("GetCity-Okhttp--Prams", "" + new JSONObject(params));
-
-                Call<GetCurrenCityModel> resultCall = apiInterface.getCurrentCity(params);
-                resultCall.enqueue(new Callback<GetCurrenCityModel>() {
-                    @Override
-                    public void onResponse(Call<GetCurrenCityModel> call, Response<GetCurrenCityModel> response) {
-
-                        Gson gson = new Gson();
-                        String successResponse = gson.toJson(response.body());
-                        shimmer_view_dialog.setVisibility(View.GONE);
-                        if(response.body().getFlag() == 143){
-                            if(isPickUp){
-
-                                Geocoder geocoder;
-                                List<Address> addresses;
-                                geocoder = new Geocoder(HomeActivity.this, Locale.getDefault());
-                                try {
-                                    addresses = geocoder.getFromLocation(selectedLat, selectLong, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
-                                } catch (IOException e) {
-                                    throw new RuntimeException(e);
-                                }
-                                String address = addresses.get(0).getAddressLine(0);
-                                selectedPlaceSetOnMap = address;
-
-                            }else{
-
-                                Geocoder geocoder;
-                                List<Address> addresses;
-                                geocoder = new Geocoder(HomeActivity.this, Locale.getDefault());
-                                try {
-                                    addresses = geocoder.getFromLocation(selectedLat, selectLong, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
-                                } catch (IOException e) {
-                                    throw new RuntimeException(e);
-                                }
-                                String address = addresses.get(0).getAddressLine(0);
-                                selectedPlaceSetOnMap = address;
-                            }
+        filterReverseGeoCodeData(false, true);
 
 
-                            llDataFounOnSetOnMap.setVisibility(View.VISIBLE);
-                            llNoLocationOnSetOnMap.setVisibility(View.GONE);
-                            if(isPickUp){
-                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source));
-                                String[] addressTitle = response.body().getToAddressName().split(",");
-                                // tvPlaceNameOnSetOnMap.setText(addressTitle[0]);
-                                tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.conf_pickup_loc));
-                                tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.pick_uploc));
-                                tvPlaceAddressOnSetOnMap.setText(response.body().getToAddressName());
-                            }else{
-                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
-                                //  tvPlaceNameOnSetOnMap.setText(response.body().getFromAddressName());
-                                tvPlaceNameOnSetOnMap.setText(mContext.getString(R.string.cnf_drop));
-                                tvPlaceAddressOnSetOnMapText.setText(mContext.getString(R.string.destination));
-                                tvPlaceAddressOnSetOnMap.setText(response.body().getFromAddressName());
-                            }
-                        }else if(response.body().getFlag() == 151){
-                            if(isPickUp) {
-                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_source_notavailable));
-                            }
-                            else{
-                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
-                            }
-                            llDataFounOnSetOnMap.setVisibility(View.GONE);
-                            llNoLocationOnSetOnMap.setVisibility(View.VISIBLE);
-                            // tvNoPlaceFoundTitle.setText(getString(R.string.bee_not_available));
-                            tvNoPlaceFoundTitle.setText(response.body().getMsg());
-                            tvNoPlaceFoundSubTitle.setText(response.body().getDescription());
-                        }else if(response.body().getFlag() == 152){
-                            if(isPickUp) {
-                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_source_notavailable));
-                            }else{
-                                markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_destination_notavailable));
-
-                            }
-                            llDataFounOnSetOnMap.setVisibility(View.GONE);
-                            llNoLocationOnSetOnMap.setVisibility(View.VISIBLE);
-                            tvNoPlaceFoundTitle.setText(response.body().getMsg());
-                            tvNoPlaceFoundSubTitle.setText(response.body().getDescription());
-                        }
-                        else if(response.body().getFlag()== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                response.body().getFlag()==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-
-                            com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
-
-                        }
-                        else if(response.body().getFlag()==ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
-                            if (!isDialodShow()){
-                                somethingWentWrongDialog();
-                            }
-
-                        }
-
-                    }
-
-                    @Override
-                    public void onFailure(Call<GetCurrenCityModel> call, Throwable t) {
-                        t.printStackTrace();
-                        if (!isDialodShow()){
-                            somethingWentWrongDialog();
-                        }
-
-                    }
-                });
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }*/
     }
 
-    public Marker addSetOnMapMarker( LatLng latLng) {
+    public Marker addSetOnMapMarker(LatLng latLng) {
         MarkerOptions poolMarkerOptionStart = new MarkerOptions();
         poolMarkerOptionStart.title("Pickup location");
         poolMarkerOptionStart.position(latLng);
@@ -7768,14 +7613,14 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         if(pathToDropLocationPolyline!= null){
             pathToDropLocationPolyline.remove();
         }*/
-        if(markersCustomers != null && markersCustomers.size()>0){
+        if (markersCustomers != null && markersCustomers.size() > 0) {
             markersCustomers.get(0).setVisible(false);
             markersCustomers.get(1).setVisible(false);
         }
-        if(pathToDropLocationPolyline!= null){
+        if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline.setVisible(false);
         }
-        Log.e("MapPadding","9");
+        Log.e("MapPadding", "9");
         mMap.setPadding(0, 0, 0, 0);
 
         whereToLayout.setVisibility(View.GONE);
@@ -7795,7 +7640,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void run() {
                 mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 500, null);
             }
-        },500);
+        }, 500);
 
         btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_location));
     }
@@ -7803,20 +7648,21 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     public void openDestinationPickerFroFindDriverScreen() {
         isFromMarkerClick = true;
         isPickUp = false;
-        manageState = ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER;; // Open Set on Map click on destination
+        manageState = ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER;
+        ; // Open Set on Map click on destination
 
-        if(markersCustomers != null && markersCustomers.size()>0){
+        if (markersCustomers != null && markersCustomers.size() > 0) {
             markersCustomers.get(0).setVisible(false);
             markersCustomers.get(1).setVisible(false);
         }
-        if(pathToDropLocationPolyline!= null){
+        if (pathToDropLocationPolyline != null) {
             pathToDropLocationPolyline.setVisible(false);
         }
 
-        Log.e("MapPadding","10");
+        Log.e("MapPadding", "10");
         mMap.setPadding(0, 0, 0, 0);
 
-        Log.e("longtitude",destinationLatitude+"");
+        Log.e("longtitude", destinationLatitude + "");
         whereToLayout.setVisibility(View.GONE);
         imgCurrentLocation.setVisibility(View.GONE);
         google_logo.setVisibility(View.GONE);
@@ -7831,16 +7677,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             public void run() {
                 mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f), 500, null);
             }
-        },500);
+        }, 500);
         markerImage.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination));
         btnConfirmDestinationOnSetOnMap.setText(getString(R.string.confirm_destination));
     }
 
     @Override
     public boolean onMarkerClick(@NonNull Marker marker) {
-        if(markersCustomers != null && markersCustomers.size()>0 && markersCustomers.get(0).equals(marker)){
+        if (markersCustomers != null && markersCustomers.size() > 0 && markersCustomers.get(0).equals(marker)) {
             openSourcePickerFroFindDriverScreen();
-        }else if(markersCustomers != null && markersCustomers.size()>0 && markersCustomers.get(1).equals(marker)){
+        } else if (markersCustomers != null && markersCustomers.size() > 0 && markersCustomers.get(1).equals(marker)) {
             openDestinationPickerFroFindDriverScreen();
         }
         return false;
@@ -7849,6 +7695,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     Timer checkDriveStatusTimer;
     TimerTask checkDriveStatusTimerTaskETA;
+
     public void checkDriveStatusTimerStart() {
         String timer = Preferences.get(mContext, Preferences.KEY_CUSTOMER_LOCATION_TIMER);
         int initialTimer = Integer.valueOf(timer);
@@ -7886,7 +7733,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void callCheckStatus()  {
+    private void callCheckStatus() {
         Log.w("callCheckStatusAPI", "callCheckStatus");
 
         if (MyApplication.getInstance().isOnline()) {
@@ -7907,31 +7754,31 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<IsInRideModel>() {
                     @Override
                     public void onResponse(Call<IsInRideModel> call, Response<IsInRideModel> response) {
-                            try {
-                                if (response.body().getFlag() == 200) {
-                                    if(response.body().getData().getIsInRide()){
-                                        callApiLoginAccessToken();
-                                    }
-                                } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                        response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
-
-                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
-                                    cancelFindDriverETATime();
-                                } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                    if (!isDialodShow()) {
-                                        somethingWentWrongDialog();
-                                    }
-
+                        try {
+                            if (response.body().getFlag() == 200) {
+                                if (response.body().getData().getIsInRide()) {
+                                    callApiLoginAccessToken();
                                 }
-                            } catch (Exception e) {
-                                e.printStackTrace();
+                            } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
+
+                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                cancelFindDriverETATime();
+                            } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                if (!isDialodShow()) {
+                                    somethingWentWrongDialog();
+                                }
+
                             }
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
                     }
 
                     @Override
                     public void onFailure(Call<IsInRideModel> call, Throwable t) {
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
@@ -7948,9 +7795,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             try {
                 // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
                 HashMap<String, String> params = new HashMap<>();
-                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
-                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                String lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                String longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("device_name", MyApplication.getInstance().deviceName());
                 params.put("os_version", MyApplication.getInstance().osVersion());
                 params.put("country", MyApplication.getInstance().country());
@@ -7972,9 +7819,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                             Gson gson = new Gson();
                             String successResponse = gson.toJson(response.body());
-                            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
-                            if(response.body().getLastEngagementInfo()!= null &&
-                                    (response.body().getFlag() == 132 || response.body().getFlag() == 105) ){
+                            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "");
+                            if (response.body().getLastEngagementInfo() != null &&
+                                    (response.body().getFlag() == 132 || response.body().getFlag() == 105)) {
                                 LastEngagementInfo lastEngagementInfo = response.body().getLastEngagementInfo().get(0);
                                 String mLastEngagmentData = gson.toJson(lastEngagementInfo);
 
@@ -7983,31 +7830,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
                                         EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                                     cancelFindDriverETATime();
-                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
-                                    Intent i  = new Intent(mContext,ArrvingDriverActivity.class);
+                                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData);
+                                    Intent i = new Intent(mContext, ArrvingDriverActivity.class);
                                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     startActivity(i);
-                                }else{
+                                } else {
                                     cancelFindDriverETATime();
-                                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                                     new Handler().postDelayed(() -> {
                                         Intent intent = new Intent(mContext, HomeActivity.class);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                         startActivity(intent);
 
-                                    },1000);
+                                    }, 1000);
                                 }
-                            }
-                            else if(response.body()!= null &&
-                                    response.body().getFlag() == 134){
+                            } else if (response.body() != null &&
+                                    response.body().getFlag() == 134) {
 
                                 cancelFindDriverETATime();
-                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                                 LastRide lastRide = response.body().getLastRide();
                                 String mLastRideData = gson.toJson(lastRide);
-                                Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+                                Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
 
                                 ArrvingDriverActivity.cancelETATime();
                                 Intent intent = new Intent(mContext, RatingScreenActivity.class);
@@ -8015,107 +7861,103 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 startActivity(intent);
 
-                            }
-                            else{
+                            } else {
                                 cancelFindDriverETATime();
-                                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                                 new Handler().postDelayed(() -> {
                                     Intent intent = new Intent(mContext, HomeActivity.class);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     startActivity(intent);
-                                },1000);
+                                }, 1000);
                             }
 
-                        }
-                        else if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == (response.body() != null ? response.body().getFlag() : null)){
+                        } else if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == (response.body() != null ? response.body().getFlag() : null)) {
                             Gson gson = new Gson();
-                            if(Preferences.get(mContext,Preferences.ENCRYPTION_URLS).contains("get_current_user_status")){
+                            if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).contains("get_current_user_status")) {
                                 String decryptedData = EncryptionUtils.decrypt(response.body().getEncryptData());
                                 RideStatusResponse mDataResponse = gson.fromJson(decryptedData, RideStatusResponse.class);
-                                Log.e("EVI===",decryptedData+"");
+                                Log.e("EVI===", decryptedData + "");
                                 decryptedDataGetCurrentUserStatus(mDataResponse);
                                 //response.body().setData(mDataResponse);
                             }
-                        }
-                        else if(response.body()!= null &&
-                                response.body().getFlag() == 134){
+                        } else if (response.body() != null &&
+                                response.body().getFlag() == 134) {
                             cancelFindDriverETATime();
                             Gson gson = new Gson();
-                            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                            Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                             LastRide lastRide = response.body().getLastRide();
                             String mLastRideData = gson.toJson(lastRide);
-                            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+                            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
                             ArrvingDriverActivity.cancelETATime();
                             Intent intent = new Intent(mContext, RatingScreenActivity.class);
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             startActivity(intent);
 
-                        }
-                        else if(response.body().getFlag()==101 || response.body().getFlag()==401){
+                        } else if (response.body().getFlag() == 101 || response.body().getFlag() == 401) {
                             cancelFindDriverETATime();
                             Toast.makeText(mContext, response.body().getError(), Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
+                            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                             intent.putExtra("no_anim", "yes");
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             mContext.startActivity(intent);
                         }
                     }
+
                     @Override
                     public void onFailure(Call<RideStatusResponse> call, Throwable t) {
                         t.printStackTrace();
                         //	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
     }
 
 
-
     // Search Autocomplete
-    private void filterSearchAutocompleteApi(String searchKey,String sourceType){
+    private void filterSearchAutocompleteApi(String searchKey, String sourceType) {
         Gson gson = new Gson();
-        String geoCodeSequenceData =  Preferences.get(mContext, Preferences.KEY_SEARCH_SEQUANCE);
-        if (!geoCodeSequenceData.equalsIgnoreCase("")){
-            Type reversePriorityListType = new TypeToken<ArrayList<ReverseApiPriority>>(){}.getType();
+        String geoCodeSequenceData = Preferences.get(mContext, Preferences.KEY_SEARCH_SEQUANCE);
+        if (!geoCodeSequenceData.equalsIgnoreCase("")) {
+            Type reversePriorityListType = new TypeToken<ArrayList<ReverseApiPriority>>() {
+            }.getType();
             // ArrayList<ReverseApiPriority> mapPolylineList = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
             ArrayList<ReverseApiPriority> modify = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
 
             int linePosition = 0;
-            if (modify.size()>0){
+            if (modify.size() > 0) {
                 String mapName = modify.get(0).getMapName();
                 String urlToCall = modify.get(0).getInfo().getUrl();
-                if(mapName.equalsIgnoreCase("ONPREMISES")){
-                    Log.e("filterSearch","GOOGLE");
-                    urlToCall = urlToCall+""+searchKey;
-                    callSearchOpenPremises(linePosition,modify,urlToCall,sourceType);
-                }else if(mapName.equalsIgnoreCase("GOOGLE")){
-                    Log.e("filterSearch","GoogleAPI");
-                    String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                    String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
-                    String langugage =   Preferences.get(this, Preferences.KEY_LANGUAGE);
-                    String googleMapKey =   Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
-                    String location = lat+","+longt;
+                if (mapName.equalsIgnoreCase("ONPREMISES")) {
+                    Log.e("filterSearch", "GOOGLE");
+                    urlToCall = urlToCall + "" + searchKey;
+                    callSearchOpenPremises(linePosition, modify, urlToCall, sourceType);
+                } else if (mapName.equalsIgnoreCase("GOOGLE")) {
+                    Log.e("filterSearch", "GoogleAPI");
+                    String lat = Preferences.get(this, Preferences.KEY_LATITUDE);
+                    String longt = Preferences.get(this, Preferences.KEY_LONGITUDE);
+                    String langugage = Preferences.get(this, Preferences.KEY_LANGUAGE);
+                    String googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
+                    String location = lat + "," + longt;
 
-                    urlToCall = urlToCall+"input="+searchKey+"&location="+location+"&radius=100&language="+langugage+"&key="+googleMapKey;
-                    callGoogleMapAutoComplete(linePosition,modify,urlToCall,sourceType);
+                    urlToCall = urlToCall + "input=" + searchKey + "&location=" + location + "&radius=100&language=" + langugage + "&key=" + googleMapKey;
+                    callGoogleMapAutoComplete(linePosition, modify, urlToCall, sourceType);
                 } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                    urlToCall = urlToCall+""+searchKey;
-                    callSearchSelfServer(linePosition,modify,urlToCall,sourceType);
-                    Log.e("filterSearch","SELFAPI");
+                    urlToCall = urlToCall + "" + searchKey;
+                    callSearchSelfServer(linePosition, modify, urlToCall, sourceType);
+                    Log.e("filterSearch", "SELFAPI");
                 }
             }
         }
     }
 
-    private void callSearchOpenPremises(int position ,ArrayList<ReverseApiPriority> modify,
-                                        String urlToCall,String sourceType) {
+    private void callSearchOpenPremises(int position, ArrayList<ReverseApiPriority> modify,
+                                        String urlToCall, String sourceType) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -8124,47 +7966,47 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<JsonArray>() {
                     @Override
                     public void onResponse(Call<JsonArray> call, Response<JsonArray> response) {
-                        try{
-                                JSONArray jsonArray = new JSONArray(response.body().toString());
-                                ArrayList<SelfServerSearchModel> selfServerSearchList = new ArrayList<>();
-                                if(jsonArray.length()==0){
+                        try {
+                            JSONArray jsonArray = new JSONArray(response.body().toString());
+                            ArrayList<SelfServerSearchModel> selfServerSearchList = new ArrayList<>();
+                            if (jsonArray.length() == 0) {
 
-                                }else{
-                                    for (int i=0;i<jsonArray.length();i++){
-                                        JSONObject jsonObject = jsonArray.getJSONObject(i);
-                                        SelfServerSearchModel selfServerSearchModel = new SelfServerSearchModel();
-                                        selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"));
-                                        selfServerSearchModel.setLat(jsonObject.getString("lat"));
-                                        selfServerSearchModel.setLon(jsonObject.getString("lon"));
-                                        selfServerSearchList.add(selfServerSearchModel);
-                                    }
+                            } else {
+                                for (int i = 0; i < jsonArray.length(); i++) {
+                                    JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                    SelfServerSearchModel selfServerSearchModel = new SelfServerSearchModel();
+                                    selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"));
+                                    selfServerSearchModel.setLat(jsonObject.getString("lat"));
+                                    selfServerSearchModel.setLon(jsonObject.getString("lon"));
+                                    selfServerSearchList.add(selfServerSearchModel);
                                 }
-                                SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext,selfServerSearchList,sourceType);
-                                recyclerAutoCompleteSearch.setAdapter(selfSearchAutocompleteAdapter);
+                            }
+                            SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext, selfServerSearchList, sourceType);
+                            recyclerAutoCompleteSearch.setAdapter(selfSearchAutocompleteAdapter);
 
 
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
-                            callSearchAfterFail(position,modify,urlToCall,sourceType);
+                            callSearchAfterFail(position, modify, urlToCall, sourceType);
                         }
 
                     }
+
                     @Override
                     public void onFailure(Call<JsonArray> call, Throwable t) {
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                        callSearchAfterFail(position,modify,urlToCall,sourceType);
+                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        callSearchAfterFail(position, modify, urlToCall, sourceType);
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
-                callSearchAfterFail(position,modify,urlToCall,sourceType);
+                callSearchAfterFail(position, modify, urlToCall, sourceType);
             }
         }
     }
 
-    private void callSearchSelfServer(int position ,ArrayList<ReverseApiPriority> modify,
-                                        String urlToCall,String sourceType) {
+    private void callSearchSelfServer(int position, ArrayList<ReverseApiPriority> modify,
+                                      String urlToCall, String sourceType) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -8173,70 +8015,69 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
+                        try {
 
 
-                                ArrayList<SelfServerSearchModel> selfServerSearchList = new ArrayList<>();
-                                JSONObject mObj = new JSONObject(response.body().toString());
-                                JSONArray jsonArray = mObj.getJSONArray("data");
-                                if(jsonArray.length()==0){
+                            ArrayList<SelfServerSearchModel> selfServerSearchList = new ArrayList<>();
+                            JSONObject mObj = new JSONObject(response.body().toString());
+                            JSONArray jsonArray = mObj.getJSONArray("data");
+                            if (jsonArray.length() == 0) {
 
-                                }else{
-                                    for (int i=0;i<jsonArray.length();i++){
-                                        JSONObject jsonObject = jsonArray.getJSONObject(i);
-                                        SelfServerSearchModel selfServerSearchModel = new SelfServerSearchModel();
-                                        selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"));
-                                        selfServerSearchModel.setLat(jsonObject.getString("lat"));
-                                        selfServerSearchModel.setLon(jsonObject.getString("lon"));
-                                        selfServerSearchList.add(selfServerSearchModel);
-                                    }
+                            } else {
+                                for (int i = 0; i < jsonArray.length(); i++) {
+                                    JSONObject jsonObject = jsonArray.getJSONObject(i);
+                                    SelfServerSearchModel selfServerSearchModel = new SelfServerSearchModel();
+                                    selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"));
+                                    selfServerSearchModel.setLat(jsonObject.getString("lat"));
+                                    selfServerSearchModel.setLon(jsonObject.getString("lon"));
+                                    selfServerSearchList.add(selfServerSearchModel);
                                 }
-                                SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext,selfServerSearchList,sourceType);
-                                recyclerAutoCompleteSearch.setAdapter(selfSearchAutocompleteAdapter);
+                            }
+                            SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext, selfServerSearchList, sourceType);
+                            recyclerAutoCompleteSearch.setAdapter(selfSearchAutocompleteAdapter);
 
 
-
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             e.printStackTrace();
-                            callSearchAfterFail(position,modify,urlToCall,sourceType);
+                            callSearchAfterFail(position, modify, urlToCall, sourceType);
                         }
 
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                        callSearchAfterFail(position,modify,urlToCall,sourceType);
+                        Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                        callSearchAfterFail(position, modify, urlToCall, sourceType);
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
-                callSearchAfterFail(position,modify,urlToCall,sourceType);
+                callSearchAfterFail(position, modify, urlToCall, sourceType);
             }
         }
     }
 
-    private void callSearchAfterFail(int linePosition,ArrayList<ReverseApiPriority> modify,String urlToCall,String sourceType ){
-        int updatePosition = linePosition+1;
-        if (updatePosition >=  modify.size()) {
+    private void callSearchAfterFail(int linePosition, ArrayList<ReverseApiPriority> modify, String urlToCall, String sourceType) {
+        int updatePosition = linePosition + 1;
+        if (updatePosition >= modify.size()) {
             System.out.println("Position is greater than the list size.");
         } else {
             String mapName = modify.get(updatePosition).getMapName();
-            if(mapName.equalsIgnoreCase("ONPREMISES")){
-                Log.e("filterSearch","ONPREMISES");
-                callSearchOpenPremises(updatePosition,modify,urlToCall,sourceType);
-            } else if(mapName.equalsIgnoreCase("GOOGLE")){
-                Log.e("filterSearch","GoogleAPI");
-                callGoogleMapAutoComplete(linePosition,modify,urlToCall,sourceType);
-            }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                callSearchSelfServer(updatePosition,modify,urlToCall,sourceType);
-                Log.e("filterSearch","SELFAPI");
+            if (mapName.equalsIgnoreCase("ONPREMISES")) {
+                Log.e("filterSearch", "ONPREMISES");
+                callSearchOpenPremises(updatePosition, modify, urlToCall, sourceType);
+            } else if (mapName.equalsIgnoreCase("GOOGLE")) {
+                Log.e("filterSearch", "GoogleAPI");
+                callGoogleMapAutoComplete(linePosition, modify, urlToCall, sourceType);
+            } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
+                callSearchSelfServer(updatePosition, modify, urlToCall, sourceType);
+                Log.e("filterSearch", "SELFAPI");
             }
         }
     }
 
-    private void callGoogleMapAutoComplete(int linePosition,ArrayList<ReverseApiPriority> modify,String urlToCall,String sourceType) {
+    private void callGoogleMapAutoComplete(int linePosition, ArrayList<ReverseApiPriority> modify, String urlToCall, String sourceType) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
@@ -8244,40 +8085,40 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 resultCall.enqueue(new Callback<JsonObject>() {
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
+                        try {
                             JSONObject mObj = new JSONObject(response.body().toString());
                             Gson g_son = new GsonBuilder().create();
                             String myJson = g_son.toJson(mObj.toString());
-                            Log.i("SearchResponse", ""+myJson);
+                            Log.i("SearchResponse", "" + myJson);
                             PlacesAutocompleteResponse placesAutocompleteResponse =
                                     new GsonBuilder().create().fromJson(mObj.toString(), PlacesAutocompleteResponse.class);
 
                             GoogleMapAutocompleteAdapter googleMapAutocompleteAdapter = new GoogleMapAutocompleteAdapter(mContext,
-                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(),sourceType);
+                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(), sourceType);
                             recyclerAutoCompleteSearch.setAdapter(googleMapAutocompleteAdapter);
 
-                        }catch (Exception e){
-                            callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
+                        } catch (Exception e) {
+                            callSearchAfterFail(linePosition, modify, urlToCall, sourceType);
                             e.printStackTrace();
                         }
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         t.printStackTrace();
-                        callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
+                        callSearchAfterFail(linePosition, modify, urlToCall, sourceType);
 
                     }
                 });
-            }
-            catch (Exception e) {
-                callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
+            } catch (Exception e) {
+                callSearchAfterFail(linePosition, modify, urlToCall, sourceType);
                 e.printStackTrace();
             }
         }
     }
 
     private void showPromoCode() {
-        final BottomSheetDialog bottomSheetDialogPromocode = new BottomSheetDialog(this,R.style.DialogStyle);
+        final BottomSheetDialog bottomSheetDialogPromocode = new BottomSheetDialog(this, R.style.DialogStyle);
         bottomSheetDialogPromocode.setContentView(R.layout.dialog_promo_code);
         TextView btnApplyCode = bottomSheetDialogPromocode.findViewById(R.id.btnApplyCode);
         TextView btnApplyCodeDisable = bottomSheetDialogPromocode.findViewById(R.id.btnApplyCodeDisable);
@@ -8293,10 +8134,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         btnApplyCode.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(etPromocode.getText().toString().equals("")){
+                if (etPromocode.getText().toString().equals("")) {
                     etPromocode.setError(mContext.getString(R.string.enter_code));
-                }else{
-                    callApiEnterPromoCode(bottomSheetDialogPromocode,tvError,pdLoading,btnApplyCode,etPromocode.getText().toString());
+                } else {
+                    callApiEnterPromoCode(bottomSheetDialogPromocode, tvError, pdLoading, btnApplyCode, etPromocode.getText().toString());
                 }
             }
         });
@@ -8313,10 +8154,10 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
             @Override
             public void afterTextChanged(Editable editable) {
-                if(editable.toString().length()>0){
+                if (editable.toString().length() > 0) {
                     btnApplyCodeDisable.setVisibility(View.GONE);
                     btnApplyCode.setVisibility(View.VISIBLE);
-                }else{
+                } else {
                     btnApplyCodeDisable.setVisibility(View.VISIBLE);
                     btnApplyCode.setVisibility(View.GONE);
                 }
@@ -8331,18 +8172,19 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         bottomSheetDialogPromocode.show();
 
     }
-    private void showFireAnimation(){
-        firework_new.setVisibility(View.VISIBLE);
-         new Handler().postDelayed(new Runnable() {
-                                    @Override
-                                    public void run() {
 
-                                        firework_new.setVisibility(View.GONE);
-                                    }
-                                },1500);
+    private void showFireAnimation() {
+        firework_new.setVisibility(View.VISIBLE);
+        new Handler().postDelayed(new Runnable() {
+            @Override
+            public void run() {
+
+                firework_new.setVisibility(View.GONE);
+            }
+        }, 1500);
     }
 
-    private void callApiEnterPromoCode(BottomSheetDialog bottomSheetDialog,TextView tvError,ProgressBar progressBar,TextView btnApplyCode, String mCode) {
+    private void callApiEnterPromoCode(BottomSheetDialog bottomSheetDialog, TextView tvError, ProgressBar progressBar, TextView btnApplyCode, String mCode) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 progressBar.setVisibility(View.VISIBLE);
@@ -8350,7 +8192,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 tvError.setVisibility(View.GONE);
                 // DialogPopup.showLoadingDialog(activity, getString(R.string.loading));
                 HashMap<String, String> params = new HashMap<>();
-                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
+                params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("code", mCode);
                 new HomeUtil().putDefaultParams(params);
                 Log.i("OTPparams", "" + new JSONObject(params));
@@ -8363,9 +8205,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         progressBar.setVisibility(View.GONE);
                         btnApplyCode.setVisibility(View.VISIBLE);
 
-                        try{
+                        try {
                             JSONObject jObj = new JSONObject(response.body().toString());
-                            if(jObj.getInt("flag") == 200){
+                            if (jObj.getInt("flag") == 200) {
                                 String message = jObj.getString("message");
                                 JSONObject jsonObject = jObj.getJSONObject("data");
                                 appliedPromo = jsonObject.getInt("applied_promo_id");
@@ -8377,11 +8219,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 bottomSheetDialog.dismiss();
                                 showFireAnimation();
                                 callApiGetRegionFare();
-                            } else  if(jObj.getInt("flag") == 103){
+                            } else if (jObj.getInt("flag") == 103) {
                                 tvError.setTextColor(mContext.getColor(R.color.red));
                                 tvError.setVisibility(View.VISIBLE);
                                 tvError.setText(jObj.getString("message"));
-                            }else  if(jObj.getInt("flag") == 101 || jObj.getInt("flag") == 401){
+                            } else if (jObj.getInt("flag") == 101 || jObj.getInt("flag") == 401) {
                                 Toast.makeText(mContext, "Session expired", Toast.LENGTH_SHORT).show();
                                 Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
                                 intent.putExtra("no_anim", "yes");
@@ -8389,11 +8231,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 mContext.startActivity(intent);
                             }
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             Toast.makeText(mContext, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show();
                             e.printStackTrace();
                         }
                     }
+
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         progressBar.setVisibility(View.GONE);
@@ -8402,8 +8245,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         //	Toast.makeText(mContext,  getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
                     }
                 });
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 progressBar.setVisibility(View.GONE);
                 btnApplyCode.setVisibility(View.VISIBLE);
                 e.printStackTrace();
@@ -8411,7 +8253,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
     }
 
-    private void callApiStartBid(Region mRegionObj,Double enteredAmount,TextView buttonConfirmRequest) {
+    private void callApiStartBid(Region mRegionObj, Double enteredAmount, TextView buttonConfirmRequest) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -8420,30 +8262,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
-                params.put("ride_distance", mRegionObj.getRideDistance()+"");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", mRegionObj.getRideDistance() + "");
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) + "");
 
-                if(Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT).equalsIgnoreCase("")){
-                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
-                }else{
-                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT) + "");
+                if (Preferences.get(mContext, Preferences.KEY_SOURCE_NAME_SHORT).equalsIgnoreCase("")) {
+                    params.put("short_picup_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) + "");
+                } else {
+                    params.put("short_picup_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME_SHORT) + "");
                 }
 
 
-                if(Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT).equalsIgnoreCase("")){
-                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
-                }else{
-                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT) + "");
+                if (Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equalsIgnoreCase("")) {
+                    params.put("short_drop_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
+                } else {
+                    params.put("short_drop_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + "");
                 }
 
 
-                if(appliedPromo != 0){
-                    params.put("promo_to_apply", appliedPromo+"");
+                if (appliedPromo != 0) {
+                    params.put("promo_to_apply", appliedPromo + "");
                     params.put("promo_applied", "1");
-                }else{
+                } else {
                     params.put("promo_to_apply", "-1");
                     params.put("promo_applied", "0");
                 }
@@ -8453,12 +8295,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("region_id", mRegionObj.getRegionId() + "");
                 params.put("customer_vat", mRegionObj.getVehicleTax() + "");
                 params.put("fare", enteredAmount + "");
-                params.put("customer_base_fare", mRegionObj.getFare()+"");
-                params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
-                params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
-                params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");
-                if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
-                    params.put("bidding_structure", mRegionObj.getBidding_structure()+"");
+                params.put("customer_base_fare", mRegionObj.getFare() + "");
+                params.put("current_latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE) + "");
+                params.put("current_longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE) + "");
+                params.put("payment_preference", Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE) + "");
+                if (mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")) {
+                    params.put("bidding_structure", mRegionObj.getBidding_structure() + "");
                 }
 
                 new HomeUtil().putDefaultParams(params);
@@ -8472,62 +8314,60 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         try {
                             JSONObject jObj = new JSONObject(response.body().toString());
-                            if(jObj.getInt("flag") == 200){
+                            if (jObj.getInt("flag") == 200) {
                                 //dialogOffer.dismiss();
                                 JSONObject mJSonObj = jObj.getJSONObject("data");
-                                int   sessionId = mJSonObj.getInt("session_id");
+                                int sessionId = mJSonObj.getInt("session_id");
 
-                                Intent i = new Intent(mContext,StartBidActivity.class);
+                                Intent i = new Intent(mContext, StartBidActivity.class);
                                 i.putExtra("isFromFindDriver", true);
                                 i.putExtra("sessionId", sessionId);
-                                i.putExtra("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
-                                i.putExtra("ride_distance", mRegionObj.getRideDistance()+"");
+                                i.putExtra("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
+                                i.putExtra("ride_distance", mRegionObj.getRideDistance() + "");
                                 i.putExtra("latitude", sourceLatitude);
                                 i.putExtra("op_drop_latitude", destinationLatitude);
-                                i.putExtra("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
-                                i.putExtra("ride_time", mRegionObj.getRideTime()+"");
-                                i.putExtra("driver_eta_time", mRegionObj.getNearestDriverEta()+"");
+                                i.putExtra("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) + "");
+                                i.putExtra("ride_time", mRegionObj.getRideTime() + "");
+                                i.putExtra("driver_eta_time", mRegionObj.getNearestDriverEta() + "");
                                 i.putExtra("op_drop_longitude", destinationLongitude);
-                                i.putExtra("longitude", sourceLongitude );
-                                i.putExtra("maxFare", ((double) mRegionObj.getMaxFare()) );
-                                i.putExtra("minFare", ((double) mRegionObj.getMinFare()) );
-                                i.putExtra("enteredAmount", enteredAmount );
-                                i.putExtra("fare_interval", mRegionObj.getFareInterval() );
-                                i.putExtra("mainFare", mRegionObj.getFare()+"" );
+                                i.putExtra("longitude", sourceLongitude);
+                                i.putExtra("maxFare", ((double) mRegionObj.getMaxFare()));
+                                i.putExtra("minFare", ((double) mRegionObj.getMinFare()));
+                                i.putExtra("enteredAmount", enteredAmount);
+                                i.putExtra("fare_interval", mRegionObj.getFareInterval());
+                                i.putExtra("mainFare", mRegionObj.getFare() + "");
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
-                                if(appliedPromo != 0){
-                                    i.putExtra("promo_to_apply", appliedPromo+"");
+                                if (appliedPromo != 0) {
+                                    i.putExtra("promo_to_apply", appliedPromo + "");
                                     i.putExtra("promo_applied", "1");
-                                }else{
+                                } else {
                                     i.putExtra("promo_to_apply", "-1");
                                     i.putExtra("promo_applied", "0");
                                 }
 
-                                if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
+                                if (mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")) {
                                     i.putExtra("bidding_structure", mRegionObj.getBidding_structure());
                                 }
 
                                 startActivity(i);
-                               // finish();
+                                // finish();
                                 // bottomSheetDialog.dismiss();
 
-                            }else if (jObj.getInt("flag") == 426) {
+                            } else if (jObj.getInt("flag") == 426) {
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
                                 Intent in = new Intent();
-                                in.putExtra("msg",jObj.getString("message")+"");
-                                setResult(1001,in);
-                             //   finish();
+                                in.putExtra("msg", jObj.getString("message") + "");
+                                setResult(1001, in);
+                                //   finish();
                                 //lowWalletDialog(jObj.getString("message"));
-                            }
-                            else if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                            } else if (jObj.getInt("flag") == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag") == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
                                 com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
-                            }
-                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                            } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
-                                if (!isDialodShow()){
+                                if (!isDialodShow()) {
                                     somethingWentWrongDialog();
                                 }
 
@@ -8540,9 +8380,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         buttonConfirmRequest.setVisibility(View.VISIBLE);
-                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                        Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
@@ -8551,7 +8391,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             } catch (Exception e) {
                 buttonConfirmRequest.setVisibility(View.VISIBLE);
                 e.printStackTrace();
-                if (!isDialodShow()){
+                if (!isDialodShow()) {
                     somethingWentWrongDialog();
                 }
 
@@ -8560,7 +8400,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-    private void callApiStartBidHourly(Region mRegionObj,TextView buttonConfirmRequest) {
+    private void callApiStartBidHourly(Region mRegionObj, TextView buttonConfirmRequest) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
@@ -8569,41 +8409,41 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 params.put("client_id", "EEBUOvQq7RRJBxJm");
                 params.put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN));
                 params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                params.put("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
-                params.put("ride_distance", mRegionObj.getRideDistance()+"");
+                params.put("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
+                params.put("ride_distance", mRegionObj.getRideDistance() + "");
                 params.put("latitude", sourceLatitude + "");
                 params.put("op_drop_latitude", destinationLatitude + "");
-                params.put("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
+                params.put("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) + "");
                 params.put("promo_to_apply", "-1");
                 params.put("promo_applied", "0");
 
-                    params.put("ride_time", "20");
+                params.put("ride_time", "20");
                 params.put("op_drop_longitude", destinationLongitude + "");
                 params.put("longitude", sourceLongitude + "");
                 params.put("region_id", mRegionObj.getRegionId() + "");
                 params.put("customer_vat", mRegionObj.getVehicleTax() + "");
-                params.put("customer_base_fare", mRegionObj.getFare()+"");
-                params.put("current_latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
-                params.put("current_longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
-                params.put("payment_preference", Preferences.get(mContext,Preferences.KEY_PAYMENT_PREFERENCE) + "");
-                if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
-                    params.put("bidding_structure", mRegionObj.getBidding_structure()+"");
+                params.put("customer_base_fare", mRegionObj.getFare() + "");
+                params.put("current_latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE) + "");
+                params.put("current_longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE) + "");
+                params.put("payment_preference", Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE) + "");
+                if (mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")) {
+                    params.put("bidding_structure", mRegionObj.getBidding_structure() + "");
                 }
 
                 params.put("fare", mRegionObj.getSlot_fare() + "");
                 params.put("slot_matched", mRegionObj.getSelected_slot_matched() + "");
                 params.put("slot_hour", mRegionObj.getSlot_hour() + "");
 
-                if(Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT).equalsIgnoreCase("")){
-                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
-                }else{
-                    params.put("short_picup_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME_SHORT) + "");
+                if (Preferences.get(mContext, Preferences.KEY_SOURCE_NAME_SHORT).equalsIgnoreCase("")) {
+                    params.put("short_picup_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) + "");
+                } else {
+                    params.put("short_picup_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME_SHORT) + "");
                 }
 
-                if(Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT).equalsIgnoreCase("")){
-                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
-                }else{
-                    params.put("short_drop_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME_SHORT) + "");
+                if (Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equalsIgnoreCase("")) {
+                    params.put("short_drop_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
+                } else {
+                    params.put("short_drop_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + "");
                 }
 
                 new HomeUtil().putDefaultParams(params);
@@ -8617,37 +8457,37 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
                         try {
                             JSONObject jObj = new JSONObject(response.body().toString());
-                            if(jObj.getInt("flag") == 200){
+                            if (jObj.getInt("flag") == 200) {
                                 //dialogOffer.dismiss();
                                 JSONObject mJSonObj = jObj.getJSONObject("data");
-                                int   sessionId = mJSonObj.getInt("session_id");
+                                int sessionId = mJSonObj.getInt("session_id");
 
-                                Intent i = new Intent(mContext,StartBidActivity.class);
+                                Intent i = new Intent(mContext, StartBidActivity.class);
                                 i.putExtra("isFromFindDriver", true);
                                 i.putExtra("sessionId", sessionId);
-                                i.putExtra("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");
-                                i.putExtra("ride_distance", mRegionObj.getRideDistance()+"");
+                                i.putExtra("drop_location_address", Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) + "");
+                                i.putExtra("ride_distance", mRegionObj.getRideDistance() + "");
                                 i.putExtra("latitude", sourceLatitude);
                                 i.putExtra("op_drop_latitude", destinationLatitude);
-                                i.putExtra("pickup_location_address", Preferences.get(mContext,Preferences.KEY_SOURCE_NAME) + "");
-                                i.putExtra("ride_time", mRegionObj.getRideTime()+"");
-                                i.putExtra("driver_eta_time", mRegionObj.getNearestDriverEta()+"");
+                                i.putExtra("pickup_location_address", Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) + "");
+                                i.putExtra("ride_time", mRegionObj.getRideTime() + "");
+                                i.putExtra("driver_eta_time", mRegionObj.getNearestDriverEta() + "");
                                 i.putExtra("op_drop_longitude", destinationLongitude);
-                                i.putExtra("longitude", sourceLongitude );
-                                i.putExtra("maxFare", ((double) mRegionObj.getMaxFare()) );
-                                i.putExtra("minFare", ((double) mRegionObj.getMinFare()) );
-                                i.putExtra("enteredAmount", Double.parseDouble(mRegionObj.getSlot_fare()) );
+                                i.putExtra("longitude", sourceLongitude);
+                                i.putExtra("maxFare", ((double) mRegionObj.getMaxFare()));
+                                i.putExtra("minFare", ((double) mRegionObj.getMinFare()));
+                                i.putExtra("enteredAmount", Double.parseDouble(mRegionObj.getSlot_fare()));
                                 i.putExtra("slot_matched", mRegionObj.getSelected_slot_matched());
-                                i.putExtra("slot_hour", mRegionObj.getSlot_hour() );
+                                i.putExtra("slot_hour", mRegionObj.getSlot_hour());
 
-                                i.putExtra("fare_interval", mRegionObj.getFareInterval() );
-                                i.putExtra("mainFare", mRegionObj.getFare()+"" );
+                                i.putExtra("fare_interval", mRegionObj.getFareInterval());
+                                i.putExtra("mainFare", mRegionObj.getFare() + "");
                                 i.putExtra("currency", mCurrency);
                                 i.putExtra("region_id", mRegionObj.getRegionId());
                                 i.putExtra("promo_to_apply", "-1");
                                 i.putExtra("promo_applied", "0");
 
-                                if(mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")){
+                                if (mRegionObj.getBidding_structure() != null && !mRegionObj.getBidding_structure().equals("")) {
                                     i.putExtra("bidding_structure", mRegionObj.getBidding_structure());
                                 }
 
@@ -8655,22 +8495,20 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 // finish();
                                 // bottomSheetDialog.dismiss();
 
-                            }else if (jObj.getInt("flag") == 426) {
+                            } else if (jObj.getInt("flag") == 426) {
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
                                 Intent in = new Intent();
-                                in.putExtra("msg",jObj.getString("message")+"");
-                                setResult(1001,in);
+                                in.putExtra("msg", jObj.getString("message") + "");
+                                setResult(1001, in);
                                 //   finish();
                                 //lowWalletDialog(jObj.getString("message"));
-                            }
-                            else if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
+                            } else if (jObj.getInt("flag") == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    jObj.getInt("flag") == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
                                 com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
-                            }
-                            else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
+                            } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
-                                if (!isDialodShow()){
+                                if (!isDialodShow()) {
                                     somethingWentWrongDialog();
                                 }
 
@@ -8683,9 +8521,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     @Override
                     public void onFailure(Call<JsonObject> call, Throwable t) {
                         buttonConfirmRequest.setVisibility(View.VISIBLE);
-                        Constants.BASE_URL = Preferences.get(mContext,Preferences.REMOTE_BASE_URL);
+                        Constants.BASE_URL = Preferences.get(mContext, Preferences.REMOTE_BASE_URL);
                         t.printStackTrace();
-                        if (!isDialodShow()){
+                        if (!isDialodShow()) {
                             somethingWentWrongDialog();
                         }
 
@@ -8694,7 +8532,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             } catch (Exception e) {
                 buttonConfirmRequest.setVisibility(View.VISIBLE);
                 e.printStackTrace();
-                if (!isDialodShow()){
+                if (!isDialodShow()) {
                     somethingWentWrongDialog();
                 }
 
@@ -8703,13 +8541,13 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-    public void decryptedDataGetCurrentUserStatus(RideStatusResponse mDataResponse){
+    public void decryptedDataGetCurrentUserStatus(RideStatusResponse mDataResponse) {
         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.getFlag()) {
 
             Gson gson = new Gson();
-            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,"");
-            if(mDataResponse.getLastEngagementInfo()!= null &&
-                    (mDataResponse.getFlag() == 132 || mDataResponse.getFlag() == 105) ){
+            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "");
+            if (mDataResponse.getLastEngagementInfo() != null &&
+                    (mDataResponse.getFlag() == 132 || mDataResponse.getFlag() == 105)) {
                 LastEngagementInfo lastEngagementInfo = mDataResponse.getLastEngagementInfo().get(0);
                 String mLastEngagmentData = gson.toJson(lastEngagementInfo);
 
@@ -8718,31 +8556,30 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.getStatus() ||
                         EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
                     cancelFindDriverETATime();
-                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,mLastEngagmentData);
-                    Intent i  = new Intent(mContext,ArrvingDriverActivity.class);
+                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData);
+                    Intent i = new Intent(mContext, ArrvingDriverActivity.class);
                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(i);
-                }else{
+                } else {
                     cancelFindDriverETATime();
-                    Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                     new Handler().postDelayed(() -> {
                         Intent intent = new Intent(mContext, HomeActivity.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(intent);
 
-                    },1000);
+                    }, 1000);
                 }
-            }
-            else if(mDataResponse!= null &&
-                    mDataResponse.getFlag() == 134){
+            } else if (mDataResponse != null &&
+                    mDataResponse.getFlag() == 134) {
 
                 cancelFindDriverETATime();
-                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                 LastRide lastRide = mDataResponse.getLastRide();
                 String mLastRideData = gson.toJson(lastRide);
-                Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+                Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
 
                 ArrvingDriverActivity.cancelETATime();
                 Intent intent = new Intent(mContext, RatingScreenActivity.class);
@@ -8750,37 +8587,34 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(intent);
 
-            }
-            else{
+            } else {
                 cancelFindDriverETATime();
-                Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                 new Handler().postDelayed(() -> {
                     Intent intent = new Intent(mContext, HomeActivity.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);
-                },1000);
+                }, 1000);
             }
 
-        }
-        else if(mDataResponse!= null && mDataResponse.getFlag() == 134){
+        } else if (mDataResponse != null && mDataResponse.getFlag() == 134) {
             cancelFindDriverETATime();
             Gson gson = new Gson();
-            Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
+            Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
             LastRide lastRide = mDataResponse.getLastRide();
             String mLastRideData = gson.toJson(lastRide);
-            Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
+            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
             ArrvingDriverActivity.cancelETATime();
             Intent intent = new Intent(mContext, RatingScreenActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
 
-        }
-        else if(mDataResponse.getFlag()==101 || mDataResponse.getFlag()==401){
+        } else if (mDataResponse.getFlag() == 101 || mDataResponse.getFlag() == 401) {
             cancelFindDriverETATime();
             Toast.makeText(mContext, mDataResponse.getError(), Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(mContext,ChooseLoginActivityNew.class);
+            Intent intent = new Intent(mContext, ChooseLoginActivityNew.class);
             intent.putExtra("no_anim", "yes");
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8789,16 +8623,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
 
-    public void getWalletBalance(){
-        if(MyApplication.getInstance().isOnline()) {
+    public void getWalletBalance() {
+        if (MyApplication.getInstance().isOnline()) {
             ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-            String access_token =    Preferences.get(mContext, Preferences.ACCESS_TOKEN);
-           HashMap<String, String> params = new HashMap<>();
+            String access_token = Preferences.get(mContext, Preferences.ACCESS_TOKEN);
+            HashMap<String, String> params = new HashMap<>();
             params.put("access_token", access_token);
-            params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE));
-            params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE));
+            params.put("latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE));
+            params.put("longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE));
             new HomeUtil().putDefaultParams(params);
-             Call<JsonObject> resultCall = apiInterface.fetchWalletBalance(params);
+            Call<JsonObject> resultCall = apiInterface.fetchWalletBalance(params);
             resultCall.enqueue(new Callback<JsonObject>() {
                 @Override
                 public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
@@ -8807,11 +8641,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         if (jObj != null) {
                             int flag = jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal());
 
-                            if(flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()){
+                            if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
                                 JSONObject jObjData = jObj.getJSONObject("data");
                                 double walletBalance = jObjData.getDouble("wallet_balace");
                                 float walletBalanceFloat = (float) walletBalance;
-                                Preferences.saveFloat(mContext,Preferences.WALLET_BALANCE,walletBalanceFloat);
+                                Preferences.saveFloat(mContext, Preferences.WALLET_BALANCE, walletBalanceFloat);
                             }
                         }
 

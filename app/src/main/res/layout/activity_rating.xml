@@ -76,8 +76,8 @@
                 android:layout_marginTop="25dp"
                 android:visibility="visible"
                 style="@style/Widget.AppCompat.RatingBar"
-                android:progressTint="@color/pink_new"
-                android:progressBackgroundTint="@color/light_pink_new"
+                android:progressTint="@color/dark_blue"
+                android:progressBackgroundTint="@color/light_blue"
                 android:secondaryProgressTint="@android:color/transparent"
 
                 />

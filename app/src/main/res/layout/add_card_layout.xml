@@ -86,7 +86,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:visibility="visible"
-                    android:background="@color/pink_new"
+                    android:background="@color/dark_blue"
                     android:layout_below="@+id/et_cardHolder" />
 
 
@@ -120,7 +120,7 @@
                     android:id="@+id/view3"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/pink_new"
+                    android:background="@color/dark_blue"
                     android:layout_below="@+id/et_cardNumber" />
 
                 <RelativeLayout
@@ -206,7 +206,7 @@
                         android:id="@+id/view4"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/pink_new"
+                        android:background="@color/dark_blue"
                         android:layout_below="@+id/ll_dates" />
                 </RelativeLayout>
 
@@ -267,7 +267,7 @@
                         android:id="@+id/view5"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/pink_new"
+                        android:background="@color/dark_blue"
                         android:layout_below="@+id/et_cvv" />
                 </RelativeLayout>
 

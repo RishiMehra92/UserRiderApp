@@ -97,7 +97,7 @@
                 android:text="InRide"
                 android:layout_centerVertical="true"
                 android:layout_centerHorizontal="true"
-                android:textColor="@color/pink_new"/>
+                android:textColor="@color/dark_blue"/>
         </RelativeLayout>
         <ScrollView
             android:id="@+id/scView"
@@ -150,21 +150,27 @@
         app:insetForeground="#ffffff">
         <RelativeLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingBottom="@dimen/_20sdp">
+            android:layout_height="match_parent">
 
-
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_above="@+id/rr_becomeDriverView"
+                android:fillViewport="true"
+                android:scrollbars="none">
 
             <LinearLayout
                 android:id="@+id/ll_mainview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:paddingBottom="@dimen/_20sdp"
                 android:orientation="vertical">
                 <include layout="@layout/layout_navigation_header"/>
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerMenuList"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
                     android:layout_below="@+id/headerLayout"
                     android:layout_gravity="bottom">
 
@@ -200,7 +206,7 @@
                             android:layout_width="@dimen/_16sdp"
                             android:layout_height="@dimen/_16sdp"
                             android:layout_gravity="center"
-                            android:src="@drawable/thumb"
+                            android:src="@drawable/follow_us_new"
                             android:layout_marginStart="@dimen/_17sdp">
 
                         </ImageView>
@@ -216,7 +222,7 @@
                             android:paddingTop="7dp"
                             android:paddingBottom="7dp"
                             android:text="@string/follow_us"
-                            android:textColor="@color/black"
+                            android:textColor="@color/dark_blue"
                             android:textSize="@dimen/_16sdp" />
 
 
@@ -248,7 +254,7 @@
                             android:layout_width="@dimen/_16sdp"
                             android:layout_height="@dimen/_16sdp"
                             android:layout_gravity="center"
-                            android:src="@drawable/insta"
+                            android:src="@drawable/insta_new"
                             android:layout_marginStart="@dimen/_17sdp"/>
 
 
@@ -265,7 +271,7 @@
                             android:paddingTop="7dp"
                             android:paddingBottom="7dp"
                             android:text="@string/instagram"
-                            android:textColor="@color/black"
+                            android:textColor="@color/dark_blue"
                             android:textSize="@dimen/_16sdp" />
 
                     </LinearLayout>
@@ -358,6 +364,8 @@
                 </LinearLayout>
 
             </LinearLayout>
+
+            </ScrollView>
 
             <RelativeLayout
                 android:id="@+id/rr_becomeDriverView"

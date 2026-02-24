@@ -79,7 +79,7 @@ public class RideTransactionsActivity extends BaseActivity {
             ll_recentRide.setBackground(null);
 
             textViewRecentAddresses.setTextColor(mContext.getColor(R.color.mylocationcolor));
-            textViewSavedPlaces.setTextColor(mContext.getColor(R.color.pink_new));
+            textViewSavedPlaces.setTextColor(mContext.getColor(R.color.dark_blue));
 
             getSupportFragmentManager().beginTransaction()
                     .replace(relativeLayoutContainer.getId(), new MyScheduleRideFragment(), MyScheduleRideFragment.class.getName())
@@ -91,7 +91,7 @@ public class RideTransactionsActivity extends BaseActivity {
             ll_scheduleRide.setBackground(null);
 
             textViewSavedPlaces.setTextColor(mContext.getColor(R.color.mylocationcolor));
-            textViewRecentAddresses.setTextColor(mContext.getColor(R.color.pink_new));
+            textViewRecentAddresses.setTextColor(mContext.getColor(R.color.dark_blue));
 
             getSupportFragmentManager().beginTransaction()
                     .replace(relativeLayoutContainer.getId(), new RideTransactionsFragment(), RideTransactionsFragment.class.getName())
@@ -109,7 +109,7 @@ public class RideTransactionsActivity extends BaseActivity {
                     ll_scheduleRide.setBackground(null);
 
                     textViewSavedPlaces.setTextColor(mContext.getColor(R.color.mylocationcolor));
-                    textViewRecentAddresses.setTextColor(mContext.getColor(R.color.pink_new));
+                    textViewRecentAddresses.setTextColor(mContext.getColor(R.color.dark_blue));
 
                     getSupportFragmentManager().beginTransaction()
                             .replace(relativeLayoutContainer.getId(), new RideTransactionsFragment(), RideTransactionsFragment.class.getName())
@@ -128,7 +128,7 @@ public class RideTransactionsActivity extends BaseActivity {
                     ll_recentRide.setBackground(null);
 
                     textViewRecentAddresses.setTextColor(mContext.getColor(R.color.mylocationcolor));
-                    textViewSavedPlaces.setTextColor(mContext.getColor(R.color.pink_new));
+                    textViewSavedPlaces.setTextColor(mContext.getColor(R.color.dark_blue));
 
                     getSupportFragmentManager().beginTransaction()
                             .replace(relativeLayoutContainer.getId(), new MyScheduleRideFragment(), MyScheduleRideFragment.class.getName())

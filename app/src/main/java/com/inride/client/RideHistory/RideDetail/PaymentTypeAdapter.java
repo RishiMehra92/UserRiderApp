@@ -43,8 +43,8 @@ public class PaymentTypeAdapter extends RecyclerView.Adapter<PaymentTypeAdapter.
        }else{
            holder.text_PayType.setText(""+listArrayList.get(position).getLable());
            holder.textViewPayAmount.setText(""+listArrayList.get(position).getAmount());
-           holder.textViewPayAmount.setTextColor(mcContext.getResources().getColor(R.color.pink_new));
-           holder.text_PayType.setTextColor(mcContext.getResources().getColor(R.color.pink_new));
+           holder.textViewPayAmount.setTextColor(mcContext.getResources().getColor(R.color.dark_blue));
+           holder.text_PayType.setTextColor(mcContext.getResources().getColor(R.color.dark_blue));
        }
     }
 

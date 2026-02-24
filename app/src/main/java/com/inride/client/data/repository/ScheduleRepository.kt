@@ -1,0 +1,90 @@
+package com.inride.client.data.repository
+
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.inride.client.Models.FetchAddressModel
+import com.inride.client.NewSchedule.ScheduleNewModel
+import com.inride.client.core.base.BaseRepository
+import com.inride.client.core.base.BaseResult
+import com.inride.client.data.remote.ApiServiceNew
+import com.inride.client.data.remote.GoogleMapsApiService
+import com.inride.client.data.remote.OpenStreetApiService
+import com.inride.client.data.remote.PolylineApiService
+import com.inride.client.responseModel.finddriver.FindADriverResponse
+import javax.inject.Inject
+
+/**
+ * Repository for Schedule screens (ScheduleSearchPickupPlace + ScheduleConfirmRequest).
+ * Old API calls in Java schedule activities remain UNTOUCHED.
+ */
+class ScheduleRepository @Inject constructor(
+    private val apiServiceNew: ApiServiceNew,
+    private val openStreetApiService: OpenStreetApiService,
+    private val googleMapsApiService: GoogleMapsApiService,
+    private val polylineApiService: PolylineApiService
+) : BaseRepository() {
+
+    // ─────────────────────────────────────────────────────────────
+    // Search / Address
+    // ─────────────────────────────────────────────────────────────
+
+    suspend fun fetchUserAddress(params: Map<String, String>): BaseResult<FetchAddressModel> =
+        execute { apiServiceNew.fetchUserAddressSchedule(params) }
+
+    /**
+     * Google Maps autocomplete.
+     */
+    suspend fun getAutoCompleteApi(
+        input: String, location: String, radius: String, language: String, key: String
+    ): BaseResult<JsonObject> =
+        execute { googleMapsApiService.getAutoCompleteApi(input, location, radius, language, key) }
+
+    /**
+     * Google place details (for lat/lng from place_id).
+     */
+    suspend fun getGooglePlaceDetails(
+        placeId: String, key: String
+    ): BaseResult<JsonObject> =
+        execute { googleMapsApiService.getGooglePlaceApi(placeId, key) }
+
+    /**
+     * On-premises search autocomplete (returns JsonArray directly).
+     */
+    suspend fun searchAutoCompleteOpenPremises(url: String): BaseResult<JsonArray> =
+        execute { openStreetApiService.searchAutoCompleteOpenPremises(url) }
+
+    /**
+     * Self-server search autocomplete (returns JsonObject with "data" array).
+     */
+    suspend fun searchAutoComplete(url: String): BaseResult<JsonObject> =
+        execute { openStreetApiService.searchAutoComplete(url) }
+
+    // ─────────────────────────────────────────────────────────────
+    // Confirm / Find Driver
+    // ─────────────────────────────────────────────────────────────
+
+    /**
+     * Create polyline between source and destination.
+     */
+    suspend fun createPolyLine(
+        srcLng: String, srcLat: String, destLng: String, destLat: String,
+        overview: String, geometries: String, steps: String
+    ): BaseResult<JsonObject> =
+        execute {
+            polylineApiService.createPolyLine(
+                srcLng, srcLat, destLng, destLat, overview, geometries, steps
+            )
+        }
+
+    /**
+     * Find available drivers & regions for fare calculation.
+     */
+    suspend fun getFindADriver(params: Map<String, String>): BaseResult<FindADriverResponse> =
+        execute { apiServiceNew.getFindADriver(params) }
+
+    /**
+     * Schedule a ride.
+     */
+    suspend fun scheduleRide(params: Map<String, String>): BaseResult<ScheduleNewModel> =
+        execute { apiServiceNew.scheduleNewRide(params) }
+}

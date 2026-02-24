@@ -12,14 +12,11 @@ import static java.lang.Math.abs;
 import static java.lang.Math.atan;
 
 import android.Manifest;
-import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.Dialog;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -32,15 +29,12 @@ import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.location.Address;
 import android.location.Criteria;
-import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -69,7 +63,6 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.core.widget.NestedScrollView;
-import androidx.multidex.BuildConfig;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.airbnb.lottie.LottieAnimationView;
@@ -106,7 +99,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.lang.reflect.Type;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -122,8 +114,6 @@ import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
 
 import com.google.maps.android.PolyUtil;
-import com.inride.client.Account.AccountActivity;
-import com.inride.client.Account.ProfileModel;
 import com.inride.client.ChangeLocation.ChangeDropLocationActivity;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
@@ -131,13 +121,8 @@ import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.EventCurrentLocation;
 import com.inride.client.Models.LoginOtp.LastEngagementInfo;
 import com.inride.client.Models.RequestETAModel;
-import com.inride.client.Models.RideResponse.LastRide;
-import com.inride.client.Models.RideResponse.RideStatusResponse;
 import com.inride.client.Models.verifyOTP.Datum;
-import com.inride.client.Models.verifyOTP.MORE_OFFER;
 import com.inride.client.Models.verifyOTP.MapPriority;
-import com.inride.client.Models.verifyOTP.ReverseApiPriority;
-import com.inride.client.Models.verifyOTP.SESSION_TEXT;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
@@ -147,17 +132,13 @@ import com.inride.client.Utils.DateOperations;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
-import com.inride.client.activity.Signup.SignupNameActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.database.LocationModel;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.home.movecar.AnimationCarUtils;
-import com.inride.client.incomingcall.ChatNotificationRequest;
-import com.inride.client.incomingcall.NotificationMessageRequest;
 import com.inride.client.location.IBaseLocationListener;
-import com.inride.client.locationservuce.ForegroundLocationService;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -3182,7 +3163,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                 pathToDropLocationPolylineOptions = new PolylineOptions();
 
                                                 if(currentStatus == 2){
-                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                             .geodesic(true).zIndex(0);
                                                 }else{
                                                     pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
@@ -3364,7 +3345,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                         pathToDropLocationPolylineOptions = new PolylineOptions();
 
                                                         if (currentStatus == 2) {
-                                                            pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                            pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                     .geodesic(true).zIndex(0);
                                                         } else {
                                                             pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
@@ -3539,7 +3520,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                             pathToDropLocationPolylineOptions = new PolylineOptions();
 
                                                             if(currentStatus == 2){
-                                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                         .geodesic(true).zIndex(0);
                                                             }else{
                                                                 pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
@@ -3772,7 +3753,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                 pathToDropLocationPolylineOptions = new PolylineOptions();
 
                                                 if(currentStatus == 2){
-                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                    pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                             .geodesic(true).zIndex(0);
                                                 }else{
                                                     pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
@@ -3933,7 +3914,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                         pathToDropLocationPolylineOptions = new PolylineOptions();
 
                                                         if (currentStatus == 2) {
-                                                            pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                            pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                     .geodesic(true).zIndex(0);
                                                         } else {
                                                             pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
@@ -4091,7 +4072,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                             pathToDropLocationPolylineOptions = new PolylineOptions();
 
                                                             if(currentStatus == 2){
-                                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new))
+                                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue))
                                                                         .geodesic(true).zIndex(0);
                                                             }else{
                                                                 pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.blue_new))
@@ -4326,7 +4307,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                     pathToDropLocationPolyline.remove();
                                                 }
                                                 PolylineOptions pathToDropLocationPolylineOptions = new PolylineOptions();
-                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.pink_new));
+                                                pathToDropLocationPolylineOptions.color(ContextCompat.getColor(mContext, R.color.dark_blue));
                                                 pathToDropLocationPolylineOptions.width(10);
 
 

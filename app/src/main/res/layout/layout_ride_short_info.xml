@@ -175,7 +175,7 @@
                 android:layout_width="4px"
                 android:layout_height="@dimen/_25sdp"
                 android:tag="mwar"
-                android:backgroundTint="@color/pink_new"
+                android:backgroundTint="@color/dark_blue"
                 android:background="@drawable/ic_start_end_line"
                 />
             <ImageView
@@ -229,6 +229,12 @@
                 android:layout_marginEnd="20px"
                 />
 
+
+            <TextView
+                android:id="@+id/textView2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="textViewDriverName" />
 
             <TextView
         android:layoutDirection="locale"

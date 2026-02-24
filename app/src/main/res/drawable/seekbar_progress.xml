@@ -15,7 +15,7 @@
             <shape android:shape="rectangle">
                 <size android:height="2dp" />
                 <corners android:radius="10dp" />
-                <solid android:color="@color/pink_new"/> <!-- pink -->
+                <solid android:color="@color/dark_blue"/> <!-- pink -->
             </shape>
         </clip>
     </item>

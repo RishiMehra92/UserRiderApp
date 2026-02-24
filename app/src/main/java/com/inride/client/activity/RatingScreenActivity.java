@@ -37,7 +37,6 @@ import com.inride.client.adapters.RatingReasonAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.database.LocationModel;
 import com.inride.client.fcm.GCMIntentService;
-import com.inride.client.locationservuce.ForegroundLocationService;
 import com.inride.client.mydialog.DialogPopup;
 import com.inride.client.requestModel.RequestRideReasoneModel;
 import com.inride.client.responseModel.reasonModel.MoreReason;

@@ -185,7 +185,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginStart="@dimen/_3sdp"
                                         android:background="@null"
-                                        android:textSelectHandle="@color/pink_new"
+                                        android:textSelectHandle="@color/dark_blue"
                                         android:maxLength="4"
                                         android:textDirection="locale"
                                         android:focusable="true"

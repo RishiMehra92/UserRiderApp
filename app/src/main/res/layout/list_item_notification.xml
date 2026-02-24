@@ -90,7 +90,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/read_more"
                         android:textDirection="locale"
-                        android:textColor="@color/pink_new"
+                        android:textColor="@color/dark_blue"
                         android:textSize="14sp"
                         android:layout_marginEnd="@dimen/_12sdp"
                         android:layout_gravity="end"

@@ -17,7 +17,9 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <include layout="@layout/topbar" ></include>
+        <include
+            android:id="@+id/tool"
+            layout="@layout/topbar" ></include>
 
         <LinearLayout
             android:id="@+id/linearLayoutRideShortInfo"
@@ -29,6 +31,7 @@
             android:visibility="gone">
 
             <include
+                android:id="@+id/rideShortInfo"
                 layout="@layout/layout_ride_short_info" />
 
             <View
