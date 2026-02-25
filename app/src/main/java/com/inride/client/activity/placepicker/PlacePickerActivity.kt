@@ -1,5 +1,6 @@
 package com.inride.client.activity.placepicker;
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
@@ -17,6 +18,7 @@ import android.view.WindowManager
 import android.view.animation.AnimationUtils
 import android.view.animation.OvershootInterpolator
 import android.widget.*
+import androidx.annotation.RequiresPermission
 import androidx.cardview.widget.CardView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
@@ -38,7 +40,6 @@ import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.BaseActivity
-import com.inride.client.activity.FindADriverActivity
 import com.inride.client.activity.HomeActivity
 import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
 import com.inride.client.common.MapStateListener
@@ -286,21 +287,21 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
           setResult(RESULT_OK, returnIntent)
           finish()
         }else if(isSource == 2){
-          val returnIntent = Intent(this@PlacePickerActivity, FindADriverActivity::class.java)
-          returnIntent.putExtra("sourceLatitude",latitude)
-          returnIntent.putExtra("sourceLongitude",longitude)
-          returnIntent.putExtra("destinationLatitude",destinationLatitude)
-          returnIntent.putExtra("destinationLongitude",destinationLongitude)
-          returnIntent.putExtra("fullAddress",fullAddress)
-          returnIntent.putExtra("shortAddress",Utils.shorAddres(fullAddress))
-
-          Preferences.save(this,Preferences.KEY_SOURCE_LAT,latitude.toString());
-          Preferences.save(this,Preferences.KEY_SOURCE_LONG,longitude.toString());
-          Preferences.save(this,Preferences.KEY_DESTINATION_LAT,destinationLatitude.toString());
-          Preferences.save(this,Preferences.KEY_DESTINATION_LONG,destinationLongitude.toString());
-          Preferences.save(this,Preferences.KEY_DESTINATION_NAME,fullAddress);
-
-          startActivity(returnIntent)
+//          val returnIntent = Intent(this@PlacePickerActivity, FindADriverActivity::class.java)
+//          returnIntent.putExtra("sourceLatitude",latitude)
+//          returnIntent.putExtra("sourceLongitude",longitude)
+//          returnIntent.putExtra("destinationLatitude",destinationLatitude)
+//          returnIntent.putExtra("destinationLongitude",destinationLongitude)
+//          returnIntent.putExtra("fullAddress",fullAddress)
+//          returnIntent.putExtra("shortAddress",Utils.shorAddres(fullAddress))
+//
+//          Preferences.save(this,Preferences.KEY_SOURCE_LAT,latitude.toString());
+//          Preferences.save(this,Preferences.KEY_SOURCE_LONG,longitude.toString());
+//          Preferences.save(this,Preferences.KEY_DESTINATION_LAT,destinationLatitude.toString());
+//          Preferences.save(this,Preferences.KEY_DESTINATION_LONG,destinationLongitude.toString());
+//          Preferences.save(this,Preferences.KEY_DESTINATION_NAME,fullAddress);
+//
+//          startActivity(returnIntent)
         }else{
           val returnIntent = Intent()
           returnIntent.putExtra("sourceLatitude",latitude)
@@ -387,6 +388,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
     myLocationFab.visibility = if(hideLocationButton) View.INVISIBLE else View.VISIBLE
   }
 
+  @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
   override fun onMapReady(googleMap: GoogleMap) {
     map = googleMap
 

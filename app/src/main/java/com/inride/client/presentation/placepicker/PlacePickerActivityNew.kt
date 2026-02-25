@@ -34,7 +34,6 @@ import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.BaseActivity
-import com.inride.client.activity.FindADriverActivity
 import com.inride.client.activity.placepicker.Constants
 import com.inride.client.common.MapStateListener
 import com.inride.client.common.Preferences
@@ -262,22 +261,29 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                     finish()
                 }
                 2 -> {
-                    val navIntent = Intent(this, FindADriverActivity::class.java).apply {
-                        putExtra("sourceLatitude", latitude)
-                        putExtra("sourceLongitude", longitude)
-                        putExtra("destinationLatitude", destinationLatitude)
-                        putExtra("destinationLongitude", destinationLongitude)
-                        putExtra("fullAddress", fullAddress)
-                        putExtra("shortAddress", Utils.shorAddres(fullAddress))
+                    // TODO: Replace with FindADriverActivityNew once migrated
+                    try {
+                        val findDriverClass = Class.forName("com.inride.client.activity.FindADriverActivity")
+                        val navIntent = Intent(this, findDriverClass).apply {
+                            putExtra("sourceLatitude", latitude)
+                            putExtra("sourceLongitude", longitude)
+                            putExtra("destinationLatitude", destinationLatitude)
+                            putExtra("destinationLongitude", destinationLongitude)
+                            putExtra("fullAddress", fullAddress)
+                            putExtra("shortAddress", Utils.shorAddres(fullAddress))
+                        }
+
+                        Preferences.save(this, Preferences.KEY_SOURCE_LAT, latitude.toString())
+                        Preferences.save(this, Preferences.KEY_SOURCE_LONG, longitude.toString())
+                        Preferences.save(this, Preferences.KEY_DESTINATION_LAT, destinationLatitude.toString())
+                        Preferences.save(this, Preferences.KEY_DESTINATION_LONG, destinationLongitude.toString())
+                        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, fullAddress)
+
+                        startActivity(navIntent)
+                    } catch (e: ClassNotFoundException) {
+                        Log.e("PlacePickerActivityNew", "FindADriverActivity not available yet", e)
+                        Toast.makeText(this, "Feature coming soon", Toast.LENGTH_SHORT).show()
                     }
-
-                    Preferences.save(this, Preferences.KEY_SOURCE_LAT, latitude.toString())
-                    Preferences.save(this, Preferences.KEY_SOURCE_LONG, longitude.toString())
-                    Preferences.save(this, Preferences.KEY_DESTINATION_LAT, destinationLatitude.toString())
-                    Preferences.save(this, Preferences.KEY_DESTINATION_LONG, destinationLongitude.toString())
-                    Preferences.save(this, Preferences.KEY_DESTINATION_NAME, fullAddress)
-
-                    startActivity(navIntent)
                 }
                 else -> {
                     val returnIntent = Intent().apply {

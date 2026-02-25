@@ -9,7 +9,7 @@
     android:layoutDirection="locale"
     xmlns:card_view="http://schemas.android.com/apk/res-auto"
     android:background="@color/white"
-    tools:viewBindingIgnore="true">
+    >
 
     <include
         android:id="@+id/toolBar"
@@ -1052,7 +1052,7 @@
 
 
                                 <TextView
-                                    android:id="@+id/txt_PaymentMethod"
+                                    android:id="@+id/txt_AddFundsFrom"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="5dp"
@@ -1071,7 +1071,7 @@
                                     android:id="@+id/cardRecycler"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:layout_below="@id/txt_PaymentMethod"
+                                    android:layout_below="@id/txt_AddFundsFrom"
                                     android:layout_marginTop="10dp"
                                     android:layout_marginStart="@dimen/_20sdp"
                                     android:layout_marginEnd="@dimen/_20sdp" />

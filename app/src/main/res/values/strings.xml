@@ -1677,5 +1677,7 @@
 	<string name="adjust_your_fare">Adjust your fare</string>
 	<string name="voice_note">Voice Message</string>
     <string name="voice_message_sent">Voice Message Sent</string>
+    <string name="credit_sent_successfully">Your credit successfully transferred to Inride Customer</string>
+    <string name="credit_request_sent">Your credit successfully requested credit from Inride Customer</string>
 
 </resources>
