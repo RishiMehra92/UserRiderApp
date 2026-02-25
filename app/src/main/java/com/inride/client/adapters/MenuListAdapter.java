@@ -17,18 +17,16 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
-
-import com.airbnb.lottie.LottieAnimationView;
 import com.inride.client.Models.settingModel.SideMenu;
-import com.inride.client.Promotion.PromotionActivity;
-import com.inride.client.R;
-import com.inride.client.RideHistory.RideTransactionsActivity;
-import com.inride.client.TicketActivity;
-import com.inride.client.Wallet.WalletBalanceActivity;
+ import com.inride.client.R;
+ import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.activity.HomeActivity;
-import com.inride.client.activity.NotificationCenterActivity;
-import com.inride.client.common.Preferences;
+ import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
+import com.inride.client.presentation.notification.NotificationCenterActivityNew;
+import com.inride.client.presentation.promotion.PromotionActivityNew;
+import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
+import com.inride.client.presentation.ticket.TicketActivityNew;
 
 public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHolder>{
     List<SideMenu> userData;
@@ -93,16 +91,16 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
                     @Override
                     public void run() {
                         if(menuList.getTag().equals("offers")){
-                            context.startActivity(new Intent(context, PromotionActivity.class));
+                            context.startActivity(new Intent(context, PromotionActivityNew.class));
                         }else if(menuList.getTag().equals("wallet")){
                             context.startActivity(new Intent(context, WalletBalanceActivity.class));
                         }else if(menuList.getTag().equals("history")){
-                            Intent in = new Intent(context,RideTransactionsActivity.class);
+                            Intent in = new Intent(context, RideTransactionsActivityNew.class);
                             in.putExtra("type","1");
                             context.startActivity(in);
                            // context.startActivity(new Intent(context, RideTransactionsActivity.class));
                         }else if(menuList.getTag().equals("tickets")){
-                            Intent in = new Intent(context,TicketActivity.class);
+                            Intent in = new Intent(context, TicketActivityNew.class);
                             in.putExtra("type","1");
                             context.startActivity(in);
                            // context.startActivity(new Intent(context, RideTransactionsActivity.class));
@@ -111,7 +109,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
                             Utils.openCallIntent((HomeActivity)context,supportNumber);
                         }
                         else if(menuList.getTag().equals("notifications")){
-                            context.startActivity(new Intent(context, NotificationCenterActivity.class));
+                            context.startActivity(new Intent(context, NotificationCenterActivityNew.class));
                         }
                     }
                 }, 180);

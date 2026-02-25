@@ -179,13 +179,6 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 
 
 
-	@Override
-	public void onDestroyView() {
-		super.onDestroyView();
-		if(activity instanceof RideTransactionsActivity){
-			//((RideTransactionsActivity)activity).getDrawerLayout().setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
-		}
-	}
 
 
 	private void getRecentRidesAPI(final Activity activity, final boolean refresh) {

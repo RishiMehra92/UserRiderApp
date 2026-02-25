@@ -1,29 +1,21 @@
 package com.inride.client.presentation.auth.login
 
 import android.Manifest
-import android.app.Dialog
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.text.Spannable
-import android.text.SpannableStringBuilder
-import android.text.method.LinkMovementMethod
-import android.text.style.ClickableSpan
-import android.text.style.ForegroundColorSpan
+import android.telephony.TelephonyManager
 import android.util.Log
-import android.view.View
-import android.view.Window
-import android.widget.ImageView
-import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
@@ -33,33 +25,26 @@ import com.google.gson.JsonArray
 import com.google.gson.reflect.TypeToken
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.BaseActivity
 import com.inride.client.activity.TermaConditionActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityChooseLoginBinding
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
-import com.inride.client.core.util.CountryPickerHelper
-import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
 
-// Note: Country code on this screen is display-only (not changeable).
-// User can change it on LoginMobileActivityNew. Coming back here shows the initial code.
-
 /**
- * NEW Kotlin version of ChooseLoginActivity (MVVM + Hilt migration).
+ * NEW Kotlin version of ChooseLoginActivity (MVVM + Hilt + Compose).
  * Replaces the old ChooseLoginActivity for migrated flow.
  * Old ChooseLoginActivity is NOT modified or deleted.
  *
  * Flow: LocationPermissionActivityNew -> SplashScreenActivityNew -> ChooseLoginActivityNew
  */
 @AndroidEntryPoint
-class ChooseLoginActivityNew : BaseActivity() {
+class ChooseLoginActivityNew : ComponentActivity() {
 
     private val viewModel: ChooseLoginViewModel by viewModels()
-    private lateinit var binding: ActivityChooseLoginBinding
 
     private var baseUrls = mutableListOf<String>()
     private var defaultRetried = false
@@ -67,38 +52,173 @@ class ChooseLoginActivityNew : BaseActivity() {
     // Google Sign-In
     private lateinit var googleSignInClient: GoogleSignInClient
 
-    // Banner auto-scroll
-    private var bannerUrls = listOf<String>()
+    // Compose UI state
+    private var operatorLabel by mutableStateOf("")
+    private var operatorComment by mutableStateOf("")
+    private var bannerState by mutableStateOf<BannerState>(BannerState.Loading)
+    private var countryState by mutableStateOf(CountryState())
+    private var dialogState by mutableStateOf<ChooseLoginDialogState>(ChooseLoginDialogState.None)
+    private var isDialogShow = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityChooseLoginBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         MyApplication.getInstance().setmActivity(this)
-
-        initViews()
         setupGoogleSignIn()
         setupCountryFlag()
-        setupClickListeners()
-        setupTermsText()
+
+        // ── Compose UI ──────────────────────────────────────────
+        setContent {
+            InRideTheme {
+                ChooseLoginScreen(
+                    operatorLabel = operatorLabel,
+                    operatorComment = operatorComment,
+                    bannerState = bannerState,
+                    countryState = countryState,
+                    onPhoneClick = {
+                        if (hasLocationPermission()) {
+                            startActivity(Intent(this, LoginMobileActivityNew::class.java))
+                        } else {
+                            dialogState = ChooseLoginDialogState.LocationPermission
+                        }
+                    },
+                    onGoogleSignIn = {
+                        if (hasLocationPermission()) {
+                            launchGoogleSignIn()
+                        } else {
+                            dialogState = ChooseLoginDialogState.LocationPermission
+                        }
+                    },
+                    onTermsClick = {
+                        val intent = Intent(this, TermaConditionActivity::class.java)
+                        intent.putExtra("Heading", "Terms")
+                        startActivity(intent)
+                    },
+                    onPolicyClick = {
+                        val intent = Intent(this, TermaConditionActivity::class.java)
+                        intent.putExtra("Heading", "Policy")
+                        startActivity(intent)
+                    }
+                )
+
+                // Dialog layer
+                when (dialogState) {
+                    is ChooseLoginDialogState.LocationPermission -> {
+                        ChooseLoginLocationDialog(
+                            onSettings = {
+                                dialogState = ChooseLoginDialogState.None
+                                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                intent.data = Uri.fromParts("package", packageName, null)
+                                startActivity(intent)
+                            },
+                            onCancel = {
+                                dialogState = ChooseLoginDialogState.None
+                                finish()
+                            }
+                        )
+                    }
+
+                    is ChooseLoginDialogState.TryAgain -> {
+                        ChooseLoginTryAgainDialog(
+                            onTryAgain = {
+                                dialogState = ChooseLoginDialogState.None
+                                startActivity(Intent(this, SplashScreenActivityNew::class.java))
+                                finish()
+                            }
+                        )
+                    }
+
+                    ChooseLoginDialogState.None -> { /* No dialog */ }
+                }
+            }
+        }
+
         observeOperatorSettings()
         callDynamicImage()
     }
 
     // -----------------------------------------------------------
-    // VIEW INITIALIZATION
+    // COUNTRY FLAG (using device region detection)
     // -----------------------------------------------------------
 
-    private fun initViews() {
-        binding.shimmerImage.startShimmer()
-        binding.termsOfUse.paintFlags = binding.termsOfUse.paintFlags or Paint.UNDERLINE_TEXT_FLAG
+    private fun setupCountryFlag() {
+        val regionIso = getDeviceRegionIso()
+        if (!regionIso.isNullOrEmpty()) {
+            val countries = com.mukesh.countrypicker.Country.getAllCountries()
+            val matched = countries?.firstOrNull { it.code.equals(regionIso, ignoreCase = true) }
+            if (matched != null) {
+                countryState = CountryState(
+                    flagResId = matched.flag,
+                    dialCode = matched.dialCode
+                )
+                Log.d(TAG, "Region detected: ${matched.name} (${matched.dialCode})")
+                return
+            }
+        }
 
-        // Make phone EditText non-editable — it only navigates to LoginMobile
-        binding.editTextPhoneNumberNew.isFocusable = false
-        binding.editTextPhoneNumberNew.isFocusableInTouchMode = false
-        binding.editTextPhoneNumberNew.isClickable = true
+        // Fallback: Saudi Arabia
+        countryState = CountryState(
+            flagResId = com.mukesh.countrypicker.R.drawable.flag_sa,
+            dialCode = "+966"
+        )
+
+        // Try IP-based detection
+        checkCountryViaIp()
     }
+
+    private fun getDeviceRegionIso(): String? {
+        try {
+            val tm = getSystemService(TELEPHONY_SERVICE) as? TelephonyManager
+            val simIso = tm?.simCountryIso
+            if (!simIso.isNullOrEmpty()) return simIso.uppercase()
+            val networkIso = tm?.networkCountryIso
+            if (!networkIso.isNullOrEmpty()) return networkIso.uppercase()
+        } catch (e: Exception) {
+            Log.e(TAG, "TelephonyManager error: ${e.message}")
+        }
+        val localeIso = resources.configuration.locales[0].country
+        if (!localeIso.isNullOrEmpty()) return localeIso.uppercase()
+        return null
+    }
+
+    private fun checkCountryViaIp() {
+        if (!MyApplication.getInstance().isOnline) return
+        try {
+            val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
+                .create(com.inride.client.retrofit.ApiInterface::class.java)
+            val resultCall = apiInterface.getCountry("http://ip-api.com/json")
+            resultCall.enqueue(object : retrofit2.Callback<com.inride.client.Models.IPCountryCheckModel> {
+                override fun onResponse(
+                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
+                    response: retrofit2.Response<com.inride.client.Models.IPCountryCheckModel>
+                ) {
+                    if (response.body()?.status == "success") {
+                        val countries = com.mukesh.countrypicker.Country.getAllCountries()
+                        countries?.forEach { country ->
+                            if (country.name.equals(response.body()!!.country, ignoreCase = true)) {
+                                countryState = CountryState(
+                                    flagResId = country.flag,
+                                    dialCode = country.dialCode
+                                )
+                                return
+                            }
+                        }
+                    }
+                }
+
+                override fun onFailure(
+                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
+                    t: Throwable
+                ) {
+                    Log.d(TAG, "IP country detection failed: ${t.message}")
+                }
+            })
+        } catch (_: Exception) { }
+    }
+
+    // -----------------------------------------------------------
+    // GOOGLE SIGN-IN
+    // -----------------------------------------------------------
 
     private fun setupGoogleSignIn() {
         val webClientId = getString(R.string.default_web_client_id)
@@ -109,72 +229,6 @@ class ChooseLoginActivityNew : BaseActivity() {
         googleSignInClient = GoogleSignIn.getClient(this, gso)
     }
 
-    private fun setupCountryFlag() {
-        // Use region-based detection (SIM/network/locale) instead of saved preferences.
-        // This ensures the country code always matches the user's current mobile region,
-        // regardless of what was saved by LoginMobileActivityNew in a previous session.
-        CountryPickerHelper.setupCountryFlagFromRegion(this, binding.ivFlag, binding.tvCountryCode)
-    }
-
-    private fun setupClickListeners() {
-        // Country code is display-only on this screen — no picker click
-        // User can change country code on LoginMobileActivityNew
-
-        // Phone field click — navigate to LoginMobile
-        binding.editTextPhoneNumberNew.setOnClickListener {
-            if (hasLocationPermission()) {
-                startActivity(Intent(this, LoginMobileActivityNew::class.java))
-            } else {
-                showRequiredPermissionDialog()
-            }
-        }
-
-        // Also handle tap on the entire phone row
-        binding.rlPhone.setOnClickListener {
-            if (hasLocationPermission()) {
-                startActivity(Intent(this, LoginMobileActivityNew::class.java))
-            } else {
-                showRequiredPermissionDialog()
-            }
-        }
-
-        binding.btnGoogleSignIn.setOnClickListener {
-            if (hasLocationPermission()) {
-                launchGoogleSignIn()
-            } else {
-                showRequiredPermissionDialog()
-            }
-        }
-
-        binding.tvSTerms.setOnClickListener {
-            val intent = Intent(this, TermaConditionActivity::class.java)
-            intent.putExtra("Heading", "Terms")
-            startActivity(intent)
-        }
-    }
-
-    private fun hasLocationPermission(): Boolean {
-        val fine = ActivityCompat.checkSelfPermission(
-            this, Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        val coarse = ActivityCompat.checkSelfPermission(
-            this, Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        return fine || coarse
-    }
-
-    private fun setupTermsText() {
-        val fullText = getString(R.string.if_you_are_creating_a_)
-        val spanText = getString(R.string.terms_conditions)
-        binding.tvSTerms.text = buildClickableTermsText(fullText, spanText)
-        binding.tvSTerms.isClickable = true
-        binding.tvSTerms.movementMethod = LinkMovementMethod.getInstance()
-    }
-
-    // -----------------------------------------------------------
-    // GOOGLE SIGN-IN
-    // -----------------------------------------------------------
-
     private val googleSignInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -183,16 +237,13 @@ class ChooseLoginActivityNew : BaseActivity() {
             val account = task.getResult(ApiException::class.java)
             Log.d(TAG, "Google sign-in success: ${account.email}")
 
-            // Save Google data to Preferences so SignupName/SignupEmail can pre-fill
             Preferences.save(this, PREF_GOOGLE_NAME, account.displayName ?: "")
             Preferences.save(this, PREF_GOOGLE_EMAIL, account.email ?: "")
 
-            // Sign out Google account immediately — we only needed the profile data
             googleSignInClient.signOut().addOnCompleteListener {
                 Log.d(TAG, "Google account signed out after capturing data")
             }
 
-            // Navigate to LoginMobile with Google login indicator
             val intent = Intent(this, LoginMobileActivityNew::class.java)
             intent.putExtra("google_email", account.email ?: "")
             intent.putExtra("google_name", account.displayName ?: "")
@@ -210,6 +261,20 @@ class ChooseLoginActivityNew : BaseActivity() {
     }
 
     // -----------------------------------------------------------
+    // LOCATION PERMISSION CHECK
+    // -----------------------------------------------------------
+
+    private fun hasLocationPermission(): Boolean {
+        val fine = ActivityCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val coarse = ActivityCompat.checkSelfPermission(
+            this, Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        return fine || coarse
+    }
+
+    // -----------------------------------------------------------
     // OBSERVE VIEWMODEL
     // -----------------------------------------------------------
 
@@ -222,12 +287,10 @@ class ChooseLoginActivityNew : BaseActivity() {
 
                 is BaseResult.Success -> {
                     resetRetryState()
-                    binding.shimmerImage.visibility = View.GONE
                     handleOperatorSettingsSuccess(result.data)
                 }
 
                 is BaseResult.Error -> {
-                    binding.shimmerImage.visibility = View.GONE
                     Log.e(TAG, "Operator settings error: ${result.message}")
                     onImageApiFailure()
                 }
@@ -236,13 +299,12 @@ class ChooseLoginActivityNew : BaseActivity() {
     }
 
     // -----------------------------------------------------------
-    // API CALL (mirrors old callDynamicImage)
+    // API CALL
     // -----------------------------------------------------------
 
     private fun callDynamicImage() {
         if (!MyApplication.getInstance().isOnline) {
-            showFallbackImage()
-            binding.shimmerImage.visibility = View.GONE
+            bannerState = BannerState.Fallback
             return
         }
 
@@ -252,8 +314,7 @@ class ChooseLoginActivityNew : BaseActivity() {
             val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
             viewModel.fetchOperatorSettings(lang, lat, lng)
         } catch (e: Exception) {
-            showFallbackImage()
-            binding.shimmerImage.visibility = View.GONE
+            bannerState = BannerState.Fallback
             e.printStackTrace()
         }
     }
@@ -262,46 +323,29 @@ class ChooseLoginActivityNew : BaseActivity() {
         try {
             val flag = jsonObject.get("flag")?.asInt ?: return
             Log.d(TAG, "API response flag: $flag")
-            Log.d(TAG, "Full API response keys: ${jsonObject.keySet()}")
 
             when {
                 flag == 143 -> {
                     val data = jsonObject.getAsJsonObject("data") ?: return
-                    Log.d(TAG, "Data keys: ${data.keySet()}")
 
-                    // Operator label & comments
                     if (data.has("operatorParam")) {
                         val operatorParam = data.getAsJsonObject("operatorParam")
-                        binding.tvComfort.text = operatorParam.get("comments")?.asString ?: ""
-                        binding.tvSetUpProfile.text = operatorParam.get("label")?.asString ?: ""
-                        Log.d(TAG, "operatorParam keys: ${operatorParam.keySet()}")
+                        operatorComment = operatorParam.get("comments")?.asString ?: ""
+                        operatorLabel = operatorParam.get("label")?.asString ?: ""
                     }
 
-                    // Home banners — check multiple possible locations
                     val bannersArray = when {
-                        data.has("home_banners") -> {
-                            Log.d(TAG, "Found home_banners in data")
-                            data.getAsJsonArray("home_banners")
-                        }
-                        data.has("operatorParam") && data.getAsJsonObject("operatorParam").has("home_banners") -> {
-                            Log.d(TAG, "Found home_banners in operatorParam")
+                        data.has("home_banners") -> data.getAsJsonArray("home_banners")
+                        data.has("operatorParam") && data.getAsJsonObject("operatorParam").has("home_banners") ->
                             data.getAsJsonObject("operatorParam").getAsJsonArray("home_banners")
-                        }
-                        data.has("banners") -> {
-                            Log.d(TAG, "Found banners in data")
-                            data.getAsJsonArray("banners")
-                        }
-                        else -> {
-                            Log.w(TAG, "home_banners NOT found in data or operatorParam")
-                            null
-                        }
+                        data.has("banners") -> data.getAsJsonArray("banners")
+                        else -> null
                     }
 
                     if (bannersArray != null && bannersArray.size() > 0) {
-                        Log.d(TAG, "Banners array size: ${bannersArray.size()}, first: ${bannersArray[0]}")
                         setupBanners(bannersArray)
                     } else {
-                        showFallbackImage()
+                        bannerState = BannerState.Fallback
                     }
                 }
 
@@ -311,14 +355,14 @@ class ChooseLoginActivityNew : BaseActivity() {
                 }
 
                 flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                    if (!isDialodShow) {
+                    if (isDialogShow) {
                         somethingWentWrongDialog()
                     }
                 }
             }
         } catch (e: Exception) {
             Log.e(TAG, "handleOperatorSettingsSuccess error", e)
-            showFallbackImage()
+            bannerState = BannerState.Fallback
         }
     }
 
@@ -328,22 +372,12 @@ class ChooseLoginActivityNew : BaseActivity() {
 
     private fun setupBanners(bannersArray: JsonArray) {
         try {
-            if (bannersArray.size() == 0) {
-                Log.w(TAG, "Banners array is empty")
-                showFallbackImage()
-                return
-            }
-
             val urls = mutableListOf<String>()
             for (i in 0 until bannersArray.size()) {
                 val bannerObj = bannersArray[i]
-                Log.d(TAG, "Banner[$i] raw: $bannerObj")
-
                 val url = when {
                     bannerObj.isJsonObject -> {
                         val obj = bannerObj.asJsonObject
-                        Log.d(TAG, "Banner[$i] keys: ${obj.keySet()}")
-                        // Try all common keys for image URL
                         obj.get("bannerLink")?.takeIf { !it.isJsonNull }?.asString
                             ?: obj.get("banner_link")?.takeIf { !it.isJsonNull }?.asString
                             ?: obj.get("image")?.takeIf { !it.isJsonNull }?.asString
@@ -356,77 +390,23 @@ class ChooseLoginActivityNew : BaseActivity() {
                     bannerObj.isJsonPrimitive -> bannerObj.asString
                     else -> ""
                 }
-                Log.d(TAG, "Banner[$i] URL: $url")
                 if (url.isNotEmpty()) urls.add(url)
             }
 
             if (urls.isEmpty()) {
-                Log.w(TAG, "No valid banner URLs found")
-                showFallbackImage()
+                bannerState = BannerState.Fallback
                 return
             }
 
-            bannerUrls = urls
-            Log.d(TAG, "Final banner URLs count: ${bannerUrls.size}")
-
-            // Hide shimmer and fallback, show banner card
-            binding.shimmerImage.visibility = View.GONE
-            binding.rrImageSetup.visibility = View.GONE
-            binding.bannerCard.visibility = View.VISIBLE
-            binding.bannerFlipper.removeAllViews()
-
-            for (url in bannerUrls) {
-                val imageView = ImageView(this).apply {
-                    layoutParams = android.view.ViewGroup.LayoutParams(
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                        android.view.ViewGroup.LayoutParams.MATCH_PARENT
-                    )
-                    scaleType = ImageView.ScaleType.FIT_XY
-                }
-                Picasso.get()
-                    .load(url)
-                   // .placeholder(R.drawable.chooselogin)
-                    .error(R.drawable.chooselogin)
-                    .into(imageView, object : com.squareup.picasso.Callback {
-                        override fun onSuccess() {
-                            Log.d(TAG, "Banner image loaded: $url")
-                        }
-                        override fun onError(e: Exception?) {
-                            Log.e(TAG, "Banner image failed: $url", e)
-                        }
-                    })
-                binding.bannerFlipper.addView(imageView)
-            }
-
-            // Auto-flip with fade in/fade out transition
-            if (bannerUrls.size > 1) {
-                binding.bannerFlipper.flipInterval = 3000
-                binding.bannerFlipper.setInAnimation(this, android.R.anim.fade_in)
-                binding.bannerFlipper.setOutAnimation(this, android.R.anim.fade_out)
-                binding.bannerFlipper.startFlipping()
-            }
-
+            bannerState = BannerState.Banners(urls)
         } catch (e: Exception) {
             Log.e(TAG, "setupBanners error", e)
-            showFallbackImage()
-        }
-    }
-
-    private fun showFallbackImage() {
-        binding.bannerCard.visibility = View.GONE
-        binding.rrImageSetup.visibility = View.VISIBLE
-        try {
-            Picasso.get()
-                .load(R.drawable.chooselogin)
-                .error(R.drawable.chooselogin)
-                .into(binding.imageSetup)
-        } catch (e: Exception) {
-            e.printStackTrace()
+            bannerState = BannerState.Fallback
         }
     }
 
     // -----------------------------------------------------------
-    // URL FALLBACK (mirrors old onImageApiFailure)
+    // URL FALLBACK
     // -----------------------------------------------------------
 
     private fun onImageApiFailure() {
@@ -481,127 +461,17 @@ class ChooseLoginActivityNew : BaseActivity() {
     }
 
     private fun showDefaultImageWithRetry() {
-        showFallbackImage()
-        tryAgainDialog()
+        bannerState = BannerState.Fallback
+        somethingWentWrongDialog()
     }
 
     // -----------------------------------------------------------
-    // DIALOGS
+    // DIALOGS (Compose-driven via state)
     // -----------------------------------------------------------
 
-    private fun showRequiredPermissionDialog() {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_logout)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-        val lblCancel = dialog.findViewById<TextView>(R.id.lblCancelRequest)
-        val tvMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
-        lblCancel.setText(R.string.use_your_location)
-        tvMessage.setText(R.string.location_desc)
-
-        btnBack.setText(R.string.cancel)
-        btnBack.setOnClickListener {
-            dialog.dismiss()
-            finish()
-        }
-
-        val btnSettings = dialog.findViewById<TextView>(R.id.brnCancel)
-        btnSettings.setText(R.string.settings)
-        btnSettings.setOnClickListener {
-            dialog.dismiss()
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-            intent.data = Uri.fromParts("package", packageName, null)
-            startActivity(intent)
-        }
-        dialog.show()
-    }
-
-    private fun tryAgainDialog() {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_account_delete)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-        btnBack.visibility = View.GONE
-
-        val lblCancel = dialog.findViewById<TextView>(R.id.lblCancelRequest)
-        val tvMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
-        lblCancel.setText(R.string.something_went_wrong)
-        tvMessage.setText(R.string.unable_to_connect_server)
-
-        btnBack.setOnClickListener { dialog.dismiss() }
-
-        val btnRetry = dialog.findViewById<TextView>(R.id.brnCancel)
-        btnRetry.setText(R.string.try_again)
-        btnRetry.setOnClickListener {
-            dialog.dismiss()
-            startActivity(Intent(this, SplashScreenActivityNew::class.java))
-            finish()
-        }
-        dialog.show()
-    }
-
-    // -----------------------------------------------------------
-    // SPANNABLE TERMS TEXT
-    // -----------------------------------------------------------
-
-    private fun buildClickableTermsText(fullText: String, spanText: String): SpannableStringBuilder {
-        val ssb = SpannableStringBuilder(fullText)
-
-        if (fullText.contains(spanText)) {
-            ssb.setSpan(
-                object : ClickableSpan() {
-                    override fun onClick(widget: View) {
-                        val intent = Intent(this@ChooseLoginActivityNew, TermaConditionActivity::class.java)
-                        intent.putExtra("Heading", "Terms")
-                        startActivity(intent)
-                    }
-                },
-                42, 60, 0
-            )
-
-            ssb.setSpan(
-                object : ClickableSpan() {
-                    override fun onClick(widget: View) {
-                        val intent = Intent(this@ChooseLoginActivityNew, TermaConditionActivity::class.java)
-                        intent.putExtra("Heading", "Policy")
-                        startActivity(intent)
-                    }
-                },
-                66, 80, 0
-            )
-
-            val startIndex = fullText.indexOf(spanText)
-            if (startIndex >= 0) {
-                ssb.setSpan(
-                    ForegroundColorSpan(ContextCompat.getColor(this, R.color.colorAccent)),
-                    startIndex, startIndex + spanText.length,
-                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-            }
-        }
-        return ssb
-    }
-
-    // -----------------------------------------------------------
-    // LIFECYCLE
-    // -----------------------------------------------------------
-
-    override fun onResume() {
-        super.onResume()
-        // Country flag is NOT refreshed here intentionally.
-        // The flag set in onCreate() remains unchanged even if the user
-        // changes the country code on LoginMobileActivityNew and comes back.
-    }
-
-    override fun onDestroy() {
-        binding.bannerFlipper.stopFlipping()
-        super.onDestroy()
+    private fun somethingWentWrongDialog() {
+        isDialogShow = false
+        dialogState = ChooseLoginDialogState.TryAgain
     }
 
     companion object {

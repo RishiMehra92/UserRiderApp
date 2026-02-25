@@ -4,22 +4,24 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.content.res.Resources
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
-import com.inride.client.R
 import com.inride.client.Utils.AppKillService
-import com.inride.client.activity.BaseActivity
-import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.common.Preferences
-import com.inride.client.databinding.ActivityLocationPermissionBinding
+import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
+import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 /**
  * New Kotlin version of LocationPermissionActivity (MVVM + Hilt migration).
@@ -29,9 +31,8 @@ import dagger.hilt.android.AndroidEntryPoint
  * Flow: LocationPermissionActivityNew → SplashScreenActivityNew
  */
 @AndroidEntryPoint
-class LocationPermissionActivityNew : BaseActivity() {
+class LocationPermissionActivityNew : ComponentActivity() {
 
-    private lateinit var binding: ActivityLocationPermissionBinding
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationManager: LocationManager
 
@@ -66,12 +67,9 @@ class LocationPermissionActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityLocationPermissionBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         setupLanguage()
         startService(Intent(this, AppKillService::class.java))
-        initViews()
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -81,6 +79,23 @@ class LocationPermissionActivityNew : BaseActivity() {
         if (permissionsToRequest.isEmpty()) {
             // All permissions already granted — go directly to splash
             navigateToSplash()
+            return
+        }
+
+        setContent {
+            InRideTheme {
+                LocationPermissionScreen(
+                    onAllowClick = {
+                        val permsToRequest = findUnGrantedPermissions()
+                        if (permsToRequest.isNotEmpty()) {
+                            permissionLauncher.launch(permsToRequest.toTypedArray())
+                        }
+                    },
+                    onCancelClick = {
+                        goToHomeScreen()
+                    }
+                )
+            }
         }
     }
 
@@ -106,19 +121,6 @@ class LocationPermissionActivityNew : BaseActivity() {
             Preferences.save(this, Preferences.KEY_DEVICE_LANGUAGE, currentDeviceLanguage)
         }
         ChangeLang()
-    }
-
-    private fun initViews() {
-        binding.buttonAllow.setOnClickListener {
-            val permissionsToRequest = findUnGrantedPermissions()
-            if (permissionsToRequest.isNotEmpty()) {
-                permissionLauncher.launch(permissionsToRequest.toTypedArray())
-            }
-        }
-
-        binding.btnCancel.setOnClickListener {
-            goToHomeScreen()
-        }
     }
 
     /**
@@ -147,6 +149,19 @@ class LocationPermissionActivityNew : BaseActivity() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         startActivity(startMain)
+    }
+
+    /**
+     * Language change — matches BaseActivity.ChangeLang() behavior.
+     */
+    @Suppress("DEPRECATION")
+    private fun ChangeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: return
+        val myLocale = Locale(lang)
+        val res = resources
+        val conf: Configuration = res.configuration
+        conf.setLocale(myLocale)
+        res.updateConfiguration(conf, res.displayMetrics)
     }
 
     companion object {

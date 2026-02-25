@@ -1,5 +1,6 @@
 package com.inride.client.adapters;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -28,6 +29,7 @@ import com.inride.client.Models.fetchaddress.SavedAddress;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.common.Preferences;
+import com.inride.client.presentation.savedlocation.SavedLocationActivityNew;
 import com.inride.client.requestModel.RequestDeleteAddress;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -80,15 +82,14 @@ public class SavedLocationListAdapter extends RecyclerView.Adapter<SavedLocation
 
 
     @Override
-    public HomePlaceHolder onCreateViewHolder(ViewGroup parent,
-                                                                     int viewType) {
+    public HomePlaceHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_item_add_place, parent, false);
         HomePlaceHolder vh = new HomePlaceHolder(v);
         return vh;
     }
 
     @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
+    public void onBindViewHolder(@NonNull HomePlaceHolder holder, @SuppressLint("RecyclerView") int position) {
 
         SavedAddress address = searchResults.get(position);
         if(address.getAddr() != null && !address.getAddr().equals("")){
@@ -180,9 +181,9 @@ public class SavedLocationListAdapter extends RecyclerView.Adapter<SavedLocation
 
                             if(response.code() == 200){
                                 com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getId(),"Saved");
-                                ((SavedLocationActivity)context).callFetchAddress();
+                                ((SavedLocationActivityNew)context).callFetchAddress();
                             }else if(response.code()==401||response.code()==101){
-                                ((SavedLocationActivity)context).logoutUser();
+                                ((SavedLocationActivityNew)context).logoutUser();
                             }
                         }catch (Exception e){
                             e.printStackTrace();

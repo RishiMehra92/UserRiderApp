@@ -1,53 +1,47 @@
 package com.inride.client.presentation.account
 
-import android.app.Dialog
+import android.app.AlertDialog
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import android.content.res.Configuration
 import android.os.Bundle
-import android.text.TextUtils
 import android.util.Log
-import android.view.View
-import android.view.Window
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.LinearLayoutManager
-import com.inride.client.presentation.account.changelanguage.ChangeLanguageActivityNew
-import com.inride.client.presentation.account.editaccount.EditAccountActivityNew
-import com.inride.client.presentation.savedlocation.SavedLocationActivityNew
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.HomeUtil
-import com.inride.client.Models.hometab.List
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.AddSavedPlaceActivity
-import com.inride.client.activity.BaseActivity
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.activity.SplashScreenActivity
-import com.inride.client.adapters.AddedPlaceAdapter
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityAccountBinding
+import com.inride.client.presentation.account.changelanguage.ChangeLanguageActivityNew
+import com.inride.client.presentation.account.editaccount.EditAccountActivityNew
 import com.inride.client.presentation.auth.verifyemail.VerifyEmailActivityNew
+import com.inride.client.presentation.savedlocation.SavedLocationActivityNew
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
-import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 /**
- * NEW Kotlin version of AccountActivity (MVVM + Hilt migration).
- * Replaces the old AccountActivity for migrated flow.
- * Old AccountActivity.java is NOT modified or deleted.
- *
- * Flow: HomeActivity → AccountActivityNew
+ * MVVM + Hilt + Compose replacement for AccountActivity.
+ * Old AccountActivity remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class AccountActivityNew : BaseActivity() {
+class AccountActivityNew : ComponentActivity() {
 
     private val viewModel: AccountViewModel by viewModels()
-    private lateinit var binding: ActivityAccountBinding
+
+    // ── Compose State ────────────────────────────────────────
+    private var uiState by mutableStateOf(AccountUiState())
 
     companion object {
         private const val TAG = "AccountNew"
@@ -55,166 +49,122 @@ class AccountActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityAccountBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
-        initViews()
-        setupClickListeners()
+        ChangeLang()
         observeLogoutState()
         observeDeleteAccountState()
         observeProfileState()
+
+        setContent {
+            InRideTheme {
+                AccountScreen(
+                    uiState = uiState,
+                    onBackClick = { finish() },
+                    onEditProfileClick = {
+                        startActivity(Intent(this, EditAccountActivityNew::class.java))
+                        @Suppress("DEPRECATION")
+                        overridePendingTransition(R.anim.right_in, R.anim.right_out)
+                    },
+                    onEmailClick = {
+                        startActivity(Intent(this, VerifyEmailActivityNew::class.java))
+                        @Suppress("DEPRECATION")
+                        overridePendingTransition(R.anim.right_in, R.anim.right_out)
+                    },
+                    onVerifyEmailClick = {
+                        startActivity(Intent(this, VerifyEmailActivityNew::class.java))
+                        @Suppress("DEPRECATION")
+                        overridePendingTransition(R.anim.right_in, R.anim.right_out)
+                    },
+                    onAddFavLocationClick = {
+                        startActivity(Intent(this, AddSavedPlaceActivity::class.java))
+                    },
+                    onManageSavedLocationClick = {
+                        startActivity(Intent(this, SavedLocationActivityNew::class.java))
+                    },
+                    onChangeLanguageClick = {
+                        startActivity(Intent(this, ChangeLanguageActivityNew::class.java))
+                    },
+                    onLogoutClick = {
+                        uiState = uiState.copy(showLogoutDialog = true)
+                    },
+                    onDeleteAccountClick = {
+                        uiState = uiState.copy(showDeleteAccountDialog = true)
+                    },
+                    onLogoutConfirm = {
+                        uiState = uiState.copy(showLogoutDialog = false)
+                        callLogout()
+                    },
+                    onLogoutDismiss = {
+                        uiState = uiState.copy(showLogoutDialog = false)
+                    },
+                    onDeleteAccountConfirm = {
+                        uiState = uiState.copy(showDeleteAccountDialog = false)
+                        callDeleteAccount()
+                    },
+                    onDeleteAccountDismiss = {
+                        uiState = uiState.copy(showDeleteAccountDialog = false)
+                    }
+                )
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
         reloadProfile()
-        setLocalList()
+        refreshUiState()
     }
 
     // ─────────────────────────────────────────────────────────────
-    // VIEW INITIALIZATION
+    // UI STATE REFRESH
     // ─────────────────────────────────────────────────────────────
 
-    private fun initViews() {
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.title_my_profile)
-        binding.toolBar.imgEdit.visibility = View.VISIBLE
-
-        binding.recyclerSavedPlace.layoutManager = LinearLayoutManager(this)
-        binding.txtTextUserMobile.text = Preferences.get(this, Preferences.USER_PHONE)
-
-        setProfileData()
+    /**
+     * Called by AddedPlaceAdapter (Java) to refresh saved locations after changes.
+     */
+    fun setLocalList() {
+        refreshUiState()
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // CLICK LISTENERS
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setupClickListeners() {
-        binding.toolBar.rrBackView.setOnClickListener { finish() }
-
-        binding.llChangeLangugae.setOnClickListener {
-            startActivity(Intent(this, ChangeLanguageActivityNew::class.java))
-        }
-
-        binding.buttonVerify.setOnClickListener {
-            startActivity(Intent(this, VerifyEmailActivityNew::class.java))
-            overridePendingTransition(R.anim.right_in, R.anim.right_out)
-        }
-
-        binding.llAddFavoriteLocation.setOnClickListener {
-            startActivity(Intent(this, AddSavedPlaceActivity::class.java))
-        }
-
-        binding.tvViewAll.setOnClickListener {
-            startActivity(Intent(this, SavedLocationActivityNew::class.java))
-        }
-
-        binding.toolBar.imgEdit.setOnClickListener {
-            startActivity(Intent(this, EditAccountActivityNew::class.java))
-            overridePendingTransition(R.anim.right_in, R.anim.right_out)
-        }
-
-        binding.rrProEdit.setOnClickListener {
-            startActivity(Intent(this, EditAccountActivityNew::class.java))
-            overridePendingTransition(R.anim.right_in, R.anim.right_out)
-        }
-
-        binding.rrEmailView.setOnClickListener {
-            startActivity(Intent(this, VerifyEmailActivityNew::class.java))
-            overridePendingTransition(R.anim.right_in, R.anim.right_out)
-        }
-
-        binding.rrLogout.setOnClickListener { showLogoutDialog() }
-        binding.rrDelete.setOnClickListener { showDeleteAccountDialog() }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // PROFILE DATA (mirrors old setProfileData)
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setProfileData() {
+    private fun refreshUiState() {
+        val userName = Preferences.get(this, Preferences.USER_NAME) ?: ""
+        val userPhone = Preferences.get(this, Preferences.USER_PHONE) ?: ""
+        val userEmail = Preferences.get(this, Preferences.USER_EMAIL) ?: ""
+        val userImage = Preferences.get(this, Preferences.USER_IMAGE) ?: ""
         val emailVerifyStr = Preferences.get(this, Preferences.EmailVerify) ?: ""
-        if (emailVerifyStr.isNotEmpty()) {
-            val emailVerifyStatus = try {
-                emailVerifyStr.toInt()
-            } catch (e: Exception) {
-                0
-            }
-
-            if (emailVerifyStatus == 1) {
-                binding.buttonVerify.visibility = View.GONE
-                binding.imgVerified.visibility = View.VISIBLE
-            } else {
-                binding.buttonVerify.visibility = View.VISIBLE
-                binding.imgVerified.visibility = View.GONE
-            }
-
-            val userName = Preferences.get(this, Preferences.USER_NAME) ?: ""
-            val userEmail = Preferences.get(this, Preferences.USER_EMAIL) ?: ""
-
-            if (userEmail.isNotEmpty()) {
-                binding.etTextEmail.text = userEmail
-            }
-            if (userName.isNotEmpty()) {
-                binding.txtTextUserName.visibility = View.VISIBLE
-                binding.txtTextUserName.text = userName
-            } else {
-                binding.txtTextUserName.visibility = View.GONE
-            }
-        } else {
-            binding.buttonVerify.visibility = View.VISIBLE
-            binding.imgVerified.visibility = View.GONE
+        val emailVerified = try {
+            emailVerifyStr.toInt() == 1
+        } catch (_: Exception) {
+            false
         }
-    }
 
-    // ─────────────────────────────────────────────────────────────
-    // SAVED LOCATIONS (mirrors old setLocalList)
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setLocalList() {
-        val savedLocalList: kotlin.collections.List<List> = Utils.getSavedAddres(this) ?: emptyList()
-
-        if (savedLocalList.isNotEmpty()) {
-            binding.tvViewAll.visibility = if (savedLocalList.size > 2) View.VISIBLE else View.GONE
-            binding.llAddFavoriteLocation.visibility = View.GONE
-            binding.recyclerSavedPlace.visibility = View.VISIBLE
-
-            val savedPlaceAdapter = AddedPlaceAdapter(this, savedLocalList)
-            binding.recyclerSavedPlace.adapter = savedPlaceAdapter
-        } else {
-            binding.tvViewAll.visibility = View.GONE
-            binding.llAddFavoriteLocation.visibility = View.VISIBLE
-            binding.recyclerSavedPlace.visibility = View.GONE
+        // Saved locations
+        val savedLocalList = Utils.getSavedAddres(this) ?: emptyList()
+        val savedItems = savedLocalList.map { item ->
+            SavedLocationItem(
+                addressName = item.addressName ?: "",
+                addressDescription = item.addressDes ?: ""
+            )
         }
+
+        uiState = uiState.copy(
+            userName = userName,
+            userPhone = userPhone,
+            userEmail = userEmail,
+            userImageUrl = userImage,
+            isEmailVerified = emailVerified,
+            savedLocations = savedItems
+        )
     }
 
     // ─────────────────────────────────────────────────────────────
     // LOGOUT (mirrors old dialoLogout + logoutAsync)
     // ─────────────────────────────────────────────────────────────
 
-    private fun showLogoutDialog() {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_logout)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-
-        dialog.findViewById<TextView>(R.id.btnBack).setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.findViewById<TextView>(R.id.brnCancel).setOnClickListener {
-            dialog.dismiss()
-            callLogout()
-        }
-
-        dialog.show()
-    }
-
     private fun callLogout() {
         if (!MyApplication.getInstance().isOnline) return
 
-        binding.pdLoading.visibility = View.VISIBLE
+        uiState = uiState.copy(isLoading = true)
         Utils.hideKeyboard(this)
 
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
@@ -239,7 +189,7 @@ class AccountActivityNew : BaseActivity() {
                 }
 
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     val response = result.data
 
                     when {
@@ -262,14 +212,14 @@ class AccountActivityNew : BaseActivity() {
                         }
 
                         response.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                            somethingWentWrongDialog()
+                            showSomethingWentWrongDialog()
                         }
                     }
                 }
 
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
-                    somethingWentWrongDialog()
+                    uiState = uiState.copy(isLoading = false)
+                    showSomethingWentWrongDialog()
                 }
             }
         }
@@ -279,29 +229,10 @@ class AccountActivityNew : BaseActivity() {
     // DELETE ACCOUNT (mirrors old dialogDeleteAccount + DeleteUserAccount)
     // ─────────────────────────────────────────────────────────────
 
-    private fun showDeleteAccountDialog() {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_account_delete)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-
-        dialog.findViewById<TextView>(R.id.btnBack).setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.findViewById<TextView>(R.id.brnCancel).setOnClickListener {
-            dialog.dismiss()
-            callDeleteAccount()
-        }
-
-        dialog.show()
-    }
-
     private fun callDeleteAccount() {
         if (!MyApplication.getInstance().isOnline) return
 
-        binding.pdLoading.visibility = View.VISIBLE
+        uiState = uiState.copy(isLoading = true)
 
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         val params = HashMap<String, String>().apply {
@@ -324,7 +255,7 @@ class AccountActivityNew : BaseActivity() {
                 }
 
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     val response = result.data
 
                     when {
@@ -349,7 +280,7 @@ class AccountActivityNew : BaseActivity() {
                 }
 
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(
                         this,
                         getString(R.string.we_are_unable_to_process_your_request),
@@ -388,9 +319,7 @@ class AccountActivityNew : BaseActivity() {
                 }
 
                 is BaseResult.Error -> {
-                    if (!isDialodShow) {
-                        somethingWentWrongDialog()
-                    }
+                    showSomethingWentWrongDialog()
                 }
             }
         }
@@ -406,25 +335,14 @@ class AccountActivityNew : BaseActivity() {
                     val emailVerificationStatus = profile.emailVerificationStatus ?: 0
                     val userImage = profile.userImage ?: ""
 
-                    if (userImage.isNotEmpty()) {
-                        Picasso.get()
-                            .load(userImage)
-                            .error(R.drawable.ic_driver)
-                            .placeholder(R.drawable.ic_driver)
-                            .into(binding.navImageProfile)
-                    } else {
-                        binding.navImageProfile.setImageDrawable(
-                            ContextCompat.getDrawable(this, R.drawable.ic_driver)
-                        )
-                    }
-
                     Preferences.save(this, Preferences.USER_IMAGE, userImage)
                     Preferences.save(this, Preferences.USER_NAME, userName)
                     Preferences.save(this, Preferences.USER_EMAIL, email)
                     Preferences.save(this, Preferences.USER_PHONE, phoneNo)
                     Preferences.save(this, Preferences.EmailVerify, emailVerificationStatus.toString())
 
-                    setProfileData()
+                    // Refresh compose state from updated preferences
+                    refreshUiState()
                 }
 
                 profile.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -433,16 +351,12 @@ class AccountActivityNew : BaseActivity() {
                 }
 
                 profile.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                    if (!isDialodShow) {
-                        somethingWentWrongDialog()
-                    }
+                    showSomethingWentWrongDialog()
                 }
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            if (!isDialodShow) {
-                somethingWentWrongDialog()
-            }
+            showSomethingWentWrongDialog()
         }
     }
 
@@ -459,10 +373,38 @@ class AccountActivityNew : BaseActivity() {
                 }
                 startActivity(intent)
                 finish()
+                @Suppress("DEPRECATION")
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // DIALOGS
+    // ─────────────────────────────────────────────────────────────
+
+    private fun showSomethingWentWrongDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.something_went_wrong))
+            .setMessage(getString(R.string.please_check_your_internet_connection_and_try_again))
+            .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+            .setCancelable(false)
+            .show()
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // LANGUAGE (replaces BaseActivity.ChangeLang())
+    // ─────────────────────────────────────────────────────────────
+
+    @Suppress("DEPRECATION")
+    private fun ChangeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: return
+        val myLocale = Locale(lang)
+        val res = resources
+        val conf: Configuration = res.configuration
+        conf.setLocale(myLocale)
+        res.updateConfiguration(conf, res.displayMetrics)
     }
 }

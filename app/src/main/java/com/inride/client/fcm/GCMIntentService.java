@@ -59,6 +59,7 @@ import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
+import com.inride.client.presentation.notification.NotificationCenterActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -436,7 +437,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				}else if (PushFlags.RECEIVED_MOENY.getOrdinal() == flag){
 					notificationIntent = new Intent(context, WalletBalanceActivity.class);
 				}else if (PushFlags.Nitifi.getOrdinal() == flag){
-					notificationIntent = new Intent(context, NotificationCenterActivity.class);
+					notificationIntent = new Intent(context, NotificationCenterActivityNew.class);
 				}else {
 					notificationIntent = new Intent(context, SplashScreenActivity.class);
 				}

@@ -50,8 +50,7 @@ import java.util.List;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.R;
-import com.inride.client.RideHistory.RideTransactionsActivity;
-import com.inride.client.Utils.DateOperations;
+ import com.inride.client.Utils.DateOperations;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 
@@ -59,6 +58,7 @@ import com.inride.client.activity.BaseActivity;
 import com.inride.client.activity.HomeActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.mydialog.BottomSheetNoRegionDialog;
+import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
 import com.inride.client.responseModel.finddriver.FareStructure;
 import com.inride.client.responseModel.finddriver.FindADriverResponse;
 import com.inride.client.responseModel.finddriver.Region;
@@ -475,7 +475,7 @@ public class ScheduleConfirmRequestActivity extends BaseActivity implements OnMa
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent in = new Intent(ScheduleConfirmRequestActivity.this, RideTransactionsActivity.class);
+                Intent in = new Intent(ScheduleConfirmRequestActivity.this, RideTransactionsActivityNew.class);
                 in.putExtra("Type", "2");
                 startActivity(in);
                 finish();

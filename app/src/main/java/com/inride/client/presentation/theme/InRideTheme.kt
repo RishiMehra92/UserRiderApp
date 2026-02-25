@@ -1,0 +1,109 @@
+package com.inride.client.presentation.theme
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.inride.client.R
+
+// ─── App Colors ─────────────────────────────────────────────────
+object InRideColors {
+    val DarkBlue = Color(0xFF1E2046)
+    val BlueNew = Color(0xFF1E2046)
+    val White = Color(0xFFFFFFFF)
+    val Black = Color(0xFF2F313E)
+    val GreyIcon = Color(0xFF595968)
+    val GreyLight = Color(0xFFF2F2F2)
+    val Green = Color(0xFF32BB78)
+    val Red = Color(0xFFC91D2B)
+    val RedNew = Color(0xFFE00000)
+    val Pink = Color(0xFFFD15B3)
+    val LightPink = Color(0xFFFDF0F6)
+    val GreyText = Color(0xFF595968)
+    val GreyButton = Color(0xFFF2F4F6)
+    val Transparent = Color.Transparent
+}
+
+// ─── Font Family ────────────────────────────────────────────────
+val PoppinsFamily = FontFamily(
+    Font(R.font.poppins_regular, FontWeight.Normal),
+    Font(R.font.poppins_medium, FontWeight.Medium),
+    Font(R.font.poppins_bold, FontWeight.Bold),
+    Font(R.font.poppins_semibold, FontWeight.SemiBold)
+)
+
+// ─── Typography ─────────────────────────────────────────────────
+val InRideTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp
+    ),
+    titleLarge = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 18.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 16.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp
+    ),
+    labelLarge = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 14.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = PoppinsFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp
+    )
+)
+
+// ─── Color Scheme ───────────────────────────────────────────────
+private val InRideLightColorScheme = lightColorScheme(
+    primary = InRideColors.DarkBlue,
+    onPrimary = InRideColors.White,
+    secondary = InRideColors.Pink,
+    onSecondary = InRideColors.White,
+    background = InRideColors.White,
+    onBackground = InRideColors.Black,
+    surface = InRideColors.White,
+    onSurface = InRideColors.Black,
+    error = InRideColors.RedNew,
+    onError = InRideColors.White,
+    surfaceVariant = InRideColors.GreyLight,
+    onSurfaceVariant = InRideColors.GreyIcon
+)
+
+// ─── Theme Composable ───────────────────────────────────────────
+@Composable
+fun InRideTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = InRideLightColorScheme,
+        typography = InRideTypography,
+        content = content
+    )
+}

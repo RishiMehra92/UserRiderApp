@@ -1,39 +1,45 @@
 package com.inride.client.presentation.auth.verifyemail
 
 import android.os.Bundle
-import android.text.Editable
+import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
-import android.text.TextWatcher
 import android.util.Log
 import android.util.Patterns
-import android.view.View
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.LocaleHelper
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityVerifyEmailBinding
+import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 /**
- * NEW Kotlin version of VerifyEmailActivity (MVVM + Hilt migration).
+ * NEW Compose version of VerifyEmailActivity (MVVM + Hilt + Compose).
  * Replaces the old VerifyEmailActivity for migrated flow.
  * Old VerifyEmailActivity.java is NOT modified or deleted.
  *
  * Flow: AccountActivity → VerifyEmailActivityNew
  */
 @AndroidEntryPoint
-class VerifyEmailActivityNew : BaseActivity() {
+class VerifyEmailActivityNew : ComponentActivity() {
 
     private val viewModel: VerifyEmailViewModel by viewModels()
-    private lateinit var binding: ActivityVerifyEmailBinding
+
+    private var uiState by mutableStateOf(VerifyEmailUiState())
 
     private var currentMail = ""
+    private var pendingSendType = "0"
+    private val handler = Handler(Looper.getMainLooper())
 
     companion object {
         private const val TAG = "VerifyEmailNew"
@@ -42,150 +48,155 @@ class VerifyEmailActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityVerifyEmailBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
-        initViews()
-        setupClickListeners()
-        setupTextWatcher()
+        ChangeLang()
+        initState()
         observeVerifyEmailState()
+
+        setContent {
+            InRideTheme {
+                VerifyEmailScreen(
+                    uiState = uiState,
+                    onBackClick = {
+                        Utils.hideKeyboard(this)
+                        onBackPressedDispatcher.onBackPressed()
+                    },
+                    onEmailChanged = { newValue -> onEmailChanged(newValue) },
+                    onClearEmail = {
+                        uiState = uiState.copy(email = "")
+                        onEmailChanged("")
+                    },
+                    onVerifyClick = { onVerifyClicked() },
+                    onSendAgainClick = { onSendAgainClicked() }
+                )
+            }
+        }
     }
 
     // ─────────────────────────────────────────────────────────────
-    // VIEW INITIALIZATION
+    // STATE INITIALIZATION
     // ─────────────────────────────────────────────────────────────
 
-    private fun initViews() {
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.your_email)
-
+    private fun initState() {
         val userEmail = Preferences.get(this, Preferences.USER_EMAIL) ?: ""
-        if (userEmail.isNotEmpty()) {
-            binding.etEmail.setText(userEmail)
-            currentMail = userEmail
+        currentMail = userEmail
 
+        if (userEmail.isNotEmpty()) {
             val emailVerifyStatus = try {
                 Preferences.get(this, Preferences.EmailVerify)?.toIntOrNull() ?: 0
-            } catch (e: Exception) {
-                0
-            }
+            } catch (e: Exception) { 0 }
 
             if (emailVerifyStatus == 1) {
-                binding.tvWeSent.visibility = View.GONE
-                binding.llVerifiedMailView.visibility = View.VISIBLE
+                uiState = uiState.copy(
+                    email = userEmail,
+                    showVerifiedBadge = true,
+                    showMessage = false,
+                    showVerifyButton = false
+                )
             } else {
-                binding.tvWeSent.visibility = View.VISIBLE
-                binding.llVerifiedMailView.visibility = View.GONE
-            }
-        }
-
-        binding.etEmail.requestFocus()
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // CLICK LISTENERS
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setupClickListeners() {
-        binding.toolBar.rrBackView.setOnClickListener {
-            Utils.hideKeyboard(this)
-            onBackPressed()
-        }
-
-        binding.imgCross.setOnClickListener {
-            binding.etEmail.setText("")
-        }
-
-        binding.llVerifiedMailView.setOnClickListener {
-            // No-op (mirrors old commented-out code)
-        }
-
-        binding.btnVerify.setOnClickListener {
-            val mailId = binding.etEmail.text.toString()
-            if (isValidEmail(mailId)) {
-                sendVerifyEmail(mailId, "0")
-                binding.relEmail.background = ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color)
-            } else {
-                binding.tvWeSent.setText(R.string.please_enter_valid_email_id)
-                binding.tvdontReceived.visibility = View.GONE
-                binding.tcSendAgain.visibility = View.GONE
-                binding.relEmail.background = ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color_red)
-            }
-        }
-
-        binding.tcSendAgain.setOnClickListener {
-            val mailId = binding.etEmail.text.toString()
-            if (isValidEmail(mailId)) {
-                sendVerifyEmail(mailId, "1")
-                binding.relEmail.background = ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color)
-            } else {
-                binding.tvWeSent.setText(R.string.please_enter_valid_email_id)
-                binding.tvdontReceived.visibility = View.GONE
-                binding.tcSendAgain.visibility = View.GONE
-                binding.relEmail.background = ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color_red)
+                uiState = uiState.copy(
+                    email = userEmail,
+                    showVerifiedBadge = false,
+                    showMessage = true,
+                    messageText = getString(R.string.verify_email_message),
+                    showVerifyButton = true
+                )
             }
         }
     }
 
     // ─────────────────────────────────────────────────────────────
-    // TEXT WATCHER (mirrors old code exactly)
+    // EMAIL TEXT CHANGE LOGIC (mirrors old TextWatcher)
     // ─────────────────────────────────────────────────────────────
 
-    private fun setupTextWatcher() {
-        binding.etEmail.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+    private fun onEmailChanged(newValue: String) {
+        val email = newValue.take(50) // maxLength 50
 
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
-                if (currentMail == s.toString()) {
-                    val emailVerifyStatus = try {
-                        Preferences.get(this@VerifyEmailActivityNew, Preferences.EmailVerify)?.toIntOrNull() ?: 0
-                    } catch (e: Exception) {
-                        0
-                    }
+        if (email == currentMail) {
+            val emailVerifyStatus = try {
+                Preferences.get(this, Preferences.EmailVerify)?.toIntOrNull() ?: 0
+            } catch (e: Exception) { 0 }
 
-                    if (emailVerifyStatus == 1) {
-                        binding.llVerifiedMailView.visibility = View.VISIBLE
-                        binding.btnVerify.visibility = View.GONE
-                        binding.tvWeSent.visibility = View.GONE
-                    } else {
-                        binding.llVerifiedMailView.visibility = View.GONE
-                        binding.btnVerify.visibility = View.GONE
-                    }
-                } else {
-                    if (isValidEmail(s.toString())) {
-                        binding.llVerifiedMailView.visibility = View.GONE
-                        binding.btnVerify.visibility = View.VISIBLE
-                        binding.tvWeSent.setText(R.string.verify_email_message)
-                        binding.tvWeSent.visibility = View.VISIBLE
-                        binding.tvdontReceived.visibility = View.GONE
-                        binding.tcSendAgain.visibility = View.GONE
-                        binding.relEmail.background = ContextCompat.getDrawable(
-                            this@VerifyEmailActivityNew, R.drawable.bg_edittext_border_color
-                        )
-                    } else {
-                        binding.llVerifiedMailView.visibility = View.GONE
-                        binding.btnVerify.visibility = View.GONE
-                        binding.tvWeSent.setText(R.string.please_enter_valid_email_id)
-                        binding.tvWeSent.visibility = View.VISIBLE
-                        binding.tvdontReceived.visibility = View.GONE
-                        binding.tcSendAgain.visibility = View.GONE
-                        binding.relEmail.background = ContextCompat.getDrawable(
-                            this@VerifyEmailActivityNew, R.drawable.bg_edittext_border_color_red
-                        )
-                    }
-                }
-            }
-
-            override fun afterTextChanged(s: Editable) {
-                binding.imgCross.visibility = if (s.toString().isEmpty()) View.GONE else View.VISIBLE
-            }
-        })
-
-        binding.etEmail.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                binding.relEmail.background = ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color)
+            if (emailVerifyStatus == 1) {
+                uiState = uiState.copy(
+                    email = email,
+                    showVerifiedBadge = true,
+                    showVerifyButton = false,
+                    showMessage = false,
+                    isError = false,
+                    showDidntReceive = false,
+                    showSendAgain = false
+                )
             } else {
-                binding.relEmail.background = ContextCompat.getDrawable(this, R.drawable.bg_menu_item_color_f7_r)
+                uiState = uiState.copy(
+                    email = email,
+                    showVerifiedBadge = false,
+                    showVerifyButton = false,
+                    isError = false,
+                    showDidntReceive = false,
+                    showSendAgain = false
+                )
             }
+        } else {
+            if (isValidEmail(email)) {
+                uiState = uiState.copy(
+                    email = email,
+                    showVerifiedBadge = false,
+                    showVerifyButton = true,
+                    showMessage = true,
+                    messageText = getString(R.string.verify_email_message),
+                    isError = false,
+                    showDidntReceive = false,
+                    showSendAgain = false
+                )
+            } else {
+                uiState = uiState.copy(
+                    email = email,
+                    showVerifiedBadge = false,
+                    showVerifyButton = false,
+                    showMessage = true,
+                    messageText = getString(R.string.please_enter_valid_email_id),
+                    isError = false,
+                    showDidntReceive = false,
+                    showSendAgain = false
+                )
+            }
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // VERIFY / SEND AGAIN
+    // ─────────────────────────────────────────────────────────────
+
+    private fun onVerifyClicked() {
+        val mailId = uiState.email
+        if (isValidEmail(mailId)) {
+            sendVerifyEmail(mailId, "0")
+            uiState = uiState.copy(isError = false)
+        } else {
+            uiState = uiState.copy(
+                showMessage = true,
+                messageText = getString(R.string.please_enter_valid_email_id),
+                showDidntReceive = false,
+                showSendAgain = false,
+                isError = true
+            )
+        }
+    }
+
+    private fun onSendAgainClicked() {
+        val mailId = uiState.email
+        if (isValidEmail(mailId)) {
+            sendVerifyEmail(mailId, "1")
+            uiState = uiState.copy(isError = false)
+        } else {
+            uiState = uiState.copy(
+                showMessage = true,
+                messageText = getString(R.string.please_enter_valid_email_id),
+                showDidntReceive = false,
+                showSendAgain = false,
+                isError = true
+            )
         }
     }
 
@@ -193,13 +204,11 @@ class VerifyEmailActivityNew : BaseActivity() {
     // API CALL VIA VIEWMODEL
     // ─────────────────────────────────────────────────────────────
 
-    private var pendingSendType = "0"
-
     private fun sendVerifyEmail(email: String, type: String) {
         if (!MyApplication.getInstance().isOnline) return
 
         pendingSendType = type
-        binding.pdLoading.visibility = View.VISIBLE
+        uiState = uiState.copy(isLoading = true)
         Utils.hideKeyboard(this)
 
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
@@ -216,33 +225,30 @@ class VerifyEmailActivityNew : BaseActivity() {
                 }
 
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
 
                     val response = result.data
                     Log.i(TAG, "Verify response: flag=${response.flag}, message=${response.message}")
 
-                    binding.tvWeSent.setText(R.string.verify_email_message_success)
-                    binding.tvWeSent.visibility = View.VISIBLE
-                    binding.llVerifiedMailView.visibility = View.GONE
-                    binding.btnVerify.visibility = View.GONE
                     Preferences.save(this, Preferences.EmailVerify, "0")
 
-                    binding.tvdontReceived.visibility = View.VISIBLE
-                    binding.tcSendAgain.visibility = View.VISIBLE
+                    uiState = uiState.copy(
+                        showMessage = true,
+                        messageText = getString(R.string.verify_email_message_success),
+                        showVerifiedBadge = false,
+                        showVerifyButton = false,
+                        showDidntReceive = true,
+                        showSendAgain = true
+                    )
 
                     // Show "A new email sent" toast for resend
                     if (pendingSendType == "1") {
-                        if (binding.llNoRegionFound.visibility != View.VISIBLE) {
-                            binding.llNoRegionFound.visibility = View.VISIBLE
-                            binding.llNoRegionFound.postDelayed({
-                                binding.llNoRegionFound.visibility = View.GONE
-                            }, 3000)
-                        }
+                        showNewEmailSentToast()
                     }
                 }
 
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(
                         this,
                         getString(R.string.we_are_unable_to_process_your_request),
@@ -254,10 +260,32 @@ class VerifyEmailActivityNew : BaseActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
+    // TOAST SNACKBAR ("A new email sent")
+    // ─────────────────────────────────────────────────────────────
+
+    private fun showNewEmailSentToast() {
+        if (uiState.showNewEmailSentToast) return
+        uiState = uiState.copy(showNewEmailSentToast = true)
+        handler.postDelayed({
+            uiState = uiState.copy(showNewEmailSentToast = false)
+        }, 3000)
+    }
+
+    // ─────────────────────────────────────────────────────────────
     // UTILITY
     // ─────────────────────────────────────────────────────────────
 
     private fun isValidEmail(target: CharSequence): Boolean {
         return !TextUtils.isEmpty(target) && Patterns.EMAIL_ADDRESS.matcher(target).matches()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun ChangeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

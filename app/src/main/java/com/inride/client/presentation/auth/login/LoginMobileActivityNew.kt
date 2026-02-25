@@ -6,84 +6,67 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.PackageManager
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.drawable.BitmapDrawable
 import android.location.LocationManager
 import android.os.Bundle
-import android.telephony.PhoneNumberFormattingTextWatcher
-import android.text.Editable
+import android.telephony.TelephonyManager
 import android.text.TextUtils
 import android.util.Base64
 import android.util.Log
-import android.view.View
-import android.widget.EditText
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
-import com.airbnb.lottie.LottieAnimationView
 import com.google.android.gms.common.api.GoogleApiClient
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.LocationSettingsStatusCodes
-import com.inride.client.HomeUtil
-import com.inride.client.Models.IPCountryCheckModel
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
-import com.inride.client.databinding.ActivityLogin2Binding
 import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
-import com.inride.client.presentation.auth.otp.OTPConfirmScreenNew
 import com.inride.client.activity.SelectCountryActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.location.SingleShotLocationProvider
-import com.inride.client.picker.Country
 import com.inride.client.core.util.CountryPickerHelper
-import com.inride.client.picker.OnCountryPickerListener
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
+import com.inride.client.location.SingleShotLocationProvider
+import com.inride.client.presentation.auth.otp.OTPConfirmScreenNew
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.ByteArrayOutputStream
 
 /**
- * NEW Kotlin version of LoginMobileActivity (MVVM + Hilt migration).
+ * Compose version of LoginMobileActivity (MVVM + Hilt + Compose).
  * Replaces the old LoginMobileActivity for migrated flow.
  * Old LoginMobileActivity is NOT modified or deleted.
  *
  * Flow: ChooseLoginActivityNew → LoginMobileActivityNew → OTPConfirmScreenNew
  */
 @AndroidEntryPoint
-class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
+class LoginMobileActivityNew : ComponentActivity() {
 
     private val viewModel: LoginMobileViewModel by viewModels()
-    private lateinit var binding: ActivityLogin2Binding
     private lateinit var locationManager: LocationManager
 
     private val permissionsRejected = mutableListOf<String>()
     private var fromScreen: String? = null
 
+    // ── Compose State ────────────────────────────────────────
+    private var uiState by mutableStateOf(LoginMobileUiState())
+
     companion object {
         private const val TAG = "LoginMobileNew"
         private const val REQUEST_LOCATION_SETTINGS = 101
-
-        /** Preference key to track if user manually picked a country code on this screen */
         private const val PREF_USER_PICKED_COUNTRY = "user_picked_country_code"
     }
 
-    /**
-     * Modern permission launcher for location permissions.
-     */
+    // ── Permission Launcher ──────────────────────────────────
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -100,176 +83,243 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
         }
     }
 
-    /**
-     * Country picker launcher — custom implementation that also saves the user's
-     * manual selection to preferences so it persists across back/forward navigation.
-     */
+    // ── Country Picker Launcher ──────────────────────────────
     private val countryPickerLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.data != null) {
             val returnValue = result.data?.getStringExtra("countryCode")
             val flag = result.data?.getIntExtra("flag", 0) ?: 0
-            if (flag != 0) binding.ivFlag.setImageResource(flag)
+
+            val newCountryState = uiState.countryState.copy(
+                flagResId = if (flag != 0) flag else uiState.countryState.flagResId,
+                flagBitmap = null, // reset bitmap when using resource
+                dialCode = returnValue ?: uiState.countryState.dialCode
+            )
+            uiState = uiState.copy(countryState = newCountryState)
+
             if (returnValue != null) {
-                binding.tvCountryCode.text = returnValue
-                // Mark that user manually picked a country — persist across navigation
                 Preferences.save(this, PREF_USER_PICKED_COUNTRY, "true")
                 Preferences.save(this, Preferences.COUNTRY_CODE, returnValue)
-                // Save flag bitmap to preferences
-                try {
-                    val bm = (binding.ivFlag.drawable as android.graphics.drawable.BitmapDrawable).bitmap
-                    val baos = java.io.ByteArrayOutputStream()
-                    bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, baos)
-                    val imgFlag = Base64.encodeToString(baos.toByteArray(), Base64.DEFAULT)
-                    Preferences.save(this, Preferences.COUNTRY_FLAG, imgFlag)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
             }
         }
     }
+
+    // ── Pending navigation data ──────────────────────────────
+    private var pendingPhoneNumber = ""
+    private var pendingCountryCode = ""
+    private var pendingPhoneNumberOnly = ""
+    private var pendingMobNumber = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityLogin2Binding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         MyApplication.getInstance().setmActivity(this)
-
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
-        initViews()
-        setupClickListeners()
-        setupPhoneNumberWatcher()
-        setupCountryFlag()
+        initState()
         observeOtpState()
+        setupCountryFlag()
         requestLocationPermissions()
         fetchCurrentLatLong()
+
+        setContent {
+            InRideTheme {
+                LoginMobileScreen(
+                    uiState = uiState,
+                    onBackClick = { onBackPressedDispatcher.onBackPressed() },
+                    onPhoneChange = { newValue -> onPhoneChanged(newValue) },
+                    onClearPhone = {
+                        uiState = uiState.copy(phoneNumber = "", isError = false)
+                    },
+                    onCountryCodeClick = {
+                        val intent = Intent(this, SelectCountryActivity::class.java)
+                        countryPickerLauncher.launch(intent)
+                    },
+                    onContinueClick = { onLoginButtonClicked() }
+                )
+            }
+        }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // VIEW INITIALIZATION
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
+    // STATE INITIALIZATION
+    // ─────────────────────────────────────────────────────────
 
-    private fun initViews() {
-        binding.editTextPhoneNumberNew.requestFocus()
-
+    private fun initState() {
         // Restore saved phone number
-        val savedMobile = Preferences.get(this, Preferences.USER_MOBILE)
-        if (!savedMobile.isNullOrEmpty()) {
-            binding.editTextPhoneNumberNew.setText(savedMobile)
-            binding.editTextPhoneNumberNew.setSelection(binding.editTextPhoneNumberNew.text.length)
-        }
+        val savedMobile = Preferences.get(this, Preferences.USER_MOBILE) ?: ""
 
         // Setup toolbar title based on intent
         fromScreen = intent?.getStringExtra("From")
+        val title: String
+        val smsText: String
+        val phone: String
+
         when {
             fromScreen.equals(getString(R.string.send_credits), ignoreCase = true) -> {
-                binding.toolBar.tvToolbarTitle.text = fromScreen
-                binding.tvWeWillSendSms.text = ""
-                binding.editTextPhoneNumberNew.setText("")
+                title = fromScreen ?: ""
+                smsText = ""
+                phone = ""
             }
             fromScreen.equals(getString(R.string.request_credits), ignoreCase = true) -> {
-                binding.toolBar.tvToolbarTitle.text = fromScreen
-                binding.tvWeWillSendSms.text = ""
-                binding.editTextPhoneNumberNew.setText("")
+                title = fromScreen ?: ""
+                smsText = ""
+                phone = ""
             }
-            else -> binding.toolBar.tvToolbarTitle.text = getString(R.string.enter_your_number)
+            else -> {
+                title = getString(R.string.enter_your_number)
+                smsText = getString(R.string.we_will_send_an_sms_code_to_verify_your_number)
+                phone = savedMobile
+            }
         }
+
+        uiState = LoginMobileUiState(
+            toolbarTitle = title,
+            phoneNumber = phone,
+            smsSubtitle = smsText
+        )
     }
 
-    private fun setupClickListeners() {
-        binding.toolBar.rrBackView.setOnClickListener { onBackPressed() }
-
-        binding.ivCancel.setOnClickListener {
-            binding.editTextPhoneNumberNew.text.clear()
-            binding.ivCancel.visibility = View.GONE
-        }
-
-        binding.rlCountryCode.setOnClickListener {
-            CountryPickerHelper.launchCountryPicker(this, countryPickerLauncher)
-        }
-
-        binding.btnPhoneLogin.setOnClickListener { onLoginButtonClicked() }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // COUNTRY FLAG SETUP
-    // If user previously picked a country manually, restore that.
-    // Otherwise show region-based country code (SIM/network/locale).
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
+    // COUNTRY FLAG SETUP (inline, no View references)
+    // ─────────────────────────────────────────────────────────
 
     private fun setupCountryFlag() {
         val userPicked = Preferences.get(this, PREF_USER_PICKED_COUNTRY)
         if (userPicked == "true") {
-            // User manually selected a country — restore from saved preferences
-            CountryPickerHelper.setupCountryFlag(this, binding.ivFlag, binding.tvCountryCode)
+            // User manually selected — restore from saved preferences
+            val savedFlag = Preferences.get(this, Preferences.COUNTRY_FLAG)
+            val savedCode = Preferences.get(this, Preferences.COUNTRY_CODE) ?: "+966"
+            if (!savedFlag.isNullOrEmpty()) {
+                try {
+                    val imageBytes = Base64.decode(savedFlag.toByteArray(), Base64.DEFAULT)
+                    val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+                    uiState = uiState.copy(
+                        countryState = CountryState(
+                            flagBitmap = bitmap,
+                            dialCode = savedCode
+                        )
+                    )
+                    return
+                } catch (_: Exception) { }
+            }
+            uiState = uiState.copy(
+                countryState = CountryState(
+                    flagResId = com.mukesh.countrypicker.R.drawable.flag_sa,
+                    dialCode = savedCode
+                )
+            )
         } else {
-            // No manual selection — show region-based country code
-            CountryPickerHelper.setupCountryFlagFromRegion(this, binding.ivFlag, binding.tvCountryCode)
+            // No manual selection — detect from region
+            setupCountryFlagFromRegion()
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // PHONE NUMBER FORMATTING WATCHER (mirrors old code exactly)
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setupPhoneNumberWatcher() {
-        binding.editTextPhoneNumberNew.addTextChangedListener(object : PhoneNumberFormattingTextWatcher() {
-            private var backspacingFlag = false
-            private var editedFlag = false
-            private var cursorComplement = 0
-
-            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {
-                cursorComplement = s.length - binding.editTextPhoneNumberNew.selectionStart
-                backspacingFlag = count > after
+    private fun setupCountryFlagFromRegion() {
+        val regionIso = getDeviceRegionIso()
+        if (!regionIso.isNullOrEmpty()) {
+            val countries = com.mukesh.countrypicker.Country.getAllCountries()
+            val matched = countries?.firstOrNull { it.code.equals(regionIso, ignoreCase = true) }
+            if (matched != null) {
+                uiState = uiState.copy(
+                    countryState = CountryState(
+                        flagResId = matched.flag,
+                        dialCode = matched.dialCode
+                    )
+                )
+                Log.d(TAG, "Region detected: ${matched.name} (${matched.dialCode})")
+                return
             }
+        }
 
-            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
-
-            override fun afterTextChanged(s: Editable) {
-                val phone = s.toString().replace("[^\\d]".toRegex(), "")
-
-                if (!editedFlag) {
-                    when {
-                        phone.length >= 6 && !backspacingFlag -> {
-                            editedFlag = true
-                            val ans = "(${phone.substring(0, 3)}) ${phone.substring(3, 6)}-${phone.substring(6)}"
-                            binding.editTextPhoneNumberNew.setText(ans)
-                            binding.editTextPhoneNumberNew.setSelection(binding.editTextPhoneNumberNew.text.length - cursorComplement)
-                        }
-                        phone.length >= 3 && !backspacingFlag -> {
-                            editedFlag = true
-                            val ans = "(${phone.substring(0, 3)}) ${phone.substring(3)}"
-                            binding.editTextPhoneNumberNew.setText(ans)
-                            binding.editTextPhoneNumberNew.setSelection(binding.editTextPhoneNumberNew.text.length - cursorComplement)
-                        }
-                    }
-                } else {
-                    editedFlag = false
-                }
-
-                if (s.length > 1) {
-                    binding.tvError.visibility = View.GONE
-                    binding.rlPhone.background = ContextCompat.getDrawable(this@LoginMobileActivityNew, R.drawable.bg_edittext_border_color)
-                }
-
-                binding.ivCancel.visibility = if (s.isNotEmpty()) View.VISIBLE else View.GONE
-            }
-        })
+        // Fallback: Saudi Arabia, then try IP detection
+        uiState = uiState.copy(
+            countryState = CountryState(
+                flagResId = com.mukesh.countrypicker.R.drawable.flag_sa,
+                dialCode = "+966"
+            )
+        )
+        checkCountryViaIp()
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // LOGIN BUTTON / VALIDATION (mirrors old code exactly)
-    // ─────────────────────────────────────────────────────────────
+    private fun getDeviceRegionIso(): String? {
+        try {
+            val tm = getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
+            val simIso = tm?.simCountryIso
+            if (!simIso.isNullOrEmpty()) return simIso.uppercase()
+            val networkIso = tm?.networkCountryIso
+            if (!networkIso.isNullOrEmpty()) return networkIso.uppercase()
+        } catch (_: Exception) { }
+
+        val localeIso = resources.configuration.locales[0].country
+        return if (!localeIso.isNullOrEmpty()) localeIso.uppercase() else null
+    }
+
+    private fun checkCountryViaIp() {
+        if (!MyApplication.getInstance().isOnline) return
+        try {
+            val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
+                .create(com.inride.client.retrofit.ApiInterface::class.java)
+            val resultCall = apiInterface.getCountry("http://ip-api.com/json")
+            resultCall.enqueue(object : retrofit2.Callback<com.inride.client.Models.IPCountryCheckModel> {
+                override fun onResponse(
+                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
+                    response: retrofit2.Response<com.inride.client.Models.IPCountryCheckModel>
+                ) {
+                    if (response.body()?.status == "success") {
+                        val countries = com.mukesh.countrypicker.Country.getAllCountries()
+                        countries?.forEach { country ->
+                            if (country.name.equals(response.body()!!.country, ignoreCase = true)) {
+                                uiState = uiState.copy(
+                                    countryState = CountryState(
+                                        flagResId = country.flag,
+                                        dialCode = country.dialCode
+                                    )
+                                )
+                                return
+                            }
+                        }
+                    }
+                }
+
+                override fun onFailure(
+                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
+                    t: Throwable
+                ) {
+                    Log.d(TAG, "IP country detection failed: ${t.message}")
+                }
+            })
+        } catch (_: Exception) { }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // PHONE NUMBER HANDLING
+    // ─────────────────────────────────────────────────────────
+
+    private fun onPhoneChanged(newValue: String) {
+        // Accept only digits — no formatting to avoid Compose BasicTextField feedback loop
+        val digitsOnly = newValue.replace("[^\\d]".toRegex(), "")
+
+        // Clear error when typing
+        val clearError = digitsOnly.length > 1
+
+        uiState = uiState.copy(
+            phoneNumber = digitsOnly,
+            isError = if (clearError) false else uiState.isError
+        )
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // LOGIN BUTTON / VALIDATION
+    // ─────────────────────────────────────────────────────────
 
     private fun onLoginButtonClicked() {
-        Utils.hideSoftKeyboard(this, binding.editTextPhoneNumberNew)
+        Utils.hideSoftKeyboard(this, window.decorView)
 
-        val mobNumber = binding.editTextPhoneNumberNew.text.toString()
+        val mobNumber = uiState.phoneNumber
         val phoneNumber = mobNumber.replace("[^0-9]".toRegex(), "")
-        val countryCode = getCountryCodeSelected()
+        val countryCode = uiState.countryState.dialCode
 
         if (TextUtils.isEmpty(countryCode)) {
             Toast.makeText(this, getString(R.string.please_select_country_code), Toast.LENGTH_SHORT).show()
@@ -284,14 +334,13 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
                 if (Utils.checkIfOnlyDigits(phoneNumber)) {
                     var validatedPhone = Utils.retrievePhoneNumberTenChars(phoneNumber, countryCode)
                     if (!Utils.validPhoneNumber(validatedPhone)) {
-                        binding.editTextPhoneNumberNew.requestFocus()
+                        // Invalid phone — just keep focus
                     } else {
                         val phoneNumberOnly = validatedPhone
                         if (validatedPhone.isNotEmpty() && validatedPhone[0] == '0') {
                             validatedPhone = validatedPhone.substring(1)
                         }
                         val fullPhoneNumber = countryCode + validatedPhone
-
                         handlePhoneSubmit(fullPhoneNumber, countryCode, phoneNumberOnly, mobNumber)
                     }
                 }
@@ -323,18 +372,12 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
     }
 
     private fun showPhoneError() {
-        binding.editTextPhoneNumberNew.requestFocus()
-        binding.tvError.visibility = View.VISIBLE
-        binding.rlPhone.background = ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color_red)
+        uiState = uiState.copy(isError = true)
     }
 
-    private fun getCountryCodeSelected(): String {
-        return binding.tvCountryCode.text.toString()
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // GENERATE OTP VIA VIEWMODEL (replaces old apiGenerateLoginOtp)
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
+    // GENERATE OTP VIA VIEWMODEL
+    // ─────────────────────────────────────────────────────────
 
     private fun callGenerateOtp(
         phoneNumber: String,
@@ -344,14 +387,11 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
     ) {
         if (!MyApplication.getInstance().isOnline) return
 
-        binding.pdLoadingView.visibility = View.VISIBLE
-        binding.txtContinue.visibility = View.GONE
-        binding.btnPhoneLogin.isClickable = false
+        uiState = uiState.copy(isLoading = true)
 
         val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
         val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
 
-        // Store extras for navigation on success
         pendingPhoneNumber = phoneNumber
         pendingCountryCode = countryCode
         pendingPhoneNumberOnly = phoneNumberOnly
@@ -359,12 +399,6 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
 
         viewModel.generateLoginOtp(phoneNumber, countryCode, lat, lng)
     }
-
-    // Temporary fields for storing navigation data between API call and response
-    private var pendingPhoneNumber = ""
-    private var pendingCountryCode = ""
-    private var pendingPhoneNumberOnly = ""
-    private var pendingMobNumber = ""
 
     private fun observeOtpState() {
         viewModel.otpState.observe(this) { result ->
@@ -379,7 +413,7 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
 
                 is BaseResult.Error -> {
                     Log.e(TAG, "OTP error: ${result.message}")
-                    resetLoadingState()
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
                 }
             }
@@ -403,26 +437,32 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
             }
 
             response.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                somethingWentWrongDialog()
+                uiState = uiState.copy(isLoading = false)
+                showSomethingWentWrongDialog()
             }
 
             else -> {
-                binding.editTextPhoneNumberNew.requestFocus()
-                binding.editTextPhoneNumberNew.error = getString(R.string.invalid_phone_error)
-                resetLoadingState()
+                uiState = uiState.copy(isLoading = false)
+                Toast.makeText(this, getString(R.string.invalid_phone_error), Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    private fun resetLoadingState() {
-        binding.pdLoadingView.visibility = View.GONE
-        binding.txtContinue.visibility = View.VISIBLE
-        binding.btnPhoneLogin.isClickable = true
+    /**
+     * Shows a "Something went wrong" dialog — replaces old BaseActivity.somethingWentWrongDialog().
+     */
+    private fun showSomethingWentWrongDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.something_went_wrong))
+            .setMessage(getString(R.string.please_check_your_internet_connection_and_try_again))
+            .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+            .setCancelable(false)
+            .show()
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // LOCATION (mirrors old code)
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
+    // LOCATION
+    // ─────────────────────────────────────────────────────────
 
     private fun requestLocationPermissions() {
         val requiredPermissions = arrayOf(
@@ -437,7 +477,7 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
         }
     }
 
-    fun fetchCurrentLatLong() {
+    private fun fetchCurrentLatLong() {
         if (!locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
             displayLocationSettingsRequest()
         }
@@ -508,8 +548,7 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
             Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
             Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
         } else {
-            // Retry after delay (mirrors old Thread.sleep behavior but non-blocking)
-            binding.editTextPhoneNumberNew.postDelayed({ fetchCurrentLatLong() }, 2000)
+            window.decorView.postDelayed({ fetchCurrentLatLong() }, 2000)
         }
     }
 
@@ -517,27 +556,16 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
         AlertDialog.Builder(this)
             .setMessage("These permissions are mandatory for the application. Please allow access.")
             .setPositiveButton("OK") { _, _ ->
-                permissionLauncher.launch(
-                    permissionsRejected.toTypedArray()
-                )
+                permissionLauncher.launch(permissionsRejected.toTypedArray())
             }
             .setNegativeButton("Cancel", null)
             .create()
             .show()
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // COUNTRY PICKER CALLBACK
-    // ─────────────────────────────────────────────────────────────
-
-    override fun onSelectCountry(country: Country) {
-        binding.tvCountryCode.text = country.dialCode
-        binding.ivFlag.setImageResource(country.flag)
-    }
-
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
     // ACTIVITY RESULT (for location settings dialog)
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
 
     @Deprecated("Use ActivityResultContracts")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -549,8 +577,6 @@ class LoginMobileActivityNew : BaseActivity(), OnCountryPickerListener {
 
     override fun onResume() {
         super.onResume()
-        binding.pdLoadingView.visibility = View.GONE
-        binding.txtContinue.visibility = View.VISIBLE
-        binding.btnPhoneLogin.isClickable = true
+        uiState = uiState.copy(isLoading = false)
     }
 }

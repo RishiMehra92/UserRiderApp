@@ -11,6 +11,7 @@ import static com.inride.client.fcm.NotificationConstant.KEY_FLAG;
 import static java.lang.Math.abs;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 
 import androidx.annotation.NonNull;
@@ -31,6 +32,7 @@ import android.Manifest;
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.app.Notification;
@@ -129,7 +131,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import com.google.maps.android.SphericalUtil;
-import com.inride.client.Account.AccountActivity;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.EngagementStatus;
@@ -157,10 +158,8 @@ import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.PromoSetting;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.NewSchedule.ScheduleNewModel;
-import com.inride.client.Promotion.PromotionActivity;
-import com.inride.client.R;
-import com.inride.client.RideHistory.RideTransactionsActivity;
-import com.inride.client.Utils.ASSL;
+ import com.inride.client.R;
+ import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.AppKillService;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
@@ -184,7 +183,10 @@ import com.inride.client.common.ZoomIcon;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.location.IBaseLocationListener;
+import com.inride.client.presentation.account.AccountActivityNew;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
+import com.inride.client.presentation.promotion.PromotionActivityNew;
+import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
@@ -899,7 +901,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 drawerLayout.closeDrawers();
-                Intent in = new Intent(HomeActivity.this, AccountActivity.class);
+                Intent in = new Intent(HomeActivity.this, AccountActivityNew.class);
                 startActivity(in);
             }
         });
@@ -1019,7 +1021,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llCashBack.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(mContext, PromotionActivity.class);
+                Intent i = new Intent(mContext, PromotionActivityNew.class);
                 startActivity(i);
             }
         });
@@ -1027,7 +1029,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llCashBackDriver.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(mContext, PromotionActivity.class);
+                Intent i = new Intent(mContext, PromotionActivityNew.class);
                 startActivity(i);
             }
         });
@@ -1908,6 +1910,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
         imgCollepseSheet.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint("WrongConstant")
             @Override
             public void onClick(View view) {
                 try {
@@ -2662,7 +2665,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             txt_scheduleTimeView.setVisibility(View.GONE);
             imgDestinationBack.performClick();
             ConfirmSchedulebottomSheetDialog.dismiss();
-            Intent in = new Intent(context, RideTransactionsActivity.class);
+            Intent in = new Intent(context, RideTransactionsActivityNew.class);
             in.putExtra("type", "2");
             startActivity(in);
 
@@ -2892,6 +2895,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     }
 
     // Open Find a Driver Layout
+    @RequiresPermission(allOf = {ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION})
     public void openFindADriverScreen(String isFrom) {
 
         relPromoCodeView.setVisibility(View.GONE);
@@ -2935,6 +2939,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         } else {
             mMap.clear();
+            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                // TODO: Consider calling
+                //    ActivityCompat#requestPermissions
+                // here to request the missing permissions, and then overriding
+                //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                //                                          int[] grantResults)
+                // to handle the case where the user grants the permission. See the documentation
+                // for ActivityCompat#requestPermissions for more details.
+                return;
+            }
             mMap.setMyLocationEnabled(false);
         }
 

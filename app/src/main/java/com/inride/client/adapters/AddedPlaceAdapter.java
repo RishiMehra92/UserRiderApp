@@ -1,5 +1,6 @@
 package com.inride.client.adapters;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -20,12 +21,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 
-import com.inride.client.Account.AccountActivity;
-import com.inride.client.LocaleHelper;
+ import com.inride.client.LocaleHelper;
 import com.inride.client.Models.hometab.List;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.common.Preferences;
+import com.inride.client.presentation.account.AccountActivityNew;
 import com.inride.client.requestModel.RequestDeleteAddress;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -88,7 +89,7 @@ public class AddedPlaceAdapter extends RecyclerView.Adapter<AddedPlaceAdapter.Ho
     }
 
     @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
+    public void onBindViewHolder(@NonNull HomePlaceHolder holder, @SuppressLint("RecyclerView") int position) {
 
         List address = searchResults.get(position);
         if(address.getAddressName() != null && !address.getAddressName().equals("")){
@@ -203,9 +204,9 @@ public class AddedPlaceAdapter extends RecyclerView.Adapter<AddedPlaceAdapter.Ho
                             String successResponse = gson.toJson(response.body());
                             if(response.code() == 200){
                                 com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
-                                ((AccountActivity)context).setLocalList();
+                                ((AccountActivityNew)context).setLocalList();
                             }else if(response.code()==401||response.code()==101){
-                                ((AccountActivity)context).logoutUser();
+                                ((AccountActivityNew)context).logoutUser();
                             }
                         }catch (Exception e){
                             e.printStackTrace();

@@ -1,13 +1,11 @@
 package com.inride.client.presentation.auth.splash
 
 import android.Manifest
-import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
@@ -17,13 +15,14 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.View
-import android.view.Window
 import android.view.WindowManager
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -35,24 +34,22 @@ import com.google.gson.Gson
 import com.inride.client.BuildConfig
 import com.inride.client.HomeUtil
 import com.inride.client.LocaleHelper
+import com.inride.client.Models.EngagementStatus
 import com.inride.client.Models.verifyOTP.Datum
-import com.inride.client.Models.verifyOTP.MapPriority
-import com.inride.client.Models.verifyOTP.ReverseApiPriority
+import com.inride.client.Models.verifyOTP.VerifyOTPResponse
 import com.inride.client.R
 import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.databinding.ActivitySplashScreenBinding
 import com.inride.client.Utils.MyApplication
 import com.inride.client.activity.ArrvingDriverActivity
 import com.inride.client.activity.HomeActivity
 import com.inride.client.activity.NoInternetActivity
 import com.inride.client.activity.RatingScreenActivity
 import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.presentation.auth.signup.SignupNameActivityNew
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.common.Preferences
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
 import com.inride.client.core.base.BaseResult
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.inride.client.presentation.auth.signup.SignupNameActivityNew
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
 import com.inride.client.socketcode.SocketConstant
@@ -60,11 +57,18 @@ import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
 
+// ─── Dialog State ───────────────────────────────────────────────
+sealed class SplashDialogState {
+    object None : SplashDialogState()
+    data class Update(val title: String, val message: String, val isForce: Boolean, val url: String) : SplashDialogState()
+    object TryAgain : SplashDialogState()
+    object LocationPermission : SplashDialogState()
+}
+
 @AndroidEntryPoint
-class SplashScreenActivityNew : AppCompatActivity() {
+class SplashScreenActivityNew : ComponentActivity() {
 
     private val viewModel: SplashViewModel by viewModels()
-    private lateinit var binding: ActivitySplashScreenBinding
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationManager: LocationManager
@@ -86,6 +90,9 @@ class SplashScreenActivityNew : AppCompatActivity() {
     private var rcUpdateTitle = ""
     private var rcUpdateText = ""
 
+    // Compose dialog state
+    private var dialogState by mutableStateOf<SplashDialogState>(SplashDialogState.None)
+
     companion object {
         private const val TAG = "SplashNew"
         private const val ALL_PERMISSIONS_RESULT = 101
@@ -94,9 +101,66 @@ class SplashScreenActivityNew : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupStatusBar()
-        binding = ActivitySplashScreenBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
+        // ── Compose UI ──────────────────────────────────────────
+        setContent {
+            InRideTheme {
+                SplashScreen(
+                    onScreenClick = { showLocation() }
+                )
+
+                // Dialog layer
+                when (val state = dialogState) {
+                    is SplashDialogState.Update -> {
+                        UpdateDialog(
+                            title = state.title,
+                            message = state.message,
+                            isForceUpdate = state.isForce,
+                            onUpdate = {
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(state.url)))
+                            },
+                            onCancel = {
+                                dialogState = SplashDialogState.None
+                                requestLocationAndProceed()
+                            }
+                        )
+                    }
+
+                    is SplashDialogState.TryAgain -> {
+                        TryAgainDialog(
+                            title = getString(R.string.something_went_wrong),
+                            message = getString(R.string.unable_to_connect_server),
+                            onTryAgain = {
+                                dialogState = SplashDialogState.None
+                                isDialogShow = true
+                                fetchRemoteConfig()
+                            }
+                        )
+                    }
+
+                    is SplashDialogState.LocationPermission -> {
+                        LocationPermissionDialog(
+                            onSettings = {
+                                dialogState = SplashDialogState.None
+                                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                intent.data = Uri.fromParts("package", packageName, null)
+                                startActivity(intent)
+                            },
+                            onCancel = {
+                                dialogState = SplashDialogState.None
+                                startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
+                                finish()
+                                overridePendingTransition(R.anim.left_in, R.anim.left_out)
+                            }
+                        )
+                    }
+
+                    SplashDialogState.None -> { /* No dialog */ }
+                }
+            }
+        }
+
+        // ── Init logic (unchanged) ──────────────────────────────
         Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false)
         Preferences.save(this, Preferences.POPUP_URL, "")
 
@@ -117,8 +181,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
-        binding.imgSplash.setOnClickListener { showLocation() }
-
         if (!MyApplication.getInstance().isOnline) {
             handler.postDelayed({
                 startActivity(Intent(this, NoInternetActivity::class.java))
@@ -126,10 +188,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
             return
         }
 
-        // Observe login state from ViewModel
         observeLoginState()
-
-        // Start remote config fetch
         fetchRemoteConfig()
     }
 
@@ -142,7 +201,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
             when (result) {
                 is BaseResult.Loading -> {
                     Log.d(TAG, "Login loading...")
-                    // Splash screen itself is the loader
                 }
 
                 is BaseResult.Success -> {
@@ -159,7 +217,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // FIREBASE REMOTE CONFIG (same logic as old splash)
+    // FIREBASE REMOTE CONFIG
     // ─────────────────────────────────────────────────────────────
 
     private fun fetchRemoteConfig() {
@@ -175,7 +233,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
 
     private fun applyConfig() {
         try {
-             val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+            val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
@@ -208,10 +266,8 @@ class SplashScreenActivityNew : AppCompatActivity() {
             MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
             getIpAddress(false)
 
-            // Parse app_update from url_config
             parseAppUpdateConfig(jsonConfig)
 
-            // Check force update BEFORE proceeding with login flow
             if (checkRemoteConfigForceUpdate()) return
 
             requestLocationAndProceed()
@@ -229,10 +285,8 @@ class SplashScreenActivityNew : AppCompatActivity() {
 
     private fun parseAppUpdateConfig(jsonConfig: JSONObject) {
         try {
-            // Try 1: app_update nested inside url_config
             var appUpdateObj = jsonConfig.optJSONObject("app_update")
 
-            // Try 2: app_update as a separate Remote Config parameter
             if (appUpdateObj == null) {
                 val raw = mFirebaseRemoteConfig?.getString("app_update") ?: ""
                 Log.d(TAG, "app_update separate key raw: $raw")
@@ -241,7 +295,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
                 }
             }
 
-            // Try 3: app_update stored via getValue() (non-string type)
             if (appUpdateObj == null) {
                 val rcValue = mFirebaseRemoteConfig?.getValue("app_update")?.asString() ?: ""
                 Log.d(TAG, "app_update getValue raw: $rcValue")
@@ -265,13 +318,11 @@ class SplashScreenActivityNew : AppCompatActivity() {
 
             rcLatestVersion = customerAndroid.optInt("latest_version", 0)
             rcMinVersion = customerAndroid.optInt("min_version", 0)
-            // force_update can be boolean (true/false) or int (0/1) from Remote Config
             rcForceUpdate = try {
                 customerAndroid.optInt("force_update", 0)
             } catch (_: Exception) {
                 0
             }
-            // If optInt returned 0, check if value is actually boolean true
             if (rcForceUpdate == 0 && customerAndroid.has("force_update")) {
                 try {
                     if (customerAndroid.optBoolean("force_update", false)) {
@@ -290,10 +341,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
         }
     }
 
-    /**
-     * Checks Remote Config force update BEFORE login flow.
-     * Returns true if update dialog was shown (caller should return early).
-     */
     private fun checkRemoteConfigForceUpdate(): Boolean {
         val currentVersion = MyApplication.getInstance().appVersion()
         Log.d(TAG, "checkRemoteConfigForceUpdate: currentVersion=$currentVersion, rcLatest=$rcLatestVersion, rcMin=$rcMinVersion, rcForce=$rcForceUpdate")
@@ -308,42 +355,16 @@ class SplashScreenActivityNew : AppCompatActivity() {
     }
 
     private fun showRemoteConfigUpdateDialog(isForce: Boolean) {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.setContentView(R.layout.update_popup)
-
-        val textMessage = dialog.findViewById<TextView>(R.id.textMessage)
-        val textHead = dialog.findViewById<TextView>(R.id.textHead)
-        textMessage.text = rcUpdateText
-        textHead.text = rcUpdateTitle
-
-        val btnUpdate = dialog.findViewById<TextView>(R.id.btnUpdate)
-        val btnCancel = dialog.findViewById<TextView>(R.id.btnCancel)
-
-        if (isForce) {
-            btnCancel.visibility = View.GONE
-        } else {
-            btnCancel.visibility = View.VISIBLE
-            btnCancel.setText(R.string.cancel)
-        }
-
-        btnUpdate.setOnClickListener {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(rcPlayStoreUrl))
-            startActivity(intent)
-        }
-
-        btnCancel.setOnClickListener {
-            dialog.dismiss()
-            // User skipped optional update — continue normal flow
-            requestLocationAndProceed()
-        }
-        dialog.show()
+        dialogState = SplashDialogState.Update(
+            title = rcUpdateTitle,
+            message = rcUpdateText,
+            isForce = isForce,
+            url = rcPlayStoreUrl
+        )
     }
 
     // ─────────────────────────────────────────────────────────────
-    // LOCATION & PERMISSIONS (mirrors old splash)
+    // LOCATION & PERMISSIONS
     // ─────────────────────────────────────────────────────────────
 
     private fun requestLocationAndProceed() {
@@ -351,6 +372,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION
         )
+
         val ungranted = permissions.filter {
             ActivityCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
@@ -388,7 +410,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
                 startActivity(Intent(this, ChooseLoginActivityNew::class.java))
                 finish()
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
-            }, 800)
+            }, 1250)
             return
         }
 
@@ -408,7 +430,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
                                 finish()
                                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
                             }
-                        }, 800)
+                        }, 1250)
                     } else {
                         Toast.makeText(this, "Unable to fetch your location", Toast.LENGTH_SHORT).show()
                     }
@@ -416,14 +438,13 @@ class SplashScreenActivityNew : AppCompatActivity() {
                     callLoginViaViewModel()
                 }
             } else {
-                // Fallback: request single location update
                 Toast.makeText(this, "Please enable GPS", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     // ─────────────────────────────────────────────────────────────
-    // CALL LOGIN VIA VIEWMODEL (replaces old callApiLoginAccessToken)
+    // CALL LOGIN VIA VIEWMODEL
     // ─────────────────────────────────────────────────────────────
 
     private fun callLoginViaViewModel() {
@@ -438,7 +459,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // HANDLE LOGIN SUCCESS (same logic as old splash onResponse)
+    // HANDLE LOGIN SUCCESS
     // ─────────────────────────────────────────────────────────────
 
     private fun handleLoginSuccess(response: VerifyOTPResponse) {
@@ -460,7 +481,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
     private fun processSuccessResponse(response: VerifyOTPResponse) {
         val gson = Gson()
 
-        // Handle encryption
         if (Preferences.get(this, Preferences.ENCRYPTION_URLS)?.contains("login_using_access_token") == true) {
             val decryptedData = EncryptionUtils.decrypt(response.encryptedData)
             val datum = gson.fromJson(decryptedData, Datum::class.java)
@@ -469,7 +489,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
 
         val data = response.data ?: return
 
-        // Language setup
         if (!data.locale.isNullOrEmpty()) {
             Preferences.save(this, Preferences.KEY_LANGUAGE, data.locale)
         } else {
@@ -480,7 +499,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
         }
         changeLang()
 
-        // Map priorities
         if (data.mapPriority != null) {
             val mapJson = gson.toJson(data.mapPriority)
             Preferences.save(this, Preferences.KEY_MAP_SEQUANCE, mapJson)
@@ -488,7 +506,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
             Preferences.save(this, Preferences.KEY_MAP_SEQUANCE, "")
         }
 
-        // Session text
         if (data.apP_TEXT != null) {
             val sessionText = data.apP_TEXT.session_text
             Preferences.save(this, Preferences.KEY_SESSION_TEXT, gson.toJson(sessionText))
@@ -498,31 +515,26 @@ class SplashScreenActivityNew : AppCompatActivity() {
             Preferences.save(this, Preferences.KEY_MORE_OFFER, "")
         }
 
-        // Promo settings
         if (data.promo_code_setting != null) {
             Preferences.save(this, Preferences.KEY_PROMO_SETTING, gson.toJson(data.promo_code_setting))
         } else {
             Preferences.save(this, Preferences.KEY_PROMO_SETTING, "")
         }
 
-        // Reverse API priority
         if (data.reverseApiPriority != null) {
             Preferences.save(this, Preferences.KEY_Reverse_SEQUANCE, gson.toJson(data.reverseApiPriority))
         } else {
             Preferences.save(this, Preferences.KEY_Reverse_SEQUANCE, "")
         }
 
-        // Search priority
         if (data.searchPriority != null) {
             Preferences.save(this, Preferences.KEY_SEARCH_SEQUANCE, gson.toJson(data.searchPriority))
         } else {
             Preferences.save(this, Preferences.KEY_SEARCH_SEQUANCE, "")
         }
 
-        // Min recharge
         Preferences.saveInt(this, Preferences.MIN_RECHARGE, data.min_recharge_amount)
 
-        // New user check
         if (data.is_new_user != null && data.is_new_user) {
             val intent = Intent(this, SignupNameActivityNew::class.java)
             intent.putExtra("phoneNumber", data.phoneNo)
@@ -531,10 +543,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
             return
         }
 
-        // Save user data
         saveUserDataToPreferences(data, response, gson)
-
-        // Handle engagement status
         handleEngagementStatus(data, response, gson)
     }
 
@@ -568,15 +577,12 @@ class SplashScreenActivityNew : AppCompatActivity() {
         Preferences.save(this, Preferences.USER_PHONE, data.phoneNo)
         Preferences.save(this, Preferences.EmailVerify, data.emailVerificationStatus.toString())
 
-        // Full login response
         Preferences.save(this, Preferences.LOGIN_RESPONSE, gson.toJson(response))
 
-        // Session timer
         if (data.session_timer != null) {
             Preferences.save(this, Preferences.SESSION_TIMER, data.session_timer.toString())
         }
 
-        // Popup data
         if (data.popupData != null) {
             Preferences.save(this, Preferences.POPUP_URL, data.popupData.popupUrl)
             Preferences.save(this, Preferences.GOTO_URL, data.popupData.gotoUrl ?: "")
@@ -588,7 +594,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
         Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
         Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
 
-        // Blacklist
         val blackListString = data.blackListAPI?.joinToString(",") ?: ""
         Preferences.save(this, Preferences.KEY_BLACKLIST_API, blackListString)
     }
@@ -650,7 +655,7 @@ class SplashScreenActivityNew : AppCompatActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // URL FALLBACK (mirrors old splash fetchCurrentUrl)
+    // URL FALLBACK
     // ─────────────────────────────────────────────────────────────
 
     private fun fetchCurrentUrl() {
@@ -717,65 +722,16 @@ class SplashScreenActivityNew : AppCompatActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // DIALOGS (mirrors old splash)
+    // DIALOGS (now Compose-driven via state)
     // ─────────────────────────────────────────────────────────────
 
     private fun tryAgainDialog() {
         isDialogShow = false
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_account_delete)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-        btnBack.visibility = View.GONE
-
-        val lblCancel = dialog.findViewById<TextView>(R.id.lblCancelRequest)
-        val tvMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
-        lblCancel.setText(R.string.something_went_wrong)
-        tvMessage.setText(R.string.unable_to_connect_server)
-
-        val btnCancel = dialog.findViewById<TextView>(R.id.brnCancel)
-        btnCancel.setText(R.string.try_again)
-        btnCancel.setOnClickListener {
-            isDialogShow = true
-            fetchRemoteConfig()
-            dialog.dismiss()
-        }
-        dialog.show()
+        dialogState = SplashDialogState.TryAgain
     }
 
     private fun requiredPermissionDialog() {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_user_logout)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-        val lblCancel = dialog.findViewById<TextView>(R.id.lblCancelRequest)
-        val tvMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
-        lblCancel.setText(R.string.use_your_location)
-        tvMessage.setText(R.string.location_desc)
-
-        btnBack.setText(R.string.cancel)
-        btnBack.setOnClickListener {
-            dialog.dismiss()
-            startActivity(Intent(this, ChooseLoginActivityNew::class.java))
-            finish()
-            overridePendingTransition(R.anim.left_in, R.anim.left_out)
-        }
-
-        val btnSettings = dialog.findViewById<TextView>(R.id.brnCancel)
-        btnSettings.setText(R.string.settings)
-        btnSettings.setOnClickListener {
-            dialog.dismiss()
-            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-            intent.data = Uri.fromParts("package", packageName, null)
-            startActivity(intent)
-        }
-        dialog.show()
+        dialogState = SplashDialogState.LocationPermission
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -829,7 +785,6 @@ class SplashScreenActivityNew : AppCompatActivity() {
     }
 
     private fun getIpAddress(isMoveToNextScreen: Boolean) {
-        // Reuse old IP fetch via old ApiClient (not touching it)
         if (!MyApplication.getInstance().isOnline) return
         try {
             val apiInterface = com.inride.client.retrofit.ApiClient.getClient()

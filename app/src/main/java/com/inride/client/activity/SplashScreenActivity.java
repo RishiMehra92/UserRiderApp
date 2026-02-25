@@ -97,8 +97,7 @@ import java.util.List;
 import java.util.Locale;
 
 import com.google.gson.JsonObject;
-import com.inride.client.Account.AccountActivity;
-import com.inride.client.HomeUtil;
+ import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.EngagementStatus;
 import com.inride.client.Models.IPCountryCheckModel;

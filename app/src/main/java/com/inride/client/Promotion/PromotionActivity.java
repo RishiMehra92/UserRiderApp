@@ -30,6 +30,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.activity.BaseActivity;
 import com.inride.client.adapters.PromotionListAdapter;
 import com.inride.client.common.Preferences;
+import com.inride.client.presentation.promotion.PromotionDetailActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -90,7 +91,7 @@ public class PromotionActivity extends BaseActivity {
         llGetFreeRide.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(mContext,PromotionDetailActivity.class);
+                Intent i = new Intent(mContext, PromotionDetailActivityNew.class);
                 i.putExtra("title",getString(R.string.referral_rewards));
                 startActivity(i);
             }

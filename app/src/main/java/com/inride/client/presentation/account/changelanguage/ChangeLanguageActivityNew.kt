@@ -1,46 +1,45 @@
 package com.inride.client.presentation.account.changelanguage
 
+import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.HomeUtil
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.BaseActivity
 import com.inride.client.activity.SplashScreenActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityChangeLanguageBinding
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.receiver.MyReceiver
-import com.inride.client.responseModel.changelangugage.LocaleSet
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
 /**
- * MVVM + Hilt replacement for ChangeLanguageActivity.
- * Old ChangeLanguageActivity remains UNTOUCHED.
+ * Compose version of ChangeLanguageActivity (MVVM + Hilt + Compose).
+ * Old ChangeLanguageActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class ChangeLanguageActivityNew : BaseActivity() {
+class ChangeLanguageActivityNew : ComponentActivity() {
 
-    private lateinit var binding: ActivityChangeLanguageBinding
     private val viewModel: ChangeLanguageViewModel by viewModels()
+
+    private var uiState by mutableStateOf(ChangeLanguageUiState())
+
     private var mReceiver: BroadcastReceiver? = null
+    private var selectedLanguage: String = ""
 
     // ─────────────────────────────────────────────────────────────
     // LIFECYCLE
@@ -48,15 +47,28 @@ class ChangeLanguageActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityChangeLanguageBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+
+        ChangeLang()
 
         mReceiver = MyReceiver(this)
+        @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        setupToolbar()
-        setupRecyclerView()
+        // Read current language
+        val currentLang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        uiState = uiState.copy(selectedLocale = currentLang)
+
         observeViewModel()
+
+        setContent {
+            InRideTheme {
+                ChangeLanguageScreen(
+                    uiState = uiState,
+                    onBackClick = { finish() },
+                    onLanguageSelected = { locale -> callChangeLanguage(locale) }
+                )
+            }
+        }
     }
 
     override fun onResume() {
@@ -64,18 +76,11 @@ class ChangeLanguageActivityNew : BaseActivity() {
         fetchActiveLanguages()
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // UI SETUP
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setupToolbar() {
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.change_language)
-        binding.toolBar.rrBackView.setOnClickListener { finish() }
-    }
-
-    private fun setupRecyclerView() {
-        binding.rvLanguages.layoutManager =
-            LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            if (mReceiver != null) unregisterReceiver(mReceiver)
+        } catch (_: Exception) {}
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -87,14 +92,14 @@ class ChangeLanguageActivityNew : BaseActivity() {
         viewModel.languagesState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    binding.pdLoading.visibility = View.VISIBLE
+                    uiState = uiState.copy(isLoading = true)
                 }
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     handleFetchLanguagesResponse(result.data)
                 }
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(
                         this,
                         getString(R.string.we_are_unable_to_process_your_request),
@@ -108,14 +113,14 @@ class ChangeLanguageActivityNew : BaseActivity() {
         viewModel.changeLanguageState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    binding.pdLoading.visibility = View.VISIBLE
+                    uiState = uiState.copy(isLoading = true)
                 }
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     handleChangeLanguageResponse(result.data)
                 }
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(
                         this,
                         getString(R.string.we_are_unable_to_process_your_request),
@@ -127,7 +132,7 @@ class ChangeLanguageActivityNew : BaseActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // FETCH ACTIVE LANGUAGES (mirrors old callFetchActiveLanguage)
+    // FETCH ACTIVE LANGUAGES
     // ─────────────────────────────────────────────────────────────
 
     private fun fetchActiveLanguages() {
@@ -149,10 +154,13 @@ class ChangeLanguageActivityNew : BaseActivity() {
                 data.flag == 143 -> {
                     val localeList = data.localeSet
                     if (!localeList.isNullOrEmpty()) {
-                        val adapter = LanguageListAdapter(localeList) { selectedLocale ->
-                            callChangeLanguage(selectedLocale)
+                        val items = localeList.map { localeSet ->
+                            LanguageItem(
+                                locale = localeSet.locale ?: "",
+                                name = localeSet.name ?: ""
+                            )
                         }
-                        binding.rvLanguages.adapter = adapter
+                        uiState = uiState.copy(languages = items)
                     } else {
                         Toast.makeText(this, getString(R.string.no_data_available), Toast.LENGTH_SHORT).show()
                     }
@@ -168,10 +176,8 @@ class ChangeLanguageActivityNew : BaseActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // CHANGE LANGUAGE (mirrors old callChangeLanguage)
+    // CHANGE LANGUAGE
     // ─────────────────────────────────────────────────────────────
-
-    private var selectedLanguage: String = ""
 
     fun callChangeLanguage(selectLanguage: String) {
         if (!MyApplication.getInstance().isOnline) return
@@ -213,7 +219,20 @@ class ChangeLanguageActivityNew : BaseActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // LOCALE HELPER (mirrors old ChangeLang)
+    // DIALOGS
+    // ─────────────────────────────────────────────────────────────
+
+    private fun somethingWentWrongDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.app_name))
+            .setMessage(getString(R.string.we_are_unable_to_process_your_request))
+            .setPositiveButton(getString(R.string.ok)) { dialog, _ -> dialog.dismiss() }
+            .setCancelable(false)
+            .show()
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // LOCALE HELPERS
     // ─────────────────────────────────────────────────────────────
 
     @Suppress("DEPRECATION")
@@ -226,49 +245,13 @@ class ChangeLanguageActivityNew : BaseActivity() {
         baseContext.resources.updateConfiguration(config, baseContext.resources.displayMetrics)
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // INNER ADAPTER (replaces old LanguagesAdapter for this screen)
-    // Old LanguagesAdapter remains UNTOUCHED.
-    // ─────────────────────────────────────────────────────────────
-
-    private inner class LanguageListAdapter(
-        private val locales: List<LocaleSet>,
-        private val onLanguageSelected: (String) -> Unit
-    ) : RecyclerView.Adapter<LanguageListAdapter.LanguageVH>() {
-
-        inner class LanguageVH(itemView: View) : RecyclerView.ViewHolder(itemView) {
-            val textView: TextView = itemView.findViewById(R.id.textView)
-            val imgTick: ImageView = itemView.findViewById(R.id.imgTick)
-            val imgFlag: ImageView = itemView.findViewById(R.id.imgFlag)
-            val llLanguageMaster: RelativeLayout = itemView.findViewById(R.id.llLanguageMaster)
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LanguageVH {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.adapter_language, parent, false)
-            return LanguageVH(view)
-        }
-
-        override fun onBindViewHolder(holder: LanguageVH, position: Int) {
-            val locale = locales[position]
-            holder.textView.text = locale.name
-
-            val currentLang = Preferences.get(this@ChangeLanguageActivityNew, Preferences.KEY_LANGUAGE)
-            holder.imgTick.visibility = if (currentLang == locale.locale) View.VISIBLE else View.GONE
-
-            @Suppress("DEPRECATION")
-            val flagDrawable = if (locale.locale == "en") {
-                resources.getDrawable(R.drawable.flag_english)
-            } else {
-                resources.getDrawable(R.drawable.saudi_arabia)
-            }
-            holder.imgFlag.background = flagDrawable
-
-            holder.llLanguageMaster.setOnClickListener {
-                onLanguageSelected(locale.locale)
-            }
-        }
-
-        override fun getItemCount(): Int = locales.size
+    @Suppress("DEPRECATION")
+    private fun ChangeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

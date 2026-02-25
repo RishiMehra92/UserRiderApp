@@ -2,31 +2,27 @@ package com.inride.client.presentation.account.editaccount
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Rect
 import android.media.MediaScannerConnection
 import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.MotionEvent
-import android.view.View
-import android.view.inputmethod.InputMethodManager
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.canhub.cropper.CropImageContract
 import com.canhub.cropper.CropImageContractOptions
@@ -37,16 +33,12 @@ import com.inride.client.LocaleHelper
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
-import com.inride.client.activity.Signup.Gender
-import com.inride.client.activity.Signup.GenderDropdownAdapter
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityEditAccountBinding
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.receiver.MyReceiver
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
-import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -58,23 +50,25 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.Calendar
+import java.util.Locale
 import java.util.Objects
 import java.util.UUID
 
 /**
- * MVVM + Hilt replacement for EditAccountActivity.
+ * MVVM + Hilt + Compose replacement for EditAccountActivity.
  * Old EditAccountActivity remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class EditAccountActivityNew : BaseActivity() {
+class EditAccountActivityNew : ComponentActivity() {
 
-    private lateinit var binding: ActivityEditAccountBinding
     private val viewModel: EditAccountViewModel by viewModels()
 
     private var mReceiver: BroadcastReceiver? = null
-    private var selectedGenderPosition = 0
     private var mPhotoFile: File? = null
     private var photoTakenUri: Uri? = null
+
+    // ── Compose State ────────────────────────────────────────
+    private var uiState by mutableStateOf(EditAccountUiState())
 
     companion object {
         var updateMenuBar = false
@@ -91,165 +85,114 @@ class EditAccountActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityEditAccountBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         mReceiver = MyReceiver(this)
+        @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        setupToolbar()
-        setupProfileImage()
-        setupUserNameField()
-        setupGenderSpinner()
-        setupPhoneField()
-        setupDoneButton()
+        initState()
         observeViewModel()
+
+        setContent {
+            InRideTheme {
+                EditAccountScreen(
+                    uiState = uiState,
+                    onBackClick = {
+                        Utils.hideKeyboard(this)
+                        onBackPressedDispatcher.onBackPressed()
+                    },
+                    onNameChange = { newName ->
+                        onNameChanged(newName)
+                    },
+                    onClearName = {
+                        uiState = uiState.copy(
+                            userName = "",
+                            isNameError = true,
+                            showDoneButton = true
+                        )
+                    },
+                    onGenderSelected = { index ->
+                        uiState = uiState.copy(
+                            selectedGenderIndex = index,
+                            isGenderError = false,
+                            showDoneButton = true
+                        )
+                    },
+                    onProfileImageClick = {
+                        handleProfileImageClick()
+                    },
+                    onDoneClick = {
+                        onDoneButtonClicked()
+                    }
+                )
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            if (mReceiver != null) {
+                unregisterReceiver(mReceiver)
+            }
+        } catch (_: Exception) { }
     }
 
     // ─────────────────────────────────────────────────────────────
-    // UI SETUP
+    // STATE INITIALIZATION
     // ─────────────────────────────────────────────────────────────
 
-    private fun setupToolbar() {
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.edit_profile)
-        binding.toolBar.rrBackView.setOnClickListener {
-            Utils.hideKeyboard(this)
-            onBackPressed()
-        }
-    }
+    private fun initState() {
+        val userName = Preferences.get(this, Preferences.USER_NAME) ?: ""
+        val userPhone = Preferences.get(this, Preferences.USER_PHONE) ?: ""
+        val userImage = Preferences.get(this, Preferences.USER_IMAGE) ?: ""
+        val savedGender = Preferences.getInt(this, Preferences.KEY_GENDER)
 
-    private fun setupProfileImage() {
-        val userImage = Preferences.get(this, Preferences.USER_IMAGE)
-        if (userImage.isNotEmpty()) {
-            Picasso.get()
-                .load(userImage)
-                .error(R.drawable.ic_driver)
-                .placeholder(R.drawable.ic_driver)
-                .into(binding.imgViewProfileImage)
-        }
-
-        binding.imgViewProfileImage.setOnClickListener {
-            val currentApiVersion = Build.VERSION.SDK_INT
-            if (currentApiVersion >= Build.VERSION_CODES.TIRAMISU) {
-                val cameraPermission = arrayOf(Manifest.permission.CAMERA)
-                if (Utils.hasPermissions(this, *cameraPermission)) {
-                    callCropCamera()
-                } else {
-                    ActivityCompat.requestPermissions(this, cameraPermission, 1010)
-                }
-            } else {
-                if (Utils.hasPermissions(this, *PERMISSIONS_ARRAY)) {
-                    callCropCamera()
-                } else {
-                    ActivityCompat.requestPermissions(this, PERMISSIONS_ARRAY, 1010)
-                }
-            }
-        }
-    }
-
-    private fun setupUserNameField() {
-        val userName = Preferences.get(this, Preferences.USER_NAME)
-
-        binding.itUserName.setText(if (userName.isNotEmpty()) userName else "")
-
-        binding.imgCross.setOnClickListener {
-            binding.itUserName.setText("")
-            binding.imgCross.visibility = View.GONE
-        }
-
-        binding.itUserName.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                binding.btnDone.visibility =
-                    if (userName == s.toString()) View.GONE else View.VISIBLE
-            }
-
-            override fun afterTextChanged(s: Editable?) {
-                if (s.toString().isEmpty()) {
-                    binding.imgCross.visibility = View.GONE
-                    binding.rrNameView.background =
-                        ContextCompat.getDrawable(this@EditAccountActivityNew, R.drawable.bg_edittext_border_color_red)
-                } else {
-                    @Suppress("DEPRECATION")
-                    binding.rrNameView.setBackgroundDrawable(
-                        ContextCompat.getDrawable(this@EditAccountActivityNew, R.drawable.bg_edittext_border_color)
-                    )
-                    binding.imgCross.visibility = View.VISIBLE
-                }
-            }
-        })
-
-        binding.itUserName.setOnFocusChangeListener { _, hasFocus ->
-            if (hasFocus) {
-                binding.imgCross.visibility = View.VISIBLE
-                @Suppress("DEPRECATION")
-                binding.rrNameView.setBackgroundDrawable(
-                    ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color)
-                )
-                @Suppress("DEPRECATION")
-                binding.rlGender.setBackgroundDrawable(
-                    ContextCompat.getDrawable(this, R.drawable.bg_menu_item_color_f7_r)
-                )
-            } else {
-                binding.imgCross.visibility = View.GONE
-                @Suppress("DEPRECATION")
-                binding.rrNameView.setBackgroundDrawable(
-                    ContextCompat.getDrawable(this, R.drawable.bg_menu_item_color_f7_r)
-                )
-            }
-        }
-    }
-
-    private fun setupGenderSpinner() {
-        val genders = arrayListOf(
-            Gender(0, getString(R.string.select_gender)),
-            Gender(1, getString(R.string.male)),
-            Gender(2, getString(R.string.female)),
-            Gender(3, getString(R.string.prefer_not_say))
+        val genderOptions = listOf(
+            getString(R.string.select_gender),
+            getString(R.string.male),
+            getString(R.string.female),
+            getString(R.string.prefer_not_say)
         )
 
-        selectedGenderPosition = Preferences.getInt(this, Preferences.KEY_GENDER)
-        val adapter = GenderDropdownAdapter(this, R.layout.simple_spinner, genders, selectedGenderPosition)
-        binding.spinnerGender.adapter = adapter
-        binding.spinnerGender.setSelection(selectedGenderPosition, true)
-        adapter.notifyDataSetChanged()
-
-        binding.spinnerGender.setOnTouchListener { _, _ ->
-            binding.rlGender.background =
-                ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color)
-            false
-        }
-
-        binding.spinnerGender.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                selectedGenderPosition = position
-                binding.rlGender.background =
-                    ContextCompat.getDrawable(this@EditAccountActivityNew, R.drawable.bg_edittext_border_color)
-                binding.btnDone.visibility = View.VISIBLE
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
+        uiState = EditAccountUiState(
+            userName = userName,
+            originalUserName = userName,
+            selectedGenderIndex = savedGender,
+            genderOptions = genderOptions,
+            phoneNumber = userPhone,
+            profileImageUrl = userImage,
+            showDoneButton = false
+        )
     }
 
-    private fun setupPhoneField() {
-        binding.itMobile.setText(Preferences.get(this, Preferences.USER_PHONE))
+    // ─────────────────────────────────────────────────────────────
+    // NAME HANDLING
+    // ─────────────────────────────────────────────────────────────
+
+    private fun onNameChanged(newName: String) {
+        val hasChanged = newName != uiState.originalUserName
+        uiState = uiState.copy(
+            userName = newName,
+            isNameError = newName.isEmpty(),
+            showDoneButton = hasChanged
+        )
     }
 
-    private fun setupDoneButton() {
-        binding.btnDone.setOnClickListener {
-            if (binding.itUserName.text.toString().isEmpty()) {
-                binding.rrNameView.background =
-                    ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color_red)
-            }
-            if (binding.spinnerGender.selectedItemPosition == 0) {
-                binding.rlGender.background =
-                    ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color_red)
-                return@setOnClickListener
-            }
-            callApiUpdateUserInfo()
+    // ─────────────────────────────────────────────────────────────
+    // DONE BUTTON / VALIDATION
+    // ─────────────────────────────────────────────────────────────
+
+    private fun onDoneButtonClicked() {
+        if (uiState.userName.isEmpty()) {
+            uiState = uiState.copy(isNameError = true)
+            return
         }
+        if (uiState.selectedGenderIndex == 0) {
+            uiState = uiState.copy(isGenderError = true)
+            return
+        }
+        callApiUpdateUserInfo()
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -261,18 +204,15 @@ class EditAccountActivityNew : BaseActivity() {
         viewModel.updateInfoState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    binding.pdLoadingDone.visibility = View.VISIBLE
-                    binding.btnDone.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = true, showDoneButton = false)
                 }
                 is BaseResult.Success -> {
-                    binding.pdLoadingDone.visibility = View.GONE
-                    binding.btnDone.visibility = View.VISIBLE
+                    uiState = uiState.copy(isLoading = false, showDoneButton = true)
                     handleUpdateInfoResponse(result.data)
                 }
                 is BaseResult.Error -> {
-                    binding.pdLoadingDone.visibility = View.GONE
-                    binding.btnDone.visibility = View.VISIBLE
-                    somethingWentWrongDialog()
+                    uiState = uiState.copy(isLoading = false, showDoneButton = true)
+                    showSomethingWentWrongDialog()
                 }
             }
         }
@@ -281,15 +221,15 @@ class EditAccountActivityNew : BaseActivity() {
         viewModel.uploadImageState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    binding.pdLoading.visibility = View.VISIBLE
+                    uiState = uiState.copy(isImageUploading = true)
                 }
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isImageUploading = false)
                     handleUploadImageResponse(result.data)
                 }
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
-                    somethingWentWrongDialog()
+                    uiState = uiState.copy(isImageUploading = false)
+                    showSomethingWentWrongDialog()
                 }
             }
         }
@@ -308,8 +248,8 @@ class EditAccountActivityNew : BaseActivity() {
                 put("client_id", "EEBUOvQq7RRJBxJm")
                 put("access_token", Preferences.get(this@EditAccountActivityNew, Preferences.ACCESS_TOKEN))
                 put("operator_token", "249469694e7e17f335cf23e203dd64ba")
-                put("user_name", binding.itUserName.text.toString().trim())
-                put("gender", selectedGenderPosition.toString())
+                put("user_name", uiState.userName.trim())
+                put("gender", uiState.selectedGenderIndex.toString())
                 HomeUtil().putDefaultParams(this)
             }
             viewModel.updateUserInfo(params)
@@ -324,16 +264,16 @@ class EditAccountActivityNew : BaseActivity() {
 
             when {
                 data.flag == 200 -> {
-                    Preferences.save(this, Preferences.USER_NAME, binding.itUserName.text.toString().trim())
-                    Preferences.saveInt(this, Preferences.KEY_GENDER, selectedGenderPosition)
+                    Preferences.save(this, Preferences.USER_NAME, uiState.userName.trim())
+                    Preferences.saveInt(this, Preferences.KEY_GENDER, uiState.selectedGenderIndex)
                     finish()
                 }
                 data.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                 data.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                    com.inride.client.Utils.Utils.logoutUser(this, this)
+                    Utils.logoutUser(this, this)
                 }
                 data.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                    somethingWentWrongDialog()
+                    showSomethingWentWrongDialog()
                 }
             }
         } catch (e: Exception) {
@@ -374,7 +314,7 @@ class EditAccountActivityNew : BaseActivity() {
 
     private fun handleUploadImageResponse(data: com.inride.client.Models.LogouResponse?) {
         if (data == null) {
-            somethingWentWrongDialog()
+            showSomethingWentWrongDialog()
             return
         }
 
@@ -382,10 +322,10 @@ class EditAccountActivityNew : BaseActivity() {
         when {
             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                com.inride.client.Utils.Utils.logoutUser(this, this)
+                Utils.logoutUser(this, this)
             }
             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                somethingWentWrongDialog()
+                showSomethingWentWrongDialog()
             }
             else -> {
                 Toast.makeText(this, "Profile pic has been updated", Toast.LENGTH_SHORT).show()
@@ -397,6 +337,24 @@ class EditAccountActivityNew : BaseActivity() {
     // ─────────────────────────────────────────────────────────────
     // CAMERA / GALLERY / CROP (mirrors old image picker logic)
     // ─────────────────────────────────────────────────────────────
+
+    private fun handleProfileImageClick() {
+        val currentApiVersion = Build.VERSION.SDK_INT
+        if (currentApiVersion >= Build.VERSION_CODES.TIRAMISU) {
+            val cameraPermission = arrayOf(Manifest.permission.CAMERA)
+            if (Utils.hasPermissions(this, *cameraPermission)) {
+                callCropCamera()
+            } else {
+                ActivityCompat.requestPermissions(this, cameraPermission, 1010)
+            }
+        } else {
+            if (Utils.hasPermissions(this, *PERMISSIONS_ARRAY)) {
+                callCropCamera()
+            } else {
+                ActivityCompat.requestPermissions(this, PERMISSIONS_ARRAY, 1010)
+            }
+        }
+    }
 
     fun callCropCamera() {
         val options = arrayOf(
@@ -474,7 +432,8 @@ class EditAccountActivityNew : BaseActivity() {
                 val bitmap = BitmapFactory.decodeStream(
                     baseContext.contentResolver.openInputStream(selectedImageUri)
                 )
-                binding.imgViewProfileImage.setImageBitmap(bitmap)
+                // Update compose state with the new bitmap
+                uiState = uiState.copy(profileImageBitmap = bitmap)
                 saveImage(bitmap)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -501,6 +460,8 @@ class EditAccountActivityNew : BaseActivity() {
             val file = File(wallpaperDirectory, fileName)
             file.createNewFile()
             val fo = FileOutputStream(file)
+            fo.write(bytes.toByteArray())
+            fo.flush()
             MediaScannerConnection.scanFile(
                 this, arrayOf(file.path), arrayOf("image/jpeg"), null
             )
@@ -514,29 +475,46 @@ class EditAccountActivityNew : BaseActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // TOUCH DISPATCH (mirrors old dispatchTouchEvent)
+    // PERMISSION RESULT
+    // ─────────────────────────────────────────────────────────────
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 1010) {
+            if (grantResults.isNotEmpty() && grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED }) {
+                callCropCamera()
+            }
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // DIALOGS
+    // ─────────────────────────────────────────────────────────────
+
+    private fun showSomethingWentWrongDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.something_went_wrong))
+            .setMessage(getString(R.string.please_check_your_internet_connection_and_try_again))
+            .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+            .setCancelable(false)
+            .show()
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // LANGUAGE (replaces BaseActivity.ChangeLang())
     // ─────────────────────────────────────────────────────────────
 
     @Suppress("DEPRECATION")
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        binding.rlGender.setBackgroundDrawable(
-            ContextCompat.getDrawable(this, R.drawable.bg_menu_item_color_f7_r)
-        )
-
-        if (ev.action == MotionEvent.ACTION_DOWN) {
-            val view = currentFocus
-            if (view is EditText) {
-                val r = Rect()
-                view.getGlobalVisibleRect(r)
-                val rawX = ev.rawX.toInt()
-                val rawY = ev.rawY.toInt()
-                if (!r.contains(rawX, rawY)) {
-                    view.clearFocus()
-                    val imm = getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
-                    imm.hideSoftInputFromWindow(view.windowToken, 0)
-                }
-            }
-        }
-        return super.dispatchTouchEvent(ev)
+    private fun ChangeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: return
+        val myLocale = Locale(lang)
+        val res = resources
+        val conf: Configuration = res.configuration
+        conf.setLocale(myLocale)
+        res.updateConfiguration(conf, res.displayMetrics)
     }
 }

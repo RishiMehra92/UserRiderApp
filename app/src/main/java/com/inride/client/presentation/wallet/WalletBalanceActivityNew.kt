@@ -1,306 +1,317 @@
 package com.inride.client.presentation.wallet
 
-import android.app.Dialog
+import android.content.BroadcastReceiver
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import android.content.IntentFilter
+import android.net.ConnectivityManager
 import android.os.Bundle
-import android.view.View
-import android.view.Window
-import android.widget.TextView
+import android.util.Log
 import android.widget.Toast
-import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Observer
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.google.gson.JsonObject
 import com.inride.client.HomeUtil
 import com.inride.client.R
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
-import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityWalletBalanceBinding
-import com.inride.client.retrofit.ApiResponseFlags
-import com.google.gson.JsonObject
+import com.inride.client.Utils.MyApplication
 import com.inride.client.Wallet.AddCardModel
 import com.inride.client.Wallet.CardItem
-import com.inride.client.Wallet.CardItemDelete
-import com.inride.client.Wallet.CardList
-import com.inride.client.Wallet.model.StripeCardResponse
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.theme.InRideTheme
+import com.inride.client.receiver.MyReceiver
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import com.inride.client.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.util.Locale
 
+/**
+ * Compose version of WalletBalanceActivity (Hilt + Compose).
+ * Old WalletBalanceActivity.java remains UNTOUCHED.
+ */
 @AndroidEntryPoint
-class WalletBalanceActivityNew : AppCompatActivity() {
+class WalletBalanceActivityNew : ComponentActivity() {
 
-    private val viewModel: WalletViewModel by viewModels()
-    private lateinit var binding: ActivityWalletBalanceBinding
+    private var uiState by mutableStateOf(WalletBalanceUiState())
+    private var mReceiver: BroadcastReceiver? = null
+    private lateinit var apiInterface: ApiInterface
 
-    // Data
-    private var currentWalletBalance: String = "0"
-    private var currentPaymentPreference: Int = 1 // 1=cash, 2=wallet
-    private var progressDialog: Dialog? = null
+    private var isFromWhereTo = false
+    private var paymentPreference = "1"
+
+    companion object {
+        private const val TAG = "WalletBalanceNew"
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // LIFECYCLE
+    // ─────────────────────────────────────────────────────────
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityWalletBalanceBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
-        initializeUI()
-        setupListeners()
-        observeViewModel()
-        loadWalletData()
+        ChangeLang()
+
+        mReceiver = MyReceiver(this)
+        @Suppress("DEPRECATION")
+        registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
+
+        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+
+        isFromWhereTo = intent.getBooleanExtra("isFromWhereTo", false)
+        paymentPreference = Preferences.get(this, Preferences.KEY_PAYMENT_PREFERENCE) ?: "1"
+
+        // Wallet enabled check
+        val isWalletEnabled = Preferences.getInt(this, Preferences.KEY_IS_WALLET_ENABLE) != 0
+        if (!isWalletEnabled) {
+            paymentPreference = "1"
+            Preferences.save(this, Preferences.KEY_PAYMENT_PREFERENCE, paymentPreference)
+        }
+
+        val currency = Preferences.get(this, Preferences.CURRENCY) ?: ""
+
+        uiState = uiState.copy(
+            isWalletEnabled = isWalletEnabled,
+            isWalletPaymentOn = paymentPreference == "2",
+            currency = currency
+        )
+
+        setContent {
+            InRideTheme {
+                WalletBalanceScreen(
+                    uiState = uiState,
+                    onBackClick = { performBackPressed() },
+                    onSeeTransactionsClick = { navigateToTransactions() },
+                    onAddFundsClick = { navigateToRecharge() },
+                    onCashPaymentClick = { handleCashPaymentClick() },
+                    onWalletToggle = { isOn -> handleWalletToggle(isOn) },
+                    onAddCardClick = { navigateToAddCards() },
+                    onWithdrawalRequestClick = { navigateToWithdrawalRequest() },
+                    onWithdrawalHistoryClick = { navigateToWithdrawalHistory() },
+                    onSendCreditsClick = { navigateToSendCredits() },
+                    onRequestCreditsClick = { navigateToRequestCredits() },
+                    onTransferHistoryClick = { navigateToTransferHistory() }
+                )
+            }
+        }
+
+        fetchBalance()
     }
 
-    private fun initializeUI() {
-        binding.txtWalletBalance.text = currentWalletBalance
-        binding.swtWallet.isChecked = (currentPaymentPreference == 2)
+    override fun onResume() {
+        super.onResume()
+        fetchBalance()
     }
 
-    private fun setupListeners() {
-        binding.toolBar.rrBackView.setOnClickListener {
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            if (mReceiver != null) unregisterReceiver(mReceiver)
+        } catch (_: Exception) {
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // PAYMENT PREFERENCE
+    // ─────────────────────────────────────────────────────────
+
+    private fun handleCashPaymentClick() {
+        paymentPreference = "1"
+        Preferences.save(this, Preferences.KEY_PAYMENT_PREFERENCE, paymentPreference)
+        uiState = uiState.copy(isWalletPaymentOn = false)
+        updatePaymentPreferenceAPI()
+
+        if (isFromWhereTo) {
+            val resultIntent = Intent().apply {
+                putExtra("paymentPreference", paymentPreference)
+            }
+            setResult(1011, resultIntent)
             finish()
         }
+    }
 
-        binding.llRecharge.setOnClickListener {
-            navigateTo(RechargeWalletActivityNew::class.java)
-        }
+    private fun handleWalletToggle(isOn: Boolean) {
+        paymentPreference = if (isOn) "2" else "1"
+        Preferences.save(this, Preferences.KEY_PAYMENT_PREFERENCE, paymentPreference)
+        uiState = uiState.copy(isWalletPaymentOn = isOn)
+        updatePaymentPreferenceAPI()
 
-        binding.llSendCredits.setOnClickListener {
-            navigateTo(SendCreditActivityNew::class.java)
-        }
-
-        binding.txtViewTransaction.setOnClickListener {
-            navigateTo(WalletTransactionActivityNew::class.java)
-        }
-
-        binding.llTransferHistory.setOnClickListener {
-            navigateTo(TransferHistoryActivityNew::class.java)
-        }
-
-        binding.llWithdrawalHistory.setOnClickListener {
-            navigateTo(PayoutHistoryActivityNew::class.java)
-        }
-
-        binding.llWithdrawalRequest.setOnClickListener {
-            navigateTo(RequestPayoutActivityNew::class.java)
-        }
-
-        binding.llAddCard.setOnClickListener {
-            navigateTo(AddCardsActivityNew::class.java)
-        }
-
-        binding.swtWallet.setOnCheckedChangeListener { _, isChecked ->
-            val newPreference = if (isChecked) 2 else 1
-            updatePaymentPreference(newPreference)
+        if (isFromWhereTo) {
+            val resultIntent = Intent().apply {
+                putExtra("paymentPreference", paymentPreference)
+            }
+            setResult(1011, resultIntent)
+            finish()
         }
     }
 
-    private fun observeViewModel() {
-        viewModel.walletBalanceState.observe(this, Observer { state ->
-            when (state) {
-                is BaseResult.Loading -> {
-                    showProgressDialog()
-                }
-                is BaseResult.Success -> {
-                    dismissProgressDialog()
-                    handleWalletBalanceSuccess(state.data)
-                }
-                is BaseResult.Error -> {
-                    dismissProgressDialog()
-                    somethingWentWrongDialog(state.message ?: "Failed to fetch wallet balance")
-                }
-            }
-        })
+    private fun updatePaymentPreferenceAPI() {
+        if (!MyApplication.getInstance().isOnline) return
 
-        viewModel.cardListState.observe(this, Observer { state ->
-            when (state) {
-                is BaseResult.Loading -> { }
-                is BaseResult.Success -> {
-                    handleCardListSuccess(state.data)
-                }
-                is BaseResult.Error -> { }
-            }
-        })
-
-        viewModel.addCardsState.observe(this, Observer { state ->
-            when (state) {
-                is BaseResult.Loading -> {
-                    showProgressDialog()
-                }
-                is BaseResult.Success -> {
-                    dismissProgressDialog()
-                    handleAddCardsSuccess(state.data)
-                }
-                is BaseResult.Error -> {
-                    dismissProgressDialog()
-                    somethingWentWrongDialog(state.message ?: "Failed to add card")
-                }
-            }
-        })
-
-        viewModel.deleteCardState.observe(this, Observer { state ->
-            when (state) {
-                is BaseResult.Loading -> {
-                    showProgressDialog()
-                }
-                is BaseResult.Success -> {
-                    dismissProgressDialog()
-                    Toast.makeText(this, "Card deleted successfully", Toast.LENGTH_SHORT).show()
-                    loadCardList()
-                }
-                is BaseResult.Error -> {
-                    dismissProgressDialog()
-                    somethingWentWrongDialog(state.message ?: "Failed to delete card")
-                }
-            }
-        })
-
-        viewModel.updatePaymentPrefState.observe(this, Observer { state ->
-            when (state) {
-                is BaseResult.Loading -> {
-                    showProgressDialog()
-                }
-                is BaseResult.Success -> {
-                    dismissProgressDialog()
-                    handleUpdatePaymentPrefSuccess(state.data)
-                }
-                is BaseResult.Error -> {
-                    dismissProgressDialog()
-                    binding.swtWallet.isChecked = (currentPaymentPreference == 2)
-                    somethingWentWrongDialog(state.message ?: "Failed to update payment preference")
-                }
-            }
-        })
-    }
-
-    private fun loadWalletData() {
-        loadWalletBalance()
-        loadCardList()
-    }
-
-    private fun loadWalletBalance() {
-        val params = mutableMapOf<String, String>()
+        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: return
+        val params = HashMap<String, String>()
+        params["access_token"] = accessToken
+        params["payment_preference"] = Preferences.get(this, Preferences.KEY_PAYMENT_PREFERENCE) ?: "1"
         HomeUtil().putDefaultParams(params)
-        viewModel.fetchWalletBalance(params)
+
+        apiInterface.updatePaymentPreference(params).enqueue(object : Callback<JsonObject> {
+            override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                // Silent update — matches old behavior
+            }
+
+            override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                // Silent failure — matches old behavior
+            }
+        })
     }
 
-    private fun loadCardList() {
-        val params = mutableMapOf<String, String>()
+    // ─────────────────────────────────────────────────────────
+    // FETCH BALANCE API
+    // ─────────────────────────────────────────────────────────
+
+    private fun fetchBalance() {
+        if (!MyApplication.getInstance().isOnline) return
+
+        uiState = uiState.copy(isLoading = true)
+
+        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: return
+        val params = HashMap<String, String>()
+        params["access_token"] = accessToken
+        params["latitude"] = Preferences.get(this, Preferences.KEY_LATITUDE) ?: "0"
+        params["longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: "0"
         HomeUtil().putDefaultParams(params)
-        viewModel.getCardList(params)
-    }
 
-    private fun handleWalletBalanceSuccess(response: JsonObject) {
-        try {
-            val flag = response.get("flag").asInt
-            if (flag == ApiResponseFlags.ACTION_COMPLETE.getOrdinal()) {
-                val data = response.getAsJsonObject("data")
-                val walletBalance = data.get("wallet_balance").asString
-                currentWalletBalance = walletBalance
-                val currency = Preferences.get(this, "currency_symbol") ?: "SR"
-                binding.txtWalletBalance.text = walletBalance
-                binding.txtCurrency.text = currency
-            } else if (flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() ||
-                       flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal()) {
-                Utils.logoutUser(this, this)
-            } else {
-                somethingWentWrongDialog("Unable to fetch wallet balance")
+        apiInterface.fetchWalletBalance(params).enqueue(object : Callback<JsonObject> {
+            override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                uiState = uiState.copy(isLoading = false)
+                try {
+                    val jObj = JSONObject(response.body().toString())
+                    val flag = jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal())
+
+                    if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+                        val jObjData = jObj.getJSONObject("data")
+                        val walletBalance = jObjData.getDouble("wallet_balace")
+                        val walletBalanceFloat = walletBalance.toFloat()
+                        Preferences.saveFloat(
+                            this@WalletBalanceActivityNew,
+                            Preferences.WALLET_BALANCE,
+                            walletBalanceFloat
+                        )
+
+                        val currency = Preferences.get(
+                            this@WalletBalanceActivityNew,
+                            Preferences.CURRENCY
+                        ) ?: ""
+
+                        uiState = uiState.copy(
+                            walletBalance = walletBalance.toString(),
+                            currency = currency,
+                            walletAmountLabel = "$walletBalance $currency"
+                        )
+                    } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                        flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
+                    ) {
+                        com.inride.client.Utils.Utils.logoutUser(
+                            this@WalletBalanceActivityNew,
+                            this@WalletBalanceActivityNew
+                        )
+                    } else {
+                        showErrorToast()
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    showErrorToast()
+                }
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            somethingWentWrongDialog("Error parsing wallet balance")
-        }
-    }
 
-    private fun handleCardListSuccess(cardList: CardList) {
-        try {
-            // Process card list as needed
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    private fun handleAddCardsSuccess(addCardModel: AddCardModel) {
-        try {
-            val htmlLink = addCardModel.htmlLink
-            if (!htmlLink.isNullOrEmpty()) {
-                val intent = Intent(this, WebViewAddCardActivityNew::class.java)
-                intent.putExtra("htmlLink", htmlLink)
-                startActivity(intent)
-            } else {
-                somethingWentWrongDialog("Failed to get card addition link")
+            override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                uiState = uiState.copy(isLoading = false)
+                showErrorToast()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            somethingWentWrongDialog("Error processing card addition")
+        })
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // NAVIGATION
+    // ─────────────────────────────────────────────────────────
+
+    private fun navigateToTransactions() {
+        startActivity(Intent(this, WalletTransactionActivityNew::class.java))
+    }
+
+    private fun navigateToRecharge() {
+        startActivity(Intent(this, RechargeWalletActivityNew::class.java))
+    }
+
+    private fun navigateToAddCards() {
+        startActivity(Intent(this, AddCardsActivityNew::class.java))
+    }
+
+    private fun navigateToWithdrawalRequest() {
+        val intent = Intent(this, RequestPayoutActivityNew::class.java).apply {
+            putExtra("walletBalance", uiState.walletBalance)
         }
+        startActivity(intent)
     }
 
-    private fun handleUpdatePaymentPrefSuccess(response: JsonObject) {
-        try {
-            val flag = response.get("flag").asInt
-            if (flag == ApiResponseFlags.ACTION_COMPLETE.getOrdinal()) {
-                Toast.makeText(this, "Payment preference updated successfully", Toast.LENGTH_SHORT).show()
-                loadWalletData()
-            } else if (flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() ||
-                       flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal()) {
-                Utils.logoutUser(this, this)
-            } else {
-                somethingWentWrongDialog("Failed to update payment preference")
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            somethingWentWrongDialog("Error updating payment preference")
+    private fun navigateToWithdrawalHistory() {
+        startActivity(Intent(this, PayoutHistoryActivityNew::class.java))
+    }
+
+    private fun navigateToSendCredits() {
+        val intent = Intent(this, SendCreditActivityNew::class.java).apply {
+            putExtra("From", getString(R.string.send_credits))
         }
+        startActivity(intent)
     }
 
-    private fun updatePaymentPreference(preference: Int) {
-        val params = mutableMapOf<String, String>()
-        HomeUtil().putDefaultParams(params)
-        params["payment_preference"] = preference.toString()
-        currentPaymentPreference = preference
-        viewModel.updatePaymentPreference(params)
-    }
-
-    private fun navigateTo(activity: Class<*>) {
-        startActivity(Intent(this, activity))
-    }
-
-    private fun showProgressDialog() {
-        if (progressDialog == null) {
-            progressDialog = Dialog(this).apply {
-                requestWindowFeature(Window.FEATURE_NO_TITLE)
-                setContentView(R.layout.dialog_loading_box)
-                window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-                setCancelable(false)
-                show()
-            }
+    private fun navigateToRequestCredits() {
+        val intent = Intent(this, SendCreditActivityNew::class.java).apply {
+            putExtra("From", getString(R.string.request_credits))
         }
+        startActivity(intent)
     }
 
-    private fun dismissProgressDialog() {
-        progressDialog?.let { if (it.isShowing) it.dismiss() }
-        progressDialog = null
+    private fun navigateToTransferHistory() {
+        startActivity(Intent(this, TransferHistoryActivityNew::class.java))
     }
 
-    private fun somethingWentWrongDialog(message: String) {
-        val dialog = Dialog(this)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setContentView(R.layout.dialog_issue)
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+    // ─────────────────────────────────────────────────────────
+    // HELPERS
+    // ─────────────────────────────────────────────────────────
 
-        val tvMsg: TextView = dialog.findViewById(R.id.tvMsg11)
-        val btnOk: TextView = dialog.findViewById(R.id.btnOk)
-        val btnSendInvite: TextView = dialog.findViewById(R.id.btnSendinvite)
-
-        tvMsg.text = message
-        btnSendInvite.visibility = View.GONE
-        btnOk.setOnClickListener { dialog.dismiss(); loadWalletData() }
-        dialog.show()
+    private fun performBackPressed() {
+        finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.left_in, R.anim.left_out)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == 1011) {
-            loadWalletData()
-        }
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        performBackPressed()
+    }
+
+    private fun showErrorToast() {
+        Toast.makeText(
+            this,
+            getString(R.string.we_are_unable_to_process_your_request),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun ChangeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

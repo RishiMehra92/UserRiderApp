@@ -7,10 +7,13 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.view.View
-import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -22,18 +25,16 @@ import com.inride.client.Models.verifyOTP.Datum
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse
 import com.inride.client.R
 import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.databinding.ActivityOtpconfirmScreenBinding
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.UniqueIMEIID
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.activity.BaseActivity
 import com.inride.client.activity.HomeActivity
-import com.inride.client.activity.Login.PinEditTextLayout
 import com.inride.client.activity.RatingScreenActivity
-import com.inride.client.presentation.auth.signup.SignupNameActivityNew
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
+import com.inride.client.presentation.auth.signup.SignupNameActivityNew
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
 import com.sip.app.EventManager
@@ -43,18 +44,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * NEW Kotlin version of OTPConfirmScreen (MVVM + Hilt migration).
+ * Compose version of OTPConfirmScreen (MVVM + Hilt + Compose).
  * Replaces the old OTPConfirmScreen for migrated flow.
  * Old OTPConfirmScreen.java is NOT modified or deleted.
  *
  * Flow: LoginMobileActivityNew → OTPConfirmScreenNew
  */
 @AndroidEntryPoint
-class OTPConfirmScreenNew : BaseActivity() {
+class OTPConfirmScreenNew : ComponentActivity() {
 
     private val viewModel: OTPConfirmViewModel by viewModels()
-    private lateinit var binding: ActivityOtpconfirmScreenBinding
-    private lateinit var pinEditTextLayout: PinEditTextLayout
 
     private lateinit var analytics: FirebaseAnalytics
 
@@ -67,20 +66,23 @@ class OTPConfirmScreenNew : BaseActivity() {
     private var runnableRetryBlock: Runnable? = null
     private var secondsLeftForRetry = 30
 
-    // Pre-cached values to avoid main-thread lookups during OTP verification
+    // Pre-cached values
     private var cachedDeviceToken = ""
     private var cachedUniqueDeviceId = ""
     private var cachedLat = ""
     private var cachedLng = ""
+
+    // ── Compose State ────────────────────────────────────────
+    private var uiState by mutableStateOf(OTPConfirmUiState())
 
     companion object {
         private const val TAG = "OTPConfirmNew"
         private const val PREF_NAME = "iMobilityPreference"
     }
 
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
     // LIFECYCLE
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
 
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
@@ -89,8 +91,6 @@ class OTPConfirmScreenNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityOtpconfirmScreenBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         MyApplication.getInstance().setmActivity(this)
         analytics = FirebaseAnalytics.getInstance(this)
@@ -103,54 +103,56 @@ class OTPConfirmScreenNew : BaseActivity() {
             countryCode = intent.getStringExtra(Constants.KEY_COUNTRY_CODE) ?: ""
         }
 
-        // Pre-cache values so they're ready instantly when user enters OTP
+        // Pre-cache values
         cachedLat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
         cachedLng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
         cachedUniqueDeviceId = UniqueIMEIID.getUniqueIMEIId(this)
 
-        initViews()
-        setupClickListeners()
+        // Initialize UI state
+        uiState = uiState.copy(
+            phoneDisplay = "$countryCode  $mobNumber"
+        )
+
         handleDeepLinkOtp()
         fetchFirebaseToken()
         observeResendOtpState()
         observeVerifyOtpState()
-
-        binding.textViewCounter.text = "0:60"
-        startOTPTimer()
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // VIEW INITIALIZATION
-    // ─────────────────────────────────────────────────────────────
-
-    private fun initViews() {
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.enter_code)
         startTimerForRetry()
-    }
 
-    private fun setupClickListeners() {
-        pinEditTextLayout = PinEditTextLayout(binding.otpLayout.llEditText, object : PinEditTextLayout.Callback {
-            override fun onOTPComplete(otp: String, editText: EditText) {
-                verifyClick(otp, editText)
-            }
-        })
-
-        binding.otpLayout.tvEditPhoneNumber.setOnClickListener { finish() }
-        binding.toolBar.rrBackView.setOnClickListener { finish() }
-
-        binding.otpLayout.tvResendCode.setOnClickListener {
-            try {
-                resendOtp()
-                startTimerForRetry()
-            } catch (e: Exception) {
-                e.printStackTrace()
+        setContent {
+            InRideTheme {
+                OTPConfirmScreen(
+                    uiState = uiState,
+                    onBackClick = { finish() },
+                    onEditPhoneClick = { finish() },
+                    onOtpChange = { newOtp -> onOtpChanged(newOtp) },
+                    onResendClick = { resendOtp() }
+                )
             }
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // DEEP LINK / SMS OTP HANDLING (mirrors old code)
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
+    // OTP INPUT HANDLING
+    // ─────────────────────────────────────────────────────────
+
+    private fun onOtpChanged(newOtp: String) {
+        // Clear error when typing
+        uiState = uiState.copy(
+            otpDigits = newOtp,
+            isError = false,
+            errorMessage = ""
+        )
+
+        // Auto-verify when 4 digits entered
+        if (newOtp.length == 4) {
+            verifyOtp(newOtp)
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // DEEP LINK / SMS OTP HANDLING
+    // ─────────────────────────────────────────────────────────
 
     private fun handleDeepLinkOtp() {
         try {
@@ -159,12 +161,9 @@ class OTPConfirmScreenNew : BaseActivity() {
 
             if (data != null && data.host.equals(host, ignoreCase = true)) {
                 val otp = data.getQueryParameter("otp")
-                binding.otpLayout.textViewOtpNumber.text = "$countryCode  $mobNumber"
                 if (!otp.isNullOrEmpty()) {
-                    pinEditTextLayout.setOTPDirectly(otp)
+                    uiState = uiState.copy(otpDigits = otp.take(4))
                 }
-            } else {
-                binding.otpLayout.textViewOtpNumber.text = "$countryCode  $mobNumber"
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -183,21 +182,17 @@ class OTPConfirmScreenNew : BaseActivity() {
                 }
                 else -> ""
             }
-            setOTPToEditText(otp)
+            if (Utils.checkIfOnlyDigits(otp) && otp.isNotEmpty()) {
+                uiState = uiState.copy(otpDigits = otp.take(4))
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
 
-    private fun setOTPToEditText(otp: String) {
-        if (Utils.checkIfOnlyDigits(otp) && otp.isNotEmpty()) {
-            pinEditTextLayout.setOTPDirectly(otp)
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
     // FIREBASE TOKEN
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
 
     private fun fetchFirebaseToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
@@ -214,9 +209,9 @@ class OTPConfirmScreenNew : BaseActivity() {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // RETRY TIMER (mirrors old 30s countdown)
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
+    // RETRY TIMER (30s countdown)
+    // ─────────────────────────────────────────────────────────
 
     private fun startTimerForRetry() {
         if (runnableRetryBlock == null) {
@@ -225,17 +220,21 @@ class OTPConfirmScreenNew : BaseActivity() {
                     if (secondsLeftForRetry > 0) {
                         val pad = if (secondsLeftForRetry > 9) "" else "0"
                         val padCall = if (secondsLeftForRetry > 9) "0:" else "0:0"
-                        binding.otpLayout.tvResendCode.text = getString(R.string.resend_code_in, "$pad$secondsLeftForRetry")
-                        binding.otpLayout.tvCallMe.text = getString(R.string.call_me_in, "$padCall$secondsLeftForRetry")
-                        binding.otpLayout.tvResendCode.isEnabled = false
-                        binding.otpLayout.tvCallMe.isEnabled = false
+                        uiState = uiState.copy(
+                            resendText = getString(R.string.resend_code_in, "$pad$secondsLeftForRetry"),
+                            callMeText = getString(R.string.call_me_in, "$padCall$secondsLeftForRetry"),
+                            isResendEnabled = false,
+                            isCallMeEnabled = false
+                        )
                         secondsLeftForRetry--
                         handler.postDelayed(this, 1000)
                     } else {
-                        binding.otpLayout.tvResendCode.setText(R.string.send)
-                        binding.otpLayout.tvCallMe.setText(R.string.call_me)
-                        binding.otpLayout.tvResendCode.isEnabled = true
-                        binding.otpLayout.tvCallMe.isEnabled = true
+                        uiState = uiState.copy(
+                            resendText = getString(R.string.send),
+                            callMeText = getString(R.string.call_me),
+                            isResendEnabled = true,
+                            isCallMeEnabled = true
+                        )
                         handler.removeCallbacks(this)
                     }
                 }
@@ -245,84 +244,20 @@ class OTPConfirmScreenNew : BaseActivity() {
         handler.post(runnableRetryBlock!!)
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // OTP TIMER (mirrors old startOTPTimer)
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
+    // VERIFY OTP
+    // ─────────────────────────────────────────────────────────
 
-    private fun startOTPTimer() {
-        setRlOTPTimerVisibility(View.GONE)
+    private fun verifyOtp(otp: String) {
+        if (otp.isEmpty()) return
+        callVerifyOtp(otp)
     }
-
-    private fun setRlOTPTimerVisibility(visibility: Int) {
-        if (visibility == View.GONE) {
-            pinEditTextLayout.tapOnEditText()
-            binding.rlOTPTimer.visibility = View.GONE
-        } else {
-            binding.rlOTPTimer.visibility = View.VISIBLE
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // VERIFY CLICK
-    // ─────────────────────────────────────────────────────────────
-
-    private fun verifyClick(otpCode: String, editTextOTP: EditText) {
-        if (otpCode.isNotEmpty()) {
-            callVerifyOtp(otpCode)
-        } else {
-            editTextOTP.requestFocus()
-            editTextOTP.error = getString(R.string.otp_cant_be_empty)
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // RESEND OTP VIA VIEWMODEL
-    // ─────────────────────────────────────────────────────────────
-
-    private fun resendOtp() {
-        if (!MyApplication.getInstance().isOnline) return
-
-        binding.otpLayout.pdLoading.visibility = View.VISIBLE
-        val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
-        val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
-        viewModel.resendLoginOtp(email, countryCode, lat, lng)
-    }
-
-    private fun observeResendOtpState() {
-        viewModel.resendOtpState.observe(this) { result ->
-            when (result) {
-                is BaseResult.Loading -> {
-                    Log.d(TAG, "Resending OTP...")
-                }
-
-                is BaseResult.Success -> {
-                    binding.otpLayout.pdLoading.visibility = View.GONE
-                    val response = result.data
-                    if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() == response.flag) {
-                        startOTPTimer()
-                    } else {
-                        Toast.makeText(this, R.string.something_went_wrong, Toast.LENGTH_SHORT).show()
-                    }
-                }
-
-                is BaseResult.Error -> {
-                    binding.otpLayout.pdLoading.visibility = View.GONE
-                    Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // VERIFY OTP VIA VIEWMODEL
-    // ─────────────────────────────────────────────────────────────
 
     private fun callVerifyOtp(otp: String) {
         if (!MyApplication.getInstance().isOnline) return
 
-        binding.otpLayout.pdLoading.visibility = View.VISIBLE
+        uiState = uiState.copy(isLoading = true)
 
-        // Use pre-cached values — no disk reads on the critical path
         val deviceToken = cachedDeviceToken.ifEmpty {
             Preferences.get(this, Preferences.KEY_DEVICE_TOKEN) ?: ""
         }
@@ -342,60 +277,99 @@ class OTPConfirmScreenNew : BaseActivity() {
                 }
 
                 is BaseResult.Error -> {
-                    binding.otpLayout.pdLoading.visibility = View.GONE
-                    somethingWentWrongDialog()
+                    uiState = uiState.copy(isLoading = false)
+                    showSomethingWentWrongDialog()
                 }
             }
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
+    // RESEND OTP
+    // ─────────────────────────────────────────────────────────
+
+    private fun resendOtp() {
+        if (!MyApplication.getInstance().isOnline) return
+
+        uiState = uiState.copy(isLoading = true)
+        val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
+        val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
+        viewModel.resendLoginOtp(email, countryCode, lat, lng)
+        startTimerForRetry()
+    }
+
+    private fun observeResendOtpState() {
+        viewModel.resendOtpState.observe(this) { result ->
+            when (result) {
+                is BaseResult.Loading -> {
+                    Log.d(TAG, "Resending OTP...")
+                }
+
+                is BaseResult.Success -> {
+                    uiState = uiState.copy(isLoading = false)
+                    val response = result.data
+                    if (ApiResponseFlags.ACTION_COMPLETE.getOrdinal() != response.flag) {
+                        Toast.makeText(this, R.string.something_went_wrong, Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                is BaseResult.Error -> {
+                    uiState = uiState.copy(isLoading = false)
+                    Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
     // VERIFY OTP RESPONSE HANDLING
-    // OPTIMIZED: Heavy work (Gson, encryption, 45+ pref saves)
-    // moved to IO dispatcher with batched SharedPreferences.apply()
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
 
     private fun handleVerifyOtpResponse(response: VerifyOTPResponse) {
         if (response.flag == null) {
-            binding.otpLayout.pdLoading.visibility = View.GONE
-            somethingWentWrongDialog()
+            uiState = uiState.copy(isLoading = false)
+            showSomethingWentWrongDialog()
             return
         }
 
         when {
             ApiResponseFlags.SUCCESS_FLAG.getOrdinal() == response.flag -> {
                 Utils.hideKeyboard(this)
-                // Process heavy work on background thread
                 processSuccessResponseAsync(response)
             }
 
             ApiResponseFlags.DELETE_ACCOUNT.getOrdinal() == response.flag -> {
-                binding.otpLayout.tvError.text = response.message
-                binding.otpLayout.tvError.visibility = View.VISIBLE
-                pinEditTextLayout.setError()
-                binding.otpLayout.pdLoading.visibility = View.GONE
+                uiState = uiState.copy(
+                    isLoading = false,
+                    isError = true,
+                    errorMessage = response.message ?: "",
+                    otpDigits = "" // clear for re-entry
+                )
             }
 
             ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() == response.flag -> {
-                binding.otpLayout.tvError.text = response.message
-                binding.otpLayout.tvError.visibility = View.VISIBLE
-                pinEditTextLayout.setError()
-                binding.otpLayout.pdLoading.visibility = View.GONE
+                uiState = uiState.copy(
+                    isLoading = false,
+                    isError = true,
+                    errorMessage = response.message ?: "",
+                    otpDigits = ""
+                )
             }
 
             else -> {
-                binding.otpLayout.tvError.text = response.message
-                binding.otpLayout.tvError.visibility = View.VISIBLE
-                pinEditTextLayout.setError()
-                binding.otpLayout.pdLoading.visibility = View.GONE
+                uiState = uiState.copy(
+                    isLoading = false,
+                    isError = true,
+                    errorMessage = response.message ?: "",
+                    otpDigits = ""
+                )
             }
         }
     }
 
     /**
-     * Processes success response on IO dispatcher to avoid blocking the main thread.
+     * Processes success response on IO dispatcher.
      * Batches all SharedPreferences writes into a single apply() call.
-     * Gson serialization and EncryptionUtils.decrypt() also run off-main-thread.
      */
     private fun processSuccessResponseAsync(response: VerifyOTPResponse) {
         lifecycleScope.launch(Dispatchers.IO) {
@@ -404,64 +378,44 @@ class OTPConfirmScreenNew : BaseActivity() {
                 val successResponse = gson.toJson(response)
                 Log.i("ResponseLogin - ", successResponse)
 
-                // Handle encryption off main thread
                 handleEncryption(response, gson)
 
                 val data = response.data ?: run {
                     withContext(Dispatchers.Main) {
-                        binding.otpLayout.pdLoading.visibility = View.GONE
-                        somethingWentWrongDialog()
+                        uiState = uiState.copy(isLoading = false)
+                        showSomethingWentWrongDialog()
                     }
                     return@launch
                 }
 
-                // ── Batch ALL preference writes into a single editor ──
+                // ── Batch ALL preference writes ──
                 val editor = getSharedPreferences(PREF_NAME, 0).edit()
 
-                // Session timer
                 if (data.session_timer != null) {
                     editor.putString(Preferences.SESSION_TIMER, "${data.session_timer}")
                 }
-
-                // Hourly ride
                 editor.putInt(Preferences.KEY_IS_HOURLY_RIDE, data.is_houry_ride_enabled)
 
-                // Wallet
                 val isWalletEnabled = data.is_wallet_enabled
                 editor.putInt(Preferences.KEY_IS_WALLET_ENABLE, isWalletEnabled)
                 if (isWalletEnabled == 0) {
                     editor.putString(Preferences.KEY_PAYMENT_PREFERENCE, "1")
                 }
 
-                // Pay tab
                 editor.putString(Preferences.KEY_PAY_TAB, data.pay_tab)
-
-                // Google key
                 editor.putString(Preferences.KEY_GOOGLE_MAP_KEY, data.googleKey)
-
-                // Payout
                 editor.putString(Preferences.KEY_PAYOUT_NOTE, data.payout_note)
                 editor.putString(Preferences.KEY_PAYOUT_ERROR, data.payout_error_message)
                 editor.putInt(Preferences.KEY_PAYOUT_MIN_AMT, data.min_payout_amount)
                 editor.putString(Preferences.KEY_PAYOUT_ERROR_LOW_WALLET, data.payout_error_message_low_wallet)
-
-                // Customer location timer
                 editor.putString(Preferences.KEY_CUSTOMER_LOCATION_TIMER, data.update_customer_ride_location_timer)
-
-                // SIP server
                 editor.putString(Preferences.KEY_SIP_SERVER, data.sip_server)
-
-                // User ID
                 editor.putString(Preferences.KEY_USER_ID, data.userId)
-
-                // New promo
                 editor.putInt(Preferences.IS_NEW_PROMO, data.is_new_promo)
 
-                // Blacklist API
                 val blackListString = data.blackListAPI?.joinToString(",") ?: ""
                 editor.putString(Preferences.KEY_BLACKLIST_API, blackListString)
 
-                // Locale / Language
                 val languageToSave = if (!data.locale.isNullOrEmpty()) {
                     data.locale
                 } else {
@@ -474,13 +428,11 @@ class OTPConfirmScreenNew : BaseActivity() {
                 }
                 editor.putString(Preferences.KEY_LANGUAGE, languageToSave)
 
-                // Map priority (Gson serialization on IO thread)
                 val mapPrioritiesJson = if (data.mapPriority != null) {
                     gson.toJson(ArrayList(data.mapPriority))
                 } else ""
                 editor.putString(Preferences.KEY_MAP_SEQUANCE, mapPrioritiesJson)
 
-                // APP_TEXT (session text, more offer)
                 if (data.apP_TEXT != null) {
                     editor.putString(Preferences.KEY_SESSION_TEXT, gson.toJson(data.apP_TEXT.session_text))
                     editor.putString(Preferences.KEY_MORE_OFFER, gson.toJson(data.apP_TEXT.more_offer))
@@ -488,34 +440,27 @@ class OTPConfirmScreenNew : BaseActivity() {
                     editor.putString(Preferences.KEY_MORE_OFFER, "")
                 }
 
-                // Promo code setting
                 val promoSettingJson = if (data.promo_code_setting != null) {
                     gson.toJson(data.promo_code_setting)
                 } else ""
                 editor.putString(Preferences.KEY_PROMO_SETTING, promoSettingJson)
 
-                // Reverse API priority
                 val reverseJson = if (data.reverseApiPriority != null) {
                     gson.toJson(ArrayList(data.reverseApiPriority))
                 } else ""
                 editor.putString(Preferences.KEY_Reverse_SEQUANCE, reverseJson)
 
-                // Search priority
                 val searchJson = if (data.searchPriority != null) {
                     gson.toJson(ArrayList(data.searchPriority))
                 } else ""
                 editor.putString(Preferences.KEY_SEARCH_SEQUANCE, searchJson)
 
-                // ── Single async disk write for ALL the above ──
                 editor.apply()
 
-                // Cache userId and domain for SIP init (read back from what we just saved)
                 val userid = data.userId
                 val domain = data.sip_server
 
-                // ── Switch to main thread for UI/navigation work ──
                 withContext(Dispatchers.Main) {
-                    // SIP/EventManager initialization (requires main thread context)
                     MyApplication.getInstance().setmActivity(this@OTPConfirmScreenNew)
                     LocalBroadcastManager.getInstance(this@OTPConfirmScreenNew).registerReceiver(
                         MyApplication.getInstance().mMessageReceiver,
@@ -528,25 +473,19 @@ class OTPConfirmScreenNew : BaseActivity() {
                     }
 
                     ChangeLang()
-
-                    // Navigate based on user status
                     navigateBasedOnUserStatus(response, data, gson)
                 }
 
             } catch (e: Exception) {
                 Log.e(TAG, "Error processing OTP response", e)
                 withContext(Dispatchers.Main) {
-                    binding.otpLayout.pdLoading.visibility = View.GONE
-                    somethingWentWrongDialog()
+                    uiState = uiState.copy(isLoading = false)
+                    showSomethingWentWrongDialog()
                 }
             }
         }
     }
 
-    /**
-     * Handles encrypted response decryption.
-     * Called from IO dispatcher — no main thread blocking.
-     */
     private fun handleEncryption(response: VerifyOTPResponse, gson: Gson) {
         val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS) ?: ""
         if (encryptionUrls.contains("verify_otp")) {
@@ -560,9 +499,9 @@ class OTPConfirmScreenNew : BaseActivity() {
         }
     }
 
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
     // NAVIGATION ROUTING
-    // ─────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────
 
     private fun navigateBasedOnUserStatus(
         response: VerifyOTPResponse,
@@ -578,7 +517,6 @@ class OTPConfirmScreenNew : BaseActivity() {
             startActivity(intent)
             finish()
 
-            // Firebase analytics: registration
             val bundle = Bundle().apply {
                 putString("screen", "Registration Screen")
                 putString("event", "Registration Click")
@@ -587,12 +525,10 @@ class OTPConfirmScreenNew : BaseActivity() {
             return
         }
 
-        // CASE 2: Existing user — save user preferences (batched)
+        // CASE 2: Existing user — save preferences (batched)
         saveExistingUserPreferencesBatched(response, data, gson)
 
-        // Engagement status routing
         when {
-            // Flag 132: Active engagement
             data.userCurrentStatus != null && data.userCurrentStatus.flag == 132 -> {
                 val lastEngagementInfo = data.userCurrentStatus.lastEngagementInfo[0]
                 val mLastEngagementData = gson.toJson(lastEngagementInfo)
@@ -614,7 +550,6 @@ class OTPConfirmScreenNew : BaseActivity() {
                 }
             }
 
-            // Flag 134: Rating pending
             data.userCurrentStatus != null && data.userCurrentStatus.flag == 134 -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 val lastRide = data.userCurrentStatus.lastRide
@@ -625,7 +560,6 @@ class OTPConfirmScreenNew : BaseActivity() {
                 finishAffinity()
             }
 
-            // Default: Go to home
             else -> {
                 logLoginAnalytics(data.userId?.toString() ?: "")
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
@@ -634,10 +568,6 @@ class OTPConfirmScreenNew : BaseActivity() {
         }
     }
 
-    /**
-     * Saves existing (non-new) user preferences using a single batched editor.
-     * Replaces 15+ individual Preferences.save(commit) calls with one apply().
-     */
     private fun saveExistingUserPreferencesBatched(
         response: VerifyOTPResponse,
         data: Datum,
@@ -662,7 +592,6 @@ class OTPConfirmScreenNew : BaseActivity() {
         val json = gson.toJson(response)
         editor.putString(Preferences.LOGIN_RESPONSE, json)
 
-        // Popup data
         if (data.popupData != null) {
             editor.putString(Preferences.POPUP_URL, data.popupData.popupUrl)
             editor.putString(Preferences.GOTO_URL, data.popupData.gotoUrl ?: "")
@@ -672,8 +601,6 @@ class OTPConfirmScreenNew : BaseActivity() {
         }
 
         editor.putString(Preferences.LAST_RIDE_DATA, "")
-
-        // Single async disk write for all existing user prefs
         editor.apply()
     }
 
@@ -687,11 +614,6 @@ class OTPConfirmScreenNew : BaseActivity() {
         analytics.logEvent("Customer_login", bundle)
     }
 
-    /**
-     * Navigates to HomeActivity immediately.
-     * Old code had a 1000ms delay which added unnecessary latency.
-     * Reduced to minimal post to let the current frame complete.
-     */
     private fun navigateToHome() {
         val intent = Intent(this, HomeActivity::class.java)
         startActivity(intent)
@@ -699,11 +621,41 @@ class OTPConfirmScreenNew : BaseActivity() {
         overridePendingTransition(R.anim.left_in, R.anim.left_out)
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // UTILITY
-    // ─────────────────────────────────────────────────────────────
+    /**
+     * Replaces BaseActivity.somethingWentWrongDialog() since we now extend ComponentActivity.
+     */
+    private fun showSomethingWentWrongDialog() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(getString(R.string.something_went_wrong))
+            .setMessage(getString(R.string.please_check_your_internet_connection_and_try_again))
+            .setPositiveButton("Close") { dialog, _ -> dialog.dismiss() }
+            .setCancelable(false)
+            .show()
+    }
 
+    /**
+     * Mirrors old BaseActivity.ChangeLang() for locale setup after login.
+     */
+    @Suppress("DEPRECATION")
+    private fun ChangeLang() {
+        val languageToLoad = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: return
+        val locale = java.util.Locale(languageToLoad)
+        java.util.Locale.setDefault(locale)
+        val config = android.content.res.Configuration()
+        config.locale = locale
+        baseContext.resources.updateConfiguration(config, baseContext.resources.displayMetrics)
+    }
+
+    /**
+     * Called by PinEditTextLayout when user starts typing again after an error.
+     * Clears error state in Compose UI.
+     */
     fun setErrorRemove() {
-        binding.otpLayout.tvError.visibility = View.GONE
+        uiState = uiState.copy(isError = false, errorMessage = "")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        handler.removeCallbacksAndMessages(null)
     }
 }

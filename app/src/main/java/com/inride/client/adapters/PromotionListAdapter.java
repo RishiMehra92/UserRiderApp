@@ -1,5 +1,6 @@
 package com.inride.client.adapters;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
@@ -21,13 +22,10 @@ import java.util.List;
 import java.util.Locale;
 
 import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-import com.inride.client.Promotion.Pmodel.Cashbackey;
-import com.inride.client.Promotion.Pmodel.Promotion;
-import com.inride.client.Promotion.PromotionCashbackAdapter;
-import com.inride.client.Promotion.PromotionDescriptionActivity;
-import com.inride.client.R;
+  import com.inride.client.Promotion.Pmodel.Promotion;
+  import com.inride.client.R;
 import com.inride.client.common.Preferences;
+import com.inride.client.presentation.promotion.PromotionDescriptionActivityNew;
 
 public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdapter.ViewHolder>{
     List<Promotion> userData;
@@ -49,7 +47,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
     }
 
     @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull ViewHolder holder, @SuppressLint("RecyclerView") int position) {
         final Promotion promotion = userData.get(position);
 
 
@@ -94,7 +92,7 @@ public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdap
 
 
 
-                Intent i = new Intent(context, PromotionDescriptionActivity.class);
+                Intent i = new Intent(context, PromotionDescriptionActivityNew.class);
                 i.putExtra("title",promotion.getTitle());
                 i.putExtra("description",promotion.getSubDesc());
                 i.putExtra("promoImage",promotion.getPromoImage());

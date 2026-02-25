@@ -138,14 +138,18 @@
                 <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
         </activity>
+<!--        <activity-->
+<!--            android:name=".TicketActivity"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait">-->
+<!--            <meta-data-->
+<!--                android:name="android.app.lib_name"-->
+<!--                android:value="" />-->
+<!--        </activity>-->
         <activity
-            android:name=".TicketActivity"
+            android:name=".presentation.ticket.TicketActivityNew"
             android:exported="true"
-            android:screenOrientation="portrait">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
-        </activity>
+            android:screenOrientation="portrait" />
         <activity
             android:name="com.inride.TicketListActivity"
             android:clearTaskOnLaunch="true"
@@ -155,12 +159,12 @@
             android:name=".TicketDetailsActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".Account.AccountActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden" />
+<!--        <activity-->
+<!--            android:name=".Account.AccountActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateHidden" />-->
 <!--        <activity-->
 <!--            android:name=".activity.Login.OTPConfirmScreen"-->
 <!--            android:exported="true"-->
@@ -337,22 +341,33 @@
             android:name="com.canhub.cropper.CropImageActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Base.Theme.AppCompat" />
+<!--        <activity-->
+<!--            android:name=".Promotion.PromotionActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
         <activity
-            android:name=".Promotion.PromotionActivity"
+            android:name=".presentation.promotion.PromotionActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
+<!--        <activity-->
+<!--            android:name=".Promotion.PromotionDescriptionActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait" />-->
         <activity
-            android:name=".Promotion.PromotionDescriptionActivity"
+            android:name=".presentation.promotion.PromotionDescriptionActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".RideHistory.RideTransactionsActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="true"
-            android:screenOrientation="portrait" />
+<!--        <activity-->
+<!--            android:name=".RideHistory.RideTransactionsActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait" />-->
         <activity
             android:name=".activity.placepicker.PlacePickerActivity"
             android:clearTaskOnLaunch="true"
@@ -645,12 +660,12 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
-        <activity
-            android:name=".Account.SavedLocationActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden" />
+<!--        <activity-->
+<!--            android:name=".Account.SavedLocationActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateHidden" />-->
         <activity
             android:name=".Account.ChangeLanguageActivity"
             android:clearTaskOnLaunch="true"
@@ -662,8 +677,14 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
+<!--        <activity-->
+<!--            android:name=".Promotion.PromotionDetailActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait"-->
+<!--            android:windowSoftInputMode="stateHidden" />-->
         <activity
-            android:name=".Promotion.PromotionDetailActivity"
+            android:name=".presentation.promotion.PromotionDetailActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
@@ -727,8 +748,13 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+<!--        <activity-->
+<!--            android:name=".activity.NotificationCenterActivity"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait" />-->
+
         <activity
-            android:name=".activity.NotificationCenterActivity"
+            android:name=".presentation.notification.NotificationCenterActivityNew"
             android:exported="false"
             android:screenOrientation="portrait" />
 

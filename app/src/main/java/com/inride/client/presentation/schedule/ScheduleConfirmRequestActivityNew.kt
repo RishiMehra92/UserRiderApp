@@ -34,8 +34,7 @@ import com.inride.client.HomeUtil
 import com.inride.client.LocaleHelper
 // Using VehiclesScheduleRegionAdapterNew (Kotlin) instead of old Java adapter
 import com.inride.client.R
-import com.inride.client.RideHistory.RideTransactionsActivity
-import com.inride.client.Utils.DateOperations
+ import com.inride.client.Utils.DateOperations
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.BaseActivity
@@ -44,6 +43,7 @@ import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.databinding.ActivityScheduleConfirmRequestBinding
 import com.inride.client.mydialog.BottomSheetNoRegionDialog
+import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
 import com.inride.client.responseModel.finddriver.FareStructure
 import com.inride.client.responseModel.finddriver.FindADriverResponse
 import com.inride.client.responseModel.finddriver.Region
@@ -402,7 +402,7 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
         textViewPickupTime.text = scheduleTime
 
         dialog.findViewById<TextView>(R.id.btnBack).setOnClickListener {
-            val intent = Intent(this, RideTransactionsActivity::class.java)
+            val intent = Intent(this, RideTransactionsActivityNew::class.java)
             intent.putExtra("Type", "2")
             startActivity(intent)
             finish()

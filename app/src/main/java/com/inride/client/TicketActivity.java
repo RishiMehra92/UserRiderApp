@@ -28,8 +28,7 @@ import com.inride.TicketListActivity;
 import com.inride.client.Models.rideHistory.Datum;
 import com.inride.client.Models.rideHistory.RideHistoryModel;
 import com.inride.client.RideHistory.RideDetail.RideDetailActivity;
-import com.inride.client.RideHistory.RideTransactionsActivity;
-import com.inride.client.RideHistory.RideTransactionsAdapter;
+ import com.inride.client.RideHistory.RideTransactionsAdapter;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.activity.BaseActivity;
@@ -37,6 +36,7 @@ import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.adapters.TicketListAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
+import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -113,7 +113,7 @@ public class TicketActivity extends BaseActivity {
         text_selectOlderRide.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mContext.startActivity(new Intent(mContext, RideTransactionsActivity.class));
+                mContext.startActivity(new Intent(mContext, RideTransactionsActivityNew.class));
 
             }
         });
