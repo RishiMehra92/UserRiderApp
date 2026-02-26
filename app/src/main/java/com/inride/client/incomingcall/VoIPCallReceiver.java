@@ -1,12 +1,10 @@
 package com.inride.client.incomingcall;
 
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
+
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
@@ -34,7 +32,7 @@ public class VoIPCallReceiver extends BroadcastReceiver {
                 .setSmallIcon(R.drawable.call_icon_ic) // Replace with your own icon
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_CALL)
-                .addAction(R.drawable.cash, "Answer", answerPendingIntent)
+                .addAction(R.drawable.cash_new, "Answer", answerPendingIntent)
                 .addAction(R.drawable.chat_icon, "Decline", declinePendingIntent)
                 .setAutoCancel(true);
 

@@ -36,8 +36,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -229,7 +233,7 @@ private fun PhoneInputSection(
             ) {
                 if (phoneNumber.isEmpty()) {
                     Text(
-                        text = "Phone Number",
+                        text = "(XXX) XXX-XXX",
                         fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Normal,
                         fontSize = 16.sp,
@@ -255,6 +259,7 @@ private fun PhoneInputSection(
                     keyboardActions = KeyboardActions(
                         onDone = { onDone() }
                     ),
+                    visualTransformation = PhoneVisualTransformation(),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -331,5 +336,48 @@ private fun ContinueButton(
                 textAlign = TextAlign.Center
             )
         }
+    }
+}
+
+// ─── Phone Number Visual Transformation ─────────────────────
+// Formats raw digits "987654321" → "(987) 654-321"
+// Pattern: (XXX) XXX-XXX
+class PhoneVisualTransformation : VisualTransformation {
+
+    override fun filter(text: AnnotatedString): TransformedText {
+        val digits = text.text
+        val out = StringBuilder()
+
+        for (i in digits.indices) {
+            when (i) {
+                0 -> out.append('(')
+                3 -> out.append(") ")
+                6 -> out.append('-')
+            }
+            out.append(digits[i])
+        }
+
+        val formatted = out.toString()
+
+        val offsetMapping = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int {
+                if (offset <= 0) return 0
+                if (offset <= 3) return offset + 1       // inside (XXX
+                if (offset <= 6) return offset + 3        // after ") "
+                return offset + 4                          // after "-"
+            }
+
+            override fun transformedToOriginal(offset: Int): Int {
+                if (offset <= 0) return 0
+                if (offset <= 1) return 0                  // '('
+                if (offset <= 4) return offset - 1         // inside (XXX)
+                if (offset <= 6) return 3                  // ')' or ' '
+                if (offset <= 9) return offset - 3         // after ") "
+                if (offset <= 10) return 6                 // '-'
+                return offset - 4                          // after "-"
+            }
+        }
+
+        return TransformedText(AnnotatedString(formatted), offsetMapping)
     }
 }

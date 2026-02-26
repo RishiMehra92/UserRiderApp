@@ -1,0 +1,608 @@
+package com.inride.client.presentation.supportchat.ui
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.inride.client.Models.chatscreen.SupportChatListModel
+import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsFamily
+
+// ─────────────────────────────────────────────────────────────
+// UI State
+// ─────────────────────────────────────────────────────────────
+
+data class SupportChatUiState(
+    val title: String = "",
+    val messages: List<SupportChatListModel> = emptyList(),
+    val messageText: String = "",
+    val isRecording: Boolean = false,
+    val showRecordingPanel: Boolean = false,
+    val recordingTime: String = "00:00",
+    val ticketStatus: Int = 0, // -1=new, 0=open, 1=closed
+    val isLoading: Boolean = false
+)
+
+// ─────────────────────────────────────────────────────────────
+// Main Chat Screen
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+fun SupportChatScreen(
+    uiState: SupportChatUiState,
+    onBackClick: () -> Unit,
+    onSendClick: () -> Unit,
+    onAttachmentClick: () -> Unit,
+    onDeleteRecording: () -> Unit,
+    onMessageChange: (String) -> Unit,
+    onRecordStart: () -> Unit,
+    onRecordStop: () -> Unit,
+    onImageClick: (String) -> Unit = {}
+) {
+    val listState = rememberLazyListState()
+
+    // Scroll to bottom when messages change
+    LaunchedEffect(uiState.messages.size) {
+        if (uiState.messages.isNotEmpty()) {
+            listState.animateScrollToItem(0)
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .imePadding()
+    ) {
+        // ─── Top Bar ───
+        ChatTopBar(
+            title = uiState.title,
+            onBackClick = onBackClick
+        )
+
+        // ─── Chat Messages ───
+        LazyColumn(
+            state = listState,
+            reverseLayout = true,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.Top
+        ) {
+            items(
+                items = uiState.messages,
+                key = { it.hashCode() }
+            ) { message ->
+                ChatMessageItem(
+                    message = message,
+                    onImageClick = onImageClick
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+            }
+        }
+
+        // ─── Bottom Input Area ───
+        if (uiState.ticketStatus != 1) {
+            ChatInputBar(
+                messageText = uiState.messageText,
+                showRecordingPanel = uiState.showRecordingPanel,
+                recordingTime = uiState.recordingTime,
+                onMessageChange = onMessageChange,
+                onSendClick = onSendClick,
+                onAttachmentClick = onAttachmentClick,
+                onDeleteRecording = onDeleteRecording,
+                onRecordStart = onRecordStart,
+                onRecordStop = onRecordStop
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Top Bar
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun ChatTopBar(
+    title: String,
+    onBackClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(60.dp)
+            .background(Color.White)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Back button
+        Image(
+            painter = painterResource(R.drawable.ic_back_black_new),
+            contentDescription = "Back",
+            modifier = Modifier
+                .size(28.dp)
+                .clickable { onBackClick() }
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        // Profile icon
+        Image(
+            painter = painterResource(R.drawable.logo_round),
+            contentDescription = "InRide",
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+        )
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        Column {
+            Text(
+                text = title,
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 15.sp,
+                color = InRideColors.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "Last active",
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 11.sp,
+                color = InRideColors.GreyText
+            )
+        }
+    }
+
+    // Divider
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(InRideColors.GreyLight)
+    )
+}
+
+// ─────────────────────────────────────────────────────────────
+// Chat Message Item
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun ChatMessageItem(
+    message: SupportChatListModel,
+    onImageClick: (String) -> Unit
+) {
+    val isSent = message.senderType == 2
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isSent) Arrangement.End else Arrangement.Start
+    ) {
+        when (message.messageType) {
+            1 -> TextBubble(message = message, isSent = isSent)
+            2 -> ImageBubble(message = message, isSent = isSent, onImageClick = onImageClick)
+            3 -> AudioBubble(message = message, isSent = isSent)
+            else -> TextBubble(message = message, isSent = isSent)
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Text Bubble
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun TextBubble(
+    message: SupportChatListModel,
+    isSent: Boolean
+) {
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    val bubbleColor = if (isSent) InRideColors.DarkBlue else InRideColors.GreyLight
+    val textColor = if (isSent) Color.White else InRideColors.Black
+    val timeColor = if (isSent) Color.White.copy(alpha = 0.7f) else InRideColors.GreyText
+
+    val shape = if (isSent) {
+        RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp)
+    } else {
+        RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
+    }
+
+    Column(
+        modifier = Modifier
+            .widthIn(max = screenWidth * 0.75f)
+            .background(color = bubbleColor, shape = shape)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        horizontalAlignment = if (isSent) Alignment.End else Alignment.Start
+    ) {
+        Text(
+            text = message.message.orEmpty(),
+            fontFamily = PoppinsFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 14.sp,
+            color = textColor
+        )
+        if (!message.createdAt.isNullOrEmpty()) {
+            Text(
+                text = formatChatTime(message.createdAt),
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 10.sp,
+                color = timeColor,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Image Bubble
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun ImageBubble(
+    message: SupportChatListModel,
+    isSent: Boolean,
+    onImageClick: (String) -> Unit
+) {
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    val bubbleColor = if (isSent) InRideColors.DarkBlue else InRideColors.GreyLight
+    val timeColor = if (isSent) Color.White.copy(alpha = 0.7f) else InRideColors.GreyText
+
+    val shape = if (isSent) {
+        RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp)
+    } else {
+        RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
+    }
+
+    Column(
+        modifier = Modifier
+            .widthIn(max = screenWidth * 0.75f)
+            .background(color = bubbleColor, shape = shape)
+            .padding(4.dp),
+        horizontalAlignment = if (isSent) Alignment.End else Alignment.Start
+    ) {
+        AsyncImage(
+            model = message.message,
+            contentDescription = "Image",
+            modifier = Modifier
+                .size(200.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable { onImageClick(message.message.orEmpty()) },
+            contentScale = ContentScale.Crop
+        )
+        if (!message.createdAt.isNullOrEmpty()) {
+            Text(
+                text = formatChatTime(message.createdAt),
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 10.sp,
+                color = timeColor,
+                modifier = Modifier.padding(top = 4.dp, end = 4.dp)
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Audio Bubble
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun AudioBubble(
+    message: SupportChatListModel,
+    isSent: Boolean
+) {
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    val bubbleColor = if (isSent) InRideColors.DarkBlue else InRideColors.GreyLight
+    val textColor = if (isSent) Color.White else InRideColors.Black
+    val timeColor = if (isSent) Color.White.copy(alpha = 0.7f) else InRideColors.GreyText
+
+    val shape = if (isSent) {
+        RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp)
+    } else {
+        RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
+    }
+
+    // Parse chat_details for duration if available
+    val durationText = try {
+        val details = org.json.JSONObject(message.chat_details ?: "{}")
+        details.optString("length", "")
+    } catch (_: Exception) { "" }
+
+    Column(
+        modifier = Modifier
+            .widthIn(max = screenWidth * 0.75f)
+            .background(color = bubbleColor, shape = shape)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        horizontalAlignment = if (isSent) Alignment.End else Alignment.Start
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(R.drawable.mic_blue),
+                contentDescription = "Audio",
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column {
+                Text(
+                    text = stringResource(R.string.voice_message_sent),
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
+                    color = textColor
+                )
+                if (durationText.isNotEmpty()) {
+                    Text(
+                        text = durationText,
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 11.sp,
+                        color = timeColor
+                    )
+                }
+            }
+        }
+        if (!message.createdAt.isNullOrEmpty()) {
+            Text(
+                text = formatChatTime(message.createdAt),
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 10.sp,
+                color = timeColor,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Bottom Input Bar
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun ChatInputBar(
+    messageText: String,
+    showRecordingPanel: Boolean,
+    recordingTime: String,
+    onMessageChange: (String) -> Unit,
+    onSendClick: () -> Unit,
+    onAttachmentClick: () -> Unit,
+    onDeleteRecording: () -> Unit,
+    onRecordStart: () -> Unit,
+    onRecordStop: () -> Unit
+) {
+    // Divider
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(InRideColors.GreyLight)
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Attachment
+        Image(
+            painter = painterResource(R.drawable.attachment),
+            contentDescription = "Attach",
+            modifier = Modifier
+                .size(32.dp)
+                .clickable { onAttachmentClick() }
+        )
+
+        Spacer(modifier = Modifier.width(6.dp))
+
+        if (showRecordingPanel) {
+            // Recording panel
+            RecordingPanel(
+                recordingTime = recordingTime,
+                onDeleteRecording = onDeleteRecording,
+                modifier = Modifier.weight(1f)
+            )
+        } else {
+            // Text input
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .background(
+                        color = InRideColors.GreyLight,
+                        shape = RoundedCornerShape(24.dp)
+                    )
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            ) {
+                if (messageText.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.type_your_message_here),
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 14.sp,
+                        color = InRideColors.GreyText
+                    )
+                }
+                BasicTextField(
+                    value = messageText,
+                    onValueChange = onMessageChange,
+                    textStyle = TextStyle(
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 14.sp,
+                        color = InRideColors.Black
+                    ),
+                    cursorBrush = SolidColor(InRideColors.DarkBlue),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    singleLine = false,
+                    maxLines = 4,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.width(6.dp))
+
+        // Send or Record button
+        if (messageText.isNotEmpty() || showRecordingPanel) {
+            // Send button
+            Image(
+                painter = painterResource(R.drawable.send),
+                contentDescription = "Send",
+                modifier = Modifier
+                    .size(40.dp)
+                    .clickable { onSendClick() }
+            )
+        } else {
+            // Record button (hold to record)
+            Image(
+                painter = painterResource(R.drawable.mic_blue),
+                contentDescription = "Record",
+                modifier = Modifier
+                    .size(40.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onPress = {
+                                onRecordStart()
+                                tryAwaitRelease()
+                                onRecordStop()
+                            }
+                        )
+                    }
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Recording Panel
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun RecordingPanel(
+    recordingTime: String,
+    onDeleteRecording: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val infiniteTransition = rememberInfiniteTransition(label = "blink")
+    val alpha by infiniteTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(500),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "blinkAlpha"
+    )
+
+    Row(
+        modifier = modifier
+            .background(
+                color = InRideColors.GreyLight,
+                shape = RoundedCornerShape(24.dp)
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Blinking red dot
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .alpha(alpha)
+                .background(color = InRideColors.Red, shape = CircleShape)
+        )
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        // Timer
+        Text(
+            text = recordingTime,
+            fontFamily = PoppinsFamily,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            color = InRideColors.Black
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Delete recording
+        Image(
+            painter = painterResource(R.drawable.delete),
+            contentDescription = "Delete recording",
+            modifier = Modifier
+                .size(24.dp)
+                .clickable { onDeleteRecording() }
+        )
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Utility: Format chat timestamp
+// ─────────────────────────────────────────────────────────────
+
+private fun formatChatTime(createdAt: String?): String {
+    if (createdAt.isNullOrEmpty() || createdAt == "now") return ""
+    return try {
+        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+        val date = sdf.parse(createdAt) ?: return createdAt
+        val outFormat = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault())
+        outFormat.format(date)
+    } catch (_: Exception) {
+        createdAt
+    }
+}

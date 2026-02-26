@@ -264,7 +264,7 @@ class SplashScreenActivityNew : ComponentActivity() {
             Preferences.save(this, Preferences.PAYOUT_BASE_URL, jsonConfig.getString("payout_url"))
 
             MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
-            getIpAddress(false)
+            // getIpAddress(false) // Commented out — ip-api.com is not needed
 
             parseAppUpdateConfig(jsonConfig)
 
@@ -414,33 +414,51 @@ class SplashScreenActivityNew : ComponentActivity() {
             return
         }
 
-        fusedLocationClient.lastLocation.addOnSuccessListener(this) { location ->
-            if (location != null) {
-                Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
-                Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
+        fusedLocationClient.lastLocation
+            .addOnSuccessListener(this) { location ->
+                if (location != null) {
+                    Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
+                    Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
 
-                val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
-                if (accessToken.isNullOrEmpty()) {
-                    if (location.longitude != 0.0) {
+                    val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+                    if (accessToken.isNullOrEmpty()) {
                         handler.postDelayed({
-                            if (Preferences.get(this, Preferences.KEY_IP_ADDRESS).isNullOrEmpty()) {
-                                getIpAddress(true)
-                            } else {
-                                startActivity(Intent(this, ChooseLoginActivityNew::class.java))
-                                finish()
-                                overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                            }
+                            startActivity(Intent(this, ChooseLoginActivityNew::class.java))
+                            finish()
+                            overridePendingTransition(R.anim.left_in, R.anim.left_out)
                         }, 1250)
                     } else {
-                        Toast.makeText(this, "Unable to fetch your location", Toast.LENGTH_SHORT).show()
+                        callLoginViaViewModel()
                     }
+                } else {
+                    // Location is null — still proceed instead of getting stuck
+                    Log.w(TAG, "lastLocation is null, proceeding without location")
+                    val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+                    if (accessToken.isNullOrEmpty()) {
+                        handler.postDelayed({
+                            startActivity(Intent(this, ChooseLoginActivityNew::class.java))
+                            finish()
+                            overridePendingTransition(R.anim.left_in, R.anim.left_out)
+                        }, 1250)
+                    } else {
+                        callLoginViaViewModel()
+                    }
+                }
+            }
+            .addOnFailureListener { e ->
+                // FusedLocation failed — still proceed instead of getting stuck
+                Log.e(TAG, "FusedLocation failed: ${e.message}")
+                val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+                if (accessToken.isNullOrEmpty()) {
+                    handler.postDelayed({
+                        startActivity(Intent(this, ChooseLoginActivityNew::class.java))
+                        finish()
+                        overridePendingTransition(R.anim.left_in, R.anim.left_out)
+                    }, 1250)
                 } else {
                     callLoginViaViewModel()
                 }
-            } else {
-                Toast.makeText(this, "Please enable GPS", Toast.LENGTH_SHORT).show()
             }
-        }
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -464,7 +482,8 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun handleLoginSuccess(response: VerifyOTPResponse) {
         val flag = response.flag ?: run {
-            if (isDialogShow) tryAgainDialog()
+            Log.w(TAG, "Login response flag is null, trying next URL")
+            fetchCurrentUrl()
             return
         }
 
@@ -472,7 +491,8 @@ class SplashScreenActivityNew : ComponentActivity() {
             flag == 401 -> logoutUser()
             flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal() -> processSuccessResponse(response)
             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                if (isDialogShow) tryAgainDialog()
+                Log.w(TAG, "Auth login failure, trying next URL")
+                fetchCurrentUrl()
             }
             else -> handleNonSuccessFlag(response)
         }
@@ -667,7 +687,9 @@ class SplashScreenActivityNew : ComponentActivity() {
                 return
             }
             resetRetryState()
-            if (isDialogShow) tryAgainDialog()
+            // Instead of showing dialog forever, redirect to ChooseLogin
+            Log.w(TAG, "All URL retries exhausted, redirecting to login")
+            redirectToHome("2")
             return
         }
 
@@ -692,7 +714,9 @@ class SplashScreenActivityNew : ComponentActivity() {
         }
 
         resetRetryState()
-        if (isDialogShow) tryAgainDialog()
+        // Instead of showing dialog forever, redirect to ChooseLogin
+        Log.w(TAG, "All URL retries exhausted, redirecting to login")
+        redirectToHome("2")
     }
 
     private fun switchBaseUrl(url: String) {
@@ -784,46 +808,47 @@ class SplashScreenActivityNew : ComponentActivity() {
         }
     }
 
-    private fun getIpAddress(isMoveToNextScreen: Boolean) {
-        if (!MyApplication.getInstance().isOnline) return
-        try {
-            val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
-                .create(com.inride.client.retrofit.ApiInterface::class.java)
-            val resultCall = apiInterface.getCountry("http://ip-api.com/json")
-            resultCall.enqueue(object : retrofit2.Callback<com.inride.client.Models.IPCountryCheckModel> {
-                override fun onResponse(
-                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
-                    response: retrofit2.Response<com.inride.client.Models.IPCountryCheckModel>
-                ) {
-                    if (response.body()?.status == "success") {
-                        Preferences.save(this@SplashScreenActivityNew, Preferences.KEY_IP_ADDRESS, response.body()!!.query)
-                        if (isMoveToNextScreen) {
-                            startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-                            finish()
-                            overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                        }
-                    }
-                }
-
-                override fun onFailure(
-                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
-                    t: Throwable
-                ) {
-                    if (isMoveToNextScreen) {
-                        startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-                        finish()
-                        overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                    }
-                    t.printStackTrace()
-                }
-            })
-        } catch (e: Exception) {
-            if (isMoveToNextScreen) {
-                startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-                finish()
-                overridePendingTransition(R.anim.left_in, R.anim.left_out)
-            }
-            e.printStackTrace()
-        }
-    }
+    // Commented out — ip-api.com is not needed and can cause issues
+    // private fun getIpAddress(isMoveToNextScreen: Boolean) {
+    //     if (!MyApplication.getInstance().isOnline) return
+    //     try {
+    //         val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
+    //             .create(com.inride.client.retrofit.ApiInterface::class.java)
+    //         val resultCall = apiInterface.getCountry("http://ip-api.com/json")
+    //         resultCall.enqueue(object : retrofit2.Callback<com.inride.client.Models.IPCountryCheckModel> {
+    //             override fun onResponse(
+    //                 call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
+    //                 response: retrofit2.Response<com.inride.client.Models.IPCountryCheckModel>
+    //             ) {
+    //                 if (response.body()?.status == "success") {
+    //                     Preferences.save(this@SplashScreenActivityNew, Preferences.KEY_IP_ADDRESS, response.body()!!.query)
+    //                     if (isMoveToNextScreen) {
+    //                         startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
+    //                         finish()
+    //                         overridePendingTransition(R.anim.left_in, R.anim.left_out)
+    //                     }
+    //                 }
+    //             }
+    //
+    //             override fun onFailure(
+    //                 call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
+    //                 t: Throwable
+    //             ) {
+    //                 if (isMoveToNextScreen) {
+    //                     startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
+    //                     finish()
+    //                     overridePendingTransition(R.anim.left_in, R.anim.left_out)
+    //                 }
+    //                 t.printStackTrace()
+    //             }
+    //         })
+    //     } catch (e: Exception) {
+    //         if (isMoveToNextScreen) {
+    //             startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
+    //             finish()
+    //             overridePendingTransition(R.anim.left_in, R.anim.left_out)
+    //         }
+    //         e.printStackTrace()
+    //     }
+    // }
 }

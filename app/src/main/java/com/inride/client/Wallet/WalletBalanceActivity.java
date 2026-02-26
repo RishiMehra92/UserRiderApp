@@ -55,6 +55,7 @@ import com.inride.client.Wallet.RequestPayout.RequestPayoutActivity;
 import com.inride.client.Wallet.Transaction.TransferHistoryActivity;
 import com.inride.client.Wallet.model.StripeCardResponse;
 import com.inride.client.common.Preferences;
+import com.inride.client.presentation.wallet.WalletTransactionActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -259,7 +260,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
 
             @Override
             public void onClick(View v) {
-                Intent in = new Intent(WalletBalanceActivity.this,WalletTransactionActivity.class);
+                Intent in = new Intent(WalletBalanceActivity.this, WalletTransactionActivityNew.class);
                 startActivity(in);
             }
         });
@@ -626,6 +627,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
 
     @Override
     public void onBackPressed() {
+        super.onBackPressed();
         performBackPressed();
     }
 

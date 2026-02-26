@@ -1,37 +1,75 @@
 package com.inride.client.presentation.wallet
 
+import com.inride.client.presentation.wallet.ui.*
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.R
-import com.inride.client.activity.BaseActivity
-import com.inride.client.databinding.AdddNoteLayoutBinding
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
+/**
+ * Compose version of AddNotesActivity.
+ * Returns the note text via setResult with key "note".
+ */
 @AndroidEntryPoint
-class AddNotesActivityNew : BaseActivity() {
+class AddNotesActivityNew : ComponentActivity() {
 
-    private lateinit var binding: AdddNoteLayoutBinding
+    private var uiState by mutableStateOf(AddNotesUiState())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = AdddNoteLayoutBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.add_notes)
-        binding.toolBar.rrBackView.setOnClickListener { finish() }
+        changeLang()
 
-        binding.rrNext.setOnClickListener {
-            val note = binding.editTextMessage.text.toString().trim()
-            val resultIntent = Intent()
-            resultIntent.putExtra("note", note)
-            setResult(101, resultIntent)
-            finish()
+        // Pre-populate if existing note was passed
+        val existingNote = intent.getStringExtra("getData") ?: ""
+        uiState = uiState.copy(noteText = existingNote)
+
+        setContent {
+            InRideTheme {
+                AddNotesScreen(
+                    uiState = uiState,
+                    onBackClick = { performBackPressed() },
+                    onNoteChange = { uiState = uiState.copy(noteText = it) },
+                    onDoneClick = { submitNote() }
+                )
+            }
         }
     }
 
-    override fun onBackPressed() {
-        super.onBackPressed()
+    private fun submitNote() {
+        val note = uiState.noteText.trim()
+        val resultIntent = Intent()
+        resultIntent.putExtra("note", note)
+        setResult(101, resultIntent)
         finish()
+    }
+
+    private fun performBackPressed() {
+        finish()
+        @Suppress("DEPRECATION")
         overridePendingTransition(R.anim.left_in, R.anim.left_out)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        performBackPressed()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun changeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

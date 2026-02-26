@@ -15,7 +15,7 @@ import com.inride.client.R
 // ─── App Colors ─────────────────────────────────────────────────
 object InRideColors {
     val DarkBlue = Color(0xFF1E2046)
-    val BlueNew = Color(0xFF1E2046)
+    val BlueLight = Color(0xFF6F71C3)
     val White = Color(0xFFFFFFFF)
     val Black = Color(0xFF2F313E)
     val GreyIcon = Color(0xFF595968)

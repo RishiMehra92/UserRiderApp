@@ -76,7 +76,7 @@ public class VehiclesScheduleRegionAdapter extends RecyclerView.Adapter<Vehicles
 
                 Picasso.get()
                 .load(region.getImages().getTabNormal())
-                .placeholder(R.drawable.cash)
+                .placeholder(R.drawable.cash_new)
                 .into(holder.imageViewTab);
 
         holder.textViewVehicleName.setText(region.getRegionName());

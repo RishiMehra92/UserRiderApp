@@ -1,5 +1,6 @@
 package com.inride.client.fcm;
 
+import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -47,7 +48,6 @@ import com.inride.client.R;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
-import com.inride.client.Wallet.WalletBalanceActivity;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.CallActivity;
 import com.inride.client.activity.HomeActivity;
@@ -60,6 +60,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.presentation.notification.NotificationCenterActivityNew;
+import com.inride.client.presentation.wallet.WalletBalanceActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -435,7 +436,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				}else if (PushFlags.REQUESTED_MOENY.getOrdinal() == flag){
 					notificationIntent = new Intent(context, PayoutHistoryActivity.class);
 				}else if (PushFlags.RECEIVED_MOENY.getOrdinal() == flag){
-					notificationIntent = new Intent(context, WalletBalanceActivity.class);
+					notificationIntent = new Intent(context, WalletBalanceActivityNew.class);
 				}else if (PushFlags.Nitifi.getOrdinal() == flag){
 					notificationIntent = new Intent(context, NotificationCenterActivityNew.class);
 				}else {
@@ -601,7 +602,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			}
 
 			notificationIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-			PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_CANCEL_CURRENT);
+			@SuppressLint("UnspecifiedImmutableFlag") PendingIntent intent = PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_CANCEL_CURRENT);
 
 			NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NotificationConstant.NOTIF_CHANNEL_DEFAULT);
 			builder.setAutoCancel(true);
@@ -726,7 +727,8 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 		notificationManager.cancel(notifId);
 	}
 
-	public static void notificationManagerResumeAction( Context context, String message, boolean ring) {
+	@SuppressLint("InvalidWakeLockTag")
+    public static void notificationManagerResumeAction(Context context, String message, boolean ring) {
 
 		try {
 			long when = System.currentTimeMillis();

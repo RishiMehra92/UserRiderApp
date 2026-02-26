@@ -1,109 +1,220 @@
 package com.inride.client.presentation.wallet
 
-import android.annotation.SuppressLint
+import com.inride.client.presentation.wallet.viewmodel.WalletViewModel
+import com.inride.client.presentation.wallet.ui.*
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
-import android.view.View
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import com.inride.client.R
-import com.inride.client.activity.BaseActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.inride.client.HomeUtil
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.RechargeSendCreditLayoutBinding
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.HomeUtil
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 @AndroidEntryPoint
-class SendCreditActivityNew : BaseActivity() {
+class SendCreditActivityNew : ComponentActivity() {
 
-    private lateinit var binding: RechargeSendCreditLayoutBinding
     private val viewModel: WalletViewModel by viewModels()
-    private var fromType: String = ""
-    private var selectedPhone: String = ""
-    private var selectedName: String = ""
-    private var noteText: String = ""
+    private var uiState by mutableStateOf(SendCreditUiState())
+    private var fromType: String = "send_credits"
+
+    private val contactLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            val phone = result.data?.getStringExtra("phoneNumber") ?: ""
+            val name = result.data?.getStringExtra("name") ?: ""
+            if (phone.isNotEmpty()) {
+                Preferences.save(this, Preferences.CreditUserName, name)
+                Preferences.save(this, Preferences.CreditUserNumber, phone)
+                uiState = uiState.copy(
+                    selectedPhone = phone,
+                    selectedName = name,
+                    isContactSelected = true
+                )
+                updateButtonState()
+            }
+        }
+    }
+
+    private val noteLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val note = result.data?.getStringExtra("note") ?: ""
+        if (note.isNotEmpty()) {
+            uiState = uiState.copy(
+                noteText = note,
+                showNoteView = true
+            )
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = RechargeSendCreditLayoutBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        changeLang()
 
-        initializeUI()
-        observeViewModel()
-        handleExtras()
-    }
-
-    private fun initializeUI() {
-        binding.toolBar.rrBackView.setOnClickListener {
-            finish()
-        }
-
-        binding.rrAddNotes.setOnClickListener {
-            startActivityForResult(
-                Intent(this, AddNotesActivityNew::class.java), 101
-            )
-        }
-
-        binding.txtChangeContact.setOnClickListener {
-            startActivityForResult(
-                Intent(this, AccessContactActivityNew::class.java), 200
-            )
-        }
-
-        binding.rrNext.setOnClickListener {
-            validateAndSend()
-        }
-    }
-
-    private fun handleExtras() {
         fromType = intent.getStringExtra("From") ?: "send_credits"
-        val title = if (fromType == "send_credits") {
-            getString(R.string.send_credits)
-        } else {
-            getString(R.string.request_credits)
+        val isSend = fromType == "send_credits" ||
+                fromType == getString(com.inride.client.R.string.send_credits)
+
+        // Clear previous credit user data
+        Preferences.save(this, Preferences.CreditUserName, "")
+        Preferences.save(this, Preferences.CreditUserNumber, "")
+
+        val currency = Preferences.get(this, Preferences.CURRENCY) ?: "SAR"
+
+        uiState = uiState.copy(
+            isSendCredits = isSend,
+            currency = currency
+        )
+
+        observeViewModel()
+
+        setContent {
+            InRideTheme {
+                SendCreditScreen(
+                    uiState = uiState,
+                    onBackClick = { finish() },
+                    onAmountChange = { newAmount ->
+                        val error = if (newAmount.isNotEmpty()) {
+                            val value = newAmount.toIntOrNull() ?: 0
+                            if (value < 1) {
+                                "Invalid Amount, Please enter an amount equal to or above the minimum recharge value of 1 $currency."
+                            } else null
+                        } else null
+
+                        uiState = uiState.copy(
+                            amountText = newAmount,
+                            amountError = error
+                        )
+                        updateButtonState()
+                    },
+                    onAddNoteClick = {
+                        noteLauncher.launch(
+                            Intent(this, AddNotesActivityNew::class.java)
+                        )
+                    },
+                    onViewNoteClick = {
+                        val intent = Intent(this, AddNotesActivityNew::class.java)
+                        intent.putExtra("getData", uiState.noteText)
+                        noteLauncher.launch(intent)
+                    },
+                    onChangeContactClick = {
+                        contactLauncher.launch(
+                            Intent(this, AccessContactActivityNew::class.java)
+                        )
+                    },
+                    onNextClick = {
+                        if (uiState.isContactSelected) {
+                            validateAndSend()
+                        } else {
+                            contactLauncher.launch(
+                                Intent(this, AccessContactActivityNew::class.java)
+                            )
+                        }
+                    },
+                    onDialogDismiss = {
+                        uiState = uiState.copy(
+                            dialogMessage = null,
+                            showInviteInDialog = false
+                        )
+                    },
+                    onSendInviteClick = {
+                        uiState = uiState.copy(
+                            dialogMessage = null,
+                            showInviteInDialog = false
+                        )
+                        val message = Preferences.get(this, Preferences.KEY_INVITE_MESSAGE) ?: ""
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                            putExtra(Intent.EXTRA_TEXT, message)
+                            type = "text/plain"
+                        }
+                        startActivity(sendIntent)
+                    }
+                )
+            }
         }
-        binding.toolBar.tvToolbarTitle.text = title
     }
 
-    @SuppressLint("MissingPermission")
-    private fun validateAndSend() {
-        val amount = binding.etPayAmount.text.toString().trim()
+    private fun updateButtonState() {
+        val amount = uiState.amountText
+        val hasValidAmount = amount.isNotEmpty() && (amount.toIntOrNull() ?: 0) >= 1
+        uiState = uiState.copy(
+            isNextEnabled = hasValidAmount && uiState.amountError == null
+        )
+    }
 
+    private fun validateAndSend() {
+        val amount = uiState.amountText.trim()
         if (amount.isEmpty()) {
-            binding.tvErrorEnterAmount.visibility = View.VISIBLE
+            uiState = uiState.copy(amountError = "Please enter valid amount")
             return
         }
 
-        binding.tvErrorEnterAmount.visibility = View.INVISIBLE
-
-        if (selectedPhone.isEmpty()) {
+        if (uiState.selectedPhone.isEmpty()) {
             Toast.makeText(this, "Please select a contact", Toast.LENGTH_SHORT).show()
             return
         }
 
         val params = mutableMapOf<String, String>()
+        params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
+        params["latitude"] = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
+        params["longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
+        params["user_id"] = Preferences.get(this, Preferences.KEY_USER_ID) ?: ""
         HomeUtil().putDefaultParams(params)
-        params["phone"] = selectedPhone
+        params["phoneNumber"] = uiState.selectedPhone
         viewModel.checkUser(params)
     }
 
     private fun observeViewModel() {
         viewModel.checkUserState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> showProgressBar(true)
+                is BaseResult.Loading -> {
+                    uiState = uiState.copy(isLoading = true)
+                }
                 is BaseResult.Success -> {
-                    showProgressBar(false)
                     val flag = result.data.flag ?: -1
-                    if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
-                        performMoneyTransfer()
-                    } else {
-                        Toast.makeText(this, "User check failed", Toast.LENGTH_SHORT).show()
+                    when {
+                        flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal() -> {
+                            performMoneyTransfer()
+                        }
+                        flag == 100 -> {
+                            uiState = uiState.copy(
+                                isLoading = false,
+                                dialogMessage = result.data.message ?: "",
+                                showInviteInDialog = false
+                            )
+                        }
+                        flag == 103 -> {
+                            uiState = uiState.copy(
+                                isLoading = false,
+                                dialogMessage = result.data.message ?: "",
+                                showInviteInDialog = true
+                            )
+                        }
+                        flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                            uiState = uiState.copy(isLoading = false)
+                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                        }
+                        else -> {
+                            uiState = uiState.copy(isLoading = false)
+                            Toast.makeText(this, "User check failed", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
                 is BaseResult.Error -> {
-                    showProgressBar(false)
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -111,18 +222,33 @@ class SendCreditActivityNew : BaseActivity() {
 
         viewModel.sendMoneyState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> showProgressBar(true)
+                is BaseResult.Loading -> {
+                    uiState = uiState.copy(isLoading = true)
+                }
                 is BaseResult.Success -> {
-                    showProgressBar(false)
+                    uiState = uiState.copy(isLoading = false)
                     val flag = result.data.flag ?: -1
-                    if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
-                        navigateToSuccess()
-                    } else {
-                        Toast.makeText(this, "Send failed", Toast.LENGTH_SHORT).show()
+                    when {
+                        flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal() -> {
+                            navigateToSuccess()
+                        }
+                        flag == 100 || flag == 103 -> {
+                            uiState = uiState.copy(
+                                dialogMessage = result.data.message ?: "",
+                                showInviteInDialog = false
+                            )
+                        }
+                        flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                        }
+                        else -> {
+                            Toast.makeText(this, "Send failed", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
                 is BaseResult.Error -> {
-                    showProgressBar(false)
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -130,18 +256,33 @@ class SendCreditActivityNew : BaseActivity() {
 
         viewModel.requestMoneyState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> showProgressBar(true)
+                is BaseResult.Loading -> {
+                    uiState = uiState.copy(isLoading = true)
+                }
                 is BaseResult.Success -> {
-                    showProgressBar(false)
+                    uiState = uiState.copy(isLoading = false)
                     val flag = result.data.flag ?: -1
-                    if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
-                        navigateToSuccess()
-                    } else {
-                        Toast.makeText(this, "Request failed", Toast.LENGTH_SHORT).show()
+                    when {
+                        flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal() -> {
+                            navigateToSuccess()
+                        }
+                        flag == 100 || flag == 103 -> {
+                            uiState = uiState.copy(
+                                dialogMessage = result.data.message ?: "",
+                                showInviteInDialog = false
+                            )
+                        }
+                        flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                        }
+                        else -> {
+                            Toast.makeText(this, "Request failed", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
                 is BaseResult.Error -> {
-                    showProgressBar(false)
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -149,15 +290,20 @@ class SendCreditActivityNew : BaseActivity() {
     }
 
     private fun performMoneyTransfer() {
-        val amount = binding.etPayAmount.text.toString().trim()
+        val amount = uiState.amountText.trim()
+        val phone = uiState.selectedPhone.replace(" ", "")
 
         val params = mutableMapOf<String, String>()
+        params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
+        params["latitude"] = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
+        params["longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
         HomeUtil().putDefaultParams(params)
-        params["recipientPhone"] = selectedPhone
+        params["recipientPhone"] = phone
         params["amount"] = amount
-        params["note"] = noteText
+        params["paymentNots"] = uiState.noteText
+        params["phoneNumber"] = phone
 
-        if (fromType == "send_credits") {
+        if (uiState.isSendCredits) {
             viewModel.sendMoney(params)
         } else {
             viewModel.requestMoney(params)
@@ -171,33 +317,12 @@ class SendCreditActivityNew : BaseActivity() {
         finish()
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == RESULT_OK && data != null) {
-            when (requestCode) {
-                200 -> {
-                    selectedPhone = data.getStringExtra("phoneNumber") ?: ""
-                    selectedName = data.getStringExtra("name") ?: ""
-                    binding.txtContact.text = selectedPhone
-                    binding.rrSecond.visibility = View.VISIBLE
-                    Preferences.save(this, Preferences.CreditUserName, selectedName)
-                    Preferences.save(this, Preferences.CreditUserNumber, selectedPhone)
-                }
-                101 -> {
-                    noteText = data.getStringExtra("note") ?: ""
-                    if (noteText.isNotEmpty()) {
-                        binding.rrAddNotes.visibility = View.GONE
-                        binding.noteText.visibility = View.VISIBLE
-                        binding.rrViewNotes.visibility = View.VISIBLE
-                        binding.etNotes.text = noteText
-                    }
-                }
-            }
-        }
-    }
-
-    private fun showProgressBar(show: Boolean) {
-        binding.pdLoading.visibility = if (show) View.VISIBLE else View.GONE
-        binding.buttonRecharge.visibility = if (show) View.GONE else View.VISIBLE
+    private fun changeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = Configuration(resources.configuration)
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

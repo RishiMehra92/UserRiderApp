@@ -1,75 +1,69 @@
 package com.inride.client.presentation.wallet
 
+import com.inride.client.presentation.wallet.ui.*
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.ContactsContract
-import android.text.Editable
-import android.text.TextWatcher
 import android.widget.Toast
-import androidx.activity.viewModels
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
-import com.inride.client.activity.BaseActivity
 import com.inride.client.common.Preferences
-import com.inride.client.databinding.MyContactLayoutBinding
+import com.inride.client.presentation.auth.login.LoginMobileActivityNew
+import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
+/**
+ * Compose version of AccessContactActivity.
+ * Shows device contacts with search and returns selected contact.
+ */
 data class ContactModel(val name: String, val phoneNumber: String)
 
 @AndroidEntryPoint
-class AccessContactActivityNew : BaseActivity() {
+class AccessContactActivityNew : ComponentActivity() {
 
-    private lateinit var binding: MyContactLayoutBinding
-    private val viewModel: WalletViewModel by viewModels()
-    private lateinit var adapter: ContactsAdapter
+    private var uiState by mutableStateOf(AccessContactUiState())
     private var allContacts = mutableListOf<ContactModel>()
-    private val PERMISSION_REQUEST_CODE = 100
+
+    companion object {
+        private const val PERMISSION_REQUEST_CODE = 100
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = MyContactLayoutBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
-        initializeUI()
+        changeLang()
         checkAndLoadContacts()
-    }
 
-    private fun initializeUI() {
-        adapter = ContactsAdapter(emptyList()) { contact ->
-            onContactSelected(contact)
-        }
-
-        binding.recyclerView.apply {
-            layoutManager = LinearLayoutManager(this@AccessContactActivityNew)
-            adapter = this@AccessContactActivityNew.adapter
-        }
-
-        binding.toolBar.rrBackView.setOnClickListener {
-            finish()
-        }
-
-        binding.newPhoneNumberBtn.setOnClickListener {
-            val intent = Intent(this, LoginMobileActivityNew::class.java)
-            startActivity(intent)
-        }
-
-        binding.searchEt.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                filterContacts(s.toString())
+        setContent {
+            InRideTheme {
+                AccessContactScreen(
+                    uiState = uiState,
+                    onBackClick = { performBackPressed() },
+                    onSearchChange = { filterContacts(it) },
+                    onNewPhoneNumberClick = { navigateToNewPhoneNumber() },
+                    onContactClick = { onContactSelected(it) }
+                )
             }
-            override fun afterTextChanged(s: Editable?) {}
-        })
+        }
     }
+
+    // ─────────────────────────────────────────────────────────
+    // CONTACTS PERMISSION & LOADING
+    // ─────────────────────────────────────────────────────────
 
     private fun checkAndLoadContacts() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
-            != PackageManager.PERMISSION_GRANTED) {
+            != PackageManager.PERMISSION_GRANTED
+        ) {
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf(Manifest.permission.READ_CONTACTS),
@@ -80,61 +74,34 @@ class AccessContactActivityNew : BaseActivity() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun loadContacts() {
+        uiState = uiState.copy(isLoading = true)
         allContacts.clear()
+
         val cursor = contentResolver.query(
-            ContactsContract.Contacts.CONTENT_URI,
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
             null, null, null,
-            ContactsContract.Contacts.DISPLAY_NAME
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
         )
 
         cursor?.use {
+            val nameIdx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+            val numberIdx = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
             while (it.moveToNext()) {
-                val nameIndex = it.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME)
-                val idIndex = it.getColumnIndex(ContactsContract.Contacts._ID)
-                val name = it.getString(nameIndex)
-                val contactId = it.getString(idIndex)
-
-                val phoneCursor = contentResolver.query(
-                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                    null,
-                    ContactsContract.CommonDataKinds.Phone.CONTACT_ID + " = " + contactId,
-                    null, null
-                )
-
-                phoneCursor?.use { pc ->
-                    if (pc.moveToFirst()) {
-                        val phoneIndex = pc.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-                        val phoneNumber = pc.getString(phoneIndex)
-                        allContacts.add(ContactModel(name, phoneNumber))
-                    }
+                val name = it.getString(nameIdx) ?: ""
+                val number = it.getString(numberIdx) ?: ""
+                if (name.isNotEmpty() && number.isNotEmpty()) {
+                    allContacts.add(ContactModel(name, number))
                 }
             }
         }
 
-        adapter.updateData(allContacts)
-    }
-
-    private fun filterContacts(query: String) {
-        val filtered = if (query.isEmpty()) {
-            allContacts
-        } else {
-            allContacts.filter {
-                it.name.contains(query, ignoreCase = true) ||
-                it.phoneNumber.contains(query)
-            }
-        }
-        adapter.updateData(filtered)
-    }
-
-    private fun onContactSelected(contact: ContactModel) {
-        Preferences.save(this, Preferences.CreditUserName, contact.name)
-        Preferences.save(this, Preferences.CreditUserNumber, contact.phoneNumber)
-        val intent = Intent()
-        intent.putExtra("phoneNumber", contact.phoneNumber)
-        intent.putExtra("name", contact.name)
-        setResult(RESULT_OK, intent)
-        finish()
+        uiState = uiState.copy(
+            contacts = allContacts.toList(),
+            filteredContacts = allContacts.toList(),
+            isLoading = false
+        )
     }
 
     override fun onRequestPermissionsResult(
@@ -147,45 +114,79 @@ class AccessContactActivityNew : BaseActivity() {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 loadContacts()
             } else {
+                uiState = uiState.copy(permissionDenied = true)
                 Toast.makeText(this, "Permission denied to read contacts", Toast.LENGTH_SHORT).show()
             }
         }
     }
-}
 
-class LoginMobileActivityNew : BaseActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
-}
+    // ─────────────────────────────────────────────────────────
+    // SEARCH
+    // ─────────────────────────────────────────────────────────
 
-class ContactsAdapter(
-    private var contacts: List<ContactModel>,
-    private val onContactClick: (ContactModel) -> Unit
-) : RecyclerView.Adapter<ContactsAdapter.ViewHolder>() {
-
-    inner class ViewHolder(itemView: android.view.View) : RecyclerView.ViewHolder(itemView) {
-        fun bind(contact: ContactModel) {
-            itemView.findViewById<android.widget.TextView>(R.id.txtName).text = contact.name
-            itemView.findViewById<android.widget.TextView>(R.id.txtContact).text = contact.phoneNumber
-            itemView.setOnClickListener { onContactClick(contact) }
+    private fun filterContacts(query: String) {
+        val filtered = if (query.isEmpty()) {
+            allContacts
+        } else {
+            allContacts.filter {
+                it.name.contains(query, ignoreCase = true) ||
+                    it.phoneNumber.contains(query)
+            }
         }
+        uiState = uiState.copy(
+            searchQuery = query,
+            filteredContacts = filtered
+        )
     }
 
-    override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): ViewHolder {
-        val view = android.view.LayoutInflater.from(parent.context)
-            .inflate(R.layout.contact_list_item, parent, false)
-        return ViewHolder(view)
+    // ─────────────────────────────────────────────────────────
+    // CONTACT SELECTION
+    // ─────────────────────────────────────────────────────────
+
+    private fun onContactSelected(contact: ContactModel) {
+        Preferences.save(this, Preferences.CreditUserName, contact.name)
+        Preferences.save(this, Preferences.CreditUserNumber, contact.phoneNumber)
+        val intent = Intent()
+        intent.putExtra("phoneNumber", contact.phoneNumber)
+        intent.putExtra("name", contact.name)
+        setResult(RESULT_OK, intent)
+        finish()
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(contacts[position])
+    // ─────────────────────────────────────────────────────────
+    // NAVIGATION
+    // ─────────────────────────────────────────────────────────
+
+    private fun navigateToNewPhoneNumber() {
+        val fromScreen = intent.getStringExtra("From") ?: ""
+        val navIntent = Intent(this, LoginMobileActivityNew::class.java)
+        navIntent.putExtra("From", fromScreen)
+        startActivity(navIntent)
+        finish()
     }
 
-    override fun getItemCount(): Int = contacts.size
+    // ─────────────────────────────────────────────────────────
+    // HELPERS
+    // ─────────────────────────────────────────────────────────
 
-    fun updateData(newContacts: List<ContactModel>) {
-        contacts = newContacts
-        notifyDataSetChanged()
+    private fun performBackPressed() {
+        finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.left_in, R.anim.left_out)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        performBackPressed()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun changeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import com.inride.client.R;
 import com.inride.client.activity.BaseActivity;
+import com.inride.client.presentation.wallet.WalletBalanceActivityNew;
 
 
 public class WebViewAddCArdActivity extends BaseActivity {
@@ -163,7 +164,7 @@ public class WebViewAddCArdActivity extends BaseActivity {
                     //returnIntent.putExtra("id", params.get("id").get(0));
                     //returnIntent.putExtra("paymentType", PaymentOption.HYPERPAY.getOrdinal());
                     //setResult(WalletAddMoneyState.SUCCESS.getOrdinal(), returnIntent);
-                    Intent i = new Intent(WebViewAddCArdActivity.this,WalletBalanceActivity.class);
+                    Intent i = new Intent(WebViewAddCArdActivity.this, WalletBalanceActivityNew.class);
                     startActivity(i);
                     finish();
                 }

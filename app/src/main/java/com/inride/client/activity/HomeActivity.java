@@ -163,9 +163,7 @@ import com.inride.client.NewSchedule.ScheduleNewModel;
 import com.inride.client.Utils.AppKillService;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
-import com.inride.client.Wallet.AddDifferenceWalletActivity;
-import com.inride.client.Wallet.WalletBalanceActivity;
-import com.inride.client.Models.settingModel.RegionImage;
+  import com.inride.client.Models.settingModel.RegionImage;
 import com.inride.client.Utils.DateOperations;
 import com.inride.client.adapters.GoogleMapAutocompleteAdapter;
 import com.inride.client.adapters.MenuListAdapter;
@@ -187,6 +185,8 @@ import com.inride.client.presentation.account.AccountActivityNew;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.presentation.promotion.PromotionActivityNew;
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
+import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew;
+import com.inride.client.presentation.wallet.WalletBalanceActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
@@ -1063,7 +1063,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         llPaymentDialog.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(mContext, WalletBalanceActivity.class);
+                Intent i = new Intent(mContext, WalletBalanceActivityNew.class);
                 i.putExtra("isFromWhereTo", true);
                 //startActivity(i);
                 startActivityForResult(i, 1011);
@@ -1195,7 +1195,6 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     }
                     LatLng currentLocation = new LatLng(currentLatitude, currentLongitude);
                     int padding = (int) (screenHeight / 100.0f) * 42;
-                    ;
                     mMap.setPadding(0, 0, 150, padding);
                     mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null);
 
@@ -1432,7 +1431,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                         } else {
                                             double amountToBeAdd = farePrice - walletBala;
                                             int mAmt = (int) Math.ceil(amountToBeAdd);
-                                            Intent in = new Intent(mContext, AddDifferenceWalletActivity.class);
+                                            Intent in = new Intent(mContext, AddDifferenceWalletActivityNew.class);
                                             in.putExtra("amountAdd", mAmt + "");
 
                                             in.putExtra("rideDistance", vehiclesRegionAdapter.getSelectedRegion().getRideDistance() + "");
@@ -2024,9 +2023,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
             }
 
+            @SuppressLint("WrongConstant")
             @Override
             public void onSlide(@NonNull View bottomSheet, float slideOffset) {
-
 
                 if (slideOffset > 0.8) {
                     rr_whereTOBackground.setBackground(getDrawable(R.drawable.plan_rounded_dialog));
@@ -3177,6 +3176,16 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         clearCustomerMarkers();
         mMap.clear();
 
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return;
+        }
         mMap.setMyLocationEnabled(true);
 
         if (!Preferences.get(mContext, Preferences.KEY_LATITUDE).equals("")) {

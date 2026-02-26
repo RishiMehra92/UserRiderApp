@@ -110,13 +110,13 @@ fun PromotionScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onReferralRewardsClick() }
-                .padding(horizontal = 20.dp, vertical = 14.dp),
+                .padding(horizontal = 20.dp, vertical = 30.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = painterResource(id = R.drawable.gift),
+                painter = painterResource(id = R.drawable.reffral),
                 contentDescription = "Gift",
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(20.dp))
             Text(
@@ -128,10 +128,10 @@ fun PromotionScreen(
                 modifier = Modifier.weight(1f)
             )
             Icon(
-                painter = painterResource(id = R.drawable.ic_arrow_forward),
+                painter = painterResource(id = R.drawable.forward_arrow_right_24),
                 contentDescription = "Arrow",
                 tint = Color.Unspecified,
-                modifier = Modifier.size(11.dp, 15.dp)
+               // modifier = Modifier.size(11.dp, 15.dp)
             )
         }
 

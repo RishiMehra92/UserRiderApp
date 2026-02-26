@@ -41,13 +41,6 @@ import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 
-/**
- * Compose version of LoginMobileActivity (MVVM + Hilt + Compose).
- * Replaces the old LoginMobileActivity for migrated flow.
- * Old LoginMobileActivity is NOT modified or deleted.
- *
- * Flow: ChooseLoginActivityNew → LoginMobileActivityNew → OTPConfirmScreenNew
- */
 @AndroidEntryPoint
 class LoginMobileActivityNew : ComponentActivity() {
 

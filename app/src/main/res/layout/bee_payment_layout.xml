@@ -224,7 +224,7 @@
                         android:layout_height="@dimen/_15sdp"
                         android:layout_weight="1"
                         android:gravity="start"
-                        android:src="@drawable/cash"
+                        android:src="@drawable/cash_new"
 
                         />
 

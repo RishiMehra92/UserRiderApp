@@ -1,22 +1,29 @@
 package com.inride.client.presentation.wallet
 
+import com.inride.client.presentation.wallet.viewmodel.WalletViewModel
+import com.inride.client.presentation.wallet.ui.*
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.R
-import com.inride.client.activity.BaseActivity
-import com.inride.client.core.base.BaseResult
 import com.inride.client.HomeUtil
-import com.inride.client.databinding.RechargeWalletLayoutBinding
+import com.inride.client.common.Preferences
+import com.inride.client.core.base.BaseResult
+import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 @AndroidEntryPoint
-class AddDifferenceWalletActivityNew : BaseActivity() {
+class AddDifferenceWalletActivityNew : ComponentActivity() {
 
-    private lateinit var binding: RechargeWalletLayoutBinding
     private val viewModel: WalletViewModel by viewModels()
+    private var uiState by mutableStateOf(AddDifferenceWalletUiState())
 
     private var fixedAmount: Double = 0.0
     private var rideDistance: String = ""
@@ -28,36 +35,27 @@ class AddDifferenceWalletActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = RechargeWalletLayoutBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
-        initializeUI()
+        changeLang()
         handleExtras()
         observeViewModel()
-    }
 
-    private fun initializeUI() {
-        binding.toolBar.rrBackView.setOnClickListener {
-            finish()
-        }
-
-        binding.imgCardPay.setImageResource(R.drawable.ic_selected_radio)
-        binding.imgStcPay.setImageResource(R.drawable.ic_radio_button)
-
-        binding.rrCardPay.setOnClickListener {
-            isCardPayment = true
-            binding.imgCardPay.setImageResource(R.drawable.ic_selected_radio)
-            binding.imgStcPay.setImageResource(R.drawable.ic_radio_button)
-        }
-
-        binding.rrStcPay.setOnClickListener {
-            isCardPayment = false
-            binding.imgStcPay.setImageResource(R.drawable.ic_selected_radio)
-            binding.imgCardPay.setImageResource(R.drawable.ic_radio_button)
-        }
-
-        binding.rrNext.setOnClickListener {
-            getTransactionID()
+        setContent {
+            InRideTheme {
+                AddDifferenceWalletScreen(
+                    uiState = uiState,
+                    onBackClick = { performBackPressed() },
+                    onCardPaySelected = {
+                        isCardPayment = true
+                        uiState = uiState.copy(isCardPayment = true)
+                    },
+                    onStcPaySelected = {
+                        isCardPayment = false
+                        uiState = uiState.copy(isCardPayment = false)
+                    },
+                    onPayClick = { getTransactionID() }
+                )
+            }
         }
     }
 
@@ -69,12 +67,22 @@ class AddDifferenceWalletActivityNew : BaseActivity() {
         destinationLatitude = intent.getStringExtra("destinationLatitude") ?: ""
         destinationLongitude = intent.getStringExtra("destinationLongitude") ?: ""
 
-        binding.etPayAmount.setText(fixedAmount.toString())
-        binding.etPayAmount.isEnabled = false
+        val currency = Preferences.get(this, Preferences.CURRENCY) ?: "SAR"
+        val walletBalanceLow = getString(R.string.wallet_balance_low)
+
+        uiState = uiState.copy(
+            amount = fixedAmount.toString(),
+            currency = currency,
+            errorMessage = walletBalanceLow
+        )
     }
 
     private fun getTransactionID() {
         val params = mutableMapOf<String, String>()
+        params["client_id"] = "EEBUOvQq7RRJBxJm"
+        params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
+        params["latitude"] = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
+        params["longitude"] = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
         HomeUtil().putDefaultParams(params)
         params["amount"] = fixedAmount.toString()
         viewModel.getTransactionID(params)
@@ -84,10 +92,10 @@ class AddDifferenceWalletActivityNew : BaseActivity() {
         viewModel.transactionIdState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    binding.pdLoading.visibility = View.VISIBLE
+                    uiState = uiState.copy(isLoading = true)
                 }
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     val tnxId = result.data.get("tnx_id")?.toString() ?: ""
                     if (tnxId.isNotEmpty()) {
                         navigateToPayment(tnxId)
@@ -96,7 +104,7 @@ class AddDifferenceWalletActivityNew : BaseActivity() {
                     }
                 }
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
                 }
             }
@@ -116,5 +124,26 @@ class AddDifferenceWalletActivityNew : BaseActivity() {
         intent.putExtra("destinationLongitude", destinationLongitude)
         startActivity(intent)
         finish()
+    }
+
+    private fun performBackPressed() {
+        finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.left_in, R.anim.left_out)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        performBackPressed()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun changeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

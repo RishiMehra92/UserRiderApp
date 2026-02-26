@@ -1,6 +1,6 @@
 [versions]
 agp = "8.7.2"
-kotlin = "2.0.21"
+kotlin = "1.9.22"
 gmsGoogleServices = "4.4.2"
 firebaseCrashlytics = "3.0.2"
 firebaseBomVersion = "33.5.1"

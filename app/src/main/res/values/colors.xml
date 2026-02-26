@@ -16,6 +16,7 @@
     <color name="decible_bg">#BAB1F4</color>
     <color name="black_light_new">#2F313F</color>
     <color name="white">#FFFFFF</color>
+    <color name="bcome">#7074C2</color>
     <color name="dialog_border_color">#AA7E7D78</color>
     <color name="green_status">#2EA058</color>
     <color name="dim_background">#28292f</color>
@@ -87,6 +88,7 @@
     <color name="feed_grey_background_light">#f7f7f7</color>
     <color name="grey_alpha_66">#44666666</color>
     <color name="blue_new">#1E2046</color>
+    <color name="bcome_bg">#DBDCF0</color>
     <color name="blue_new_disable">#6D5BDD</color>
 
     <color name="grey_text_driver">#7f7f7f</color>

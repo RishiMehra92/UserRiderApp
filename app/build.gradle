@@ -31,7 +31,7 @@ android {
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = '1.5.3'
+        kotlinCompilerExtensionVersion = '1.5.8'
     }
     buildTypes {
         release {
@@ -55,10 +55,22 @@ android {
     configurations.configureEach {
         resolutionStrategy {
             exclude group: "org.jetbrains.kotlinx", module: "kotlinx-coroutines-debug"
+            force "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.22"
+            force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.22"
         }
     }
     lintOptions {
         abortOnError false
+    }
+
+    // 16KB page size compatibility: compress native libs from transitive
+    // dependencies (TensorFlow Lite, CameraX) that ship with 4KB alignment.
+    // This avoids the Google Play rejection for non-16KB-aligned .so files.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
 }
@@ -74,7 +86,7 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
     implementation 'com.intuit.sdp:sdp-android:1.1.0'
-    implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.22'
+    implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.30'
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
     implementation 'com.google.code.gson:gson:2.9.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'

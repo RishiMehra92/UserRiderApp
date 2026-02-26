@@ -1,7 +1,6 @@
 package com.inride.client.presentation.schedule
 
 import android.content.Context
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -54,7 +53,7 @@ class VehiclesScheduleRegionAdapterNew(
 
         Picasso.get()
             .load(region.images.tabNormal)
-            .placeholder(R.drawable.cash)
+            .placeholder(R.drawable.cash_new)
             .into(holder.imageViewTab)
 
         holder.textViewVehicleName.text = region.regionName

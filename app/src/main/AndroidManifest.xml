@@ -399,11 +399,11 @@
             android:name=".RideHistory.Detail.ScheduleRideDetailsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".Wallet.WalletBalanceActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+<!--        <activity-->
+<!--            android:name=".Wallet.WalletBalanceActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait" />-->
         <activity
             android:name=".Wallet.WebViewAddCArdActivity"
             android:clearTaskOnLaunch="true"
@@ -477,12 +477,12 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <activity
-            android:name=".Wallet.AddNotesActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:screenOrientation="portrait" />
+<!--        <activity-->
+<!--            android:name=".Wallet.AddNotesActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:windowSoftInputMode="adjustResize"-->
+<!--            android:screenOrientation="portrait" />-->
 
         <activity
             android:name=".activity.ArrvingDriverActivity"
@@ -647,6 +647,10 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".presentation.wallet.RequestPayoutActivityNew"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.wallet.BankWithdrawalActivityNew"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity

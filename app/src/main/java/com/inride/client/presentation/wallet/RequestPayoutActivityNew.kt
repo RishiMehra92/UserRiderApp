@@ -1,131 +1,198 @@
 package com.inride.client.presentation.wallet
 
+import com.inride.client.presentation.wallet.ui.*
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.ConnectivityManager
 import android.os.Bundle
-import android.view.View
 import android.widget.Toast
-import androidx.activity.viewModels
+import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.R
-import com.inride.client.activity.BaseActivity
-import com.inride.client.core.base.BaseResult
-import com.inride.client.HomeUtil
-import com.inride.client.Wallet.RequestPayout.BottomSheetAccountDialog
 import com.inride.client.Wallet.RequestPayout.BottomSheetSTCPayDialog
-import com.inride.client.databinding.ActivityRequestPayoutBinding
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.theme.InRideTheme
+import com.inride.client.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
+/**
+ * Compose version of RequestPayoutActivity (Hilt + Compose).
+ * Old RequestPayoutActivity.java remains UNTOUCHED.
+ */
 @AndroidEntryPoint
-class RequestPayoutActivityNew : BaseActivity() {
+class RequestPayoutActivityNew : AppCompatActivity() {
 
-    private lateinit var binding: ActivityRequestPayoutBinding
-    private val viewModel: WalletViewModel by viewModels()
+    private var uiState by mutableStateOf(RequestPayoutUiState())
+    private var mReceiver: BroadcastReceiver? = null
+
     private var walletBalance: Double = 0.0
-    private var selectedMethod: String = "account"
+    private var bankIds = ArrayList<String>()
+    private var bankNames = ArrayList<String>()
+
+    companion object {
+        private const val TAG = "RequestPayoutNew"
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // LIFECYCLE
+    // ─────────────────────────────────────────────────────────
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityRequestPayoutBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
-        initializeUI()
-        handleExtras()
-        observeViewModel()
-    }
+        changeLang()
 
-    private fun initializeUI() {
-        binding.topBar.rrBackView.setOnClickListener {
-            finish()
-        }
-        binding.topBar.tvToolbarTitle.text = getString(R.string.withdrawl_request)
+        mReceiver = MyReceiver(this)
+        @Suppress("DEPRECATION")
+        registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        // Default: withdrawal account selected
-        selectedMethod = "account"
-        binding.imgWithdraw.setBackgroundResource(R.drawable.ic_selected_radio)
-        binding.imgStcPay.setBackgroundResource(R.drawable.ic_radio_button)
+        // Read extras
+        val balanceExtra = intent.getStringExtra("walletBalance")
+        walletBalance = balanceExtra?.toDoubleOrNull() ?: 0.0
+        bankIds = intent.getStringArrayListExtra("bankIds") ?: ArrayList()
+        bankNames = intent.getStringArrayListExtra("bankNames") ?: ArrayList()
 
-        binding.llWithdrawlAccount.setOnClickListener {
-            selectedMethod = "account"
-            binding.imgWithdraw.setBackgroundResource(R.drawable.ic_selected_radio)
-            binding.imgStcPay.setBackgroundResource(R.drawable.ic_radio_button)
-        }
+        val currency = Preferences.get(this, Preferences.CURRENCY) ?: "SAR"
+        val payoutNote = Preferences.get(this, Preferences.KEY_PAYOUT_NOTE) ?: ""
 
-        binding.llStcPay.setOnClickListener {
-            selectedMethod = "stcpay"
-            binding.imgStcPay.setBackgroundResource(R.drawable.ic_selected_radio)
-            binding.imgWithdraw.setBackgroundResource(R.drawable.ic_radio_button)
-        }
+        uiState = uiState.copy(
+            currency = currency,
+            walletBalance = walletBalance.toString(),
+            payoutNote = payoutNote
+        )
 
-        binding.rrNext.setOnClickListener {
-            validateAndRequest()
-        }
-    }
-
-    private fun handleExtras() {
-        walletBalance = intent.getDoubleExtra("walletBalance", 0.0)
-    }
-
-    private fun validateAndRequest() {
-        val amountText = binding.etAmountAdd.text.toString().trim()
-
-        if (amountText.isEmpty()) {
-            binding.tvErrorEnterAmount.visibility = View.VISIBLE
-            return
-        }
-
-        binding.tvErrorEnterAmount.visibility = View.INVISIBLE
-
-        val amount = amountText.toDoubleOrNull() ?: 0.0
-
-        if (amount <= 0.0) {
-            Toast.makeText(this, "Amount must be greater than 0", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        if (amount > walletBalance) {
-            Toast.makeText(this, "Amount exceeds wallet balance", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        if (selectedMethod == "account") {
-            showAccountDialog(amount)
-        } else {
-            showSTCPayDialog(amount)
-        }
-    }
-
-    private fun showAccountDialog(amount: Double) {
-        val dialog = BottomSheetAccountDialog(this, this, amount.toInt().toString())
-        dialog.show(supportFragmentManager, "BottomSheetAccountDialog")
-    }
-
-    private fun showSTCPayDialog(amount: Double) {
-        val dialog = BottomSheetSTCPayDialog(this, this, amount.toInt().toString())
-        dialog.show(supportFragmentManager, "BottomSheetSTCPayDialog")
-    }
-
-    private fun observeViewModel() {
-        viewModel.requestPayoutState.observe(this) { result ->
-            when (result) {
-                is BaseResult.Loading -> showProgressBar(true)
-                is BaseResult.Success -> {
-                    showProgressBar(false)
-                    val success = result.data.get("success")?.toString()?.toIntOrNull() ?: -1
-                    if (success == 1) {
-                        Toast.makeText(this, "Payout request submitted successfully", Toast.LENGTH_SHORT).show()
-                        finish()
-                    } else {
-                        Toast.makeText(this, "Payout request failed", Toast.LENGTH_SHORT).show()
-                    }
-                }
-                is BaseResult.Error -> {
-                    showProgressBar(false)
-                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
-                }
+        setContent {
+            InRideTheme {
+                RequestPayoutScreen(
+                    uiState = uiState,
+                    onBackClick = { performBackPressed() },
+                    onAmountChange = { handleAmountChange(it) },
+                    onMethodSelect = { handleMethodSelect(it) },
+                    onNextClick = { validateAndRequest() }
+                )
             }
         }
     }
 
-    private fun showProgressBar(show: Boolean) {
-        binding.pdLoading.visibility = if (show) View.VISIBLE else View.GONE
-        binding.ttxNextButton.visibility = if (show) View.GONE else View.VISIBLE
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            if (mReceiver != null) unregisterReceiver(mReceiver)
+        } catch (_: Exception) {
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // AMOUNT HANDLING
+    // ─────────────────────────────────────────────────────────
+
+    private fun handleAmountChange(text: String) {
+        // Only allow digits, max 3 chars
+        val filtered = text.filter { it.isDigit() }.take(3)
+        val amount = filtered.toDoubleOrNull() ?: 0.0
+        val walletBalanceInt = Math.ceil(walletBalance).toInt()
+        val payoutErrorMsg = Preferences.get(this, Preferences.KEY_PAYOUT_ERROR_LOW_WALLET) ?: ""
+
+        val exceedsBalance = filtered.isNotEmpty() && amount > walletBalanceInt
+        val isNextEnabled = filtered.isNotEmpty() && amount > 0 && !exceedsBalance
+
+        uiState = uiState.copy(
+            amount = filtered,
+            isError = exceedsBalance,
+            errorMessage = if (exceedsBalance) payoutErrorMsg else "",
+            isNextEnabled = isNextEnabled
+        )
+    }
+
+    private fun handleMethodSelect(method: String) {
+        uiState = uiState.copy(selectedMethod = method)
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // VALIDATION & DIALOG
+    // ─────────────────────────────────────────────────────────
+
+    private fun validateAndRequest() {
+        val amountText = uiState.amount.trim()
+
+        if (amountText.isEmpty() || amountText == "0") {
+            uiState = uiState.copy(
+                isError = true,
+                errorMessage = getString(R.string.please_enter_valid_amount)
+            )
+            return
+        }
+
+        val amount = amountText.toDoubleOrNull() ?: 0.0
+
+        if (amount <= 0.0) {
+            Toast.makeText(this, getString(R.string.please_enter_valid_amount), Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (amount > walletBalance) {
+            val msg = Preferences.get(this, Preferences.KEY_PAYOUT_ERROR_LOW_WALLET)
+                ?: getString(R.string.please_enter_valid_amount)
+            uiState = uiState.copy(isError = true, errorMessage = msg)
+            return
+        }
+
+        if (uiState.selectedMethod.isEmpty()) {
+            Toast.makeText(this, "Please select a withdrawal method", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        uiState = uiState.copy(isError = false, errorMessage = "")
+
+        if (uiState.selectedMethod == "stcpay") {
+            showSTCPayDialog(amount)
+        } else {
+            showAccountDialog(amount)
+        }
+    }
+
+    private fun showAccountDialog(amount: Double) {
+        val intent = Intent(this, BankWithdrawalActivityNew::class.java).apply {
+            putExtra(BankWithdrawalActivityNew.EXTRA_AMOUNT, amount.toInt().toString())
+            putStringArrayListExtra("bankIds", bankIds)
+            putStringArrayListExtra("bankNames", bankNames)
+        }
+        startActivity(intent)
+    }
+
+    private fun showSTCPayDialog(amount: Double) {
+        val dialog = BottomSheetSTCPayDialog(this, this, amount.toInt().toString())
+        dialog.isCancelable = false
+        dialog.show(supportFragmentManager, "BottomSheetSTCPayDialog")
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // HELPERS
+    // ─────────────────────────────────────────────────────────
+
+    private fun performBackPressed() {
+        finish()
+        @Suppress("DEPRECATION")
+        overridePendingTransition(R.anim.left_in, R.anim.left_out)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        performBackPressed()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun changeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

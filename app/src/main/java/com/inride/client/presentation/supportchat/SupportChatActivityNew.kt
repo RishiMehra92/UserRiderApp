@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.BitmapFactory
 import android.media.MediaRecorder
 import android.media.MediaScannerConnection
@@ -14,18 +15,18 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
-import android.text.Editable
-import android.text.TextWatcher
 import android.util.Log
-import android.view.MotionEvent
-import android.view.View
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
 import androidx.core.content.FileProvider
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.canhub.cropper.CropImageContract
 import com.canhub.cropper.CropImageContractOptions
 import com.canhub.cropper.CropImageOptions
@@ -35,12 +36,12 @@ import com.inride.client.HomeUtil
 import com.inride.client.Models.chatscreen.SupportChatListModel
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.BaseActivity
 import com.inride.client.activity.HomeActivity
-import com.inride.client.adapters.SupportChatAdapter
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityChatSupportBinding
+import com.inride.client.presentation.supportchat.ui.SupportChatScreen
+import com.inride.client.presentation.supportchat.ui.SupportChatUiState
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.socketcode.CustomerSupportArrivedSocket
 import com.inride.client.socketcode.SocketConstant
 import com.inride.client.socketcode.SocketRequestManager
@@ -58,48 +59,49 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.util.Calendar
+import java.util.Locale
 import java.util.UUID
 
 /**
- * NEW Kotlin version of SupportChatActivity (MVVM + Hilt migration).
+ * NEW Kotlin + Compose version of SupportChatActivity (MVVM + Hilt migration).
  * Replaces the old SupportChatActivity for migrated flow.
  * Old SupportChatActivity.java is NOT modified or deleted.
  */
 @AndroidEntryPoint
-class SupportChatActivityNew : BaseActivity(),
+class SupportChatActivityNew : ComponentActivity(),
     SocketRequestManager.EmitSuccessCallback_ReceiveSupportMessage {
 
-    private lateinit var binding: ActivityChatSupportBinding
     private val viewModel: SupportChatViewModel by viewModels()
 
-    private var supportChatAdapter: SupportChatAdapter? = null
-    private var mMessageList: MutableList<SupportChatListModel> = mutableListOf()
+    // ─── Compose UI State ───
+    private var uiState by mutableStateOf(SupportChatUiState())
 
+    // ─── Intent data ───
     private var engagementID: String = ""
     private var issueHeading: String = ""
     private var date: String = ""
     private var supportId: Int = 0
     private var ticketStatus: Int = -1
 
-    // Camera / Gallery
+    // ─── Message list ───
+    private var mMessageList: MutableList<SupportChatListModel> = mutableListOf()
+
+    // ─── Camera / Gallery ───
     private var mPhotoFile: File? = null
     private var photoTakenUri: Uri? = null
 
-    // Audio recording
+    // ─── Audio recording ───
     private var mRecorder: MediaRecorder? = null
     private var outPath: String? = null
     private var isRecording = false
 
-    // Recording timer
+    // ─── Recording timer ───
     private val timerHandler = Handler(Looper.getMainLooper())
     private var timerRunnable: Runnable? = null
     private var startTime = 0L
 
-    // Button padding cache
-    private var padLeft = 0
-    private var padTop = 0
-    private var padRight = 0
-    private var padBottom = 0
+    // ─── Upload context ───
+    private var uploadFileType: String = ""
 
     companion object {
         private const val TAG = "SupportChatNew"
@@ -114,22 +116,53 @@ class SupportChatActivityNew : BaseActivity(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityChatSupportBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        changeLang()
 
         extractIntentData()
-        initViews()
-        setupClickListeners()
-        setupTextWatcher()
-        setupRecordingTouch()
         setupSocketCallbacks()
         observeViewModel()
 
         getChatHistory()
 
-        binding.etMessage.requestFocus()
-        com.inride.client.common.Utils.showKeyboard(this, binding.etMessage)
+        // Initial message for new ticket
+        if (ticketStatus == -1) {
+            sendInitialMessage()
+            submitFeedback()
+        }
+
+        setContent {
+            InRideTheme {
+                SupportChatScreen(
+                    uiState = uiState,
+                    onBackClick = {
+                        startActivity(Intent(this, HomeActivity::class.java))
+                    },
+                    onSendClick = { onSendClicked() },
+                    onAttachmentClick = { onAttachmentClicked() },
+                    onDeleteRecording = { onDeleteRecordingClicked() },
+                    onMessageChange = { text ->
+                        uiState = uiState.copy(messageText = text)
+                    },
+                    onRecordStart = { onRecordStarted() },
+                    onRecordStop = { onRecordStopped() },
+                    onImageClick = { /* Could open full-screen image viewer */ }
+                )
+            }
+        }
     }
+
+    // ─────────────────── Language ───────────────────
+
+    private fun changeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = Configuration(resources.configuration)
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
+    }
+
+    // ─────────────────── Intent Data ───────────────────
 
     private fun extractIntentData() {
         issueHeading = intent.getStringExtra("Issue").orEmpty()
@@ -137,100 +170,60 @@ class SupportChatActivityNew : BaseActivity(),
         supportId = intent.getIntExtra("support_id", 0)
         ticketStatus = intent.getIntExtra("ticket_status", -1)
         engagementID = intent.getStringExtra("engagementID").orEmpty()
+
+        uiState = uiState.copy(
+            title = "${getString(R.string.team_inride)} #$engagementID",
+            ticketStatus = ticketStatus
+        )
     }
 
-    private fun initViews() {
-        binding.tvTitle.text = "${getString(R.string.team_inride)} #$engagementID"
-        binding.relBottomFixMessage.visibility = View.GONE
+    // ─────────────────── Send Initial Message ───────────────────
 
-        padLeft = binding.imgRecording.paddingLeft
-        padTop = binding.imgRecording.paddingTop
-        padRight = binding.imgRecording.paddingRight
-        padBottom = binding.imgRecording.paddingBottom
+    private fun sendInitialMessage() {
+        val params = hashMapOf(
+            "sender_id" to Preferences.get(this, Preferences.KEY_USER_ID),
+            "receiver_id" to "1",
+            "message" to issueHeading,
+            "engagement_id" to engagementID,
+            "sender_type" to "2",
+            "receiver_type" to "1",
+            "message_type" to "1",
+            "option_id" to "$supportId",
+            "locale" to Preferences.get(this, Preferences.KEY_LANGUAGE)
+        )
 
-        // RecyclerView
-        binding.recyclerChatList.setHasFixedSize(true)
-        val manager = LinearLayoutManager(applicationContext).apply { reverseLayout = true }
-        binding.recyclerChatList.layoutManager = manager
+        Log.i(TAG, "InitialMessage param=${JSONObject(params as Map<*, *>)}")
 
-        blink(binding.imgRedDot)
-
-        if (ticketStatus == 1) {
-            binding.rrEditview.visibility = View.GONE
-        } else {
-            binding.rrEditview.visibility = View.VISIBLE
-        }
-
-        // Initial message for new ticket
-        if (ticketStatus == -1) {
-            supportChatAdapter = SupportChatAdapter(this, mMessageList)
-            binding.recyclerChatList.adapter = supportChatAdapter
-
-            val params = hashMapOf(
-                "sender_id" to Preferences.get(this, Preferences.KEY_USER_ID),
-                "receiver_id" to "1",
-                "message" to issueHeading,
-                "engagement_id" to engagementID,
-                "sender_type" to "2",
-                "receiver_type" to "1",
-                "message_type" to "1",
-                "option_id" to "$supportId",
-                "locale" to Preferences.get(this, Preferences.KEY_LANGUAGE)
+        MyApplication.REF_SMART_APPLICATION.socketRequestManager
+            .emitSocketEvent_SendSupportMessage(
+                SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT, JSONObject(params as Map<*, *>), 11
             )
 
-            Log.i(TAG, "InitialMessage param=${JSONObject(params as Map<*, *>)}")
-
-            MyApplication.REF_SMART_APPLICATION.socketRequestManager
-                .emitSocketEvent_SendSupportMessage(
-                    SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT, JSONObject(params as Map<*, *>), 11
-                )
-
-            val initialMsg = SupportChatListModel().apply {
-                message = issueHeading
-                senderId = Preferences.get(this@SupportChatActivityNew, Preferences.KEY_USER_ID).toIntOrNull() ?: 0
-                messageType = 1
-                senderType = 2
-            }
-            mMessageList.add(0, initialMsg)
-            supportChatAdapter?.addAll(mMessageList)
-            scrollToBottom()
-
-            submitFeedback()
+        val initialMsg = SupportChatListModel().apply {
+            message = issueHeading
+            senderId = Preferences.get(this@SupportChatActivityNew, Preferences.KEY_USER_ID).toIntOrNull() ?: 0
+            messageType = 1
+            senderType = 2
         }
+        mMessageList.add(0, initialMsg)
+        updateMessagesState()
     }
 
-    private fun setupClickListeners() {
-        binding.rrBack.setOnClickListener {
-            startActivity(Intent(this, HomeActivity::class.java))
-        }
-
-        binding.imgSend.setOnClickListener { onSendClicked() }
-
-        binding.imgAttachement.setOnClickListener { onAttachmentClicked() }
-
-        binding.imgDelete.setOnClickListener {
-            binding.llRecroding.visibility = View.GONE
-            binding.etMessage.visibility = View.VISIBLE
-            binding.imgSend.visibility = View.GONE
-            binding.imgRecording.visibility = View.VISIBLE
-            stopRecording()
-        }
-    }
+    // ─────────────────── Send / Record / Attach Actions ───────────────────
 
     private fun onSendClicked() {
-        if (binding.llRecroding.visibility == View.VISIBLE) {
+        if (uiState.showRecordingPanel) {
+            // Send recorded audio
             val path = outPath
             if (path != null) {
                 sendFileToS3(File(path), "Audio")
-                binding.llRecroding.visibility = View.GONE
-                binding.etMessage.visibility = View.VISIBLE
-                binding.imgSend.visibility = View.GONE
-                binding.imgRecording.visibility = View.VISIBLE
+                uiState = uiState.copy(showRecordingPanel = false)
             } else {
                 Toast.makeText(this, "Something went wrong. Please record again", Toast.LENGTH_SHORT).show()
             }
         } else {
-            val msg = binding.etMessage.text.toString().trim()
+            // Send text message
+            val msg = uiState.messageText.trim()
             if (msg.isNotEmpty()) {
                 val params = hashMapOf(
                     "message" to msg,
@@ -257,11 +250,48 @@ class SupportChatActivityNew : BaseActivity(),
                     senderType = 2
                 }
                 mMessageList.add(0, chatMsg)
-                supportChatAdapter?.addAll(mMessageList)
-                scrollToBottom()
-                binding.etMessage.setText("")
+                updateMessagesState()
+                uiState = uiState.copy(messageText = "")
             }
         }
+    }
+
+    private fun onDeleteRecordingClicked() {
+        uiState = uiState.copy(showRecordingPanel = false, recordingTime = "00:00")
+        stopRecording()
+    }
+
+    private fun onRecordStarted() {
+        if (!checkRecordPermission()) {
+            requestRecordPermission()
+            return
+        }
+        uiState = uiState.copy(
+            showRecordingPanel = true,
+            isRecording = true,
+            recordingTime = "00:00"
+        )
+        startRecording()
+
+        startTime = System.currentTimeMillis()
+        timerRunnable = object : Runnable {
+            override fun run() {
+                val millis = System.currentTimeMillis() - startTime
+                val seconds = (millis / 1000).toInt()
+                val mins = seconds / 60
+                val secs = seconds % 60
+                uiState = uiState.copy(recordingTime = String.format("%02d:%02d", mins, secs))
+                timerHandler.postDelayed(this, 1000)
+            }
+        }
+        timerHandler.post(timerRunnable!!)
+    }
+
+    private fun onRecordStopped() {
+        if (!checkRecordPermission()) return
+        uiState = uiState.copy(isRecording = false)
+        stopRecording()
+        timerRunnable?.let { timerHandler.removeCallbacks(it) }
     }
 
     private fun onAttachmentClicked() {
@@ -282,75 +312,6 @@ class SupportChatActivityNew : BaseActivity(),
         }
     }
 
-    private fun setupTextWatcher() {
-        binding.etMessage.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if ((s?.length ?: 0) > 0) {
-                    binding.imgRecording.visibility = View.GONE
-                    binding.imgSend.visibility = View.VISIBLE
-                } else {
-                    binding.imgRecording.visibility = View.VISIBLE
-                    binding.imgSend.visibility = View.GONE
-                }
-            }
-            override fun afterTextChanged(s: Editable?) {}
-        })
-    }
-
-    @Suppress("ClickableViewAccessibility")
-    private fun setupRecordingTouch() {
-        binding.imgRecording.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    if (!checkRecordPermission()) {
-                        requestRecordPermission()
-                    } else {
-                        binding.imgRecording.setPadding(0, 0, 0, 0)
-                        binding.llRecordingDot.visibility = View.VISIBLE
-                        binding.imgDelete.visibility = View.GONE
-                        binding.llRecroding.visibility = View.VISIBLE
-                        binding.etMessage.visibility = View.GONE
-                        binding.imgRecording.setImageResource(R.drawable.red_mic)
-                        startRecording()
-                        animateButton(binding.imgRecording, 0.96f)
-
-                        startTime = System.currentTimeMillis()
-                        timerRunnable = object : Runnable {
-                            override fun run() {
-                                val millis = System.currentTimeMillis() - startTime
-                                val seconds = (millis / 1000).toInt()
-                                val mins = seconds / 60
-                                val secs = seconds % 60
-                                binding.tvTimer.text = String.format("%02d:%02d", mins, secs)
-                                timerHandler.postDelayed(this, 1000)
-                            }
-                        }
-                        timerHandler.post(timerRunnable!!)
-                    }
-                    true
-                }
-                MotionEvent.ACTION_UP -> {
-                    if (!checkRecordPermission()) {
-                        requestRecordPermission()
-                    } else {
-                        binding.imgRecording.setPadding(padLeft, padTop, padRight, padBottom)
-                        binding.llRecordingDot.visibility = View.GONE
-                        binding.imgDelete.visibility = View.VISIBLE
-                        binding.imgRecording.setImageResource(R.drawable.mic_blue)
-                        binding.imgRecording.visibility = View.GONE
-                        binding.imgSend.visibility = View.VISIBLE
-                        stopRecording()
-                        animateButton(binding.imgRecording, 1.0f)
-                        timerRunnable?.let { timerHandler.removeCallbacks(it) }
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
-    }
-
     // ─────────────────── ViewModel Observers ───────────────────
 
     private fun observeViewModel() {
@@ -363,30 +324,26 @@ class SupportChatActivityNew : BaseActivity(),
                 }
                 is BaseResult.Error -> {
                     Log.e(TAG, "Support ticket error: ${result.message}")
-                    if (!isDialodShow) somethingWentWrongDialog()
                 }
             }
         }
 
         viewModel.chatHistoryState.observe(this) { result ->
             when (result) {
-                is BaseResult.Loading -> { /* no-op */ }
+                is BaseResult.Loading -> {
+                    uiState = uiState.copy(isLoading = true)
+                }
                 is BaseResult.Success -> {
+                    uiState = uiState.copy(isLoading = false)
                     val body = result.data
                     if (body.flag != null && body.flag == 200) {
-                        mMessageList = body.data.chatHistory
-                        if (supportChatAdapter != null) {
-                            supportChatAdapter!!.addAll(mMessageList)
-                        } else {
-                            supportChatAdapter = SupportChatAdapter(this, mMessageList)
-                            binding.recyclerChatList.adapter = supportChatAdapter
-                        }
-                        scrollToBottom()
+                        mMessageList = body.data?.chatHistory?.toMutableList() ?: mutableListOf()
+                        updateMessagesState()
                     }
                 }
                 is BaseResult.Error -> {
+                    uiState = uiState.copy(isLoading = false)
                     Log.e(TAG, "Chat history error: ${result.message}")
-                    if (!isDialodShow) somethingWentWrongDialog()
                 }
             }
         }
@@ -403,7 +360,7 @@ class SupportChatActivityNew : BaseActivity(),
         }
     }
 
-    // ─────────────────── API Call Methods (via ViewModel) ───────────────────
+    // ─────────────────── API Calls ───────────────────
 
     private fun submitFeedback() {
         if (!MyApplication.getInstance().isOnline) return
@@ -439,15 +396,11 @@ class SupportChatActivityNew : BaseActivity(),
             val params = HashMap<String, RequestBody>()
             val url = "${Preferences.get(this, Preferences.PAYOUT_BASE_URL)}audio/upload_img_to_s3"
             viewModel.uploadVoiceNote(url, params, part)
-
-            // Store type for use in observer
             uploadFileType = type
         } catch (e: Exception) {
             Log.e(TAG, "sendFileToS3 error", e)
         }
     }
-
-    private var uploadFileType: String = ""
 
     private fun handleUploadSuccess(response: JsonObject) {
         try {
@@ -455,6 +408,7 @@ class SupportChatActivityNew : BaseActivity(),
             if (jObj.getInt("status") == 143) {
                 val fileUrl = jObj.getString("url")
                 ticketStatus = 0
+                uiState = uiState.copy(ticketStatus = 0)
 
                 val msgType = if (uploadFileType.equals("Image", ignoreCase = true)) 2 else 3
                 val chatMsg = SupportChatListModel().apply {
@@ -465,12 +419,11 @@ class SupportChatActivityNew : BaseActivity(),
                     senderType = 2
                 }
                 mMessageList.add(0, chatMsg)
-                supportChatAdapter?.addAll(mMessageList)
-                scrollToBottom()
+                updateMessagesState()
 
                 // Emit via socket
                 val chatDetails = JSONObject().apply {
-                    put("length", binding.tvTimer.text.toString())
+                    put("length", uiState.recordingTime)
                     put("label", getString(R.string.voice_message_sent))
                 }
 
@@ -524,8 +477,7 @@ class SupportChatActivityNew : BaseActivity(),
                             }
                             mMessageList.add(chatMsg)
                         }
-                        supportChatAdapter?.notifyDataSetChanged()
-                        scrollToBottom()
+                        runOnUiThread { updateMessagesState() }
                     }
                 } catch (e: Exception) {
                     Log.e(TAG, "ReceiveSupportMessage parse error", e)
@@ -538,20 +490,20 @@ class SupportChatActivityNew : BaseActivity(),
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(event: CustomerSupportArrivedSocket) {
         Log.e(TAG, "CustomerSupportArrivedSocket: $event")
-        if (engagementID.equals(event.data.engagement_id, ignoreCase = true)) {
-            if (event.data.senderType.equals("3", ignoreCase = true)) {
+        if (engagementID.equals(event.data?.engagement_id, ignoreCase = true)) {
+            if (event.data?.senderType?.equals("3", ignoreCase = true) == true) {
                 ticketStatus = 0
+                uiState = uiState.copy(ticketStatus = 0)
             }
             val chatMsg = SupportChatListModel().apply {
-                message = event.data.message
+                message = event.data?.message.orEmpty()
                 senderId = 1
-                createdAt = event.data.created_at
-                messageType = event.data.messageType
+                createdAt = event.data?.created_at.orEmpty()
+                messageType = event.data?.messageType ?: 1
                 senderType = 1
             }
             mMessageList.add(0, chatMsg)
-            supportChatAdapter?.addAll(mMessageList)
-            scrollToBottom()
+            updateMessagesState()
         }
     }
 
@@ -571,8 +523,7 @@ class SupportChatActivityNew : BaseActivity(),
                     createdAt = jsonObj.getString("created_at")
                 }
                 mMessageList.add(0, chatMsg)
-                supportChatAdapter?.addAll(mMessageList)
-                scrollToBottom()
+                updateMessagesState()
             }
         } catch (e: Exception) {
             Log.e(TAG, "Map event parse error", e)
@@ -641,7 +592,6 @@ class SupportChatActivityNew : BaseActivity(),
             try {
                 val selectedUri = result.uriContent ?: return@registerForActivityResult
                 val bitmap = BitmapFactory.decodeStream(contentResolver.openInputStream(selectedUri))
-                binding.imgProfilee.setImageBitmap(bitmap)
                 saveImage(bitmap)
             } catch (e: Exception) {
                 Log.e(TAG, "cropImage error", e)
@@ -726,26 +676,10 @@ class SupportChatActivityNew : BaseActivity(),
         }
     }
 
-    // ─────────────────── UI Utilities ───────────────────
+    // ─────────────────── State Helper ───────────────────
 
-    private fun scrollToBottom() {
-        Handler(Looper.getMainLooper()).postDelayed({
-            binding.recyclerChatList.smoothScrollToPosition(0)
-        }, 500)
-    }
-
-    private fun animateButton(view: View, scale: Float) {
-        view.animate().scaleX(scale).scaleY(scale).setDuration(200).start()
-    }
-
-    private fun blink(view: View) {
-        Thread {
-            try { Thread.sleep(500) } catch (_: Exception) {}
-            Handler(Looper.getMainLooper()).post {
-                view.visibility = if (view.visibility == View.VISIBLE) View.INVISIBLE else View.VISIBLE
-                blink(view)
-            }
-        }.start()
+    private fun updateMessagesState() {
+        uiState = uiState.copy(messages = ArrayList(mMessageList))
     }
 
     // ─────────────────── Lifecycle ───────────────────

@@ -229,7 +229,7 @@ fun AccountScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_email),
+                        painter = painterResource(R.drawable.email),
                         contentDescription = "Email",
                         tint = Color.Unspecified,
                         modifier = Modifier.size(20.dp)
@@ -301,7 +301,7 @@ fun AccountScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_new_saved_selected_location),
+                            painter = painterResource(R.drawable.saved_address),
                             contentDescription = "Add",
                             tint = Color.Unspecified,
                             modifier = Modifier.size(22.dp)
@@ -334,7 +334,7 @@ fun AccountScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
-                            painter = painterResource(R.drawable.mng_save_loc_ic),
+                            painter = painterResource(R.drawable.edit_location),
                             contentDescription = "Manage",
                             tint = Color.Unspecified,
                             modifier = Modifier.size(22.dp)
@@ -369,7 +369,7 @@ fun AccountScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.lang_ic),
+                        painter = painterResource(R.drawable.language),
                         contentDescription = "Language",
                         tint = Color.Unspecified,
                         modifier = Modifier.size(22.dp)
@@ -413,7 +413,7 @@ fun AccountScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.logout_icon),
+                        painter = painterResource(R.drawable.logout),
                         contentDescription = "Logout",
                         tint = Color.Unspecified,
                         modifier = Modifier.size(22.dp)
@@ -446,7 +446,7 @@ fun AccountScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.remove_icon),
+                        painter = painterResource(R.drawable.delete_account),
                         contentDescription = "Delete",
                         tint = Color.Unspecified,
                         modifier = Modifier.size(22.dp)
@@ -585,7 +585,7 @@ private fun SavedLocationRow(location: SavedLocationItem) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_new_saved_selected_location),
+            painter = painterResource(R.drawable.saved_address),
             contentDescription = "Location",
             tint = Color.Unspecified,
             modifier = Modifier.size(22.dp)

@@ -1,9 +1,8 @@
-package com.inride.client.presentation.wallet
+package com.inride.client.presentation.wallet.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -101,7 +99,7 @@ fun WalletBalanceScreen(
                     text = stringResource(R.string.see_transactions),
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 18.sp,
+                    fontSize = 16.sp,
                     color = InRideColors.DarkBlue,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -121,7 +119,7 @@ fun WalletBalanceScreen(
                 // Add Funds row
                 if (uiState.isWalletEnabled) {
                     MenuRow(
-                        iconRes = R.drawable.icon_cash,
+                        iconRes = R.drawable.add_fund_new,
                         label = stringResource(R.string.add_funds),
                         onClick = onAddFundsClick
                     )
@@ -156,7 +154,7 @@ fun WalletBalanceScreen(
                 Spacer(modifier = Modifier.height(15.dp))
 
                 MenuRow(
-                    iconRes = R.drawable.requestwithdraw,
+                    iconRes = R.drawable.withdral_request,
                     label = stringResource(R.string.withdrawl_request),
                     onClick = onWithdrawalRequestClick
                 )
@@ -164,7 +162,7 @@ fun WalletBalanceScreen(
                 LineDivider()
 
                 MenuRow(
-                    iconRes = R.drawable.transferhistory,
+                    iconRes = R.drawable.withdrawal_history,
                     label = stringResource(R.string.withdrawal_history),
                     onClick = onWithdrawalHistoryClick
                 )
@@ -181,7 +179,7 @@ fun WalletBalanceScreen(
                 Spacer(modifier = Modifier.height(15.dp))
 
                 MenuRow(
-                    iconRes = R.drawable.sent,
+                    iconRes = R.drawable.send_credits,
                     label = stringResource(R.string.send_credits),
                     onClick = onSendCreditsClick
                 )
@@ -189,7 +187,7 @@ fun WalletBalanceScreen(
                 LineDivider()
 
                 MenuRow(
-                    iconRes = R.drawable.requestcredit,
+                    iconRes = R.drawable.request_credits,
                     label = stringResource(R.string.request_credits),
                     onClick = onRequestCreditsClick
                 )
@@ -197,7 +195,7 @@ fun WalletBalanceScreen(
                 LineDivider()
 
                 MenuRow(
-                    iconRes = R.drawable.transferhistory,
+                    iconRes = R.drawable.withdrawal_history,
                     label = stringResource(R.string.transfer_history),
                     onClick = onTransferHistoryClick
                 )
@@ -306,10 +304,6 @@ private fun WalletBalanceCard(balance: String, currency: String) {
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Menu Row (icon + label + arrow)
-// ─────────────────────────────────────────────────────────────
-
 @Composable
 private fun MenuRow(
     iconRes: Int,
@@ -366,10 +360,9 @@ private fun CashPaymentRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
-            painter = painterResource(id = R.drawable.icon_cash),
+            painter = painterResource(id = R.drawable.cash_new),
             contentDescription = "Cash",
-            modifier = Modifier.size(25.dp),
-            colorFilter = ColorFilter.tint(Color.Unspecified)
+            modifier = Modifier.size(25.dp)
         )
 
         Spacer(modifier = Modifier.width(10.dp))
@@ -386,8 +379,8 @@ private fun CashPaymentRow(
 
         Image(
             painter = painterResource(
-                id = if (isSelected) R.drawable.ic_selected_radio
-                else R.drawable.ic_radio_button
+                id = if (isSelected) R.drawable.cash_selected
+                else R.drawable.un_cash_selected
             ),
             contentDescription = "Radio",
             modifier = Modifier.size(30.dp)
@@ -413,10 +406,9 @@ private fun WalletPaymentRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
-                painter = painterResource(id = R.drawable.wallet_icon_new),
+                painter = painterResource(id = R.drawable.wallet),
                 contentDescription = "Wallet",
-                modifier = Modifier.size(25.dp),
-                colorFilter = ColorFilter.tint(Color.Unspecified)
+                modifier = Modifier.size(25.dp)
             )
 
             Spacer(modifier = Modifier.width(10.dp))
@@ -436,7 +428,7 @@ private fun WalletPaymentRow(
                 onCheckedChange = { onToggle(it) },
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White,
-                    checkedTrackColor = InRideColors.DarkBlue,
+                    checkedTrackColor = InRideColors.BlueLight,
                     uncheckedThumbColor = Color.White,
                     uncheckedTrackColor = Color(0xFFCCCCCC)
                 )

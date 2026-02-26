@@ -375,7 +375,9 @@
     <string name="t20_world_cup_2016">T20 World Cup 2016</string>
     <string name="str_new">New</string>
     <string name="withdrawl_account">Withdraw by account</string>
+    <string name="withdrawl_bank">Withdraw by Bank</string>
     <string name="payout_by_stc">Payout by STC</string>
+    <string name="payout_by_stc_bank">Payout by STC Bank</string>
     <string name="confirm_stc_pay">Confirm your STCPAY number</string>
 
     <string name="recharge_payout">Request Payout</string>
@@ -1588,8 +1590,9 @@
     <string name="low_wallet">Low Wallet</string>
     <string name="transfer_history">Transfer History</string>
     <string name="reject">Reject</string>
-    <string name="withdrawl_request">Withdrawl Request</string>
-    <string name="withdrawl_history">Withdrawl History</string>
+    <string name="withdrawl">Withdrawal</string>
+    <string name="withdrawl_request">Withdrawal Request</string>
+    <string name="withdrawl_history">Withdrawal History</string>
     <string name="follow_us">Follow Us</string>
     <string name="send_credits">Send Credits</string>
     <string name="request_credits">Request Credits</string>
@@ -1679,5 +1682,9 @@
     <string name="voice_message_sent">Voice Message Sent</string>
     <string name="credit_sent_successfully">Your credit successfully transferred to Inride Customer</string>
     <string name="credit_request_sent">Your credit successfully requested credit from Inride Customer</string>
+    <string name="select_bank">Select Bank</string>
+    <string name="enter_iban_number">Enter IBAN Number</string>
+    <string name="please_enter_account_name">Please enter account name</string>
+    <string name="please_enter_iban_number">Please enter IBAN number</string>
 
 </resources>

@@ -1,5 +1,7 @@
 package com.inride.client.Wallet.Transaction;
 
+import static android.util.Log.println;
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.IntentFilter;
@@ -205,7 +207,7 @@ public class TransferHistoryActivity extends BaseActivity {
                 params.put("latitude", Preferences.get(mContext,Preferences.KEY_LATITUDE) + "");
                 params.put("longitude", Preferences.get(mContext,Preferences.KEY_LONGITUDE) + "");
                 new HomeUtil().putDefaultParams(params);
-                Log.i("callDriverProfile-Prams", "" + new JSONObject(params));
+                 Log.i("callDriverProfile-Prams", "" + new JSONObject(params));
                 ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
                 Call<TranModel> resultCall = apiInterface.getTransactionlist(params);
                 resultCall.enqueue(new Callback<TranModel>() {

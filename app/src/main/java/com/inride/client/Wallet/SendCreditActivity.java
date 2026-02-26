@@ -44,6 +44,8 @@ import com.inride.client.activity.HomeActivity;
 import com.inride.client.adapters.MenuListAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
+import com.inride.client.presentation.wallet.AddNotesActivityNew;
+import com.inride.client.presentation.wallet.MoneyTransferSuccessActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -156,13 +158,13 @@ public class SendCreditActivity extends BaseActivity {
         rr_addNotes.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent in = new Intent(SendCreditActivity.this, AddNotesActivity.class);
+                Intent in = new Intent(SendCreditActivity.this, AddNotesActivityNew.class);
                 startActivityForResult(in, 101);
             }
         }); rr_viewNotes.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent in = new Intent(SendCreditActivity.this, AddNotesActivity.class);
+                Intent in = new Intent(SendCreditActivity.this, AddNotesActivityNew.class);
                 in.putExtra("getData",et_Notes.getText().toString());
                 startActivityForResult(in, 101);
             }
@@ -419,7 +421,7 @@ public class SendCreditActivity extends BaseActivity {
                             pdLoading.setVisibility(View.GONE);
                             if(response.body().getFlag() == 200){
 
-                                Intent in = new Intent(mContext,MoneyTransferSuccessActivity.class);
+                                Intent in = new Intent(mContext, MoneyTransferSuccessActivityNew.class);
                                 in.putExtra("From",fromScreeen);
                                 startActivity(in);
                                 finish();
@@ -503,7 +505,7 @@ public class SendCreditActivity extends BaseActivity {
                             pdLoading.setVisibility(View.GONE);
                             if(response.body().getFlag() == 200){
 
-                                Intent in = new Intent(mContext,MoneyTransferSuccessActivity.class);
+                                Intent in = new Intent(mContext,MoneyTransferSuccessActivityNew.class);
                                 in.putExtra("From",fromScreeen);
                                 startActivity(in);
                                 finish();

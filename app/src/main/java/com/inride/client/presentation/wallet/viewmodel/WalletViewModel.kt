@@ -1,4 +1,4 @@
-package com.inride.client.presentation.wallet
+package com.inride.client.presentation.wallet.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

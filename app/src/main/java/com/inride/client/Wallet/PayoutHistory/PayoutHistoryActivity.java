@@ -18,11 +18,11 @@ import com.inride.client.HomeUtil;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
-import com.inride.client.Wallet.WalletTransactionActivity;
-import com.inride.client.Wallet.payoutlist.PayloutListResponse;
+ import com.inride.client.Wallet.payoutlist.PayloutListResponse;
 import com.inride.client.activity.BaseActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.interfacee.Internetchange;
+import com.inride.client.presentation.wallet.WalletTransactionActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -36,7 +36,7 @@ import retrofit2.Response;
 
 public class PayoutHistoryActivity extends BaseActivity implements Internetchange {
 
-    private static final String TAG = WalletTransactionActivity.class.getSimpleName();
+    private static final String TAG = WalletTransactionActivityNew.class.getSimpleName();
     Context mContext = this;
     RecyclerView recyclerView;
     LinearLayout textViewNoItems;

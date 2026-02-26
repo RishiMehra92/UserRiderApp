@@ -1,82 +1,57 @@
 package com.inride.client.presentation.wallet
 
+import com.inride.client.presentation.wallet.ui.*
 import android.content.Intent
-import android.graphics.Bitmap
+import android.content.res.Configuration
 import android.os.Bundle
-import android.view.View
-import android.webkit.WebChromeClient
-import android.webkit.WebResourceRequest
-import android.webkit.WebSettings
 import android.webkit.WebView
-import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.R
-import com.inride.client.activity.BaseActivity
-import com.inride.client.databinding.ActivityWalletRechargeWebviewBinding
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 @AndroidEntryPoint
-class WebViewAddCardActivityNew : BaseActivity() {
+class WebViewAddCardActivityNew : ComponentActivity() {
 
-    private lateinit var binding: ActivityWalletRechargeWebviewBinding
-    private var urlToLoad = ""
-    private var title = ""
+    private var uiState by mutableStateOf(WebViewAddCardUiState())
+    private var webViewRef: WebView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityWalletRechargeWebviewBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        changeLang()
 
-        urlToLoad = intent.getStringExtra("URL") ?: ""
-        title = intent.getStringExtra("title") ?: getString(R.string.add_card)
+        val urlToLoad = intent.getStringExtra("URL") ?: ""
+        val title = intent.getStringExtra("title") ?: getString(R.string.add_card)
 
-        binding.textViewTitle.text = title
-        binding.imageViewBack.setOnClickListener {
-            if (binding.webview.canGoBack()) {
-                binding.webview.goBack()
-            } else {
-                finish()
+        uiState = WebViewAddCardUiState(
+            url = urlToLoad,
+            title = title
+        )
+
+        setContent {
+            InRideTheme {
+                WebViewAddCardScreen(
+                    uiState = uiState,
+                    onBackClick = {
+                        val wv = webViewRef
+                        if (wv != null && wv.canGoBack()) {
+                            wv.goBack()
+                        } else {
+                            finish()
+                        }
+                    },
+                    onPaymentSuccess = { onPaymentSuccess() },
+                    onWebViewCreated = { webView ->
+                        webViewRef = webView
+                    }
+                )
             }
-        }
-
-        initializeWebView()
-    }
-
-    private fun initializeWebView() {
-        binding.webview.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-        }
-
-        binding.webview.webChromeClient = WebChromeClient()
-        binding.webview.webViewClient = object : WebViewClient() {
-            override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                super.onPageStarted(view, url, favicon)
-                binding.progressBar.visibility = View.VISIBLE
-            }
-
-            override fun onPageFinished(view: WebView?, url: String?) {
-                super.onPageFinished(view, url)
-                binding.progressBar.visibility = View.GONE
-
-                if (url?.contains("/hyperpay/paymentUpdate") == true) {
-                    onPaymentSuccess()
-                }
-            }
-
-            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                val url = request?.url?.toString() ?: return false
-                if (url.contains("/hyperpay/paymentUpdate")) {
-                    onPaymentSuccess()
-                    return true
-                }
-                return false
-            }
-        }
-
-        if (urlToLoad.isNotEmpty()) {
-            binding.webview.loadUrl(urlToLoad)
         }
     }
 
@@ -87,11 +62,32 @@ class WebViewAddCardActivityNew : BaseActivity() {
         finish()
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (binding.webview.canGoBack()) {
-            binding.webview.goBack()
+        val wv = webViewRef
+        if (wv != null && wv.canGoBack()) {
+            wv.goBack()
         } else {
             super.onBackPressed()
         }
+    }
+
+    override fun onDestroy() {
+        webViewRef?.apply {
+            clearCache(true)
+            clearHistory()
+            destroy()
+        }
+        webViewRef = null
+        super.onDestroy()
+    }
+
+    private fun changeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = Configuration(resources.configuration)
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

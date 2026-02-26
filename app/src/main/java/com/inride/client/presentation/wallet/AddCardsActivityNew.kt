@@ -1,147 +1,162 @@
 package com.inride.client.presentation.wallet
 
+import com.inride.client.presentation.wallet.ui.*
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.widget.TextView
 import android.widget.Toast
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.R
-import com.inride.client.activity.BaseActivity
-import com.inride.client.databinding.AddCardLayoutBinding
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Calendar
+import java.util.Locale
 
 @AndroidEntryPoint
-class AddCardsActivityNew : BaseActivity() {
+class AddCardsActivityNew : ComponentActivity() {
 
-    private lateinit var binding: AddCardLayoutBinding
-
-    private var cardNumber = "0"
-    private var cardMonth = "0"
-    private var cardYear = "0"
-    private var cardCVV = "0"
+    private var uiState by mutableStateOf(AddCardsUiState())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = AddCardLayoutBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.add_card)
-        binding.toolBar.rrBackView.setOnClickListener { performBackPressed() }
+        changeLang()
 
-        binding.imgExpInfo.setOnClickListener { showExpDateDialog() }
-        binding.imgCvv.setOnClickListener { showCVVCode() }
-
-        setupTextWatchers()
-
-        binding.buttonPay.setOnClickListener {
-            val month = cardMonth.toIntOrNull() ?: 0
-            val year = cardYear.toIntOrNull() ?: 0
-            val currentYear = Calendar.getInstance().get(Calendar.YEAR).toString().substring(2).toInt()
-
-            when {
-                cardNumber == "0" || cardNumber.length != 16 ->
-                    Toast.makeText(this, "Please enter valid card", Toast.LENGTH_SHORT).show()
-                month > 12 || month == 0 ->
-                    Toast.makeText(this, "Please enter valid month", Toast.LENGTH_SHORT).show()
-                year < currentYear ->
-                    Toast.makeText(this, "Please enter valid year", Toast.LENGTH_SHORT).show()
-                cardCVV == "0" || cardCVV.length != 3 ->
-                    Toast.makeText(this, "Please enter valid CVV", Toast.LENGTH_SHORT).show()
-                else ->
-                    Toast.makeText(this, "Done", Toast.LENGTH_SHORT).show()
+        setContent {
+            InRideTheme {
+                AddCardsScreen(
+                    uiState = uiState,
+                    onBackClick = { performBackPressed() },
+                    onCardHolderChange = { onCardHolderChanged(it) },
+                    onCardNumberChange = { onCardNumberChanged(it) },
+                    onExpMonthChange = { onExpMonthChanged(it) },
+                    onExpYearChange = { onExpYearChanged(it) },
+                    onCvvChange = { onCvvChanged(it) },
+                    onExpInfoClick = {
+                        uiState = uiState.copy(showExpInfoDialog = true)
+                    },
+                    onCvvInfoClick = {
+                        uiState = uiState.copy(showCvvInfoDialog = true)
+                    },
+                    onAddCardClick = { validateAndAddCard() },
+                    onExpInfoDismiss = {
+                        uiState = uiState.copy(showExpInfoDialog = false)
+                    },
+                    onCvvInfoDismiss = {
+                        uiState = uiState.copy(showCvvInfoDialog = false)
+                    }
+                )
             }
         }
     }
 
-    private fun setupTextWatchers() {
-        binding.etCardNumber.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) {}
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (!s.isNullOrEmpty()) {
-                    cardNumber = s.toString()
-                    val first = s[0].toString()
-                    when (first) {
-                        "4" -> binding.etCardNumber.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_visa, 0)
-                        "5" -> binding.etCardNumber.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_master, 0)
-                        else -> binding.etCardNumber.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_debitcard, 0)
-                    }
-                } else {
-                    cardNumber = "0"
-                    binding.etCardNumber.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_debitcard, 0)
-                }
-            }
-        })
-
-        binding.etExpMonth.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) {}
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (!s.isNullOrEmpty()) {
-                    cardMonth = s.toString()
-                    if (s.length == 2) binding.etExpYear.requestFocus()
-                } else {
-                    cardMonth = "0"
-                }
-            }
-        })
-
-        binding.etExpYear.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) {}
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (!s.isNullOrEmpty()) {
-                    cardYear = s.toString()
-                    if (s.length == 2) binding.etCvv.requestFocus()
-                } else {
-                    cardYear = "0"
-                    binding.etExpMonth.requestFocus()
-                }
-            }
-        })
-
-        binding.etCvv.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) {}
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (!s.isNullOrEmpty()) {
-                    cardCVV = s.toString()
-                } else {
-                    cardCVV = "0"
-                    binding.etExpYear.requestFocus()
-                }
-            }
-        })
+    private fun onCardHolderChanged(text: String) {
+        uiState = uiState.copy(cardHolder = text)
     }
 
-    private fun showExpDateDialog() {
-        val dialog = BottomSheetDialog(this)
-        dialog.setContentView(R.layout.card_instruction_dialog)
-        val buttonGotit = dialog.findViewById<TextView>(R.id.buttonGotit)
-        dialog.show()
-        dialog.setCanceledOnTouchOutside(false)
-        dialog.setCancelable(false)
-        buttonGotit?.setOnClickListener { dialog.dismiss() }
+    private fun onCardNumberChanged(text: String) {
+        val iconRes = when {
+            text.isNotEmpty() && text[0] == '4' -> R.drawable.ic_visa
+            text.isNotEmpty() && text[0] == '5' -> R.drawable.ic_master
+            else -> R.drawable.ic_debitcard
+        }
+        uiState = uiState.copy(
+            cardNumber = text,
+            cardIconRes = iconRes
+        )
     }
 
-    private fun showCVVCode() {
-        val dialog = BottomSheetDialog(this)
-        dialog.setContentView(R.layout.card_cvv_dialog)
-        val buttonGotit = dialog.findViewById<TextView>(R.id.button_cvvGotit)
-        dialog.show()
-        dialog.setCanceledOnTouchOutside(false)
-        dialog.setCancelable(false)
-        buttonGotit?.setOnClickListener { dialog.dismiss() }
+    private fun onExpMonthChanged(text: String) {
+        val shouldFocusYear = text.length == 2
+        uiState = uiState.copy(
+            expMonth = text,
+            focusYearField = shouldFocusYear,
+            focusCvvField = false,
+            focusMonthField = false
+        )
+    }
+
+    private fun onExpYearChanged(text: String) {
+        if (text.isEmpty()) {
+            // When year is cleared, focus back to month
+            uiState = uiState.copy(
+                expYear = text,
+                focusMonthField = true,
+                focusYearField = false,
+                focusCvvField = false
+            )
+        } else {
+            val shouldFocusCvv = text.length == 2
+            uiState = uiState.copy(
+                expYear = text,
+                focusCvvField = shouldFocusCvv,
+                focusYearField = false,
+                focusMonthField = false
+            )
+        }
+    }
+
+    private fun onCvvChanged(text: String) {
+        if (text.isEmpty()) {
+            // When CVV is cleared, focus back to year
+            uiState = uiState.copy(
+                cvv = text,
+                focusYearField = false,
+                focusCvvField = false,
+                focusMonthField = false
+            )
+        } else {
+            uiState = uiState.copy(
+                cvv = text,
+                focusYearField = false,
+                focusCvvField = false,
+                focusMonthField = false
+            )
+        }
+    }
+
+    private fun validateAndAddCard() {
+        val cardNumber = uiState.cardNumber
+        val month = uiState.expMonth.toIntOrNull() ?: 0
+        val year = uiState.expYear.toIntOrNull() ?: 0
+        val currentYear = Calendar.getInstance().get(Calendar.YEAR).toString().substring(2).toInt()
+        val cvv = uiState.cvv
+
+        when {
+            cardNumber == "0" || cardNumber.length != 16 ->
+                Toast.makeText(this, "Please enter valid card", Toast.LENGTH_SHORT).show()
+            month > 12 || month == 0 ->
+                Toast.makeText(this, "Please enter valid month", Toast.LENGTH_SHORT).show()
+            year < currentYear ->
+                Toast.makeText(this, "Please enter valid year", Toast.LENGTH_SHORT).show()
+            cvv == "0" || cvv.length != 3 ->
+                Toast.makeText(this, "Please enter valid CVV", Toast.LENGTH_SHORT).show()
+            else ->
+                Toast.makeText(this, "Done", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun performBackPressed() {
         finish()
+        @Suppress("DEPRECATION")
         overridePendingTransition(R.anim.left_in, R.anim.left_out)
     }
 
+    @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         performBackPressed()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun changeLang() {
+        val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: "en"
+        val locale = Locale(lang)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

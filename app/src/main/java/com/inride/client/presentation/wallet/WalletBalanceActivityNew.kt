@@ -1,11 +1,11 @@
 package com.inride.client.presentation.wallet
 
+import com.inride.client.presentation.wallet.ui.*
 import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,8 +16,6 @@ import com.google.gson.JsonObject
 import com.inride.client.HomeUtil
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
-import com.inride.client.Wallet.AddCardModel
-import com.inride.client.Wallet.CardItem
 import com.inride.client.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.receiver.MyReceiver
@@ -44,6 +42,8 @@ class WalletBalanceActivityNew : ComponentActivity() {
 
     private var isFromWhereTo = false
     private var paymentPreference = "1"
+    private var cachedBankIds = ArrayList<String>()
+    private var cachedBankNames = ArrayList<String>()
 
     companion object {
         private const val TAG = "WalletBalanceNew"
@@ -196,7 +196,7 @@ class WalletBalanceActivityNew : ComponentActivity() {
 
                     if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
                         val jObjData = jObj.getJSONObject("data")
-                        val walletBalance = jObjData.getDouble("wallet_balace")
+                         val walletBalance = jObjData.getDouble("wallet_balace")
                         val walletBalanceFloat = walletBalance.toFloat()
                         Preferences.saveFloat(
                             this@WalletBalanceActivityNew,
@@ -208,6 +208,20 @@ class WalletBalanceActivityNew : ComponentActivity() {
                             this@WalletBalanceActivityNew,
                             Preferences.CURRENCY
                         ) ?: ""
+
+                        // Parse bank list for withdrawal screen
+                        val bankArray = jObjData.optJSONArray("required_bank_details")
+                        val bankIds = ArrayList<String>()
+                        val bankNames = ArrayList<String>()
+                        if (bankArray != null) {
+                            for (i in 0 until bankArray.length()) {
+                                val bankObj = bankArray.getJSONObject(i)
+                                bankIds.add(bankObj.optString("id", "$i"))
+                                bankNames.add(bankObj.optString("name", ""))
+                            }
+                        }
+                        cachedBankIds = bankIds
+                        cachedBankNames = bankNames
 
                         uiState = uiState.copy(
                             walletBalance = walletBalance.toString(),
@@ -256,6 +270,8 @@ class WalletBalanceActivityNew : ComponentActivity() {
     private fun navigateToWithdrawalRequest() {
         val intent = Intent(this, RequestPayoutActivityNew::class.java).apply {
             putExtra("walletBalance", uiState.walletBalance)
+            putStringArrayListExtra("bankIds", cachedBankIds)
+            putStringArrayListExtra("bankNames", cachedBankNames)
         }
         startActivity(intent)
     }
