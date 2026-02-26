@@ -1,5 +1,6 @@
 package com.inride.client.Wallet.Fund;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -7,6 +8,8 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.inride.client.presentation.wallet.AddFundsActivityNew;
 import com.squareup.picasso.Picasso;
 import java.util.List;
 import com.inride.client.R;
@@ -29,7 +32,7 @@ public class ImageCardListAdapter extends RecyclerView.Adapter<ImageCardListAdap
     }
 
     @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
+    public void onBindViewHolder(ViewHolder holder, @SuppressLint("RecyclerView") int position) {
        // final CardModel myListData = listdata.get(position);
         //holder.imgCard.setText(listdata.get(position).getBrand()+"-"+listdata.get(position).getLast4());
 
@@ -57,7 +60,7 @@ public class ImageCardListAdapter extends RecyclerView.Adapter<ImageCardListAdap
                     listdata.get(i).setSelected(false);
                 }
                 listdata.get(position).setSelected(true);
-                ((AddFundsActivity)mContext).checkNextButton(listdata.get(position).getAmount());
+                ((AddFundsActivityNew)mContext).checkNextButton(listdata.get(position).getAmount());
                 notifyDataSetChanged();
             }
         });

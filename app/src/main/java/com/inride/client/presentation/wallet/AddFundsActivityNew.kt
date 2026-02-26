@@ -51,6 +51,22 @@ class AddFundsActivityNew : ComponentActivity() {
         }
     }
 
+    /**
+     * Called from ImageCardListAdapter when user selects an amount card.
+     * Updates Compose state to reflect the selected amount.
+     */
+    fun checkNextButton(amt: Int) {
+        selectedAmount = amt
+        val updatedOptions = uiState.amountOptions.map { it.copy(isSelected = false) }
+        uiState = uiState.copy(
+            amountText = "",
+            amountOptions = updatedOptions,
+            selectedOptionIndex = -1,
+            isButtonsEnabled = true,
+            buttonLabel = "${getString(R.string.add)} $amt"
+        )
+    }
+
     private fun onAmountTextChanged(text: String) {
         val amount = text.toIntOrNull() ?: 0
         selectedAmount = amount

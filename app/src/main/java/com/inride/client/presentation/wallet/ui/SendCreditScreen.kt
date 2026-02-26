@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -111,7 +112,9 @@ fun SendCreditScreen(
                         .padding(horizontal = 16.dp),
                     textAlign = TextAlign.Center
                 )
-                Spacer(modifier = Modifier.size(24.dp).padding(end = 16.dp))
+                Spacer(modifier = Modifier
+                    .size(24.dp)
+                    .padding(end = 16.dp))
             }
 
             // Scrollable content
@@ -261,7 +264,7 @@ fun SendCreditScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 25.dp)
                             .padding(top = 8.dp)
-                            .height(60.dp)
+                            .height(45.dp)
                             .background(
                                 InRideColors.DarkBlue,
                                 RoundedCornerShape(28.dp)
@@ -276,7 +279,9 @@ fun SendCreditScreen(
                             Image(
                                 painter = painterResource(R.drawable.add_pencil),
                                 contentDescription = null,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(20.dp),
+                                colorFilter = ColorFilter.tint(Color.White)
+
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
@@ -337,7 +342,7 @@ fun SendCreditScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 25.dp)
                     .padding(bottom = 25.dp)
-                    .height(60.dp)
+                    .height(45.dp)
                     .background(
                         if (uiState.isNextEnabled) InRideColors.DarkBlue
                         else Color(0xFFB0B0C0),

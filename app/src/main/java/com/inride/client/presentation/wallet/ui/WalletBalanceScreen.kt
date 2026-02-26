@@ -435,25 +435,25 @@ private fun WalletPaymentRow(
             )
         }
 
-        // Wallet amount subtitle
-        if (walletAmountLabel.isNotEmpty()) {
-            Row(modifier = Modifier.padding(start = 35.dp)) {
-                Text(
-                    text = stringResource(R.string.your_wallet_payment),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 11.sp,
-                    color = Color(0xFF888888)
-                )
-                Text(
-                    text = walletAmountLabel,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 11.sp,
-                    color = Color(0xFF888888)
-                )
-            }
-        }
+//        // Wallet amount subtitle
+//        if (walletAmountLabel.isNotEmpty()) {
+//            Row(modifier = Modifier.padding(start = 35.dp)) {
+//                Text(
+//                    text = stringResource(R.string.your_wallet_payment),
+//                    fontFamily = PoppinsFamily,
+//                    fontWeight = FontWeight.Normal,
+//                    fontSize = 11.sp,
+//                    color = Color(0xFF888888)
+//                )
+//                Text(
+//                    text = walletAmountLabel,
+//                    fontFamily = PoppinsFamily,
+//                    fontWeight = FontWeight.Normal,
+//                    fontSize = 11.sp,
+//                    color = Color(0xFF888888)
+//                )
+//            }
+//        }
     }
 }
 

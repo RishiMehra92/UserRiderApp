@@ -143,7 +143,7 @@ fun RideTransactionsScreen(
     ) {
         // ── Toolbar ──────────────────────────────────────────
         ToolbarRow(
-            title = stringResource(R.string.myride),
+            title = stringResource(R.string.ride_history),
             onBackClick = onBackClick
         )
 
@@ -186,29 +186,25 @@ private fun ToolbarRow(
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
+        Image(
+            painter = painterResource(id = R.drawable.ic_back_black_new),
+            contentDescription = "Back",
             modifier = Modifier
-                .size(40.dp)
-                .clickable { onBackClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier.size(20.dp)
-            )
-        }
+                .size(24.dp)
+                .clickable { onBackClick() }
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
 
         Text(
             text = title,
             fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = InRideColors.Black,
-            modifier = Modifier.padding(start = 8.dp)
+            fontSize = 20.sp,
+            color = InRideColors.Black
         )
     }
 }
@@ -225,9 +221,9 @@ private fun TabBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFFF5F5F5)),
+            .padding(horizontal = 24.dp, vertical = 10.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Color(0xFFF2F2F2)),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         TabItem(
@@ -257,7 +253,8 @@ private fun TabItem(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .padding(4.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(bgColor)
             .clickable { onClick() }
             .padding(vertical = 10.dp),
@@ -327,16 +324,16 @@ private fun RecentRidesContent(
                     if (group.monthLabel.isNotEmpty()) {
                         item(key = "header_${group.monthLabel}") {
                             Text(
-                                text = group.monthLabel,
+                                text = group.monthLabel.uppercase(),
                                 fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp,
                                 color = InRideColors.Black,
                                 modifier = Modifier.padding(
                                     start = 16.dp,
                                     end = 16.dp,
-                                    top = 12.dp,
-                                    bottom = 4.dp
+                                    top = 16.dp,
+                                    bottom = 8.dp
                                 )
                             )
                         }
@@ -397,17 +394,18 @@ private fun RecentRideRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Vehicle icon
+            // Vehicle icon — larger to match screenshot
             AsyncImage(
                 model = ride.historyIconUrl,
                 contentDescription = "Vehicle",
-                modifier = Modifier.size(30.dp),
+                modifier = Modifier.size(50.dp),
                 contentScale = ContentScale.Fit,
                 placeholder = painterResource(id = R.drawable.ic_driver),
                 error = painterResource(
@@ -416,15 +414,16 @@ private fun RecentRideRow(
                 )
             )
 
-            Spacer(modifier = Modifier.width(10.dp))
+            Spacer(modifier = Modifier.width(12.dp))
 
+            // Middle: date, address, status
             Column(modifier = Modifier.weight(1f)) {
                 // Date
                 Text(
                     text = ride.dateText,
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Normal,
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     color = Color(0xFF999999)
                 )
 
@@ -432,65 +431,66 @@ private fun RecentRideRow(
                 Text(
                     text = ride.dropAddress,
                     fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
                     color = InRideColors.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Status
-                    Text(
-                        text = ride.statusText,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 11.sp,
-                        color = Color(0xFF999999)
-                    )
+                // Status
+                Text(
+                    text = ride.statusText,
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 12.sp,
+                    color = Color(0xFF999999)
+                )
+            }
 
-                    // Amount
-                    if (ride.amount.isNotEmpty()) {
-                        Text(
-                            text = "${ride.amount} ${ride.currency}",
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
-                            color = InRideColors.Black
-                        )
-                    }
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Right: amount + Book Again
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.Center
+            ) {
+                // Amount
+                Text(
+                    text = "${ride.amount} ${ride.currency}",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = InRideColors.Black
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Book Again button
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(InRideColors.DarkBlue)
+                        .clickable { onBookAgain() }
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.book_again),
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 12.sp,
+                        color = Color.White
+                    )
                 }
             }
         }
-
-        // Book Again button
-        Spacer(modifier = Modifier.height(6.dp))
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(4.dp))
-                .background(InRideColors.DarkBlue)
-                .clickable { onBookAgain() }
-                .padding(horizontal = 12.dp, vertical = 6.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.book_again),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 12.sp,
-                color = Color.White
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
 
         // Divider
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 16.dp)
                 .height(0.5.dp)
                 .background(Color(0xFFE0E0E0))
         )
