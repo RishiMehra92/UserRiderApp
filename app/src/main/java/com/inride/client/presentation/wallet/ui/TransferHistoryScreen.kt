@@ -40,6 +40,7 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.noRippleClickable
 
 data class TransferHistoryItem(
     val id: Int,
@@ -82,7 +83,7 @@ fun TransferHistoryScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .background(Color.White)
-                .clickable { onBackClick() }
+                .noRippleClickable { onBackClick() }
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

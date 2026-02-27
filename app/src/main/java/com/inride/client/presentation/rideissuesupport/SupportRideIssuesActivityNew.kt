@@ -51,8 +51,10 @@ class SupportRideIssuesActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = FragmentSupportRideIssuesBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(R.layout.fragment_support_ride_issues)
+        binding = FragmentSupportRideIssuesBinding.bind(
+            (findViewById<ViewGroup>(android.R.id.content)).getChildAt(0)
+        )
 
         // Get intent extras
         engagementID = intent.getStringExtra("E_id") ?: ""

@@ -41,6 +41,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import com.inride.client.presentation.theme.noRippleClickable
 
 /**
  * UI state for the Notification Center screen.
@@ -83,7 +84,7 @@ fun NotificationCenterScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .background(Color.White)
-                .clickable { onBackClick() }
+                .noRippleClickable { onBackClick() }
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

@@ -19,21 +19,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.airbnb.lottie.LottieAnimationView;
-import com.google.android.gms.maps.CameraUpdate;
-import com.google.android.gms.maps.CameraUpdateFactory;
-import com.google.android.gms.maps.model.LatLng;
-import com.google.android.gms.maps.model.LatLngBounds;
-import com.google.android.gms.maps.model.MarkerOptions;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.inride.client.HomeUtil;
 import com.inride.client.Models.ridedetails.Data;
-import com.inride.client.Models.ridedetails.Payment;
-import com.inride.client.Models.ridedetails.RideHistoryDetails;
-import com.inride.client.RideHistory.RideDetail.PaymentTypeAdapter;
-import com.inride.client.RideHistory.RideDetail.RideDetailActivity;
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
+ import com.inride.client.Models.ridedetails.RideHistoryDetails;
+  import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.help.GetHelpActivity;
 import com.inride.client.responseModel.rideissue.RideIssueListModel;

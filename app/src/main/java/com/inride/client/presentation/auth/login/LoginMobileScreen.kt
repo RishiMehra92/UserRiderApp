@@ -52,6 +52,7 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
 data class LoginMobileUiState(
@@ -126,7 +127,7 @@ private fun LoginToolbar(
             .fillMaxWidth()
             .height(56.dp)
             .background(InRideColors.White)
-            .clickable { onBackClick() }
+            .noRippleClickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -240,7 +241,7 @@ private fun PhoneInputSection(
             ) {
                 if (phoneNumber.isEmpty()) {
                     Text(
-                        text = "(XXX) XXX-XXX",
+                        text = "(987) 654-321",
                         fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Normal,
                         fontSize = 16.sp,

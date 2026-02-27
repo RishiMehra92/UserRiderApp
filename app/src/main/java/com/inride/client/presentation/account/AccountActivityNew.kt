@@ -43,6 +43,7 @@ class AccountActivityNew : ComponentActivity() {
     // ── Compose State ────────────────────────────────────────
     private var uiState by mutableStateOf(AccountUiState())
 
+
     companion object {
         private const val TAG = "AccountNew"
     }

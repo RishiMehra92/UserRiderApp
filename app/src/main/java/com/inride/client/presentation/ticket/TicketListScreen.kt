@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -85,14 +86,12 @@ fun TicketListScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .background(Color.White)
-                .padding(horizontal = 8.dp),
+                .noRippleClickable { onBackClick() }
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .clickable { onBackClick() },
+                modifier = Modifier.size(40.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Image(

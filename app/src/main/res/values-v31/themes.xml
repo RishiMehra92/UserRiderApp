@@ -12,6 +12,10 @@
         <item name="android:windowBackground">@color/dark_blue</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
 
+        <!-- Status bar: white background with dark (black) icons -->
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+
         <!-- System Splash Screen overrides (Android 12+) -->
         <item name="android:windowSplashScreenBackground">@color/dark_blue</item>
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>

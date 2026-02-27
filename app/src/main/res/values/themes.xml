@@ -13,9 +13,9 @@
         <item name="android:windowBackground">@color/dark_blue</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:ignore="NewApi">true</item>
 
-
-
-        <!-- Status bar color. -->
+        <!-- Status bar: white background with dark (black) icons -->
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
 

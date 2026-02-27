@@ -41,6 +41,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
 data class SignupEmailUiState(
@@ -177,7 +178,7 @@ private fun EmailToolbar(
             .fillMaxWidth()
             .height(56.dp)
             .background(InRideColors.White)
-            .clickable { onBackClick() }
+            .noRippleClickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

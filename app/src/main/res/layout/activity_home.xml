@@ -164,7 +164,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_30sdp"
-                android:paddingBottom="@dimen/_10sdp"
+                android:paddingBottom="@dimen/_30sdp"
+                android:paddingTop="@dimen/_30sdp"
                 android:orientation="vertical">
                 <include layout="@layout/layout_navigation_header"/>
                 <androidx.recyclerview.widget.RecyclerView
@@ -193,6 +194,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:layout_marginTop="@dimen/_2sdp"
+                    android:paddingTop="@dimen/_10sdp"
                     android:background="@drawable/ripple"
                     android:clickable="true">
 
@@ -223,7 +225,7 @@
                             android:paddingTop="3dp"
                             android:paddingBottom="3dp"
                             android:text="@string/follow_us"
-                            android:textColor="@color/dark_blue"
+                            android:textColor="@color/txt_color"
                             android:textSize="@dimen/_16sdp" />
 
 
@@ -272,7 +274,7 @@
                             android:paddingTop="3dp"
                             android:paddingBottom="3dp"
                             android:text="@string/instagram"
-                            android:textColor="@color/dark_blue"
+                            android:textColor="@color/txt_color"
                             android:textSize="@dimen/_16sdp" />
 
                     </LinearLayout>
@@ -319,7 +321,7 @@
                             android:paddingTop="3dp"
                             android:paddingBottom="3dp"
                             android:text="@string/twitter"
-                            android:textColor="@color/black"
+                            android:textColor="@color/txt_color"
                             android:textSize="@dimen/_16sdp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -359,7 +361,7 @@
                             android:paddingTop="3dp"
                             android:paddingBottom="3dp"
                             android:text="@string/facebook"
-                            android:textColor="@color/black"
+                            android:textColor="@color/txt_color"
                             android:textSize="@dimen/_16sdp" />
                     </LinearLayout>
                 </LinearLayout>

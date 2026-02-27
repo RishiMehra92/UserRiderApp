@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -150,7 +151,7 @@ private fun PayoutHistoryToolbar(onBackClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
-            .clickable { onBackClick() }
+            .noRippleClickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

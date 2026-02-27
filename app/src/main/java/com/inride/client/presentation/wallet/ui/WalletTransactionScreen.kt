@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.noRippleClickable
 
 data class WalletTransactionItem(
     val txnId: Int,
@@ -77,7 +78,7 @@ fun WalletTransactionScreen(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .clickable { onBackClick() },
+                    .noRippleClickable { onBackClick() },
                 contentAlignment = Alignment.Center
             ) {
                 Image(

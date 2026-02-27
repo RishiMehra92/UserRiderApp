@@ -49,6 +49,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
 // UI State models
@@ -187,7 +188,7 @@ private fun ToolbarRow(
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
-            .clickable { onBackClick() }
+            .noRippleClickable { onBackClick() }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -210,9 +211,6 @@ private fun ToolbarRow(
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Tab bar — CardView-style two tabs
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun TabBar(
@@ -222,7 +220,7 @@ private fun TabBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 10.dp)
+            .padding(horizontal = 24.dp, )
             .clip(RoundedCornerShape(28.dp))
             .background(Color(0xFFF2F2F2)),
         horizontalArrangement = Arrangement.SpaceEvenly

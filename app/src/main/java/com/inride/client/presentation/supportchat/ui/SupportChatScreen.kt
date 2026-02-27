@@ -55,6 +55,7 @@ import com.inride.client.Models.chatscreen.SupportChatListModel
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -161,7 +162,7 @@ private fun ChatTopBar(
             .fillMaxWidth()
             .height(60.dp)
             .background(Color.White)
-            .clickable { onBackClick() }
+            .noRippleClickable { onBackClick() }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -41,7 +41,7 @@
             android:paddingTop="3dp"
             android:paddingBottom="3dp"
             android:text="Menu1"
-            android:textColor="@color/dark_blue"
+            android:textColor="@color/txt_color"
             android:textSize="@dimen/_16sdp" />
 
         <ImageView
@@ -58,10 +58,13 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/_30sdp"
             android:visibility="gone"
+            android:src="@drawable/new_icom"
+            />
 
-            android:src="@drawable/support_icon_new">
 
-        </ImageView>
+
+        <!--            android:src="@drawable/support_icon_new"-->
+        <!--            >-->
 
 
 

@@ -40,6 +40,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
+import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
 data class OTPConfirmUiState(
@@ -185,7 +186,7 @@ private fun OTPToolbar(
             .fillMaxWidth()
             .height(56.dp)
             .background(InRideColors.White)
-            .clickable { onBackClick() }
+            .noRippleClickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

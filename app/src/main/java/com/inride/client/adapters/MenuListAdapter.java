@@ -96,7 +96,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
                             in.putExtra("type", "1");
                             context.startActivity(in);
                             // context.startActivity(new Intent(context, RideTransactionsActivity.class));
-                        } else if (menuList.getTag().equals("tickets")) {
+                        } else if (menuList.getTag().equals("tickets")) { //support
                             Intent in = new Intent(context, TicketActivityNew.class);
                             in.putExtra("type", "1");
                             context.startActivity(in);

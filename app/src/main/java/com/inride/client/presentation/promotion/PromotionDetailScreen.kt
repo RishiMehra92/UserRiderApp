@@ -37,6 +37,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.noRippleClickable
 
 /**
  * UI state for the PromotionDetail (Referral Rewards) screen.
@@ -75,7 +76,7 @@ fun PromotionDetailScreen(
                     .fillMaxWidth()
                     .height(56.dp)
                     .background(uiState.bgColor)
-                    .clickable { onBackClick() }
+                    .noRippleClickable { onBackClick() }
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

@@ -150,19 +150,23 @@
             android:name=".presentation.ticket.TicketActivityNew"
             android:exported="true"
             android:screenOrientation="portrait" />
-        <activity
-            android:name="com.inride.TicketListActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="true"
-            android:screenOrientation="portrait" />
+<!--        <activity-->
+<!--            android:name="com.inride.TicketListActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait" />-->
         <activity
             android:name=".presentation.ticket.TicketListActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
+<!--        <activity-->
+<!--            android:name=".TicketDetailsActivity"-->
+<!--            android:exported="true"-->
+<!--            android:screenOrientation="portrait" />-->
         <activity
-            android:name=".TicketDetailsActivity"
-            android:exported="true"
+            android:name=".presentation.ticket.TicketDetailsActivityNew"
+            android:exported="false"
             android:screenOrientation="portrait" />
 <!--        <activity-->
 <!--            android:name=".Account.AccountActivity"-->
@@ -496,11 +500,11 @@
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".RideHistory.RideDetail.RideDetailActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+<!--        <activity-->
+<!--            android:name=".RideHistory.RideDetail.RideDetailActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait" />-->
 
         <activity
             android:name=".activity.WebViewInvoiceActivity"
@@ -515,8 +519,13 @@
             android:screenOrientation="portrait" />
 
 
+<!--        <activity-->
+<!--            android:name=".RideIssueSupport.SupportRideIssuesActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait" />-->
         <activity
-            android:name=".RideIssueSupport.SupportRideIssuesActivity"
+            android:name=".presentation.rideissuesupport.SupportRideIssuesActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />

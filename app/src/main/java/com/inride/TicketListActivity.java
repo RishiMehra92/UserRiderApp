@@ -115,7 +115,7 @@ public class TicketListActivity extends BaseActivity {
                     }else if(response.body().getFlag() == 101){
                         logoutUser();
                     }else if(response.body().getFlag() == 408){
-                     somethingWentWrongDialog();
+                        somethingWentWrongDialog();
                     }
                 }else  if (response.code() == 401){
                     logoutUser();

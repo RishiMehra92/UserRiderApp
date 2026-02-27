@@ -32,13 +32,13 @@ import com.inride.client.Models.rideHistory.Datum;
 import com.inride.client.Models.rideHistory.Datum__1;
 import com.inride.client.Models.rideHistory.RideHistoryModel;
 import com.inride.client.R;
-import com.inride.client.RideHistory.RideDetail.RideDetailActivity;
-import com.inride.client.Utils.MyApplication;
+ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.activity.HomeActivity;
 import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.common.Preferences;
+import com.inride.client.presentation.ridehistory.RideDetailActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -155,7 +155,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 					@Override
 					public void onClick(int position, Datum__1 rideInfo) {
 						try {
-							Intent in = new Intent(getContext(), RideDetailActivity.class);
+							Intent in = new Intent(getContext(), RideDetailActivityNew.class);
 							in.putExtra("E_id",rideInfo.getEngagementId());
 							in.putExtra("status",""+rideInfo.getStatus());
 							startActivity(in);

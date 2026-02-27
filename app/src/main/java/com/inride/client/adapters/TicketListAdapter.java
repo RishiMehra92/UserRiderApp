@@ -23,9 +23,6 @@ import java.util.TimeZone;
 
 import com.inride.client.Models.Datum1;
 import com.inride.client.R;
-import com.inride.client.RideIssueSupport.SupportRideIssuesActivity;
-import com.inride.client.TicketDetailsActivity;
-import com.inride.client.Utils.DateOperations;
 import com.inride.client.activity.SupportChatActivity;
 
 public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.ViewHolder>{

@@ -465,9 +465,6 @@ class ChooseLoginActivityNew : ComponentActivity() {
         somethingWentWrongDialog()
     }
 
-    // -----------------------------------------------------------
-    // DIALOGS (Compose-driven via state)
-    // -----------------------------------------------------------
 
     private fun somethingWentWrongDialog() {
         isDialogShow = false

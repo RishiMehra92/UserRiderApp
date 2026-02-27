@@ -16,14 +16,14 @@ import com.inride.client.HomeUtil
 import com.inride.client.Models.rideHistory.Datum
 import com.inride.client.Models.rideHistory.RideHistoryModel
 import com.inride.client.R
-import com.inride.client.RideHistory.RideDetail.RideDetailActivity
-import com.inride.client.SendEmailActivity
+ import com.inride.client.SendEmailActivity
 import com.inride.client.Utils.MyApplication
 import com.inride.client.activity.HomeActivity
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
 import com.inride.client.common.Utils
+import com.inride.client.presentation.ridehistory.RideDetailActivityNew
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.receiver.MyReceiver
@@ -220,7 +220,7 @@ import java.util.Locale
 
     private fun navigateToRideDetail(ride: RideItemUi) {
         try {
-            val intent = Intent(this, RideDetailActivity::class.java).apply {
+            val intent = Intent(this, RideDetailActivityNew::class.java).apply {
                 putExtra("E_id", ride.engagementId)
                 putExtra("status", ride.status.toString())
             }

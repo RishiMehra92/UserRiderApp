@@ -38,6 +38,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.noRippleClickable
 
 data class WebViewAddCardUiState(
     val url: String = "",
@@ -73,7 +74,7 @@ fun WebViewAddCardScreen(
                 modifier = Modifier
                     .padding(start = 15.dp)
                     .size(35.dp)
-                    .clickable { onBackClick() }
+                    .noRippleClickable { onBackClick() }
                     .padding(4.dp)
             )
             Text(
