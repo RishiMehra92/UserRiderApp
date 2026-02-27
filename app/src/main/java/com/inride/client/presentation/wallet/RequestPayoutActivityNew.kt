@@ -8,6 +8,7 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,15 @@ class RequestPayoutActivityNew : AppCompatActivity() {
     private var walletBalance: Double = 0.0
     private var bankIds = ArrayList<String>()
     private var bankNames = ArrayList<String>()
+
+    private val addNoteLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == 101) {
+            val note = result.data?.getStringExtra("note") ?: ""
+            uiState = uiState.copy(payoutNote = note)
+        }
+    }
 
     companion object {
         private const val TAG = "RequestPayoutNew"
@@ -73,7 +83,8 @@ class RequestPayoutActivityNew : AppCompatActivity() {
                     onBackClick = { performBackPressed() },
                     onAmountChange = { handleAmountChange(it) },
                     onMethodSelect = { handleMethodSelect(it) },
-                    onNextClick = { validateAndRequest() }
+                    onNextClick = { validateAndRequest() },
+                    onAddNoteClick = { openAddNotes() }
                 )
             }
         }
@@ -169,6 +180,16 @@ class RequestPayoutActivityNew : AppCompatActivity() {
         val dialog = BottomSheetSTCPayDialog(this, this, amount.toInt().toString())
         dialog.isCancelable = false
         dialog.show(supportFragmentManager, "BottomSheetSTCPayDialog")
+    }
+
+    // ─────────────────────────────────────────────────────────
+    // ADD NOTE
+    // ─────────────────────────────────────────────────────────
+
+    private fun openAddNotes() {
+        val intent = Intent(this, AddNotesActivityNew::class.java)
+        intent.putExtra("getData", uiState.payoutNote)
+        addNoteLauncher.launch(intent)
     }
 
     // ─────────────────────────────────────────────────────────

@@ -35,8 +35,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.inride.client.R;
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.activity.Login.LoginMobileActivity;
-import com.inride.client.common.Preferences;
+ import com.inride.client.common.Preferences;
+import com.inride.client.presentation.auth.login.LoginMobileActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 
@@ -131,7 +131,7 @@ public class AccessContactActivity extends BaseActivity {
             public void onClick(View v) {
 
                 String fromScreen = getIntent().getStringExtra("From");
-                Intent in = new Intent(mContext, LoginMobileActivity.class);
+                Intent in = new Intent(mContext, LoginMobileActivityNew.class);
                 in.putExtra("From",fromScreen);
                 startActivity(in);
                 finish();

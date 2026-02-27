@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─────────────────────────────────────────────────────────────
@@ -195,34 +196,18 @@ fun AddDifferenceWalletScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             // ── Pay Button ──
-            Box(
+            PoppinsButton(
+                text = stringResource(R.string.pay),
+                onClick = onPayClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 25.dp)
-                    .padding(bottom = 25.dp)
-                    .height(55.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable(enabled = !uiState.isLoading) { onPayClick() },
-                contentAlignment = Alignment.Center
-            ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(30.dp),
-                        strokeWidth = 3.dp
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.pay),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 16.sp,
-                        color = Color.White,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
+                    .padding(bottom = 25.dp),
+                height = 55.dp,
+                fontWeight = FontWeight.Medium,
+                isEnabled = !uiState.isLoading,
+                isLoading = uiState.isLoading
+            )
         }
     }
 }
@@ -238,14 +223,14 @@ private fun DifferenceToolbar(onBackClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Image(

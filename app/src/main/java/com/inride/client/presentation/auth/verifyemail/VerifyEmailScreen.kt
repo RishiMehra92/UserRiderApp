@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsButton
 
 /**
  * UI state for the Verify Email screen.
@@ -77,13 +78,14 @@ fun VerifyEmailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .background(Color.White),
+                    .background(Color.White)
+                    .clickable { onBackClick() }
+                    .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clickable { onBackClick() },
+                        .size(48.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -229,26 +231,13 @@ fun VerifyEmailScreen(
 
             // ── Verify Button at bottom ──────────────────────────
             if (uiState.showVerifyButton) {
-                Box(
+                PoppinsButton(
+                    text = stringResource(R.string.verify_email),
+                    onClick = { onVerifyClick() },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 20.dp)
-                        .height(45.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(InRideColors.DarkBlue)
-                        .clickable { onVerifyClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.verify_email),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        color = Color.White,
-                        maxLines = 1
-                    )
-                }
+                        .padding(horizontal = 20.dp, vertical = 20.dp)
+                )
             }
         }
 

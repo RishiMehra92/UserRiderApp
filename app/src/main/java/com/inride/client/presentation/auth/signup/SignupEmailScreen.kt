@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsButton
 
 // ─── Screen State ─────────────────────────────────────────────
 data class SignupEmailUiState(
@@ -153,33 +154,15 @@ fun SignupEmailScreen(
         }
 
         // ── Continue Button / Loading ────────────────────────
-        Box(
+        PoppinsButton(
+            text = stringResource(R.string.continue_text),
+            onClick = { onContinueClick() },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp)
-                .height(48.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(InRideColors.DarkBlue)
-                .clickable(enabled = !uiState.isLoading) { onContinueClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    color = InRideColors.White,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(24.dp)
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.continue_text),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = InRideColors.White,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            isLoading = uiState.isLoading,
+            isEnabled = !uiState.isLoading
+        )
     }
 }
 
@@ -194,14 +177,14 @@ private fun EmailToolbar(
             .fillMaxWidth()
             .height(56.dp)
             .background(InRideColors.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

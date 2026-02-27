@@ -25,7 +25,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -48,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.rememberAutoFocusRequester
+import com.inride.client.presentation.theme.PoppinsButton
 
 // ─── Screen State ─────────────────────────────────────────────
 data class LoginMobileUiState(
@@ -122,6 +126,7 @@ private fun LoginToolbar(
             .fillMaxWidth()
             .height(56.dp)
             .background(InRideColors.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -129,8 +134,7 @@ private fun LoginToolbar(
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -154,6 +158,7 @@ private fun LoginToolbar(
 }
 
 // ─── Phone Input Section ─────────────────────────────────────
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun PhoneInputSection(
     phoneNumber: String,
@@ -165,6 +170,8 @@ private fun PhoneInputSection(
     onCountryCodeClick: () -> Unit,
     onDone: () -> Unit
 ) {
+    val focusRequester = rememberAutoFocusRequester()
+
     Column(modifier = Modifier.fillMaxWidth()) {
         // Phone input row
         val borderColor = if (isError) InRideColors.Red else InRideColors.DarkBlue
@@ -260,7 +267,9 @@ private fun PhoneInputSection(
                         onDone = { onDone() }
                     ),
                     visualTransformation = PhoneVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
                 )
             }
 
@@ -311,32 +320,13 @@ private fun ContinueButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
-            .background(InRideColors.DarkBlue)
-            .clickable(enabled = !isLoading) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                color = InRideColors.White,
-                strokeWidth = 2.dp,
-                modifier = Modifier.size(24.dp)
-            )
-        } else {
-            Text(
-                text = stringResource(R.string.continue_text),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
-                color = InRideColors.White,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
+    PoppinsButton(
+        text = stringResource(R.string.continue_text),
+        onClick = onClick,
+        modifier = modifier,
+        fontWeight = FontWeight.SemiBold,
+        isLoading = isLoading
+    )
 }
 
 // ─── Phone Number Visual Transformation ─────────────────────

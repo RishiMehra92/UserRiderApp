@@ -39,6 +39,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─── Screen State ─────────────────────────────────────────────
@@ -114,14 +115,14 @@ fun AccountScreen(
                     .fillMaxWidth()
                     .height(56.dp)
                     .background(InRideColors.White)
+                    .clickable { onBackClick() }
                     .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable { onBackClick() },
+                        .clip(RoundedCornerShape(20.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -531,46 +532,27 @@ private fun ConfirmationDialog(
             Spacer(modifier = Modifier.height(30.dp))
 
             // Confirm button (DarkBlue capsule)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
-                    .height(35.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable { onConfirm() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = confirmText,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = Color.White
-                )
-            }
+            PoppinsButton(
+                text = confirmText,
+                onClick = { onConfirm() },
+                height = 35.dp,
+                fontSize = 14.sp,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp)
+            )
 
             Spacer(modifier = Modifier.height(15.dp))
 
             // Back button (grey capsule)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
-                    .height(35.dp)
-                    .clip(RoundedCornerShape(50.dp))
-                    .background(capsuleGrey)
-                    .clickable { onDismiss() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = backText,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = InRideColors.Black
-                )
-            }
+            PoppinsButton(
+                text = backText,
+                onClick = { onDismiss() },
+                height = 35.dp,
+                fontSize = 14.sp,
+                backgroundColor = Color(0xFFF4F4F6),
+                textColor = InRideColors.Black,
+                cornerRadius = 50.dp,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp)
+            )
         }
     }
 }

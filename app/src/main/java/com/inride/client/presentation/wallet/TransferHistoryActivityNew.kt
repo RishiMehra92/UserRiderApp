@@ -190,9 +190,10 @@ class TransferHistoryActivityNew : ComponentActivity() {
                 label = label,
                 name = name,
                 mobile = mobile,
-                amount = "$currency ${tnx.amount ?: 0}",
+                amount = "${tnx.amount ?: 0} $currency",
                 date = convertDate(tnx.createdOn ?: ""),
                 time = timeFormat(tnx.createdOn ?: ""),
+                transactionId = (tnx.id ?: 0).toString(),
                 statusText = statusText,
                 showButtons = showButtons
             )
@@ -272,8 +273,8 @@ class TransferHistoryActivityNew : ComponentActivity() {
             val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ENGLISH)
             inputFormat.timeZone = TimeZone.getTimeZone("UTC")
             val date = inputFormat.parse(originalDateString)
-            val outputFormat = SimpleDateFormat("dd-MMM-yyyy", Locale.ENGLISH)
-            outputFormat.format(date!!).lowercase()
+            val outputFormat = SimpleDateFormat("dd-MMMM-yyyy", Locale.ENGLISH)
+            outputFormat.format(date!!)
         } catch (e: ParseException) {
             originalDateString
         }
@@ -283,7 +284,7 @@ class TransferHistoryActivityNew : ComponentActivity() {
         return try {
             val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ENGLISH)
             val date = inputFormat.parse(originalDateString)
-            val outputFormat = SimpleDateFormat("h:mm a", Locale.ENGLISH)
+            val outputFormat = SimpleDateFormat("hh:mm a", Locale.ENGLISH)
             outputFormat.format(date!!)
         } catch (e: ParseException) {
             originalDateString

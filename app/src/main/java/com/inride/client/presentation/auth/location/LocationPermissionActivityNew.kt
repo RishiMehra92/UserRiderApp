@@ -16,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.inride.client.Utils.AppKillService
 import com.inride.client.common.Preferences
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
@@ -66,6 +67,8 @@ class LocationPermissionActivityNew : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Dismiss the Android 12+ system splash screen immediately
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         setupLanguage()

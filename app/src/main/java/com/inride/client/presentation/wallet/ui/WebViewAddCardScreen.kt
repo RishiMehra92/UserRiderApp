@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
 
 data class WebViewAddCardUiState(
@@ -162,6 +163,7 @@ fun WebViewAddCardScreen(
                     modifier = Modifier
                         .size(80.dp)
                         .align(Alignment.Center),
+                    color = InRideColors.DarkBlue,
                     strokeWidth = 4.dp
                 )
             }

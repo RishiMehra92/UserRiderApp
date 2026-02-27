@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,14 +21,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -41,7 +43,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.rememberAutoFocusRequester
 
 data class SendCreditUiState(
     val amountText: String = "",
@@ -77,44 +81,49 @@ fun SendCreditScreen(
         stringResource(R.string.request_credits)
     }
 
+    val focusRequester = rememberAutoFocusRequester()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding()
         ) {
             // Toolbar
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .background(Color.White),
+                    .background(Color.White)
+                    .clickable { onBackClick() }
+                    .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_back_black_new),
-                    contentDescription = "Back",
+                Box(
                     modifier = Modifier
-                        .padding(start = 16.dp)
-                        .size(24.dp)
-                        .clickable { onBackClick() }
-                )
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(20.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_back_black_new),
+                        contentDescription = "Back",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
                 Text(
                     text = title,
                     fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = Color.Black,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 16.dp),
-                    textAlign = TextAlign.Center
+                    color = InRideColors.Black,
+                    modifier = Modifier.padding(start = 4.dp)
                 )
-                Spacer(modifier = Modifier
-                    .size(24.dp)
-                    .padding(end = 16.dp))
             }
 
             // Scrollable content
@@ -135,7 +144,7 @@ fun SendCreditScreen(
                         fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 20.sp,
-                        color = Color(0xFF3C3C3C)
+                        color = InRideColors.Black
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -151,7 +160,7 @@ fun SendCreditScreen(
                             fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
-                            color = Color(0xFF999999)
+                            color = Color(0xFF888888)
                         )
 
                         Spacer(modifier = Modifier.width(10.dp))
@@ -167,11 +176,11 @@ fun SendCreditScreen(
                                 fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 40.sp,
-                                color = Color.Black
+                                color = InRideColors.Black
                             ),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             singleLine = true,
-                            cursorBrush = SolidColor(Color.Black),
+                            cursorBrush = SolidColor(InRideColors.DarkBlue),
                             decorationBox = { innerTextField ->
                                 Box {
                                     if (uiState.amountText.isEmpty()) {
@@ -180,25 +189,31 @@ fun SendCreditScreen(
                                             fontFamily = PoppinsFamily,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 40.sp,
-                                            color = Color(0xFF999999)
+                                            color = Color(0xFFCCCCCC)
                                         )
                                     }
                                     innerTextField()
                                 }
                             },
-                            modifier = Modifier.width(120.dp)
+                            modifier = Modifier
+                                .width(120.dp)
+                                .focusRequester(focusRequester)
                         )
                     }
                 }
 
+                Spacer(modifier = Modifier.height(10.dp))
+
                 // Underline divider
                 Box(
                     modifier = Modifier
-                        .width(200.dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 25.dp)
                         .height(1.dp)
-                        .align(Alignment.CenterHorizontally)
                         .background(Color(0xFFE7E7E7))
                 )
+
+                Spacer(modifier = Modifier.height(10.dp))
 
                 // Amount error
                 AnimatedVisibility(visible = uiState.amountError != null) {
@@ -207,10 +222,12 @@ fun SendCreditScreen(
                         fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Normal,
                         fontSize = 13.sp,
-                        color = Color(0xFFE53935),
+                        color = InRideColors.Red,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                     )
                 }
+
+                Spacer(modifier = Modifier.height(15.dp))
 
                 // Note section - when note is added
                 AnimatedVisibility(visible = uiState.showNoteView) {
@@ -257,37 +274,30 @@ fun SendCreditScreen(
                     }
                 }
 
-                // Add Note button - when no note yet
+                // Add Note button - full width capsule with pencil icon
                 AnimatedVisibility(visible = !uiState.showNoteView) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 25.dp)
-                            .padding(top = 8.dp)
-                            .height(45.dp)
-                            .background(
-                                InRideColors.DarkBlue,
-                                RoundedCornerShape(28.dp)
-                            )
+                            .height(55.dp)
+                            .clip(RoundedCornerShape(25.dp))
+                            .background(InRideColors.DarkBlue)
                             .clickable { onAddNoteClick() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.add_pencil),
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_pencil),
                                 contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                colorFilter = ColorFilter.tint(Color.White)
-
+                                tint = Color.White,
+                                modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = stringResource(R.string.add_note),
                                 fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.Medium,
+                                fontWeight = FontWeight.SemiBold,
                                 fontSize = 16.sp,
                                 color = Color.White
                             )
@@ -337,44 +347,24 @@ fun SendCreditScreen(
             }
 
             // Bottom button
-            Box(
+            val buttonText = if (uiState.isContactSelected) {
+                if (uiState.isSendCredits) stringResource(R.string.send_credit)
+                else stringResource(R.string.send_request)
+            } else {
+                stringResource(R.string.done)
+            }
+            PoppinsButton(
+                text = buttonText,
+                onClick = onNextClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 25.dp)
-                    .padding(bottom = 25.dp)
-                    .height(45.dp)
-                    .background(
-                        if (uiState.isNextEnabled) InRideColors.DarkBlue
-                        else Color(0xFFB0B0C0),
-                        RoundedCornerShape(28.dp)
-                    )
-                    .clickable(enabled = uiState.isNextEnabled && !uiState.isLoading) {
-                        onNextClick()
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(30.dp),
-                        strokeWidth = 3.dp
-                    )
-                } else {
-                    val buttonText = if (uiState.isContactSelected) {
-                        if (uiState.isSendCredits) stringResource(R.string.send_credit)
-                        else stringResource(R.string.send_request)
-                    } else {
-                        stringResource(R.string.done)
-                    }
-                    Text(
-                        text = buttonText,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 16.sp,
-                        color = Color.White
-                    )
-                }
-            }
+                    .padding(bottom = 25.dp),
+                fontWeight = FontWeight.SemiBold,
+                isEnabled = uiState.isNextEnabled && !uiState.isLoading,
+                isLoading = uiState.isLoading,
+                disabledBackgroundColor = Color(0xFFB0B0C0)
+            )
         }
 
         // Issue dialog
@@ -432,23 +422,15 @@ private fun IssueDialog(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // OK button
-                Box(
+                PoppinsButton(
+                    text = stringResource(R.string.ok),
+                    onClick = onOkClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 10.dp)
-                        .height(35.dp)
-                        .background(InRideColors.DarkBlue, RoundedCornerShape(28.dp))
-                        .clickable { onOkClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.ok),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = Color.White
-                    )
-                }
+                        .padding(horizontal = 10.dp),
+                    height = 35.dp,
+                    fontSize = 14.sp
+                )
 
                 // Send invite button
                 if (showInvite) {

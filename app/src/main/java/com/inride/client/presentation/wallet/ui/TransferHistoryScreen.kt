@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,7 @@ data class TransferHistoryItem(
     val amount: String,
     val date: String,
     val time: String,
+    val transactionId: String = "",
     val statusText: String?,
     val showButtons: Boolean,
     val isAcceptLoading: Boolean = false,
@@ -79,88 +81,80 @@ fun TransferHistoryScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .background(Color.White),
+                .background(Color.White)
+                .clickable { onBackClick() }
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(R.drawable.ic_back_black_new),
-                contentDescription = "Back",
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .size(24.dp)
-                    .clickable { onBackClick() }
-            )
+            Box(
+                modifier = Modifier.size(40.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_back_black_new),
+                    contentDescription = "Back",
+                    modifier = Modifier.size(20.dp)
+                )
+            }
             Text(
                 text = stringResource(R.string.transfer_history),
                 fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = Color.Black,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-                textAlign = TextAlign.Center
+                color = InRideColors.Black,
+                modifier = Modifier.padding(start = 8.dp)
             )
-            Spacer(modifier = Modifier.size(24.dp).padding(end = 16.dp))
         }
 
-        // Tab selector
-        Card(
+        // Tab selector - capsule/pill design
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 10.dp),
-            shape = RoundedCornerShape(5.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFF7F7F7))
+                .padding(horizontal = 18.dp, vertical = 10.dp)
+                .clip(RoundedCornerShape(25.dp))
+                .background(Color(0xFFF2F2F2))
+                .padding(3.dp)
         ) {
-            Row(
+            // Sent Credits tab
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(2.dp)
+                    .weight(1f)
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(
+                        if (uiState.isSentTab) InRideColors.DarkBlue else Color.Transparent
+                    )
+                    .clickable { onSentTabClick() }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
             ) {
-                // Sent Credits tab
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .background(
-                            if (uiState.isSentTab) Color.White else Color.Transparent,
-                            RoundedCornerShape(5.dp)
-                        )
-                        .clickable { onSentTabClick() }
-                        .padding(vertical = 6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.sent_credits),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = if (uiState.isSentTab) InRideColors.DarkBlue
-                        else Color(0xFF999999)
-                    )
-                }
+                Text(
+                    text = stringResource(R.string.sent_credits),
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    color = if (uiState.isSentTab) Color.White else Color(0xFF999999)
+                )
+            }
 
-                // Request Credits tab
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .background(
-                            if (!uiState.isSentTab) Color.White else Color.Transparent,
-                            RoundedCornerShape(5.dp)
-                        )
-                        .clickable { onReceivedTabClick() }
-                        .padding(vertical = 6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = stringResource(R.string.request_credits),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = if (!uiState.isSentTab) InRideColors.DarkBlue
-                        else Color(0xFF999999)
+            // Request Credits tab
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(
+                        if (!uiState.isSentTab) InRideColors.DarkBlue else Color.Transparent
                     )
-                }
+                    .clickable { onReceivedTabClick() }
+                    .padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.request_credits),
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    color = if (!uiState.isSentTab) Color.White else Color(0xFF999999)
+                )
             }
         }
 
@@ -206,7 +200,8 @@ fun TransferHistoryScreen(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(0.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 5.dp)
                     ) {
                         items(uiState.items, key = { it.id }) { item ->
                             TransactionHistoryCard(
@@ -229,38 +224,46 @@ private fun TransactionHistoryCard(
     onRejectClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp),
-        shape = RoundedCornerShape(8.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp)
+        ) {
             // Row 1: Label + Status + Amount
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
-                    .padding(top = 10.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = item.label,
                     fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp,
-                    color = Color(0xFF6C6C6C)
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = InRideColors.Black
                 )
 
                 if (item.statusText != null) {
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    val statusColor = when {
+                        item.statusText.equals("Success", ignoreCase = true) ||
+                                item.statusText.equals("Approved", ignoreCase = true) -> Color(0xFF32BB78)
+                        item.statusText.equals("Pending", ignoreCase = true) -> Color(0xFFFF9800)
+                        item.statusText.equals("Reject", ignoreCase = true) ||
+                                item.statusText.equals("Rejected", ignoreCase = true) -> Color(0xFFE00000)
+                        item.statusText.equals("Timeout", ignoreCase = true) -> Color(0xFF999999)
+                        else -> Color(0xFF999999)
+                    }
                     Text(
                         text = item.statusText,
                         fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 12.sp,
-                        color = Color(0xFFE91E63)
+                        color = statusColor
                     )
                 }
 
@@ -271,24 +274,23 @@ private fun TransactionHistoryCard(
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = Color.Black
+                    color = InRideColors.Black
                 )
             }
 
+            Spacer(modifier = Modifier.height(8.dp))
+
             // Row 2: Name + Date
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
-                    .padding(top = 5.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = item.name,
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Normal,
-                    fontSize = 15.sp,
-                    color = Color.Black,
+                    fontSize = 13.sp,
+                    color = InRideColors.Black,
                     modifier = Modifier.weight(1f),
                     maxLines = 1
                 )
@@ -296,25 +298,24 @@ private fun TransactionHistoryCard(
                     text = item.date,
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Normal,
-                    fontSize = 15.sp,
-                    color = Color(0xFF6C6C6C)
+                    fontSize = 13.sp,
+                    color = Color(0xFF999999)
                 )
             }
 
+            Spacer(modifier = Modifier.height(4.dp))
+
             // Row 3: Mobile + Time
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
-                    .padding(top = 5.dp),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = item.mobile,
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Normal,
-                    fontSize = 15.sp,
-                    color = Color(0xFF6C6C6C),
+                    fontSize = 13.sp,
+                    color = Color(0xFF999999),
                     modifier = Modifier.weight(1f),
                     maxLines = 1
                 )
@@ -322,8 +323,20 @@ private fun TransactionHistoryCard(
                     text = item.time,
                     fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Normal,
-                    fontSize = 15.sp,
-                    color = Color(0xFF6C6C6C)
+                    fontSize = 13.sp,
+                    color = Color(0xFF999999)
+                )
+            }
+
+            // Row 4: Transaction ID
+            if (item.transactionId.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Transaction ID: ${item.transactionId}",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 12.sp,
+                    color = Color(0xFF999999)
                 )
             }
 
@@ -331,28 +344,23 @@ private fun TransactionHistoryCard(
             if (item.showButtons) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(60.dp)
-                        .padding(horizontal = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     // Accept button
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(40.dp)
-                            .background(
-                                Color(0xFFE91E63),
-                                RoundedCornerShape(8.dp)
-                            )
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(InRideColors.Green)
                             .clickable(enabled = !item.isAcceptLoading) { onAcceptClick() },
                         contentAlignment = Alignment.Center
                     ) {
                         if (item.isAcceptLoading) {
                             CircularProgressIndicator(
                                 color = Color.White,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp
                             )
                         } else {
@@ -370,18 +378,16 @@ private fun TransactionHistoryCard(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(40.dp)
-                            .background(
-                                Color(0xFF4CAF50),
-                                RoundedCornerShape(8.dp)
-                            )
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(InRideColors.Red)
                             .clickable(enabled = !item.isRejectLoading) { onRejectClick() },
                         contentAlignment = Alignment.Center
                     ) {
                         if (item.isRejectLoading) {
                             CircularProgressIndicator(
                                 color = Color.White,
-                                modifier = Modifier.size(24.dp),
+                                modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp
                             )
                         } else {
@@ -396,15 +402,6 @@ private fun TransactionHistoryCard(
                     }
                 }
             }
-
-            // Bottom divider
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp)
-                    .height(1.dp)
-                    .background(Color(0xFFEEEEEE))
-            )
         }
     }
 }

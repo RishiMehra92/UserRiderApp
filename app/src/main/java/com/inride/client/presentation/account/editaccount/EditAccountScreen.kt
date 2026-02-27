@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─── Screen State ─────────────────────────────────────────────
@@ -92,14 +93,14 @@ fun EditAccountScreen(
                 .fillMaxWidth()
                 .height(56.dp)
                 .background(InRideColors.White)
+                .clickable { onBackClick() }
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .clickable { onBackClick() },
+                    .clip(RoundedCornerShape(20.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -305,24 +306,11 @@ fun EditAccountScreen(
                 )
             }
         } else if (uiState.showDoneButton) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 16.dp)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable { onDoneClick() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.done),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = InRideColors.White
-                )
-            }
+            PoppinsButton(
+                text = stringResource(R.string.done),
+                onClick = { onDoneClick() },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 16.dp)
+            )
         }
     }
 }

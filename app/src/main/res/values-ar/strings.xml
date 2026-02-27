@@ -1514,6 +1514,9 @@
 	<string name="view_pdf">View PDF</string>
 	<string name="downloads">تحميل</string>
     <string name="team_inride">فريق إن رايد</string>
+    <string name="pending">قيد الانتظار</string>
+    <string name="today">اليوم</string>
+    <string name="yesterday">أمس</string>
     <string name="adjust_your_fare">حدد أجرتك اللي تناسبك</string>
 	<string name="voice_note">رسالة صوتية</string>
 	<string name="voice_message_sent">تم إرسال رسالة صوتية</string>

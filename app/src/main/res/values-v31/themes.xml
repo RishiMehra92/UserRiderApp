@@ -17,4 +17,12 @@
         <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
+
+    <!-- Splash-specific theme for Android 12+: dark blue matches custom splash so no flash -->
+    <style name="Theme.Bee.Splash" parent="Theme.Bee">
+        <item name="android:windowBackground">@color/dark_blue</item>
+        <item name="android:windowSplashScreenBackground">@color/dark_blue</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
 </resources>

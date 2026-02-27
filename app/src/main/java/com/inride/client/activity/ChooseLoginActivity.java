@@ -30,6 +30,7 @@ import com.google.common.reflect.TypeToken;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.inride.client.presentation.auth.login.LoginMobileActivityNew;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
 import com.squareup.picasso.Picasso;
@@ -38,8 +39,7 @@ import org.json.JSONObject;
 
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
-import com.inride.client.activity.Login.LoginMobileActivity;
-import com.inride.client.common.Preferences;
+ import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 
@@ -127,7 +127,7 @@ public class ChooseLoginActivity extends BaseActivity {
                     }*/
 
                 }else {
-                    Intent i = new Intent(ChooseLoginActivity.this, LoginMobileActivity.class);
+                    Intent i = new Intent(ChooseLoginActivity.this, LoginMobileActivityNew.class);
                     startActivity(i);
                 }
 

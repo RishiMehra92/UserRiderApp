@@ -161,6 +161,7 @@ private fun ChatTopBar(
             .fillMaxWidth()
             .height(60.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -170,7 +171,6 @@ private fun ChatTopBar(
             contentDescription = "Back",
             modifier = Modifier
                 .size(28.dp)
-                .clickable { onBackClick() }
         )
 
         Spacer(modifier = Modifier.width(12.dp))

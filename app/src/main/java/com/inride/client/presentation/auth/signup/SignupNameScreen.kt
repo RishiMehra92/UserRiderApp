@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsButton
 
 // ─── Screen State ─────────────────────────────────────────────
 data class SignupNameUiState(
@@ -106,25 +107,13 @@ fun SignupNameScreen(
         }
 
         // ── Continue Button ──────────────────────────────────
-        Box(
+        PoppinsButton(
+            text = stringResource(R.string.continue_text),
+            onClick = { onContinueClick() },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 30.dp, vertical = 20.dp)
-                .height(48.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(InRideColors.DarkBlue)
-                .clickable { onContinueClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.continue_text),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = InRideColors.White,
-                textAlign = TextAlign.Center
-            )
-        }
+        )
     }
 }
 
@@ -139,14 +128,14 @@ private fun SignupToolbar(
             .fillMaxWidth()
             .height(56.dp)
             .background(InRideColors.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

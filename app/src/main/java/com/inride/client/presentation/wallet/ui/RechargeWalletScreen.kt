@@ -5,7 +5,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +16,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -28,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.painterResource
@@ -35,12 +37,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.rememberAutoFocusRequester
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -74,6 +77,8 @@ fun RechargeWalletScreen(
     onClearPhone: () -> Unit,
     onPayClick: () -> Unit
 ) {
+    val focusRequester = rememberAutoFocusRequester()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -99,69 +104,75 @@ fun RechargeWalletScreen(
                         .padding(top = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Row(
+                    // Wrap currency + text field in a Column so underline matches their width
+                    Column(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .height(55.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                            .wrapContentWidth()
+                            .widthIn(min = 100.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        // Currency
-                        Text(
-                            text = uiState.currency,
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = InRideColors.Black
-                        )
-
-                        Spacer(modifier = Modifier.width(10.dp))
-
-                        // Editable Amount
-                        BasicTextField(
-                            value = uiState.amountText,
-                            onValueChange = { newValue ->
-                                if (newValue.length <= 5 && newValue.all { it.isDigit() }) {
-                                    onAmountChange(newValue)
-                                }
-                            },
-                            textStyle = TextStyle(
+                        Row(
+                            modifier = Modifier
+                                .wrapContentWidth()
+                                .height(55.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // Currency
+                            Text(
+                                text = uiState.currency,
                                 fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 40.sp,
+                                fontSize = 14.sp,
                                 color = InRideColors.Black
-                            ),
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            cursorBrush = SolidColor(InRideColors.DarkBlue),
-                            modifier = Modifier.width(200.dp),
-                            decorationBox = { innerTextField ->
-                                Box(
-                                    contentAlignment = Alignment.CenterStart,
-                                    modifier = Modifier.fillMaxSize()
-                                ) {
-                                    if (uiState.amountText.isEmpty()) {
-                                        Text(
-                                            text = "00",
-                                            fontFamily = PoppinsFamily,
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 40.sp,
-                                            color = Color(0xFFBBBBBB)
-                                        )
+                            )
+
+                            Spacer(modifier = Modifier.width(10.dp))
+
+                            // Editable Amount — wraps to content width
+                            BasicTextField(
+                                value = uiState.amountText,
+                                onValueChange = { newValue ->
+                                    if (newValue.length <= 4 && newValue.all { it.isDigit() }) {
+                                        onAmountChange(newValue)
                                     }
-                                    innerTextField()
+                                },
+                                textStyle = TextStyle(
+                                    fontFamily = PoppinsFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 40.sp,
+                                    color = InRideColors.Black
+                                ),
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                cursorBrush = SolidColor(InRideColors.DarkBlue),
+                                modifier = Modifier
+                                    .wrapContentWidth()
+                                    .focusRequester(focusRequester),
+                                decorationBox = { innerTextField ->
+                                    Box(contentAlignment = Alignment.CenterStart) {
+                                        if (uiState.amountText.isEmpty()) {
+                                            Text(
+                                                text = "0.00",
+                                                fontFamily = PoppinsFamily,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 40.sp,
+                                                color = Color(0xFFBBBBBB)
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
                                 }
-                            }
+                            )
+                        }
+
+                        // Underline — matches the width of the Row above
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(1.dp)
+                                .background(Color(0xFFE7E7E7))
                         )
                     }
-
-                    // Underline
-                    Box(
-                        modifier = Modifier
-                            .width(200.dp)
-                            .height(1.dp)
-                            .background(Color(0xFFE7E7E7))
-                    )
 
                     // Amount error
                     AnimatedVisibility(visible = uiState.amountError.isNotEmpty()) {
@@ -178,7 +189,7 @@ fun RechargeWalletScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 // ── Grey Divider ──
                 Box(
@@ -325,41 +336,18 @@ fun RechargeWalletScreen(
             }
 
             // ── Pay Button ──
-            Box(
+            PoppinsButton(
+                text = stringResource(R.string.pay),
+                onClick = onPayClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 25.dp)
-                    .padding(bottom = 25.dp)
-                    .height(55.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(
-                        if (uiState.isPayEnabled && !uiState.isLoading)
-                            InRideColors.DarkBlue
-                        else
-                            Color(0xFFCCCCCC)
-                    )
-                    .clickable(enabled = uiState.isPayEnabled && !uiState.isLoading) {
-                        onPayClick()
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        modifier = Modifier.size(30.dp),
-                        strokeWidth = 3.dp
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.pay),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 16.sp,
-                        color = Color.White,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
+                    .padding(bottom = 25.dp),
+                fontWeight = FontWeight.Medium,
+                isEnabled = uiState.isPayEnabled && !uiState.isLoading,
+                isLoading = uiState.isLoading,
+                disabledBackgroundColor = Color(0xFFCCCCCC)
+            )
         }
     }
 }
@@ -375,14 +363,14 @@ private fun RechargeToolbar(onBackClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -442,8 +430,8 @@ private fun RechargePaymentRow(
 
         Image(
             painter = painterResource(
-                if (isSelected) R.drawable.ic_selected_radio
-                else R.drawable.ic_radio_button
+                if (isSelected) R.drawable.cash_selected
+                else R.drawable.un_cash_selected
             ),
             contentDescription = if (isSelected) "Selected" else "Not selected",
             modifier = Modifier

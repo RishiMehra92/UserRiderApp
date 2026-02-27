@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─────────────────────────────────────────────────────────────
@@ -118,40 +119,40 @@ fun AddFundsScreen(
                 Spacer(modifier = Modifier.height(5.dp))
 
                 // Amount input
-                BasicTextField(
-                    value = uiState.amountText,
-                    onValueChange = { newValue ->
-                        if (newValue.length <= 5 && newValue.all { it.isDigit() }) {
-                            onAmountChange(newValue)
-                        }
-                    },
-                    textStyle = TextStyle(
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 28.sp,
-                        color = InRideColors.Black,
-                        textAlign = TextAlign.Center
-                    ),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    cursorBrush = SolidColor(InRideColors.DarkBlue),
-                    decorationBox = { innerTextField ->
-                        Box(contentAlignment = Alignment.Center) {
-                            if (uiState.amountText.isEmpty()) {
-                                Text(
-                                    text = "50.00",
-                                    fontFamily = PoppinsFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 28.sp,
-                                    color = Color(0xFFBBBBBB),
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            innerTextField()
-                        }
-                    },
-                    modifier = Modifier.width(150.dp)
-                )
+//                BasicTextField(
+//                    value = uiState.amountText,
+//                    onValueChange = { newValue ->
+//                        if (newValue.length <= 5 && newValue.all { it.isDigit() }) {
+//                            onAmountChange(newValue)
+//                        }
+//                    },
+//                    textStyle = TextStyle(
+//                        fontFamily = PoppinsFamily,
+//                        fontWeight = FontWeight.Bold,
+//                        fontSize = 28.sp,
+//                        color = InRideColors.Black,
+//                        textAlign = TextAlign.Center
+//                    ),
+//                    singleLine = true,
+//                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+//                    cursorBrush = SolidColor(InRideColors.DarkBlue),
+//                    decorationBox = { innerTextField ->
+//                        Box(contentAlignment = Alignment.Center) {
+//                            if (uiState.amountText.isEmpty()) {
+//                                Text(
+//                                    text = "50.00",
+//                                    fontFamily = PoppinsFamily,
+//                                    fontWeight = FontWeight.Bold,
+//                                    fontSize = 28.sp,
+//                                    color = Color(0xFFBBBBBB),
+//                                    textAlign = TextAlign.Center
+//                                )
+//                            }
+//                            innerTextField()
+//                        }
+//                    },
+//                    modifier = Modifier.width(150.dp)
+//                )
 
                 // Underline
                 Box(
@@ -241,14 +242,14 @@ private fun AddFundsToolbar(onBackClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -306,9 +307,6 @@ private fun OrDivider() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Amount Option Item (image card)
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun AmountOptionItem(
@@ -359,9 +357,6 @@ private fun AmountOptionItem(
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Pay Button
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun PayButton(
@@ -370,24 +365,12 @@ private fun PayButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val bgColor = if (isEnabled) InRideColors.DarkBlue else Color(0xFFCCCCCC)
-    val textColor = if (isEnabled) Color.White else Color(0xFFFFFFFF)
-
-    Box(
-        modifier = modifier
-            .height(45.dp)
-            .clip(RoundedCornerShape(23.dp))
-            .background(bgColor)
-            .clickable(enabled = isEnabled) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 18.sp,
-            color = textColor,
-            textAlign = TextAlign.Center
-        )
-    }
+    PoppinsButton(
+        text = text,
+        onClick = onClick,
+        modifier = modifier,
+        fontSize = 18.sp,
+        isEnabled = isEnabled,
+        disabledBackgroundColor = Color(0xFFCCCCCC)
+    )
 }

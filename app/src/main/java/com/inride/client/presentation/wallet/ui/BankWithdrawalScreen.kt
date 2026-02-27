@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─────────────────────────────────────────────────────────────
@@ -179,33 +180,14 @@ fun BankWithdrawalScreen(
         }
 
         // ── Submit Button ──
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 25.dp, vertical = 20.dp)
-                .height(55.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(InRideColors.DarkBlue)
-                .clickable(enabled = !uiState.isLoading) { onSubmitClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    color = Color.White,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(24.dp)
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.send_request),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = Color.White,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
+        PoppinsButton(
+            text = stringResource(R.string.send_request),
+            onClick = onSubmitClick,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 25.dp, vertical = 20.dp),
+            fontSize = 18.sp,
+            isEnabled = !uiState.isLoading,
+            isLoading = uiState.isLoading
+        )
     }
 }
 
@@ -220,14 +202,14 @@ private fun BankWithdrawalToolbar(onBackClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Image(

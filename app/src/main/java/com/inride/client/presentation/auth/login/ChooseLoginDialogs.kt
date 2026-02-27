@@ -86,7 +86,7 @@ fun ChooseLoginLocationDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
-                        .background(InRideColors.Pink)
+                        .background(InRideColors.DarkBlue)
                         .clickable { onSettings() }
                         .padding(vertical = 10.dp)
                 )
@@ -165,7 +165,7 @@ fun ChooseLoginTryAgainDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(24.dp))
-                        .background(InRideColors.Pink)
+                        .background(InRideColors.DarkBlue)
                         .clickable { onTryAgain() }
                         .padding(vertical = 10.dp)
                 )

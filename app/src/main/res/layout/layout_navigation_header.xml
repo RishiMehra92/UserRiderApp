@@ -8,7 +8,7 @@
     android:layoutDirection="locale"
     android:clickable="true"
     android:id="@+id/profile_headerView"
-    android:paddingTop="@dimen/_20sdp"
+    android:paddingTop="@dimen/_10sdp"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     >
 
@@ -16,12 +16,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginTop="@dimen/_25sdp"
+        android:layout_marginTop="@dimen/_15sdp"
         android:paddingStart="@dimen/_20sdp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:paddingBottom="@dimen/_30sdp"
+        android:paddingBottom="@dimen/_15sdp"
         >
 
         <com.makeramen.roundedimageview.RoundedImageView

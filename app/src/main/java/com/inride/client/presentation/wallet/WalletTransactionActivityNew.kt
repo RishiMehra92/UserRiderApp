@@ -164,7 +164,7 @@ class WalletTransactionActivityNew : ComponentActivity() {
                     when (txnType) {
                         2 -> {
                             amountColor = redColor
-                            amountText = "-$currency$amount"
+                            amountText = "-$amount $currency"
                         }
                         9 -> {
                             amountColor = redColor
@@ -172,7 +172,7 @@ class WalletTransactionActivityNew : ComponentActivity() {
                         }
                         else -> {
                             amountColor = greenColor
-                            amountText = "$currency$amount"
+                            amountText = "$amount $currency"
                         }
                     }
 

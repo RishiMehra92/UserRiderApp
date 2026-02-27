@@ -156,6 +156,11 @@
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".presentation.ticket.TicketListActivityNew"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".TicketDetailsActivity"
             android:exported="true"
             android:screenOrientation="portrait" />
@@ -194,6 +199,7 @@
         <activity
             android:name=".presentation.auth.location.LocationPermissionActivityNew"
             android:exported="true"
+            android:theme="@style/Theme.Bee.Splash"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
             <intent-filter>
@@ -207,6 +213,7 @@
         <activity
             android:name=".presentation.auth.splash.SplashScreenActivityNew"
             android:exported="true"
+            android:theme="@style/Theme.Bee.Splash"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
         </activity>

@@ -82,13 +82,14 @@ fun NotificationCenterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .background(Color.White),
+                .background(Color.White)
+                .clickable { onBackClick() }
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clickable { onBackClick() },
+                    .size(48.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

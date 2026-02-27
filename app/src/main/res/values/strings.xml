@@ -1491,6 +1491,7 @@
     <string name="edit_destin">Edit destinations</string>
     <string name="safty">Safety</string>
     <string name="get_help">Get Help</string>
+    <string name="how_can_we_help">How can we help?</string>
     <string name="update_fare">Update Fare</string>
     <string name="start_ur_convo">Start your conversation with </string>
 
@@ -1546,8 +1547,8 @@
     <string name="day_left">" day left"</string>
     <string name="hours_left">" hours left"</string>
     <string name="loading_view">Loading . . .</string>
-    <string name="support_case">Support case</string>
-    <string name="get_help_with_recent_ride">Get help with recent ride</string>
+    <string name="support_case">Support cases</string>
+    <string name="get_help_with_recent_ride">Get help with a recent ride</string>
     <string name="select_an_older_ride">Select an older ride</string>
     <string name="chat_with_us_via_whatsapp">Chat with us (via WhatsApp)</string>
     <string name="e_mail_support">E-mail Support</string>
@@ -1673,6 +1674,9 @@
     <string name="next_promotion">Next Promotion</string>
     <string name="book_again">Book Again</string>
     <string name="team_inride">Team InRide</string>
+    <string name="pending">Pending</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
 	<string name="driver_card_number">Driver Card Number</string>
 	<string name="company_info">Company Info:</string>
 	<string name="view_pdf">View PDF</string>

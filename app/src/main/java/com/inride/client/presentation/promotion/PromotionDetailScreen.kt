@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 /**
@@ -73,13 +74,14 @@ fun PromotionDetailScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp)
-                    .background(uiState.bgColor),
+                    .background(uiState.bgColor)
+                    .clickable { onBackClick() }
+                    .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clickable { onBackClick() },
+                        .size(48.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -220,25 +222,12 @@ fun PromotionDetailScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             // ── Invite Friends button (capsule) ─────────────
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 20.dp)
-                    .height(60.dp)
-                    .clip(RoundedCornerShape(30.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable { onInviteFriendsClick() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.invite_friends),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = Color.White
-                )
-            }
+            PoppinsButton(
+                text = stringResource(R.string.invite_friends),
+                onClick = { onInviteFriendsClick() },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 15.dp),
+                cornerRadius = 30.dp
+            )
         }
 
         // ── Loading spinner overlay ─────────────────────────

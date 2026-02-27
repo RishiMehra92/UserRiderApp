@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─────────────────────────────────────────────────────────────
@@ -437,24 +438,15 @@ fun AddCardsScreen(
             Spacer(modifier = Modifier.height(25.dp))
 
             // ── Add Card Button ──
-            Box(
+            PoppinsButton(
+                text = stringResource(R.string.add_card),
+                onClick = onAddCardClick,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable { onAddCardClick() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.add_card),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp,
-                    color = Color.White
-                )
-            }
+                    .padding(horizontal = 8.dp),
+                height = 48.dp,
+                fontWeight = FontWeight.Medium
+            )
 
             Spacer(modifier = Modifier.height(20.dp))
         }
@@ -492,14 +484,14 @@ private fun AddCardsToolbar(onBackClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -723,24 +715,15 @@ private fun InfoBottomSheet(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Got It Button
-            Box(
+            PoppinsButton(
+                text = "Got it",
+                onClick = onDismiss,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 25.dp)
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(28.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable { onDismiss() },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "Got it",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 16.sp,
-                    color = Color.White
-                )
-            }
+                    .padding(horizontal = 25.dp),
+                height = 48.dp,
+                fontWeight = FontWeight.Normal
+            )
         }
     }
 }

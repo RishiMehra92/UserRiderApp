@@ -9,8 +9,8 @@ import android.widget.TextView;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.inride.client.R;
-import com.inride.client.activity.Login.LoginMobileActivity;
-import com.inride.client.common.Preferences;
+ import com.inride.client.common.Preferences;
+import com.inride.client.presentation.auth.login.LoginMobileActivityNew;
 import com.inride.client.retrofit.Constants;
 
 import java.lang.ref.PhantomReference;
@@ -33,7 +33,7 @@ public class SessionExpiredActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 Constants.BASE_URL = Preferences.get(context,Preferences.REMOTE_BASE_URL);
-                Intent intent = new Intent(SessionExpiredActivity.this, LoginMobileActivity.class);
+                Intent intent = new Intent(SessionExpiredActivity.this, LoginMobileActivityNew.class);
                 intent.putExtra("no_anim", "yes");
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);

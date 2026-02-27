@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -31,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -63,10 +65,17 @@ data class RideGroupUi(
 data class RideItemUi(
     val engagementId: Int = 0,
     val pickupAddress: String = "",
+    val dropAddress: String = "",
     val dateText: String = "",
     val statusText: String = "",
+    val amount: String = "",
+    val currency: String = "",
     val historyIconUrl: String = "",
-    val status: Int = 0
+    val status: Int = 0,
+    val dropLatitude: Double = 0.0,
+    val dropLongitude: Double = 0.0,
+    val opDropLatitude: Double = 0.0,
+    val opDropLongitude: Double = 0.0
 )
 
 // ─────────────────────────────────────────────────────────────
@@ -79,6 +88,7 @@ fun TicketScreen(
     onBackClick: () -> Unit,
     onSupportInboxClick: () -> Unit,
     onRideClick: (RideItemUi) -> Unit,
+    onBookAgainClick: (RideItemUi) -> Unit,
     onSelectOlderRideClick: () -> Unit,
     onContactUsClick: () -> Unit,
     onChatWithUsClick: () -> Unit,
@@ -89,45 +99,64 @@ fun TicketScreen(
             .fillMaxSize()
             .background(Color.White)
     ) {
-        // ── Toolbar ──────────────────────────────────────────
+        // ── Toolbar ──
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .background(Color.White),
+                .background(Color.White)
+                .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(20.dp))
                     .clickable { onBackClick() },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_back_black_new),
+                Image(
+                    painter = painterResource(R.drawable.ic_back_black_new),
                     contentDescription = "Back",
-                    tint = InRideColors.Black,
-                    modifier = Modifier.size(22.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
+
             Text(
-                text = stringResource(R.string.issue_box),
+                text = stringResource(R.string.get_help),
                 fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black
+                color = InRideColors.Black,
+                modifier = Modifier.padding(start = 4.dp)
             )
         }
 
-        // ── Scrollable content ───────────────────────────────
+        // ── Scrollable content ──
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(top = 20.dp)
         ) {
-            // ── Section: Support case ────────────────────────
-            SectionHeader(text = stringResource(R.string.support_case))
+            // ── "How can we help?" ──
+            Text(
+                text = stringResource(R.string.how_can_we_help),
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 22.sp,
+                color = InRideColors.Black,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp)
+            )
+
+            // ── Support cases section ──
+            Text(
+                text = stringResource(R.string.support_case),
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = InRideColors.Black,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
 
             // Support Inbox row
             SupportInboxRow(
@@ -135,9 +164,16 @@ fun TicketScreen(
                 onClick = onSupportInboxClick
             )
 
-            // ── Section: Get help with recent ride ───────────
-            Spacer(modifier = Modifier.height(20.dp))
-            SectionHeader(text = stringResource(R.string.get_help_with_recent_ride))
+            // ── Get help with a recent ride ──
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.get_help_with_recent_ride),
+                fontFamily = PoppinsFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = InRideColors.Black,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            )
 
             // Ride history: shimmer or list
             if (uiState.showShimmer) {
@@ -147,7 +183,8 @@ fun TicketScreen(
                     group.rides.forEach { ride ->
                         RideRow(
                             ride = ride,
-                            onClick = { onRideClick(ride) }
+                            onClick = { onRideClick(ride) },
+                            onBookAgain = { onBookAgainClick(ride) }
                         )
                     }
                 }
@@ -157,52 +194,37 @@ fun TicketScreen(
             Text(
                 text = stringResource(R.string.select_an_older_ride),
                 fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
                 color = InRideColors.DarkBlue,
                 modifier = Modifier
-                    .padding(horizontal = 20.dp, vertical = 10.dp)
                     .clickable { onSelectOlderRideClick() }
-                    .padding(5.dp)
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
             )
 
-            // ── Grey divider ─────────────────────────────────
-            Spacer(modifier = Modifier.height(15.dp))
+            // ── Grey divider ──
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(7.dp)
                     .background(Color(0xFFF5F5F5))
             )
-            Spacer(modifier = Modifier.height(15.dp))
-
-            // ── Section: Get Help ────────────────────────────
-            Text(
-                text = stringResource(R.string.get_help),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = InRideColors.Black,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)
-            )
 
             Spacer(modifier = Modifier.height(15.dp))
 
-            // Contact Us
+            // ── Contact / Chat / Email rows ──
             HelpRow(
                 text = stringResource(R.string.contact_us),
                 onClick = onContactUsClick
             )
             RowDivider()
 
-            // Chat with us (via WhatsApp)
             HelpRow(
                 text = stringResource(R.string.chat_with_us_via_whatsapp),
                 onClick = onChatWithUsClick
             )
             RowDivider()
 
-            // E-mail Support
             HelpRow(
                 text = stringResource(R.string.e_mail_support),
                 onClick = onEmailSupportClick
@@ -214,20 +236,8 @@ fun TicketScreen(
 }
 
 // ─────────────────────────────────────────────────────────────
-// COMPOSABLES
+// Support Inbox Row
 // ─────────────────────────────────────────────────────────────
-
-@Composable
-private fun SectionHeader(text: String) {
-    Text(
-        text = text,
-        fontFamily = PoppinsFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        color = Color(0xFF4A4A4A),
-        modifier = Modifier.padding(horizontal = 20.dp)
-    )
-}
 
 @Composable
 private fun SupportInboxRow(
@@ -241,100 +251,162 @@ private fun SupportInboxRow(
             .padding(horizontal = 20.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.inbox_support_icon_ic),
-            contentDescription = "Inbox",
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(modifier = Modifier.width(15.dp))
+        // Rounded icon container
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(Color(0xFFF0F0F5)),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(R.drawable.inbox_support_icon_ic),
+                contentDescription = "Inbox",
+                modifier = Modifier.size(22.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.width(14.dp))
+
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(R.string.support_inbox),
                 fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
+                fontWeight = FontWeight.Medium,
                 fontSize = 15.sp,
                 color = InRideColors.Black,
                 maxLines = 1
             )
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = newMessageLabel.ifEmpty { stringResource(R.string.read_message) },
                 fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Normal,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 color = Color(0xFF9E9E9E),
                 maxLines = 1
             )
         }
+
         Icon(
-            painter = painterResource(id = R.drawable.baseline_keyboard_arrow_right_24),
+            painter = painterResource(R.drawable.baseline_keyboard_arrow_right_24),
             contentDescription = "Arrow",
             tint = Color.Unspecified,
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier.size(28.dp)
         )
     }
 }
+
+// ─────────────────────────────────────────────────────────────
+// Ride Row — matches screenshot: icon | date + address + status | amount + Book Again
+// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun RideRow(
     ride: RideItemUi,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onBookAgain: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        // Ride icon
-        if (ride.historyIconUrl.isNotEmpty()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Vehicle icon
             AsyncImage(
                 model = ride.historyIconUrl,
-                contentDescription = "Ride icon",
-                modifier = Modifier.size(35.dp)
+                contentDescription = "Vehicle",
+                modifier = Modifier.size(50.dp),
+                contentScale = ContentScale.Fit,
+                placeholder = painterResource(R.drawable.ic_driver),
+                error = painterResource(
+                    if (ride.historyIconUrl.isNotEmpty()) R.drawable.ic_driver
+                    else R.drawable.ic_car_white
+                )
             )
-        } else {
-            Image(
-                painter = painterResource(id = R.drawable.ic_white_circle),
-                contentDescription = "Ride",
-                modifier = Modifier.size(35.dp)
-            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Middle: date, address, status
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = ride.dateText,
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 12.sp,
+                    color = Color(0xFF999999)
+                )
+                Text(
+                    text = ride.dropAddress,
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    color = InRideColors.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = ride.statusText,
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 12.sp,
+                    color = Color(0xFF999999)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Right: amount + Book Again
+            Column(
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = "${ride.amount} ${ride.currency}",
+                    fontFamily = PoppinsFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = InRideColors.Black
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(InRideColors.DarkBlue)
+                        .clickable { onBookAgain() }
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.book_again),
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 12.sp,
+                        color = Color.White
+                    )
+                }
+            }
         }
 
-        Spacer(modifier = Modifier.width(15.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = ride.pickupAddress,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 15.sp,
-                color = InRideColors.Black,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(5.dp))
-            Text(
-                text = ride.dateText,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 11.sp,
-                color = Color(0xFF9E9E9E),
-                maxLines = 1
-            )
-        }
-
-        Text(
-            text = ride.statusText,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 12.sp,
-            color = Color(0xFF9E9E9E),
-            textAlign = TextAlign.End
+        // Divider
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .height(0.5.dp)
+                .background(Color(0xFFE0E0E0))
         )
     }
 }
+
+// ─────────────────────────────────────────────────────────────
+// Help Row
+// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun HelpRow(
@@ -344,26 +416,25 @@ private fun HelpRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(65.dp)
+            .height(60.dp)
             .clickable { onClick() }
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = text,
             fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 18.sp,
+            fontWeight = FontWeight.Medium,
+            fontSize = 16.sp,
             color = InRideColors.Black,
             maxLines = 1,
             modifier = Modifier.weight(1f)
         )
         Icon(
-            painter = painterResource(id = R.drawable.baseline_keyboard_arrow_right_24),
+            painter = painterResource(R.drawable.baseline_keyboard_arrow_right_24),
             contentDescription = "Arrow",
             tint = Color.Unspecified,
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier.size(28.dp)
         )
     }
 }
@@ -374,10 +445,14 @@ private fun RowDivider() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .height(1.dp)
+            .height(0.5.dp)
             .background(Color(0xFFE0E0E0))
     )
 }
+
+// ─────────────────────────────────────────────────────────────
+// Shimmer
+// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun ShimmerRideRows() {
@@ -402,42 +477,70 @@ private fun ShimmerRideRows() {
     )
 
     repeat(3) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
                 modifier = Modifier
-                    .size(35.dp)
-                    .clip(RoundedCornerShape(17.dp))
-                    .background(shimmerBrush)
-            )
-            Spacer(modifier = Modifier.width(15.dp))
-            Column(modifier = Modifier.weight(1f)) {
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(0.6f)
-                        .height(14.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .size(50.dp)
+                        .clip(RoundedCornerShape(8.dp))
                         .background(shimmerBrush)
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.4f)
-                        .height(10.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(shimmerBrush)
-                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.35f)
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(shimmerBrush)
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.7f)
+                            .height(14.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(shimmerBrush)
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.3f)
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(shimmerBrush)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    Box(
+                        modifier = Modifier
+                            .width(50.dp)
+                            .height(14.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(shimmerBrush)
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .width(75.dp)
+                            .height(26.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(shimmerBrush)
+                    )
+                }
             }
             Box(
                 modifier = Modifier
-                    .width(60.dp)
-                    .height(12.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(shimmerBrush)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .height(0.5.dp)
+                    .background(Color(0xFFE0E0E0))
             )
         }
     }

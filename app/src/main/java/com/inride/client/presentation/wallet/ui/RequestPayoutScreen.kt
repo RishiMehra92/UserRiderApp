@@ -20,12 +20,14 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
@@ -41,17 +43,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
-
-// ─────────────────────────────────────────────────────────────
-// UI State
-// ─────────────────────────────────────────────────────────────
+import com.inride.client.presentation.theme.rememberAutoFocusRequester
 
 data class RequestPayoutUiState(
     val amount: String = "",
     val currency: String = "SAR",
     val walletBalance: String = "0",
-    val selectedMethod: String = "",   // "account" or "stcpay"
+    val selectedMethod: String = "",
     val isError: Boolean = false,
     val errorMessage: String = "",
     val isLoading: Boolean = false,
@@ -59,19 +59,17 @@ data class RequestPayoutUiState(
     val payoutNote: String = ""
 )
 
-// ─────────────────────────────────────────────────────────────
-// Main Screen
-// ─────────────────────────────────────────────────────────────
-
 @Composable
 fun RequestPayoutScreen(
     uiState: RequestPayoutUiState,
     onBackClick: () -> Unit,
     onAmountChange: (String) -> Unit,
     onMethodSelect: (String) -> Unit,
-    onNextClick: () -> Unit
+    onNextClick: () -> Unit,
+    onAddNoteClick: () -> Unit = {}
 ) {
     val focusManager = LocalFocusManager.current
+    val focusRequester = rememberAutoFocusRequester()
 
     Column(
         modifier = Modifier
@@ -79,14 +77,14 @@ fun RequestPayoutScreen(
             .background(Color.White)
             .imePadding()
     ) {
-        // ── Toolbar ──
+        // Toolbar
         PayoutToolbar(
             walletBalance = uiState.walletBalance,
             currency = uiState.currency,
             onBackClick = onBackClick
         )
 
-        // ── Scrollable content ──
+        // Scrollable content
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -117,16 +115,22 @@ fun RequestPayoutScreen(
                 onDone = {
                     focusManager.clearFocus()
                     onNextClick()
-                }
+                },
+                focusRequester = focusRequester
             )
+
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Divider under amount
             Box(
                 modifier = Modifier
-                    .width(200.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = 25.dp)
                     .height(1.dp)
                     .background(Color(0xFFE7E7E7))
             )
+
+            Spacer(modifier = Modifier.height(10.dp))
 
             // Error message
             if (uiState.isError && uiState.errorMessage.isNotEmpty()) {
@@ -142,10 +146,40 @@ fun RequestPayoutScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(15.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Note text
+            // Add Note button - full width capsule with pencil icon
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 25.dp)
+                    .height(55.dp)
+                    .clip(RoundedCornerShape(25.dp))
+                    .background(InRideColors.DarkBlue)
+                    .clickable { onAddNoteClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_pencil),
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.add_notes),
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp,
+                        color = Color.White
+                    )
+                }
+            }
+
+            // Show note text if present
             if (uiState.payoutNote.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = uiState.payoutNote,
                     fontFamily = PoppinsFamily,
@@ -163,7 +197,7 @@ fun RequestPayoutScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // ── Withdraw method options ──
+            // Withdraw method options
             FullWidthDivider()
 
             WithdrawMethodRow(
@@ -185,7 +219,7 @@ fun RequestPayoutScreen(
             Spacer(modifier = Modifier.height(20.dp))
         }
 
-        // ── Next Button ──
+        // Next Button
         NextButton(
             isEnabled = uiState.isNextEnabled,
             isLoading = uiState.isLoading,
@@ -196,10 +230,6 @@ fun RequestPayoutScreen(
         )
     }
 }
-
-// ─────────────────────────────────────────────────────────────
-// Toolbar: Back + "Withdraw" + "Wallet balance X.X ₹"
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun PayoutToolbar(
@@ -212,15 +242,14 @@ private fun PayoutToolbar(
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Back button
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -230,7 +259,6 @@ private fun PayoutToolbar(
             )
         }
 
-        // Title
         Text(
             text = stringResource(R.string.withdrawl),
             fontFamily = PoppinsFamily,
@@ -242,7 +270,6 @@ private fun PayoutToolbar(
 
         Spacer(modifier = Modifier.weight(1f))
 
-        // Wallet balance label on the right
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(R.string.wallet_balance),
@@ -263,16 +290,13 @@ private fun PayoutToolbar(
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Amount Input: "SAR" label + large editable amount
-// ─────────────────────────────────────────────────────────────
-
 @Composable
 private fun AmountInputSection(
     amount: String,
     currency: String,
     onAmountChange: (String) -> Unit,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    focusRequester: FocusRequester
 ) {
     Row(
         modifier = Modifier
@@ -280,7 +304,6 @@ private fun AmountInputSection(
             .padding(bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Currency label
         Text(
             text = currency,
             fontFamily = PoppinsFamily,
@@ -290,7 +313,6 @@ private fun AmountInputSection(
             modifier = Modifier.padding(end = 10.dp, top = 8.dp)
         )
 
-        // Amount input
         Box(contentAlignment = Alignment.CenterStart) {
             if (amount.isEmpty()) {
                 Text(
@@ -320,15 +342,13 @@ private fun AmountInputSection(
                 keyboardActions = KeyboardActions(
                     onDone = { onDone() }
                 ),
-                modifier = Modifier.width(120.dp)
+                modifier = Modifier
+                    .width(120.dp)
+                    .focusRequester(focusRequester)
             )
         }
     }
 }
-
-// ─────────────────────────────────────────────────────────────
-// Withdraw Method Row: label + radio icon
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun WithdrawMethodRow(
@@ -356,18 +376,14 @@ private fun WithdrawMethodRow(
 
         Image(
             painter = painterResource(
-                id = if (isSelected) R.drawable.ic_selected_radio
-                else R.drawable.ic_radio_button
+                id = if (isSelected) R.drawable.cash_selected
+                else R.drawable.un_cash_selected
             ),
             contentDescription = "Radio",
             modifier = Modifier.size(25.dp)
         )
     }
 }
-
-// ─────────────────────────────────────────────────────────────
-// Next Button
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun NextButton(
@@ -376,39 +392,18 @@ private fun NextButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val bgColor = if (isEnabled) InRideColors.DarkBlue else Color(0xFFE0E0E0)
-    val textColor = if (isEnabled) Color.White else Color(0xFF888888)
-
-    Box(
-        modifier = modifier
-            .height(55.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(bgColor)
-            .clickable(enabled = isEnabled && !isLoading) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        if (isLoading) {
-            CircularProgressIndicator(
-                color = Color.White,
-                strokeWidth = 2.dp,
-                modifier = Modifier.size(24.dp)
-            )
-        } else {
-            Text(
-                text = stringResource(R.string.next),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                color = textColor,
-                textAlign = TextAlign.Center
-            )
-        }
-    }
+    PoppinsButton(
+        text = stringResource(R.string.next),
+        onClick = onClick,
+        modifier = modifier,
+        height = 55.dp,
+        fontSize = 18.sp,
+        isEnabled = isEnabled && !isLoading,
+        isLoading = isLoading,
+        disabledBackgroundColor = Color(0xFFE0E0E0),
+        disabledTextColor = Color(0xFF888888)
+    )
 }
-
-// ─────────────────────────────────────────────────────────────
-// Divider
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun FullWidthDivider() {

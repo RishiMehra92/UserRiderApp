@@ -29,6 +29,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─── Update Required Dialog ─────────────────────────────────────
@@ -85,20 +86,23 @@ fun UpdateDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (!isForceUpdate) {
-                        DialogButton(
+                        PoppinsButton(
                             text = stringResource(R.string.cancel),
                             backgroundColor = Color(0xFFE0E0E0),
                             textColor = InRideColors.Black,
                             onClick = onCancel,
+                            height = 40.dp,
+                            fontSize = 14.sp,
                             modifier = Modifier.weight(1f)
                         )
                     }
 
-                    DialogButton(
+                    PoppinsButton(
                         text = stringResource(R.string.update),
-                        backgroundColor = InRideColors.Pink,
-                        textColor = InRideColors.White,
+                        backgroundColor = InRideColors.DarkBlue,
                         onClick = onUpdate,
+                        height = 40.dp,
+                        fontSize = 14.sp,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -152,11 +156,12 @@ fun TryAgainDialog(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                DialogButton(
+                PoppinsButton(
                     text = stringResource(R.string.try_again),
-                    backgroundColor = InRideColors.Pink,
-                    textColor = InRideColors.White,
+                    backgroundColor = InRideColors.DarkBlue,
                     onClick = onTryAgain,
+                    height = 40.dp,
+                    fontSize = 14.sp,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -208,51 +213,28 @@ fun LocationPermissionDialog(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                DialogButton(
+                PoppinsButton(
                     text = stringResource(R.string.settings),
-                    backgroundColor = InRideColors.Pink,
-                    textColor = InRideColors.White,
+                    backgroundColor = InRideColors.DarkBlue,
                     onClick = onSettings,
+                    height = 40.dp,
+                    fontSize = 14.sp,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                DialogButton(
+                PoppinsButton(
                     text = stringResource(R.string.cancel),
                     backgroundColor = InRideColors.White,
                     textColor = InRideColors.Black,
                     borderColor = Color(0xFFE0E0E0),
                     onClick = onCancel,
+                    height = 40.dp,
+                    fontSize = 14.sp,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
         }
     }
-}
-
-// ─── Reusable Dialog Button ─────────────────────────────────────
-@Composable
-private fun DialogButton(
-    text: String,
-    backgroundColor: Color,
-    textColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    borderColor: Color? = null
-) {
-    val shape = RoundedCornerShape(24.dp)
-    Text(
-        text = text,
-        fontFamily = PoppinsFamily,
-        fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
-        color = textColor,
-        textAlign = TextAlign.Center,
-        modifier = modifier
-            .clip(shape)
-            .background(backgroundColor)
-            .clickable { onClick() }
-            .padding(vertical = 10.dp, horizontal = 16.dp)
-    )
 }

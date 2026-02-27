@@ -31,6 +31,7 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─────────────────────────────────────────────────────────────
@@ -156,25 +157,15 @@ private fun PaymentResultContent(
         }
 
         // Done button at bottom
-        Box(
+        PoppinsButton(
+            text = "Done",
+            onClick = onDoneClick,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 15.dp)
-                .width(150.dp)
-                .height(55.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(InRideColors.DarkBlue)
-                .clickable { onDoneClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = "Done",
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
-                color = Color.White,
-                textAlign = TextAlign.Center
-            )
-        }
+                .width(150.dp),
+            height = 55.dp,
+            fontWeight = FontWeight.Medium
+        )
     }
 }

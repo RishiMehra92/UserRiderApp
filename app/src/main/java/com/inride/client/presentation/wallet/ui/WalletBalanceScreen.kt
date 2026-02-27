@@ -84,7 +84,7 @@ fun WalletBalanceScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 20.dp)
+                    .padding(vertical = 20.dp)
             ) {
                 // ── Wallet Balance Card ──
                 WalletBalanceCard(
@@ -95,17 +95,29 @@ fun WalletBalanceScreen(
                 Spacer(modifier = Modifier.height(15.dp))
 
                 // ── See Transactions ──
-                Text(
-                    text = stringResource(R.string.see_transactions),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp,
-                    color = InRideColors.DarkBlue,
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .height(50.dp)
                         .clickable { onSeeTransactionsClick() }
-                        .padding(vertical = 2.dp)
-                )
+                        .padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.see_transactions),
+                        fontFamily = PoppinsFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 16.sp,
+                        color = InRideColors.DarkBlue,
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Image(
+                        painter = painterResource(id = R.drawable.baseline_keyboard_arrow_right_24),
+                        contentDescription = "Arrow",
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(15.dp))
                 SectionDividerThick()
@@ -229,13 +241,13 @@ private fun ToolbarRow(title: String, onBackClick: () -> Unit) {
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .clickable { onBackClick() },
+                .size(40.dp),
             contentAlignment = Alignment.Center
         ) {
             Image(
@@ -263,10 +275,12 @@ private fun ToolbarRow(title: String, onBackClick: () -> Unit) {
 @Composable
 private fun WalletBalanceCard(balance: String, currency: String) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp),
         shape = RoundedCornerShape(10.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF9FAFB))
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFD0D1F3))
     ) {
         Column(
             modifier = Modifier.padding(
@@ -313,8 +327,9 @@ private fun MenuRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
-            .clickable { onClick() },
+            .height(50.dp)
+            .clickable { onClick() }
+            .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
@@ -355,8 +370,9 @@ private fun CashPaymentRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
-            .clickable { onClick() },
+            .height(50.dp)
+            .clickable { onClick() }
+            .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
@@ -398,13 +414,14 @@ private fun WalletPaymentRow(
     walletAmountLabel: String,
     onToggle: (Boolean) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .clickable { onToggle(!isOn) }
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
             Image(
                 painter = painterResource(id = R.drawable.wallet),
                 contentDescription = "Wallet",
@@ -425,7 +442,7 @@ private fun WalletPaymentRow(
 
             Switch(
                 checked = isOn,
-                onCheckedChange = { onToggle(it) },
+                onCheckedChange = null,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White,
                     checkedTrackColor = InRideColors.BlueLight,
@@ -433,27 +450,6 @@ private fun WalletPaymentRow(
                     uncheckedTrackColor = Color(0xFFCCCCCC)
                 )
             )
-        }
-
-//        // Wallet amount subtitle
-//        if (walletAmountLabel.isNotEmpty()) {
-//            Row(modifier = Modifier.padding(start = 35.dp)) {
-//                Text(
-//                    text = stringResource(R.string.your_wallet_payment),
-//                    fontFamily = PoppinsFamily,
-//                    fontWeight = FontWeight.Normal,
-//                    fontSize = 11.sp,
-//                    color = Color(0xFF888888)
-//                )
-//                Text(
-//                    text = walletAmountLabel,
-//                    fontFamily = PoppinsFamily,
-//                    fontWeight = FontWeight.Normal,
-//                    fontSize = 11.sp,
-//                    color = Color(0xFF888888)
-//                )
-//            }
-//        }
     }
 }
 
@@ -469,7 +465,7 @@ private fun SectionHeader(text: String) {
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
         color = InRideColors.Black,
-        modifier = Modifier.padding(vertical = 2.dp)
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)
     )
 }
 
@@ -482,6 +478,7 @@ private fun LineDivider() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 20.dp)
             .padding(vertical = 12.dp)
             .height(1.dp)
             .background(Color(0xFFE0E0E0))

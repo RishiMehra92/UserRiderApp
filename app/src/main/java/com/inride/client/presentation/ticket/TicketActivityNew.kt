@@ -12,14 +12,14 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.TicketListActivity
 import com.inride.client.HomeUtil
 import com.inride.client.Models.rideHistory.Datum
 import com.inride.client.Models.rideHistory.RideHistoryModel
 import com.inride.client.R
 import com.inride.client.RideHistory.RideDetail.RideDetailActivity
- import com.inride.client.SendEmailActivity
+import com.inride.client.SendEmailActivity
 import com.inride.client.Utils.MyApplication
+import com.inride.client.activity.HomeActivity
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
@@ -40,7 +40,7 @@ import java.util.Locale
  * Old TicketActivity.java remains UNTOUCHED.
  */
 @AndroidEntryPoint
-class TicketActivityNew : ComponentActivity() {
+    class TicketActivityNew : ComponentActivity() {
 
     private var uiState by mutableStateOf(TicketUiState())
     private var mReceiver: BroadcastReceiver? = null
@@ -77,13 +77,16 @@ class TicketActivityNew : ComponentActivity() {
                     uiState = uiState,
                     onBackClick = { finish() },
                     onSupportInboxClick = {
-                        startActivity(Intent(this, TicketListActivity::class.java))
+                        startActivity(Intent(this, TicketListActivityNew::class.java))
                     },
                     onRideClick = { ride ->
                         navigateToRideDetail(ride)
                     },
+                    onBookAgainClick = { ride ->
+                        handleBookAgain(ride)
+                    },
                     onSelectOlderRideClick = {
-                        startActivity(Intent(this, RideTransactionsActivityNew::class.java))
+                            startActivity(Intent(this, RideTransactionsActivityNew::class.java))
                     },
                     onContactUsClick = { handleContactUs() },
                     onChatWithUsClick = { handleChatWithUs() },
@@ -194,10 +197,17 @@ class TicketActivityNew : ComponentActivity() {
                 RideItemUi(
                     engagementId = rideInfo.engagementId ?: 0,
                     pickupAddress = rideInfo.pickupLocationAddress ?: "",
+                    dropAddress = rideInfo.dropLocationAddress ?: "",
                     dateText = rideInfo.dateV2 ?: "",
                     statusText = rideInfo.statusText ?: "",
+                    amount = rideInfo.amount?.toString() ?: "",
+                    currency = rideInfo.currency ?: "",
                     historyIconUrl = rideInfo.historyIcon ?: "",
-                    status = rideInfo.status ?: 0
+                    status = rideInfo.status ?: 0,
+                    dropLatitude = rideInfo.dropLatitude ?: 0.0,
+                    dropLongitude = rideInfo.dropLongitude ?: 0.0,
+                    opDropLatitude = rideInfo.op_drop_latitude ?: 0.0,
+                    opDropLongitude = rideInfo.op_drop_longitude ?: 0.0
                 )
             } ?: emptyList()
             RideGroupUi(rides = rides)
@@ -218,6 +228,23 @@ class TicketActivityNew : ComponentActivity() {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+    }
+
+    private fun handleBookAgain(ride: RideItemUi) {
+        Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
+        Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
+
+        val intent = Intent(this, HomeActivity::class.java).apply {
+            putExtra("isFromBookAgain", true)
+            if (ride.dropLatitude != 0.0) {
+                putExtra("dropLatitude", ride.dropLatitude)
+                putExtra("dropLongitude", ride.dropLongitude)
+            } else {
+                putExtra("dropLatitude", ride.opDropLatitude)
+                putExtra("dropLongitude", ride.opDropLongitude)
+            }
+        }
+        startActivity(intent)
     }
 
     // ─────────────────────────────────────────────────────────────

@@ -22,16 +22,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -43,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.rememberAutoFocusRequester
 
 // ─── Screen State ─────────────────────────────────────────────
 data class OTPConfirmUiState(
@@ -57,7 +54,6 @@ data class OTPConfirmUiState(
     val isCallMeEnabled: Boolean = false
 )
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun OTPConfirmScreen(
     uiState: OTPConfirmUiState,
@@ -66,14 +62,7 @@ fun OTPConfirmScreen(
     onOtpChange: (String) -> Unit,
     onResendClick: () -> Unit
 ) {
-    val focusRequester = remember { FocusRequester() }
-    val keyboardController = LocalSoftwareKeyboardController.current
-
-    // Auto-focus OTP field on launch
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-        keyboardController?.show()
-    }
+    val focusRequester = rememberAutoFocusRequester()
 
     Column(
         modifier = Modifier
@@ -196,14 +185,14 @@ private fun OTPToolbar(
             .fillMaxWidth()
             .height(56.dp)
             .background(InRideColors.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .clickable { onBackClick() },
+                .clip(RoundedCornerShape(20.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(

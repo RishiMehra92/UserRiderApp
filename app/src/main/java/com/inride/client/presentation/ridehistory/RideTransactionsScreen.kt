@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
 
 // ─────────────────────────────────────────────────────────────
@@ -186,6 +187,7 @@ private fun ToolbarRow(
             .fillMaxWidth()
             .height(56.dp)
             .background(Color.White)
+            .clickable { onBackClick() }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -194,7 +196,6 @@ private fun ToolbarRow(
             contentDescription = "Back",
             modifier = Modifier
                 .size(24.dp)
-                .clickable { onBackClick() }
         )
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -285,7 +286,7 @@ private fun RecentRidesContent(
 ) {
     when {
         uiState.recentShowShimmer -> {
-            ShimmerList(itemCount = 5)
+            ShimmerList(itemCount = 20)
         }
         uiState.recentShowEmpty -> {
             EmptyState(
@@ -472,7 +473,7 @@ private fun RecentRideRow(
                         .clip(RoundedCornerShape(20.dp))
                         .background(InRideColors.DarkBlue)
                         .clickable { onBookAgain() }
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -509,7 +510,7 @@ private fun ScheduleRidesContent(
 ) {
     when {
         uiState.scheduleShowShimmer -> {
-            ShimmerList(itemCount = 4)
+            ShimmerList(itemCount = 20)
         }
         uiState.scheduleShowEmpty -> {
             EmptyState(
@@ -684,22 +685,12 @@ private fun EmptyState(
         if (buttonText != null) {
             Spacer(modifier = Modifier.height(20.dp))
 
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable { onButtonClick() }
-                    .padding(horizontal = 32.dp, vertical = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = buttonText,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = Color.White
-                )
-            }
+            PoppinsButton(
+                text = buttonText,
+                onClick = { onButtonClick() },
+                fontSize = 14.sp,
+                modifier = Modifier.padding(horizontal = 32.dp, vertical = 12.dp)
+            )
         }
     }
 }
@@ -710,45 +701,83 @@ private fun EmptyState(
 
 @Composable
 private fun ShimmerList(itemCount: Int) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize()
     ) {
-        repeat(itemCount) {
+        items(itemCount) {
             ShimmerRow()
-            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 }
 
 @Composable
 private fun ShimmerRow() {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+    Column(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        ShimmerBox(modifier = Modifier.size(30.dp))
-        Spacer(modifier = Modifier.width(10.dp))
-        Column(modifier = Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Vehicle icon placeholder
             ShimmerBox(
                 modifier = Modifier
-                    .fillMaxWidth(0.4f)
-                    .height(10.dp)
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(8.dp))
             )
-            Spacer(modifier = Modifier.height(6.dp))
-            ShimmerBox(
-                modifier = Modifier
-                    .fillMaxWidth(0.8f)
-                    .height(12.dp)
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            ShimmerBox(
-                modifier = Modifier
-                    .fillMaxWidth(0.3f)
-                    .height(10.dp)
-            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            // Middle: date, address, status placeholders
+            Column(modifier = Modifier.weight(1f)) {
+                ShimmerBox(
+                    modifier = Modifier
+                        .fillMaxWidth(0.35f)
+                        .height(10.dp)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                ShimmerBox(
+                    modifier = Modifier
+                        .fillMaxWidth(0.85f)
+                        .height(14.dp)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                ShimmerBox(
+                    modifier = Modifier
+                        .fillMaxWidth(0.4f)
+                        .height(10.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Right: amount + button placeholders
+            Column(horizontalAlignment = Alignment.End) {
+                ShimmerBox(
+                    modifier = Modifier
+                        .width(60.dp)
+                        .height(14.dp)
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                ShimmerBox(
+                    modifier = Modifier
+                        .width(80.dp)
+                        .height(28.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                )
+            }
         }
+
+        // Divider placeholder
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .height(0.5.dp)
+                .background(Color(0xFFE0E0E0))
+        )
     }
 }
 
