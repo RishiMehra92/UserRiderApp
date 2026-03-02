@@ -460,7 +460,7 @@ private fun LineDivider() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
-            .padding(vertical = 12.dp)
+//            .padding(vertical = 12.dp)
             .height(1.dp)
             .background(Color(0xFFE0E0E0))
     )

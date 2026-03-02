@@ -376,7 +376,48 @@ class SupportChatActivityNew : ComponentActivity(),
         viewModel.generateSupportTicket(params)
     }
 
+    /** Handler for socket timeout fallback */
+    private val socketTimeoutHandler = Handler(Looper.getMainLooper())
+    private val socketTimeoutRunnable = Runnable {
+        if (!socketChatHistoryReceived) {
+            Log.w(TAG, "Socket timeout (5s), falling back to API")
+            getChatHistoryFromApi()
+        }
+    }
+
+    /**
+     * Primary: fetch chat history via socket (getRideChat).
+     * Fallback: if socket fails, returns empty, or times out (5s), hit the REST API.
+     */
     private fun getChatHistory() {
+        if (!MyApplication.getInstance().isOnline) return
+        socketChatHistoryReceived = false
+        uiState = uiState.copy(isLoading = true)
+
+        try {
+            val params = JSONObject().apply {
+                put("engagement_id", engagementID)
+            }
+            Log.d(TAG, "Socket getRideChat params=$params")
+
+            MyApplication.REF_SMART_APPLICATION.socketRequestManager
+                .emitSocketEvent_ReceiveSupportMessage(
+                    SocketConstant.CHANNEL_GET_SUPPORT_LIST, params
+                )
+
+            // Timeout: if socket doesn't respond within 5 seconds, use API
+            socketTimeoutHandler.removeCallbacks(socketTimeoutRunnable)
+            socketTimeoutHandler.postDelayed(socketTimeoutRunnable, 5000)
+        } catch (e: Exception) {
+            Log.e(TAG, "Socket getRideChat failed, falling back to API", e)
+            getChatHistoryFromApi()
+        }
+    }
+
+    /**
+     * Fallback: fetch chat history from REST API endpoint.
+     */
+    private fun getChatHistoryFromApi() {
         if (!MyApplication.getInstance().isOnline) return
         val url = "${SocketConstant.SERVER_URL_REQUEST}/v8/customer/rides/get-ride-chat"
         val params = hashMapOf(
@@ -454,6 +495,9 @@ class SupportChatActivityNew : ComponentActivity(),
 
     // ─────────────────── Socket Callbacks ───────────────────
 
+    /** Tracks whether the socket has already delivered chat history */
+    private var socketChatHistoryReceived = false
+
     private fun setupSocketCallbacks() {
         MyApplication.REF_SMART_APPLICATION.socketRequestManager
             .setEmitSuccessCallback_SendSupportMessage { jsonObject ->
@@ -465,22 +509,37 @@ class SupportChatActivityNew : ComponentActivity(),
                 Log.w(TAG, "ReceiveSupportMessage callback: $jsonArray")
                 try {
                     if (jsonArray != null && jsonArray.length() > 0) {
+                        val chatList = mutableListOf<SupportChatListModel>()
                         for (i in 0 until jsonArray.length()) {
                             val obj = jsonArray.getJSONObject(i)
                             val chatMsg = SupportChatListModel().apply {
-                                message = obj.getString("message")
-                                senderId = obj.getInt("sender_id")
-                                createdAt = obj.getString("created_at")
-                                messageType = obj.getInt("message_type")
-                                senderType = obj.getInt("sender_type")
-                                id = obj.getInt("id")
+                                message = obj.optString("message", "")
+                                senderId = obj.optInt("sender_id", 0)
+                                createdAt = obj.optString("created_at", "")
+                                messageType = obj.optInt("message_type", 1)
+                                senderType = obj.optInt("sender_type", 1)
+                                id = obj.optInt("id", 0)
+                                chat_details = obj.optString("chat_details", "")
                             }
-                            mMessageList.add(chatMsg)
+                            chatList.add(chatMsg)
                         }
-                        runOnUiThread { updateMessagesState() }
+
+                        socketChatHistoryReceived = true
+                        socketTimeoutHandler.removeCallbacks(socketTimeoutRunnable)
+                        mMessageList = chatList.toMutableList()
+                        runOnUiThread {
+                            uiState = uiState.copy(isLoading = false)
+                            updateMessagesState()
+                        }
+                        Log.d(TAG, "Socket chat history loaded: ${chatList.size} messages")
+                    } else {
+                        // Socket returned empty — fall back to API
+                        Log.w(TAG, "Socket returned empty chat, falling back to API")
+                        runOnUiThread { getChatHistoryFromApi() }
                     }
                 } catch (e: Exception) {
-                    Log.e(TAG, "ReceiveSupportMessage parse error", e)
+                    Log.e(TAG, "ReceiveSupportMessage parse error, falling back to API", e)
+                    runOnUiThread { getChatHistoryFromApi() }
                 }
             }
     }
@@ -705,6 +764,7 @@ class SupportChatActivityNew : ComponentActivity(),
             EventBus.getDefault().unregister(this)
         }
         timerRunnable?.let { timerHandler.removeCallbacks(it) }
+        socketTimeoutHandler.removeCallbacks(socketTimeoutRunnable)
         stopRecording()
         super.onDestroy()
     }

@@ -243,7 +243,8 @@ class SplashScreenActivityNew : ComponentActivity() {
             urlCount = jsonConfig.getString("url_iterator-value").toInt()
 
             Preferences.save(this, Preferences.REMOTE_BASE_URL, jsonConfig.getString("prod_url_client"))
-            Constants.BASE_URL ="http://15.184.5.248:5013/" //Preferences.get(this, Preferences.REMOTE_BASE_URL)
+            Constants.BASE_URL = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+          //  Constants.BASE_URL ="http://15.184.5.248:5013/" //Preferences.get(this, Preferences.REMOTE_BASE_URL)
 
             for (i in 0 until urlCount) {
                 val key = if (i == 0) "prod_url_client" else "prod_url_client$i"

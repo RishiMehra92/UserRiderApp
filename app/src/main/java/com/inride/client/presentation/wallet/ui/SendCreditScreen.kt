@@ -199,15 +199,42 @@ fun SendCreditScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-
-                // Underline divider
-                Box(
+                // Underline divider + pencil icon on the right
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 25.dp)
-                        .height(1.dp)
-                        .background(Color(0xFFE7E7E7))
-                )
+                        .padding(horizontal = 25.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(1.dp)
+                            .background(Color(0xFFE7E7E7))
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    // Vertical divider
+                    Box(
+                        modifier = Modifier
+                            .width(1.dp)
+                            .height(24.dp)
+                            .background(Color(0xFFE0E0E0))
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    // Pencil icon
+                    Image(
+                        painter = painterResource(R.drawable.ic_pencil),
+                        contentDescription = "Add Note",
+                        modifier = Modifier
+                            .size(20.dp)
+                            .clickable { onAddNoteClick() },
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(InRideColors.DarkBlue)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -262,36 +289,6 @@ fun SendCreditScreen(
                                 )
                             }
                         }
-                    }
-                }
-
-                // Add Note - pencil icon with divider
-                AnimatedVisibility(visible = !uiState.showNoteView) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 25.dp)
-                            .clickable { onAddNoteClick() },
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        // Vertical divider line
-                        Box(
-                            modifier = Modifier
-                                .width(1.dp)
-                                .height(24.dp)
-                                .background(Color(0xFFE0E0E0))
-                        )
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        // Pencil icon
-                        Image(
-                            painter = painterResource(R.drawable.ic_pencil),
-                            contentDescription = "Add Note",
-                            modifier = Modifier.size(20.dp),
-                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(InRideColors.DarkBlue)
-                        )
                     }
                 }
 

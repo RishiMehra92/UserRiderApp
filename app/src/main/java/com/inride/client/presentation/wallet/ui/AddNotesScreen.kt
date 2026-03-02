@@ -132,7 +132,6 @@ fun AddNotesScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 25.dp),
-            height = 55.dp,
             fontWeight = FontWeight.SemiBold,
             isEnabled = isDoneEnabled,
             disabledBackgroundColor = Color(0xFFE0E0E0),
