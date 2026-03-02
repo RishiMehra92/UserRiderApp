@@ -24,7 +24,7 @@ import com.inride.client.R
 import com.inride.client.Utils.EncryptionUtils
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
-import com.inride.client.activity.HomeActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
@@ -334,6 +334,7 @@ class SignupEmailActivityNew : ComponentActivity() {
         Preferences.save(this, Preferences.USER_EMAIL, data.userEmail)
         Preferences.save(this, Preferences.ACCESS_TOKEN, data.accessToken)
         Preferences.save(this, Preferences.USER_PHONE, data.phoneNo)
+        Preferences.save(this, Preferences.USER_RATING, (data.userRatings ?: 0.0).toString())
         Preferences.save(this, Preferences.EmailVerify, emailVerify)
         Preferences.save(this, Preferences.KEY_USER_ID, data.userId)
 
@@ -458,6 +459,7 @@ class SignupEmailActivityNew : ComponentActivity() {
         Preferences.save(this, Preferences.USER_EMAIL, data.userEmail)
         Preferences.save(this, Preferences.ACCESS_TOKEN, data.accessToken)
         Preferences.save(this, Preferences.USER_PHONE, data.phoneNo)
+        Preferences.save(this, Preferences.USER_RATING, (data.userRatings ?: 0.0).toString())
         Preferences.save(this, Preferences.EmailVerify, emailVerify)
         Preferences.save(this, Preferences.KEY_USER_ID, data.userId)
         Preferences.save(this, Preferences.KEY_SIP_SERVER, data.sip_server)

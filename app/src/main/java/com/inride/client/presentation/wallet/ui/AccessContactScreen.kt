@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.wallet.ContactModel
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -101,10 +101,8 @@ fun AccessContactScreen(
             contentAlignment = Alignment.CenterStart
         ) {
             if (uiState.searchQuery.isEmpty()) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.search),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 14.sp,
                     color = Color(0xFFAAAAAA)
                 )
@@ -126,9 +124,8 @@ fun AccessContactScreen(
         }
 
         // ── "Transfer to unsaved number" button ──
-        Text(
+        PoppinsText(
             text = stringResource(R.string.transfer_to_unsaved_number),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 14.sp,
             color = InRideColors.DarkBlue,
@@ -139,22 +136,18 @@ fun AccessContactScreen(
         )
 
         // ── "Contact List" label ──
-        Text(
+        PoppinsText(
             text = stringResource(R.string.contact_list),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
-            color = InRideColors.Black,
             modifier = Modifier
                 .padding(horizontal = 20.dp, vertical = 10.dp)
         )
 
         // ── Permission denied message ──
         if (uiState.permissionDenied) {
-            Text(
+            PoppinsText(
                 text = "Permission denied to read contacts",
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 14.sp,
                 color = Color(0xFF888888),
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp)
@@ -194,20 +187,16 @@ private fun ContactRow(
     ) {
         Spacer(modifier = Modifier.height(5.dp))
 
-        Text(
+        PoppinsText(
             text = contact.name,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 12.sp,
-            color = InRideColors.Black
+            fontSize = 12.sp
         )
 
         Spacer(modifier = Modifier.height(3.dp))
 
-        Text(
+        PoppinsText(
             text = contact.phoneNumber,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 12.sp,
             color = Color(0xFF888888)
         )

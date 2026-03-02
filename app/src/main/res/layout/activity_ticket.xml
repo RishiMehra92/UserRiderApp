@@ -91,7 +91,7 @@
                                         android:layout_width="@dimen/_18sdp"
                                         android:layout_height="@dimen/_18sdp"
                                         android:layout_centerVertical="true"
-                                        android:background="@drawable/inbox_support_icon_ic"
+                                        android:background="@drawable/inbox"
                                         android:tag="mwar" />
                                 </RelativeLayout>
 

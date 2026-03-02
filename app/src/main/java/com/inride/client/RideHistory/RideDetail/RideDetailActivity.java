@@ -49,7 +49,7 @@ import com.google.gson.Gson;
 import com.inride.client.Models.ridedetails.Payment;
 import com.inride.client.Utils.Utils;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
-import com.inride.client.activity.HomeActivity;
+import com.inride.client.presentation.home.HomeActivity;
  import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.activity.WebViewInvoiceActivity;

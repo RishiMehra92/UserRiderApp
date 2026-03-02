@@ -26,7 +26,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +50,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
@@ -114,12 +114,10 @@ fun EditAccountScreen(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.edit_profile),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 20.sp,
-                color = InRideColors.Black
+                fontSize = 20.sp
             )
         }
 
@@ -206,10 +204,8 @@ fun EditAccountScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.name),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 12.sp,
                         color = IconTint
                     )
@@ -263,29 +259,22 @@ fun EditAccountScreen(
                     .background(GreyBackground, RoundedCornerShape(8.dp))
                     .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.phone_num),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     color = IconTint
                 )
-                Text(
+                PoppinsText(
                     text = uiState.phoneNumber,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 14.sp,
-                    color = InRideColors.Black
+                    fontSize = 14.sp
                 )
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
             // ── Info Message ─────────────────────────────────
-            Text(
+            PoppinsText(
                 text = "Your phone number can't be changed. if you want to link your account to another phone number ,please contact customer support.",
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 12.sp,
                 color = IconTint,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
@@ -349,10 +338,8 @@ private fun GenderDropdownField(
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            PoppinsText(
                 text = displayText,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 14.sp,
                 color = if (selectedIndex == 0) IconTint else InRideColors.Black,
                 modifier = Modifier.weight(1f)
@@ -374,12 +361,9 @@ private fun GenderDropdownField(
                 if (index > 0) { // Skip "Select Gender" placeholder
                     DropdownMenuItem(
                         text = {
-                            Text(
+                            PoppinsText(
                                 text = label,
-                                fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 14.sp,
-                                color = InRideColors.Black
+                                fontSize = 14.sp
                             )
                         },
                         onClick = {

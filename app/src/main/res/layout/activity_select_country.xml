@@ -40,7 +40,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="12dp"
                     android:scaleType="fitXY"
-                    android:background="@drawable/ic_search_pink" />
+                    android:background="@drawable/search" />
 
                 <EditText
                     android:id="@+id/editTextCountry"

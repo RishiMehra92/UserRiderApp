@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -44,7 +43,7 @@ import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -126,18 +125,14 @@ fun RideDetailScreen(
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        PoppinsText(
                             text = uiState.title,
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 20.sp,
-                            color = InRideColors.Black
+                            fontSize = 20.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(
+                        PoppinsText(
                             text = uiState.dateText,
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
                             fontSize = 14.sp,
                             color = Color(0xFF999999)
                         )
@@ -196,12 +191,10 @@ fun RideDetailScreen(
 
                     Spacer(modifier = Modifier.width(12.dp))
 
-                    Text(
+                    PoppinsText(
                         text = uiState.pickupAddress,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp,
-                        color = InRideColors.Black,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 0.dp)
@@ -223,12 +216,10 @@ fun RideDetailScreen(
 
                     Spacer(modifier = Modifier.width(12.dp))
 
-                    Text(
+                    PoppinsText(
                         text = uiState.dropAddress,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 15.sp,
-                        color = InRideColors.Black,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -237,10 +228,8 @@ fun RideDetailScreen(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // ── Additional note ──
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.aditionalnote),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 13.sp,
                     color = Color(0xFF999999),
                     modifier = Modifier.padding(horizontal = 20.dp)
@@ -285,12 +274,10 @@ fun RideDetailScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // ── Payment Header ──
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.Payment),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
-                    color = InRideColors.Black,
                     modifier = Modifier.padding(horizontal = 20.dp)
                 )
 
@@ -328,21 +315,17 @@ fun RideDetailScreen(
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.total),
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
-                        color = InRideColors.Black,
                         modifier = Modifier.weight(1f)
                     )
 
-                    Text(
+                    PoppinsText(
                         text = uiState.totalAmount,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        color = InRideColors.Black
+                        fontSize = 16.sp
                     )
                 }
 
@@ -379,20 +362,14 @@ private fun PaymentRow(label: String, amount: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        PoppinsText(
             text = label,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 15.sp,
-            color = InRideColors.Black,
             modifier = Modifier.weight(1f)
         )
-        Text(
+        PoppinsText(
             text = amount,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 15.sp,
-            color = InRideColors.Black
+            fontSize = 15.sp
         )
     }
 }

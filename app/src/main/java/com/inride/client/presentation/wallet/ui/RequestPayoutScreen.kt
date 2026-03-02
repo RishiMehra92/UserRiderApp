@@ -20,8 +20,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +43,8 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsIconButton
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -96,12 +96,10 @@ fun RequestPayoutScreen(
             Spacer(modifier = Modifier.height(25.dp))
 
             // "Enter Amount" heading
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.enter_amount),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 20.sp,
-                color = InRideColors.Black,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -135,10 +133,8 @@ fun RequestPayoutScreen(
 
             // Error message
             if (uiState.isError && uiState.errorMessage.isNotEmpty()) {
-                Text(
+                PoppinsText(
                     text = uiState.errorMessage,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 14.sp,
                     color = InRideColors.Red,
                     modifier = Modifier
@@ -150,41 +146,26 @@ fun RequestPayoutScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Add Note button - full width capsule with pencil icon
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 25.dp)
-                    .height(55.dp)
-                    .clip(RoundedCornerShape(25.dp))
-                    .background(InRideColors.DarkBlue)
-                    .clickable { onAddNoteClick() },
-                contentAlignment = Alignment.Center
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_pencil),
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.add_notes),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
-                        color = Color.White
-                    )
-                }
-            }
+            PoppinsIconButton(
+                text = stringResource(R.string.add_notes),
+                iconRes = R.drawable.ic_pencil,
+                onClick = { onAddNoteClick() },
+                backgroundColor = InRideColors.DarkBlue,
+                textColor = Color.White,
+                iconTint = Color.White,
+                iconSize = 18.dp,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                height = 55.dp,
+                cornerRadius = 25.dp,
+                modifier = Modifier.padding(horizontal = 25.dp)
+            )
 
             // Show note text if present
             if (uiState.payoutNote.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(10.dp))
-                Text(
+                PoppinsText(
                     text = uiState.payoutNote,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 14.sp,
                     color = Color(0xFF888888),
                     textAlign = TextAlign.Center,
@@ -260,29 +241,25 @@ private fun PayoutToolbar(
             )
         }
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.withdrawl),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = InRideColors.Black,
+            color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 4.dp)
         )
 
         Spacer(modifier = Modifier.weight(1f))
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.wallet_balance),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 12.sp,
                 color = Color(0xFF888888)
             )
             Spacer(modifier = Modifier.width(4.dp))
-            Text(
+            PoppinsText(
                 text = "$walletBalance $currency",
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
                 color = InRideColors.Red
@@ -305,9 +282,8 @@ private fun AmountInputSection(
             .padding(bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        PoppinsText(
             text = currency,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp,
             color = Color(0xFF888888),
@@ -316,9 +292,8 @@ private fun AmountInputSection(
 
         Box(contentAlignment = Alignment.CenterStart) {
             if (amount.isEmpty()) {
-                Text(
+                PoppinsText(
                     text = "00",
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 40.sp,
                     color = Color(0xFFCCCCCC)
@@ -365,12 +340,9 @@ private fun WithdrawMethodRow(
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        PoppinsText(
             text = label,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 18.sp,
-            color = InRideColors.Black,
             maxLines = 1,
             modifier = Modifier.weight(1f)
         )

@@ -22,7 +22,7 @@ import com.inride.client.RideHistory.UpcomingRide
 import com.inride.client.RideHistory.UpcomingRideResponse
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.activity.HomeActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme

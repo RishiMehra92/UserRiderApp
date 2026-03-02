@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,7 +38,7 @@ import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 data class TransferHistoryItem(
@@ -97,12 +96,11 @@ fun TransferHistoryScreen(
                     modifier = Modifier.size(20.dp)
                 )
             }
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.transfer_history),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black,
+                color = InRideColors.DarkBlue,
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
@@ -128,9 +126,8 @@ fun TransferHistoryScreen(
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.sent_credits),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
                     color = if (uiState.isSentTab) Color.White else Color(0xFF999999)
@@ -149,9 +146,8 @@ fun TransferHistoryScreen(
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.request_credits),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
                     color = if (!uiState.isSentTab) Color.White else Color(0xFF999999)
@@ -168,12 +164,8 @@ fun TransferHistoryScreen(
         ) {
             when {
                 uiState.isLoading -> {
-                    val composition by rememberLottieComposition(
-                        LottieCompositionSpec.RawRes(R.raw.loader)
-                    )
-                    LottieAnimation(
-                        composition = composition,
-                        iterations = LottieConstants.IterateForever,
+                    CircularProgressIndicator(
+                        color = InRideColors.DarkBlue,
                         modifier = Modifier.size(50.dp)
                     )
                 }
@@ -188,11 +180,8 @@ fun TransferHistoryScreen(
                             modifier = Modifier.size(width = 100.dp, height = 120.dp)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.no_transactions_currently),
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 14.sp,
                             color = Color.Black
                         )
                     }
@@ -240,12 +229,10 @@ private fun TransactionHistoryCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                PoppinsText(
                     text = item.label,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
-                    color = InRideColors.Black
+                    fontSize = 14.sp
                 )
 
                 if (item.statusText != null) {
@@ -259,9 +246,8 @@ private fun TransactionHistoryCard(
                         item.statusText.equals("Timeout", ignoreCase = true) -> Color(0xFF999999)
                         else -> Color(0xFF999999)
                     }
-                    Text(
+                    PoppinsText(
                         text = item.statusText,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 12.sp,
                         color = statusColor
@@ -270,12 +256,10 @@ private fun TransactionHistoryCard(
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                Text(
+                PoppinsText(
                     text = item.amount,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = InRideColors.Black
+                    fontSize = 16.sp
                 )
             }
 
@@ -286,19 +270,14 @@ private fun TransactionHistoryCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                PoppinsText(
                     text = item.name,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 13.sp,
-                    color = InRideColors.Black,
                     modifier = Modifier.weight(1f),
                     maxLines = 1
                 )
-                Text(
+                PoppinsText(
                     text = item.date,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 13.sp,
                     color = Color(0xFF999999)
                 )
@@ -311,19 +290,15 @@ private fun TransactionHistoryCard(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                PoppinsText(
                     text = item.mobile,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 13.sp,
                     color = Color(0xFF999999),
                     modifier = Modifier.weight(1f),
                     maxLines = 1
                 )
-                Text(
+                PoppinsText(
                     text = item.time,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 13.sp,
                     color = Color(0xFF999999)
                 )
@@ -332,10 +307,8 @@ private fun TransactionHistoryCard(
             // Row 4: Transaction ID
             if (item.transactionId.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
+                PoppinsText(
                     text = "Transaction ID: ${item.transactionId}",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     color = Color(0xFF999999)
                 )
@@ -365,9 +338,8 @@ private fun TransactionHistoryCard(
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            Text(
+                            PoppinsText(
                                 text = stringResource(R.string.accept),
-                                fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 color = Color.White
@@ -392,9 +364,8 @@ private fun TransactionHistoryCard(
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            Text(
+                            PoppinsText(
                                 text = stringResource(R.string.reject),
-                                fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 color = Color.White

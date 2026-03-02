@@ -36,7 +36,7 @@ import com.inride.client.HomeUtil
 import com.inride.client.Models.chatscreen.SupportChatListModel
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.HomeActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.supportchat.ui.SupportChatScreen

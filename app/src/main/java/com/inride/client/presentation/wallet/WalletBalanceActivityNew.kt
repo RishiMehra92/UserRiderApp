@@ -49,9 +49,6 @@ class WalletBalanceActivityNew : ComponentActivity() {
         private const val TAG = "WalletBalanceNew"
     }
 
-    // ─────────────────────────────────────────────────────────
-    // LIFECYCLE
-    // ─────────────────────────────────────────────────────────
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -106,6 +103,8 @@ class WalletBalanceActivityNew : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Hide keyboard when returning from sub-activities (e.g. SendCreditActivityNew)
+
         fetchBalance()
     }
 

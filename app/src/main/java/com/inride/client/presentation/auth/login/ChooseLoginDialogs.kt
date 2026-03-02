@@ -24,7 +24,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 
 sealed class ChooseLoginDialogState {
     object None : ChooseLoginDialogState()
@@ -52,9 +52,8 @@ fun ChooseLoginLocationDialog(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.use_your_location),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     color = InRideColors.Black,
@@ -63,9 +62,8 @@ fun ChooseLoginLocationDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.location_desc),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 14.sp,
                     color = InRideColors.GreyIcon,
@@ -76,9 +74,8 @@ fun ChooseLoginLocationDialog(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 // Settings button
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.settings),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = InRideColors.White,
@@ -94,9 +91,8 @@ fun ChooseLoginLocationDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Cancel button
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.cancel),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = InRideColors.Black,
@@ -132,9 +128,8 @@ fun ChooseLoginTryAgainDialog(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.something_went_wrong),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     color = InRideColors.Black,
@@ -143,9 +138,8 @@ fun ChooseLoginTryAgainDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.unable_to_connect_server),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 14.sp,
                     color = InRideColors.GreyIcon,
@@ -155,9 +149,8 @@ fun ChooseLoginTryAgainDialog(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.try_again),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = InRideColors.White,

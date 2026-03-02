@@ -210,6 +210,8 @@ class BankWithdrawalActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────
 
     private fun performBackPressed() {
+        val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+        imm?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
         finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(R.anim.left_in, R.anim.left_out)

@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -48,7 +47,7 @@ import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -201,12 +200,11 @@ private fun ToolbarRow(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        Text(
+        PoppinsText(
             text = title,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            color = InRideColors.Black
+            fontSize = 18.sp,
+            color = InRideColors.DarkBlue
         )
     }
 }
@@ -259,9 +257,8 @@ private fun TabItem(
             .padding(vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        PoppinsText(
             text = text,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
             color = textColor
@@ -322,12 +319,10 @@ private fun RecentRidesContent(
                     // Month header
                     if (group.monthLabel.isNotEmpty()) {
                         item(key = "header_${group.monthLabel}") {
-                            Text(
+                            PoppinsText(
                                 text = group.monthLabel.uppercase(),
-                                fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
-                                color = InRideColors.Black,
                                 modifier = Modifier.padding(
                                     start = 16.dp,
                                     end = 16.dp,
@@ -418,30 +413,24 @@ private fun RecentRideRow(
             // Middle: date, address, status
             Column(modifier = Modifier.weight(1f)) {
                 // Date
-                Text(
+                PoppinsText(
                     text = ride.dateText,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     color = Color(0xFF999999)
                 )
 
                 // Drop address
-                Text(
+                PoppinsText(
                     text = ride.dropAddress,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
-                    color = InRideColors.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 // Status
-                Text(
+                PoppinsText(
                     text = ride.statusText,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     color = Color(0xFF999999)
                 )
@@ -455,12 +444,10 @@ private fun RecentRideRow(
                 verticalArrangement = Arrangement.Center
             ) {
                 // Amount
-                Text(
+                PoppinsText(
                     text = "${ride.amount} ${ride.currency}",
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = InRideColors.Black
+                    fontSize = 15.sp
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -474,9 +461,8 @@ private fun RecentRideRow(
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.book_again),
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
                         color = Color.White
@@ -572,31 +558,25 @@ private fun ScheduleRideRow(
             Column(modifier = Modifier.weight(1f)) {
                 // Date/time
                 ride.pickupTime?.let { time ->
-                    Text(
+                    PoppinsText(
                         text = time,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 11.sp,
                         color = Color(0xFF999999)
                     )
                 }
 
                 // Pickup address
-                Text(
+                PoppinsText(
                     text = ride.pickupAddress,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
-                    color = InRideColors.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
                 // Status
-                Text(
+                PoppinsText(
                     text = ride.statusText,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 11.sp,
                     color = Color(0xFF999999)
                 )
@@ -644,9 +624,8 @@ private fun ShowMoreRow(onClick: () -> Unit) {
             .padding(vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        PoppinsText(
             text = stringResource(R.string.show_more),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
             color = InRideColors.DarkBlue
@@ -671,9 +650,8 @@ private fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
+        PoppinsText(
             text = message,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 16.sp,
             color = Color(0xFF999999),

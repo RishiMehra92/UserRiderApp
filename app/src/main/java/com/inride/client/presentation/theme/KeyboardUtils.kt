@@ -32,3 +32,38 @@ fun rememberAutoFocusRequester(delayMs: Long = 300L): FocusRequester {
 
     return focusRequester
 }
+
+/**
+ * Simple wrapper around [SoftwareKeyboardController] that hides
+ * the experimental API from call sites.
+ */
+class KeyboardController internal constructor(
+    private val showAction: () -> Unit,
+    private val hideAction: () -> Unit
+) {
+    fun show() = showAction()
+    fun hide() = hideAction()
+}
+
+/**
+ * Returns a [KeyboardController] for showing/hiding the keyboard.
+ *
+ * Usage:
+ * ```
+ * val keyboard = rememberKeyboardController()
+ * Button(onClick = { keyboard?.show() })
+ * ```
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun rememberKeyboardController(): KeyboardController? {
+    val controller = LocalSoftwareKeyboardController.current
+    return remember(controller) {
+        controller?.let {
+            KeyboardController(
+                showAction = { it.show() },
+                hideAction = { it.hide() }
+            )
+        }
+    }
+}

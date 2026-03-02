@@ -29,7 +29,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.settingModel.CityHourlyRate;
-import com.inride.client.activity.HomeActivity;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.activity.OfferYourFareActivity;
 import com.inride.client.common.MyBottomSheetDialog;
 import com.inride.client.common.Preferences;

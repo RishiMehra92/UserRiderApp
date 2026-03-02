@@ -38,7 +38,7 @@ import com.inride.client.LocaleHelper
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
-import com.inride.client.activity.HomeActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.activity.placepicker.Constants
 import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
 import com.inride.client.common.Preferences

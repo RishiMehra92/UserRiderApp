@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.inride.client.HomeUtil
 import com.inride.client.common.Preferences
+import com.inride.client.common.Utils
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
@@ -84,7 +85,10 @@ class SendCreditActivityNew : ComponentActivity() {
             InRideTheme {
                 SendCreditScreen(
                     uiState = uiState,
-                    onBackClick = { finish() },
+                    onBackClick = {
+                        Utils.hideKeyboard(this)
+                        finish()
+                                  },
                     onAmountChange = { newAmount ->
                         val error = if (newAmount.isNotEmpty()) {
                             val value = newAmount.toIntOrNull() ?: 0

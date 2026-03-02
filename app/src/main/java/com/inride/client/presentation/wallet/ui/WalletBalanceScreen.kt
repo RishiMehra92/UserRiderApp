@@ -21,7 +21,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -104,9 +103,8 @@ fun WalletBalanceScreen(
                         .padding(horizontal = 20.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.see_transactions),
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 16.sp,
                         color = InRideColors.DarkBlue,
@@ -258,12 +256,11 @@ private fun ToolbarRow(title: String, onBackClick: () -> Unit) {
             )
         }
 
-        Text(
+        PoppinsText(
             text = title,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = InRideColors.Black,
+            color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 8.dp)
         )
     }
@@ -288,31 +285,24 @@ private fun WalletBalanceCard(balance: String, currency: String) {
                 start = 10.dp, end = 10.dp, top = 10.dp, bottom = 10.dp
             )
         ) {
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.wallet_balance),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 18.sp,
-                color = InRideColors.Black
+                fontSize = 18.sp
             )
 
             Spacer(modifier = Modifier.height(5.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                PoppinsText(
                     text = balance,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
-                    color = InRideColors.Black
+                    fontSize = 22.sp
                 )
                 Spacer(modifier = Modifier.width(5.dp))
-                Text(
+                PoppinsText(
                     text = currency,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                    color = InRideColors.Black
+                    fontSize = 24.sp
                 )
             }
         }
@@ -341,12 +331,9 @@ private fun MenuRow(
 
         Spacer(modifier = Modifier.width(10.dp))
 
-        Text(
+        PoppinsText(
             text = label,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 18.sp,
-            color = InRideColors.Black,
+          //  fontSize = 18.sp,
             maxLines = 1,
             modifier = Modifier.weight(1f)
         )
@@ -384,12 +371,9 @@ private fun CashPaymentRow(
 
         Spacer(modifier = Modifier.width(10.dp))
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.cash_payment),
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 18.sp,
-            color = InRideColors.Black,
+          //  fontSize = 18.sp,
             maxLines = 1,
             modifier = Modifier.weight(1f)
         )
@@ -431,14 +415,12 @@ private fun WalletPaymentRow(
 
             Spacer(modifier = Modifier.width(10.dp))
 
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.wallet_payment),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 18.sp,
-                color = InRideColors.Black,
-                maxLines = 1,
+//                fontSize = 18.sp,
+//                maxLines = 1,
                 modifier = Modifier.weight(1f)
+
             )
 
             Switch(
@@ -460,12 +442,10 @@ private fun WalletPaymentRow(
 
 @Composable
 private fun SectionHeader(text: String) {
-    Text(
+    PoppinsText(
         text = text,
-        fontFamily = PoppinsFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 18.sp,
-        color = InRideColors.Black,
+        fontSize = 14.sp,
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp)
     )
 }

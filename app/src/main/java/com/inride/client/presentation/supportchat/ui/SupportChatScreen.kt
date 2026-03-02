@@ -29,7 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +54,7 @@ import com.inride.client.Models.chatscreen.SupportChatListModel
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -178,7 +178,7 @@ private fun ChatTopBar(
 
         // Profile icon
         Image(
-            painter = painterResource(R.drawable.logo_round),
+            painter = painterResource(R.drawable.chat),
             contentDescription = "InRide",
             modifier = Modifier
                 .size(40.dp)
@@ -188,19 +188,15 @@ private fun ChatTopBar(
         Spacer(modifier = Modifier.width(10.dp))
 
         Column {
-            Text(
+            PoppinsText(
                 text = title,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
-                color = InRideColors.Black,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
+            PoppinsText(
                 text = "Last active",
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 11.sp,
                 color = InRideColors.GreyText
             )
@@ -267,18 +263,14 @@ private fun TextBubble(
             .padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalAlignment = if (isSent) Alignment.End else Alignment.Start
     ) {
-        Text(
+        PoppinsText(
             text = message.message.orEmpty(),
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 14.sp,
             color = textColor
         )
         if (!message.createdAt.isNullOrEmpty()) {
-            Text(
+            PoppinsText(
                 text = formatChatTime(message.createdAt),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 10.sp,
                 color = timeColor,
                 modifier = Modifier.padding(top = 2.dp)
@@ -324,10 +316,8 @@ private fun ImageBubble(
             contentScale = ContentScale.Crop
         )
         if (!message.createdAt.isNullOrEmpty()) {
-            Text(
+            PoppinsText(
                 text = formatChatTime(message.createdAt),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 10.sp,
                 color = timeColor,
                 modifier = Modifier.padding(top = 4.dp, end = 4.dp)
@@ -379,18 +369,15 @@ private fun AudioBubble(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Column {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.voice_message_sent),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
                     color = textColor
                 )
                 if (durationText.isNotEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = durationText,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 11.sp,
                         color = timeColor
                     )
@@ -398,10 +385,8 @@ private fun AudioBubble(
             }
         }
         if (!message.createdAt.isNullOrEmpty()) {
-            Text(
+            PoppinsText(
                 text = formatChatTime(message.createdAt),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 10.sp,
                 color = timeColor,
                 modifier = Modifier.padding(top = 2.dp)
@@ -471,10 +456,8 @@ private fun ChatInputBar(
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
                 if (messageText.isEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.type_your_message_here),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 14.sp,
                         color = InRideColors.GreyText
                     )
@@ -571,12 +554,10 @@ private fun RecordingPanel(
         Spacer(modifier = Modifier.width(8.dp))
 
         // Timer
-        Text(
+        PoppinsText(
             text = recordingTime,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
-            color = InRideColors.Black
+            fontSize = 14.sp
         )
 
         Spacer(modifier = Modifier.weight(1f))

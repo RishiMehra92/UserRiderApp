@@ -37,9 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.noRippleClickable
+import com.inride.client.presentation.theme.rememberAutoFocusRequester
+import androidx.compose.ui.focus.focusRequester
 
 /**
  * UI state for the Verify Email screen.
@@ -58,6 +61,7 @@ data class VerifyEmailUiState(
     val showNewEmailSentToast: Boolean = false
 )
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun VerifyEmailScreen(
     uiState: VerifyEmailUiState,
@@ -67,6 +71,7 @@ fun VerifyEmailScreen(
     onVerifyClick: () -> Unit,
     onSendAgainClick: () -> Unit
 ) {
+    val focusRequester = rememberAutoFocusRequester()
     val borderColor = if (uiState.isError) InRideColors.Red else Color(0xFFE0E0E0)
     val editprofileColor = Color(0xFF8C8C8C)
     val greenNew = Color(0xFF32BB78)
@@ -96,9 +101,8 @@ fun VerifyEmailScreen(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.your_email),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
                     color = InRideColors.Black
@@ -126,11 +130,8 @@ fun VerifyEmailScreen(
                 ) {
                     Box(modifier = Modifier.weight(1f)) {
                         if (uiState.email.isEmpty()) {
-                            Text(
+                            PoppinsText(
                                 text = stringResource(R.string.enter_your_email),
-                                fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 14.sp,
                                 color = InRideColors.GreyIcon
                             )
                         }
@@ -146,7 +147,9 @@ fun VerifyEmailScreen(
                             ),
                             cursorBrush = SolidColor(InRideColors.Black),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(focusRequester)
                         )
                     }
 
@@ -178,9 +181,8 @@ fun VerifyEmailScreen(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.email_verified),
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 12.sp,
                             color = InRideColors.Black
@@ -191,11 +193,8 @@ fun VerifyEmailScreen(
                 // Message text ("We will send...", error, success)
                 if (uiState.showMessage) {
                     Spacer(modifier = Modifier.height(15.dp))
-                    Text(
+                    PoppinsText(
                         text = uiState.messageText,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp,
                         color = editprofileColor
                     )
                 }
@@ -203,11 +202,8 @@ fun VerifyEmailScreen(
                 // "Didn't receive email?"
                 if (uiState.showDidntReceive) {
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(
+                    PoppinsText(
                         text = "Didn't receive email?",
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp,
                         color = editprofileColor
                     )
                 }
@@ -215,11 +211,8 @@ fun VerifyEmailScreen(
                 // "Send again" link
                 if (uiState.showSendAgain) {
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text(
+                    PoppinsText(
                         text = "Send again",
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp,
                         color = greenNew,
                         modifier = Modifier
                             .clickable { onSendAgainClick() }
@@ -272,10 +265,8 @@ fun VerifyEmailScreen(
                     .background(Color(0xFF2F313E)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                PoppinsText(
                     text = "A new email sent",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 18.sp,
                     color = Color.White,
                     maxLines = 1

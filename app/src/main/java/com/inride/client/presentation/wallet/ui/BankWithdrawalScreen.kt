@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -50,6 +49,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -119,12 +119,10 @@ fun BankWithdrawalScreen(
             Spacer(modifier = Modifier.height(25.dp))
 
             // "Select Bank" label
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.select_bank),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
-                color = InRideColors.Black
+                fontSize = 16.sp
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -147,12 +145,10 @@ fun BankWithdrawalScreen(
             Spacer(modifier = Modifier.height(25.dp))
 
             // "Enter IBAN Number" label
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.enter_iban_number),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
-                color = InRideColors.Black
+                fontSize = 16.sp
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -168,10 +164,8 @@ fun BankWithdrawalScreen(
             // Error message
             if (uiState.errorMessage.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(
+                PoppinsText(
                     text = uiState.errorMessage,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 13.sp,
                     color = InRideColors.Red
                 )
@@ -220,12 +214,11 @@ private fun BankWithdrawalToolbar(onBackClick: () -> Unit) {
             )
         }
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.withdrawl),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = InRideColors.Black,
+            color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 4.dp)
         )
     }
@@ -260,10 +253,8 @@ private fun BankDropdown(
                 .padding(horizontal = 15.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            PoppinsText(
                 text = selectedBank?.name ?: stringResource(R.string.account_name),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 15.sp,
                 color = if (selectedBank != null) InRideColors.Black else Color(0xFFAAAAAA),
                 modifier = Modifier.weight(1f)
@@ -305,10 +296,8 @@ private fun BankDropdown(
                         )
                     }
                 } else if (bankList.isEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = "No banks available",
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 14.sp,
                         color = Color(0xFF888888),
                         modifier = Modifier.padding(15.dp)
@@ -321,9 +310,8 @@ private fun BankDropdown(
                                 .clickable { onSelect(bank) }
                                 .padding(horizontal = 15.dp, vertical = 14.dp)
                         ) {
-                            Text(
+                            PoppinsText(
                                 text = bank.name,
-                                fontFamily = PoppinsFamily,
                                 fontWeight = if (selectedBank?.id == bank.id) FontWeight.SemiBold else FontWeight.Normal,
                                 fontSize = 15.sp,
                                 color = if (selectedBank?.id == bank.id) InRideColors.DarkBlue else InRideColors.Black
@@ -371,12 +359,10 @@ private fun IbanInputField(
         verticalAlignment = Alignment.CenterVertically
     ) {
         // "SA" prefix
-        Text(
+        PoppinsText(
             text = "SA",
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
-            color = InRideColors.Black
+            fontSize = 15.sp
         )
 
         Spacer(modifier = Modifier.width(4.dp))
@@ -397,10 +383,8 @@ private fun IbanInputField(
             contentAlignment = Alignment.CenterStart
         ) {
             if (ibanNumber.isEmpty()) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.ibannumber),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 15.sp,
                     color = Color(0xFFAAAAAA)
                 )

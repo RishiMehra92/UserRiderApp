@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -38,8 +41,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
+import com.inride.client.presentation.theme.rememberKeyboardController
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
@@ -55,6 +59,7 @@ data class OTPConfirmUiState(
     val isCallMeEnabled: Boolean = false
 )
 
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun OTPConfirmScreen(
     uiState: OTPConfirmUiState,
@@ -64,11 +69,13 @@ fun OTPConfirmScreen(
     onResendClick: () -> Unit
 ) {
     val focusRequester = rememberAutoFocusRequester()
+    val keyboardController = rememberKeyboardController()
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(InRideColors.White)
+            .navigationBarsPadding()
             .imePadding()
     ) {
         // ── Toolbar ──────────────────────────────────────────
@@ -77,20 +84,19 @@ fun OTPConfirmScreen(
             onBackClick = onBackClick
         )
 
-        // ── Content ──────────────────────────────────────────
+        // ── Scrollable Content ───────────────────────────────
         Column(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
         ) {
             Spacer(modifier = Modifier.height(18.dp))
 
             // "A code was sent to"
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.a_code_was_sent_to),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 16.sp,
                 color = InRideColors.Black
             )
@@ -98,9 +104,8 @@ fun OTPConfirmScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             // Phone number
-            Text(
+            PoppinsText(
                 text = uiState.phoneDisplay,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 16.sp,
                 color = InRideColors.GreyIcon
@@ -109,11 +114,10 @@ fun OTPConfirmScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             // "Edit Phone Number"
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.edit_phone_number),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
                 color = InRideColors.DarkBlue,
                 modifier = Modifier.clickable { onEditPhoneClick() }
             )
@@ -125,17 +129,18 @@ fun OTPConfirmScreen(
                 otpDigits = uiState.otpDigits,
                 isError = uiState.isError,
                 onOtpChange = onOtpChange,
-                focusRequester = focusRequester
+                focusRequester = focusRequester,
+                onBoxClick = {
+                    focusRequester.requestFocus()
+                    keyboardController?.show()
+                }
             )
 
             // Error text
             if (uiState.isError && uiState.errorMessage.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(
+                PoppinsText(
                     text = uiState.errorMessage,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 14.sp,
                     color = InRideColors.Red
                 )
             }
@@ -161,10 +166,8 @@ fun OTPConfirmScreen(
                 .padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            PoppinsText(
                 text = uiState.resendText,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 16.sp,
                 color = if (uiState.isResendEnabled) InRideColors.DarkBlue else InRideColors.GreyIcon,
                 modifier = Modifier.clickable(enabled = uiState.isResendEnabled) {
@@ -206,9 +209,8 @@ private fun OTPToolbar(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        Text(
+        PoppinsText(
             text = title,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
             color = InRideColors.DarkBlue
@@ -222,7 +224,8 @@ private fun OTPInputField(
     otpDigits: String,
     isError: Boolean,
     onOtpChange: (String) -> Unit,
-    focusRequester: FocusRequester
+    focusRequester: FocusRequester,
+    onBoxClick: () -> Unit = {}
 ) {
     // Hidden BasicTextField that captures all keyboard input
     Box {
@@ -267,12 +270,11 @@ private fun OTPInputField(
                             shape = RoundedCornerShape(12.dp)
                         )
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable { focusRequester.requestFocus() },
+                        .clickable { onBoxClick() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    PoppinsText(
                         text = digit,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 24.sp,
                         color = InRideColors.Black,

@@ -40,8 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
@@ -149,9 +150,8 @@ private fun SignupToolbar(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        Text(
+        PoppinsText(
             text = title,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
             color = InRideColors.DarkBlue
@@ -180,11 +180,8 @@ private fun NameInputField(
     ) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (name.isEmpty()) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.fullname),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 14.sp,
                     color = InRideColors.GreyIcon
                 )
             }
@@ -249,11 +246,8 @@ private fun GenderDropdown(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            PoppinsText(
                 text = displayText,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 14.sp,
                 color = textColor,
                 modifier = Modifier.weight(1f)
             )
@@ -277,11 +271,8 @@ private fun GenderDropdown(
                 if (index > 0) { // Skip "Select Gender" placeholder
                     DropdownMenuItem(
                         text = {
-                            Text(
+                            PoppinsText(
                                 text = gender,
-                                fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 14.sp,
                                 color = InRideColors.Black
                             )
                         },

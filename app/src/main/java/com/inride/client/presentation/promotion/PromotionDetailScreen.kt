@@ -36,7 +36,7 @@ import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 /**
@@ -92,12 +92,11 @@ fun PromotionDetailScreen(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                Text(
+                PoppinsText(
                     text = uiState.toolbarTitle,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = InRideColors.Black
+                    color = InRideColors.DarkBlue
                 )
             }
 
@@ -133,9 +132,8 @@ fun PromotionDetailScreen(
 
                 // Title
                 if (uiState.title.isNotEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = uiState.title,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp,
                         color = uiState.fontColor,
@@ -149,10 +147,8 @@ fun PromotionDetailScreen(
 
                 // Description
                 if (uiState.description.isNotEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = uiState.description,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 16.sp,
                         color = uiState.fontColor,
                         textAlign = TextAlign.Center,
@@ -177,10 +173,8 @@ fun PromotionDetailScreen(
                         .padding(horizontal = 15.dp, vertical = 5.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.copied),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 18.sp,
                         color = Color.White,
                         maxLines = 1
@@ -200,18 +194,15 @@ fun PromotionDetailScreen(
                     .padding(15.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.tap_to_copy_code),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     color = InRideColors.Black,
                     textAlign = TextAlign.Center
                 )
                 if (uiState.couponCode.isNotEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = uiState.couponCode,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
                         color = InRideColors.Black,

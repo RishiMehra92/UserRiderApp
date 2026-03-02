@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,7 +31,7 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -124,12 +123,9 @@ private fun PaymentResultContent(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Status text
-            Text(
+            PoppinsText(
                 text = statusText,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 20.sp,
-                color = InRideColors.Black,
                 textAlign = TextAlign.Center
             )
 
@@ -145,12 +141,9 @@ private fun PaymentResultContent(
             Spacer(modifier = Modifier.height(15.dp))
 
             // Payment message
-            Text(
+            PoppinsText(
                 text = paymentMessage,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 20.sp,
-                color = InRideColors.Black,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 5.dp)
             )

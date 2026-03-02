@@ -8,67 +8,103 @@
     android:layoutDirection="locale"
     android:clickable="true"
     android:id="@+id/profile_headerView"
-    android:paddingTop="@dimen/_10sdp"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     >
 
     <LinearLayout
+        android:id="@+id/ll_profile_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="@dimen/_15sdp"
+        android:orientation="vertical"
+        android:layout_marginTop="@dimen/_5sdp"
         android:paddingStart="@dimen/_20sdp"
+        android:paddingEnd="@dimen/_20sdp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        android:paddingBottom="@dimen/_15sdp"
+        android:paddingBottom="@dimen/_10sdp"
         >
 
-        <com.makeramen.roundedimageview.RoundedImageView
-            android:id="@+id/nav_imageProfile"
-            android:layout_width="@dimen/_45sdp"
-            android:layout_height="@dimen/_45sdp"
-            android:src="@drawable/nav_profile_img"
-            android:scaleType="centerCrop"
-            app:riv_oval="true"/>
-
+        <!-- Profile image + name + edit profile -->
         <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.makeramen.roundedimageview.RoundedImageView
+                android:id="@+id/nav_imageProfile"
+                android:layout_width="@dimen/_45sdp"
+                android:layout_height="@dimen/_45sdp"
+                android:src="@drawable/nav_profile_img"
+                android:scaleType="centerCrop"
+                android:layout_gravity="center_vertical"
+                app:riv_oval="true"/>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:layout_marginStart="@dimen/_10sdp">
+
+                <TextView
+                    android:layoutDirection="locale"
+                    android:id="@+id/txt_TextUserName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="User Name"
+                    android:textColor="@color/txt_color"
+                    android:fontFamily="@font/poppins_bold"
+                    android:textSize="@dimen/_14sdp"/>
+
+                <TextView
+                    android:layoutDirection="locale"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/edit_profile"
+                    android:textSize="@dimen/_10sdp"
+                    android:layout_marginTop="@dimen/_1sdp"
+                    android:fontFamily="@font/poppins_medium"
+                    android:textColor="@color/txt_color"/>
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Rating row at bottom of profile header -->
+        <LinearLayout
+            android:id="@+id/ll_rating_container"
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:orientation="vertical"
-            android:layout_marginStart="@dimen/_10sdp">
+            android:layout_marginTop="@dimen/_5sdp">
+
+            <ImageView
+                android:layout_width="@dimen/_12sdp"
+                android:layout_height="@dimen/_12sdp"
+                android:src="@drawable/baseline_star_24"
+                app:tint="@color/dark_blue"
+                android:contentDescription="@string/app_name"/>
 
             <TextView
-        android:layoutDirection="locale"
-                android:id="@+id/txt_TextUserName"
+                android:id="@+id/txt_user_rating"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="User Name"
+                android:layout_marginStart="@dimen/_3sdp"
+                android:text="0.0"
                 android:textColor="@color/txt_color"
-                android:fontFamily="@font/poppins_bold"
-                android:textSize="@dimen/_16sdp"/>
-
-            <TextView
-        android:layoutDirection="locale"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/edit_profile"
-                android:textSize="@dimen/_12sdp"
-                android:layout_marginTop="@dimen/_3sdp"
                 android:fontFamily="@font/poppins_medium"
-                android:textColor="@color/txt_color"/>
+                android:textSize="@dimen/_11sdp"/>
+
         </LinearLayout>
 
     </LinearLayout>
-
 
     <View
         android:layout_width="match_parent"
         android:layout_height="@dimen/_7sdp"
         android:background="@color/greyviewwhere"
+        app:layout_constraintTop_toBottomOf="@id/ll_profile_content"
         app:layout_constraintBottom_toBottomOf="parent"
-        >
+        />
 
-    </View>
 </androidx.constraintlayout.widget.ConstraintLayout>

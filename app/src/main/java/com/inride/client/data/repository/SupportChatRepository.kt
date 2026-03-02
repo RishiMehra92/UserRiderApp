@@ -22,7 +22,10 @@ class SupportChatRepository @Inject constructor(
     suspend fun generateSupportTicket(params: Map<String, String>): BaseResult<SettleUserDebt> =
         execute { apiServiceNew.generateSupportTicket(params) }
 
-    suspend fun getRideChat(url: String, params: Map<String, String>): BaseResult<SupportHistoryModel> =
+    suspend fun getRideChat(
+        url: String,
+        params: Map<String, String>
+    ): BaseResult<SupportHistoryModel> =
         execute { apiServiceNew.getRideChat(url, params) }
 
     suspend fun uploadVoiceNote(

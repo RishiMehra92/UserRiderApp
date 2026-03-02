@@ -12,7 +12,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.inride.client.activity.HomeActivity;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.common.Preferences;
 import com.squareup.picasso.Picasso;
 

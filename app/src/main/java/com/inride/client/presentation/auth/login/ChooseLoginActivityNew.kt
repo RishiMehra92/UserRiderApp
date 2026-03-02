@@ -303,8 +303,14 @@ class ChooseLoginActivityNew : ComponentActivity() {
     // -----------------------------------------------------------
 
     private fun callDynamicImage() {
+        // ── Load cached banners instantly ──────────────────────────
+        loadCachedBanners()
+
         if (!MyApplication.getInstance().isOnline) {
-            bannerState = BannerState.Fallback
+            // Already showing cached banners (or Fallback if no cache)
+            if (bannerState is BannerState.Loading) {
+                bannerState = BannerState.Fallback
+            }
             return
         }
 
@@ -314,8 +320,52 @@ class ChooseLoginActivityNew : ComponentActivity() {
             val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
             viewModel.fetchOperatorSettings(lang, lat, lng)
         } catch (e: Exception) {
-            bannerState = BannerState.Fallback
+            if (bannerState is BannerState.Loading) {
+                bannerState = BannerState.Fallback
+            }
             e.printStackTrace()
+        }
+    }
+
+    /**
+     * Loads cached banner URLs from SharedPreferences and displays them
+     * immediately so the user doesn't wait for the server response.
+     */
+    private fun loadCachedBanners() {
+        try {
+            val cachedJson = Preferences.get(this, PREF_CACHED_BANNER_URLS)
+            if (!cachedJson.isNullOrEmpty()) {
+                val type = object : TypeToken<List<String>>() {}.type
+                val cachedUrls: List<String> = Gson().fromJson(cachedJson, type)
+                if (cachedUrls.isNotEmpty()) {
+                    bannerState = BannerState.Banners(cachedUrls)
+                    Log.d(TAG, "Loaded ${cachedUrls.size} cached banners")
+                }
+            }
+
+            // Also restore operator label/comment from cache
+            val cachedLabel = Preferences.get(this, PREF_CACHED_OPERATOR_LABEL)
+            val cachedComment = Preferences.get(this, PREF_CACHED_OPERATOR_COMMENT)
+            if (!cachedLabel.isNullOrEmpty()) operatorLabel = cachedLabel
+            if (!cachedComment.isNullOrEmpty()) operatorComment = cachedComment
+        } catch (e: Exception) {
+            Log.e(TAG, "loadCachedBanners error: ${e.message}")
+        }
+    }
+
+    /**
+     * Saves banner URLs and operator data to SharedPreferences for instant
+     * loading on next app launch.
+     */
+    private fun saveBannersToCache(urls: List<String>) {
+        try {
+            val json = Gson().toJson(urls)
+            Preferences.save(this, PREF_CACHED_BANNER_URLS, json)
+            Preferences.save(this, PREF_CACHED_OPERATOR_LABEL, operatorLabel)
+            Preferences.save(this, PREF_CACHED_OPERATOR_COMMENT, operatorComment)
+            Log.d(TAG, "Saved ${urls.size} banners to cache")
+        } catch (e: Exception) {
+            Log.e(TAG, "saveBannersToCache error: ${e.message}")
         }
     }
 
@@ -398,7 +448,17 @@ class ChooseLoginActivityNew : ComponentActivity() {
                 return
             }
 
-            bannerState = BannerState.Banners(urls)
+            // Only update UI if server data differs from cached data
+            val currentBanners = (bannerState as? BannerState.Banners)?.urls.orEmpty()
+            if (urls != currentBanners) {
+                bannerState = BannerState.Banners(urls)
+                Log.d(TAG, "Banners updated from server (${urls.size} banners)")
+            } else {
+                Log.d(TAG, "Banners unchanged, using cached version")
+            }
+
+            // Always save latest to cache
+            saveBannersToCache(urls)
         } catch (e: Exception) {
             Log.e(TAG, "setupBanners error", e)
             bannerState = BannerState.Fallback
@@ -461,6 +521,11 @@ class ChooseLoginActivityNew : ComponentActivity() {
     }
 
     private fun showDefaultImageWithRetry() {
+        // If cached banners are already showing, skip the error dialog
+        if (bannerState is BannerState.Banners) {
+            Log.d(TAG, "API failed but cached banners are displayed, skipping error dialog")
+            return
+        }
         bannerState = BannerState.Fallback
         somethingWentWrongDialog()
     }
@@ -477,5 +542,10 @@ class ChooseLoginActivityNew : ComponentActivity() {
         /** Preference keys for Google sign-in data (used by SignupName/SignupEmail to pre-fill) */
         const val PREF_GOOGLE_NAME = "google_signup_name"
         const val PREF_GOOGLE_EMAIL = "google_signup_email"
+
+        /** Preference keys for banner caching */
+        private const val PREF_CACHED_BANNER_URLS = "cached_banner_urls"
+        private const val PREF_CACHED_OPERATOR_LABEL = "cached_operator_label"
+        private const val PREF_CACHED_OPERATOR_COMMENT = "cached_operator_comment"
     }
 }

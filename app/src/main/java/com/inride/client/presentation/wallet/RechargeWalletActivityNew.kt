@@ -15,6 +15,7 @@ import com.inride.client.HomeUtil
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.common.Preferences
+import com.inride.client.common.Utils
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
@@ -225,6 +226,7 @@ class RechargeWalletActivityNew : ComponentActivity() {
     }
 
     private fun performBackPressed() {
+        Utils.hideKeyboard(this)
         finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(R.anim.left_in, R.anim.left_out)

@@ -2,31 +2,11 @@ package com.inride.client.activity;
 
 import static android.Manifest.permission.ACCESS_COARSE_LOCATION;
 import static android.Manifest.permission.ACCESS_FINE_LOCATION;
-
 import static com.inride.client.Utils.Utils.decodePoly;
 import static com.inride.client.Utils.Utils.extractLatLngFromSelfServer;
 import static com.inride.client.Utils.Utils.makeURL;
 import static com.inride.client.Utils.Utils.makeURLForSelf;
 import static com.inride.client.fcm.NotificationConstant.KEY_FLAG;
-import static java.lang.Math.abs;
-
-import androidx.annotation.Nullable;
-import androidx.annotation.RequiresPermission;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
-
-import androidx.annotation.NonNull;
-import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.core.app.ActivityCompat;
-import androidx.core.app.NotificationCompat;
-import androidx.core.content.ContextCompat;
-import androidx.core.content.res.ResourcesCompat;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.fragment.app.FragmentStatePagerAdapter;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.viewpager2.widget.ViewPager2;
-
 
 import android.Manifest;
 import android.animation.Animator;
@@ -91,6 +71,21 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.RequiresPermission;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.FragmentStatePagerAdapter;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.facebook.shimmer.Shimmer;
@@ -152,19 +147,19 @@ import com.inride.client.Models.regionfare.RegionFareModel;
 import com.inride.client.Models.searchSelf.SelfServerSearchModel;
 import com.inride.client.Models.settingModel.CityHourlyRate;
 import com.inride.client.Models.settingModel.Data;
+import com.inride.client.Models.settingModel.RegionImage;
 import com.inride.client.Models.settingModel.SettingResponse;
 import com.inride.client.Models.settingModel.SideMenu;
 import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.PromoSetting;
 import com.inride.client.Models.verifyOTP.ReverseApiPriority;
 import com.inride.client.NewSchedule.ScheduleNewModel;
- import com.inride.client.R;
- import com.inride.client.Utils.ASSL;
+import com.inride.client.R;
+import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.AppKillService;
+import com.inride.client.Utils.DateOperations;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
-  import com.inride.client.Models.settingModel.RegionImage;
-import com.inride.client.Utils.DateOperations;
 import com.inride.client.adapters.GoogleMapAutocompleteAdapter;
 import com.inride.client.adapters.MenuListAdapter;
 import com.inride.client.adapters.SelfSearchAutocompleteAdapter;
@@ -178,6 +173,7 @@ import com.inride.client.common.TouchableMapFragment;
 import com.inride.client.common.Utils;
 import com.inride.client.common.WhereToKeyboardMode;
 import com.inride.client.common.ZoomIcon;
+import com.inride.client.databinding.ActivityHomeBinding;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.location.IBaseLocationListener;
@@ -225,8 +221,9 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
+public class HomeActivityNew extends BaseActivity implements OnMapReadyCallback,
         DrawerLayout.DrawerListener, IBaseLocationListener, GoogleMap.OnMarkerClickListener {
+    private ActivityHomeBinding binding;
     ShimmerFrameLayout shimmer_view_home;
     protected LocationManager locationManager;
     private ArrayList permissionsToRequest;
@@ -341,9 +338,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
     TextView tvNoRegionTitle;
     VehiclesRegionAdapter vehiclesRegionAdapter;
     VehiclesSecondRegionAdapter vehiclesSecondRegionAdapter;
-    private ArrayList<com.inride.client.Models.regionfare.Region> Oldregions = new ArrayList<>();
-    private ArrayList<com.inride.client.Models.regionfare.Region> regions = new ArrayList<>();
-    private ArrayList<com.inride.client.Models.regionfare.Region> Secondregions = new ArrayList<>();
+    private ArrayList<Region> Oldregions = new ArrayList<>();
+    private ArrayList<Region> regions = new ArrayList<>();
+    private ArrayList<Region> Secondregions = new ArrayList<>();
 
 
     private ArrayList<CityHourlyRate> regionHourlyRate = new ArrayList<>();
@@ -376,9 +373,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
     BottomSheetDialog SchedulebottomSheetDialog;
-    ;
     BottomSheetDialog ConfirmSchedulebottomSheetDialog;
-    ;
     Dialog dialogSchedule;
     ImageView imgDimmer;
     ShimmerFrameLayout shimmerLayout;
@@ -459,7 +454,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         getWindow().setNavigationBarColor(Color.WHITE);
 
 
-        setContentView(R.layout.activity_home);
+        binding = ActivityHomeBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
 
         StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
 
@@ -519,12 +515,12 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         }
         fusedLocationClient.requestLocationUpdates(mLocationRequest, mLocationCallback, null);
 
-        tabLayout = (TabLayout) findViewById(R.id.tabs);
-        tabsInside = (TabLayout) findViewById(R.id.tabsInside);
-        viewPager = (ViewPager2) findViewById(R.id.viewPager);
-        viewPagerInside = (ViewPager2) findViewById(R.id.viewPagerInside);
-        linearRecentView = findViewById(R.id.linearRecentView);
-        llTabs = findViewById(R.id.llTabs);
+        tabLayout = binding.includeHomeInitial.tabs;
+        tabsInside = binding.includeHomeInitial.tabsInside;
+        viewPager = binding.includeHomeInitial.viewPager;
+        viewPagerInside = binding.includeHomeInitial.viewPagerInside;
+        linearRecentView = binding.includeHomeInitial.linearRecentView;
+        llTabs = binding.includeHomeInitial.llTabs;
 
         tabLayout.setOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
@@ -678,8 +674,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 .findFragmentById(R.id.googleMap);
         mapFragment.getMapAsync(this);
 
-        imgCurrentLocation = findViewById(R.id.imgCurrentLocation);
-        google_logo = findViewById(R.id.google_logo);
+        imgCurrentLocation = binding.includeMapIcon.imgCurrentLocation;
+        google_logo = binding.includeMapIcon.googleLogo;
 
         RelativeLayout.LayoutParams defaultParamsCurrent =
                 (RelativeLayout.LayoutParams) imgCurrentLocation.getLayoutParams();
@@ -692,9 +688,9 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         bottomGoogleLogo = defaultParamsGoogle.bottomMargin;
 
 
-        drawerLayout = findViewById(R.id.drawerLayout);
-        menuImgView = findViewById(R.id.menuImgView);
-        firework_new = findViewById(R.id.firework_new);
+        drawerLayout = binding.drawerLayout;
+        menuImgView = binding.menuImgView;
+        firework_new = binding.includeFindDriver.fireworkNew;
         menuImgView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -702,7 +698,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-        menuImgViewForNoInternet = findViewById(R.id.menuImgViewForNoInternet);
+        menuImgViewForNoInternet = binding.menuImgViewForNoInternet;
         menuImgViewForNoInternet.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -710,7 +706,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
         drawerLayout.setDrawerListener(this);
-        NavigationView navigationView = findViewById(R.id.navigationView);
+        NavigationView navigationView = binding.navigationView;
         navigationView.setItemIconTintList(null);
 
         float offset = .15f * getResources().getDisplayMetrics().widthPixels;
@@ -721,116 +717,116 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         navigationMenu = navigationView.getMenu();
         //final MenuItem navigationFirstMenuItem = navigationMenu.getItem(0);
 
-        RIUserImage = findViewById(R.id.nav_imageProfile);
-        rr_becomeDriverView = findViewById(R.id.rr_becomeDriverView);
-        ConstraintLayout profile_headerView = findViewById(R.id.profile_headerView);
-        txt_TextUserName = findViewById(R.id.txt_TextUserName);
+        RIUserImage = binding.includeNavHeader.navImageProfile;
+        rr_becomeDriverView = binding.rrBecomeDriverView;
+        ConstraintLayout profile_headerView = binding.includeNavHeader.profileHeaderView;
+        txt_TextUserName = binding.includeNavHeader.txtTextUserName;
 
         txt_TextUserName.setText("Guest");
 
         mapTouchFragment = (TouchableMapFragment) getSupportFragmentManager().findFragmentById(R.id.googleMap);
 
-        textViewTitleWhere = findViewById(R.id.textViewTitleWhere);
-        relSourceWhereTo = findViewById(R.id.relSourceWhereTo);
-        imgSetOnMapSource = findViewById(R.id.imgSetOnMapSource);
-        imageViewSearchInital = findViewById(R.id.imageViewSearchInital);
-        imageViewSearchGPSIcon = findViewById(R.id.imageViewSearchGPSIcon);
-        imgSetOnMapDestination = findViewById(R.id.imgSetOnMapDestination);
-        imgCloseSource = findViewById(R.id.imgCloseSource);
-        imgCloseDestination = findViewById(R.id.imgCloseDestination);
-        imageViewBackSearch = findViewById(R.id.imageViewBackSearch);
-        editTextSearchDestInitial = findViewById(R.id.editTextSearchDestInitial);
-        editTextSearchInitial = findViewById(R.id.editTextSearchInitial);
-        llWhereTo = findViewById(R.id.llWhereTo);
-        vvLineinitial12 = findViewById(R.id.vvLineinitial12);
-        txt_main_heading = findViewById(R.id.txt_main_heading);
-        textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate);
-        RR_Loader = findViewById(R.id.RR_Loader);
-        tvEnterCode = findViewById(R.id.tvEnterCode);
-        textViewPaymentModeValueConfirm = findViewById(R.id.textViewPaymentModeValueConfirm);
+        textViewTitleWhere = binding.includeHomeInitial.textViewTitleWhere;
+        relSourceWhereTo = binding.includeHomeInitial.relSourceWhereTo;
+        imgSetOnMapSource = binding.includeHomeInitial.imgSetOnMapSource;
+        imageViewSearchInital = binding.includeHomeInitial.imageViewSearchInital;
+        imageViewSearchGPSIcon = binding.includeHomeInitial.imageViewSearchGPSIcon;
+        imgSetOnMapDestination = binding.includeHomeInitial.imgSetOnMapDestination;
+        imgCloseSource = binding.includeHomeInitial.imgCloseSource;
+        imgCloseDestination = binding.includeHomeInitial.imgCloseDestination;
+        imageViewBackSearch = binding.includeHomeInitial.imageViewBackSearch;
+        editTextSearchDestInitial = binding.includeHomeInitial.editTextSearchDestInitial;
+        editTextSearchInitial = binding.includeHomeInitial.editTextSearchInitial;
+        llWhereTo = binding.includeHomeInitial.llWhereTo;
+        vvLineinitial12 = binding.includeHomeInitial.vvLineinitial12;
+        txt_main_heading = binding.txtMainHeading;
+        textScheduleTimeDate = binding.includeHomeInitial.textScheduleTimeDate;
+        RR_Loader = binding.includeFindDriver.RRLoader;
+        tvEnterCode = binding.includeFindDriver.tvEnterCode;
+        textViewPaymentModeValueConfirm = binding.includeFindDriver.textViewPaymentModeValueConfirm;
 
-        btnApplyPromoCodeTop = findViewById(R.id.btnApplyPromoCodeTop);
-        tvCouponCodeDesc = findViewById(R.id.tvCouponCodeDesc);
-        tvCouponCodeTitle = findViewById(R.id.tvCouponCodeTitle);
-        imgPromoIcon = findViewById(R.id.imgPromoIcon);
-        relPromoCodeView = findViewById(R.id.relPromoCodeView);
+        btnApplyPromoCodeTop = binding.includeFindDriver.btnApplyPromoCodeTop;
+        tvCouponCodeDesc = binding.includeFindDriver.tvCouponCodeDesc;
+        tvCouponCodeTitle = binding.includeFindDriver.tvCouponCodeTitle;
+        imgPromoIcon = binding.includeFindDriver.imgPromoIcon;
+        relPromoCodeView = binding.includeFindDriver.relPromoCodeView;
 
-        swipe_layout_driver = findViewById(R.id.swipe_layout_driver);
-        llCashBackDriver = findViewById(R.id.llCashBackDriver);
-        txt_cashbackTitle_driver = findViewById(R.id.txt_cashbackTitle_driver);
-        txt_description_driver = findViewById(R.id.txt_description_driver);
-        rr_backimg_driver = findViewById(R.id.rr_backimg_driver);
-        txt_ride_left_driver = findViewById(R.id.txt_ride_left_driver);
-        img_back_driver = findViewById(R.id.img_back_driver);
-        ll_hourly_ride = findViewById(R.id.ll_hourly_ride);
-        ll_hourly_back = findViewById(R.id.ll_hourly_back);
-        tvRideDetail = findViewById(R.id.tvRideDetail);
+        swipe_layout_driver = binding.includeFindDriver.swipeLayoutDriver;
+        llCashBackDriver = binding.includeFindDriver.llCashBackDriver;
+        txt_cashbackTitle_driver = binding.includeFindDriver.txtCashbackTitleDriver;
+        txt_description_driver = binding.includeFindDriver.txtDescriptionDriver;
+        rr_backimg_driver = binding.includeFindDriver.rrBackimgDriver;
+        txt_ride_left_driver = binding.includeFindDriver.txtRideLeftDriver;
+        img_back_driver = binding.includeFindDriver.imgBackDriver;
+        ll_hourly_ride = binding.includeFindDriver.llHourlyRide;
+        ll_hourly_back = binding.includeFindDriver.llHourlyBack;
+        tvRideDetail = binding.includeFindDriver.tvRideDetail;
         Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip3");
         checkPromoAppliedStrip();
 
-        ll_instagram = findViewById(R.id.ll_instagram);
-        ll_twitter = findViewById(R.id.ll_twitter);
-        ll_facebook = findViewById(R.id.ll_facebook);
+        ll_instagram = binding.llInstagram;
+        ll_twitter = binding.llTwitter;
+        ll_facebook = binding.llFacebook;
 
-        ll_schedule = findViewById(R.id.ll_schedule);
-        ll_finddriver_scheduleride = findViewById(R.id.ll_finddriver_scheduleride);
+        ll_schedule = binding.includeHomeInitial.llSchedule;
+        ll_finddriver_scheduleride = binding.includeFindDriver.llFinddriverScheduleride;
 
-        ll_now_findD_schedule = findViewById(R.id.ll_now_findD_schedule);
-        txt_newScheduleView = findViewById(R.id.txt_newScheduleView);
-        txt_scheduleTimeView = findViewById(R.id.txt_scheduleTimeView);
-        txtfindDriverScheduleTime = findViewById(R.id.txtfindDriverScheduleTime);
+        ll_now_findD_schedule = binding.includeFindDriver.llNowFindDSchedule;
+        txt_newScheduleView = binding.includeHomeInitial.txtNewScheduleView;
+        txt_scheduleTimeView = binding.includeHomeInitial.txtScheduleTimeView;
+        txtfindDriverScheduleTime = binding.includeFindDriver.txtfindDriverScheduleTime;
 
-        tvLogs = findViewById(R.id.tvLogs);
-        scView = findViewById(R.id.scView);
-        relDestinationWhereTo = findViewById(R.id.relDestinationWhereTo);
-        llSearchView = findViewById(R.id.llSearchView);
-        recyclerAutoCompleteSearch = findViewById(R.id.recyclerAutoCompleteSearch);
-        recyclerMenuList = findViewById(R.id.recyclerMenuList);
+        tvLogs = binding.tvLogs;
+        scView = binding.scView;
+        relDestinationWhereTo = binding.includeHomeInitial.relDestinationWhereTo;
+        llSearchView = binding.includeHomeInitial.llSearchView;
+        recyclerAutoCompleteSearch = binding.includeHomeInitial.recyclerAutoCompleteSearch;
+        recyclerMenuList = binding.recyclerMenuList;
 
         LinearLayoutManager mLayoutManager2 = new LinearLayoutManager(getApplicationContext());
         LinearLayoutManager mLayoutManager5 = new LinearLayoutManager(getApplicationContext());
         recyclerAutoCompleteSearch.setLayoutManager(mLayoutManager2);
         recyclerMenuList.setLayoutManager(mLayoutManager5);
 
-        topBarAnimation = findViewById(R.id.topBarAnimation);
-        slidingLayoutInital = findViewById(R.id.slidingLayoutInital);
+        topBarAnimation = binding.includeHomeInitial.topBarAnimation;
+        slidingLayoutInital = binding.includeHomeInitial.slidingLayoutInital;
         behaviorInitial = BottomSheetBehavior.from(slidingLayoutInital);
-        inner = findViewById(R.id.ggg);
-        whereToLayout = findViewById(R.id.whereToLayout);
-        llWhereSourceForBottom = findViewById(R.id.llWhereSourceForBottoms);
-        llWhereDestinationForBottom = findViewById(R.id.llWhereDestinationForBottoms);
-        imgCollepseSheet = findViewById(R.id.imgCollepseSheet);
-        llConfirmScreen = findViewById(R.id.llConfirmScreen);
-        rr_whereTOBackground = findViewById(R.id.rr_whereTOBackground);
+        inner = binding.includeHomeInitial.ggg;
+        whereToLayout = binding.includeHomeInitial.whereToLayout;
+        llWhereSourceForBottom = binding.includeHomeInitial.llWhereSourceForBottoms;
+        llWhereDestinationForBottom = binding.includeHomeInitial.llWhereDestinationForBottoms;
+        imgCollepseSheet = binding.includeHomeInitial.imgCollepseSheet;
+        llConfirmScreen = binding.includeFindDriver.llConfirmScreen;
+        rr_whereTOBackground = binding.includeHomeInitial.rrWhereTOBackground;
         topBehaviour = TopSheetBehavior.from(topBarAnimation);
 
-        shimmer_view_home = findViewById(R.id.shimmer_view_home);
+        shimmer_view_home = binding.includeHomeInitial.shimmerViewHome;
         shimmer_view_home.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
 
         //****** Find a driver ********//
-        relativeFindDriver = findViewById(R.id.relativeFindDriver);
-        vvCouponCodeConfirm = findViewById(R.id.vvCouponCodeConfirm);
-        imgDestinationBack = findViewById(R.id.imgDestinationBack);
-        imgDestinationRight = findViewById(R.id.imgDestinationRight);
-        slidingLayoutConfirm = findViewById(R.id.slidingLayoutConfirm);
-        slidingLayoutBottomConfirm = findViewById(R.id.slidingLayoutBottomConfirm);
-        llNoRegionFound = findViewById(R.id.llNoRegionFound);
-        tvNoRegionTitle = findViewById(R.id.tvNoRegionTitle);
-        relBottomConfirm = findViewById(R.id.relBottomConfirm);
-        buttonConfirmRequest = findViewById(R.id.buttonConfirmRequest);
-        buttonConfirmSchedule = findViewById(R.id.buttonConfirmSchedule);
-        btnConfirmRequestDisabled = findViewById(R.id.btnConfirmRequestDisabled);
-        textViewDestSearchNew = findViewById(R.id.textViewDestSearchNew);
-        recyclerViewVehicle = findViewById(R.id.recyclerViewVehicle);
-        recyclerViewVehicleSecond = findViewById(R.id.recyclerViewVehicleSecond);
-        imgDimmer = findViewById(R.id.imgDimmer);
-        tvCouponCode = findViewById(R.id.tvCouponCode);
+        relativeFindDriver = binding.includeFindDriver.relativeFindDriver;
+        vvCouponCodeConfirm = binding.getRoot().findViewById(R.id.vvCouponCodeConfirm);
+        imgDestinationBack = binding.includeFindDriver.imgDestinationBack;
+        imgDestinationRight = binding.includeFindDriver.imgDestinationRight;
+        slidingLayoutConfirm = binding.includeFindDriver.slidingLayoutConfirm;
+        slidingLayoutBottomConfirm = binding.includeFindDriver.slidingLayoutBottomConfirm;
+        llNoRegionFound = binding.includeFindDriver.llNoRegionFound;
+        tvNoRegionTitle = binding.includeFindDriver.tvNoRegionTitle;
+        relBottomConfirm = binding.includeFindDriver.relBottomConfirm;
+        buttonConfirmRequest = binding.includeFindDriver.buttonConfirmRequest;
+        buttonConfirmSchedule = binding.includeFindDriver.buttonConfirmSchedule;
+        btnConfirmRequestDisabled = binding.includeFindDriver.btnConfirmRequestDisabled;
+        textViewDestSearchNew = binding.includeFindDriver.textViewDestSearchNew;
+        recyclerViewVehicle = binding.includeFindDriver.recyclerViewVehicle;
+        recyclerViewVehicleSecond = binding.includeFindDriver.recyclerViewVehicleSecond;
+        imgDimmer = binding.includeFindDriver.imgDimmer;
+        tvCouponCode = binding.getRoot().findViewById(R.id.tvCouponCode);
         //cashback view
-        llCashBack = findViewById(R.id.llCashBack);
-        swipe_layout = findViewById(R.id.swipe_layout);
-        txt_cashbackTitle = findViewById(R.id.txt_cashbackTitle);
-        txt_description = findViewById(R.id.txt_description);
-        txt_ride_left = findViewById(R.id.txt_ride_left);
+        llCashBack = binding.includeHomeInitial.llCashBack;
+        swipe_layout = binding.includeHomeInitial.swipeLayout;
+        txt_cashbackTitle = binding.includeHomeInitial.txtCashbackTitle;
+        txt_description = binding.includeHomeInitial.txtDescription;
+        txt_ride_left = binding.includeHomeInitial.txtRideLeft;
 
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         LinearLayoutManager mLayoutManagerSec = new LinearLayoutManager(getApplicationContext());
@@ -838,15 +834,15 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         recyclerViewVehicleSecond.setLayoutManager(mLayoutManagerSec);
         behaviorConfirm = BottomSheetBehavior.from(slidingLayoutConfirm);
         behaviorConfirmButton = BottomSheetBehavior.from(slidingLayoutBottomConfirm);
-        tvBeePayment = findViewById(R.id.tvBeePayment);
-        textViewOffersConfirm = findViewById(R.id.textViewOffersConfirm);
-        llPaymentDialog = findViewById(R.id.llPaymentDialog);
-        llPromoCode = findViewById(R.id.llPromoCode);
-        selectedDateTxtv = findViewById(R.id.selected_date);
-        shimmerLayout = findViewById(R.id.shimmer_view_container);
-        shimmer_view_container_two = findViewById(R.id.shimmer_view_container_two);
-        shimmer_view_container_car_list = findViewById(R.id.shimmer_view_container_car_list);
-        rr_paymentView = findViewById(R.id.rr_paymentView);
+        tvBeePayment = binding.includeFindDriver.tvBeePayment;
+        textViewOffersConfirm = binding.includeFindDriver.textViewOffersConfirm;
+        llPaymentDialog = binding.includeFindDriver.llPaymentDialog;
+        llPromoCode = binding.includeFindDriver.llPromoCode;
+        selectedDateTxtv = binding.includeFindDriver.selectedDate;
+        shimmerLayout = binding.getRoot().findViewById(R.id.shimmer_view_container);
+        shimmer_view_container_two = binding.getRoot().findViewById(R.id.shimmer_view_container_two);
+        shimmer_view_container_car_list = binding.includeFindDriver.shimmerViewContainerCarList;
+        rr_paymentView = binding.includeFindDriver.rrPaymentView;
         try {
             shimmerLayout.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
             shimmer_view_container_car_list.setShimmer(new Shimmer.AlphaHighlightBuilder().setDuration(2000L).build());
@@ -860,28 +856,28 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
         //****** Place Picker ********//
 
-        llPlacePickerMain = findViewById(R.id.llPlacePickerMain);
-        no_regionDriver_info_layout = findViewById(R.id.no_regionDriver_info_layout);
-        info_layout = findViewById(R.id.info_layout);
-        tvNodriver_Title = findViewById(R.id.tvNodriver_Title);
-        btnChangeRegion = findViewById(R.id.btnChangeRegion);
-        shimmer_view_dialog = findViewById(R.id.shimmer_view_dialog);
-        shimmer_view_dialogFindDriverConfirm = findViewById(R.id.shimmer_view_dialogFindDriverConfirm);
-        tvPlaceNameOnSetOnMap = findViewById(R.id.tvPlaceNameOnSetOnMap);
-        tvPlaceAddressOnSetOnMapText = findViewById(R.id.tvPlaceAddressOnSetOnMapText);
-        btnConfirmDestinationOnSetOnMap = findViewById(R.id.btnConfirmDestinationOnSetOnMap);
-        btnConfirmNoRegionOnSetOnMap = findViewById(R.id.btnConfirmNoRegionOnSetOnMap);
-        llDataFounOnSetOnMap = findViewById(R.id.llDataFounOnSetOnMap);
-        llNoLocationOnSetOnMap = findViewById(R.id.llNoLocationOnSetOnMap);
-        btnMyLocationOnSetOnMap = findViewById(R.id.btnMyLocationOnSetOnMap);
-        rr_blur_toolbar = findViewById(R.id.rr_blur_toolbar);
+        llPlacePickerMain = binding.includePlacePicker.llPlacePickerMain;
+        no_regionDriver_info_layout = binding.includeFindDriver.noRegionDriverInfoLayout;
+        info_layout = binding.getRoot().findViewById(R.id.info_layout);
+        tvNodriver_Title = binding.includeFindDriver.tvNodriverTitle;
+        btnChangeRegion = binding.includeFindDriver.btnChangeRegion;
+        shimmer_view_dialog = binding.getRoot().findViewById(R.id.shimmer_view_dialog);
+        shimmer_view_dialogFindDriverConfirm = binding.getRoot().findViewById(R.id.shimmer_view_dialogFindDriverConfirm);
+        tvPlaceNameOnSetOnMap = binding.includePlacePicker.tvPlaceNameOnSetOnMap;
+        tvPlaceAddressOnSetOnMapText = binding.includePlacePicker.tvPlaceAddressOnSetOnMapText;
+        btnConfirmDestinationOnSetOnMap = binding.includePlacePicker.btnConfirmDestinationOnSetOnMap;
+        btnConfirmNoRegionOnSetOnMap = binding.includePlacePicker.btnConfirmNoRegionOnSetOnMap;
+        llDataFounOnSetOnMap = binding.includePlacePicker.llDataFounOnSetOnMap;
+        llNoLocationOnSetOnMap = binding.includePlacePicker.llNoLocationOnSetOnMap;
+        btnMyLocationOnSetOnMap = binding.includePlacePicker.btnMyLocationOnSetOnMap;
+        rr_blur_toolbar = binding.rrBlurToolbar;
 
 
-        btnBackOnSetOnMap = findViewById(R.id.btnBackSetOnMap);
-        tvNoPlaceFoundTitle = findViewById(R.id.tvNoPlaceFoundTitle);
-        tvNoPlaceFoundSubTitle = findViewById(R.id.tvNoPlaceFoundSubTitle);
-        markerSadowImageView = findViewById(R.id.markerSadowImageView);
-        markerImage = findViewById(R.id.markerImage);
+        btnBackOnSetOnMap = binding.includePlacePicker.btnBackSetOnMap;
+        tvNoPlaceFoundTitle = binding.includePlacePicker.tvNoPlaceFoundTitle;
+        tvNoPlaceFoundSubTitle = binding.includePlacePicker.tvNoPlaceFoundSubTitle;
+        markerSadowImageView = binding.includePlacePicker.markerSadowImageView;
+        markerImage = binding.includePlacePicker.markerImage;
 
         fetcurrentLocation();
 
@@ -901,7 +897,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             @Override
             public void onClick(View view) {
                 drawerLayout.closeDrawers();
-                Intent in = new Intent(HomeActivity.this, AccountActivityNew.class);
+                Intent in = new Intent(HomeActivityNew.this, AccountActivityNew.class);
                 startActivity(in);
             }
         });
@@ -1666,7 +1662,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         });
 
         recyclerAutoCompleteSearch.setOnTouchListener((view, motionEvent) -> {
-            Utils.hideKeyboard(HomeActivity.this);
+            Utils.hideKeyboard(HomeActivityNew.this);
             return false;
         });
 
@@ -1985,7 +1981,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereSourceForBottom.animate().alpha(0.0f).start();
                     imgCollepseSheet.animate().alpha(0.0f).start();
                     textScheduleTimeDate.animate().alpha(0.0f).start();
-                    Utils.hideKeyboard(HomeActivity.this);
+                    Utils.hideKeyboard(HomeActivityNew.this);
                     llWhereTo.setVisibility(View.VISIBLE);
                     vvLineinitial12.setVisibility(View.VISIBLE);
                     //  imgCurrentLocation.setVisibility(View.VISIBLE);
@@ -2019,7 +2015,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereSourceForBottom.setVisibility(View.VISIBLE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);
                     editTextSearchDestInitial.requestFocus();
-                    Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
+                    Utils.showKeyboard(HomeActivityNew.this, editTextSearchDestInitial);
                 }
             }
 
@@ -2102,7 +2098,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereSourceForBottom.animate().alpha(0.0f).start();
                     imgCollepseSheet.animate().alpha(0.0f).start();
                     textScheduleTimeDate.animate().alpha(0.0f).start();
-                    Utils.hideKeyboard(HomeActivity.this);
+                    Utils.hideKeyboard(HomeActivityNew.this);
                     llWhereTo.setVisibility(View.VISIBLE);
                     llWhereSourceForBottom.setVisibility(View.GONE);
                     llWhereDestinationForBottom.setVisibility(View.GONE);
@@ -2127,7 +2123,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     llWhereSourceForBottom.setVisibility(View.VISIBLE);
                     llWhereDestinationForBottom.setVisibility(View.VISIBLE);
                     editTextSearchDestInitial.requestFocus();
-                    Utils.showKeyboard(HomeActivity.this, editTextSearchDestInitial);
+                    Utils.showKeyboard(HomeActivityNew.this, editTextSearchDestInitial);
 
 
                 }
@@ -2241,7 +2237,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 }
             }
         });
-        //  ll_twitter= findViewById(R.id.ll_twitter);
+        //  ll_twitter= binding.llTwitter;
         ll_facebook.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -2256,7 +2252,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             }
         });
 
-        llRideCancelledStatus = findViewById(R.id.llRideCancelledStatus);
+        llRideCancelledStatus = binding.includeFindDriver.relativeFindDriver;
         //Ride Cancel
         isRideCancelByUser = getIntent().getStringExtra("RideCancel");
         if (isRideCancelByUser != null && !isRideCancelByUser.equalsIgnoreCase("")) {
@@ -2376,7 +2372,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             //dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
             ImageView imagefromAPi = dialog.findViewById(R.id.iv_image);
             ImageView imgBack = dialog.findViewById(R.id.imgBack);
-            //   RoundedImageView nav_imageProfile = dialog.findViewById(R.id.nav_imageProfile);
+            //   RoundedImageView nav_imageProfile = dialog.binding.includeNavHeader.navImageProfile;
             RelativeLayout relativePp = dialog.findViewById(R.id.relativePp);
 
             //RelativeLayout relative_Popup=dialog.findViewById(R.id.relative_Popup);
@@ -2469,11 +2465,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     SimpleDateFormat inputFormatter = new SimpleDateFormat("EEE dd MMM H:mm", Locale.ENGLISH);
                     Date date = inputFormatter.parse(scheduleDateTime);
                     // Get the current year
-                    int currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+                    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
                     // Set the current year to the parsed date
-                    java.util.Calendar ScheduleCalendar = java.util.Calendar.getInstance();
+                    Calendar ScheduleCalendar = Calendar.getInstance();
                     ScheduleCalendar.setTime(date);
-                    ScheduleCalendar.set(java.util.Calendar.YEAR, currentYear);
+                    ScheduleCalendar.set(Calendar.YEAR, currentYear);
                     date = ScheduleCalendar.getTime();
 
                     // Format the date to the desired output format
@@ -2573,11 +2569,11 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     SimpleDateFormat inputFormatter = new SimpleDateFormat("EEE dd MMM h:mm a", Locale.ENGLISH);
                     Date date = inputFormatter.parse(scheduleDateTime);
                     // Get the current year
-                    int currentYear = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+                    int currentYear = Calendar.getInstance().get(Calendar.YEAR);
                     // Set the current year to the parsed date
-                    java.util.Calendar ScheduleCalendar = java.util.Calendar.getInstance();
+                    Calendar ScheduleCalendar = Calendar.getInstance();
                     ScheduleCalendar.setTime(date);
-                    ScheduleCalendar.set(java.util.Calendar.YEAR, currentYear);
+                    ScheduleCalendar.set(Calendar.YEAR, currentYear);
                     date = ScheduleCalendar.getTime();
 
                     // Format the date to the desired output format
@@ -2790,7 +2786,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setCancelable(false);
         dialog.setContentView(R.layout.dialog_user_changelocation);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         TextView txt_referrelTitle = dialog.findViewById(R.id.lblCancelRequest);
         TextView txt_referrelDesc = dialog.findViewById(R.id.tvCancelRequestMessage);
         txt_referrelTitle.setText(title);
@@ -3262,7 +3258,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         rr_blur_toolbar.setVisibility(View.GONE);
         manageState = ApiResponseFlags.OPEN_PLACE_SOURCE;
         ; // Open Set on Map click on source
-        Utils.hideKeyboard(HomeActivity.this);
+        Utils.hideKeyboard(HomeActivityNew.this);
         isPickUp = true;
         openPlacePicker();
     }
@@ -3282,7 +3278,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
         google_logo.setVisibility(View.GONE);
         rr_blur_toolbar.setVisibility(View.GONE);
         manageState = ApiResponseFlags.OPEN_PLACE_DEST; // Open Set on Map click on destination
-        Utils.hideKeyboard(HomeActivity.this);
+        Utils.hideKeyboard(HomeActivityNew.this);
         isPickUp = false;
         openPlacePicker();
     }
@@ -3562,8 +3558,8 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
 
     public void setProfileData() {
-        String userName = Preferences.get(HomeActivity.this, Preferences.USER_NAME);
-        String userImage = Preferences.get(HomeActivity.this, Preferences.USER_IMAGE);
+        String userName = Preferences.get(HomeActivityNew.this, Preferences.USER_NAME);
+        String userImage = Preferences.get(HomeActivityNew.this, Preferences.USER_IMAGE);
 
         if (!TextUtils.isEmpty(userName)) {
             if (txt_TextUserName != null) {
@@ -3920,7 +3916,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                             } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
 
                                 if (!isDialodShow()) {
@@ -4034,7 +4030,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
             editTextSearchDestInitial.requestFocus();
         } else {
             editTextSearchDestInitial.setText(source);
-            Utils.hideKeyboard(HomeActivity.this);
+            Utils.hideKeyboard(HomeActivityNew.this);
             //       behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
         }
     }
@@ -4113,7 +4109,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     isBackButtonPress = false;
                 }
             }, 300);
-            Utils.hideKeyboard(HomeActivity.this);
+            Utils.hideKeyboard(HomeActivityNew.this);
             editTextSearchDestInitial.clearFocus();
 
             if (llPlacePickerMain.getVisibility() == View.VISIBLE) {
@@ -4812,7 +4808,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(CustomerRequestSocket data) {
-        android.util.Log.e("DheerajJi-HomeSocket", "" + data.getMessage());
+        Log.e("DheerajJi-HomeSocket", "" + data.getMessage());
         try {
             JSONObject jObj = new JSONObject(data.getMessage());
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 21) {
@@ -5360,7 +5356,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                         } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                            com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                            com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                             cancelFindDriverETATime();
                         } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                             RR_Loader.setVisibility(View.GONE);
@@ -5534,7 +5530,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                                     cancelFindDriverETATime();
                                 } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                     if (!isDialodShow()) {
@@ -5725,7 +5721,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                                     cancelFindDriverETATime();
                                 } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                     if (!isDialodShow()) {
@@ -6053,7 +6049,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                                     cancelFindDriverETATime();
                                 } else if (response.body().getFlag() == 204 || response.body().getFlag() == 205 || response.body().getFlag() == 206) {
                                     isToLong = true;
@@ -6377,7 +6373,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                                     cancelFindDriverETATime();
                                 } else if (response.body().getFlag() == 204 || response.body().getFlag() == 205 || response.body().getFlag() == 206) {
                                     isToLong = true;
@@ -6696,7 +6692,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                                     cancelFindDriverETATime();
                                 } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                     Log.e("AUTHFAIL", "500");
@@ -7108,7 +7104,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                    com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                                     cancelFindDriverETATime();
                                 } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                     if (!isDialodShow()) {
@@ -7785,7 +7781,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             } else if (response.body().getFlag() == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body().getFlag() == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                                 cancelFindDriverETATime();
                             } else if (response.body().getFlag() == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 if (!isDialodShow()) {
@@ -7862,7 +7858,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                     cancelFindDriverETATime();
                                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                                     new Handler().postDelayed(() -> {
-                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        Intent intent = new Intent(mContext, HomeActivityNew.class);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                         startActivity(intent);
@@ -7888,7 +7884,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                                 cancelFindDriverETATime();
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                                 new Handler().postDelayed(() -> {
-                                    Intent intent = new Intent(mContext, HomeActivity.class);
+                                    Intent intent = new Intent(mContext, HomeActivityNew.class);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     startActivity(intent);
@@ -8387,7 +8383,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             } else if (jObj.getInt("flag") == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     jObj.getInt("flag") == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
                                 if (!isDialodShow()) {
@@ -8528,7 +8524,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                             } else if (jObj.getInt("flag") == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     jObj.getInt("flag") == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()) {
 
-                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivity.this);
+                                com.inride.client.Utils.Utils.logoutUser(mContext, HomeActivityNew.this);
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 buttonConfirmRequest.setVisibility(View.VISIBLE);
                                 if (!isDialodShow()) {
@@ -8588,7 +8584,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                     cancelFindDriverETATime();
                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                     new Handler().postDelayed(() -> {
-                        Intent intent = new Intent(mContext, HomeActivity.class);
+                        Intent intent = new Intent(mContext, HomeActivityNew.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(intent);
@@ -8614,7 +8610,7 @@ public class HomeActivity extends BaseActivity implements OnMapReadyCallback,
                 cancelFindDriverETATime();
                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
                 new Handler().postDelayed(() -> {
-                    Intent intent = new Intent(mContext, HomeActivity.class);
+                    Intent intent = new Intent(mContext, HomeActivityNew.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);

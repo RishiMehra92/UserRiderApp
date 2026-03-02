@@ -38,6 +38,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.database.LocationModel;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.mydialog.DialogPopup;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.requestModel.RequestRideReasoneModel;
 import com.inride.client.responseModel.reasonModel.MoreReason;
 import com.inride.client.responseModel.reasonModel.ReasonListModel;

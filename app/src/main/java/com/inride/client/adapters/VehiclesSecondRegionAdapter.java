@@ -29,7 +29,7 @@ import com.inride.client.Models.settingModel.CityHourlyRate;
 import com.inride.client.R;
 import com.inride.client.Utils.DiscountedFareTextView;
 import com.inride.client.Utils.MyApplication;
-import com.inride.client.activity.HomeActivity;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.common.MyBottomSheetDialog;
 import com.inride.client.common.Preferences;
 import com.inride.client.mydialog.DialogPopup;

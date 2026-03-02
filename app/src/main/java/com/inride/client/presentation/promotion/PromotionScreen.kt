@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 /**
@@ -98,9 +98,8 @@ fun PromotionScreen(
                     modifier = Modifier.size(22.dp)
                 )
             }
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.promotions),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 color = InRideColors.Black
@@ -121,9 +120,8 @@ fun PromotionScreen(
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(20.dp))
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.referral_rewards),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 16.sp,
                 color = InRideColors.Black,
@@ -177,9 +175,8 @@ fun PromotionScreen(
                             modifier = Modifier.size(25.dp)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.your_upcoming_promo),
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
                             color = InRideColors.Black
@@ -194,9 +191,8 @@ fun PromotionScreen(
                             .padding(horizontal = 20.dp)
                     ) {
                         Spacer(modifier = Modifier.height(15.dp))
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.your_promotion),
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
                             color = InRideColors.Black
@@ -238,9 +234,8 @@ private fun PromotionCard(
             .padding(8.dp)
     ) {
         // Title
-        Text(
+        PoppinsText(
             text = item.title,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 12.sp,
             color = textColor
@@ -249,10 +244,8 @@ private fun PromotionCard(
         Spacer(modifier = Modifier.height(5.dp))
 
         // Max cashback
-        Text(
+        PoppinsText(
             text = item.maxCashbackLabel,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 12.sp,
             color = textColor
         )
@@ -288,10 +281,8 @@ private fun PromotionCard(
                         modifier = Modifier.size(20.dp, 14.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.next_promotion),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 12.sp,
                         color = Color(0xFF595968)
                     )
@@ -309,9 +300,8 @@ private fun PromotionCard(
                         modifier = Modifier.size(12.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.applied),
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
                         color = if (item.isFirst) Color.White else Color(0xFF595968)
@@ -321,10 +311,8 @@ private fun PromotionCard(
 
             // Time left (aligned to end)
             Spacer(modifier = Modifier.weight(1f))
-            Text(
+            PoppinsText(
                 text = item.timeLeftText,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 12.sp,
                 color = textColor
             )

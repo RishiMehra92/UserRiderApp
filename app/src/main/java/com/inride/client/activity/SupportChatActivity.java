@@ -61,6 +61,7 @@ import com.inride.client.adapters.SupportMessageAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
 import com.inride.client.help.ReportIssueVoiceActivity;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -316,7 +317,7 @@ public class SupportChatActivity extends BaseActivity implements SocketRequestMa
         rr_back.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-               Intent i = new Intent(mContext,HomeActivity.class);
+               Intent i = new Intent(mContext, HomeActivity.class);
                startActivity(i);
             }
         });

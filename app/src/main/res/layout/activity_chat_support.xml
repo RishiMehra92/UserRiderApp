@@ -45,7 +45,7 @@
                     android:id="@+id/imgProfilee"
                     android:layout_width="@dimen/_35sdp"
                     android:layout_height="@dimen/_35sdp"
-                    android:background="@drawable/logo_round">
+                    android:background="@drawable/chat">
 
                 </de.hdodenhof.circleimageview.CircleImageView>
 

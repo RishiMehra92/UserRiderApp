@@ -542,7 +542,7 @@
                                         android:layout_height="25dp"
                                         android:layout_centerVertical="true"
                                         android:layout_marginStart="10dp"
-                                        android:src="@drawable/ic_search_pink">
+                                        android:src="@drawable/search">
 
                                     </ImageView>
 

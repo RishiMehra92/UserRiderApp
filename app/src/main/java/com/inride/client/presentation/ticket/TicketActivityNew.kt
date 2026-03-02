@@ -18,7 +18,7 @@ import com.inride.client.Models.rideHistory.RideHistoryModel
 import com.inride.client.R
  import com.inride.client.SendEmailActivity
 import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.HomeActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
@@ -118,22 +118,18 @@ import java.util.Locale
 
             val request = RequestTransactionHistoryModel().apply {
                 setAccessToken(accessToken)
-                setAppVersion(MyApplication.getInstance().appVersion().toString())
-                setClientId("EEBUOvQq7RRJBxJm")
-                setOperatorToken("249469694e7e17f335cf23e203dd64ba")
-                setLoginType("1")
-                setDeviceType("1")
-                setPage(1)
-                setLocale(Preferences.get(this@TicketActivityNew, Preferences.KEY_LANGUAGE))
-                setParPageLimit(3)
-                setLatitude(
-                    Preferences.get(this@TicketActivityNew, Preferences.KEY_LATITUDE)
-                        .toDoubleOrNull() ?: 0.0
-                )
-                setLongitude(
-                    Preferences.get(this@TicketActivityNew, Preferences.KEY_LONGITUDE)
-                        .toDoubleOrNull() ?: 0.0
-                )
+                appVersion = MyApplication.getInstance().appVersion().toString()
+                clientId = "EEBUOvQq7RRJBxJm"
+                operatorToken = "249469694e7e17f335cf23e203dd64ba"
+                loginType = "1"
+                deviceType = "1"
+                page = 1
+                locale = Preferences.get(this@TicketActivityNew, Preferences.KEY_LANGUAGE)
+                parPageLimit = 3
+                latitude = Preferences.get(this@TicketActivityNew, Preferences.KEY_LATITUDE)
+                    .toDoubleOrNull() ?: 0.0
+                longitude = Preferences.get(this@TicketActivityNew, Preferences.KEY_LONGITUDE)
+                    .toDoubleOrNull() ?: 0.0
             }
 
             val params = HashMap<String, String>()
@@ -156,7 +152,7 @@ import java.util.Locale
                         }
 
                         val data = body.data
-                        if (data != null && data.size > 0) {
+                        if (data != null && data.isNotEmpty()) {
                             val groups = mapRideGroups(data as ArrayList<Datum>)
                             uiState = uiState.copy(
                                 showShimmer = false,

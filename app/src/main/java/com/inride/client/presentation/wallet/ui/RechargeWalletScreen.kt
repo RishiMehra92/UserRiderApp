@@ -24,7 +24,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +42,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -119,12 +119,10 @@ fun RechargeWalletScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // Currency
-                            Text(
+                            PoppinsText(
                                 text = uiState.currency,
-                                fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp,
-                                color = InRideColors.Black
+                                fontSize = 14.sp
                             )
 
                             Spacer(modifier = Modifier.width(10.dp))
@@ -152,9 +150,8 @@ fun RechargeWalletScreen(
                                 decorationBox = { innerTextField ->
                                     Box(contentAlignment = Alignment.CenterStart) {
                                         if (uiState.amountText.isEmpty()) {
-                                            Text(
+                                            PoppinsText(
                                                 text = "0.00",
-                                                fontFamily = PoppinsFamily,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 40.sp,
                                                 color = Color(0xFFBBBBBB)
@@ -177,10 +174,8 @@ fun RechargeWalletScreen(
 
                     // Amount error
                     AnimatedVisibility(visible = uiState.amountError.isNotEmpty()) {
-                        Text(
+                        PoppinsText(
                             text = uiState.amountError,
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
                             fontSize = 13.sp,
                             color = Color(0xFFE00000),
                             modifier = Modifier
@@ -217,12 +212,10 @@ fun RechargeWalletScreen(
 
                     Spacer(modifier = Modifier.width(10.dp))
 
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.add_funds_from),
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp,
-                        color = InRideColors.Black
+                        fontSize = 18.sp
                     )
                 }
 
@@ -279,12 +272,9 @@ fun RechargeWalletScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // Country code
-                            Text(
+                            PoppinsText(
                                 text = uiState.countryCode,
-                                fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 18.sp,
-                                color = InRideColors.Black
+                                fontSize = 18.sp
                             )
 
                             Spacer(modifier = Modifier.width(8.dp))
@@ -323,10 +313,8 @@ fun RechargeWalletScreen(
 
                         // Phone error
                         AnimatedVisibility(visible = uiState.phoneError.isNotEmpty()) {
-                            Text(
+                            PoppinsText(
                                 text = uiState.phoneError,
-                                fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.Normal,
                                 fontSize = 14.sp,
                                 color = Color(0xFFE00000),
                                 modifier = Modifier.padding(top = 5.dp)
@@ -381,12 +369,11 @@ private fun RechargeToolbar(onBackClick: () -> Unit) {
             )
         }
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.add_funds),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = InRideColors.Black,
+            color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 4.dp)
         )
     }
@@ -419,12 +406,9 @@ private fun RechargePaymentRow(
 
         Spacer(modifier = Modifier.width(10.dp))
 
-        Text(
+        PoppinsText(
             text = label,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 18.sp,
-            color = InRideColors.Black,
             modifier = Modifier.weight(1f),
             maxLines = 1
         )

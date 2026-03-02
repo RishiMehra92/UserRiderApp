@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -90,12 +89,10 @@ fun TicketDetailsScreen(
                 )
             }
 
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.issue_box),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black,
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
@@ -125,9 +122,8 @@ fun TicketDetailsScreen(
                         .padding(vertical = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    PoppinsText(
                         text = uiState.statusText,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 18.sp,
                         color = uiState.statusColor
@@ -143,19 +139,14 @@ fun TicketDetailsScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.subject),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 18.sp,
-                    color = InRideColors.Black
+                    fontSize = 18.sp
                 )
-                Text(
+                PoppinsText(
                     text = uiState.subject,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
-                    color = InRideColors.Black,
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -168,19 +159,14 @@ fun TicketDetailsScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.description),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 18.sp,
-                    color = InRideColors.Black
+                    fontSize = 18.sp
                 )
-                Text(
+                PoppinsText(
                     text = uiState.description,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
-                    color = InRideColors.Black,
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -208,9 +194,8 @@ fun TicketDetailsScreen(
                                 .padding(horizontal = 24.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
+                            PoppinsText(
                                 text = uiState.playButtonText,
-                                fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 14.sp,
                                 color = Color.White
@@ -237,19 +222,14 @@ fun TicketDetailsScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.agent_reply),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
-                    fontSize = 18.sp,
-                    color = InRideColors.Black
+                    fontSize = 18.sp
                 )
-                Text(
+                PoppinsText(
                     text = uiState.agentReply,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
-                    color = InRideColors.Black,
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }

@@ -39,8 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
@@ -97,11 +98,8 @@ fun SignupEmailScreen(
 
             // Email error
             if (uiState.isEmailError && uiState.emailErrorMessage.isNotEmpty()) {
-                Text(
+                PoppinsText(
                     text = uiState.emailErrorMessage,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 14.sp,
                     color = InRideColors.Red,
                     modifier = Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp)
                 )
@@ -120,9 +118,8 @@ fun SignupEmailScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Referral section title
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.enter_referral_code),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 22.sp,
                 color = InRideColors.Black,
@@ -143,11 +140,8 @@ fun SignupEmailScreen(
 
             // Referral error
             if (uiState.isReferralError && uiState.referralErrorMessage.isNotEmpty()) {
-                Text(
+                PoppinsText(
                     text = uiState.referralErrorMessage,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 14.sp,
                     color = InRideColors.Red,
                     modifier = Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp)
                 )
@@ -198,9 +192,8 @@ private fun EmailToolbar(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        Text(
+        PoppinsText(
             text = title,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
             color = InRideColors.DarkBlue
@@ -231,11 +224,8 @@ private fun EmailInputField(
     ) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) {
-                Text(
+                PoppinsText(
                     text = placeholder,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 14.sp,
                     color = InRideColors.GreyIcon
                 )
             }
@@ -297,11 +287,8 @@ private fun ReferralInputField(
     ) {
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) {
-                Text(
+                PoppinsText(
                     text = placeholder,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
-                    fontSize = 14.sp,
                     color = InRideColors.GreyIcon
                 )
             }

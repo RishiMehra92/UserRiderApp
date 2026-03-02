@@ -19,7 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -91,9 +90,8 @@ fun PayoutHistoryScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.no_transactions_currently),
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 16.sp,
                             color = InRideColors.GreyText,
@@ -168,12 +166,11 @@ private fun PayoutHistoryToolbar(onBackClick: () -> Unit) {
             )
         }
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.withdrawl_history),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = InRideColors.Black,
+            color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 4.dp)
         )
     }
@@ -204,9 +201,8 @@ private fun PayoutHistoryCard(item: PayoutHistoryItem) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                PoppinsText(
                     text = item.paymentRequest,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp,
                     color = InRideColors.GreyText,
@@ -215,12 +211,10 @@ private fun PayoutHistoryCard(item: PayoutHistoryItem) {
                     modifier = Modifier.weight(1f)
                 )
 
-                Text(
+                PoppinsText(
                     text = item.amount,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = InRideColors.Black,
                     maxLines = 1
                 )
             }
@@ -233,9 +227,8 @@ private fun PayoutHistoryCard(item: PayoutHistoryItem) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
+                PoppinsText(
                     text = item.statusText,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
                     color = InRideColors.DarkBlue,
@@ -243,12 +236,9 @@ private fun PayoutHistoryCard(item: PayoutHistoryItem) {
                     modifier = Modifier.weight(1f)
                 )
 
-                Text(
+                PoppinsText(
                     text = item.date,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 15.sp,
-                    color = InRideColors.Black,
                     maxLines = 1
                 )
             }
@@ -257,12 +247,9 @@ private fun PayoutHistoryCard(item: PayoutHistoryItem) {
             if (item.adminComment.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(5.dp))
 
-                Text(
+                PoppinsText(
                     text = item.adminComment,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 15.sp,
-                    color = InRideColors.Black,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -294,11 +281,9 @@ private fun ShowMoreButton(onClick: () -> Unit) {
             .clickable { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        PoppinsText(
             text = stringResource(R.string.show_more),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
             color = InRideColors.DarkBlue,
             textAlign = TextAlign.Center
         )

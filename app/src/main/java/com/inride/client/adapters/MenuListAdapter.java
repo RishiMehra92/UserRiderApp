@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 import com.inride.client.Models.settingModel.SideMenu;
 import com.inride.client.R;
-import com.inride.client.activity.HomeActivity;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
 import com.inride.client.presentation.notification.NotificationCenterActivityNew;

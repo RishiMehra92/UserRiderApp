@@ -52,7 +52,7 @@ import com.inride.client.Utils.UniqueIMEIID;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.activity.HomeActivity;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.activity.RatingScreenActivity;
 import com.inride.client.activity.Signup.SignupNameActivity;
 import com.inride.client.activity.SplashScreenActivity;

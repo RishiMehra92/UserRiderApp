@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -85,23 +84,19 @@ fun AddDifferenceWalletScreen(
                     horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center
                 ) {
                     // Currency
-                    Text(
+                    PoppinsText(
                         text = uiState.currency,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = InRideColors.Black
+                        fontSize = 14.sp
                     )
 
                     Spacer(modifier = Modifier.width(10.dp))
 
                     // Fixed Amount (non-editable)
-                    Text(
+                    PoppinsText(
                         text = uiState.amount,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 40.sp,
-                        color = InRideColors.Black
+                        fontSize = 40.sp
                     )
                 }
 
@@ -115,10 +110,8 @@ fun AddDifferenceWalletScreen(
 
                 // Wallet balance low warning
                 if (uiState.errorMessage.isNotEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = uiState.errorMessage,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 13.sp,
                         color = Color(0xFFE00000),
                         modifier = Modifier
@@ -153,12 +146,10 @@ fun AddDifferenceWalletScreen(
 
                 Spacer(modifier = Modifier.width(10.dp))
 
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.add_funds_from),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = InRideColors.Black
+                    fontSize = 18.sp
                 )
             }
 
@@ -241,12 +232,11 @@ private fun DifferenceToolbar(onBackClick: () -> Unit) {
             )
         }
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.add_funds),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = InRideColors.Black,
+            color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 4.dp)
         )
     }
@@ -279,12 +269,9 @@ private fun PaymentMethodRow(
 
         Spacer(modifier = Modifier.width(10.dp))
 
-        Text(
+        PoppinsText(
             text = label,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 18.sp,
-            color = InRideColors.Black,
             modifier = Modifier.weight(1f),
             maxLines = 1
         )

@@ -241,7 +241,9 @@
         <activity
             android:name=".presentation.auth.otp.OTPConfirmScreenNew"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize"
+            >
         </activity>
 
         <!-- NEW migrated SignupName screen (Hilt) -->
@@ -323,11 +325,12 @@
 <!--            android:exported="true"-->
 <!--            android:screenOrientation="portrait" />-->
         <activity
-            android:name=".activity.HomeActivity"
+            android:name=".presentation.home.HomeActivity"
             android:clearTaskOnLaunch="true"
             android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|uiMode|screenSize|smallestScreenSize"
             android:exported="true"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustPan" />
         <activity
             android:name=".activity.LoginActivity"
             android:exported="true"
@@ -611,15 +614,20 @@
         <activity
             android:name=".presentation.wallet.WalletBalanceActivityNew"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            />
         <activity
             android:name=".presentation.wallet.RechargeWalletActivityNew"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize"/>
         <activity
             android:name=".presentation.wallet.SendCreditActivityNew"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize"
+            />
         <activity
             android:name=".presentation.wallet.WalletTransactionActivityNew"
             android:exported="false"

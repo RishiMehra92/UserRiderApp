@@ -50,7 +50,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.CallActivity;
-import com.inride.client.activity.HomeActivity;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.activity.NotificationCenterActivity;
 import com.inride.client.activity.RatingScreenActivity;
 import com.inride.client.activity.SplashScreenActivity;

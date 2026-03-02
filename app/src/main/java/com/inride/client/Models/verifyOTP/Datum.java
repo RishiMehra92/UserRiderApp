@@ -4,10 +4,13 @@ package com.inride.client.Models.verifyOTP;
 import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.List;
 
 public class Datum {
 
+    public final @NotNull Object userRatings;
     @SerializedName("is_socket")
     @Expose
     private Boolean is_socket = false;
@@ -22,6 +25,10 @@ public class Datum {
     @SerializedName("min_recharge_amount")
     @Expose
     private int min_recharge_amount  = 0;
+
+    public Datum(@NotNull Object userRatings) {
+        this.userRatings = userRatings;
+    }
 
 
     public int getMin_recharge_amount() {

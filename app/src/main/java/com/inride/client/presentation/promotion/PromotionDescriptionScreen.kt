@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 
 /**
  * UI state for the PromotionDescription screen.
@@ -107,9 +107,8 @@ fun PromotionDescriptionScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Title
-                Text(
+                PoppinsText(
                     text = uiState.title,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = uiState.fontColor,
@@ -120,9 +119,8 @@ fun PromotionDescriptionScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // Description
-                Text(
+                PoppinsText(
                     text = uiState.description,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 12.sp,
                     color = uiState.fontColor
@@ -161,9 +159,8 @@ fun PromotionDescriptionScreen(
 
                 // Terms and conditions
                 if (uiState.termsAndConditions.isNotEmpty()) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.t_c) + uiState.termsAndConditions,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
                         color = uiState.fontColor,
@@ -184,9 +181,8 @@ fun PromotionDescriptionScreen(
                 .clickable { onOkClick() },
             contentAlignment = Alignment.Center
         ) {
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.ok),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
                 color = Color.White,
@@ -209,17 +205,15 @@ private fun CashbackRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
+        PoppinsText(
             text = item.key,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
             color = fontColor,
             modifier = Modifier.weight(1f)
         )
-        Text(
+        PoppinsText(
             text = item.value,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 14.sp,
             color = fontColor,

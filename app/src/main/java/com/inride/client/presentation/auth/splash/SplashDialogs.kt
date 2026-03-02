@@ -30,7 +30,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 
 // ─── Update Required Dialog ─────────────────────────────────────
 @Composable
@@ -56,9 +56,8 @@ fun UpdateDialog(
                     .padding(horizontal = 20.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
+                PoppinsText(
                     text = title,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
                     color = InRideColors.Black,
@@ -69,9 +68,8 @@ fun UpdateDialog(
                 Divider(color = Color(0xFFE0E0E0), thickness = 1.dp)
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
+                PoppinsText(
                     text = message,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp,
                     color = InRideColors.Black,
@@ -133,9 +131,8 @@ fun TryAgainDialog(
                     .padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
+                PoppinsText(
                     text = title,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     color = InRideColors.Black,
@@ -144,9 +141,8 @@ fun TryAgainDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
+                PoppinsText(
                     text = message,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 14.sp,
                     color = InRideColors.GreyIcon,
@@ -190,9 +186,8 @@ fun LocationPermissionDialog(
                     .padding(horizontal = 24.dp, vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.use_your_location),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
                     color = InRideColors.Black,
@@ -201,9 +196,8 @@ fun LocationPermissionDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.location_desc),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 14.sp,
                     color = InRideColors.GreyIcon,

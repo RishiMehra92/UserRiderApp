@@ -53,7 +53,7 @@ import coil.compose.AsyncImage
 import coil.compose.SubcomposeAsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import kotlinx.coroutines.delay
 
 // ─── Banner State ───────────────────────────────────────────────
@@ -100,9 +100,8 @@ fun ChooseLoginScreen(
             contentAlignment = Alignment.Center
         ) {
             if (operatorLabel.isNotEmpty()) {
-                Text(
+                PoppinsText(
                     text = operatorLabel,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
                     color = InRideColors.DarkBlue,
@@ -142,23 +141,28 @@ fun ChooseLoginScreen(
 
         // ── Operator Comment ────────────────────────────────────
         if (operatorComment.isNotEmpty()) {
-            Text(
-                text = operatorComment,
-                fontFamily = PoppinsFamily,
+            // Break into two lines: keep short phrases together, wrap before longer trailing phrase
+            val lastCommaIndex = operatorComment.lastIndexOf(", ")
+            val formattedComment = if (lastCommaIndex > 0) {
+                operatorComment.substring(0, lastCommaIndex + 1) + "\n" +
+                        operatorComment.substring(lastCommaIndex + 2)
+            } else {
+                operatorComment
+            }
+            PoppinsText(
+                text = formattedComment,
                 fontWeight = FontWeight.Medium,
                 fontSize = 13.sp,
                 color = InRideColors.DarkBlue,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 20.dp, start = 25.dp, end = 25.dp)
+                modifier = Modifier.padding(top = 25.dp, start = 25.dp, end = 25.dp)
             )
         }
 
         // ── Continue with Phone ─────────────────────────────────
-        Text(
+        PoppinsText(
             text = "Continue with Phone number",
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
             color = InRideColors.DarkBlue,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 30.dp)
@@ -292,22 +296,16 @@ private fun PhoneRow(
         Spacer(modifier = Modifier.width(8.dp))
 
         // Country code
-        Text(
+        PoppinsText(
             text = countryState.dialCode,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 14.sp,
             color = InRideColors.Black
         )
 
         Spacer(modifier = Modifier.width(16.dp))
 
         // Placeholder
-        Text(
+        PoppinsText(
             text = "Phone Number",
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
-            fontSize = 14.sp,
             color = Color(0xFF595968)
         )
     }
@@ -327,9 +325,8 @@ private fun OrDivider(modifier: Modifier = Modifier) {
             color = Color(0xFF595968).copy(alpha = 0.3f),
             thickness = 1.dp
         )
-        Text(
+        PoppinsText(
             text = "OR",
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 12.sp,
             color = Color(0xFF595968),
@@ -366,11 +363,9 @@ private fun GoogleSignInButton(onClick: () -> Unit) {
         )
 
         // Text centered across the full button width
-        Text(
+        PoppinsText(
             text = "Continue with Google",
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 14.sp,
             color = InRideColors.DarkBlue,
             modifier = Modifier.align(Alignment.Center)
         )
@@ -387,10 +382,8 @@ private fun TermsText(
         modifier = Modifier.padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.Center
     ) {
-        Text(
+        PoppinsText(
             text = "If you are creating a new account, accept ",
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 11.sp,
             color = Color(0xFF595968)
         )
@@ -399,24 +392,20 @@ private fun TermsText(
         modifier = Modifier.padding(horizontal = 20.dp),
         horizontalArrangement = Arrangement.Center
     ) {
-        Text(
+        PoppinsText(
             text = "Terms & Conditions",
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 11.sp,
             color = InRideColors.DarkBlue,
             modifier = Modifier.clickable { onTermsClick() }
         )
-        Text(
+        PoppinsText(
             text = " and ",
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 11.sp,
             color = Color(0xFF595968)
         )
-        Text(
+        PoppinsText(
             text = "Privacy Policy",
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
             fontSize = 11.sp,
             color = InRideColors.DarkBlue,

@@ -22,7 +22,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -47,6 +46,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -140,10 +140,8 @@ fun AddCardsScreen(
 
                 Spacer(modifier = Modifier.width(10.dp))
 
-                Text(
+                PoppinsText(
                     text = "Your payment info is stored securely",
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
                     color = InRideColors.GreyText
                 )
@@ -198,10 +196,8 @@ fun AddCardsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(
+                                PoppinsText(
                                     text = "Expiry date",
-                                    fontFamily = PoppinsFamily,
-                                    fontWeight = FontWeight.Normal,
                                     fontSize = 16.sp,
                                     color = InRideColors.GreyText
                                 )
@@ -241,9 +237,8 @@ fun AddCardsScreen(
                                     decorationBox = { innerTextField ->
                                         Box(contentAlignment = Alignment.Center) {
                                             if (uiState.expMonth.isEmpty()) {
-                                                Text(
+                                                PoppinsText(
                                                     text = "MM",
-                                                    fontFamily = PoppinsFamily,
                                                     fontSize = 14.sp,
                                                     color = Color(0xFFBBBBBB),
                                                     textAlign = TextAlign.Center
@@ -254,9 +249,8 @@ fun AddCardsScreen(
                                     }
                                 )
 
-                                Text(
+                                PoppinsText(
                                     text = "/",
-                                    fontFamily = PoppinsFamily,
                                     fontSize = 16.sp,
                                     color = InRideColors.GreyText,
                                     textAlign = TextAlign.Center,
@@ -283,9 +277,8 @@ fun AddCardsScreen(
                                     decorationBox = { innerTextField ->
                                         Box(contentAlignment = Alignment.Center) {
                                             if (uiState.expYear.isEmpty()) {
-                                                Text(
+                                                PoppinsText(
                                                     text = "YY",
-                                                    fontFamily = PoppinsFamily,
                                                     fontSize = 14.sp,
                                                     color = Color(0xFFBBBBBB),
                                                     textAlign = TextAlign.Center
@@ -313,10 +306,8 @@ fun AddCardsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text(
+                                PoppinsText(
                                     text = "CVV",
-                                    fontFamily = PoppinsFamily,
-                                    fontWeight = FontWeight.Normal,
                                     fontSize = 16.sp,
                                     color = InRideColors.GreyText
                                 )
@@ -354,9 +345,8 @@ fun AddCardsScreen(
                                         modifier = Modifier.fillMaxSize()
                                     ) {
                                         if (uiState.cvv.isEmpty()) {
-                                            Text(
+                                            PoppinsText(
                                                 text = "***",
-                                                fontFamily = PoppinsFamily,
                                                 fontSize = 14.sp,
                                                 color = Color(0xFFBBBBBB),
                                                 textAlign = TextAlign.Center
@@ -424,10 +414,8 @@ fun AddCardsScreen(
             Spacer(modifier = Modifier.height(40.dp))
 
             // ── Verification Notice ──
-            Text(
+            PoppinsText(
                 text = "In order to verify your account we may charge your account with small amount that will be refunded.",
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 16.sp,
                 color = InRideColors.GreyText,
                 textAlign = TextAlign.Center,
@@ -502,12 +490,11 @@ private fun AddCardsToolbar(onBackClick: () -> Unit) {
             )
         }
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.add_card),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = InRideColors.Black,
+            color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 4.dp)
         )
     }
@@ -525,10 +512,8 @@ private fun CardFormField(
     keyboardType: KeyboardType
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
+        PoppinsText(
             text = label,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 16.sp,
             color = InRideColors.GreyText
         )
@@ -581,10 +566,8 @@ private fun CardFormFieldWithIcon(
     trailingIconRes: Int
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
+        PoppinsText(
             text = label,
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 16.sp,
             color = InRideColors.GreyText
         )
@@ -676,12 +659,10 @@ private fun InfoBottomSheet(
             Spacer(modifier = Modifier.height(5.dp))
 
             // Title
-            Text(
+            PoppinsText(
                 text = title,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 25.dp, vertical = 2.dp)
@@ -690,12 +671,9 @@ private fun InfoBottomSheet(
             Spacer(modifier = Modifier.height(5.dp))
 
             // Description
-            Text(
+            PoppinsText(
                 text = description,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 16.sp,
-                color = InRideColors.Black,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 25.dp, vertical = 2.dp)

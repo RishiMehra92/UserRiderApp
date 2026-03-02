@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -43,7 +42,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -121,12 +120,10 @@ fun TicketScreen(
                 )
             }
 
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.get_help),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black,
                 modifier = Modifier.padding(start = 8.dp)
             )
         }
@@ -138,22 +135,18 @@ fun TicketScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             // ── "How can we help?" ──
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.how_can_we_help),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp,
-                color = InRideColors.Black,
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp)
             )
 
             // ── Support cases section ──
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.support_case),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = InRideColors.Black,
+                //fontSize = 16.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
 
@@ -165,12 +158,10 @@ fun TicketScreen(
 
             // ── Get help with a recent ride ──
             Spacer(modifier = Modifier.height(12.dp))
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.get_help_with_recent_ride),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = InRideColors.Black,
+               // fontSize = 16.sp,
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
             )
 
@@ -190,11 +181,10 @@ fun TicketScreen(
             }
 
             // "Select an older ride" link
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.select_an_older_ride),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
+               // fontSize = 16.sp,
                 color = InRideColors.DarkBlue,
                 modifier = Modifier
                     .clickable { onSelectOlderRideClick() }
@@ -259,7 +249,7 @@ private fun SupportInboxRow(
             contentAlignment = Alignment.Center
         ) {
             Image(
-                painter = painterResource(R.drawable.inbox_support_icon_ic),
+                painter = painterResource(R.drawable.inbox),
                 contentDescription = "Inbox",
                 modifier = Modifier.size(22.dp)
             )
@@ -268,19 +258,15 @@ private fun SupportInboxRow(
         Spacer(modifier = Modifier.width(14.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.support_inbox),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 15.sp,
-                color = InRideColors.Black,
                 maxLines = 1
             )
             Spacer(modifier = Modifier.height(2.dp))
-            Text(
+            PoppinsText(
                 text = newMessageLabel.ifEmpty { stringResource(R.string.read_message) },
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 13.sp,
                 color = Color(0xFF9E9E9E),
                 maxLines = 1
@@ -334,26 +320,20 @@ private fun RideRow(
 
             // Middle: date, address, status
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                PoppinsText(
                     text = ride.dateText,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     color = Color(0xFF999999)
                 )
-                Text(
+                PoppinsText(
                     text = ride.dropAddress,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
-                    color = InRideColors.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
+                PoppinsText(
                     text = ride.statusText,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     color = Color(0xFF999999)
                 )
@@ -365,12 +345,10 @@ private fun RideRow(
             Column(
                 horizontalAlignment = Alignment.End
             ) {
-                Text(
+                PoppinsText(
                     text = "${ride.amount} ${ride.currency}",
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = InRideColors.Black
+                    fontSize = 15.sp
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Box(
@@ -381,9 +359,8 @@ private fun RideRow(
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.book_again),
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
                         color = Color.White
@@ -420,12 +397,10 @@ private fun HelpRow(
             .padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        PoppinsText(
             text = text,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Medium,
-            fontSize = 16.sp,
-            color = InRideColors.Black,
+           // fontSize = 16.sp,
             maxLines = 1,
             modifier = Modifier.weight(1f)
         )

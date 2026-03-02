@@ -21,9 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +43,8 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsIconButton
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -117,12 +117,10 @@ fun SendCreditScreen(
                     )
                 }
 
-                Text(
+                PoppinsText(
                     text = title,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = InRideColors.Black,
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -140,12 +138,10 @@ fun SendCreditScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.enter_amount),
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 20.sp,
-                        color = InRideColors.Black
+                        fontSize = 20.sp
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -156,9 +152,8 @@ fun SendCreditScreen(
                         horizontalArrangement = Arrangement.Center,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
+                        PoppinsText(
                             text = uiState.currency,
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
                             color = Color(0xFF888888)
@@ -185,9 +180,8 @@ fun SendCreditScreen(
                             decorationBox = { innerTextField ->
                                 Box {
                                     if (uiState.amountText.isEmpty()) {
-                                        Text(
+                                        PoppinsText(
                                             text = "0",
-                                            fontFamily = PoppinsFamily,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 40.sp,
                                             color = Color(0xFFCCCCCC)
@@ -205,6 +199,7 @@ fun SendCreditScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
+
                 // Underline divider
                 Box(
                     modifier = Modifier
@@ -218,10 +213,8 @@ fun SendCreditScreen(
 
                 // Amount error
                 AnimatedVisibility(visible = uiState.amountError != null) {
-                    Text(
+                    PoppinsText(
                         text = uiState.amountError ?: "",
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 13.sp,
                         color = InRideColors.Red,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
@@ -235,9 +228,8 @@ fun SendCreditScreen(
                     Column(modifier = Modifier.padding(horizontal = 25.dp)) {
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.note_of_recipient),
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
                             color = InRideColors.GreyText
@@ -262,10 +254,8 @@ fun SendCreditScreen(
                                     .padding(horizontal = 15.dp),
                                 contentAlignment = Alignment.CenterStart
                             ) {
-                                Text(
+                                PoppinsText(
                                     text = uiState.noteText,
-                                    fontFamily = PoppinsFamily,
-                                    fontWeight = FontWeight.Normal,
                                     fontSize = 14.sp,
                                     color = Color.Black,
                                     maxLines = 1
@@ -275,34 +265,33 @@ fun SendCreditScreen(
                     }
                 }
 
-                // Add Note button - full width capsule with pencil icon
+                // Add Note - pencil icon with divider
                 AnimatedVisibility(visible = !uiState.showNoteView) {
-                    Box(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 25.dp)
-                            .height(55.dp)
-                            .clip(RoundedCornerShape(25.dp))
-                            .background(InRideColors.DarkBlue)
                             .clickable { onAddNoteClick() },
-                        contentAlignment = Alignment.Center
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.End
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_pencil),
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.add_note),
-                                fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 16.sp,
-                                color = Color.White
-                            )
-                        }
+                        // Vertical divider line
+                        Box(
+                            modifier = Modifier
+                                .width(1.dp)
+                                .height(24.dp)
+                                .background(Color(0xFFE0E0E0))
+                        )
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        // Pencil icon
+                        Image(
+                            painter = painterResource(R.drawable.ic_pencil),
+                            contentDescription = "Add Note",
+                            modifier = Modifier.size(20.dp),
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(InRideColors.DarkBlue)
+                        )
                     }
                 }
 
@@ -315,9 +304,8 @@ fun SendCreditScreen(
                     ) {
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.send_credit_to),
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
                             color = InRideColors.GreyText
@@ -325,20 +313,16 @@ fun SendCreditScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        Text(
+                        PoppinsText(
                             text = uiState.selectedName.ifEmpty { uiState.selectedPhone },
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
                             fontSize = 14.sp,
                             color = Color.Black
                         )
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.change_contact),
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
                             fontSize = 14.sp,
                             color = InRideColors.DarkBlue,
                             modifier = Modifier.clickable { onChangeContactClick() }
@@ -400,20 +384,17 @@ private fun IssueDialog(
                 modifier = Modifier.padding(27.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
+                PoppinsText(
                     text = "InRide",
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    color = Color.Black,
                     textAlign = TextAlign.Center
                 )
 
                 Spacer(modifier = Modifier.height(15.dp))
 
-                Text(
+                PoppinsText(
                     text = message,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
                     color = Color(0xFF808080),
@@ -450,9 +431,8 @@ private fun IssueDialog(
                         color = Color.White
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text(
+                            PoppinsText(
                                 text = stringResource(R.string.send_invites),
-                                fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 color = Color.Black

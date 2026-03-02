@@ -47,6 +47,7 @@ import com.inride.client.Utils.Utils;
  import com.inride.client.common.Preferences;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew;
 import com.inride.client.receiver.MyInternetReceiver;
 import com.inride.client.retrofit.ApiClient;

@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 data class WalletTransactionItem(
@@ -88,12 +87,10 @@ fun WalletTransactionScreen(
                 )
             }
 
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.wallet_transactions),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black,
                 modifier = Modifier.padding(start = 4.dp)
             )
         }
@@ -122,11 +119,8 @@ fun WalletTransactionScreen(
                             modifier = Modifier.size(width = 100.dp, height = 120.dp)
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.no_transactions_currently_camel_case),
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 14.sp,
                             color = Color(0xFF333333)
                         )
                     }
@@ -140,12 +134,10 @@ fun WalletTransactionScreen(
                             // ── Month Header ──
                             if (!group.monthHeader.isNullOrEmpty()) {
                                 item {
-                                    Text(
+                                    PoppinsText(
                                         text = group.monthHeader.uppercase(),
-                                        fontFamily = PoppinsFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 16.sp,
-                                        color = InRideColors.Black,
                                         modifier = Modifier.padding(
                                             start = 20.dp,
                                             end = 20.dp,
@@ -189,11 +181,9 @@ fun WalletTransactionScreen(
                                             strokeWidth = 2.dp
                                         )
                                     } else {
-                                        Text(
+                                        PoppinsText(
                                             text = stringResource(R.string.show_more),
-                                            fontFamily = PoppinsFamily,
                                             fontWeight = FontWeight.Medium,
-                                            fontSize = 14.sp,
                                             color = InRideColors.DarkBlue
                                         )
                                     }
@@ -222,19 +212,15 @@ private fun TransactionRow(item: WalletTransactionItem) {
     ) {
         // Left side: date + time stacked
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            PoppinsText(
                 text = item.date,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 15.sp,
-                color = InRideColors.Black,
                 maxLines = 1
             )
             Spacer(modifier = Modifier.height(2.dp))
-            Text(
+            PoppinsText(
                 text = item.time,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 13.sp,
                 color = Color(0xFF999999)
             )
@@ -242,9 +228,8 @@ private fun TransactionRow(item: WalletTransactionItem) {
 
         // Right side: amount + arrow
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            PoppinsText(
                 text = item.amount,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
                 color = item.amountColor

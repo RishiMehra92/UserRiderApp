@@ -42,7 +42,7 @@ import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -97,23 +97,19 @@ fun AddFundsScreen(
                     .padding(top = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.enter_amount),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
-                    color = InRideColors.Black,
                     textAlign = TextAlign.Center
                 )
 
                 Spacer(modifier = Modifier.height(5.dp))
 
-                Text(
+                PoppinsText(
                     text = uiState.currency.ifEmpty { "SAR" },
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
-                    color = InRideColors.Black,
                     textAlign = TextAlign.Center
                 )
 
@@ -260,12 +256,11 @@ private fun AddFundsToolbar(onBackClick: () -> Unit) {
             )
         }
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.addbalance),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = InRideColors.Black,
+            color = InRideColors.DarkBlue,
             modifier = Modifier.padding(start = 4.dp)
         )
     }
@@ -290,10 +285,8 @@ private fun OrDivider() {
                 .background(Color(0xFF888888))
         )
 
-        Text(
+        PoppinsText(
             text = stringResource(R.string.or),
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 14.sp,
             color = Color(0xFF888888),
             modifier = Modifier.padding(horizontal = 5.dp)

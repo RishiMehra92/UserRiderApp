@@ -123,6 +123,7 @@ import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.location.SingleShotLocationProvider;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
+import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;

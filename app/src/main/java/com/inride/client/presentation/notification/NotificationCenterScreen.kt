@@ -19,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +34,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
@@ -100,12 +99,11 @@ fun NotificationCenterScreen(
                     modifier = Modifier.size(22.dp)
                 )
             }
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.notifications),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black
+                color = InRideColors.DarkBlue
             )
         }
 
@@ -123,12 +121,9 @@ fun NotificationCenterScreen(
                         modifier = Modifier.size(95.dp, 103.dp)
                     )
                     Spacer(modifier = Modifier.height(15.dp))
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.no_current_notification),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp,
-                        color = InRideColors.Black
+                        fontSize = 14.sp
                     )
                 }
             } else if (!uiState.isLoading) {
@@ -157,12 +152,10 @@ fun NotificationCenterScreen(
                     uiState.sections.forEach { section ->
                         // Date header
                         item {
-                            Text(
+                            PoppinsText(
                                 text = section.dateKey,
-                                fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
-                                color = InRideColors.Black,
                                 modifier = Modifier.padding(
                                     start = 16.dp,
                                     top = 16.dp,
@@ -189,9 +182,8 @@ fun NotificationCenterScreen(
                                     .padding(vertical = 10.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text(
+                                PoppinsText(
                                     text = "Loading . . .",
-                                    fontFamily = PoppinsFamily,
                                     fontWeight = FontWeight.Medium,
                                     fontSize = 14.sp,
                                     color = Color(0xFF6200EE)
@@ -253,24 +245,19 @@ private fun NotificationCard(
                     .padding(start = 16.dp, end = 12.dp, bottom = 7.dp)
             ) {
                 // Title
-                Text(
+                PoppinsText(
                     text = item.title,
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = InRideColors.Black,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 10.dp, end = 6.dp)
                 )
 
                 // Description
-                Text(
+                PoppinsText(
                     text = item.message,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 14.sp,
-                    color = InRideColors.Black,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(end = 6.dp, bottom = 5.dp)
@@ -278,10 +265,8 @@ private fun NotificationCard(
 
                 // Read more link
                 if (item.message.length > 80) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.read_more),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 14.sp,
                         color = InRideColors.DarkBlue,
                         modifier = Modifier

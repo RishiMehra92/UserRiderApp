@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 
 // ─────────────────────────────────────────────────────────────
 // UI State
@@ -65,7 +64,7 @@ fun MoneyTransferSuccessScreen(
         ) {
             // Success checkmark image
             Image(
-                painter = painterResource(R.drawable.done),
+                painter = painterResource(R.drawable.roket),
                 contentDescription = "Success",
                 modifier = Modifier.size(150.dp)
             )
@@ -73,9 +72,8 @@ fun MoneyTransferSuccessScreen(
             Spacer(modifier = Modifier.height(50.dp))
 
             // "Success!" text
-            Text(
+            PoppinsText(
                 text = "Success!",
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 18.sp,
                 color = InRideColors.Green,
@@ -85,9 +83,8 @@ fun MoneyTransferSuccessScreen(
             Spacer(modifier = Modifier.height(10.dp))
 
             // Message text
-            Text(
+            PoppinsText(
                 text = uiState.message,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 14.sp,
                 color = InRideColors.GreyText,
@@ -115,9 +112,8 @@ fun MoneyTransferSuccessScreen(
                     .clickable { onBackToHomeClick() },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                PoppinsText(
                     text = "Back to home",
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = InRideColors.Black,
@@ -135,9 +131,8 @@ fun MoneyTransferSuccessScreen(
                     .clickable { onNewRequestClick() },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
+                PoppinsText(
                     text = "New Request",
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = Color.White,

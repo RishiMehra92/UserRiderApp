@@ -49,9 +49,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
@@ -148,9 +149,8 @@ private fun LoginToolbar(
 
         Spacer(modifier = Modifier.width(8.dp))
 
-        Text(
+        PoppinsText(
             text = title,
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
             color = InRideColors.DarkBlue
@@ -223,10 +223,8 @@ private fun PhoneInputSection(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 // Country code text
-                Text(
+                PoppinsText(
                     text = countryState.dialCode,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
                     color = InRideColors.Black
                 )
@@ -240,10 +238,8 @@ private fun PhoneInputSection(
                 contentAlignment = Alignment.CenterStart
             ) {
                 if (phoneNumber.isEmpty()) {
-                    Text(
-                        text = "(987) 654-321",
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
+                    PoppinsText(
+                        text = "(512) 346-789",
                         fontSize = 16.sp,
                         color = Color(0xFF595968)
                     )
@@ -290,11 +286,8 @@ private fun PhoneInputSection(
 
         // Error text
         if (isError) {
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.incorrect_number),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 14.sp,
                 color = InRideColors.Red,
                 modifier = Modifier.padding(start = 20.dp, top = 4.dp, end = 20.dp)
             )
@@ -302,11 +295,8 @@ private fun PhoneInputSection(
 
         // SMS subtitle
         if (smsSubtitle.isNotEmpty()) {
-            Text(
+            PoppinsText(
                 text = smsSubtitle,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
-                fontSize = 14.sp,
                 color = Color(0xFF595968),
                 modifier = Modifier.padding(start = 20.dp, top = 10.dp, end = 20.dp)
             )

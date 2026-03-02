@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "450645797222-o0s2lrgrr1otfbaasplkm33kisfestks.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inride.client",
+            "certificate_hash": "88c07626dd7dfef0f72fb1b559e58f4f09e8c1da"
+          }
+        },
+        {
           "client_id": "450645797222-q9cnii6jrf5b2sb549i2imgdlq8gp236.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

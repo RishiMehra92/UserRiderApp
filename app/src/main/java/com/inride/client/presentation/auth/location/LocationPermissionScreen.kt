@@ -26,7 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsText
 
 private val LightBlue = Color(0xFF6F71C3)
 
@@ -55,9 +56,8 @@ fun LocationPermissionScreen(
         Spacer(modifier = Modifier.height(10.dp))
 
         // Title
-        Text(
+        PoppinsText(
             text = stringResource(R.string.location_permission_not_enabled),
-            fontFamily = PoppinsFamily,
             fontWeight = FontWeight.SemiBold,
             fontSize = 16.sp,
             color = InRideColors.DarkBlue
@@ -66,10 +66,8 @@ fun LocationPermissionScreen(
         Spacer(modifier = Modifier.height(10.dp))
 
         // Description
-        Text(
+        PoppinsText(
             text = stringResource(R.string.sharing_location_permission),
-            fontFamily = PoppinsFamily,
-            fontWeight = FontWeight.Normal,
             fontSize = 14.sp,
             color = InRideColors.Black,
             textAlign = TextAlign.Center,
@@ -79,48 +77,27 @@ fun LocationPermissionScreen(
         Spacer(modifier = Modifier.weight(1f))
 
         // Allow Permission button
-        Box(
+        PoppinsButton(
+            text = stringResource(R.string.allow_permission),
+            onClick = onAllowClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 25.dp)
-                .height(45.dp)
-                .clip(RoundedCornerShape(52.dp))
-                .background(LightBlue)
-                .clickable { onAllowClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.allow_permission),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 20.sp,
-                color = InRideColors.White,
-                textAlign = TextAlign.Center
-            )
-        }
+                .padding(horizontal = 20.dp),
+        )
+
 
         Spacer(modifier = Modifier.height(15.dp))
 
-        // Not Now button
-        Box(
+        PoppinsButton(
+            text = stringResource(R.string.not_now),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 25.dp)
-                .height(45.dp)
-                .clip(RoundedCornerShape(40.dp))
-                .background(InRideColors.DarkBlue)
-                .clickable { onCancelClick() },
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(R.string.not_now),
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 20.sp,
-                color = InRideColors.White,
-                textAlign = TextAlign.Center
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            onClick = onCancelClick,
+
             )
-        }
+
+
 
         Spacer(modifier = Modifier.height(20.dp))
     }

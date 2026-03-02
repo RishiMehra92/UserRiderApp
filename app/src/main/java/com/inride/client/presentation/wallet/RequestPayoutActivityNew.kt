@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import com.inride.client.R
 import com.inride.client.Wallet.RequestPayout.BottomSheetSTCPayDialog
 import com.inride.client.common.Preferences
+import com.inride.client.common.Utils
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
@@ -197,6 +198,7 @@ class RequestPayoutActivityNew : AppCompatActivity() {
     // ─────────────────────────────────────────────────────────
 
     private fun performBackPressed() {
+        Utils.hideKeyboard(this)
         finish()
         @Suppress("DEPRECATION")
         overridePendingTransition(R.anim.left_in, R.anim.left_out)

@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 /**
@@ -79,12 +78,10 @@ fun ChangeLanguageScreen(
                         modifier = Modifier.size(22.dp)
                     )
                 }
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.change_language),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    color = InRideColors.Black
+                    fontSize = 18.sp
                 )
             }
 
@@ -152,12 +149,10 @@ private fun LanguageRow(
             Spacer(modifier = Modifier.width(15.dp))
 
             // Language name
-            Text(
+            PoppinsText(
                 text = language.name,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 16.sp,
-                color = InRideColors.Black,
                 modifier = Modifier.weight(1f)
             )
 

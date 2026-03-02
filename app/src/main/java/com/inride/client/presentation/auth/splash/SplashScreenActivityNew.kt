@@ -42,7 +42,7 @@ import com.inride.client.R
 import com.inride.client.Utils.EncryptionUtils
 import com.inride.client.Utils.MyApplication
 import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.activity.HomeActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.activity.NoInternetActivity
 import com.inride.client.activity.RatingScreenActivity
 import com.inride.client.activity.SessionExpiredActivity
@@ -243,7 +243,7 @@ class SplashScreenActivityNew : ComponentActivity() {
             urlCount = jsonConfig.getString("url_iterator-value").toInt()
 
             Preferences.save(this, Preferences.REMOTE_BASE_URL, jsonConfig.getString("prod_url_client"))
-            Constants.BASE_URL = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+            Constants.BASE_URL ="http://15.184.5.248:5013/" //Preferences.get(this, Preferences.REMOTE_BASE_URL)
 
             for (i in 0 until urlCount) {
                 val key = if (i == 0) "prod_url_client" else "prod_url_client$i"
@@ -598,6 +598,7 @@ class SplashScreenActivityNew : ComponentActivity() {
         Preferences.save(this, Preferences.USER_EMAIL, data.userEmail)
         Preferences.save(this, Preferences.ACCESS_TOKEN, data.accessToken)
         Preferences.save(this, Preferences.USER_PHONE, data.phoneNo)
+        Preferences.save(this, Preferences.USER_RATING, (data.userRatings ?: 0.0).toString())
         Preferences.save(this, Preferences.EmailVerify, data.emailVerificationStatus.toString())
 
         Preferences.save(this, Preferences.LOGIN_RESPONSE, gson.toJson(response))

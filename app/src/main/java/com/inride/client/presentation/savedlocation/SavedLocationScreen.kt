@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -45,7 +44,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 /**
@@ -107,12 +106,11 @@ fun SavedLocationScreen(
                     modifier = Modifier.size(22.dp)
                 )
             }
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.add_location),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black
+                color = InRideColors.DarkBlue
             )
         }
 
@@ -167,21 +165,16 @@ private fun SavedLocationRow(
                 Spacer(modifier = Modifier.width(12.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    PoppinsText(
                         text = location.addressName,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 14.sp,
-                        color = InRideColors.Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     if (location.addressDescription.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(3.dp))
-                        Text(
+                        PoppinsText(
                             text = location.addressDescription,
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
                             fontSize = 11.sp,
                             color = Color(0xFF6B6B6B),
                             maxLines = 1,
@@ -321,12 +314,10 @@ private fun DeleteAddressDialog(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Title
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.delete_address),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp,
-                color = InRideColors.Black,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -334,12 +325,10 @@ private fun DeleteAddressDialog(
             Spacer(modifier = Modifier.height(15.dp))
 
             // Message
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.address_delete_confirm_message),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 14.sp,
-                color = InRideColors.Black,
                 textAlign = TextAlign.Center
             )
 

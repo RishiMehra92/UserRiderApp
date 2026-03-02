@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +33,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
 
@@ -80,12 +80,10 @@ fun AddNotesScreen(
                 )
             }
 
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.add_notes),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black,
                 modifier = Modifier.padding(start = 4.dp)
             )
         }
@@ -102,10 +100,8 @@ fun AddNotesScreen(
                 .padding(16.dp)
         ) {
             if (uiState.noteText.isEmpty()) {
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.add_notes),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
                     color = Color(0xFFAAAAAA)
                 )

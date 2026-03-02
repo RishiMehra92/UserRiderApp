@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +40,7 @@ import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─── Screen State ─────────────────────────────────────────────
@@ -136,20 +136,17 @@ fun AccountScreen(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.title_my_profile),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    color = InRideColors.Black,
+                    fontSize = 18.sp,
+                    color = InRideColors.DarkBlue,
                     modifier = Modifier.weight(1f)
                 )
 
                 // Edit button
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.edit),
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 16.sp,
                     color = InRideColors.DarkBlue,
                     modifier = Modifier
@@ -198,22 +195,18 @@ fun AccountScreen(
                     // User name
                     if (uiState.userName.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
-                        Text(
+                        PoppinsText(
                             text = uiState.userName,
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 22.sp,
-                            color = InRideColors.Black
+                            fontSize = 22.sp
                         )
                     }
 
                     // Phone
                     if (uiState.userPhone.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(
+                        PoppinsText(
                             text = uiState.userPhone,
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
                             fontSize = 16.sp,
                             color = IconTint
                         )
@@ -239,12 +232,8 @@ fun AccountScreen(
 
                     Spacer(modifier = Modifier.width(9.dp))
 
-                    Text(
+                    PoppinsText(
                         text = uiState.userEmail,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp,
-                        color = InRideColors.Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -260,9 +249,8 @@ fun AccountScreen(
                             modifier = Modifier.size(20.dp)
                         )
                     } else {
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.verify),
-                            fontFamily = PoppinsFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp,
                             color = InRideColors.White,
@@ -284,12 +272,10 @@ fun AccountScreen(
                 )
 
                 // ── Favourite Locations Section ──────────────────
-                Text(
+                PoppinsText(
                     text = stringResource(R.string.favourite_locations),
-                    fontFamily = PoppinsFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
-                    color = InRideColors.Black,
                     modifier = Modifier.padding(start = 17.dp, top = 22.dp, end = 15.dp)
                 )
 
@@ -311,12 +297,9 @@ fun AccountScreen(
 
                         Spacer(modifier = Modifier.width(10.dp))
 
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.add_favourite_location),
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 14.sp,
-                            color = InRideColors.Black
+                            fontSize = 14.sp
                         )
                     }
                 } else {
@@ -344,12 +327,9 @@ fun AccountScreen(
 
                         Spacer(modifier = Modifier.width(12.dp))
 
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.manage_saved_location),
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 14.sp,
-                            color = InRideColors.Black
+                            fontSize = 14.sp
                         )
                     }
                 }
@@ -380,18 +360,13 @@ fun AccountScreen(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.language),
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 14.sp,
-                            color = InRideColors.Black
+                            fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(3.dp))
-                        Text(
+                        PoppinsText(
                             text = stringResource(R.string.english_gb),
-                            fontFamily = PoppinsFamily,
-                            fontWeight = FontWeight.Normal,
                             fontSize = 13.sp,
                             color = EditProfileColor
                         )
@@ -423,12 +398,9 @@ fun AccountScreen(
 
                     Spacer(modifier = Modifier.width(12.dp))
 
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.logout),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp,
-                        color = InRideColors.Black
+                        fontSize = 14.sp
                     )
                 }
 
@@ -456,12 +428,9 @@ fun AccountScreen(
 
                     Spacer(modifier = Modifier.width(12.dp))
 
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.delete_account),
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 14.sp,
-                        color = InRideColors.Black
+                        fontSize = 14.sp
                     )
                 }
             }
@@ -508,12 +477,10 @@ private fun ConfirmationDialog(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             // Title
-            Text(
+            PoppinsText(
                 text = title,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp,
-                color = InRideColors.Black,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -521,9 +488,8 @@ private fun ConfirmationDialog(
             Spacer(modifier = Modifier.height(15.dp))
 
             // Message
-            Text(
+            PoppinsText(
                 text = message,
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Medium,
                 fontSize = 13.sp,
                 color = InRideColors.GreyIcon,
@@ -532,28 +498,34 @@ private fun ConfirmationDialog(
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            // Confirm button (DarkBlue capsule)
-            PoppinsButton(
-                text = confirmText,
-                onClick = { onConfirm() },
-                height = 35.dp,
-                fontSize = 14.sp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp)
-            )
+            // Buttons in a single row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 15.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Back button (grey capsule)
+                PoppinsButton(
+                    text = backText,
+                    onClick = { onDismiss() },
+                    height = 35.dp,
+                    fontSize = 14.sp,
+                    backgroundColor = Color(0xFFF4F4F6),
+                    textColor = InRideColors.Black,
+                    cornerRadius = 50.dp,
+                    modifier = Modifier.weight(1f)
+                )
 
-            Spacer(modifier = Modifier.height(15.dp))
-
-            // Back button (grey capsule)
-            PoppinsButton(
-                text = backText,
-                onClick = { onDismiss() },
-                height = 35.dp,
-                fontSize = 14.sp,
-                backgroundColor = Color(0xFFF4F4F6),
-                textColor = InRideColors.Black,
-                cornerRadius = 50.dp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp)
-            )
+                // Confirm button (DarkBlue capsule)
+                PoppinsButton(
+                    text = confirmText,
+                    onClick = { onConfirm() },
+                    height = 35.dp,
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
@@ -577,20 +549,15 @@ private fun SavedLocationRow(location: SavedLocationItem) {
         Spacer(modifier = Modifier.width(10.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            PoppinsText(
                 text = location.addressName,
-                fontFamily = PoppinsFamily,
-                fontWeight = FontWeight.Normal,
                 fontSize = 14.sp,
-                color = InRideColors.Black,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             if (location.addressDescription.isNotEmpty()) {
-                Text(
+                PoppinsText(
                     text = location.addressDescription,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 12.sp,
                     color = IconTint,
                     maxLines = 1,

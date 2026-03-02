@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
 
 // ─────────────────────────────────────────────────────────────
@@ -101,12 +100,11 @@ fun TicketListScreen(
                 )
             }
 
-            Text(
+            PoppinsText(
                 text = stringResource(R.string.support_inbox),
-                fontFamily = PoppinsFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
-                color = InRideColors.Black,
+                color = InRideColors.DarkBlue,
                 modifier = Modifier.padding(start = 4.dp)
             )
         }
@@ -121,9 +119,8 @@ fun TicketListScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
+                    PoppinsText(
                         text = stringResource(R.string.no_ticket),
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp,
                         color = Color(0xFF999999)
@@ -170,7 +167,7 @@ private fun TicketRow(
         ) {
             // Logo icon
             Image(
-                painter = painterResource(R.drawable.logo_round),
+                painter = painterResource(R.drawable.chat),
                 contentDescription = "Logo",
                 modifier = Modifier
                     .size(40.dp)
@@ -182,12 +179,10 @@ private fun TicketRow(
             Column(modifier = Modifier.weight(1f)) {
                 // Title + unread badge
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
+                    PoppinsText(
                         text = ticket.title,
-                        fontFamily = PoppinsFamily,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        color = InRideColors.Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
@@ -202,9 +197,8 @@ private fun TicketRow(
                                 .background(Color(0xFFE00000)),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
+                            PoppinsText(
                                 text = ticket.unreadCount.toString(),
-                                fontFamily = PoppinsFamily,
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 9.sp,
                                 color = Color.White
@@ -225,12 +219,9 @@ private fun TicketRow(
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                     }
-                    Text(
+                    PoppinsText(
                         text = ticket.lastMessage,
-                        fontFamily = PoppinsFamily,
-                        fontWeight = FontWeight.Normal,
                         fontSize = 13.sp,
-                        color = InRideColors.Black,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -239,19 +230,15 @@ private fun TicketRow(
                 Spacer(modifier = Modifier.height(3.dp))
 
                 // Status
-                Text(
+                PoppinsText(
                     text = ticket.status,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 11.sp,
                     color = Color(0xFF9E9E9E)
                 )
 
                 // Time
-                Text(
+                PoppinsText(
                     text = ticket.time,
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Normal,
                     fontSize = 11.sp,
                     color = Color(0xFF9E9E9E)
                 )

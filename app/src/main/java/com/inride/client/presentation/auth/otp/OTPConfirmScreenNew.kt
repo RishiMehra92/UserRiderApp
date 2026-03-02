@@ -29,7 +29,7 @@ import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.UniqueIMEIID
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.activity.HomeActivity
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.activity.RatingScreenActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
@@ -108,9 +108,9 @@ class OTPConfirmScreenNew : ComponentActivity() {
         cachedLng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
         cachedUniqueDeviceId = UniqueIMEIID.getUniqueIMEIId(this)
 
-        // Initialize UI state
+        // Initialize UI state with formatted phone: (512) 346-789
         uiState = uiState.copy(
-            phoneDisplay = "$countryCode  $mobNumber"
+            phoneDisplay = "$countryCode  ${formatPhoneNumber(mobNumber)}"
         )
 
         handleDeepLinkOtp()
@@ -652,6 +652,20 @@ class OTPConfirmScreenNew : ComponentActivity() {
      */
     fun setErrorRemove() {
         uiState = uiState.copy(isError = false, errorMessage = "")
+    }
+
+    /**
+     * Formats a phone number into (XXX) XXX-XXX pattern.
+     * E.g. "512346789" → "(512) 346-789"
+     */
+    private fun formatPhoneNumber(phone: String): String {
+        val digits = phone.replace(Regex("[^0-9]"), "")
+        return when {
+            digits.length >= 9 -> "(${digits.substring(0, 3)}) ${digits.substring(3, 6)}-${digits.substring(6)}"
+            digits.length >= 6 -> "(${digits.substring(0, 3)}) ${digits.substring(3)}"
+            digits.length >= 3 -> "(${digits.substring(0, 3)}) ${digits.substring(3)}"
+            else -> digits
+        }
     }
 
     override fun onDestroy() {
