@@ -43,8 +43,7 @@ import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
-import com.inride.client.presentation.theme.PoppinsIconButton
-import com.inride.client.presentation.theme.PoppinsText
+ import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
 

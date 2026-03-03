@@ -23,10 +23,9 @@ class SupportChatRepository @Inject constructor(
         execute { apiServiceNew.generateSupportTicket(params) }
 
     suspend fun getRideChat(
-        url: String,
         params: Map<String, String>
     ): BaseResult<SupportHistoryModel> =
-        execute { apiServiceNew.getRideChat(url, params) }
+        execute { apiServiceNew.getRideChat(params) }
 
     suspend fun uploadVoiceNote(
         url: String,

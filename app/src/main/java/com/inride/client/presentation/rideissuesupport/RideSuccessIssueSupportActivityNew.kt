@@ -3,50 +3,39 @@ package com.inride.client.presentation.rideissuesupport
 import android.app.Dialog
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.util.Log
-import android.view.View
 import android.view.Window
-import android.widget.EditText
-import android.widget.RelativeLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import com.airbnb.lottie.LottieAnimationView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.inride.client.HomeUtil
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.BaseActivity
 import com.inride.client.common.Preferences
 import com.inride.client.common.Utils
 import com.inride.client.core.base.BaseResult
+import com.inride.client.presentation.rideissuesupport.ui.RideSuccessIssueSupportScreen
+import com.inride.client.presentation.rideissuesupport.ui.RideSuccessIssueUiState
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 /**
- * NEW Kotlin version of RideSuccessIssueSupportActivity (MVVM + Hilt migration).
+ * Compose version of RideSuccessIssueSupportActivity (MVVM + Hilt + Compose).
  * Old RideSuccessIssueSupportActivity.java is NOT modified or deleted.
- *
- * NOTE: Layout issue_resion_submit_view.xml has viewBindingIgnore="true",
- * so this activity uses findViewById instead of ViewBinding.
- *
- * Displays issue detail with feedback submission form and call driver option.
  */
 @AndroidEntryPoint
-class RideSuccessIssueSupportActivityNew : BaseActivity() {
+class RideSuccessIssueSupportActivityNew : ComponentActivity() {
 
     private val viewModel: RideIssueSupportViewModel by viewModels()
 
-    // Views (layout has viewBindingIgnore, using findViewById)
-    private lateinit var tvToolbarTitle: TextView
-    private lateinit var textViewSubtitle: TextView
-    private lateinit var textViewDescription: TextView
-    private lateinit var textViewRSOtherError: TextView
-    private lateinit var buttonSubmit: TextView
-    private lateinit var editTextMessage: EditText
-    private lateinit var relativeLayoutCallDriver: RelativeLayout
-    private lateinit var pdLoading: LottieAnimationView
+    private var uiState by mutableStateOf(RideSuccessIssueUiState())
 
     // Intent extras
     private var issueHeading = ""
@@ -63,18 +52,8 @@ class RideSuccessIssueSupportActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.issue_resion_submit_view)
 
-        // Initialize views via findViewById
-        tvToolbarTitle = findViewById(R.id.tvToolbarTitle)
-        textViewSubtitle = findViewById(R.id.textViewSubtitle)
-        textViewDescription = findViewById(R.id.textViewDescription)
-        textViewRSOtherError = findViewById(R.id.textViewRSOtherError)
-        buttonSubmit = findViewById(R.id.buttonSubmit)
-        editTextMessage = findViewById(R.id.editTextMessage)
-        relativeLayoutCallDriver = findViewById(R.id.relativeLayoutCallDriver)
-        pdLoading = findViewById(R.id.pdLoading)
-        val rrBackView: RelativeLayout = findViewById(R.id.rr_backView)
+        changeLang()
 
         // Extract intent extras
         issueHeading = intent.getStringExtra("Issue") ?: ""
@@ -85,39 +64,36 @@ class RideSuccessIssueSupportActivityNew : BaseActivity() {
         supportID = intent.getStringExtra("supportID") ?: ""
         date = intent.getStringExtra("date") ?: ""
 
-        // Setup toolbar
-        tvToolbarTitle.text = getString(R.string.support_main_title)
-        rrBackView.setOnClickListener { finish() }
+        // Set initial UI state
+        uiState = uiState.copy(
+            issueHeading = issueHeading,
+            description = subHeading,
+            showCallDriver = phone.isNotEmpty()
+        )
 
-        // Set initial text
-        textViewSubtitle.text = issueHeading
-        textViewDescription.text = subHeading
-
-        // Initially hide edit/error/submit, show call driver
-        editTextMessage.visibility = View.GONE
-        textViewRSOtherError.visibility = View.GONE
-        buttonSubmit.visibility = View.GONE
-        relativeLayoutCallDriver.visibility = View.VISIBLE
-
-        // Call driver click
-        relativeLayoutCallDriver.setOnClickListener {
-            Utils.openCallIntent(this@RideSuccessIssueSupportActivityNew, phone)
-        }
-
-        // Text watcher — hide error when user types
-        editTextMessage.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                if ((s?.length ?: 0) > 0) {
-                    textViewRSOtherError.visibility = View.GONE
-                }
+        setContent {
+            InRideTheme {
+                RideSuccessIssueSupportScreen(
+                    uiState = uiState,
+                    onBackClick = { finish() },
+                    onFeedbackChange = { text ->
+                        uiState = uiState.copy(
+                            feedbackText = text,
+                            errorMessage = null
+                        )
+                    },
+                    onSubmitClick = { handleSubmitClick() },
+                    onCallDriverClick = {
+                        Utils.openCallIntent(this@RideSuccessIssueSupportActivityNew, phone)
+                    },
+                    onSuccessDialogOk = {
+                        uiState = uiState.copy(showSuccessDialog = false)
+                        finish()
+                        @Suppress("DEPRECATION")
+                        overridePendingTransition(R.anim.left_in, R.anim.left_out)
+                    }
+                )
             }
-        })
-
-        // Submit button
-        buttonSubmit.setOnClickListener {
-            handleSubmitClick()
         }
 
         // Observe ViewModel
@@ -129,23 +105,25 @@ class RideSuccessIssueSupportActivityNew : BaseActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun handleSubmitClick() {
-        val feedbackText = editTextMessage.text.toString().trim()
+        val feedbackText = uiState.feedbackText.trim()
 
         if (feedbackText.isEmpty()) {
-            textViewRSOtherError.visibility = View.VISIBLE
-            textViewRSOtherError.text =
-                getString(R.string.star_please_fill_required_information)
+            uiState = uiState.copy(
+                errorMessage = getString(R.string.star_please_fill_required_information)
+            )
             return
         }
 
         if (feedbackText.length > 1000) {
-            textViewRSOtherError.visibility = View.VISIBLE
-            textViewRSOtherError.text =
-                String.format(getString(R.string.support_feedback_lengthy_error_format), "1000")
+            uiState = uiState.copy(
+                errorMessage = String.format(
+                    getString(R.string.support_feedback_lengthy_error_format), "1000"
+                )
+            )
             return
         }
 
-        textViewRSOtherError.visibility = View.GONE
+        uiState = uiState.copy(errorMessage = null)
         submitFeedback(feedbackText)
     }
 
@@ -179,16 +157,18 @@ class RideSuccessIssueSupportActivityNew : BaseActivity() {
         viewModel.supportTicketState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    pdLoading.visibility = View.VISIBLE
+                    uiState = uiState.copy(isLoading = true)
                 }
                 is BaseResult.Success -> {
-                    pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     val flag = result.data.flag
 
                     when {
                         flag == ApiResponseFlags.ACTION_RIDE.getOrdinal() -> {
-                            editTextMessage.setText("")
-                            showSubmitSuccessDialog()
+                            uiState = uiState.copy(
+                                feedbackText = "",
+                                showSuccessDialog = true
+                            )
                         }
                         flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
@@ -208,7 +188,7 @@ class RideSuccessIssueSupportActivityNew : BaseActivity() {
                     }
                 }
                 is BaseResult.Error -> {
-                    pdLoading.visibility = View.GONE
+                    uiState = uiState.copy(isLoading = false)
                     somethingWentWrongDialog()
                 }
             }
@@ -216,23 +196,39 @@ class RideSuccessIssueSupportActivityNew : BaseActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // SUCCESS DIALOG (matches original dialoLogout)
+    // SOMETHING WENT WRONG DIALOG (from BaseActivity)
     // ─────────────────────────────────────────────────────────────
 
-    private fun showSubmitSuccessDialog() {
+    private fun somethingWentWrongDialog() {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_submit_issue)
+        dialog.setContentView(R.layout.dialog_user_account_delete)
         dialog.window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
 
-        val btnOk = dialog.findViewById<TextView>(R.id.btn_ok)
-        btnOk?.setOnClickListener {
-            dialog.dismiss()
-            finish()
-            overridePendingTransition(R.anim.left_in, R.anim.left_out)
-        }
+        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
+        val lblCancelRequest = dialog.findViewById<TextView>(R.id.lblCancelRequest)
+        val tvCancelRequestMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
 
+        btnBack?.text = getString(R.string.closed)
+        lblCancelRequest?.text = getString(R.string.app_name)
+        tvCancelRequestMessage?.text = getString(R.string.something_went_wrong)
+
+        btnBack?.setOnClickListener { dialog.dismiss() }
         dialog.show()
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // LANGUAGE (from BaseActivity)
+    // ─────────────────────────────────────────────────────────────
+
+    @Suppress("DEPRECATION")
+    private fun changeLang() {
+        val languageToLoad = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: return
+        val locale = Locale(languageToLoad)
+        Locale.setDefault(locale)
+        val config = resources.configuration
+        config.setLocale(locale)
+        resources.updateConfiguration(config, resources.displayMetrics)
     }
 }

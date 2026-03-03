@@ -33,7 +33,6 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
 import com.inride.client.BuildConfig
-import com.inride.client.HomeUtil
 import com.inride.client.LocaleHelper
 import com.inride.client.Models.EngagementStatus
 import com.inride.client.Models.verifyOTP.Datum

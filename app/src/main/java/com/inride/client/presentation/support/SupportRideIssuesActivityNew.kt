@@ -1,43 +1,42 @@
-package com.inride.client.presentation.rideissuesupport
+package com.inride.client.presentation.support
 
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.inride.client.Models.ridedetails.Data
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.activity.BaseActivity
 import com.inride.client.activity.SupportChatActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.FragmentSupportRideIssuesBinding
-import com.inride.client.responseModel.rideissue.Datum
+import com.inride.client.presentation.rideissuesupport.RideIssueSupportViewModel
+import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew
+import com.inride.client.presentation.support.ui.FaqItemUi
+import com.inride.client.presentation.support.ui.RideDetailUi
+import com.inride.client.presentation.support.ui.SupportRideIssuesScreen
+import com.inride.client.presentation.support.ui.SupportRideIssuesUiState
+import com.inride.client.presentation.supportchat.SupportChatActivityNew
+import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * NEW Kotlin version of SupportRideIssuesActivity (MVVM + Hilt migration).
- * Old SupportRideIssuesActivity.java is NOT modified or deleted.
- *
+ * Compose version of SupportRideIssuesActivity (MVVM + Hilt).
  * Displays ride summary info and FAQ issue list for support.
  */
 @AndroidEntryPoint
-class SupportRideIssuesActivityNew : BaseActivity() {
+class SupportRideIssuesActivityNew : ComponentActivity() {
 
-    private lateinit var binding: FragmentSupportRideIssuesBinding
     private val viewModel: RideIssueSupportViewModel by viewModels()
 
     private var engagementID = ""
@@ -45,32 +44,34 @@ class SupportRideIssuesActivityNew : BaseActivity() {
     private var ticketStatus = 0
     private var rideDetailModel: Data? = null
 
+    private var uiState by mutableStateOf(SupportRideIssuesUiState())
+
     companion object {
         private const val TAG = "SupportRideIssuesNew"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.fragment_support_ride_issues)
-        binding = FragmentSupportRideIssuesBinding.bind(
-            (findViewById<ViewGroup>(android.R.id.content)).getChildAt(0)
-        )
 
         // Get intent extras
         engagementID = intent.getStringExtra("E_id") ?: ""
         status = intent.getStringExtra("status") ?: ""
         ticketStatus = intent.getIntExtra("ticket_status", 0)
 
-        // Setup toolbar (layout has direct views, not included topbar)
-        binding.tool.tvToolbarTitle.text = getString(R.string.get_help)
-        binding.tool.imageViewBack.setOnClickListener { finish() }
-
         // Load ride detail from preferences
         loadRideDetailModel()
-        populateRideInfoViews()
 
-        // Setup RecyclerView
-        binding.recyclerViewSupportFaq.layoutManager = LinearLayoutManager(this)
+        setContent {
+            InRideTheme {
+                SupportRideIssuesScreen(
+                    uiState = uiState,
+                    onBackClick = { finish() },
+                    onFaqItemClick = { faqItem -> handleFaqItemClick(faqItem) }
+                )
+            }
+        }
+
+        uiState = uiState.copy(title = getString(R.string.get_help))
 
         // Observe states
         observeRideIssueState()
@@ -90,25 +91,27 @@ class SupportRideIssuesActivityNew : BaseActivity() {
             val json = Preferences.get(this, Preferences.RIDE_DETAIL_RESPONSE)
             if (!json.isNullOrEmpty()) {
                 rideDetailModel = gson.fromJson(json, object : TypeToken<Data>() {}.type)
+                
+                rideDetailModel?.let { model ->
+                    val detailUi = RideDetailUi(
+                        driverName = model.driver_name ?: "",
+                        driverCarNumber = "${model.driverId ?: ""}",
+                        pickupAddress = model.pickupAddress ?: "",
+                        dropAddress = model.dropAddress ?: "",
+                        pickupTime = model.pickup_time ?: "-",
+                        dropTime = model.drop_time ?: "-",
+                        date = model.dateV2 ?: "",
+                        amount = model.amount?.toString() ?: "",
+                        currency = model.currency ?: "",
+                        driverProfilePic = model.driver_image ?: ""
+                    )
+                    uiState = uiState.copy(rideDetail = detailUi)
+                }
             }
         } catch (e: Exception) {
             e.printStackTrace()
         }
     }
-
-    private fun populateRideInfoViews() {
-        rideDetailModel?.let { model ->
-            binding.rideShortInfo.textViewDriverName.text = model.driver_name ?: ""
-            binding.rideShortInfo.textViewDriverCarNumber.text = "${model.driverId ?: ""}"
-            binding.rideShortInfo.textViewStartValue.text = model.pickupAddress ?: ""
-            binding.rideShortInfo.textViewEndValue.text = model.dropAddress ?: ""
-            binding.rideShortInfo.textViewStart.text = "${getString(R.string.start)} ${model.pickup_time ?: "-"}"
-            binding.rideShortInfo.textViewEnd.text = "${getString(R.string.end)} ${model.drop_time ?: "-"}"
-            binding.rideShortInfo.textViewDate.text = "Date : ${model.dateV2 ?: ""}"
-            binding.rideShortInfo.textViewTripTotalValue.text = "${model.currency ?: ""}${model.amount ?: ""}"
-        }
-    }
-
 
     private fun buildRequestParams(): RequestTransactionHistoryModel {
         return RequestTransactionHistoryModel().apply {
@@ -156,34 +159,41 @@ class SupportRideIssuesActivityNew : BaseActivity() {
         viewModel.rideIssueState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    binding.pdLoading.visibility = View.VISIBLE
+                    uiState = uiState.copy(isLoading = true)
                 }
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
                     val flag = result.data.flag ?: 0
                     when {
                         flag == 200 -> {
                             val data = result.data.data ?: emptyList()
-                            val adapter = SupportFaqAdapter(ArrayList(data)) { _, item ->
-                                handleFaqItemClick(item)
+                            val items = data.map { datum ->
+                                FaqItemUi(
+                                    supportId = datum.supportId ?: 0,
+                                    text = datum.text ?: "",
+                                    originalDatum = datum
+                                )
                             }
-                            binding.recyclerViewSupportFaq.adapter = adapter
+                            uiState = uiState.copy(isLoading = false, faqItems = items)
                         }
                         flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                            uiState = uiState.copy(isLoading = false)
                             com.inride.client.Utils.Utils.logoutUser(this, this)
                         }
                         flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                            somethingWentWrongDialog()
+                            uiState = uiState.copy(isLoading = false)
+                            // Call standard method or toast depending on BaseActivity vs ComponentActivity
+                            Toast.makeText(this, R.string.something_went_wrong, Toast.LENGTH_SHORT).show()
                         }
                         else -> {
+                            uiState = uiState.copy(isLoading = false)
                             Toast.makeText(this, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
-                    somethingWentWrongDialog()
+                    uiState = uiState.copy(isLoading = false)
+                    Toast.makeText(this, R.string.something_went_wrong, Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -211,7 +221,9 @@ class SupportRideIssuesActivityNew : BaseActivity() {
     // FAQ ITEM CLICK HANDLER
     // ─────────────────────────────────────────────────────────────
 
-    private fun handleFaqItemClick(item: Datum) {
+    private fun handleFaqItemClick(faqItemUi: FaqItemUi) {
+        val item = faqItemUi.originalDatum ?: return
+        
         if (item.supportId == 6) {
             val intent = Intent(this, RideSuccessIssueSupportActivityNew::class.java).apply {
                 putExtra("Issue", item.text)
@@ -225,7 +237,7 @@ class SupportRideIssuesActivityNew : BaseActivity() {
             startActivity(intent)
             overridePendingTransition(R.anim.right_in, R.anim.right_out)
         } else {
-            val intent = Intent(this, SupportChatActivity::class.java).apply {
+            val intent = Intent(this, SupportChatActivityNew::class.java).apply {
                 putExtra("Issue", item.text)
                 putExtra("support_id", item.supportId ?: 0)
                 putExtra("engagementID", engagementID)
@@ -240,38 +252,5 @@ class SupportRideIssuesActivityNew : BaseActivity() {
         super.onResume()
         MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
         fetchRideDetails()
-    }
-}
-
-// ─────────────────────────────────────────────────────────────
-// SupportFaqAdapter — uses existing list_item_support_faq layout
-// Replaces old SupportFAQItemsAdapter.java with lambda callbacks
-// ─────────────────────────────────────────────────────────────
-
-class SupportFaqAdapter(
-    private val items: ArrayList<Datum>,
-    private val onItemClick: (Int, Datum) -> Unit
-) : RecyclerView.Adapter<SupportFaqAdapter.ViewHolder>() {
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.list_item_support_faq, parent, false)
-        return ViewHolder(view)
-    }
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = items[position]
-        holder.textViewFaqItemName.text = item.text
-        holder.root.setOnClickListener {
-            onItemClick(position, item)
-        }
-    }
-
-    override fun getItemCount(): Int = items.size
-
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val root: RelativeLayout = itemView.findViewById(R.id.root)
-        val textViewFaqItemName: TextView = itemView.findViewById(R.id.textViewFaqItemName)
-        val imageViewSep: ImageView = itemView.findViewById(R.id.imageViewSep)
     }
 }

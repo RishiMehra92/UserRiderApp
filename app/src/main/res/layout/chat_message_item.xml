@@ -25,9 +25,9 @@
             android:textDirection="locale"
             android:layout_marginEnd="30dp"
             android:layout_marginStart="10dp"
-            android:textColor="@color/black"
+            android:textColor="@color/white"
             android:fontFamily="@font/poppins_regular"
-            android:textSize="18dp"/>
+            android:textSize="@dimen/_16sdp"/>
 
         <TextView
             android:id="@+id/tv_time"

@@ -18,9 +18,9 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.inride.client.R;
-import com.inride.client.RideIssueSupport.RideSuccessIssueSupportActivity;
-import com.inride.client.activity.BaseActivity;
+ import com.inride.client.activity.BaseActivity;
 import com.inride.client.common.Preferences;
+import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew;
 import com.inride.client.receiver.MyReceiver;
 
 public class GetHelpActivity extends BaseActivity {
@@ -156,7 +156,7 @@ public class GetHelpActivity extends BaseActivity {
 
                     }else{
 
-                        Intent in = new Intent(GetHelpActivity.this, RideSuccessIssueSupportActivity.class);
+                        Intent in = new Intent(GetHelpActivity.this, RideSuccessIssueSupportActivityNew.class);
                         in.putExtra("Issue",IssueHeading);
                         in.putExtra("description",subHeading);
                         in.putExtra("phone", phone);

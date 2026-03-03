@@ -105,18 +105,16 @@ class TicketListActivityNew : ComponentActivity() {
 
             val request = RequestTransactionHistoryModel().apply {
                 setAccessToken(accessToken)
-                setAppVersion(MyApplication.getInstance().appVersion().toString())
-                setClientId("EEBUOvQq7RRJBxJm")
-                setOperatorToken("249469694e7e17f335cf23e203dd64ba")
-                setLoginType("0")
-                setDeviceType("1")
-                setPage(1)
-                setLocale(Preferences.get(this@TicketListActivityNew, Preferences.KEY_LANGUAGE))
-                setParPageLimit(10)
-                setLatitude(
-                    Preferences.get(this@TicketListActivityNew, Preferences.KEY_LATITUDE)
-                        .toDoubleOrNull() ?: 0.0
-                )
+                appVersion = MyApplication.getInstance().appVersion().toString()
+                clientId = "EEBUOvQq7RRJBxJm"
+                operatorToken = "249469694e7e17f335cf23e203dd64ba"
+                loginType = "0"
+                deviceType = "1"
+                page = 1
+                locale = Preferences.get(this@TicketListActivityNew, Preferences.KEY_LANGUAGE)
+                parPageLimit = 10
+                latitude = Preferences.get(this@TicketListActivityNew, Preferences.KEY_LATITUDE)
+                    .toDoubleOrNull() ?: 0.0
                 setLongitude(
                     Preferences.get(this@TicketListActivityNew, Preferences.KEY_LONGITUDE)
                         .toDoubleOrNull() ?: 0.0

@@ -228,9 +228,8 @@ interface ApiServiceNew {
     ): Response<com.inride.client.Models.SettleUserDebt>
 
     @FormUrlEncoded
-    @POST
+    @POST("v8/customer/rides/get-ride-chat")
     suspend fun getRideChat(
-        @Url url: String,
         @FieldMap params: Map<String, String>
     ): Response<com.inride.client.Models.supportchat.SupportHistoryModel>
 

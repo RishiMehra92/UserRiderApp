@@ -20,8 +20,8 @@ import java.util.ArrayList;
 
 import com.inride.client.R;
 import com.inride.client.RideHistory.RideSummaryModel._4;
-import com.inride.client.RideIssueSupport.RideSuccessIssueSupportActivity;
-import com.inride.client.activity.BaseActivity;
+ import com.inride.client.activity.BaseActivity;
+import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew;
 import com.inride.client.receiver.MyReceiver;
 
 public class RideCancelIssueActivity extends BaseActivity {
@@ -83,7 +83,7 @@ public class RideCancelIssueActivity extends BaseActivity {
                     public void onClick(int position, _4 item) {
                         View container = null;
 
-                        Intent in = new Intent(RideCancelIssueActivity.this, RideSuccessIssueSupportActivity.class);
+                        Intent in = new Intent(RideCancelIssueActivity.this, RideSuccessIssueSupportActivityNew.class);
                         in.putExtra("Issue",item.getItems().get(0).getText());
                         in.putExtra("description",item.getItems().get(0).getItems().get(0).getText());
                         in.putExtra("engagementID",engagementID);

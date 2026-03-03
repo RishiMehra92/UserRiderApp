@@ -39,10 +39,10 @@ class SupportChatViewModel @Inject constructor(
     private val _chatHistoryState = MutableLiveData<BaseResult<SupportHistoryModel>>()
     val chatHistoryState: LiveData<BaseResult<SupportHistoryModel>> = _chatHistoryState
 
-    fun getRideChat(url: String, params: Map<String, String>) {
+    fun getRideChat(params: Map<String, String>) {
         _chatHistoryState.value = BaseResult.Loading
         viewModelScope.launch {
-            _chatHistoryState.value = repository.getRideChat(url, params)
+            _chatHistoryState.value = repository.getRideChat(params)
         }
     }
 

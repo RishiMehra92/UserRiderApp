@@ -42,13 +42,16 @@ fun PoppinsIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     backgroundColor: Color = Color.Transparent,
-    textColor: Color = InRideColors.DarkBlue,
+    disabledBackgroundColor: Color = Color(0xFFCCCCCC),
+    textColor: Color? = null,
+    disabledTextColor: Color? = null,
     iconTint: Color = Color.Unspecified,
     iconSize: Dp = 20.dp,
     fontSize: TextUnit = 14.sp,
     fontWeight: FontWeight = FontWeight.Medium,
     height: Dp = 48.dp,
     cornerRadius: Dp = 8.dp,
+    roundEdge: Boolean = false,
     spacing: Dp = 8.dp,
     isEnabled: Boolean = true,
     isLoading: Boolean = false,
@@ -57,7 +60,21 @@ fun PoppinsIconButton(
     iconAtEnd: Boolean = false,
     fillMaxWidth: Boolean = true
 ) {
-    val shape = RoundedCornerShape(cornerRadius)
+    val effectiveCornerRadius = if (roundEdge) height / 2 else cornerRadius
+    val shape = RoundedCornerShape(effectiveCornerRadius)
+
+    val defaultTextColor = textColor ?: InRideColors.DarkBlue
+    val activeTextColor = if (roundEdge) {
+        defaultTextColor
+    } else {
+        val defaultDisabledTextColor = disabledTextColor ?: defaultTextColor
+        if (isEnabled && !isLoading) defaultTextColor else defaultDisabledTextColor
+    }
+    val bgColor = if (roundEdge) {
+        backgroundColor
+    } else {
+        if (isEnabled && !isLoading) backgroundColor else disabledBackgroundColor
+    }
 
     Box(
         modifier = modifier
@@ -68,13 +85,13 @@ fun PoppinsIconButton(
                 if (borderColor != null) Modifier.border(borderWidth, borderColor, shape)
                 else Modifier
             )
-            .background(backgroundColor)
+            .background(bgColor)
             .clickable(enabled = isEnabled && !isLoading) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         if (isLoading) {
             CircularProgressIndicator(
-                color = textColor,
+                color = activeTextColor,
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(24.dp)
             )
@@ -96,7 +113,7 @@ fun PoppinsIconButton(
                     text = text,
                     fontWeight = fontWeight,
                     fontSize = fontSize,
-                    color = textColor
+                    color = activeTextColor
                 )
 
                 if (iconAtEnd) {

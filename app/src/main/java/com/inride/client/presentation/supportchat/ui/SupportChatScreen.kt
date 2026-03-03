@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
@@ -109,25 +111,34 @@ fun SupportChatScreen(
             onBackClick = onBackClick
         )
 
-        // ─── Chat Messages ───
-        LazyColumn(
-            state = listState,
-            reverseLayout = true,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp),
-            verticalArrangement = Arrangement.Top
-        ) {
-            items(
-                items = uiState.messages,
-                key = { it.hashCode() }
-            ) { message ->
-                ChatMessageItem(
-                    message = message,
-                    onImageClick = onImageClick
-                )
-                Spacer(modifier = Modifier.height(6.dp))
+        // ─── Chat Messages or Shimmer ───
+        // Show shimmer only on initial load (no messages yet)
+        if (uiState.isLoading && uiState.messages.isEmpty()) {
+            ChatShimmerView(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            )
+        } else {
+            LazyColumn(
+                state = listState,
+                reverseLayout = true,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.Top
+            ) {
+                items(
+                    items = uiState.messages,
+                    key = { it.hashCode() }
+                ) { message ->
+                    ChatMessageItem(
+                        message = message,
+                        onImageClick = onImageClick
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                }
             }
         }
 
@@ -586,5 +597,70 @@ private fun formatChatTime(createdAt: String?): String {
         outFormat.format(date)
     } catch (_: Exception) {
         createdAt
+    }
+}
+
+// ─────────────────────────────────────────────────────────────
+// Chat Shimmer Loading View
+// ─────────────────────────────────────────────────────────────
+
+@Composable
+private fun ChatShimmerView(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "chatShimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "chatShimmer"
+    )
+    val shimmerBrush = Brush.linearGradient(
+        colors = listOf(
+            Color(0xFFE0E0E0),
+            Color(0xFFF5F5F5),
+            Color(0xFFE0E0E0)
+        ),
+        start = Offset(translateAnim - 200f, 0f),
+        end = Offset(translateAnim + 200f, 0f)
+    )
+
+    // Alternating left/right bubble placeholders
+    data class BubbleSpec(val isSent: Boolean, val widthFraction: Float, val height: Int)
+    val bubbles = listOf(
+        BubbleSpec(isSent = false, widthFraction = 0.55f, height = 42),
+        BubbleSpec(isSent = true, widthFraction = 0.65f, height = 50),
+        BubbleSpec(isSent = false, widthFraction = 0.45f, height = 36),
+        BubbleSpec(isSent = true, widthFraction = 0.50f, height = 42),
+        BubbleSpec(isSent = false, widthFraction = 0.60f, height = 56),
+        BubbleSpec(isSent = true, widthFraction = 0.40f, height = 36),
+        BubbleSpec(isSent = false, widthFraction = 0.50f, height = 42),
+        BubbleSpec(isSent = true, widthFraction = 0.55f, height = 50)
+    )
+
+    Column(
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+    ) {
+        bubbles.forEach { spec ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = if (spec.isSent) Arrangement.End else Arrangement.Start
+            ) {
+                val shape = if (spec.isSent) {
+                    RoundedCornerShape(16.dp, 16.dp, 4.dp, 16.dp)
+                } else {
+                    RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(spec.widthFraction)
+                        .height(spec.height.dp)
+                        .clip(shape)
+                        .background(shimmerBrush)
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+        }
     }
 }

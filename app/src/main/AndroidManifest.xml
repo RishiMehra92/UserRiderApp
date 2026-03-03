@@ -528,12 +528,17 @@
 <!--            android:exported="false"-->
 <!--            android:screenOrientation="portrait" />-->
         <activity
-            android:name=".presentation.rideissuesupport.SupportRideIssuesActivityNew"
+            android:name=".presentation.support.SupportRideIssuesActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
+<!--        <activity-->
+<!--            android:name=".RideIssueSupport.RideSuccessIssueSupportActivity"-->
+<!--            android:clearTaskOnLaunch="true"-->
+<!--            android:exported="false"-->
+<!--            android:screenOrientation="portrait" /> -->
         <activity
-            android:name=".RideIssueSupport.RideSuccessIssueSupportActivity"
+            android:name=".presentation.rideissuesupport.RideSuccessIssueSupportActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />

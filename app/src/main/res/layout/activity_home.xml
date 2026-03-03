@@ -227,13 +227,15 @@
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:padding="@dimen/_4sdp">
+                            android:paddingStart="@dimen/_4sdp"
+                            android:paddingTop="@dimen/_4sdp"
+                            android:paddingBottom="@dimen/_4sdp">
 
                             <ImageView
                                 android:layout_width="@dimen/_16sdp"
                                 android:layout_height="@dimen/_16sdp"
                                 android:layout_gravity="center"
-                                android:layout_marginStart="@dimen/_17sdp"
+                                android:layout_marginStart="@dimen/_10sdp"
                                 android:src="@drawable/follow_us_new">
 
                             </ImageView>
@@ -246,7 +248,7 @@
                                 android:layout_weight="1"
                                 android:fontFamily="@font/poppins_bold"
                                 android:paddingTop="3dp"
-                                android:paddingEnd="12dp"
+
                                 android:paddingBottom="3dp"
                                 android:text="@string/follow_us"
                                 android:textColor="@color/txt_color"
@@ -273,13 +275,15 @@
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:padding="@dimen/_4sdp">
+                            android:paddingStart="@dimen/_4sdp"
+                            android:paddingTop="@dimen/_4sdp"
+                            android:paddingBottom="@dimen/_4sdp">
 
                             <ImageView
                                 android:layout_width="@dimen/_16sdp"
                                 android:layout_height="@dimen/_16sdp"
                                 android:layout_gravity="center"
-                                android:layout_marginStart="@dimen/_17sdp"
+                                android:layout_marginStart="@dimen/_10sdp"
                                 android:src="@drawable/insta_new" />
 
 
@@ -291,7 +295,7 @@
                                 android:fontFamily="@font/poppins_regular"
                                 android:gravity="start"
                                 android:paddingTop="3dp"
-                                android:paddingEnd="12dp"
+
                                 android:paddingBottom="3dp"
                                 android:text="@string/instagram"
                                 android:textColor="@color/txt_color"
@@ -317,13 +321,15 @@
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:padding="@dimen/_4sdp">
+                            android:paddingStart="@dimen/_4sdp"
+                            android:paddingTop="@dimen/_4sdp"
+                            android:paddingBottom="@dimen/_4sdp">
 
                             <ImageView
                                 android:layout_width="@dimen/_16sdp"
                                 android:layout_height="@dimen/_16sdp"
                                 android:layout_gravity="center"
-                                android:layout_marginStart="@dimen/_17sdp"
+                                android:layout_marginStart="@dimen/_10sdp"
                                 android:src="@drawable/x_new" />
 
 
@@ -334,7 +340,7 @@
                                 android:layout_weight="1"
                                 android:fontFamily="@font/poppins_regular"
                                 android:paddingTop="3dp"
-                                android:paddingEnd="12dp"
+
                                 android:paddingBottom="3dp"
                                 android:text="@string/twitter"
                                 android:textColor="@color/txt_color"
@@ -357,13 +363,15 @@
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:padding="@dimen/_4sdp">
+                            android:paddingStart="@dimen/_4sdp"
+                            android:paddingTop="@dimen/_4sdp"
+                            android:paddingBottom="@dimen/_4sdp">
 
                             <ImageView
                                 android:layout_width="@dimen/_16sdp"
                                 android:layout_height="@dimen/_16sdp"
                                 android:layout_gravity="center"
-                                android:layout_marginStart="@dimen/_17sdp"
+                                android:layout_marginStart="@dimen/_10sdp"
                                 android:src="@drawable/face" />
 
                             <TextView
@@ -373,7 +381,7 @@
                                 android:layout_weight="1"
                                 android:fontFamily="@font/poppins_regular"
                                 android:paddingTop="3dp"
-                                android:paddingEnd="12dp"
+
                                 android:paddingBottom="3dp"
                                 android:text="@string/facebook"
                                 android:textColor="@color/txt_color"

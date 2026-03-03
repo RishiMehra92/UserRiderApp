@@ -29,6 +29,7 @@ import com.inride.client.Models.ridedetails.Data;
   import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.help.GetHelpActivity;
+import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew;
 import com.inride.client.responseModel.rideissue.RideIssueListModel;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
@@ -200,7 +201,7 @@ public class SupportRideIssuesActivity extends BaseActivity  {
 
 
                                             if(item.getSupportId() == 6){
-                                                Intent in = new Intent(SupportRideIssuesActivity.this, RideSuccessIssueSupportActivity.class);
+                                                Intent in = new Intent(SupportRideIssuesActivity.this, RideSuccessIssueSupportActivityNew.class);
                                                 in.putExtra("Issue",item.getText());
                                                 in.putExtra("description",item.getItems().getText());
                                                 in.putExtra("phone", Preferences.get(mContext,Preferences.USER_PHONE));

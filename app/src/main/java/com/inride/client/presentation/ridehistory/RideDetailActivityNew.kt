@@ -36,14 +36,11 @@ import com.inride.client.activity.SupportChatActivity
 import com.inride.client.activity.WebViewInvoiceActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.presentation.rideissuesupport.SupportRideIssuesActivityNew
+import com.inride.client.presentation.support.SupportRideIssuesActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 
-/**
- * Compose version of RideDetailActivity (MVVM + Hilt + Compose).
- * Old RideDetailActivity.java is NOT modified.
- */
+
 @AndroidEntryPoint
 class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
 
@@ -214,9 +211,11 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
                     try {
                         val data = result.data.data
                         if (data?.last_message_on != null) {
+
                             ticketStatus = data.ticket_status
+
                             uiState = uiState.copy(
-                                needHelpText = if (ticketStatus == -1)
+                                needHelpText = if (ticketStatus == -1 || ticketStatus == 1)
                                     getString(R.string.need_help) else getString(R.string.chat_with_us)
                             )
                         }
@@ -290,7 +289,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
                 dropTime = data.drop_time ?: "",
                 totalAmount = "${data.currency ?: ""}$rideAmount",
                 isCancelled = rideCancelled,
-                needHelpText = if (ticketStatus == -1)
+                needHelpText = if (ticketStatus == -1 || ticketStatus == 1)
                     getString(R.string.need_help) else getString(R.string.chat_with_us),
                 paymentItems = paymentItems,
                 showInvoice = status == "3"
@@ -351,7 +350,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
     // ─────────────────────────────────────────────────────────────
 
     private fun handleNeedHelp() {
-        if (ticketStatus != -1) {
+        if (ticketStatus != -1 && ticketStatus != 1) {
             val intent = Intent(this, SupportChatActivity::class.java).apply {
                 putExtra("engagementID", engagementID)
                 putExtra("ticket_status", ticketStatus)
