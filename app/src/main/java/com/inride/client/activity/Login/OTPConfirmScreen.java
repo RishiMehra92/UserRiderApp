@@ -51,7 +51,7 @@ import com.inride.client.Utils.UniqueIMEIID;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.activity.RatingScreenActivity;
 import com.inride.client.activity.Signup.SignupNameActivity;
 import com.inride.client.common.Preferences;
@@ -583,7 +583,7 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                             Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                             new Handler().postDelayed(() -> {
-                                                Intent intent = new Intent(mContext, HomeActivity.class);
+                                                Intent intent = new Intent(mContext, HomeActivityNew.class);
                                                 startActivity(intent);
                                                 finishAffinity();
                                                 overridePendingTransition(R.anim.left_in, R.anim.left_out);
@@ -612,7 +612,7 @@ public class OTPConfirmScreen extends BaseActivity {
 
                                         Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                         new Handler().postDelayed(() -> {
-                                            Intent intent = new Intent(mContext, HomeActivity.class);
+                                            Intent intent = new Intent(mContext, HomeActivityNew.class);
                                             startActivity(intent);
                                             finishAffinity();
                                             overridePendingTransition(R.anim.left_in, R.anim.left_out);

@@ -55,7 +55,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.mydialog.BottomSheetNoRegionDialog;
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
@@ -489,7 +489,7 @@ public class ScheduleConfirmRequestActivity extends BaseActivity implements OnMa
             @Override
             public void onClick(View view) {
                 //dialog.dismiss();
-                Intent in = new Intent(ScheduleConfirmRequestActivity.this, HomeActivity.class);
+                Intent in = new Intent(ScheduleConfirmRequestActivity.this, HomeActivityNew.class);
                 startActivity(in);
                 finish();
 

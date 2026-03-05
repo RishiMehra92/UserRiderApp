@@ -18,7 +18,7 @@ import com.inride.client.Models.rideHistory.RideHistoryModel
 import com.inride.client.R
  import com.inride.client.SendEmailActivity
 import com.inride.client.Utils.MyApplication
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
@@ -230,7 +230,7 @@ import java.util.Locale
         Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
         Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
 
-        val intent = Intent(this, HomeActivity::class.java).apply {
+        val intent = Intent(this, HomeActivityNew::class.java).apply {
             putExtra("isFromBookAgain", true)
             if (ride.dropLatitude != 0.0) {
                 putExtra("dropLatitude", ride.dropLatitude)

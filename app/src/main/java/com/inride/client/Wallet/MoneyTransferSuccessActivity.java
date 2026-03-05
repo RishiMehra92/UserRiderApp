@@ -11,7 +11,7 @@ import android.widget.TextView;
 
 import com.inride.client.R;
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 
 public class MoneyTransferSuccessActivity extends BaseActivity {
 
@@ -52,7 +52,7 @@ public class MoneyTransferSuccessActivity extends BaseActivity {
         btnHome.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent in = new Intent(mContext, HomeActivity.class);
+                Intent in = new Intent(mContext, HomeActivityNew.class);
                 startActivity(in);
                 finishAffinity();
             }

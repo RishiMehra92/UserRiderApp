@@ -40,7 +40,7 @@ import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.BaseActivity
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
 import com.inride.client.common.MapStateListener
 import com.inride.client.common.Preferences
@@ -229,7 +229,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
   }
 
   fun endActivity(){
-    val intent = Intent(applicationContext, HomeActivity::class.java)
+    val intent = Intent(applicationContext, HomeActivityNew::class.java)
     startActivity(intent)
   }
   private fun bindViews() {

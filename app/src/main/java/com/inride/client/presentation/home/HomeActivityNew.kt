@@ -237,9 +237,10 @@ import com.inride.client.activity.OfferYourFareActivity
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.activity.ArrvingDriverActivity
 import com.inride.client.activity.RatingScreenActivity
+import com.inride.client.presentation.home.helper.AddCustomerHelper
 
 @AndroidEntryPoint
-class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
+class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
     OnMarkerClickListener {
 
 
@@ -961,7 +962,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         profile_headerView.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 drawerLayout!!.closeDrawers()
-                val `in` = Intent(this@HomeActivity, AccountActivityNew::class.java)
+                val `in` = Intent(this@HomeActivityNew, AccountActivityNew::class.java)
                 startActivity(`in`)
             }
         })
@@ -1151,7 +1152,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 mMap!!.setOnMapLoadedCallback(object : OnMapLoadedCallback {
                     override fun onMapLoaded() {
                         callGetCityApiOnSetOnMap(latitude, longitude)
-                        if (this@HomeActivity.currentEditFocus) mMap!!.moveCamera(
+                        if (this@HomeActivityNew.currentEditFocus) mMap!!.moveCamera(
                             CameraUpdateFactory.newLatLngZoom(
                                 LatLng(latitude, longitude), 17f
                             )
@@ -1891,7 +1892,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         })
 
         recyclerAutoCompleteSearch!!.setOnTouchListener(View.OnTouchListener { view: View?, motionEvent: MotionEvent? ->
-            Utils.hideKeyboard(this@HomeActivity)
+            Utils.hideKeyboard(this@HomeActivityNew)
             false
         })
 
@@ -2048,7 +2049,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 }
 
                 if (!isBackButtonPress) {
-                    this@HomeActivity.currentEditFocus = false
+                    this@HomeActivityNew.currentEditFocus = false
                     textViewTitleWhere!!.text = mContext.getString(R.string.assigning_state_edit_text_hint)
 
                     //relDestinationWhereTo.setBackground(getDrawable(R.drawable.bg_grey_corner));
@@ -2110,7 +2111,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     }
                 }
                 EventBus.getDefault().post(MessageEvent("PICKUPPPP"))
-                this@HomeActivity.currentEditFocus = true
+                this@HomeActivityNew.currentEditFocus = true
                 textViewTitleWhere!!.text = mContext.getString(R.string.set_pickup_location)
                 //relSourceWhereTo.setBackground(getDrawable(R.drawable.bg_grey_corner));
                 relDestinationWhereTo!!.background = getDrawable(R.drawable.bg_grey_corner)
@@ -2236,7 +2237,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     llWhereSourceForBottom!!.animate().alpha(0.0f).start()
                     imgCollepseSheet!!.animate().alpha(0.0f).start()
                     textScheduleTimeDate!!.animate().alpha(0.0f).start()
-                    Utils.hideKeyboard(this@HomeActivity)
+                    Utils.hideKeyboard(this@HomeActivityNew)
                     llWhereTo!!.visibility = View.VISIBLE
                     vvLineinitial12!!.visibility = View.VISIBLE
                     //  imgCurrentLocation.setVisibility(View.VISIBLE);
@@ -2281,7 +2282,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     llWhereSourceForBottom!!.visibility = View.VISIBLE
                     llWhereDestinationForBottom!!.visibility = View.VISIBLE
                     editTextSearchDestInitial!!.requestFocus()
-                    Utils.showKeyboard(this@HomeActivity, editTextSearchDestInitial)
+                    Utils.showKeyboard(this@HomeActivityNew, editTextSearchDestInitial)
                 }
             }
 
@@ -2358,7 +2359,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     llWhereSourceForBottom!!.animate().alpha(0.0f).start()
                     imgCollepseSheet!!.animate().alpha(0.0f).start()
                     textScheduleTimeDate!!.animate().alpha(0.0f).start()
-                    Utils.hideKeyboard(this@HomeActivity)
+                    Utils.hideKeyboard(this@HomeActivityNew)
                     llWhereTo!!.visibility = View.VISIBLE
                     llWhereSourceForBottom!!.visibility = View.GONE
                     llWhereDestinationForBottom!!.visibility = View.GONE
@@ -2395,7 +2396,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     llWhereSourceForBottom!!.visibility = View.VISIBLE
                     llWhereDestinationForBottom!!.visibility = View.VISIBLE
                     editTextSearchDestInitial!!.requestFocus()
-                    Utils.showKeyboard(this@HomeActivity, editTextSearchDestInitial)
+                    Utils.showKeyboard(this@HomeActivityNew, editTextSearchDestInitial)
                 }
             }
 
@@ -3409,7 +3410,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
     private fun openWhereToBotoomSheet() {
         try {
             no_regionDriver_info_layout!!.visibility = View.GONE
-            this@HomeActivity.currentEditFocus = false
+            this@HomeActivityNew.currentEditFocus = false
             isBottomSheetSlide = true
             behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
             editTextSearchDestInitial!!.setText("")
@@ -3504,7 +3505,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
         }
         val currentLocation = LatLng(currentLatitude, currentLongitude)
-        if (this@HomeActivity.currentEditFocus) {
+        if (this@HomeActivityNew.currentEditFocus) {
             mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16f))
             mMap!!.animateCamera(
                 CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f),
@@ -3543,8 +3544,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         manageState = ApiResponseFlags.OPEN_PLACE_SOURCE
         // Open Set on Map click on source
 
-        Utils.hideKeyboard(this@HomeActivity)
-        this@HomeActivity.currentEditFocus = true
+        Utils.hideKeyboard(this@HomeActivityNew)
+        this@HomeActivityNew.currentEditFocus = true
         openPlacePicker()
     }
 
@@ -3563,8 +3564,8 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         google_logo!!.visibility = View.GONE
         rr_blur_toolbar!!.visibility = View.GONE
         manageState = ApiResponseFlags.OPEN_PLACE_DEST // Open Set on Map click on destination
-        Utils.hideKeyboard(this@HomeActivity)
-        this@HomeActivity.currentEditFocus = false
+        Utils.hideKeyboard(this@HomeActivityNew)
+        this@HomeActivityNew.currentEditFocus = false
         openPlacePicker()
     }
 
@@ -3699,9 +3700,9 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
 
     fun setProfileData() {
-        val userName = Preferences.get(this@HomeActivity, Preferences.USER_NAME)
-        val userImage = Preferences.get(this@HomeActivity, Preferences.USER_IMAGE)
-        val userRating = Preferences.get(this@HomeActivity, Preferences.USER_RATING)
+        val userName = Preferences.get(this@HomeActivityNew, Preferences.USER_NAME)
+        val userImage = Preferences.get(this@HomeActivityNew, Preferences.USER_IMAGE)
+        val userRating = Preferences.get(this@HomeActivityNew, Preferences.USER_RATING)
 
         if (!TextUtils.isEmpty(userName)) {
             if (txt_TextUserName != null) {
@@ -4170,7 +4171,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             ) {
                                 com.inride.client.Utils.Utils.logoutUser(
                                     mContext,
-                                    this@HomeActivity
+                                    this@HomeActivityNew
                                 )
                             } else if (response.body()!!
                                     .flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()
@@ -4292,7 +4293,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             editTextSearchDestInitial!!.requestFocus()
         } else {
             editTextSearchDestInitial!!.setText(source)
-            Utils.hideKeyboard(this@HomeActivity)
+            Utils.hideKeyboard(this@HomeActivityNew)
             //       behaviorInitial.setState(BottomSheetBehavior.STATE_COLLAPSED);
         }
     }
@@ -4374,7 +4375,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     isBackButtonPress = false
                 }
             }, 300)
-            Utils.hideKeyboard(this@HomeActivity)
+            Utils.hideKeyboard(this@HomeActivityNew)
             editTextSearchDestInitial!!.clearFocus()
 
             if (llPlacePickerMain!!.visibility == View.VISIBLE) {
@@ -4491,7 +4492,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                         shimmer_view_dialog!!.visibility = View.GONE
                                         llDataFounOnSetOnMap!!.visibility = View.VISIBLE
                                         llNoLocationOnSetOnMap!!.visibility = View.GONE
-                                        if (this@HomeActivity.currentEditFocus) {
+                                        if (this@HomeActivityNew.currentEditFocus) {
                                             markerImage!!.setImageDrawable(
                                                 getResources().getDrawable(
                                                     R.drawable.ic_setmap_source
@@ -4605,7 +4606,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                     llDataFounOnSetOnMap!!.visibility = View.VISIBLE
                                     llNoLocationOnSetOnMap!!.visibility = View.GONE
 
-                                    if (this@HomeActivity.currentEditFocus) {
+                                    if (this@HomeActivityNew.currentEditFocus) {
                                         markerImage!!.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source))
                                         tvPlaceNameOnSetOnMap!!.text = splitName
                                         tvPlaceAddressOnSetOnMapText!!.text = mContext.getString(R.string.pick_uploc)
@@ -4856,7 +4857,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                         shimmer_view_dialog!!.visibility = View.GONE
                                         llDataFounOnSetOnMap!!.visibility = View.VISIBLE
                                         llNoLocationOnSetOnMap!!.visibility = View.GONE
-                                        if (this@HomeActivity.currentEditFocus) {
+                                        if (this@HomeActivityNew.currentEditFocus) {
                                             markerImage!!.setImageDrawable(
                                                 getResources().getDrawable(
                                                     R.drawable.ic_setmap_source
@@ -5418,7 +5419,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                     if (response.code() == 400) {
                                         val mObj = JSONObject(response.errorBody()!!.string())
                                         if (mObj.getString("code") == "NoRoute") {
-                                            // BottomSheetNoRegionDialog bottomSheetNoRegionDialog = new BottomSheetNoRegionDialog(mContext, HomeActivity.this);
+                                            // BottomSheetNoRegionDialog bottomSheetNoRegionDialog = new BottomSheetNoRegionDialog(mContext, HomeActivityNew.this);
                                             // bottomSheetNoRegionDialog.setCancelable(false);
                                             //  bottomSheetNoRegionDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
                                         } else {
@@ -5703,7 +5704,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                     if (response.code() == 400) {
                                         val mObj = JSONObject(response.errorBody()!!.string())
                                         if (mObj.getString("code") == "NoRoute") {
-                                            // BottomSheetNoRegionDialog bottomSheetNoRegionDialog = new BottomSheetNoRegionDialog(mContext, HomeActivity.this);
+                                            // BottomSheetNoRegionDialog bottomSheetNoRegionDialog = new BottomSheetNoRegionDialog(mContext, HomeActivityNew.this);
                                             // bottomSheetNoRegionDialog.setCancelable(false);
                                             //  bottomSheetNoRegionDialog.show(getSupportFragmentManager(), "ModalBottomSheet");
                                         } else {
@@ -5964,7 +5965,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             response.body()!!
                                 .flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                         ) {
-                            com.inride.client.Utils.Utils.logoutUser(mContext, this@HomeActivity)
+                            com.inride.client.Utils.Utils.logoutUser(mContext, this@HomeActivityNew)
                             cancelFindDriverETATime()
                         } else if (response.body()!!
                                 .flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()
@@ -6201,7 +6202,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 ) {
                                     com.inride.client.Utils.Utils.logoutUser(
                                         mContext,
-                                        this@HomeActivity
+                                        this@HomeActivityNew
                                     )
                                     cancelFindDriverETATime()
                                 } else if (response.body()!!
@@ -6466,7 +6467,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 ) {
                                     com.inride.client.Utils.Utils.logoutUser(
                                         mContext,
-                                        this@HomeActivity
+                                        this@HomeActivityNew
                                     )
                                     cancelFindDriverETATime()
                                 } else if (response.body()!!
@@ -6924,7 +6925,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 ) {
                                     com.inride.client.Utils.Utils.logoutUser(
                                         mContext,
-                                        this@HomeActivity
+                                        this@HomeActivityNew
                                     )
                                     cancelFindDriverETATime()
                                 } else if (response.body()!!.flag == 204 || response.body()!!
@@ -7367,7 +7368,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 ) {
                                     com.inride.client.Utils.Utils.logoutUser(
                                         mContext,
-                                        this@HomeActivity
+                                        this@HomeActivityNew
                                     )
                                     cancelFindDriverETATime()
                                 } else if (response.body()!!.flag == 204 || response.body()!!
@@ -7781,7 +7782,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 ) {
                                     com.inride.client.Utils.Utils.logoutUser(
                                         mContext,
-                                        this@HomeActivity
+                                        this@HomeActivityNew
                                     )
                                     cancelFindDriverETATime()
                                 } else if (response.body()!!
@@ -8366,7 +8367,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 ) {
                                     com.inride.client.Utils.Utils.logoutUser(
                                         mContext,
-                                        this@HomeActivity
+                                        this@HomeActivityNew
                                     )
                                     cancelFindDriverETATime()
                                 } else if (response.body()!!
@@ -8538,7 +8539,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 } else {
                     addCustomerMarker(
                         "3",
-                        addCustomerPointA(mMap!!, currentLocationz, "" + timeToReachCustomer)
+                        AddCustomerHelper().addCustomerPointA(mMap!!, currentLocationz, "" + timeToReachCustomer,layoutInflater)
                     )
 
                     val currentTimeNow = Calendar.getInstance()
@@ -8550,13 +8551,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     val tenMinsFromNow = currentTimeNow.getTime()
                     val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
                     val currentDateandTime = sdf.format(tenMinsFromNow)
-                    addCustomerMarker("4", addCustomerPointB(mMap!!, destLoc, currentDateandTime))
+                    addCustomerMarker("4", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, currentDateandTime,layoutInflater))
                 }
             } else {
                 // new Marker aman
                 addCustomerMarker(
                     "5",
-                    addCustomerSchedulePointA(mMap!!, currentLocationz, "" + timeToReachCustomer)
+                    AddCustomerHelper().addCustomerSchedulePointA(mMap!!, currentLocationz, "" + timeToReachCustomer,layoutInflater)
                 )
                 val currentTimeNow = Calendar.getInstance()
                 println("Current time now : " + currentTimeNow.getTime())
@@ -8564,13 +8565,13 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 val tenMinsFromNow = currentTimeNow.getTime()
                 val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
                 val currentDateandTime = sdf.format(tenMinsFromNow)
-                addCustomerMarker("6", addCustomerPointB(mMap!!, destLoc, currentDateandTime))
+                MarkerHelper(). addCustomerMarker("6", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, currentDateandTime,layoutInflater))
             }
 
             //setMarkerBounce(markersCustomers.get(0));
         } else {
-            addCustomerMarker("7", addCustomerPointA(mMap!!, currentLocationz, "NA"))
-            addCustomerMarker("8", addCustomerPointB(mMap!!, destLoc, "NA"))
+            addCustomerMarker("7", AddCustomerHelper().addCustomerPointA(mMap!!, currentLocationz, "NA",layoutInflater))
+            addCustomerMarker("8", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, "NA",layoutInflater))
         }
     }
 
@@ -8587,65 +8588,6 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
             }
         }
         clearCustomerMarkers()
-
-        /*if(regions.get(pos).getBusy()){
-                    addCustomerMarker(addCustomerPointNoneA(mMap,currentLocationz));
-                    addCustomerMarker(addCustomerPointNoneB(mMap,destLoc));
-                }else{
-                    addCustomerMarker(addCustomerPointA(mMap,currentLocationz,""+timeToReachCustomer));
-                    Calendar currentTimeNow = Calendar.getInstance();
-                    System.out.println("Current time now : " + currentTimeNow.getTime());
-                    currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer+timeToReachDestination) );
-                    Date tenMinsFromNow = currentTimeNow.getTime();
-                    SimpleDateFormat sdf = new SimpleDateFormat("hh:mm", Locale.getDefault());
-                    String currentDateandTime = sdf.format(tenMinsFromNow);
-                    addCustomerMarker(addCustomerPointB(mMap,destLoc,currentDateandTime));
-                }*/
-    }
-
-
-    fun addCustomerPointB(map: GoogleMap, latLng: LatLng, time: String?): Marker? {
-        val poolMarkerOptionEnd = MarkerOptions()
-        poolMarkerOptionEnd.title("End")
-        poolMarkerOptionEnd.position(latLng)
-        poolMarkerOptionEnd.zIndex(2.0f)
-        // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
-        poolMarkerOptionEnd.icon(
-            BitmapDescriptorFactory.fromBitmap(
-                getArriveTextBitmapSvg(
-                    mContext,
-                    mContext.getString(R.string.arrived_by) + "" + time,
-                    15
-                )
-            )
-        )
-
-        return map.addMarker(poolMarkerOptionEnd)
-    }
-
-    fun addCustomerSchedulePointA(map: GoogleMap, latLng: LatLng, time: String?): Marker? {
-        val poolMarkerOptionEnd = MarkerOptions()
-        poolMarkerOptionEnd.title("Start")
-        poolMarkerOptionEnd.position(latLng)
-        poolMarkerOptionEnd.zIndex(2.0f)
-        // poolMarkerOptionEnd.icon(BitmapDescriptorFactory.fromBitmap(resizeBitmap("arrived_marker_ic",100,150)));
-        poolMarkerOptionEnd.icon(
-            BitmapDescriptorFactory.fromBitmap(
-                getScheduleDateTextBitmapSvg(mContext, scheduleDateTime, 15)
-            )
-        )
-
-        return map.addMarker(poolMarkerOptionEnd)
-    }
-
-    fun addCustomerPointA(map: GoogleMap, latLng: LatLng, time: String?): Marker? {
-        val poolMarkerOptionStart = MarkerOptions()
-        poolMarkerOptionStart.title("Pickup location")
-        poolMarkerOptionStart.position(latLng)
-        poolMarkerOptionStart.zIndex(2.0f)
-        // poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 16)));
-        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(createStoreMarker(time)))
-        return map.addMarker(poolMarkerOptionStart)
     }
 
     fun addCustomerPointNoneA(map: GoogleMap, latLng: LatLng): Marker? {
@@ -8999,7 +8941,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
         //addSourceSetOnMapMarker(mMap,markersCustomers.get(0).getPosition());
 
         isFromMarkerClick = true
-        this@HomeActivity.currentEditFocus = true
+        this@HomeActivityNew.currentEditFocus = true
         manageState =
             ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER // Open Set on Map click on source
         /*clearCustomerMarkers();
@@ -9043,7 +8985,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
 
     fun openDestinationPickerFroFindDriverScreen() {
         isFromMarkerClick = true
-        this@HomeActivity.currentEditFocus = false
+        this@HomeActivityNew.currentEditFocus = false
         manageState = ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER
         // Open Set on Map click on destination
 
@@ -9171,7 +9113,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             ) {
                                 com.inride.client.Utils.Utils.logoutUser(
                                     mContext,
-                                    this@HomeActivity
+                                    this@HomeActivityNew
                                 )
                                 cancelFindDriverETATime()
                             } else if (response.body()!!
@@ -9256,7 +9198,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                     cancelFindDriverETATime()
                                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                     Handler().postDelayed(Runnable {
-                                        val intent = Intent(mContext, HomeActivity::class.java)
+                                        val intent = Intent(mContext, HomeActivityNew::class.java)
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                         startActivity(intent)
@@ -9284,7 +9226,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                                 cancelFindDriverETATime()
                                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                                 Handler().postDelayed(Runnable {
-                                    val intent = Intent(mContext, HomeActivity::class.java)
+                                    val intent = Intent(mContext, HomeActivityNew::class.java)
                                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     startActivity(intent)
@@ -9892,7 +9834,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             ) {
                                 com.inride.client.Utils.Utils.logoutUser(
                                     mContext,
-                                    this@HomeActivity
+                                    this@HomeActivityNew
                                 )
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 buttonConfirmRequest.visibility = View.VISIBLE
@@ -10079,7 +10021,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                             ) {
                                 com.inride.client.Utils.Utils.logoutUser(
                                     mContext,
-                                    this@HomeActivity
+                                    this@HomeActivityNew
                                 )
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 buttonConfirmRequest.visibility = View.VISIBLE
@@ -10133,7 +10075,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                     cancelFindDriverETATime()
                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                     Handler().postDelayed(Runnable {
-                        val intent = Intent(mContext, HomeActivity::class.java)
+                        val intent = Intent(mContext, HomeActivityNew::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intent)
@@ -10157,7 +10099,7 @@ class HomeActivity : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLo
                 cancelFindDriverETATime()
                 Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
                 Handler().postDelayed(Runnable {
-                    val intent = Intent(mContext, HomeActivity::class.java)
+                    val intent = Intent(mContext, HomeActivityNew::class.java)
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(intent)

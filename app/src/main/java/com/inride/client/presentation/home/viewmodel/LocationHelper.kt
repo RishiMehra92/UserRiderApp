@@ -1,12 +1,10 @@
-package com.inride.client.presentation.home.helper
+package com.inride.client.presentation.home.viewmodel
 
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.location.LocationManager
 import android.util.Log
 import androidx.core.app.ActivityCompat
-import com.google.android.gms.location.*
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.LatLng

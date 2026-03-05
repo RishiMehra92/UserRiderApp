@@ -26,7 +26,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.settingModel.CityHourlyRate;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.MyBottomSheetDialog;
 import com.inride.client.common.Preferences;
 import com.squareup.picasso.Picasso;
@@ -85,7 +85,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                int se =  setSelectedHour(regions.get(i));
                 regions.get(i).setHourlyPos(se);
              }
-            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
+            ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
             //((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
 
@@ -105,7 +105,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                 int se =  setSelectedHour(Oldregions.get(i));
                 Oldregions.get(i).setHourlyPos(se);
             }
-            ((HomeActivity)mContext).changeConfirmButtonName(Oldregions.get(0).getRegionName());
+            ((HomeActivityNew)mContext).changeConfirmButtonName(Oldregions.get(0).getRegionName());
            // ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
         this.currency = currency;
@@ -224,7 +224,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
                     Log.e("HEYYYY","INNNN");
 
-                    ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
+                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("6",regions,position);
 
                 }
                 else {
@@ -399,7 +399,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                         //}
                     }
 
-                    ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
+                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("6",regions,position);
 
                 }
                 else {
@@ -562,8 +562,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                             handler.postDelayed(new Runnable() {
                                 @Override
                                 public void run() {
-                                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                                    ((HomeActivity)mContext).changeTimeInMarkerRegion("3",regions,position);
+                                    ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("3",regions,position);
                                 }
                             }, 400);
 
@@ -571,8 +571,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                             regions.remove(region);
                             regions.add(1, region);
                             notifyDataSetChanged();
-                            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
-                            ((HomeActivity)mContext).changeTimeInMarkerRegion("4",regions,1);
+                            ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
+                            ((HomeActivityNew)mContext).changeTimeInMarkerRegion("4",regions,1);
                         }
                          notifyDataSetChanged();
 
@@ -621,8 +621,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                             handler.postDelayed(new Runnable() {
                                 @Override
                                 public void run() {
-                                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                                    ((HomeActivity)mContext).changeTimeInMarkerRegion("3",regions,position);
+                                    ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("3",regions,position);
                                 }
                             }, 400);
 
@@ -630,8 +630,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
                             regions.remove(region);
                             regions.add(1, region);
                             notifyDataSetChanged();
-                            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
-                            ((HomeActivity)mContext).changeTimeInMarkerRegion("4",regions,1);
+                            ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(1).getRegionName());
+                            ((HomeActivityNew)mContext).changeTimeInMarkerRegion("4",regions,1);
                         }
                          notifyDataSetChanged();
 
@@ -668,8 +668,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
                     region.setSelected(true);
 
-                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                    ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
+                    ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("8",regions,position);
                     notifyDataSetChanged();
 
                 }
@@ -690,8 +690,8 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
 
                     region.setSelected(true);
 
-                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                    ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
+                    ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("8",regions,position);
                     notifyDataSetChanged();
                 }
             }
@@ -701,7 +701,7 @@ public class VehiclesRegionAdapter extends RecyclerView.Adapter<VehiclesRegionAd
             @Override
             public void onClick(View view) {
                 if(region.isSelected()){
-                    ((HomeActivity)mContext).gotoOfferFareActivity(region);
+                    ((HomeActivityNew)mContext).gotoOfferFareActivity(region);
                 }
             }
         });

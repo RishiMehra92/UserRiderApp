@@ -24,7 +24,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.AddPlaceActivity;
 import com.inride.client.activity.AddSavedPlaceActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -172,7 +172,7 @@ public class SelfSearchEditLocationAdapter extends RecyclerView.Adapter<SelfSear
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getAddress_name());
                                         /*Intent i = new Intent(context, FindADriverActivity.class);
                                         context.startActivity(i);*/
-                                        ((HomeActivity)context).openFindADriverScreen("SELFSEARCHEDIT");
+                                        ((HomeActivityNew)context).openFindADriverScreen("SELFSEARCHEDIT");
 
 
                                         HashMap<String, String> params = new HashMap<>();

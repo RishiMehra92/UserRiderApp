@@ -24,7 +24,7 @@ import com.inride.client.LocaleHelper;
 import com.inride.client.Models.fetchaddress.SavedAddress;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.requestModel.RequestDeleteAddress;
 import com.inride.client.retrofit.ApiClient;
@@ -164,9 +164,9 @@ public class SavedPlaceAdapter extends RecyclerView.Adapter<SavedPlaceAdapter.Ho
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try{
                             if(response.code() == 200){
-                                ((HomeActivity)context).callFetchAddress("9");
+                                ((HomeActivityNew)context).callFetchAddress("9");
                             }else if(response.code()==401||response.code()==101){
-                                ((HomeActivity)context).logoutUser();
+                                ((HomeActivityNew)context).logoutUser();
                             }
                         }catch (Exception e){
                             e.printStackTrace();

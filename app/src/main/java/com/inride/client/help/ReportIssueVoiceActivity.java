@@ -30,7 +30,7 @@ import com.google.gson.JsonObject;
 import com.inride.client.HomeUtil;
 import com.inride.client.R;
  import com.inride.client.activity.BaseActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.receiver.MyReceiver;
@@ -439,7 +439,7 @@ public class ReportIssueVoiceActivity extends BaseActivity implements Internetch
                             if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == flag) {
                                 imgWaiting.setVisibility(View.GONE);
                                 Toast.makeText(mContext, "Thank you, we will back shortly", Toast.LENGTH_SHORT).show();
-                                Intent i = new Intent(mContext, HomeActivity.class);
+                                Intent i = new Intent(mContext, HomeActivityNew.class);
                                 startActivity(i);
                                 finishAffinity();
                             }else{

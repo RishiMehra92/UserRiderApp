@@ -24,7 +24,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.AddPlaceActivity;
 import com.inride.client.activity.AddSavedPlaceActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -130,17 +130,17 @@ public class SelfSearchAutocompleteAdapter extends RecyclerView.Adapter<SelfSear
                     if(searchResults.get(position).getAddress_name().contains(",")){
                         String[] splitAddress = searchResults.get(position).getAddress_name().split(",");
                         Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,splitAddress[0].length());
-                        ((HomeActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
                         Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,searchResults.get(position).getAddress_name().length());
-                        ((HomeActivity)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
                     }
                 }else if(sourceType.equals("destination")){
                    if(searchResults.get(position).getAddress_name().contains(",")){
                         String[] splitAddress = searchResults.get(position).getAddress_name().split(",");
-                        ((HomeActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
-                        ((HomeActivity)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
                     }
                 }
                 if(searchResults != null) {
@@ -189,7 +189,7 @@ public class SelfSearchAutocompleteAdapter extends RecyclerView.Adapter<SelfSear
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getAddress_name());
                                         /*Intent i = new Intent(context, FindADriverActivity.class);
                                         context.startActivity(i);*/
-                                        ((HomeActivity)context).openFindADriverScreen("SELFSEARCH");
+                                        ((HomeActivityNew)context).openFindADriverScreen("SELFSEARCH");
 
 
                                         HashMap<String, String> params = new HashMap<>();

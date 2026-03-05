@@ -100,7 +100,7 @@ import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.location.SingleShotLocationProvider;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -1137,7 +1137,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
             new Handler().postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    Intent intent = new Intent(mContext, HomeActivity.class);
+                    Intent intent = new Intent(mContext, HomeActivityNew.class);
                     startActivity(intent);
                     finishAffinity();
                     overridePendingTransition(R.anim.left_in, R.anim.left_out);

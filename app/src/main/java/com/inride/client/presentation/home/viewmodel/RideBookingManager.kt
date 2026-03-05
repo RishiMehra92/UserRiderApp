@@ -1,18 +1,12 @@
-package com.inride.client.presentation.home.helper
+package com.inride.client.presentation.home.viewmodel
 
 import android.content.Context
 import android.util.Log
-import android.view.View
-import android.widget.RelativeLayout
-import android.widget.TextView
-import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.inride.client.Models.regionfare.Driver
 import com.inride.client.Models.regionfare.Region
 import com.inride.client.Models.regionfare.RegionFareModel
 import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
 import com.inride.client.presentation.home.repository.RideRepository
 import com.inride.client.retrofit.ApiResponseFlags
 import retrofit2.Call

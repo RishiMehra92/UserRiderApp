@@ -27,7 +27,7 @@ import com.inride.client.Models.settingModel.CityHourlyRate;
 import com.inride.client.R;
 import com.inride.client.Utils.DiscountedFareTextView;
 import com.inride.client.Utils.MyApplication;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.MyBottomSheetDialog;
 import com.inride.client.common.Preferences;
 import com.inride.client.mydialog.DialogPopup;
@@ -80,7 +80,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                 regions.get(i).setHourlyPos(se);
 
             }
-            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
+            ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
            // ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
 
         }
@@ -98,7 +98,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                     Oldregions.get(i).setBusy(false);
                 }
             }
-            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
+            ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(0).getRegionName());
           //  ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
         this.currency = currency;
@@ -212,7 +212,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                         holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
                     }
 
-                    ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
+                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("6",regions,position);
                 } else {
                     // holder.tvSeatsValue.setVisibility(View.GONE);
                     //  holder.imgSeat.setVisibility(View.GONE);
@@ -384,7 +384,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                         holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected));
                     }
 
-                    ((HomeActivity)mContext).changeTimeInMarkerRegion("6",regions,position);
+                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("6",regions,position);
 
                     //  holder.relOfferFare.setVisibility(View.VISIBLE);
                 } else {
@@ -565,8 +565,8 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
                             }*/
 
 
-                            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                            ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
+                            ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                            ((HomeActivityNew)mContext).changeTimeInMarkerRegion("8",regions,position);
                             notifyDataSetChanged();
 
                         }
@@ -601,8 +601,8 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
                             region.setSelected(true);
 
-                            ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                            ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
+                            ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                            ((HomeActivityNew)mContext).changeTimeInMarkerRegion("8",regions,position);
                             notifyDataSetChanged();
 
                         }
@@ -629,8 +629,8 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
                     region.setSelected(true);
 
-                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                    ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
+                    ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("8",regions,position);
                     notifyDataSetChanged();
 
                 }
@@ -651,8 +651,8 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
 
                     region.setSelected(true);
 
-                    ((HomeActivity)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
-                    ((HomeActivity)mContext).changeTimeInMarkerRegion("8",regions,position);
+                    ((HomeActivityNew)mContext).changeConfirmButtonName(regions.get(position).getRegionName());
+                    ((HomeActivityNew)mContext).changeTimeInMarkerRegion("8",regions,position);
                     notifyDataSetChanged();
                 }
             }
@@ -662,7 +662,7 @@ public class VehiclesSecondRegionAdapter extends RecyclerView.Adapter<VehiclesSe
             @Override
             public void onClick(View view) {
                 if(region.isSelected()){
-                    ((HomeActivity)mContext).gotoOfferFareActivity(region);
+                    ((HomeActivityNew)mContext).gotoOfferFareActivity(region);
                 }
             }
         });

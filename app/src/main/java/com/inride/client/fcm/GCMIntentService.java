@@ -50,7 +50,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Wallet.PayoutHistory.PayoutHistoryActivity;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.CallActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.activity.NotificationCenterActivity;
 import com.inride.client.activity.RatingScreenActivity;
 import com.inride.client.activity.SplashScreenActivity;
@@ -1146,7 +1146,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 								}else{
 									Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
 									new Handler().postDelayed(() -> {
-										Intent intent = new Intent(mContext, HomeActivity.class);
+										Intent intent = new Intent(mContext, HomeActivityNew.class);
 										intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 										intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 										startActivity(intent);
@@ -1171,7 +1171,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 							else{
 								Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
 								new Handler().postDelayed(() -> {
-									Intent intent = new Intent(mContext, HomeActivity.class);
+									Intent intent = new Intent(mContext, HomeActivityNew.class);
 									intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 									intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 									startActivity(intent);
@@ -1305,7 +1305,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				}else{
 					Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
 					new Handler().postDelayed(() -> {
-						Intent intent = new Intent(mContext, HomeActivity.class);
+						Intent intent = new Intent(mContext, HomeActivityNew.class);
 						intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 						intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 						startActivity(intent);
@@ -1330,7 +1330,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			else{
 				Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
 				new Handler().postDelayed(() -> {
-					Intent intent = new Intent(mContext, HomeActivity.class);
+					Intent intent = new Intent(mContext, HomeActivityNew.class);
 					intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 					intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 					startActivity(intent);

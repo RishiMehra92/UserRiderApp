@@ -31,7 +31,7 @@ import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.activity.BaseActivity
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.SupportChatActivity
 import com.inride.client.activity.WebViewInvoiceActivity
 import com.inride.client.common.Preferences
@@ -367,7 +367,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun handleBookAgain() {
-        val intent = Intent(this, HomeActivity::class.java).apply {
+        val intent = Intent(this, HomeActivityNew::class.java).apply {
             putExtra("isFromBookAgain", true)
             putExtra("dropLatitude", dropLatitude)
             putExtra("dropLongitude", dropLongitude)

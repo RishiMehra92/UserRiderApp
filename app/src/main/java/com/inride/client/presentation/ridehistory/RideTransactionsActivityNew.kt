@@ -21,7 +21,7 @@ import com.inride.client.RideHistory.UpcomingRide
 import com.inride.client.RideHistory.UpcomingRideResponse
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme
@@ -444,7 +444,7 @@ class RideTransactionsActivityNew : ComponentActivity() {
         Preferences.save(this, Preferences.KEY_DESTINATION_NAME, ride.dropAddress)
         Preferences.save(this, Preferences.KEY_SOURCE_NAME, ride.pickupAddress)
 
-        val intent = Intent(this, HomeActivity::class.java).apply {
+        val intent = Intent(this, HomeActivityNew::class.java).apply {
             putExtra("isFromBookAgain", true)
             if (ride.dropLatitude != 0.0) {
                 putExtra("dropLatitude", ride.dropLatitude)
@@ -482,7 +482,7 @@ class RideTransactionsActivityNew : ComponentActivity() {
     }
 
     private fun navigateToHome() {
-        val intent = Intent(this, HomeActivity::class.java).apply {
+        val intent = Intent(this, HomeActivityNew::class.java).apply {
             putExtra("comesFrom", "ride")
         }
         startActivity(intent)

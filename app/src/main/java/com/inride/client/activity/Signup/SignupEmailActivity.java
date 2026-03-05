@@ -46,7 +46,7 @@ import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.BaseActivity;
- import com.inride.client.presentation.home.HomeActivity;
+ import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.mydialog.DialogPopup;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
@@ -505,7 +505,7 @@ public class SignupEmailActivity extends BaseActivity {
                                             referralDescription =response.body().getData().getReferral().getDescription();
                                         }
                                         if (referralcode!= ""){
-                                            Intent intent = new Intent(mContext, HomeActivity.class);
+                                            Intent intent = new Intent(mContext, HomeActivityNew.class);
                                             intent.putExtra("isFromSignup",true);
                                             intent.putExtra("referralCode",referralCode);
                                             intent.putExtra("referralTitle",referralTitle);
@@ -513,13 +513,13 @@ public class SignupEmailActivity extends BaseActivity {
                                             startActivity(intent);
                                             finishAffinity();
                                         }else{
-                                            Intent intent = new Intent(mContext, HomeActivity.class);
+                                            Intent intent = new Intent(mContext, HomeActivityNew.class);
                                             startActivity(intent);
                                             finishAffinity();
                                         }
 
                                     }else{
-                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        Intent intent = new Intent(mContext, HomeActivityNew.class);
                                         startActivity(intent);
                                         finishAffinity();
                                     }
@@ -662,7 +662,7 @@ public class SignupEmailActivity extends BaseActivity {
                                 finish();
                             }
                             else {
-                                Intent intent = new Intent(mContext, HomeActivity.class);
+                                Intent intent = new Intent(mContext, HomeActivityNew.class);
                                 startActivity(intent);
                                 finishAffinity();
                             }

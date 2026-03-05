@@ -1,11 +1,12 @@
-package com.inride.client.presentation.home.helper
+package com.inride.client.presentation.home.viewmodel
 
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Handler
-import android.util.Log
 import android.view.View
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
@@ -40,9 +41,9 @@ class UIStateManager(private val context: Context) {
         menuImgView: ImageView?,
         txtMainHeading: TextView?,
         relativeFindDriver: RelativeLayout?,
-        noRegionDriverInfoLayout: android.widget.FrameLayout?,
+        noRegionDriverInfoLayout: FrameLayout?,
         rrBlurToolbar: RelativeLayout?,
-        polylineHelper: MapHelper,
+        polylineHelper: MapHelper1,
         markerFactory: MarkerFactory
     ) {
         isFromDriver = false
@@ -74,10 +75,10 @@ class UIStateManager(private val context: Context) {
 
     fun openWhereToBottomSheet(
         behaviorInitial: BottomSheetBehavior<*>?,
-        editTextSearchDestInitial: android.widget.EditText?,
+        editTextSearchDestInitial: EditText?,
         topBehaviour: TopSheetBehavior<*>?,
         topBarAnimation: ConstraintLayout?,
-        noRegionDriverInfoLayout: android.widget.FrameLayout?
+        noRegionDriverInfoLayout: FrameLayout?
     ) {
         try {
             noRegionDriverInfoLayout?.visibility = View.GONE

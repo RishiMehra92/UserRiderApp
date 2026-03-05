@@ -42,7 +42,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.inride.client.Models.ridedetails.Payment;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.activity.WebViewInvoiceActivity;
@@ -216,7 +216,7 @@ public class RideDetailActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
 
-                Intent i = new Intent(mContext, HomeActivity.class);
+                Intent i = new Intent(mContext, HomeActivityNew.class);
                 i.putExtra("isFromBookAgain", true);
                 i.putExtra("dropLatitude", dropLatitude);
                 i.putExtra("dropLongitude", dropLongitude);

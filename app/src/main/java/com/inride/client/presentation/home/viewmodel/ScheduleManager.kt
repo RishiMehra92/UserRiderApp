@@ -1,10 +1,7 @@
-package com.inride.client.presentation.home.helper
+package com.inride.client.presentation.home.viewmodel
 
-import android.app.Dialog
 import android.content.Context
 import android.util.Log
-import android.view.View
-import android.widget.TextView
 import com.google.gson.Gson
 import com.inride.client.NewSchedule.ScheduleNewModel
 import com.inride.client.Utils.MyApplication

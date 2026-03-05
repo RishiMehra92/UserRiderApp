@@ -30,7 +30,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.AddPlaceActivity;
 import com.inride.client.activity.AddSavedPlaceActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
 import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse;
@@ -132,17 +132,17 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
                     if(searchResults.get(position).getDescription().contains(",")){
                         String[] splitAddress = searchResults.get(position).getDescription().split(",");
                         Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,splitAddress[0].length());
-                        ((HomeActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
                         Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,searchResults.get(position).getDescription().length());
-                        ((HomeActivity)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
                     }
                 }else if(sourceType.equals("destination")){
                    if(searchResults.get(position).getDescription().contains(",")){
                         String[] splitAddress = searchResults.get(position).getDescription().split(",");
-                        ((HomeActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
-                        ((HomeActivity)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
                     }
                 }
                 if(searchResults != null) {
@@ -207,7 +207,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getDescription());
                                         /*Intent i = new Intent(context, FindADriverActivity.class);
                                         context.startActivity(i);*/
-                                        ((HomeActivity)context).openFindADriverScreen("GOOGLEMAPADAPTER");
+                                        ((HomeActivityNew)context).openFindADriverScreen("GOOGLEMAPADAPTER");
 
 
                                         HashMap<String, String> params = new HashMap<>();

@@ -24,7 +24,7 @@ import com.inride.client.Models.rideHistory.Datum__1
 import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.squareup.picasso.Picasso
@@ -105,7 +105,7 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
 
         // "Get a ride" button
         buttonGetRide.setOnClickListener {
-            val intent = Intent(requireContext(), HomeActivity::class.java)
+            val intent = Intent(requireContext(), HomeActivityNew::class.java)
             intent.putExtra("comesFrom", "ride")
             startActivity(intent)
             requireActivity().finish()
@@ -391,7 +391,7 @@ class RideHistoryAdapterNew(
             Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.dropLocationAddress)
             Preferences.save(context, Preferences.KEY_SOURCE_NAME, item.pickupLocationAddress)
 
-            val intent = Intent(context, HomeActivity::class.java)
+            val intent = Intent(context, HomeActivityNew::class.java)
             intent.putExtra("isFromBookAgain", true)
             if (item.dropLatitude != 0.0) {
                 intent.putExtra("dropLatitude", item.dropLatitude)

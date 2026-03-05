@@ -1,7 +1,6 @@
-package com.inride.client.presentation.home.helper
+package com.inride.client.presentation.home.viewmodel
 
 import android.content.Context
-import android.util.Log
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson

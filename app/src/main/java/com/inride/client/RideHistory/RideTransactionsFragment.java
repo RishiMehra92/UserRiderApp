@@ -35,7 +35,7 @@ import com.inride.client.R;
  import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.presentation.ridehistory.RideDetailActivityNew;
@@ -142,7 +142,7 @@ public class RideTransactionsFragment extends Fragment implements  SwipeRefreshL
 		buttonGetRide.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(View view) {
-				Intent i = new Intent(getContext(), HomeActivity.class);
+				Intent i = new Intent(getContext(), HomeActivityNew.class);
 				i.putExtra("comesFrom","ride");
 				startActivity(i);
 				getActivity().finish();

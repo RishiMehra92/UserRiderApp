@@ -23,7 +23,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import com.inride.client.R;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 
 
 public class BottomSheetNoRegionDialog extends BottomSheetDialogFragment   {
@@ -63,7 +63,7 @@ public class BottomSheetNoRegionDialog extends BottomSheetDialogFragment   {
             @Override
             public void onClick(View view) {
                 dismiss();
-                Intent i = new Intent(mContext, HomeActivity.class);
+                Intent i = new Intent(mContext, HomeActivityNew.class);
                 startActivity(i);
                 activity.finishAffinity();
             }

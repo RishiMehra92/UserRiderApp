@@ -39,7 +39,7 @@ import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.common.Preferences;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -251,7 +251,7 @@ public class   LookingForDriverActivity extends BaseActivity  implements OnMapRe
                     public void onResponse(Call<FeedCommonResponse> call, Response<FeedCommonResponse> response) {
                         try{
                             if(response.body().getFlag() == 112){
-                                Intent i = new Intent(mContext, HomeActivity.class);
+                                Intent i = new Intent(mContext, HomeActivityNew.class);
                                 startActivity(i);
                                 finishAffinity();
                             }else if(response.body().getFlag()==101 || response.body().getFlag()==401){
@@ -335,7 +335,7 @@ public class   LookingForDriverActivity extends BaseActivity  implements OnMapRe
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        Intent i = new Intent(mContext, HomeActivity.class);
+        Intent i = new Intent(mContext, HomeActivityNew.class);
         startActivity(i);
         finishAffinity();
     }

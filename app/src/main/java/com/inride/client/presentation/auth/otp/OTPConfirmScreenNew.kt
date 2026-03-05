@@ -29,7 +29,7 @@ import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.UniqueIMEIID
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.RatingScreenActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
@@ -643,7 +643,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
     }
 
     private fun navigateToHome() {
-        val intent = Intent(this, HomeActivity::class.java)
+        val intent = Intent(this, HomeActivityNew::class.java)
         startActivity(intent)
         finishAffinity()
         overridePendingTransition(R.anim.left_in, R.anim.left_out)

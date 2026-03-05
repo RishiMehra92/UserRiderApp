@@ -24,7 +24,7 @@ import com.inride.client.R
 import com.inride.client.Utils.EncryptionUtils
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
@@ -383,7 +383,7 @@ class SignupEmailActivityNew : ComponentActivity() {
                 }
 
                 if (referralCode.isNotEmpty()) {
-                    val intent = Intent(this, HomeActivity::class.java).apply {
+                    val intent = Intent(this, HomeActivityNew::class.java).apply {
                         putExtra("isFromSignup", true)
                         putExtra("referralCode", referralCode)
                         putExtra("referralTitle", referralTitle)
@@ -392,15 +392,15 @@ class SignupEmailActivityNew : ComponentActivity() {
                     startActivity(intent)
                     finishAffinity()
                 } else {
-                    startActivity(Intent(this, HomeActivity::class.java))
+                    startActivity(Intent(this, HomeActivityNew::class.java))
                     finishAffinity()
                 }
             } else {
-                startActivity(Intent(this, HomeActivity::class.java))
+                startActivity(Intent(this, HomeActivityNew::class.java))
                 finishAffinity()
             }
         } catch (e: Exception) {
-            startActivity(Intent(this, HomeActivity::class.java))
+            startActivity(Intent(this, HomeActivityNew::class.java))
             finishAffinity()
         }
     }
@@ -502,7 +502,7 @@ class SignupEmailActivityNew : ComponentActivity() {
             startActivity(Intent(this, SignupNameActivityNew::class.java))
             finish()
         } else {
-            startActivity(Intent(this, HomeActivity::class.java))
+            startActivity(Intent(this, HomeActivityNew::class.java))
             finishAffinity()
         }
     }

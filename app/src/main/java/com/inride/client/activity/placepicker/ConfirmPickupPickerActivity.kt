@@ -37,7 +37,7 @@ import com.inride.client.activity.BaseActivity
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
 import com.inride.client.home.placepicker.MapType
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.retrofit.ApiClient
 import com.inride.client.retrofit.ApiInterface
 import org.json.JSONObject
@@ -574,7 +574,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
         ) { dialog, which ->
           try {
             dialog.dismiss()
-            val intent = Intent(this, HomeActivity::class.java)
+            val intent = Intent(this, HomeActivityNew::class.java)
             this.startActivity(intent)
             finish()
           } catch (e: java.lang.Exception) {
@@ -608,7 +608,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
         ) { dialog, which ->
           try {
             dialog.dismiss()
-            val intent = Intent(this, HomeActivity::class.java)
+            val intent = Intent(this, HomeActivityNew::class.java)
             this.startActivity(intent)
             finish()
           } catch (e: java.lang.Exception) {

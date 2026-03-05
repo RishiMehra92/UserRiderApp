@@ -89,7 +89,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.receiver.MyInternetReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -2141,7 +2141,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                     cancelDriverETATime();
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                     new Handler().postDelayed(() -> {
-                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        Intent intent = new Intent(mContext, HomeActivityNew.class);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                         startActivity(intent);
@@ -2169,7 +2169,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 cancelDriverETATime();
                                 Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                 new Handler().postDelayed(() -> {
-                                    Intent intent = new Intent(mContext, HomeActivity.class);
+                                    Intent intent = new Intent(mContext, HomeActivityNew.class);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     startActivity(intent);
@@ -2387,7 +2387,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                     cancelDriverETATime();
                                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                     new Handler().postDelayed(() -> {
-                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        Intent intent = new Intent(mContext, HomeActivityNew.class);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                         startActivity(intent);
@@ -2415,7 +2415,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 cancelDriverETATime();
                                 Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                                 new Handler().postDelayed(() -> {
-                                    Intent intent = new Intent(mContext, HomeActivity.class);
+                                    Intent intent = new Intent(mContext, HomeActivityNew.class);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     startActivity(intent);
@@ -2501,7 +2501,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                     cancelDriverETATime();
                     Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                     new Handler().postDelayed(() -> {
-                        Intent intent = new Intent(mContext, HomeActivity.class);
+                        Intent intent = new Intent(mContext, HomeActivityNew.class);
                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(intent);
@@ -2529,7 +2529,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 cancelDriverETATime();
                 Preferences.save(mContext,Preferences.LAST_ENGAGEMENT_DATA,"");
                 new Handler().postDelayed(() -> {
-                    Intent intent = new Intent(mContext, HomeActivity.class);
+                    Intent intent = new Intent(mContext, HomeActivityNew.class);
                     intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(intent);

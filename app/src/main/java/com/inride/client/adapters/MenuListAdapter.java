@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 import com.inride.client.Models.settingModel.SideMenu;
 import com.inride.client.R;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
 import com.inride.client.presentation.notification.NotificationCenterActivityNew;
@@ -103,7 +103,7 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
                             // context.startActivity(new Intent(context, RideTransactionsActivity.class));
                         } else if (menuList.getTag().equals("call_support")) {
                             String supportNumber = Preferences.get(context, Preferences.CusetomerSupportNumber);
-                            Utils.openCallIntent((HomeActivity) context, supportNumber);
+                            Utils.openCallIntent((HomeActivityNew) context, supportNumber);
                         } else if (menuList.getTag().equals("notifications")) {
                             context.startActivity(new Intent(context, NotificationCenterActivityNew.class));
                         }

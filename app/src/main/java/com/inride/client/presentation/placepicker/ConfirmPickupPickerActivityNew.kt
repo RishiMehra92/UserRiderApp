@@ -27,7 +27,7 @@ import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.BaseActivity
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.LookingForDriverActivity
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.activity.placepicker.Constants
@@ -489,7 +489,7 @@ class ConfirmPickupPickerActivityNew : BaseActivity(), OnMapReadyCallback {
                     .setCancelable(false)
                     .setPositiveButton(getString(R.string.ok)) { dialog, _ ->
                         dialog.dismiss()
-                        startActivity(Intent(this, HomeActivity::class.java))
+                        startActivity(Intent(this, HomeActivityNew::class.java))
                         finish()
                     }
                     .create()
@@ -509,7 +509,7 @@ class ConfirmPickupPickerActivityNew : BaseActivity(), OnMapReadyCallback {
                     .setCancelable(false)
                     .setPositiveButton(getString(R.string.ok)) { dialog, _ ->
                         dialog.dismiss()
-                        startActivity(Intent(this, HomeActivity::class.java))
+                        startActivity(Intent(this, HomeActivityNew::class.java))
                         finish()
                     }
                     .create()

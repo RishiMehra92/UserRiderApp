@@ -1,8 +1,9 @@
-package com.inride.client.presentation.home.helper
+package com.inride.client.presentation.home.viewmodel
 
 import android.content.Context
 import android.graphics.*
 import android.util.TypedValue
+import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -10,6 +11,7 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.*
 import com.inride.client.R
 import com.inride.client.Utils.ASSL
+import com.inride.client.common.Preferences
 import kotlin.math.min
 
 class MarkerFactory(private val context: Context) {
@@ -70,8 +72,8 @@ class MarkerFactory(private val context: Context) {
     }
 
     fun addCurrentLocationMarker(map: GoogleMap, latLng: LatLng): Marker? {
-        com.inride.client.common.Preferences.save(context, com.inride.client.common.Preferences.KEY_SOURCE_LAT, latLng.latitude.toString())
-        com.inride.client.common.Preferences.save(context, com.inride.client.common.Preferences.KEY_SOURCE_LONG, latLng.longitude.toString())
+        Preferences.save(context, Preferences.KEY_SOURCE_LAT, latLng.latitude.toString())
+        Preferences.save(context, Preferences.KEY_SOURCE_LONG, latLng.longitude.toString())
         val options = MarkerOptions()
             .position(latLng)
             .title(context.getString(R.string.current_location))
@@ -132,8 +134,8 @@ class MarkerFactory(private val context: Context) {
         textView.setBackgroundResource(R.drawable.marker_newpink)
         textView.setPadding(20, 10, 20, 10)
         textView.measure(
-            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED),
-            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED)
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         textView.layout(0, 0, textView.measuredWidth, textView.measuredHeight)
         val bitmap = Bitmap.createBitmap(textView.measuredWidth, textView.measuredHeight, Bitmap.Config.ARGB_8888)
@@ -152,8 +154,8 @@ class MarkerFactory(private val context: Context) {
         textView.typeface = typeface
         textView.setPadding(0, 5, 0, 0)
         textView.measure(
-            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED),
-            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED)
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         textView.layout(0, 0, textView.measuredWidth, textView.measuredHeight)
         val bitmap = Bitmap.createBitmap(textView.measuredWidth, textView.measuredHeight, Bitmap.Config.ARGB_8888)
@@ -172,8 +174,8 @@ class MarkerFactory(private val context: Context) {
         textView.setBackgroundResource(R.drawable.ic_arrived_marker)
         textView.setPadding(20, 10, 20, 10)
         textView.measure(
-            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED),
-            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED)
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         textView.layout(0, 0, textView.measuredWidth, textView.measuredHeight)
         val bitmap = Bitmap.createBitmap(textView.measuredWidth, textView.measuredHeight, Bitmap.Config.ARGB_8888)
@@ -192,8 +194,8 @@ class MarkerFactory(private val context: Context) {
         textView.setBackgroundResource(R.drawable.ic_schedule_marker)
         textView.setPadding(20, 10, 20, 10)
         textView.measure(
-            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED),
-            android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED)
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
         textView.layout(0, 0, textView.measuredWidth, textView.measuredHeight)
         val bitmap = Bitmap.createBitmap(textView.measuredWidth, textView.measuredHeight, Bitmap.Config.ARGB_8888)

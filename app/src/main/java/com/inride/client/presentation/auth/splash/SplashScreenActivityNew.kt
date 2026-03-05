@@ -31,7 +31,6 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.inride.client.BuildConfig
 import com.inride.client.LocaleHelper
 import com.inride.client.Models.EngagementStatus
@@ -41,7 +40,7 @@ import com.inride.client.R
 import com.inride.client.Utils.EncryptionUtils
 import com.inride.client.Utils.MyApplication
 import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.presentation.home.HomeActivity
+import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.NoInternetActivity
 import com.inride.client.activity.RatingScreenActivity
 import com.inride.client.activity.SessionExpiredActivity
@@ -248,8 +247,8 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun applyConfig() {
         try {
-         val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-            //    val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+              val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
@@ -789,7 +788,7 @@ class SplashScreenActivityNew : ComponentActivity() {
     private fun redirectToHome(from: String) {
         navigateWhenReady {
             if (from == "1") {
-                startActivity(Intent(this, HomeActivity::class.java))
+                startActivity(Intent(this, HomeActivityNew::class.java))
                 finishAffinity()
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
             } else {

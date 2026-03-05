@@ -1,6 +1,7 @@
-package com.inride.client.presentation.home.helper
+package com.inride.client.presentation.home.viewmodel
 
 import android.content.Context
+import android.graphics.Color
 import android.util.Log
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -14,10 +15,10 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import com.google.gson.JsonObject
+import com.google.maps.android.SphericalUtil
 import com.inride.client.Utils.Utils
-import org.json.JSONObject
 
-class MapHelper(
+class MapHelper1(
     private val context: Context,
     private val locationRepository: LocationRepository
 ) {
@@ -162,11 +163,11 @@ class MapHelper(
     fun showCurvedPolyline(mMap: GoogleMap?, p1: LatLng, p2: LatLng, k: Double) {
         // Curved polyline logic extracted from HomeActivity
         mMap ?: return
-        val d = com.google.maps.android.SphericalUtil.computeDistanceBetween(p1, p2)
+        val d = SphericalUtil.computeDistanceBetween(p1, p2)
         val h = d * 0.20
-        val midPoint = com.google.maps.android.SphericalUtil.interpolate(p1, p2, 0.5)
-        val heading = com.google.maps.android.SphericalUtil.computeHeading(p1, p2)
-        val mutableMidPoint = com.google.maps.android.SphericalUtil.computeOffset(midPoint, h, heading + 90.0)
+        val midPoint = SphericalUtil.interpolate(p1, p2, 0.5)
+        val heading = SphericalUtil.computeHeading(p1, p2)
+        val mutableMidPoint = SphericalUtil.computeOffset(midPoint, h, heading + 90.0)
         val options = PolylineOptions()
         val numPoints = 100
         for (i in 0..numPoints) {
@@ -177,7 +178,7 @@ class MapHelper(
             options.add(LatLng(lat, lng))
         }
         val pattern: List<PatternItem> = listOf(Dash(30f), Gap(20f))
-        options.pattern(pattern).geodesic(false).color(android.graphics.Color.GRAY).width(8f)
+        options.pattern(pattern).geodesic(false).color(Color.GRAY).width(8f)
         pathToDropLocationPolyline = mMap.addPolyline(options)
     }
 }

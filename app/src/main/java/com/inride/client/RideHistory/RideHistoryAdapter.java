@@ -12,7 +12,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.squareup.picasso.Picasso;
 
@@ -115,7 +115,7 @@ public class RideHistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
                     Preferences.save(activity, Preferences.KEY_DESTINATION_NAME,orderHistory.getDropLocationAddress());
                     Preferences.save(activity, Preferences.KEY_SOURCE_NAME,orderHistory.getPickupLocationAddress());
 
-                    Intent i = new Intent(activity, HomeActivity.class);
+                    Intent i = new Intent(activity, HomeActivityNew.class);
                     i.putExtra("isFromBookAgain",true);
 
                     if(orderHistory.getDropLatitude() != 0.0){

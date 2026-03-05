@@ -140,7 +140,7 @@ import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.home.movecar.AnimationCarUtils;
 import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -4477,7 +4477,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         new Handler().postDelayed(new Runnable() {
             @Override
             public void run() {
-                Intent intent = new Intent(mContext, HomeActivity.class);
+                Intent intent = new Intent(mContext, HomeActivityNew.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(intent);
@@ -4531,7 +4531,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                     }
                                 }else{
                                     if(mType.equals("BUTTON_CLICK")){
-                                        Intent intent = new Intent(mContext, HomeActivity.class);
+                                        Intent intent = new Intent(mContext, HomeActivityNew.class);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                         startActivity(intent);
@@ -4725,7 +4725,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                     }
                                                 } else {
                                                     if(type.equals("7")){
-                                                        Intent in = new Intent(mContext, HomeActivity.class);
+                                                        Intent in = new Intent(mContext, HomeActivityNew.class);
                                                         in.putExtra("RideCancel","Yes");
                                                         startActivity(in);
                                                         finishAffinity();
@@ -4779,7 +4779,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     private void RedirectToHome(String from){
         clearCancelHandler();
         if (from.equalsIgnoreCase("1")){
-            Intent intent = new Intent(mContext, HomeActivity.class);
+            Intent intent = new Intent(mContext, HomeActivityNew.class);
             startActivity(intent);
             finishAffinity();
             overridePendingTransition(R.anim.left_in, R.anim.left_out);

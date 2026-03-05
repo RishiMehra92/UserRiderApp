@@ -39,7 +39,7 @@ import com.inride.client.R;
 import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
@@ -347,7 +347,7 @@ public class RideCancellationActivity extends BaseActivity {
 								Toast.makeText(activity,jObj.getString("error"),Toast.LENGTH_SHORT).show();
 							} else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
 								//Toast.makeText(mContext, "Ride has been cancelled", Toast.LENGTH_SHORT).show();
-								Intent in = new Intent(mContext, HomeActivity.class);
+								Intent in = new Intent(mContext, HomeActivityNew.class);
 								in.putExtra("RideCancel","Yes");
 								startActivity(in);
 								finishAffinity();
@@ -364,7 +364,7 @@ public class RideCancellationActivity extends BaseActivity {
 								pdLoading.setVisibility(View.GONE);
 							}
 							else {
-								Intent in = new Intent(mContext, HomeActivity.class);
+								Intent in = new Intent(mContext, HomeActivityNew.class);
 								startActivity(in);
 								finishAffinity();
 								in.putExtra("RideCancel","Yes");

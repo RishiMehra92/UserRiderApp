@@ -29,7 +29,7 @@ import com.inride.client.NewSchedule.ScheduleSearchPickupPlaceActivity;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.activity.AddPlaceActivity;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
 import com.inride.client.requestModel.RequestDeleteAddress;
@@ -125,7 +125,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                 holder.imageViewSep.setVisibility(View.GONE);
             }else{
 
-                if( !((HomeActivity)context).getCurrentEditFocus() && recentSearchModel.getAddressName().equals("Current Location")){
+                if( !((HomeActivityNew)context).getCurrentEditFocus() && recentSearchModel.getAddressName().equals("Current Location")){
                     holder.relative.setVisibility(View.GONE);
                     holder.imageViewSep.setVisibility(View.GONE);
                 }else{
@@ -233,12 +233,12 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
             @Override
             public void onClick(View view) {
                 if(searchResults.get(position).getAddressName().equals("Current Location")){
-                    ((HomeActivity)context).showLocation(true);
+                    ((HomeActivityNew)context).showLocation(true);
                 }else if(searchResults.get(position).getAddressName().equals("Set On Map")){
-                    ((HomeActivity)context).setOnMapDestinationClick();
+                    ((HomeActivityNew)context).setOnMapDestinationClick();
                 }else{
-                    if(context instanceof HomeActivity){
-                        Utils.hideKeyboard((HomeActivity)context);
+                    if(context instanceof HomeActivityNew){
+                        Utils.hideKeyboard((HomeActivityNew)context);
                     }else if(context instanceof ScheduleSearchPickupPlaceActivity){
                         Utils.hideKeyboard((ScheduleSearchPickupPlaceActivity)context);
                     }else if(context instanceof EditLocationSearchPickupPlaceActivity){
@@ -250,7 +250,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                         Preferences.save(context,Preferences.KEY_DESTINATION_LONG,recentSearchModel.getLongitude()+"");
                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,recentSearchModel.getAddressName());
                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME_DISPLAY,recentSearchModel.getAddressName());
-                        ((HomeActivity)context).openFindADriverScreen("HOMEADAPTER");
+                        ((HomeActivityNew)context).openFindADriverScreen("HOMEADAPTER");
                     }else{
                          Preferences.save(context, Preferences.KEY_SOURCE_LAT,recentSearchModel.getLatitude()+"");
                         Preferences.save(context, Preferences.KEY_SOURCE_LONG,recentSearchModel.getLongitude()+"");
@@ -258,7 +258,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                         Preferences.save(context, Preferences.SELECTED_PLACE,"PLACE_CLICK");
                         Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,recentSearchModel.getAddressName().length());
 
-                        ((HomeActivity)context).setSourceTextFromAdapter(recentSearchModel.getAddressName(),"source");
+                        ((HomeActivityNew)context).setSourceTextFromAdapter(recentSearchModel.getAddressName(),"source");
                     }
                 }
 
@@ -325,9 +325,9 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                         try{
                             if(response.code() == 200){
 
-                                if(context instanceof HomeActivity){
+                                if(context instanceof HomeActivityNew){
                                     com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
-                                    ((HomeActivity)context).updateTabAddress();
+                                    ((HomeActivityNew)context).updateTabAddress();
                                 }else if(context instanceof ScheduleSearchPickupPlaceActivity){
                                     com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
 
@@ -338,8 +338,8 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                                 }
 
                             }else if(response.code()==401  || response.code()==101){
-                                if(context instanceof HomeActivity){
-                                    ((HomeActivity)context).logoutUser();
+                                if(context instanceof HomeActivityNew){
+                                    ((HomeActivityNew)context).logoutUser();
                                 }else if(context instanceof ScheduleSearchPickupPlaceActivity){
                                     ((ScheduleSearchPickupPlaceActivity)context).logoutUser();
                                 }else if(context instanceof EditLocationSearchPickupPlaceActivity){

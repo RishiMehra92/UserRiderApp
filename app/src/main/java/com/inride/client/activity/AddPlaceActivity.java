@@ -31,7 +31,7 @@ import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.common.Preferences;
-import com.inride.client.presentation.home.HomeActivity;
+import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -185,7 +185,7 @@ public class AddPlaceActivity extends BaseActivity implements OnMapReadyCallback
                                 if(isSavedLocation){
                                     finish();
                                 }else{
-                                    Intent i = new Intent(mContext, HomeActivity.class);
+                                    Intent i = new Intent(mContext, HomeActivityNew.class);
                                     startActivity(i);
                                     finish();
                                 }
