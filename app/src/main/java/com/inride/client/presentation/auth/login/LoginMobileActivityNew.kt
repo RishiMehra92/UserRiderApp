@@ -145,6 +145,7 @@ class LoginMobileActivityNew : ComponentActivity() {
 
         // Setup toolbar title based on intent
         fromScreen = intent?.getStringExtra("From")
+        print("fghjfdhghj ${fromScreen}")
         val title: String
         val smsText: String
         val phone: String
@@ -351,11 +352,21 @@ class LoginMobileActivityNew : ComponentActivity() {
             fromScreen.equals(getString(R.string.send_credits), ignoreCase = true) -> {
                 Preferences.save(this, Preferences.CreditUserName, phoneNumber)
                 Preferences.save(this, Preferences.CreditUserNumber, phoneNumber)
+                val resultIntent = Intent().apply {
+                    putExtra("phoneNumber", phoneNumber)
+                    putExtra("name", "")
+                }
+                setResult(RESULT_OK, resultIntent)
                 finish()
             }
             fromScreen.equals(getString(R.string.request_credits), ignoreCase = true) -> {
                 Preferences.save(this, Preferences.CreditUserName, phoneNumber)
                 Preferences.save(this, Preferences.CreditUserNumber, phoneNumber)
+                val resultIntent = Intent().apply {
+                    putExtra("phoneNumber", phoneNumber)
+                    putExtra("name", "")
+                }
+                setResult(RESULT_OK, resultIntent)
                 finish()
             }
             else -> {

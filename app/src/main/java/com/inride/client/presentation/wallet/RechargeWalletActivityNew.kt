@@ -62,6 +62,7 @@ class RechargeWalletActivityNew : ComponentActivity() {
                     onBackClick = { performBackPressed() },
                     onAmountChange = { onAmountChanged(it) },
                     onCardPaySelected = {
+
                         isCardPay = true
                         uiState = uiState.copy(
                             isCardPayment = true,

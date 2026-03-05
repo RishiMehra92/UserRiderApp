@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -35,11 +36,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.inride.client.R
+import com.inride.client.presentation.components.CurrencyAmountInput
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
@@ -132,7 +135,7 @@ fun SendCreditScreen(
             ) {
                 Spacer(modifier = Modifier.height(25.dp))
 
-                // Enter Amount section
+                // Enter Amount + Input + Add Note — all centred
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -145,93 +148,31 @@ fun SendCreditScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Currency + Amount input row
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        PoppinsText(
-                            text = uiState.currency,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
-                            color = Color(0xFF888888)
-                        )
-
-                        Spacer(modifier = Modifier.width(10.dp))
-
-                        BasicTextField(
-                            value = uiState.amountText,
-                            onValueChange = { newValue ->
-                                if (newValue.length <= 3 && newValue.all { it.isDigit() }) {
-                                    onAmountChange(newValue)
-                                }
-                            },
-                            textStyle = TextStyle(
-                                fontFamily = PoppinsFamily,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 40.sp,
-                                color = InRideColors.Black
-                            ),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            singleLine = true,
-                            cursorBrush = SolidColor(InRideColors.DarkBlue),
-                            decorationBox = { innerTextField ->
-                                Box {
-                                    if (uiState.amountText.isEmpty()) {
-                                        PoppinsText(
-                                            text = "0",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 40.sp,
-                                            color = Color(0xFFCCCCCC)
-                                        )
-                                    }
-                                    innerTextField()
-                                }
-                            },
-                            modifier = Modifier
-                                .width(120.dp)
-                                .focusRequester(focusRequester)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Underline divider + pencil icon on the right
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 25.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(1.dp)
-                            .background(Color(0xFFE7E7E7))
+                    // Currency + Amount input
+                    CurrencyAmountInput(
+                        amount = uiState.amountText,
+                        currency = uiState.currency,
+                        onAmountChange = { newValue -> onAmountChange(newValue) },
+                        placeholder = "0.00",
+                        maxLength = 3,
+                        focusRequester = focusRequester,
+                        modifier = Modifier.padding(start = 50.dp)
                     )
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                    // Vertical divider
-                    Box(
+                    // Add Note text
+                    PoppinsText(
+                        text = uiState.noteText.ifEmpty { stringResource(R.string.add_notes) },
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (uiState.noteText.isEmpty()) InRideColors.DarkBlue else Color(0xFF888888),
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
-                            .width(1.dp)
-                            .height(24.dp)
-                            .background(Color(0xFFE0E0E0))
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    // Pencil icon
-                    Image(
-                        painter = painterResource(R.drawable.ic_pencil),
-                        contentDescription = "Add Note",
-                        modifier = Modifier
-                            .size(20.dp)
-                            .clickable { onAddNoteClick() },
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(InRideColors.DarkBlue)
+                            .clickable { onAddNoteClick() }
+                            .padding(horizontal = 25.dp, vertical = 8.dp)
                     )
                 }
 

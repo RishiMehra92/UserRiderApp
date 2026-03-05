@@ -114,17 +114,17 @@ class SendCreditActivityNew : ComponentActivity() {
                         noteLauncher.launch(intent)
                     },
                     onChangeContactClick = {
-                        contactLauncher.launch(
-                            Intent(this, AccessContactActivityNew::class.java)
-                        )
+                        val intent = Intent(this, AccessContactActivityNew::class.java)
+                        intent.putExtra("From", fromType)
+                        contactLauncher.launch(intent)
                     },
                     onNextClick = {
                         if (uiState.isContactSelected) {
                             validateAndSend()
                         } else {
-                            contactLauncher.launch(
-                                Intent(this, AccessContactActivityNew::class.java)
-                            )
+                            val intent = Intent(this, AccessContactActivityNew::class.java)
+                            intent.putExtra("From", fromType)
+                            contactLauncher.launch(intent)
                         }
                     },
                     onDialogDismiss = {

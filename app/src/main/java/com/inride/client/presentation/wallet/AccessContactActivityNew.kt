@@ -18,6 +18,7 @@ import com.inride.client.R
 import com.inride.client.common.Preferences
 import com.inride.client.presentation.auth.login.LoginMobileActivityNew
 import com.inride.client.presentation.theme.InRideTheme
+import androidx.activity.result.contract.ActivityResultContracts
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -35,6 +36,27 @@ class AccessContactActivityNew : ComponentActivity() {
 
     companion object {
         private const val PERMISSION_REQUEST_CODE = 100
+    }
+
+    // Launcher for LoginMobileActivityNew — returns phone data via result
+    private val loginMobileLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val data = result.data
+            val phone = data?.getStringExtra("phoneNumber") ?: ""
+            val name = data?.getStringExtra("name") ?: ""
+            if (phone.isNotEmpty()) {
+                // Pass the result back to the caller (SendCreditActivityNew)
+                Preferences.save(this, Preferences.CreditUserName, name.ifEmpty { phone })
+                Preferences.save(this, Preferences.CreditUserNumber, phone)
+                val intent = Intent()
+                intent.putExtra("phoneNumber", phone)
+                intent.putExtra("name", name)
+                setResult(RESULT_OK, intent)
+                finish()
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -161,8 +183,7 @@ class AccessContactActivityNew : ComponentActivity() {
         val fromScreen = intent.getStringExtra("From") ?: ""
         val navIntent = Intent(this, LoginMobileActivityNew::class.java)
         navIntent.putExtra("From", fromScreen)
-        startActivity(navIntent)
-        finish()
+        loginMobileLauncher.launch(navIntent)
     }
 
     // ─────────────────────────────────────────────────────────

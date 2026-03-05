@@ -43,6 +43,7 @@ import android.util.DisplayMetrics
 import android.util.Log
 import android.util.TypedValue
 import android.view.DragEvent
+import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MotionEvent
 import android.view.View
@@ -238,6 +239,7 @@ import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.activity.ArrvingDriverActivity
 import com.inride.client.activity.RatingScreenActivity
 import com.inride.client.presentation.home.helper.AddCustomerHelper
+import com.inride.client.presentation.home.helper.MarkerHelper
 
 @AndroidEntryPoint
 class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
@@ -554,7 +556,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         }
                         LatLng(currentLatitude, currentLongitude)
 
-                        clearCurrentLocationMarker()
+                        MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
+
                         if (mMap != null) {
                             // addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
                         }
@@ -3740,7 +3743,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         // Using post{} to ensure this runs AFTER the view hierarchy is fully laid out,
         // otherwise the keyboard can reappear after onResume completes
         window.decorView.post {
-            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
+            val imm = getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
             currentFocus?.let { imm?.hideSoftInputFromWindow(it.windowToken, 0) }
             imm?.hideSoftInputFromWindow(window.decorView.windowToken, 0)
             // Force root layout to grab focus away from any EditText
@@ -5043,7 +5046,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         }
                         LatLng(currentLatitude, currentLongitude)
 
-                        clearCurrentLocationMarker()
+                        MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
+
 
                         // addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
                     } else {
@@ -5174,7 +5178,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }
             LatLng(currentLatitude, currentLongitude)
 
-            clearCurrentLocationMarker()
+            MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
 
             // addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
         }
@@ -8534,12 +8538,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             clearCustomerMarkers()
             if (!isScheduleON) {
                 if (regions.get(pos)!!.busy) {
-                    addCustomerMarker("1", addCustomerPointNoneA(mMap!!, currentLocationz))
-                    addCustomerMarker("2", addCustomerPointNoneB(mMap!!, destLoc))
+                    MarkerHelper().addCustomerMarker("1", addCustomerPointNoneA(mMap!!, currentLocationz),markersCustomers)
+                    MarkerHelper().addCustomerMarker("2", addCustomerPointNoneB(mMap!!, destLoc),markersCustomers)
                 } else {
-                    addCustomerMarker(
+                    MarkerHelper(). addCustomerMarker(
                         "3",
-                        AddCustomerHelper().addCustomerPointA(mMap!!, currentLocationz, "" + timeToReachCustomer,layoutInflater)
+                        AddCustomerHelper().addCustomerPointA(mMap!!, currentLocationz, "" + timeToReachCustomer,layoutInflater),markersCustomers
                     )
 
                     val currentTimeNow = Calendar.getInstance()
@@ -8551,13 +8555,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     val tenMinsFromNow = currentTimeNow.getTime()
                     val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
                     val currentDateandTime = sdf.format(tenMinsFromNow)
-                    addCustomerMarker("4", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, currentDateandTime,layoutInflater))
+                    MarkerHelper().  addCustomerMarker("4", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, currentDateandTime,layoutInflater),markersCustomers)
                 }
             } else {
                 // new Marker aman
-                addCustomerMarker(
+                MarkerHelper().addCustomerMarker(
                     "5",
-                    AddCustomerHelper().addCustomerSchedulePointA(mMap!!, currentLocationz, "" + timeToReachCustomer,layoutInflater)
+                    AddCustomerHelper().addCustomerSchedulePointA(
+                        mMap!!, currentLocationz, "" + timeToReachCustomer,
+                        layoutInflater = TODO()
+                    ),markersCustomers
                 )
                 val currentTimeNow = Calendar.getInstance()
                 println("Current time now : " + currentTimeNow.getTime())
@@ -8565,13 +8572,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 val tenMinsFromNow = currentTimeNow.getTime()
                 val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
                 val currentDateandTime = sdf.format(tenMinsFromNow)
-                MarkerHelper(). addCustomerMarker("6", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, currentDateandTime,layoutInflater))
+                MarkerHelper(). addCustomerMarker("6", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, currentDateandTime,layoutInflater),markersCustomers)
             }
 
             //setMarkerBounce(markersCustomers.get(0));
         } else {
-            addCustomerMarker("7", AddCustomerHelper().addCustomerPointA(mMap!!, currentLocationz, "NA",layoutInflater))
-            addCustomerMarker("8", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, "NA",layoutInflater))
+            MarkerHelper().addCustomerMarker("7", AddCustomerHelper().addCustomerPointA(mMap!!, currentLocationz, "NA",layoutInflater),markersCustomers)
+            MarkerHelper(). addCustomerMarker("8", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, "NA",layoutInflater),markersCustomers)
         }
     }
 
@@ -8654,23 +8661,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         markersCustomers.clear()
     }
 
-    private fun addCustomerMarker(type: String?, marker: Marker?) {
-        Log.e("MarkerAdd", "ADD---" + type)
-        markersCustomers!!.add(marker!!)
-    }
+
 
     private val markersCurrentLocation = ArrayList<Marker>()
 
-    private fun clearCurrentLocationMarker() {
-        for (marker in markersCurrentLocation) {
-            marker.remove()
-        }
-        markersCurrentLocation.clear()
-    }
 
-    private fun addCurrentLocationList(marker: Marker?) {
-        markersCurrentLocation.add(marker!!)
-    }
+
 
 
     fun getTextBitmap(context: Context, text: String?, fontSize: Int): Bitmap {
@@ -10213,7 +10209,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
         val currentLocation = LatLng(currentLatitude, currentLongitude)
 
-        clearCurrentLocationMarker()
+        MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
+
 
         //addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
         mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json))

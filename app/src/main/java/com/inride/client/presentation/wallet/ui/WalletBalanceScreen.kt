@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.presentation.components.InRideRadioButton
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.noRippleClickable
@@ -92,7 +93,7 @@ fun WalletBalanceScreen(
                     currency = uiState.currency
                 )
 
-                Spacer(modifier = Modifier.height(15.dp))
+                Spacer(modifier = Modifier.height(7.dp))
 
                 // ── See Transactions ──
                 Row(
@@ -105,7 +106,7 @@ fun WalletBalanceScreen(
                 ) {
                     PoppinsText(
                         text = stringResource(R.string.see_transactions),
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp,
                         color = InRideColors.DarkBlue,
                         modifier = Modifier.weight(1f)
@@ -118,7 +119,7 @@ fun WalletBalanceScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(15.dp))
+               // Spacer(modifier = Modifier.height(15.dp))
                 SectionDividerThick()
                 Spacer(modifier = Modifier.height(15.dp))
 
@@ -178,7 +179,7 @@ fun WalletBalanceScreen(
                     onClick = onWithdrawalHistoryClick
                 )
 
-                LineDivider()
+              //  LineDivider()
 
                 Spacer(modifier = Modifier.height(15.dp))
                 SectionDividerThick()
@@ -266,10 +267,6 @@ private fun ToolbarRow(title: String, onBackClick: () -> Unit) {
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Wallet Balance Card
-// ─────────────────────────────────────────────────────────────
-
 @Composable
 private fun WalletBalanceCard(balance: String, currency: String) {
     Card(
@@ -278,7 +275,7 @@ private fun WalletBalanceCard(balance: String, currency: String) {
             .padding(horizontal = 20.dp),
         shape = RoundedCornerShape(10.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFD0D1F3))
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFDBDCF0))
     ) {
         Column(
             modifier = Modifier.padding(
@@ -378,14 +375,19 @@ private fun CashPaymentRow(
             modifier = Modifier.weight(1f)
         )
 
-        Image(
-            painter = painterResource(
-                id = if (isSelected) R.drawable.cash_selected
-                else R.drawable.un_cash_selected
-            ),
-            contentDescription = "Radio",
-            modifier = Modifier.size(30.dp)
+        InRideRadioButton(
+            isSelected = isSelected,
+            onClick = {   }
         )
+
+//        Image(
+//            painter = painterResource(
+//                id = if (isSelected) R.drawable.cash_selected
+//                else R.drawable.un_cash_selected
+//            ),
+//            contentDescription = "Radio",
+//            modifier = Modifier.size(32.dp)
+//        )
     }
 }
 

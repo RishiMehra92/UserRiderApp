@@ -40,10 +40,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.inride.client.R
+import com.inride.client.presentation.components.CurrencyAmountInput
+import com.inride.client.presentation.components.InRideRadioButton
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsFamily
-import com.inride.client.presentation.theme.PoppinsIconButton
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.theme.rememberAutoFocusRequester
 import com.inride.client.presentation.theme.noRippleClickable
@@ -107,27 +108,30 @@ fun RequestPayoutScreen(
             Spacer(modifier = Modifier.height(20.dp))
 
             // Currency + Amount input row
-            AmountInputSection(
+            CurrencyAmountInput(
                 amount = uiState.amount,
                 currency = uiState.currency,
                 onAmountChange = onAmountChange,
+                modifier = Modifier.padding(start = 50.dp),
+                placeholder = "0.00",
                 onDone = {
                     focusManager.clearFocus()
                     onNextClick()
                 },
                 focusRequester = focusRequester
+
             )
 
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Divider under amount
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 25.dp)
-                    .height(1.dp)
-                    .background(Color(0xFFE7E7E7))
-            )
+         //   Spacer(modifier = Modifier.height(10.dp))
+//
+//            // Divider under amount
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(horizontal = 25.dp)
+//                    .height(1.dp)
+//                    .background(Color(0xFFE7E7E7))
+//            )
 
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -145,37 +149,23 @@ fun RequestPayoutScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Add Note button - full width capsule with pencil icon
-            PoppinsIconButton(
-                text = stringResource(R.string.add_notes),
-                iconRes = R.drawable.ic_pencil,
-                onClick = { onAddNoteClick() },
-                backgroundColor = InRideColors.DarkBlue,
-                textColor = Color.White,
-                iconTint = Color.White,
-                iconSize = 18.dp,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.SemiBold,
-                height = 55.dp,
-                cornerRadius = 25.dp,
-                modifier = Modifier.padding(horizontal = 25.dp)
+            // Add Note — plain text, tappable
+            PoppinsText(
+                text = if (uiState.payoutNote.isEmpty())
+                    stringResource(R.string.add_notes)
+                else
+                    uiState.payoutNote,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = if (uiState.payoutNote.isEmpty()) InRideColors.DarkBlue else Color(0xFF888888),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onAddNoteClick() }
+                    .padding(horizontal = 25.dp, vertical = 8.dp)
             )
-
-            // Show note text if present
-            if (uiState.payoutNote.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(10.dp))
-                PoppinsText(
-                    text = uiState.payoutNote,
-                    fontSize = 14.sp,
-                    color = Color(0xFF888888),
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 30.dp)
-                )
-            }
 
             Spacer(modifier = Modifier.height(20.dp))
 
@@ -202,6 +192,7 @@ fun RequestPayoutScreen(
         }
 
         // Next Button
+
         NextButton(
             isEnabled = uiState.isNextEnabled,
             isLoading = uiState.isLoading,
@@ -268,63 +259,6 @@ private fun PayoutToolbar(
     }
 }
 
-@Composable
-private fun AmountInputSection(
-    amount: String,
-    currency: String,
-    onAmountChange: (String) -> Unit,
-    onDone: () -> Unit,
-    focusRequester: FocusRequester
-) {
-    Row(
-        modifier = Modifier
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        PoppinsText(
-            text = currency,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            color = Color(0xFF888888),
-            modifier = Modifier.padding(end = 10.dp, top = 8.dp)
-        )
-
-        Box(contentAlignment = Alignment.CenterStart) {
-            if (amount.isEmpty()) {
-                PoppinsText(
-                    text = "00",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 40.sp,
-                    color = Color(0xFFCCCCCC)
-                )
-            }
-
-            BasicTextField(
-                value = amount,
-                onValueChange = onAmountChange,
-                singleLine = true,
-                textStyle = TextStyle(
-                    fontFamily = PoppinsFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 40.sp,
-                    color = InRideColors.Black
-                ),
-                cursorBrush = SolidColor(InRideColors.DarkBlue),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = { onDone() }
-                ),
-                modifier = Modifier
-                    .width(120.dp)
-                    .focusRequester(focusRequester)
-            )
-        }
-    }
-}
 
 @Composable
 private fun WithdrawMethodRow(
@@ -347,13 +281,9 @@ private fun WithdrawMethodRow(
             modifier = Modifier.weight(1f)
         )
 
-        Image(
-            painter = painterResource(
-                id = if (isSelected) R.drawable.cash_selected
-                else R.drawable.un_cash_selected
-            ),
-            contentDescription = "Radio",
-            modifier = Modifier.size(25.dp)
+        InRideRadioButton(
+            isSelected = isSelected,
+            size = 25.dp
         )
     }
 }
@@ -369,7 +299,6 @@ private fun NextButton(
         text = stringResource(R.string.next),
         onClick = onClick,
         modifier = modifier,
-        height = 55.dp,
         fontSize = 18.sp,
         isEnabled = isEnabled && !isLoading,
         isLoading = isLoading,

@@ -36,10 +36,9 @@ class AddCustomerHelper {
     }
 
     fun addCustomerSchedulePointA(
-        map: GoogleMap, latLng: LatLng, time: String?,
-        layoutInflater: LayoutInflater,
+        map: GoogleMap, latLng: LatLng,
         scheduleDateTime: String,
-
+        layoutInflater: LayoutInflater,
         ): Marker? {
         val poolMarkerOptionEnd = MarkerOptions()
         poolMarkerOptionEnd.title("Start")
