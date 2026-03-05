@@ -2,91 +2,103 @@ package com.inride.client.presentation.home.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
-import com.google.gson.JsonObject
-import com.inride.client.Models.RideResponse.RideStatusResponse
+import androidx.lifecycle.ViewModel
+import com.inride.client.Models.regionfare.Driver
+import com.inride.client.Models.regionfare.Region
 import com.inride.client.Models.regionfare.RegionFareModel
-import com.inride.client.NewSchedule.ScheduleNewModel
-import com.inride.client.core.base.BaseResult
-import com.inride.client.core.base.BaseViewModel
-import com.inride.client.data.repository.HomeRepository
-import com.inride.client.responseModel.driverLook.DriverLookUpModel
+import com.inride.client.Models.settingModel.CityHourlyRate
+import com.inride.client.presentation.home.repository.RideRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * ViewModel for ride lifecycle — bidding, promo codes, driver lookup,
- * ride status, region fares, and scheduling.
- */
 @HiltViewModel
 class RideViewModel @Inject constructor(
-    private val repository: HomeRepository
-) : BaseViewModel() {
+    private val rideRepository: RideRepository
+) : ViewModel() {
 
-    // ── Start Bid ──
-    private val _startBidState = MutableLiveData<BaseResult<JsonObject>>()
-    val startBidState: LiveData<BaseResult<JsonObject>> = _startBidState
+    // Region data
+    val regions: ArrayList<Region?> = ArrayList()
+    val oldRegions: ArrayList<Region?> = ArrayList()
+    val secondRegions: ArrayList<Region?> = ArrayList()
+    var regionHourlyRate: ArrayList<CityHourlyRate?>? = ArrayList()
 
-    fun startBid(params: Map<String, String>) {
-        _startBidState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _startBidState.value = repository.startBid(params)
+    // Driver data
+    val driverList: ArrayList<Driver?> = ArrayList()
+
+    // Ride state
+    private val _regionFareResponse = MutableLiveData<RegionFareModel?>()
+    val regionFareResponse: LiveData<RegionFareModel?> = _regionFareResponse
+
+    var sourceLatitude: Double = 0.0
+    var destinationLatitude: Double = 0.0
+    var sourceLongitude: Double = 0.0
+    var destinationLongitude: Double = 0.0
+    var rideTime: String = ""
+    var rideDistance: String = ""
+    var mCurrency: String? = null
+    var isToLong: Boolean = false
+    var isPromoVisible: Boolean = false
+    var isOfferFareShow: Boolean = false
+
+    // Schedule state
+    var isScheduleON: Boolean = false
+    var scheduleDateTime: String = ""
+    var scheduleDateTimeFormate: String = ""
+
+    // Payment
+    var paymentPreference: String? = ""
+    var appliedPromo: Int = 0
+
+    fun setRegionFare(response: RegionFareModel?) {
+        _regionFareResponse.value = response
+    }
+
+    fun clearRegions() {
+        regions.clear()
+        oldRegions.clear()
+        secondRegions.clear()
+    }
+
+    fun populateRegions(response: RegionFareModel) {
+        if (oldRegions.isEmpty()) {
+            for (i in response.regions.indices) {
+                oldRegions.add(i, response.regions[i])
+                regions.add(i, response.regions[i])
+            }
+            for (i in response.regions.indices) {
+                if (i <= 1) {
+                    secondRegions.add(i, response.regions[i])
+                }
+            }
         }
     }
 
-    // ── Promo Code ──
-    private val _promoCodeState = MutableLiveData<BaseResult<JsonObject>>()
-    val promoCodeState: LiveData<BaseResult<JsonObject>> = _promoCodeState
-
-    fun enterPromoCode(params: Map<String, String>) {
-        _promoCodeState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _promoCodeState.value = repository.enterPromoCodeHome(params)
-        }
+    fun updateRegionsFromResponse(responseRegions: List<Region>) {
+        updateRegionList(regions, responseRegions)
+        updateRegionList(oldRegions, responseRegions)
+        updateRegionList(secondRegions, responseRegions)
     }
 
-    // ── Driver Lookup ──
-    private val _driverLookUpState = MutableLiveData<BaseResult<DriverLookUpModel>>()
-    val driverLookUpState: LiveData<BaseResult<DriverLookUpModel>> = _driverLookUpState
-
-    fun getDriverLookUp(params: Map<String, String>) {
-        _driverLookUpState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _driverLookUpState.value = repository.getDriverLookUp(params)
-        }
-    }
-
-    // ── User Current Status (Ride Status) ──
-    private val _rideStatusState = MutableLiveData<BaseResult<RideStatusResponse>>()
-    val rideStatusState: LiveData<BaseResult<RideStatusResponse>> = _rideStatusState
-
-    fun getUserCurrentStatus(params: Map<String, String>) {
-        _rideStatusState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _rideStatusState.value = repository.getUserCurrentStatus(params)
-        }
-    }
-
-    // ── Region Fare ──
-    private val _regionFareState = MutableLiveData<BaseResult<RegionFareModel>>()
-    val regionFareState: LiveData<BaseResult<RegionFareModel>> = _regionFareState
-
-    fun getRegionFare(params: Map<String, String>) {
-        _regionFareState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _regionFareState.value = repository.getRegionFare(params)
-        }
-    }
-
-    // ── Schedule New Ride ──
-    private val _scheduleState = MutableLiveData<BaseResult<ScheduleNewModel>>()
-    val scheduleState: LiveData<BaseResult<ScheduleNewModel>> = _scheduleState
-
-    fun scheduleNewRide(params: Map<String, String>) {
-        _scheduleState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _scheduleState.value = repository.scheduleNewRide(params)
+    private fun updateRegionList(targetList: ArrayList<Region?>, responseRegions: List<Region>) {
+        if (targetList.isEmpty()) return
+        for (i in targetList.indices) {
+            val regId = targetList[i]?.regionId ?: continue
+            val isOldSelected = targetList[i]?.isSelected ?: false
+            for (j in responseRegions.indices) {
+                if (regId == responseRegions[j].regionId) {
+                    targetList[i]?.isSelected = isOldSelected
+                    targetList[i]?.rideTime = responseRegions[j].rideTime
+                    targetList[i]?.maxPeople = responseRegions[j].maxPeople
+                    targetList[i]?.fare = responseRegions[j].fare
+                    targetList[i]?.minFare = responseRegions[j].minFare
+                    targetList[i]?.maxFare = responseRegions[j].maxFare
+                    targetList[i]?.promo_applied = responseRegions[j].promo_applied
+                    targetList[i]?.after_promo_fare = responseRegions[j].after_promo_fare ?: 0.0
+                    val driverEta = responseRegions[j].nearestDriverEta
+                    targetList[i]?.isBusy = driverEta == 0
+                    targetList[i]?.nearestDriverEta = driverEta
+                }
+            }
         }
     }
 }

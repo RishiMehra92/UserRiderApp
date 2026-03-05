@@ -2,83 +2,50 @@ package com.inride.client.presentation.home.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
-import com.google.gson.JsonObject
-import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
-import com.inride.client.core.base.BaseResult
-import com.inride.client.core.base.BaseViewModel
-import com.inride.client.data.repository.HomeRepository
+import androidx.lifecycle.ViewModel
+import com.google.android.gms.maps.model.LatLng
+import com.inride.client.presentation.home.repository.LocationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * ViewModel for map/location operations — geocoding, directions,
- * polylines, and current city detection.
- */
 @HiltViewModel
 class MapLocationViewModel @Inject constructor(
-    private val repository: HomeRepository
-) : BaseViewModel() {
+    private val locationRepository: LocationRepository
+) : ViewModel() {
 
-    // ── Google Geocode ──
-    private val _geoCodeGoogleState = MutableLiveData<BaseResult<JsonObject>>()
-    val geoCodeGoogleState: LiveData<BaseResult<JsonObject>> = _geoCodeGoogleState
+    private val _currentLocation = MutableLiveData<LatLng?>()
+    val currentLocation: LiveData<LatLng?> = _currentLocation
 
-    fun geoCodeGoogle(latlng: String, key: String) {
-        _geoCodeGoogleState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _geoCodeGoogleState.value = repository.geoCodeGoogle(latlng, key)
-        }
+    private val _sourceAddress = MutableLiveData<String?>()
+    val sourceAddress: LiveData<String?> = _sourceAddress
+
+    private val _destinationAddress = MutableLiveData<String?>()
+    val destinationAddress: LiveData<String?> = _destinationAddress
+
+    private val _reverseGeocodeResult = MutableLiveData<Pair<String, String>?>()
+    val reverseGeocodeResult: LiveData<Pair<String, String>?> = _reverseGeocodeResult
+
+    var currentLatitude: Double = 0.0
+    var currentLongitude: Double = 0.0
+    var selectedLatSetOnMap: Double = 0.0
+    var selectedLongSetOnMap: Double = 0.0
+    var selectedPlaceSetOnMap: String = ""
+
+    fun updateCurrentLocation(lat: Double, lng: Double) {
+        currentLatitude = lat
+        currentLongitude = lng
+        _currentLocation.value = LatLng(lat, lng)
     }
 
-    // ── OpenStreet Geocode ──
-    private val _geoCodeOpenStreetState = MutableLiveData<BaseResult<JsonObject>>()
-    val geoCodeOpenStreetState: LiveData<BaseResult<JsonObject>> = _geoCodeOpenStreetState
-
-    fun geoCodeOpenStreet(format: String, lat: String, lon: String, locale: String) {
-        _geoCodeOpenStreetState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _geoCodeOpenStreetState.value = repository.geoCodeOpenStreet(format, lat, lon, locale)
-        }
+    fun updateSourceAddress(address: String?) {
+        _sourceAddress.value = address
     }
 
-    // ── Google Directions ──
-    private val _directionState = MutableLiveData<BaseResult<JsonObject>>()
-    val directionState: LiveData<BaseResult<JsonObject>> = _directionState
-
-    fun getGoogleDirection(url: String) {
-        _directionState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _directionState.value = repository.getGoogleDirection(url)
-        }
+    fun updateDestinationAddress(address: String?) {
+        _destinationAddress.value = address
     }
 
-    // ── Polyline (OpenStreetMap Routing) ──
-    private val _polylineState = MutableLiveData<BaseResult<JsonObject>>()
-    val polylineState: LiveData<BaseResult<JsonObject>> = _polylineState
-
-    fun createPolyLine(
-        srcLng: String, srcLat: String,
-        destLng: String, destLat: String,
-        overview: String, geometries: String, steps: String
-    ) {
-        _polylineState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _polylineState.value = repository.createPolyLine(
-                srcLng, srcLat, destLng, destLat, overview, geometries, steps
-            )
-        }
-    }
-
-    // ── Current City ──
-    private val _currentCityState = MutableLiveData<BaseResult<GetCurrenCityModel>>()
-    val currentCityState: LiveData<BaseResult<GetCurrenCityModel>> = _currentCityState
-
-    fun getCurrentCity(params: Map<String, String>) {
-        _currentCityState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _currentCityState.value = repository.getCurrentCity(params)
-        }
+    fun setReverseGeocodeResult(placeName: String, fullAddress: String) {
+        _reverseGeocodeResult.value = Pair(placeName, fullAddress)
     }
 }

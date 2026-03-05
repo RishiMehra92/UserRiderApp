@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -28,7 +27,6 @@ import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryMode
 import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.retrofit.ApiResponseFlags
 import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
 

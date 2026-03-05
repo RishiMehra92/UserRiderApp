@@ -1,7 +1,6 @@
 package com.inride.client.adapters;
 
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -12,8 +11,6 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.Animation;
-import android.view.animation.AnimationUtils;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.RelativeLayout;
@@ -30,7 +27,6 @@ import com.google.gson.GsonBuilder;
 import com.inride.client.Models.regionfare.Region;
 import com.inride.client.Models.settingModel.CityHourlyRate;
 import com.inride.client.presentation.home.HomeActivity;
-import com.inride.client.activity.OfferYourFareActivity;
 import com.inride.client.common.MyBottomSheetDialog;
 import com.inride.client.common.Preferences;
 import com.squareup.picasso.Picasso;

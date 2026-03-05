@@ -31,7 +31,6 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Locale;
 
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
@@ -48,7 +47,6 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
 import com.inride.client.activity.BaseActivity;
  import com.inride.client.presentation.home.HomeActivity;
-import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.mydialog.DialogPopup;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;

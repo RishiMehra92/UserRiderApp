@@ -406,6 +406,19 @@ public interface ApiInterface {
     @GET
     Call<JsonObject> getGoogleDirection(@Url String url);
 
+    @GET
+    Call<JsonObject> getOpenStreetDirection(@Url String url);
+
+    @GET
+    Call<JsonObject> getSelfDirection(@Url String url);
+
+    @GET
+    Call<JsonObject> reverseGeocode(@Url String url);
+
+    @FormUrlEncoded
+    @POST("/v8/city/get_city_on_set_on_map")
+    Call<JsonObject> getCityOnSetOnMap(@FieldMap Map<String, String> params);
+
     @FormUrlEncoded
     @POST("/insert_pickup_schedule")
     Call<ScheduleNewModel> scheduleNewRide(@FieldMap Map<String, String> params);

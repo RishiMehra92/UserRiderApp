@@ -56,14 +56,6 @@ annotation class PolylineRetrofit
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    /**
-     * Placeholder used at Retrofit creation time. The dynamic base URL
-     * interceptor below rewrites every request to use the current
-     * [Constants.BASE_URL], which is updated at runtime via Firebase
-     * Remote Config / SharedPreferences.
-     */
-    private const val PLACEHOLDER_BASE_URL = "http://localhost/"
-
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
@@ -84,17 +76,22 @@ object NetworkModule {
                 val original = chain.request()
                 val currentBaseUrl = Constants.BASE_URL
                 if (!currentBaseUrl.isNullOrEmpty()) {
-                    val newBaseUrl = currentBaseUrl.toHttpUrl()
-                    val newUrl = original.url.newBuilder()
-                        .scheme(newBaseUrl.scheme)
-                        .host(newBaseUrl.host)
-                        .port(newBaseUrl.port)
-                        .build()
-                    val newRequest = original.newBuilder().url(newUrl).build()
-                    android.util.Log.d("NEW_API_URL", newRequest.url.toString())
-                    chain.proceed(newRequest)
+                    try {
+                        val newBaseUrl = currentBaseUrl.toHttpUrl()
+                        val newUrl = original.url.newBuilder()
+                            .scheme(newBaseUrl.scheme)
+                            .host(newBaseUrl.host)
+                            .port(newBaseUrl.port)
+                            .build()
+                        val newRequest = original.newBuilder().url(newUrl).build()
+                        android.util.Log.d("NEW_API_URL", newRequest.url.toString())
+                        chain.proceed(newRequest)
+                    } catch (e: IllegalArgumentException) {
+                        android.util.Log.e("NEW_API_URL", "Invalid BASE_URL: $currentBaseUrl", e)
+                        chain.proceed(original)
+                    }
                 } else {
-                    android.util.Log.w("NEW_API_URL", "BASE_URL is empty, proceeding with original URL")
+                    android.util.Log.w("NEW_API_URL", "BASE_URL is empty, skipping request")
                     chain.proceed(original)
                 }
             }
@@ -111,10 +108,14 @@ object NetworkModule {
             .setLenient()
             .create()
 
-        // Uses a placeholder URL — the dynamic base URL interceptor in
-        // OkHttpClient rewrites every request to Constants.BASE_URL.
+        // Use current BASE_URL if available, otherwise fall back to
+        // LIVE_BASE_URL. The dynamic interceptor above rewrites every
+        // request to the current Constants.BASE_URL at call time.
+        val baseUrl = Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
+            ?: Constants.LIVE_BASE_URL
+
         return Retrofit.Builder()
-            .baseUrl(PLACEHOLDER_BASE_URL)
+            .baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create(gson))
             .client(okHttpClient)
             .build()

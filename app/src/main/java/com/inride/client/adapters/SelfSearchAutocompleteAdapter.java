@@ -15,7 +15,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.inride.client.HomeUtil;
 import com.inride.client.Models.hometab.List;
@@ -27,8 +26,6 @@ import com.inride.client.activity.AddPlaceActivity;
 import com.inride.client.activity.AddSavedPlaceActivity;
 import com.inride.client.presentation.home.HomeActivity;
 import com.inride.client.common.Preferences;
-import com.inride.client.responseModel.autocompleteResponse.Prediction;
-import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 

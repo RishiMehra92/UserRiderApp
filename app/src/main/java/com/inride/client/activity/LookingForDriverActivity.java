@@ -251,7 +251,7 @@ public class   LookingForDriverActivity extends BaseActivity  implements OnMapRe
                     public void onResponse(Call<FeedCommonResponse> call, Response<FeedCommonResponse> response) {
                         try{
                             if(response.body().getFlag() == 112){
-                                Intent i = new Intent(mContext,HomeActivity.class);
+                                Intent i = new Intent(mContext, HomeActivity.class);
                                 startActivity(i);
                                 finishAffinity();
                             }else if(response.body().getFlag()==101 || response.body().getFlag()==401){

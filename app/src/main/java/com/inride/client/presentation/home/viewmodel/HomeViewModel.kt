@@ -1,81 +1,91 @@
 package com.inride.client.presentation.home.viewmodel
 
+import android.content.Context
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
-import com.google.gson.JsonObject
+import androidx.lifecycle.ViewModel
+import com.google.gson.Gson
 import com.inride.client.Models.fetchaddress.FetchAddress
 import com.inride.client.Models.hometab.HomeTabListModel
-import com.inride.client.Models.isInRide.IsInRideModel
 import com.inride.client.Models.settingModel.SettingResponse
-import com.inride.client.core.base.BaseResult
-import com.inride.client.core.base.BaseViewModel
-import com.inride.client.data.repository.HomeRepository
+import com.inride.client.presentation.home.repository.HomeRepository
+import com.google.gson.JsonObject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import javax.inject.Inject
 
-/**
- * ViewModel for core HomeActivity state — user profile, settings,
- * wallet balance, home tabs, and ride-in-progress check.
- */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val repository: HomeRepository
-) : BaseViewModel() {
+    private val homeRepository: HomeRepository
+) : ViewModel() {
 
-    // ── User Address ──
-    private val _userAddressState = MutableLiveData<BaseResult<FetchAddress>>()
-    val userAddressState: LiveData<BaseResult<FetchAddress>> = _userAddressState
+    private val _fetchAddress = MutableLiveData<FetchAddress?>()
+    val fetchAddress: LiveData<FetchAddress?> = _fetchAddress
 
-    fun fetchUserAddress(params: Map<String, String>) {
-        _userAddressState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _userAddressState.value = repository.fetchUserAddress(params)
-        }
+    private val _homeTabList = MutableLiveData<HomeTabListModel?>()
+    val homeTabList: LiveData<HomeTabListModel?> = _homeTabList
+
+    private val _settings = MutableLiveData<SettingResponse?>()
+    val settings: LiveData<SettingResponse?> = _settings
+
+    private val _walletBalance = MutableLiveData<JsonObject?>()
+    val walletBalance: LiveData<JsonObject?> = _walletBalance
+
+    private val _error = MutableLiveData<String?>()
+    val error: LiveData<String?> = _error
+
+    fun fetchUserAddress(context: Context) {
+        homeRepository.fetchUserAddress(context).enqueue(object : Callback<FetchAddress> {
+            override fun onResponse(call: Call<FetchAddress>, response: Response<FetchAddress>) {
+                _fetchAddress.postValue(response.body())
+            }
+
+            override fun onFailure(call: Call<FetchAddress>, t: Throwable) {
+                Log.e("HomeViewModel", "fetchUserAddress failed", t)
+                _error.postValue(t.message)
+            }
+        })
     }
 
-    // ── Home Tab List ──
-    private val _homeTabState = MutableLiveData<BaseResult<HomeTabListModel>>()
-    val homeTabState: LiveData<BaseResult<HomeTabListModel>> = _homeTabState
+    fun fetchHomeTabList(context: Context) {
+        homeRepository.fetchHomeTabList(context).enqueue(object : Callback<HomeTabListModel> {
+            override fun onResponse(call: Call<HomeTabListModel>, response: Response<HomeTabListModel>) {
+                _homeTabList.postValue(response.body())
+            }
 
-    fun callHomeTabList(params: Map<String, String>) {
-        _homeTabState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _homeTabState.value = repository.callHomeTabList(params)
-        }
+            override fun onFailure(call: Call<HomeTabListModel>, t: Throwable) {
+                Log.e("HomeViewModel", "fetchHomeTabList failed", t)
+                _error.postValue(t.message)
+            }
+        })
     }
 
-    // ── App Settings ──
-    private val _settingState = MutableLiveData<BaseResult<SettingResponse>>()
-    val settingState: LiveData<BaseResult<SettingResponse>> = _settingState
+    fun getSettings(context: Context) {
+        homeRepository.getSettings(context).enqueue(object : Callback<SettingResponse> {
+            override fun onResponse(call: Call<SettingResponse>, response: Response<SettingResponse>) {
+                _settings.postValue(response.body())
+            }
 
-    fun getSetting(params: Map<String, String>) {
-        _settingState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _settingState.value = repository.getSetting(params)
-        }
+            override fun onFailure(call: Call<SettingResponse>, t: Throwable) {
+                Log.e("HomeViewModel", "getSettings failed", t)
+                _error.postValue(t.message)
+            }
+        })
     }
 
-    // ── Wallet Balance ──
-    private val _walletBalanceState = MutableLiveData<BaseResult<JsonObject>>()
-    val walletBalanceState: LiveData<BaseResult<JsonObject>> = _walletBalanceState
+    fun fetchWalletBalance(context: Context) {
+        homeRepository.fetchWalletBalance(context).enqueue(object : Callback<JsonObject> {
+            override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                _walletBalance.postValue(response.body())
+            }
 
-    fun fetchWalletBalance(params: Map<String, String>) {
-        _walletBalanceState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _walletBalanceState.value = repository.fetchWalletBalance(params)
-        }
-    }
-
-    // ── Is In Ride Check ──
-    private val _isInRideState = MutableLiveData<BaseResult<IsInRideModel>>()
-    val isInRideState: LiveData<BaseResult<IsInRideModel>> = _isInRideState
-
-    fun isInRide(params: Map<String, String>) {
-        _isInRideState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _isInRideState.value = repository.isInRide(params)
-        }
+            override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                Log.e("HomeViewModel", "fetchWalletBalance failed", t)
+                _error.postValue(t.message)
+            }
+        })
     }
 }

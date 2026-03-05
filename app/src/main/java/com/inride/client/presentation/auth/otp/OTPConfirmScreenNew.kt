@@ -369,14 +369,13 @@ class OTPConfirmScreenNew : ComponentActivity() {
 
     /**
      * Processes success response on IO dispatcher.
-     * Batches all SharedPreferences writes into a single apply() call.
+     * Batches ALL SharedPreferences writes (common + user-specific) into a single apply() call.
      */
     private fun processSuccessResponseAsync(response: VerifyOTPResponse) {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val gson = Gson()
-                val successResponse = gson.toJson(response)
-                Log.i("ResponseLogin - ", successResponse)
+                Log.i("ResponseLogin - ", gson.toJson(response))
 
                 handleEncryption(response, gson)
 
@@ -388,9 +387,10 @@ class OTPConfirmScreenNew : ComponentActivity() {
                     return@launch
                 }
 
-                // ── Batch ALL preference writes ──
+                // ── Single batch for ALL preference writes (common + user-specific) ──
                 val editor = getSharedPreferences(PREF_NAME, 0).edit()
 
+                // --- Common settings ---
                 if (data.session_timer != null) {
                     editor.putString(Preferences.SESSION_TIMER, "${data.session_timer}")
                 }
@@ -455,12 +455,45 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 } else ""
                 editor.putString(Preferences.KEY_SEARCH_SEQUANCE, searchJson)
 
+                // --- User-specific data (previously in saveExistingUserPreferencesBatched) ---
+                val emailVerify = data.emailVerificationStatus?.toString() ?: ""
+                val userImage = data.userImage ?: ""
+
+                editor.putString(Constants.Is_login, "1")
+                editor.putBoolean(Preferences.KEY_IS_SOCKET, data.is_socket)
+                editor.putString(Preferences.KEY_INVITE_MESSAGE, data.invite_message)
+                editor.putString(Preferences.USER_IMAGE, userImage)
+                editor.putString(Preferences.USER_NAME, data.userName)
+                editor.putString(Preferences.USER_EMAIL, data.userEmail)
+                editor.putString(Preferences.ACCESS_TOKEN, data.accessToken)
+                editor.putString(Preferences.USER_PHONE, data.phoneNo)
+                editor.putString(Preferences.EmailVerify, emailVerify)
+                editor.putString(Preferences.LOGIN_RESPONSE, gson.toJson(response))
+                editor.putInt(Preferences.MIN_RECHARGE, data.min_recharge_amount)
+
+                if (data.popupData != null) {
+                    editor.putString(Preferences.POPUP_URL, data.popupData.popupUrl)
+                    editor.putString(Preferences.GOTO_URL, data.popupData.gotoUrl ?: "")
+                } else {
+                    editor.putString(Preferences.GOTO_URL, "")
+                    editor.putString(Preferences.POPUP_URL, "")
+                }
+                editor.putString(Preferences.LAST_RIDE_DATA, "")
+
+                // Single commit for all writes
                 editor.apply()
 
+                // Cache values needed on Main thread
                 val userid = data.userId
                 val domain = data.sip_server
 
+                // Pre-serialize engagement data on IO thread
+                val navigationInfo = prepareNavigationInfo(data, gson)
+
                 withContext(Dispatchers.Main) {
+                    // Stop the loading indicator immediately
+                    uiState = uiState.copy(isLoading = false)
+
                     MyApplication.getInstance().setmActivity(this@OTPConfirmScreenNew)
                     LocalBroadcastManager.getInstance(this@OTPConfirmScreenNew).registerReceiver(
                         MyApplication.getInstance().mMessageReceiver,
@@ -469,11 +502,11 @@ class OTPConfirmScreenNew : ComponentActivity() {
                     try {
                         MyApplication.eventManager = EventManager(this@OTPConfirmScreenNew, userid, userid, domain)
                     } catch (e: Exception) {
-                        e.printStackTrace()
+                        Log.e(TAG, "EventManager init failed", e)
                     }
 
                     ChangeLang()
-                    navigateBasedOnUserStatus(response, data, gson)
+                    navigateByInfo(response, data, navigationInfo, gson)
                 }
 
             } catch (e: Exception) {
@@ -484,6 +517,51 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /**
+     * Pre-computes navigation data on IO thread to minimize Main thread work.
+     */
+    private fun prepareNavigationInfo(data: Datum, gson: Gson): NavigationInfo {
+        val userStatus = data.userCurrentStatus
+
+        return when {
+            userStatus != null && userStatus.flag == 132 -> {
+                val lastEngagement = userStatus.lastEngagementInfo?.firstOrNull()
+                if (lastEngagement != null) {
+                    val engagementJson = gson.toJson(lastEngagement)
+                    val isActiveRide =
+                        EngagementStatus.ACCEPTED.ordinal == lastEngagement.status ||
+                        EngagementStatus.STARTED.ordinal == lastEngagement.status ||
+                        EngagementStatus.RIDE_ON_RIDE.ordinal == lastEngagement.status ||
+                        EngagementStatus.ARRIVED.ordinal == lastEngagement.status
+
+                    if (isActiveRide) {
+                        NavigationInfo.ActiveRide(engagementJson)
+                    } else {
+                        NavigationInfo.Home(data.userId?.toString() ?: "")
+                    }
+                } else {
+                    NavigationInfo.Home(data.userId?.toString() ?: "")
+                }
+            }
+
+            userStatus != null && userStatus.flag == 134 -> {
+                val lastRideJson = gson.toJson(userStatus.lastRide)
+                NavigationInfo.Rating(lastRideJson)
+            }
+
+            else -> NavigationInfo.Home(data.userId?.toString() ?: "")
+        }
+    }
+
+    /**
+     * Lightweight sealed class for navigation decisions (computed on IO).
+     */
+    private sealed class NavigationInfo {
+        data class ActiveRide(val engagementJson: String) : NavigationInfo()
+        data class Rating(val lastRideJson: String) : NavigationInfo()
+        data class Home(val userId: String) : NavigationInfo()
     }
 
     private fun handleEncryption(response: VerifyOTPResponse, gson: Gson) {
@@ -503,9 +581,14 @@ class OTPConfirmScreenNew : ComponentActivity() {
     // NAVIGATION ROUTING
     // ─────────────────────────────────────────────────────────
 
-    private fun navigateBasedOnUserStatus(
+    /**
+     * Navigates using pre-computed NavigationInfo (heavy work already done on IO).
+     * Only lightweight Preferences.save + startActivity calls happen on Main.
+     */
+    private fun navigateByInfo(
         response: VerifyOTPResponse,
         data: Datum,
+        navInfo: NavigationInfo,
         gson: Gson
     ) {
         // CASE 1: New user → SignupNameActivityNew
@@ -525,83 +608,28 @@ class OTPConfirmScreenNew : ComponentActivity() {
             return
         }
 
-        // CASE 2: Existing user — save preferences (batched)
-        saveExistingUserPreferencesBatched(response, data, gson)
-
-        when {
-            data.userCurrentStatus != null && data.userCurrentStatus.flag == 132 -> {
-                val lastEngagementInfo = data.userCurrentStatus.lastEngagementInfo[0]
-                val mLastEngagementData = gson.toJson(lastEngagementInfo)
-
-                val isActiveRide =
-                    EngagementStatus.ACCEPTED.ordinal == lastEngagementInfo.status ||
-                    EngagementStatus.STARTED.ordinal == lastEngagementInfo.status ||
-                    EngagementStatus.RIDE_ON_RIDE.ordinal == lastEngagementInfo.status ||
-                    EngagementStatus.ARRIVED.ordinal == lastEngagementInfo.status
-
-                if (isActiveRide) {
-                    Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagementData)
-                    startActivity(Intent(this, ArrvingDriverActivity::class.java))
-                    finishAffinity()
-                } else {
-                    logLoginAnalytics(data.userId?.toString() ?: "")
-                    Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
-                    navigateToHome()
-                }
+        // CASE 2: Existing user — navigate based on pre-computed info
+        when (navInfo) {
+            is NavigationInfo.ActiveRide -> {
+                Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, navInfo.engagementJson)
+                startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                finishAffinity()
             }
 
-            data.userCurrentStatus != null && data.userCurrentStatus.flag == 134 -> {
+            is NavigationInfo.Rating -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
-                val lastRide = data.userCurrentStatus.lastRide
-                val mLastRideData = gson.toJson(lastRide)
-                Preferences.save(this, Preferences.LAST_RIDE_DATA, mLastRideData)
-
+                Preferences.save(this, Preferences.LAST_RIDE_DATA, navInfo.lastRideJson)
+                ArrvingDriverActivity.cancelETATime()
                 startActivity(Intent(this, RatingScreenActivity::class.java))
                 finishAffinity()
             }
 
-            else -> {
-                logLoginAnalytics(data.userId?.toString() ?: "")
+            is NavigationInfo.Home -> {
+                logLoginAnalytics(navInfo.userId)
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 navigateToHome()
             }
         }
-    }
-
-    private fun saveExistingUserPreferencesBatched(
-        response: VerifyOTPResponse,
-        data: Datum,
-        gson: Gson
-    ) {
-        val editor = getSharedPreferences(PREF_NAME, 0).edit()
-
-        val emailVerify = data.emailVerificationStatus?.toString() ?: ""
-        val userImage = data.userImage ?: ""
-
-        editor.putString(Constants.Is_login, "1")
-        editor.putBoolean(Preferences.KEY_IS_SOCKET, data.is_socket)
-        editor.putString(Preferences.KEY_INVITE_MESSAGE, data.invite_message)
-        editor.putString(Preferences.USER_IMAGE, userImage)
-        editor.putString(Preferences.USER_NAME, data.userName)
-        editor.putString(Preferences.USER_EMAIL, data.userEmail)
-        editor.putString(Preferences.ACCESS_TOKEN, data.accessToken)
-        editor.putString(Preferences.USER_PHONE, data.phoneNo)
-        editor.putString(Preferences.EmailVerify, emailVerify)
-        editor.putString(Preferences.KEY_USER_ID, data.userId)
-
-        val json = gson.toJson(response)
-        editor.putString(Preferences.LOGIN_RESPONSE, json)
-
-        if (data.popupData != null) {
-            editor.putString(Preferences.POPUP_URL, data.popupData.popupUrl)
-            editor.putString(Preferences.GOTO_URL, data.popupData.gotoUrl ?: "")
-        } else {
-            editor.putString(Preferences.GOTO_URL, "")
-            editor.putString(Preferences.POPUP_URL, "")
-        }
-
-        editor.putString(Preferences.LAST_RIDE_DATA, "")
-        editor.apply()
     }
 
     private fun logLoginAnalytics(userId: String) {

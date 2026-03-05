@@ -49,7 +49,6 @@ import com.inride.client.responseModel.finddriver.FindADriverResponse
 import com.inride.client.responseModel.finddriver.Region
 import com.inride.client.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
-import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
 

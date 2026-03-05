@@ -7,7 +7,7 @@
     android:background="@color/white"
     android:fitsSystemWindows="true"
     android:layoutDirection="locale"
-    tools:context=".activity.HomeActivity">
+    tools:context=".presentation.home.HomeActivity">
 
 
     <androidx.constraintlayout.widget.ConstraintLayout

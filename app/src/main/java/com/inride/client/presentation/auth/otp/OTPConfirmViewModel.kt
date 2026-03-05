@@ -45,9 +45,14 @@ class OTPConfirmViewModel @Inject constructor(
         _resendOtpState.value = BaseResult.Loading
 
         viewModelScope.launch(exceptionHandler) {
-            val params = buildResendOtpParams(phoneNumber, countryCode, latitude, longitude)
-            val result = otpConfirmRepository.resendLoginOtp(params)
-            _resendOtpState.postValue(result)
+            try {
+                val params = buildResendOtpParams(phoneNumber, countryCode, latitude, longitude)
+                val result = otpConfirmRepository.resendLoginOtp(params)
+                _resendOtpState.postValue(result)
+            } catch (e: Exception) {
+                android.util.Log.e("OTPConfirmVM", "resendLoginOtp failed", e)
+                _resendOtpState.postValue(BaseResult.Error(e.localizedMessage ?: "Resend OTP failed"))
+            }
         }
     }
 
@@ -67,12 +72,17 @@ class OTPConfirmViewModel @Inject constructor(
         _verifyOtpState.value = BaseResult.Loading
 
         viewModelScope.launch(exceptionHandler) {
-            val params = buildVerifyOtpParams(
-                phoneNumber, countryCode, otp,
-                deviceToken, uniqueDeviceId, latitude, longitude
-            )
-            val result = otpConfirmRepository.verifyOtp(params)
-            _verifyOtpState.postValue(result)
+            try {
+                val params = buildVerifyOtpParams(
+                    phoneNumber, countryCode, otp,
+                    deviceToken, uniqueDeviceId, latitude, longitude
+                )
+                val result = otpConfirmRepository.verifyOtp(params)
+                _verifyOtpState.postValue(result)
+            } catch (e: Exception) {
+                android.util.Log.e("OTPConfirmVM", "verifyOtp failed", e)
+                _verifyOtpState.postValue(BaseResult.Error(e.localizedMessage ?: "OTP verification failed"))
+            }
         }
     }
 

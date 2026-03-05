@@ -16,7 +16,6 @@ import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -32,6 +31,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.inride.client.BuildConfig
 import com.inride.client.LocaleHelper
 import com.inride.client.Models.EngagementStatus
@@ -76,11 +76,17 @@ class SplashScreenActivityNew : ComponentActivity() {
     private var mFirebaseRemoteConfig: FirebaseRemoteConfig? = null
     private var isDialogShow = true
     private var letsAttemptAgain = 0
-    private var defaultRetried = false
-    private var urlCount = 0
+    private var urlRetryIndex = 0          // current index in baseUrls being tried
+    private var urlRetryCount = 0          // how many URLs we've tried so far
+    private var maxUrlRetries = 3          // max retries (overwritten by urlCount from remote config)
     private val baseUrls = mutableListOf<String>()
+    private var isLoginObserverAttached = false
 
     private val handler = Handler(Looper.getMainLooper())
+
+    // Navigation coordination: wait for BOTH animation + business logic
+    private var isAnimationComplete = false
+    private var pendingNavigation: (() -> Unit)? = null
 
     // Remote Config — app_update > customer_android
     private var rcLatestVersion = 0
@@ -108,7 +114,8 @@ class SplashScreenActivityNew : ComponentActivity() {
         setContent {
             InRideTheme {
                 SplashScreen(
-                    onScreenClick = { showLocation() }
+                    onScreenClick = { showLocation() },
+                    onAnimationComplete = { onLottieAnimationComplete() }
                 )
 
                 // Dialog layer
@@ -190,7 +197,10 @@ class SplashScreenActivityNew : ComponentActivity() {
             return
         }
 
-        observeLoginState()
+        // NOTE: observeLoginState() is deferred until base URL is set
+        // from Remote Config (inside applyConfig). Accessing viewModel
+        // before the URL is available triggers Hilt Retrofit creation
+        // which crashes on empty BASE_URL.
         fetchRemoteConfig()
     }
 
@@ -199,6 +209,9 @@ class SplashScreenActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun observeLoginState() {
+        if (isLoginObserverAttached) return
+        isLoginObserverAttached = true
+
         viewModel.loginState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
@@ -235,25 +248,39 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun applyConfig() {
         try {
-            val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+         val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+            //    val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
-            urlCount = jsonConfig.getString("url_iterator-value").toInt()
+            val urlCountFromConfig = jsonConfig.getString("url_iterator-value").toInt()
+            maxUrlRetries = if (urlCountFromConfig > 0) urlCountFromConfig else 3
 
-            Preferences.save(this, Preferences.REMOTE_BASE_URL, jsonConfig.getString("prod_url_client"))
-            Constants.BASE_URL = Preferences.get(this, Preferences.REMOTE_BASE_URL)
-          //  Constants.BASE_URL ="http://15.184.5.248:5013/" //Preferences.get(this, Preferences.REMOTE_BASE_URL)
-
-            for (i in 0 until urlCount) {
+            // Collect all available URLs from remote config
+            baseUrls.clear()
+            for (i in 0 until maxUrlRetries) {
                 val key = if (i == 0) "prod_url_client" else "prod_url_client$i"
                 if (jsonConfig.has(key)) {
                     baseUrls.add(jsonConfig.getString(key))
                 }
             }
+
+            // Set the first URL as current base URL
             if (baseUrls.isNotEmpty()) {
+                Preferences.save(this, Preferences.REMOTE_BASE_URL, baseUrls[0])
+                Constants.BASE_URL = baseUrls[0]
                 Preferences.save(this, Preferences.BASE_URL_LIST, Gson().toJson(baseUrls))
+            } else {
+                // No URLs found in config — show error dialog
+                Log.e(TAG, "No base URLs found in remote config")
+                tryAgainDialog()
+                return
             }
+
+            // Reset retry state for fresh config
+            urlRetryIndex = 0
+            urlRetryCount = 0
+            Log.d(TAG, "Base URL set: ${Constants.BASE_URL}, total URLs: ${baseUrls.size}")
 
             val wssPUD = jsonConfig.getString("prod_url_driver3")
             Preferences.save(this, Preferences.WEBSOCKET_URL, wssPUD)
@@ -274,7 +301,6 @@ class SplashScreenActivityNew : ComponentActivity() {
             if (checkRemoteConfigForceUpdate()) return
 
             requestLocationAndProceed()
-
         } catch (e: Exception) {
             if (letsAttemptAgain == 0) {
                 letsAttemptAgain = 1
@@ -409,11 +435,11 @@ class SplashScreenActivityNew : ComponentActivity() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
             ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
         ) {
-            handler.postDelayed({
+            navigateWhenReady {
                 startActivity(Intent(this, ChooseLoginActivityNew::class.java))
                 finish()
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
-            }, 1250)
+            }
             return
         }
 
@@ -422,42 +448,33 @@ class SplashScreenActivityNew : ComponentActivity() {
                 if (location != null) {
                     Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
                     Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
-
-                    val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
-                    if (accessToken.isNullOrEmpty()) {
-                        handler.postDelayed({
-                            startActivity(Intent(this, ChooseLoginActivityNew::class.java))
-                            finish()
-                            overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                        }, 1250)
-                    } else {
-                        callLoginViaViewModel()
-                    }
-                } else {
-                    // Location is null — still proceed instead of getting stuck
-                    Log.w(TAG, "lastLocation is null, proceeding without location")
-                    val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
-                    if (accessToken.isNullOrEmpty()) {
-                        handler.postDelayed({
-                            startActivity(Intent(this, ChooseLoginActivityNew::class.java))
-                            finish()
-                            overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                        }, 1250)
-                    } else {
-                        callLoginViaViewModel()
-                    }
                 }
-            }
-            .addOnFailureListener { e ->
-                // FusedLocation failed — still proceed instead of getting stuck
-                Log.e(TAG, "FusedLocation failed: ${e.message}")
+
+                // Proceed regardless of location (null location is OK)
+                if (location == null) {
+                    Log.w(TAG, "lastLocation is null, proceeding without location")
+                }
+
                 val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
                 if (accessToken.isNullOrEmpty()) {
-                    handler.postDelayed({
+                    navigateWhenReady {
                         startActivity(Intent(this, ChooseLoginActivityNew::class.java))
                         finish()
                         overridePendingTransition(R.anim.left_in, R.anim.left_out)
-                    }, 1250)
+                    }
+                } else {
+                    callLoginViaViewModel()
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e(TAG, "FusedLocation failed: ${e.message}")
+                val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+                if (accessToken.isNullOrEmpty()) {
+                    navigateWhenReady {
+                        startActivity(Intent(this, ChooseLoginActivityNew::class.java))
+                        finish()
+                        overridePendingTransition(R.anim.left_in, R.anim.left_out)
+                    }
                 } else {
                     callLoginViaViewModel()
                 }
@@ -470,6 +487,16 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun callLoginViaViewModel() {
         if (!MyApplication.getInstance().isOnline) return
+
+        // Ensure BASE_URL is set before triggering ViewModel/Retrofit
+        if (Constants.BASE_URL.isNullOrEmpty()) {
+            Log.e(TAG, "BASE_URL is still empty, cannot call login")
+            tryAgainDialog()
+            return
+        }
+
+        // Attach observer (safe to call multiple times — guarded internally)
+        observeLoginState()
 
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: return
         val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
@@ -559,10 +586,12 @@ class SplashScreenActivityNew : ComponentActivity() {
         Preferences.saveInt(this, Preferences.MIN_RECHARGE, data.min_recharge_amount)
 
         if (data.is_new_user != null && data.is_new_user) {
-            val intent = Intent(this, SignupNameActivityNew::class.java)
-            intent.putExtra("phoneNumber", data.phoneNo)
-            startActivity(intent)
-            finish()
+            navigateWhenReady {
+                val intent = Intent(this, SignupNameActivityNew::class.java)
+                intent.putExtra("phoneNumber", data.phoneNo)
+                startActivity(intent)
+                finish()
+            }
             return
         }
 
@@ -638,8 +667,10 @@ class SplashScreenActivityNew : ComponentActivity() {
                         status == EngagementStatus.ARRIVED.ordinal
                     ) {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
-                        startActivity(Intent(this, ArrvingDriverActivity::class.java))
-                        finishAffinity()
+                        navigateWhenReady {
+                            startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                            finishAffinity()
+                        }
                     } else {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                         redirectToHome("1")
@@ -651,8 +682,10 @@ class SplashScreenActivityNew : ComponentActivity() {
                 Preferences.save(this, Preferences.LAST_SESSION_DATA, gson.toJson(userStatus))
 
                 if (userStatus.rebooked_after_cancel == 1) {
-                    startActivity(Intent(this, ArrvingDriverActivity::class.java))
-                    finishAffinity()
+                    navigateWhenReady {
+                        startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                        finishAffinity()
+                    }
                 } else {
                     redirectToHome("1")
                 }
@@ -663,8 +696,10 @@ class SplashScreenActivityNew : ComponentActivity() {
                 val lastRide = userStatus.lastRide
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
                 ArrvingDriverActivity.cancelETATime()
-                startActivity(Intent(this, RatingScreenActivity::class.java))
-                finishAffinity()
+                navigateWhenReady {
+                    startActivity(Intent(this, RatingScreenActivity::class.java))
+                    finishAffinity()
+                }
             }
 
             else -> {
@@ -682,45 +717,27 @@ class SplashScreenActivityNew : ComponentActivity() {
     // URL FALLBACK
     // ─────────────────────────────────────────────────────────────
 
+    /**
+     * Cycles through [baseUrls] one-by-one. Each URL gets one login attempt.
+     * After trying all URLs (up to [maxUrlRetries]), shows "Something went wrong" dialog.
+     */
     private fun fetchCurrentUrl() {
-        if (baseUrls.isEmpty()) {
-            if (!defaultRetried) {
-                defaultRetried = true
-                switchBaseUrl(Constants.BASE_URL_LAST)
-                callLoginViaViewModel()
-                return
-            }
-            resetRetryState()
-            // Instead of showing dialog forever, redirect to ChooseLogin
-            Log.w(TAG, "All URL retries exhausted, redirecting to login")
-            redirectToHome("2")
-            return
-        }
+        urlRetryCount++
 
-        if (!defaultRetried) {
-            val currentUrl = Constants.BASE_URL
-            val currentIndex = baseUrls.indexOf(currentUrl)
-            val isFreshRetry = currentIndex == -1 || currentUrl == Constants.BASE_URL_LAST
-            val nextIndex = if (isFreshRetry) 0 else currentIndex + 1
+        // Move to the next URL in the list
+        urlRetryIndex++
 
-            if (nextIndex < baseUrls.size) {
-                switchBaseUrl(baseUrls[nextIndex])
-                callLoginViaViewModel()
-                return
-            }
-        }
-
-        if (!defaultRetried) {
-            defaultRetried = true
-            switchBaseUrl(Constants.BASE_URL_LAST)
+        if (urlRetryIndex < baseUrls.size && urlRetryCount < maxUrlRetries) {
+            val nextUrl = baseUrls[urlRetryIndex]
+            Log.d(TAG, "Retry $urlRetryCount/$maxUrlRetries — switching to URL[$urlRetryIndex]: $nextUrl")
+            switchBaseUrl(nextUrl)
             callLoginViaViewModel()
-            return
+        } else {
+            // All retries exhausted — show "Something went wrong" dialog
+            Log.w(TAG, "All $urlRetryCount URL retries exhausted (max=$maxUrlRetries, urls=${baseUrls.size})")
+            resetRetryState()
+            tryAgainDialog()
         }
-
-        resetRetryState()
-        // Instead of showing dialog forever, redirect to ChooseLogin
-        Log.w(TAG, "All URL retries exhausted, redirecting to login")
-        redirectToHome("2")
     }
 
     private fun switchBaseUrl(url: String) {
@@ -729,7 +746,40 @@ class SplashScreenActivityNew : ComponentActivity() {
     }
 
     private fun resetRetryState() {
-        defaultRetried = false
+        urlRetryIndex = 0
+        urlRetryCount = 0
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // ANIMATION + NAVIGATION COORDINATION
+    // ─────────────────────────────────────────────────────────────
+
+    /**
+     * Called when Lottie animation completes one full cycle.
+     * If business logic already determined the navigation target,
+     * execute it immediately. Otherwise, mark animation as done.
+     */
+    private fun onLottieAnimationComplete() {
+        // Ensure we run on main thread (Compose callback may come from recomposition)
+        handler.post {
+            isAnimationComplete = true
+            pendingNavigation?.let { nav ->
+                pendingNavigation = null
+                nav()
+            }
+        }
+    }
+
+    /**
+     * Schedules navigation: runs immediately if animation is done,
+     * otherwise queues it until the animation completes.
+     */
+    private fun navigateWhenReady(action: () -> Unit) {
+        if (isAnimationComplete) {
+            action()
+        } else {
+            pendingNavigation = action
+        }
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -737,15 +787,17 @@ class SplashScreenActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun redirectToHome(from: String) {
-        if (from == "1") {
-            startActivity(Intent(this, HomeActivity::class.java))
-            finishAffinity()
-            overridePendingTransition(R.anim.left_in, R.anim.left_out)
-        } else {
-            val intent = Intent(this, ChooseLoginActivityNew::class.java)
-            intent.putExtra("no_anim", "yes")
-            startActivity(intent)
-            finish()
+        navigateWhenReady {
+            if (from == "1") {
+                startActivity(Intent(this, HomeActivity::class.java))
+                finishAffinity()
+                overridePendingTransition(R.anim.left_in, R.anim.left_out)
+            } else {
+                val intent = Intent(this, ChooseLoginActivityNew::class.java)
+                intent.putExtra("no_anim", "yes")
+                startActivity(intent)
+                finish()
+            }
         }
     }
 
@@ -800,7 +852,7 @@ class SplashScreenActivityNew : ComponentActivity() {
     private fun logoutUser() {
         try {
             Preferences.clearPreference(this)
-            runOnUiThread {
+            navigateWhenReady {
                 val intent = Intent(this, SessionExpiredActivity::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 startActivity(intent)

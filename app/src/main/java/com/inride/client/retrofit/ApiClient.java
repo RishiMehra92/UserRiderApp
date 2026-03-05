@@ -99,8 +99,8 @@ public class ApiClient extends Application {
 
 
         retrofit = new Retrofit.Builder()
-               // .baseUrl(Constants.BASE_URL)
-                  .baseUrl("http://15.184.5.248:5013/")
+                .baseUrl(Constants.BASE_URL)
+                // .baseUrl("http://15.184.5.248:5013/")
                 //.baseUrl("https://engagement-test.inrideapp.com/")
                 .addConverterFactory(GsonConverterFactory.create(gson))
                 .client(client)

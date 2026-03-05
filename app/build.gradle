@@ -58,18 +58,33 @@ android {
             force "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
             force "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.22"
             force "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.22"
+
+            // ─── 16KB page alignment: force transitive deps to aligned versions ───
+            // PayTabs pulls in old CameraX 1.3.x (4KB aligned) → force 1.4.0 (16KB aligned)
+            // Note: 1.4.1+ requires compileSdk 36 / AGP 8.9.1, so pinned to 1.4.0
+            force "androidx.camera:camera-core:1.4.0"
+            force "androidx.camera:camera-video:1.4.0"
+            force "androidx.camera:camera-lifecycle:1.4.0"
+            force "androidx.camera:camera-view:1.4.0"
+            force "androidx.camera:camera-camera2:1.4.0"
+
+            // Cap androidx.core to versions compatible with compileSdk 35 / AGP 8.7.2
+            force "androidx.core:core:1.15.0"
+            force "androidx.core:core-ktx:1.15.0"
         }
     }
     lintOptions {
         abortOnError false
     }
 
-    // 16KB page size compatibility: compress native libs from transitive
-    // dependencies (TensorFlow Lite, CameraX) that ship with 4KB alignment.
-    // This avoids the Google Play rejection for non-16KB-aligned .so files.
+    // ─── 16KB page size alignment (Android 15+ / API 35) ───
+    // Required by Google Play for apps targeting SDK 35+.
+    // useLegacyPackaging = false → native libs stored uncompressed &
+    // page-aligned inside the APK (better performance, no extraction needed).
+    // AGP 8.5+ automatically aligns .so files to 16KB boundaries.
     packaging {
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
         }
     }
 
@@ -167,6 +182,10 @@ dependencies {
     implementation "androidx.startup:startup-runtime:1.1.1"
     implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:3.0.0-RC2'
     implementation 'com.paytabs:payment-sdk:6.7.0'
+    // 16KB alignment note:
+    // - CameraX .so files fixed via force-resolution to 1.4.0 (16KB aligned)
+    // - PayTabs transitively includes TF Lite with 4KB-aligned .so files;
+    //   will be resolved when PayTabs releases a 16KB-compatible version
     implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
     implementation 'com.google.firebase:firebase-perf'
     implementation 'com.github.grapesnberries:curlloggerinterceptor:0.1'

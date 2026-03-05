@@ -2,60 +2,36 @@ package com.inride.client.presentation.home.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.viewModelScope
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
-import com.inride.client.core.base.BaseResult
-import com.inride.client.core.base.BaseViewModel
-import com.inride.client.data.repository.HomeRepository
+import androidx.lifecycle.ViewModel
+import com.inride.client.presentation.home.repository.SearchRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * ViewModel for search/autocomplete — Google Places autocomplete,
- * self-server search, and on-premises search.
- */
 @HiltViewModel
 class SearchViewModel @Inject constructor(
-    private val repository: HomeRepository
-) : BaseViewModel() {
+    private val searchRepository: SearchRepository
+) : ViewModel() {
 
-    // ── Google Places Autocomplete ──
-    private val _autoCompleteState = MutableLiveData<BaseResult<JsonObject>>()
-    val autoCompleteState: LiveData<BaseResult<JsonObject>> = _autoCompleteState
+    private val _searchResults = MutableLiveData<List<Any>?>()
+    val searchResults: LiveData<List<Any>?> = _searchResults
 
-    fun getAutoCompleteApi(
-        input: String, location: String, radius: String,
-        language: String, key: String
-    ) {
-        _autoCompleteState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _autoCompleteState.value = repository.getAutoCompleteApi(
-                input, location, radius, language, key
-            )
-        }
+    private val _isSearching = MutableLiveData<Boolean>()
+    val isSearching: LiveData<Boolean> = _isSearching
+
+    var currentSearchQuery: String = ""
+    var currentSourceType: String? = null
+
+    fun setSearchResults(results: List<Any>?) {
+        _searchResults.value = results
     }
 
-    // ── Self-Server Search Autocomplete ──
-    private val _searchState = MutableLiveData<BaseResult<JsonObject>>()
-    val searchState: LiveData<BaseResult<JsonObject>> = _searchState
-
-    fun searchAutoComplete(url: String) {
-        _searchState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _searchState.value = repository.searchAutoComplete(url)
-        }
+    fun setSearching(searching: Boolean) {
+        _isSearching.value = searching
     }
 
-    // ── On-Premises Search Autocomplete ──
-    private val _searchOpenPremisesState = MutableLiveData<BaseResult<JsonArray>>()
-    val searchOpenPremisesState: LiveData<BaseResult<JsonArray>> = _searchOpenPremisesState
-
-    fun searchAutoCompleteOpenPremises(url: String) {
-        _searchOpenPremisesState.value = BaseResult.Loading
-        viewModelScope.launch(exceptionHandler) {
-            _searchOpenPremisesState.value = repository.searchAutoCompleteOpenPremises(url)
-        }
+    fun clearSearch() {
+        currentSearchQuery = ""
+        _searchResults.value = null
+        _isSearching.value = false
     }
 }

@@ -1,5 +1,6 @@
 package com.inride.client.activity.placepicker;
 
+import android.Manifest
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -10,6 +11,7 @@ import android.util.Log
 import android.view.View
 import android.view.animation.OvershootInterpolator
 import android.widget.*
+import androidx.annotation.RequiresPermission
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
 import com.google.android.gms.common.api.Status
@@ -31,11 +33,11 @@ import com.inride.client.R
 import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.BaseActivity
-import com.inride.client.presentation.home.HomeActivity
-import com.inride.client.activity.LookingForDriverActivity
+ import com.inride.client.activity.LookingForDriverActivity
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
 import com.inride.client.home.placepicker.MapType
+import com.inride.client.presentation.home.HomeActivity
 import com.inride.client.retrofit.ApiClient
 import com.inride.client.retrofit.ApiInterface
 import org.json.JSONObject
@@ -287,6 +289,7 @@ class ConfirmPickupPickerActivity : BaseActivity(), OnMapReadyCallback {
     myLocationFab.visibility = if(hideLocationButton) View.INVISIBLE else View.VISIBLE
   }
 
+  @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
   override fun onMapReady(googleMap: GoogleMap) {
     map = googleMap
     map.setMyLocationEnabled(false);

@@ -71,7 +71,7 @@ data class CountryState(
 )
 
 @Composable
-fun ChooseLoginScreen(
+    fun ChooseLoginScreen(
     operatorLabel: String,
     operatorComment: String,
     bannerState: BannerState,
@@ -129,8 +129,9 @@ fun ChooseLoginScreen(
                 }
 
                 is BannerState.Fallback -> {
+                  //  ShimmerBox()
                     Image(
-                        painter = painterResource(R.drawable.chooselogin),
+                        painter = painterResource(R.drawable.cursor_black),
                         contentDescription = "Welcome",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
