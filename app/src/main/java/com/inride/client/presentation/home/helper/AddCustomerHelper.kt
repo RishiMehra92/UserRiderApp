@@ -99,5 +99,4 @@ class AddCustomerHelper {
         return map.addMarker(markerOptions)
     }
 
-
 }

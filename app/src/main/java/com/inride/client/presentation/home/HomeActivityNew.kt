@@ -227,6 +227,7 @@ import kotlin.math.min
 import kotlin.plus
 import kotlin.toString
 import androidx.activity.viewModels
+import com.google.android.libraries.places.api.model.Place.Field
 import com.inride.client.activity.BaseActivity
 import com.inride.client.presentation.home.viewmodel.HomeViewModel
 import com.inride.client.presentation.home.viewmodel.RideViewModel
@@ -239,7 +240,9 @@ import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.activity.ArrvingDriverActivity
 import com.inride.client.activity.RatingScreenActivity
 import com.inride.client.presentation.home.helper.AddCustomerHelper
+import com.inride.client.presentation.home.helper.MarkeetingHelper
 import com.inride.client.presentation.home.helper.MarkerHelper
+import com.inride.client.presentation.home.helper.SocialHelper
 
 @AndroidEntryPoint
 class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
@@ -671,19 +674,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         // Stop Service if start
         if (Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME) == "") {
-            ShowMarketingPopup()
+            MarkeetingHelper().ShowMarketingPopup(mContext)
         } else {
-//            String lastTimeDiff = Preferences.get(mContext, Preferences.KEY_LAST_SYNC_TIME);
-//            long timeDiff = getTimeDiffForMarketing(lastTimeDiff);
-//            long dayDiff = getDayDiffForMarketing(lastTimeDiff);
-//            if (dayDiff>0){
-//                ShowMarketingPopup();
-//            }else if (timeDiff>=2){
-//                ShowMarketingPopup();
-//            }
+
             if (!Preferences.getBool(mContext, Preferences.KEY_DISPLAY_POPUP_IMAGE)) {
                 Preferences.saveBool(mContext, Preferences.KEY_DISPLAY_POPUP_IMAGE, true)
-                ShowMarketingPopup()
+                MarkeetingHelper(). ShowMarketingPopup(mContext)
             }
         }
 
@@ -962,184 +958,159 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             ll_hourly_ride!!.visibility = View.VISIBLE
         }
 
-        profile_headerView.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                drawerLayout!!.closeDrawers()
-                val `in` = Intent(this@HomeActivityNew, AccountActivityNew::class.java)
-                startActivity(`in`)
-            }
-        })
+        profile_headerView.setOnClickListener {
+            drawerLayout!!.closeDrawers()
+            val `in` = Intent(this@HomeActivityNew, AccountActivityNew::class.java)
+            startActivity(`in`)
+        }
 
-        rr_becomeDriverView!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val browserIntent = Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("https://inride-driver.onelink.me/0wDs/1qgxifc9")
-                )
-                startActivity(browserIntent)
-            }
-        })
+        rr_becomeDriverView!!.setOnClickListener {
+            val browserIntent = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://inride-driver.onelink.me/0wDs/1qgxifc9")
+            )
+            startActivity(browserIntent)
+        }
 
-        ll_hourly_back!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (isPromoVisible) {
-                    swipe_layout_driver!!.visibility = View.VISIBLE
-                    llCashBackDriver!!.visibility = View.VISIBLE
-                } else {
-                    Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip4")
-                    checkPromoAppliedStrip()
+        ll_hourly_back!!.setOnClickListener {
+            if (isPromoVisible) {
+                swipe_layout_driver!!.visibility = View.VISIBLE
+                llCashBackDriver!!.visibility = View.VISIBLE
+            } else {
+                Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip4")
+                checkPromoAppliedStrip()
+            }
+
+            //callApiGetRegionFare();
+            ll_hourly_back!!.visibility = View.GONE
+            ll_hourly_ride!!.visibility = View.VISIBLE
+            ll_finddriver_scheduleride!!.visibility = View.VISIBLE
+
+            if (regions != null) {
+                for (i in regions.indices) {
+                    regions.get(i)!!.isHourly = false
                 }
+            }
 
-                //callApiGetRegionFare();
-                ll_hourly_back!!.visibility = View.GONE
-                ll_hourly_ride!!.visibility = View.VISIBLE
-                ll_finddriver_scheduleride!!.visibility = View.VISIBLE
+            if (Oldregions != null) {
+                for (i in Oldregions.indices) {
+                    Oldregions.get(i)!!.isHourly = false
+                }
+            }
 
+            if (Secondregions != null) {
+                for (i in Secondregions.indices) {
+                    Secondregions.get(i)!!.isHourly = false
+                }
+            }
+
+            vehiclesSecondRegionAdapter!!.notifyDataSetChanged()
+            vehiclesRegionAdapter!!.notifyDataSetChanged()
+        }
+
+        ll_hourly_ride!!.setOnClickListener {
+            if (swipe_layout!!.visibility == View.VISIBLE) {
+                swipe_layout_driver!!.visibility = View.GONE
+                llCashBackDriver!!.visibility = View.GONE
+            }
+            relPromoCodeView!!.visibility = View.GONE
+
+            if (vehiclesRegionAdapter != null) {
+                ll_hourly_back!!.visibility = View.VISIBLE
+                ll_hourly_ride!!.visibility = View.GONE
+                ll_finddriver_scheduleride!!.visibility = View.GONE
                 if (regions != null) {
                     for (i in regions.indices) {
-                        regions.get(i)!!.isHourly = false
+                        regions.get(i)!!.isHourly = true
                     }
                 }
 
                 if (Oldregions != null) {
                     for (i in Oldregions.indices) {
-                        Oldregions.get(i)!!.isHourly = false
+                        Oldregions.get(i)!!.isHourly = true
                     }
                 }
 
                 if (Secondregions != null) {
                     for (i in Secondregions.indices) {
-                        Secondregions.get(i)!!.isHourly = false
+                        Secondregions.get(i)!!.isHourly = true
                     }
                 }
 
                 vehiclesSecondRegionAdapter!!.notifyDataSetChanged()
                 vehiclesRegionAdapter!!.notifyDataSetChanged()
             }
-        })
+        }
 
-        ll_hourly_ride!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (swipe_layout!!.visibility == View.VISIBLE) {
-                    swipe_layout_driver!!.visibility = View.GONE
-                    llCashBackDriver!!.visibility = View.GONE
-                }
-                relPromoCodeView!!.visibility = View.GONE
-
-                if (vehiclesRegionAdapter != null) {
-                    ll_hourly_back!!.visibility = View.VISIBLE
-                    ll_hourly_ride!!.visibility = View.GONE
-                    ll_finddriver_scheduleride!!.visibility = View.GONE
-                    if (regions != null) {
-                        for (i in regions.indices) {
-                            regions.get(i)!!.isHourly = true
-                        }
-                    }
-
-                    if (Oldregions != null) {
-                        for (i in Oldregions.indices) {
-                            Oldregions.get(i)!!.isHourly = true
-                        }
-                    }
-
-                    if (Secondregions != null) {
-                        for (i in Secondregions.indices) {
-                            Secondregions.get(i)!!.isHourly = true
-                        }
-                    }
-
-                    vehiclesSecondRegionAdapter!!.notifyDataSetChanged()
-                    vehiclesRegionAdapter!!.notifyDataSetChanged()
-                }
-            }
-        })
-
-        btnApplyPromoCodeTop!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (Preferences.get(mContext, Preferences.KEY_PROMO_SETTING) != "") {
-                    val gsonpromo = GsonBuilder().create()
-                    val promoSetting = gsonpromo.fromJson<PromoSetting>(
-                        Preferences.get(
-                            mContext,
-                            Preferences.KEY_PROMO_SETTING
-                        ), object : TypeToken<PromoSetting?>() {
-                        }.type
-                    )
-                    appliedPromo = promoSetting.promo_id
-                    showFireAnimation()
-                    callApiGetRegionFare()
-                    Log.e("dsffs", appliedPromo.toString() + "")
-                    Handler().postDelayed(object : Runnable {
-                        override fun run() {
-                            relPromoCodeView!!.visibility = View.GONE
-                            tvEnterCode!!.text = mContext.getString(R.string.coupon_applied_new)
-                            setupGoogleMap(200)
-                            setupCurrentLocationButton()
-                        }
-                    }, 500)
-                }
-            }
-        })
-
-        llCashBack!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val i = Intent(mContext, PromotionActivityNew::class.java)
-                startActivity(i)
-            }
-        })
-
-        llCashBackDriver!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val i = Intent(mContext, PromotionActivityNew::class.java)
-                startActivity(i)
-            }
-        })
-
-        llPromoCode!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                showPromoCode()
-            }
-        })
-
-        btnMyLocationOnSetOnMap!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                    currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                    currentLongitude =
-                        Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                }
-                val currentLocation = LatLng(currentLatitude, currentLongitude)
-                mMap!!.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
-                    800,
-                    null
+        btnApplyPromoCodeTop!!.setOnClickListener {
+            if (Preferences.get(mContext, Preferences.KEY_PROMO_SETTING) != "") {
+                val gsonpromo = GsonBuilder().create()
+                val promoSetting = gsonpromo.fromJson<PromoSetting>(
+                    Preferences.get(
+                        mContext,
+                        Preferences.KEY_PROMO_SETTING
+                    ), object : TypeToken<PromoSetting?>() {
+                    }.type
                 )
+                appliedPromo = promoSetting.promo_id
+                showFireAnimation()
+                callApiGetRegionFare()
+                Log.e("dsffs", appliedPromo.toString() + "")
+                Handler().postDelayed(object : Runnable {
+                    override fun run() {
+                        relPromoCodeView!!.visibility = View.GONE
+                        tvEnterCode!!.text = mContext.getString(R.string.coupon_applied_new)
+                        setupGoogleMap(200)
+                        setupCurrentLocationButton()
+                    }
+                }, 500)
             }
-        })
+        }
 
-        no_regionDriver_info_layout!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-            }
-        })
+        llCashBack!!.setOnClickListener {
+            val i = Intent(mContext, PromotionActivityNew::class.java)
+            startActivity(i)
+        }
 
-        llPaymentDialog!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                val i = Intent(mContext, WalletBalanceActivityNew::class.java)
-                i.putExtra("isFromWhereTo", true)
-                //startActivity(i);
-                startActivityForResult(i, 1011)
+        llCashBackDriver!!.setOnClickListener {
+            val i = Intent(mContext, PromotionActivityNew::class.java)
+            startActivity(i)
+        }
+
+        llPromoCode!!.setOnClickListener { showPromoCode() }
+
+        btnMyLocationOnSetOnMap!!.setOnClickListener {
+            if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                currentLongitude =
+                    Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
             }
-        })
+            val currentLocation = LatLng(currentLatitude, currentLongitude)
+            mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
+                800,
+                null
+            )
+        }
+
+        no_regionDriver_info_layout!!.setOnClickListener { }
+
+        llPaymentDialog!!.setOnClickListener {
+            val i = Intent(mContext, WalletBalanceActivityNew::class.java)
+            i.putExtra("isFromWhereTo", true)
+            //startActivity(i);
+            startActivityForResult(i, 1011)
+        }
 
         placeAutocomplete =
             supportFragmentManager.findFragmentById(R.id.place_autocomplete) as AutocompleteSupportFragment?
         placeAutocomplete!!.setPlaceFields(
-            Arrays.asList<Place.Field?>(
-                Place.Field.ID,
-                Place.Field.NAME,
-                Place.Field.LAT_LNG,
-                Place.Field.ADDRESS,
-                Place.Field.ADDRESS_COMPONENTS
+            mutableListOf<Field?>(
+                Field.ID,
+                Field.NAME,
+                Field.LAT_LNG,
+                Field.ADDRESS,
+                Field.ADDRESS_COMPONENTS
             )
         )
 
@@ -1152,546 +1123,415 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 val latitude = place.latLng.latitude
                 val longitude = place.latLng.longitude
                 mMap!!.clear()
-                mMap!!.setOnMapLoadedCallback(object : OnMapLoadedCallback {
-                    override fun onMapLoaded() {
-                        callGetCityApiOnSetOnMap(latitude, longitude)
-                        if (this@HomeActivityNew.currentEditFocus) mMap!!.moveCamera(
-                            CameraUpdateFactory.newLatLngZoom(
-                                LatLng(latitude, longitude), 17f
-                            )
+                mMap!!.setOnMapLoadedCallback {
+                    callGetCityApiOnSetOnMap(latitude, longitude)
+                    if (this@HomeActivityNew.currentEditFocus) mMap!!.moveCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(latitude, longitude), 17f
                         )
-                        else mMap!!.moveCamera(
-                            CameraUpdateFactory.newLatLngZoom(
-                                LatLng(
-                                    latitude,
-                                    longitude
-                                ), 15f
-                            )
+                    )
+                    else mMap!!.moveCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(
+                                latitude,
+                                longitude
+                            ), 15f
                         )
-                    }
-                })
-            }
-        })
-
-        btnConfirmDestinationOnSetOnMap!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                tvPlaceNameOnSetOnMap!!.text = ""
-                tvPlaceAddressOnSetOnMapText!!.text = ""
-
-                if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
-                    llPlacePickerMain!!.visibility = View.GONE
-                    whereToLayout!!.setVisibility(View.VISIBLE)
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_SOURCE_LAT,
-                        selectedLatSetOnMap.toString() + ""
                     )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_SOURCE_LONG,
-                        selectedLongSetOnMap.toString() + ""
-                    )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_SOURCE_NAME,
-                        selectedPlaceSetOnMap + ""
-                    )
-
-                    if (!isFromMarkerClick) {
-                        Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                        Preferences.saveInt(
-                            mContext,
-                            Preferences.SELECTED_PLACE_LENGTH,
-                            selectedPlaceSetOnMap.length
-                        )
-                        editTextSearchInitial!!.setText(selectedPlaceSetOnMap)
-
-                        editTextSearchDestInitial!!.requestFocus()
-                    }
-                } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
-                    llPlacePickerMain!!.visibility = View.GONE
-                    whereToLayout!!.setVisibility(View.VISIBLE)
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_DESTINATION_LAT,
-                        selectedLatSetOnMap.toString() + ""
-                    )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_DESTINATION_LONG,
-                        selectedLongSetOnMap.toString() + ""
-                    )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_DESTINATION_NAME,
-                        selectedPlaceSetOnMap + ""
-                    )
-
-                    openFindADriverScreen("OPEN_PLACE_DEST")
-                } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
-                    llPlacePickerMain!!.visibility = View.GONE
-                    relativeFindDriver!!.visibility = View.VISIBLE
-                    menuImgView!!.visibility = View.GONE
-                    txt_main_heading!!.visibility = View.GONE
-                    whereToLayout!!.setVisibility(View.GONE)
-                    clearCustomerMarkers()
-                    if (pathToDropLocationPolyline != null) {
-                        pathToDropLocationPolyline!!.remove()
-                    }
-
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_SOURCE_LAT,
-                        selectedLatSetOnMap.toString() + ""
-                    )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_SOURCE_LONG,
-                        selectedLongSetOnMap.toString() + ""
-                    )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_SOURCE_NAME,
-                        selectedPlaceSetOnMap + ""
-                    )
-
-                    if (!isFromMarkerClick) {
-                        editTextSearchInitial!!.setText(selectedPlaceSetOnMap)
-                    }
-                    openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
-                } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
-                    llPlacePickerMain!!.visibility = View.GONE
-                    relativeFindDriver!!.visibility = View.VISIBLE
-                    relativeFindDriver!!.isEnabled = true
-                    menuImgView!!.visibility = View.GONE
-                    txt_main_heading!!.visibility = View.GONE
-                    whereToLayout!!.setVisibility(View.GONE)
-                    clearCustomerMarkers()
-                    if (pathToDropLocationPolyline != null) {
-                        pathToDropLocationPolyline!!.remove()
-                    }
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_DESTINATION_LAT,
-                        selectedLatSetOnMap.toString() + ""
-                    )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_DESTINATION_LONG,
-                        selectedLongSetOnMap.toString() + ""
-                    )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_DESTINATION_NAME,
-                        selectedPlaceSetOnMap + ""
-                    )
-                    openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
                 }
             }
         })
 
-        btnBackOnSetOnMap!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                drawerLayout!!.fitsSystemWindows = true
+        btnConfirmDestinationOnSetOnMap!!.setOnClickListener {
+            tvPlaceNameOnSetOnMap!!.text = ""
+            tvPlaceAddressOnSetOnMapText!!.text = ""
 
-                imgCurrentLocation!!.visibility = View.VISIBLE
-                google_logo!!.visibility = View.VISIBLE
-                rr_blur_toolbar!!.visibility = View.VISIBLE
-                if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
-                    llPlacePickerMain!!.visibility = View.GONE
-                    whereToLayout!!.setVisibility(View.VISIBLE)
-                    menuImgView!!.visibility = View.VISIBLE
-                    txt_main_heading!!.visibility = View.VISIBLE
-
-
-                    if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                        currentLatitude =
-                            Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                        currentLongitude =
-                            Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                    }
-                    val currentLocation = LatLng(currentLatitude, currentLongitude)
-                    val padding = (screenHeight / 100.0f).toInt() * 42
-                    mMap!!.setPadding(0, 0, 150, padding)
-                    mMap!!.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
-                        800,
-                        null
-                    )
-                } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
-                    llPlacePickerMain!!.visibility = View.GONE
-                    whereToLayout!!.setVisibility(View.VISIBLE)
-                    menuImgView!!.visibility = View.VISIBLE
-                    txt_main_heading!!.visibility = View.VISIBLE
-
-                    if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                        currentLatitude =
-                            Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                        currentLongitude =
-                            Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                    }
-                    val currentLocation = LatLng(currentLatitude, currentLongitude)
-                    val padding = (screenHeight / 100.0f).toInt() * 42
-
-                    mMap!!.setPadding(0, 0, 150, padding)
-                    mMap!!.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
-                        800,
-                        null
-                    )
-                } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
-                    llPlacePickerMain!!.visibility = View.GONE
-                    relativeFindDriver!!.visibility = View.VISIBLE
-                    relativeFindDriver!!.isEnabled = true
-                    menuImgView!!.visibility = View.GONE
-                    txt_main_heading!!.visibility = View.GONE
-                    whereToLayout!!.setVisibility(View.GONE)
-                    if (markersCustomers != null && markersCustomers.size > 0) {
-                        markersCustomers.get(0).isVisible = true
-                        markersCustomers.get(1).isVisible = true
-                    }
-                    if (pathToDropLocationPolyline != null) {
-                        pathToDropLocationPolyline!!.isVisible = true
-                    }
-
-                    Handler().postDelayed(object : Runnable {
-                        override fun run() {
-                            val sourceLat =
-                                Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
-                            val sourceLong =
-                                Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
-                            val sourceLocation = LatLng(sourceLat, sourceLong)
-
-                            val destinationLat =
-                                Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
-                                    .toDouble()
-                            val destinationLong =
-                                Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
-                                    .toDouble()
-                            val destinationLocation = LatLng(destinationLat, destinationLong)
-
-                            val builder = LatLngBounds.Builder()
-                            builder.include(sourceLocation).include(destinationLocation)
-
-                            val bottom = (screenHeight / 100.0f).toInt() * 45
-
-                            val top = (screenHeight / 100.0f).toInt() * 10
-
-                            val padding = (screenHeight / 100.0f).toInt() * 12
-
-                            mMap!!.setPadding(150, top, 150, bottom)
-                            Log.e("MapPadding", "1")
-
-
-                            Log.e("Google-Animater", "11")
-                            mMap!!.animateCamera(
-                                CameraUpdateFactory.newLatLngBounds(
-                                    builder.build(),
-                                    padding
-                                ), 1000, null
-                            )
-                        }
-                    }, 1000)
-                } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
-                    llPlacePickerMain!!.visibility = View.GONE
-                    relativeFindDriver!!.visibility = View.VISIBLE
-                    relativeFindDriver!!.isEnabled = true
-                    menuImgView!!.visibility = View.GONE
-                    txt_main_heading!!.visibility = View.GONE
-                    whereToLayout!!.setVisibility(View.GONE)
-                    if (markersCustomers != null && markersCustomers.size > 0) {
-                        markersCustomers.get(0).isVisible = true
-                        markersCustomers.get(1).isVisible = true
-                    }
-                    if (pathToDropLocationPolyline != null) {
-                        pathToDropLocationPolyline!!.isVisible = true
-                    }
-
-                    Handler().postDelayed(object : Runnable {
-                        override fun run() {
-                            val sourceLat =
-                                Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
-                            val sourceLong =
-                                Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
-                            val sourceLocation = LatLng(sourceLat, sourceLong)
-
-                            val destinationLat =
-                                Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
-                                    .toDouble()
-                            val destinationLong =
-                                Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
-                                    .toDouble()
-                            val destinationLocation = LatLng(destinationLat, destinationLong)
-
-                            val builder = LatLngBounds.Builder()
-                            builder.include(sourceLocation).include(destinationLocation)
-
-                            val bottom = (screenHeight / 100.0f).toInt() * 45
-
-                            val top = (screenHeight / 100.0f).toInt() * 10
-
-                            val padding = (screenHeight / 100.0f).toInt() * 12
-
-                            mMap!!.setPadding(150, top, 150, bottom)
-                            Log.e("MapPadding", "2")
-
-                            Log.e("Google-Animater", "11")
-                            mMap!!.animateCamera(
-                                CameraUpdateFactory.newLatLngBounds(
-                                    builder.build(),
-                                    padding
-                                ), 1000, null
-                            )
-                        }
-                    }, 1000)
-                }
-            }
-        })
-
-        imgDestinationBack!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                isFromDriver = false
-                clearCustomerMarkers()
-                rideTime = ""
-                rideDistance = ""
-                if (mDriverList != null && mDriverList!!.size > 0) {
-                    mDriverList!!.clear()
-                }
+            if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
+                llPlacePickerMain!!.visibility = View.GONE
+                whereToLayout!!.setVisibility(View.VISIBLE)
                 Preferences.save(
                     mContext,
                     Preferences.KEY_SOURCE_LAT,
-                    currentLatitude.toString() + ""
+                    selectedLatSetOnMap.toString() + ""
                 )
                 Preferences.save(
                     mContext,
                     Preferences.KEY_SOURCE_LONG,
-                    currentLongitude.toString() + ""
+                    selectedLongSetOnMap.toString() + ""
                 )
-                // callCurrentLocation();
-                // callCurrentLocationFromSelfServer();
-                filterReverseGeoCodeData(false, false)
-                whereToInitialScreen()
-                regions!!.clear()
-                Oldregions!!.clear()
-                Secondregions!!.clear()
-                if (vehiclesRegionAdapter != null) {
-                    vehiclesSecondRegionAdapter!!.notifyDataSetChanged()
-                    vehiclesRegionAdapter!!.notifyDataSetChanged()
-                }
-                shimmerLayout!!.visibility = View.VISIBLE
-                shimmer_view_container_car_list!!.visibility = View.VISIBLE
-                shimmer_view_dialogFindDriverConfirm!!.visibility = View.VISIBLE
-                mMap!!.clear()
-                setupCurrentLocationButton()
-            }
-        })
-        btnChangeRegion!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                rideTime = ""
-                rideDistance = ""
-                whereToInitialScreen()
-                behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-            }
-        })
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_SOURCE_NAME,
+                    selectedPlaceSetOnMap + ""
+                )
 
-        imgDestinationRight!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                rideTime = ""
-                rideDistance = ""
-                whereToInitialScreen()
-                openWhereToBotoomSheet()
+                if (!isFromMarkerClick) {
+                    Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
+                    Preferences.saveInt(
+                        mContext,
+                        Preferences.SELECTED_PLACE_LENGTH,
+                        selectedPlaceSetOnMap.length
+                    )
+                    editTextSearchInitial!!.setText(selectedPlaceSetOnMap)
+
+                    editTextSearchDestInitial!!.requestFocus()
+                }
+            } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
+                llPlacePickerMain!!.visibility = View.GONE
+                whereToLayout!!.setVisibility(View.VISIBLE)
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_DESTINATION_LAT,
+                    selectedLatSetOnMap.toString() + ""
+                )
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_DESTINATION_LONG,
+                    selectedLongSetOnMap.toString() + ""
+                )
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_DESTINATION_NAME,
+                    selectedPlaceSetOnMap + ""
+                )
+
+                openFindADriverScreen("OPEN_PLACE_DEST")
+            } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
+                llPlacePickerMain!!.visibility = View.GONE
+                relativeFindDriver!!.visibility = View.VISIBLE
+                menuImgView!!.visibility = View.GONE
+                txt_main_heading!!.visibility = View.GONE
+                whereToLayout!!.setVisibility(View.GONE)
+                clearCustomerMarkers()
+                if (pathToDropLocationPolyline != null) {
+                    pathToDropLocationPolyline!!.remove()
+                }
+
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_SOURCE_LAT,
+                    selectedLatSetOnMap.toString() + ""
+                )
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_SOURCE_LONG,
+                    selectedLongSetOnMap.toString() + ""
+                )
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_SOURCE_NAME,
+                    selectedPlaceSetOnMap + ""
+                )
+
+                if (!isFromMarkerClick) {
+                    editTextSearchInitial!!.setText(selectedPlaceSetOnMap)
+                }
+                openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
+            } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
+                llPlacePickerMain!!.visibility = View.GONE
+                relativeFindDriver!!.visibility = View.VISIBLE
+                relativeFindDriver!!.isEnabled = true
+                menuImgView!!.visibility = View.GONE
+                txt_main_heading!!.visibility = View.GONE
+                whereToLayout!!.setVisibility(View.GONE)
+                clearCustomerMarkers()
+                if (pathToDropLocationPolyline != null) {
+                    pathToDropLocationPolyline!!.remove()
+                }
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_DESTINATION_LAT,
+                    selectedLatSetOnMap.toString() + ""
+                )
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_DESTINATION_LONG,
+                    selectedLongSetOnMap.toString() + ""
+                )
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_DESTINATION_NAME,
+                    selectedPlaceSetOnMap + ""
+                )
+                openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
+            }
+        }
+
+        btnBackOnSetOnMap!!.setOnClickListener {
+            drawerLayout!!.fitsSystemWindows = true
+
+            imgCurrentLocation!!.visibility = View.VISIBLE
+            google_logo!!.visibility = View.VISIBLE
+            rr_blur_toolbar!!.visibility = View.VISIBLE
+            if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
+                llPlacePickerMain!!.visibility = View.GONE
+                whereToLayout!!.setVisibility(View.VISIBLE)
+                menuImgView!!.visibility = View.VISIBLE
+                txt_main_heading!!.visibility = View.VISIBLE
+
+
+                if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                    currentLatitude =
+                        Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                    currentLongitude =
+                        Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+                }
+                val currentLocation = LatLng(currentLatitude, currentLongitude)
+                val padding = (screenHeight / 100.0f).toInt() * 42
+                mMap!!.setPadding(0, 0, 150, padding)
+                mMap!!.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
+                    800,
+                    null
+                )
+            } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
+                llPlacePickerMain!!.visibility = View.GONE
+                whereToLayout!!.setVisibility(View.VISIBLE)
+                menuImgView!!.visibility = View.VISIBLE
+                txt_main_heading!!.visibility = View.VISIBLE
+
+                if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                    currentLatitude =
+                        Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                    currentLongitude =
+                        Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+                }
+                val currentLocation = LatLng(currentLatitude, currentLongitude)
+                val padding = (screenHeight / 100.0f).toInt() * 42
+
+                mMap!!.setPadding(0, 0, 150, padding)
+                mMap!!.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
+                    800,
+                    null
+                )
+            } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
+                llPlacePickerMain!!.visibility = View.GONE
+                relativeFindDriver!!.visibility = View.VISIBLE
+                relativeFindDriver!!.isEnabled = true
+                menuImgView!!.visibility = View.GONE
+                txt_main_heading!!.visibility = View.GONE
+                whereToLayout!!.setVisibility(View.GONE)
+                if (markersCustomers != null && markersCustomers.size > 0) {
+                    markersCustomers.get(0).isVisible = true
+                    markersCustomers.get(1).isVisible = true
+                }
+                if (pathToDropLocationPolyline != null) {
+                    pathToDropLocationPolyline!!.isVisible = true
+                }
+
+                Handler().postDelayed({
+                    val sourceLat =
+                        Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
+                    val sourceLong =
+                        Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
+                    val sourceLocation = LatLng(sourceLat, sourceLong)
+
+                    val destinationLat =
+                        Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
+                            .toDouble()
+                    val destinationLong =
+                        Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
+                            .toDouble()
+                    val destinationLocation = LatLng(destinationLat, destinationLong)
+
+                    val builder = LatLngBounds.Builder()
+                    builder.include(sourceLocation).include(destinationLocation)
+
+                    val bottom = (screenHeight / 100.0f).toInt() * 45
+
+                    val top = (screenHeight / 100.0f).toInt() * 10
+
+                    val padding = (screenHeight / 100.0f).toInt() * 12
+
+                    mMap!!.setPadding(150, top, 150, bottom)
+                    Log.e("MapPadding", "1")
+
+
+                    Log.e("Google-Animater", "11")
+                    mMap!!.animateCamera(
+                        CameraUpdateFactory.newLatLngBounds(
+                            builder.build(),
+                            padding
+                        ), 1000, null
+                    )
+                }, 1000)
+            } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
+                llPlacePickerMain!!.visibility = View.GONE
+                relativeFindDriver!!.visibility = View.VISIBLE
+                relativeFindDriver!!.isEnabled = true
+                menuImgView!!.visibility = View.GONE
+                txt_main_heading!!.visibility = View.GONE
+                whereToLayout!!.setVisibility(View.GONE)
+                if (markersCustomers != null && markersCustomers.size > 0) {
+                    markersCustomers.get(0).isVisible = true
+                    markersCustomers.get(1).isVisible = true
+                }
+                if (pathToDropLocationPolyline != null) {
+                    pathToDropLocationPolyline!!.isVisible = true
+                }
 
                 Handler().postDelayed(object : Runnable {
                     override fun run() {
-                        val start = editTextSearchDestInitial!!.selectionStart
-                        val end = editTextSearchDestInitial!!.selectionEnd
-                        if (start != end) {
-                            val selectedText = editTextSearchDestInitial!!.text.toString()
-                                .substring(start, end)
-                            Log.d("SelectedText", selectedText)
-                            llSearchView!!.visibility = View.GONE
-                        }
+                        val sourceLat =
+                            Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
+                        val sourceLong =
+                            Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
+                        val sourceLocation = LatLng(sourceLat, sourceLong)
+
+                        val destinationLat =
+                            Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
+                                .toDouble()
+                        val destinationLong =
+                            Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
+                                .toDouble()
+                        val destinationLocation = LatLng(destinationLat, destinationLong)
+
+                        val builder = LatLngBounds.Builder()
+                        builder.include(sourceLocation).include(destinationLocation)
+
+                        val bottom = (screenHeight / 100.0f).toInt() * 45
+
+                        val top = (screenHeight / 100.0f).toInt() * 10
+
+                        val padding = (screenHeight / 100.0f).toInt() * 12
+
+                        mMap!!.setPadding(150, top, 150, bottom)
+                        Log.e("MapPadding", "2")
+
+                        Log.e("Google-Animater", "11")
+                        mMap!!.animateCamera(
+                            CameraUpdateFactory.newLatLngBounds(
+                                builder.build(),
+                                padding
+                            ), 1000, null
+                        )
                     }
                 }, 1000)
-
-                fromDriver = true
-                val destinationName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
-                editTextSearchDestInitial!!.setText(destinationName)
-                editTextSearchDestInitial!!.setSelection(editTextSearchDestInitial!!.text.length)
-                editTextSearchDestInitial!!.selectAll()
-
-                //linearRecentView.setVisibility(View.VISIBLE);
-                regions!!.clear()
-                Oldregions!!.clear()
-                Secondregions!!.clear()
-                if (vehiclesRegionAdapter != null) {
-                    vehiclesSecondRegionAdapter!!.notifyDataSetChanged()
-                    vehiclesRegionAdapter!!.notifyDataSetChanged()
-                }
-
-                shimmerLayout!!.visibility = View.VISIBLE
-                shimmer_view_container_car_list!!.visibility = View.VISIBLE
-                shimmer_view_dialogFindDriverConfirm!!.visibility = View.VISIBLE
             }
-        })
-        buttonConfirmRequest!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                // Note that this is not the Android LatLng
-                //setConfirmPickupScreenOpen();
-                if (vehiclesRegionAdapter != null) {
-                    if (vehiclesRegionAdapter!!.selectedRegion != null) {
-                        Log.e("Yaad", "2")
-                        val nearestDriverEta =
-                            vehiclesRegionAdapter!!.selectedRegion.nearestDriverEta
-                        if (nearestDriverEta != null && nearestDriverEta == 0) {
-                            val title = vehiclesRegionAdapter!!.selectedRegion
-                                .regionName + " " + getString(R.string.cars_busy)
-                            tvNoRegionTitle!!.text = title
+        }
 
-                            llNoRegionFound!!.visibility = View.VISIBLE
-                            llNoRegionFound!!.postDelayed(object : Runnable {
-                                override fun run() {
-                                    llNoRegionFound!!.visibility = View.GONE
-                                }
-                            }, 3000)
-                        } else {
-                            if (vehiclesRegionAdapter!!.selectedRegion
-                                    .promo_applied != 0
+        imgDestinationBack!!.setOnClickListener {
+            isFromDriver = false
+            clearCustomerMarkers()
+            rideTime = ""
+            rideDistance = ""
+            if (mDriverList != null && mDriverList!!.size > 0) {
+                mDriverList!!.clear()
+            }
+            Preferences.save(
+                mContext,
+                Preferences.KEY_SOURCE_LAT,
+                currentLatitude.toString() + ""
+            )
+            Preferences.save(
+                mContext,
+                Preferences.KEY_SOURCE_LONG,
+                currentLongitude.toString() + ""
+            )
+            // callCurrentLocation();
+            // callCurrentLocationFromSelfServer();
+            filterReverseGeoCodeData(false, false)
+            whereToInitialScreen()
+            regions!!.clear()
+            Oldregions!!.clear()
+            Secondregions!!.clear()
+            if (vehiclesRegionAdapter != null) {
+                vehiclesSecondRegionAdapter!!.notifyDataSetChanged()
+                vehiclesRegionAdapter!!.notifyDataSetChanged()
+            }
+            shimmerLayout!!.visibility = View.VISIBLE
+            shimmer_view_container_car_list!!.visibility = View.VISIBLE
+            shimmer_view_dialogFindDriverConfirm!!.visibility = View.VISIBLE
+            mMap!!.clear()
+            setupCurrentLocationButton()
+        }
+        btnChangeRegion!!.setOnClickListener {
+            rideTime = ""
+            rideDistance = ""
+            whereToInitialScreen()
+            behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+        }
+
+        imgDestinationRight!!.setOnClickListener {
+            rideTime = ""
+            rideDistance = ""
+            whereToInitialScreen()
+            openWhereToBotoomSheet()
+
+            Handler().postDelayed(object : Runnable {
+                override fun run() {
+                    val start = editTextSearchDestInitial!!.selectionStart
+                    val end = editTextSearchDestInitial!!.selectionEnd
+                    if (start != end) {
+                        val selectedText = editTextSearchDestInitial!!.text.toString()
+                            .substring(start, end)
+                        Log.d("SelectedText", selectedText)
+                        llSearchView!!.visibility = View.GONE
+                    }
+                }
+            }, 1000)
+
+            fromDriver = true
+            val destinationName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
+            editTextSearchDestInitial!!.setText(destinationName)
+            editTextSearchDestInitial!!.setSelection(editTextSearchDestInitial!!.text.length)
+            editTextSearchDestInitial!!.selectAll()
+
+            //linearRecentView.setVisibility(View.VISIBLE);
+            regions!!.clear()
+            Oldregions!!.clear()
+            Secondregions!!.clear()
+            if (vehiclesRegionAdapter != null) {
+                vehiclesSecondRegionAdapter!!.notifyDataSetChanged()
+                vehiclesRegionAdapter!!.notifyDataSetChanged()
+            }
+
+            shimmerLayout!!.visibility = View.VISIBLE
+            shimmer_view_container_car_list!!.visibility = View.VISIBLE
+            shimmer_view_dialogFindDriverConfirm!!.visibility = View.VISIBLE
+        }
+        buttonConfirmRequest!!.setOnClickListener {
+            // Note that this is not the Android LatLng
+            //setConfirmPickupScreenOpen();
+            if (vehiclesRegionAdapter != null) {
+                if (vehiclesRegionAdapter!!.selectedRegion != null) {
+                    Log.e("Yaad", "2")
+                    val nearestDriverEta =
+                        vehiclesRegionAdapter!!.selectedRegion.nearestDriverEta
+                    if (nearestDriverEta != null && nearestDriverEta == 0) {
+                        val title = vehiclesRegionAdapter!!.selectedRegion
+                            .regionName + " " + getString(R.string.cars_busy)
+                        tvNoRegionTitle!!.text = title
+
+                        llNoRegionFound!!.visibility = View.VISIBLE
+                        llNoRegionFound!!.postDelayed(object : Runnable {
+                            override fun run() {
+                                llNoRegionFound!!.visibility = View.GONE
+                            }
+                        }, 3000)
+                    } else {
+                        if (vehiclesRegionAdapter!!.selectedRegion
+                                .promo_applied != 0
+                        ) {
+                            val walletBala =
+                                Preferences.getDouble(mContext, Preferences.WALLET_BALANCE)
+                            val farePrice = vehiclesRegionAdapter!!.selectedRegion
+                                .after_promo_fare
+
+                            if (Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE)
+                                    .equals("2", ignoreCase = true)
                             ) {
-                                val walletBala =
-                                    Preferences.getDouble(mContext, Preferences.WALLET_BALANCE)
-                                val farePrice = vehiclesRegionAdapter!!.selectedRegion
-                                    .after_promo_fare
+                                if (walletBala >= farePrice) {
+                                    Log.e(
+                                        "Yaad",
+                                        "Hourly==" + vehiclesRegionAdapter!!.selectedRegion
+                                            .isHourly
+                                    )
 
-                                if (Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE)
-                                        .equals("2", ignoreCase = true)
-                                ) {
-                                    if (walletBala >= farePrice) {
-                                        Log.e(
-                                            "Yaad",
-                                            "Hourly==" + vehiclesRegionAdapter!!.selectedRegion
-                                                .isHourly
-                                        )
-
-                                        if (vehiclesRegionAdapter!!.selectedRegion
-                                                .isHourly
-                                        ) {
-                                            callApiStartBidHourly(
-                                                vehiclesRegionAdapter!!.selectedRegion,
-                                                buttonConfirmRequest!!
-                                            )
-                                        } else {
-                                            callApiStartBid(
-                                                vehiclesRegionAdapter!!.selectedRegion,
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .after_promo_fare, buttonConfirmRequest!!
-                                            )
-                                        }
-                                    } else {
-                                        Log.e(
-                                            "Yaad",
-                                            "Hourly22==" + vehiclesRegionAdapter!!.selectedRegion
-                                                .isHourly
-                                        )
-
-                                        if (vehiclesRegionAdapter!!.selectedRegion
-                                                .isHourly
-                                        ) {
-                                            callApiStartBidHourly(
-                                                vehiclesRegionAdapter!!.selectedRegion,
-                                                buttonConfirmRequest!!
-                                            )
-                                        } else {
-                                            val amountToBeAdd = farePrice - walletBala
-                                            val mAmt = ceil(amountToBeAdd).toInt()
-                                            val `in` = Intent(
-                                                mContext,
-                                                AddDifferenceWalletActivityNew::class.java
-                                            )
-                                            `in`.putExtra("amountAdd", mAmt.toString() + "")
-
-                                            `in`.putExtra(
-                                                "rideDistance",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .rideDistance.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "sourceLatitude",
-                                                sourceLatitude.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "sourceLongitude",
-                                                sourceLongitude.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "destinationLatitude",
-                                                destinationLatitude.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "destinationLongitude",
-                                                destinationLongitude.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "regionId",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .regionId.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "vehicleTax",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .vehicleTax.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "customerBaseFare",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .fare.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "fare",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .after_promo_fare.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "biddingStructure",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .bidding_structure + ""
-                                            )
-                                            `in`.putExtra("nearestDriverEta", mAmt.toString() + "")
-                                            `in`.putExtra(
-                                                "maxFare",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .maxFare.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "minFare",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .minFare.toString() + ""
-                                            )
-
-                                            `in`.putExtra(
-                                                "slot_matched",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .minFare.toString() + ""
-                                            )
-                                            `in`.putExtra(
-                                                "slot_hour",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .minFare.toString() + ""
-                                            )
-
-                                            `in`.putExtra("mCurrency", mCurrency + "")
-                                            `in`.putExtra(
-                                                "fareInterval",
-                                                vehiclesRegionAdapter!!.selectedRegion
-                                                    .fareInterval.toString() + ""
-                                            )
-                                            `in`.putExtra("appliedPromo", appliedPromo)
-
-                                            startActivity(`in`)
-                                        }
-                                    }
-                                } else {
-                                    if (vehiclesRegionAdapter!!.selectedRegion.isHourly) {
+                                    if (vehiclesRegionAdapter!!.selectedRegion
+                                            .isHourly
+                                    ) {
                                         callApiStartBidHourly(
                                             vehiclesRegionAdapter!!.selectedRegion,
                                             buttonConfirmRequest!!
@@ -1703,60 +1543,175 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                 .after_promo_fare, buttonConfirmRequest!!
                                         )
                                     }
+                                } else {
+                                    Log.e(
+                                        "Yaad",
+                                        "Hourly22==" + vehiclesRegionAdapter!!.selectedRegion
+                                            .isHourly
+                                    )
+
+                                    if (vehiclesRegionAdapter!!.selectedRegion
+                                            .isHourly
+                                    ) {
+                                        callApiStartBidHourly(
+                                            vehiclesRegionAdapter!!.selectedRegion,
+                                            buttonConfirmRequest!!
+                                        )
+                                    } else {
+                                        val amountToBeAdd = farePrice - walletBala
+                                        val mAmt = ceil(amountToBeAdd).toInt()
+                                        val `in` = Intent(
+                                            mContext,
+                                            AddDifferenceWalletActivityNew::class.java
+                                        )
+                                        `in`.putExtra("amountAdd", mAmt.toString() + "")
+
+                                        `in`.putExtra(
+                                            "rideDistance",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .rideDistance.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "sourceLatitude",
+                                            sourceLatitude.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "sourceLongitude",
+                                            sourceLongitude.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "destinationLatitude",
+                                            destinationLatitude.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "destinationLongitude",
+                                            destinationLongitude.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "regionId",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .regionId.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "vehicleTax",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .vehicleTax.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "customerBaseFare",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .fare.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "fare",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .after_promo_fare.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "biddingStructure",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .bidding_structure + ""
+                                        )
+                                        `in`.putExtra("nearestDriverEta", mAmt.toString() + "")
+                                        `in`.putExtra(
+                                            "maxFare",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .maxFare.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "minFare",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .minFare.toString() + ""
+                                        )
+
+                                        `in`.putExtra(
+                                            "slot_matched",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .minFare.toString() + ""
+                                        )
+                                        `in`.putExtra(
+                                            "slot_hour",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .minFare.toString() + ""
+                                        )
+
+                                        `in`.putExtra("mCurrency", mCurrency + "")
+                                        `in`.putExtra(
+                                            "fareInterval",
+                                            vehiclesRegionAdapter!!.selectedRegion
+                                                .fareInterval.toString() + ""
+                                        )
+                                        `in`.putExtra("appliedPromo", appliedPromo)
+
+                                        startActivity(`in`)
+                                    }
                                 }
                             } else {
-                                Log.e(
-                                    "Yaad",
-                                    "Hourly33==" + vehiclesRegionAdapter!!.selectedRegion
-                                        .isHourly
-                                )
-
-
                                 if (vehiclesRegionAdapter!!.selectedRegion.isHourly) {
                                     callApiStartBidHourly(
                                         vehiclesRegionAdapter!!.selectedRegion,
                                         buttonConfirmRequest!!
                                     )
                                 } else {
-                                    isOfferFareShow = true
-                                    gofromfindDriver = 1
-                                    llNoRegionFound!!.visibility = View.GONE
-                                    val gson = Gson()
-                                    val selectedRegionData =
-                                        gson.toJson(vehiclesRegionAdapter!!.selectedRegion)
-                                    val i = Intent(mContext, OfferYourFareActivity::class.java)
-                                    i.putExtra("latitude", sourceLatitude)
-                                    i.putExtra("longitude", sourceLongitude)
-                                    i.putExtra("op_drop_latitude", destinationLatitude)
-                                    i.putExtra("op_drop_longitude", destinationLongitude)
-                                    i.putExtra("currency", mCurrency)
-                                    i.putExtra("selectedRegionData", selectedRegionData)
-                                    startActivityForResult(i, 1001)
+                                    callApiStartBid(
+                                        vehiclesRegionAdapter!!.selectedRegion,
+                                        vehiclesRegionAdapter!!.selectedRegion
+                                            .after_promo_fare, buttonConfirmRequest!!
+                                    )
                                 }
                             }
-                        }
-                    } else {
-                        //  if (!isOfferFareShow){
+                        } else {
+                            Log.e(
+                                "Yaad",
+                                "Hourly33==" + vehiclesRegionAdapter!!.selectedRegion
+                                    .isHourly
+                            )
 
-                        isOfferFareShow = true
-                        gofromfindDriver = 1
-                        llNoRegionFound!!.visibility = View.GONE
-                        val gson = Gson()
-                        val selectedRegionData =
-                            gson.toJson(vehiclesRegionAdapter!!.selectedRegion)
-                        val i = Intent(mContext, OfferYourFareActivity::class.java)
-                        i.putExtra("latitude", sourceLatitude)
-                        i.putExtra("longitude", sourceLongitude)
-                        i.putExtra("op_drop_latitude", destinationLatitude)
-                        i.putExtra("op_drop_longitude", destinationLongitude)
-                        i.putExtra("currency", mCurrency)
-                        i.putExtra("selectedRegionData", selectedRegionData)
-                        startActivityForResult(i, 1001)
-                        // }
+
+                            if (vehiclesRegionAdapter!!.selectedRegion.isHourly) {
+                                callApiStartBidHourly(
+                                    vehiclesRegionAdapter!!.selectedRegion,
+                                    buttonConfirmRequest!!
+                                )
+                            } else {
+                                isOfferFareShow = true
+                                gofromfindDriver = 1
+                                llNoRegionFound!!.visibility = View.GONE
+                                val gson = Gson()
+                                val selectedRegionData =
+                                    gson.toJson(vehiclesRegionAdapter!!.selectedRegion)
+                                val i = Intent(mContext, OfferYourFareActivity::class.java)
+                                i.putExtra("latitude", sourceLatitude)
+                                i.putExtra("longitude", sourceLongitude)
+                                i.putExtra("op_drop_latitude", destinationLatitude)
+                                i.putExtra("op_drop_longitude", destinationLongitude)
+                                i.putExtra("currency", mCurrency)
+                                i.putExtra("selectedRegionData", selectedRegionData)
+                                startActivityForResult(i, 1001)
+                            }
+                        }
                     }
+                } else {
+                    //  if (!isOfferFareShow){
+
+                    isOfferFareShow = true
+                    gofromfindDriver = 1
+                    llNoRegionFound!!.visibility = View.GONE
+                    val gson = Gson()
+                    val selectedRegionData =
+                        gson.toJson(vehiclesRegionAdapter!!.selectedRegion)
+                    val i = Intent(mContext, OfferYourFareActivity::class.java)
+                    i.putExtra("latitude", sourceLatitude)
+                    i.putExtra("longitude", sourceLongitude)
+                    i.putExtra("op_drop_latitude", destinationLatitude)
+                    i.putExtra("op_drop_longitude", destinationLongitude)
+                    i.putExtra("currency", mCurrency)
+                    i.putExtra("selectedRegionData", selectedRegionData)
+                    startActivityForResult(i, 1001)
+                    // }
                 }
             }
-        })
+        }
         buttonConfirmSchedule!!.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 if (vehiclesRegionAdapter != null) {
@@ -2047,17 +2002,20 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     if (isScheduleON) {
                         textScheduleTimeDate!!.text = scheduleDateTime
                     } else {
-                        textScheduleTimeDate!!.text = getString(R.string.assigning_state_edit_text_hint)
+                        textScheduleTimeDate!!.text =
+                            getString(R.string.assigning_state_edit_text_hint)
                     }
                 }
 
                 if (!isBackButtonPress) {
                     this@HomeActivityNew.currentEditFocus = false
-                    textViewTitleWhere!!.text = mContext.getString(R.string.assigning_state_edit_text_hint)
+                    textViewTitleWhere!!.text =
+                        mContext.getString(R.string.assigning_state_edit_text_hint)
 
                     //relDestinationWhereTo.setBackground(getDrawable(R.drawable.bg_grey_corner));
                     relSourceWhereTo!!.background = getDrawable(R.drawable.bg_grey_corner)
-                    relDestinationWhereTo!!.background = getDrawable(R.drawable.bg_menu_item_color_black)
+                    relDestinationWhereTo!!.background =
+                        getDrawable(R.drawable.bg_menu_item_color_black)
 
                     Log.e(
                         "setLocation",
@@ -2126,12 +2084,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 imageViewSearchInital!!.setImageResource(R.drawable.ic_destination_front)
 
                 // Hide bottom search list when focus change
-                Handler().postDelayed(object : Runnable {
-                    override fun run() {
-                        editTextSearchDestInitial!!.setText("")
-                        //editTextSearchDestInitial.clearFocus();
-                        llSearchView!!.visibility = View.GONE
-                    }
+                Handler().postDelayed({
+                    editTextSearchDestInitial!!.setText("")
+                    //editTextSearchDestInitial.clearFocus();
+                    llSearchView!!.visibility = View.GONE
                 }, 500)
 
                 //llSearchView.setVisibility(View.GONE);
@@ -2147,17 +2103,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }
         }
 
-        imgCloseSource!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                editTextSearchInitial!!.setText("")
-            }
-        })
+        imgCloseSource!!.setOnClickListener { editTextSearchInitial!!.setText("") }
 
-        imgCloseDestination!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                editTextSearchDestInitial!!.setText("")
-            }
-        })
+        imgCloseDestination!!.setOnClickListener { editTextSearchDestInitial!!.setText("") }
 
         llWhereTo!!.setOnClickListener(View.OnClickListener { v: View? ->
             manageState = ApiResponseFlags.OPEN_WHERE_TO
@@ -2165,46 +2113,41 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
         })
 
-        imgCollepseSheet!!.setOnClickListener(object : View.OnClickListener {
-            @SuppressLint("WrongConstant")
-            override fun onClick(view: View?) {
-                try {
-                    val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-                    imm.hideSoftInputFromWindow(
-                        imgCollepseSheet!!.windowToken,
-                        InputMethodManager.RESULT_UNCHANGED_SHOWN
-                    )
-                } catch (e: Exception) {
-                }
-
-                if (fromDriver) {
-                    openFindADriverScreen("fromDriver")
-                } else {
-                    Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_SOURCE_LAT,
-                        currentLatitude.toString() + ""
-                    )
-                    Preferences.save(
-                        mContext,
-                        Preferences.KEY_SOURCE_LONG,
-                        currentLongitude.toString() + ""
-                    )
-
-                    behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
-                }
-                fromDriver = false
+        imgCollepseSheet!!.setOnClickListener {
+            try {
+                val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(
+                    imgCollepseSheet!!.windowToken,
+                    InputMethodManager.RESULT_UNCHANGED_SHOWN
+                )
+            } catch (e: Exception) {
             }
-        })
+
+            if (fromDriver) {
+                openFindADriverScreen("fromDriver")
+            } else {
+                Preferences.save(mContext, Preferences.SELECTED_PLACE, "SEARCHING")
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_SOURCE_LAT,
+                    currentLatitude.toString() + ""
+                )
+                Preferences.save(
+                    mContext,
+                    Preferences.KEY_SOURCE_LONG,
+                    currentLongitude.toString() + ""
+                )
+
+                behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+            }
+            fromDriver = false
+        }
 
         behaviorInitial!!.isDraggable = true
-        slidingLayoutInital!!.setOnDragListener(object : OnDragListener {
-            override fun onDrag(view: View?, dragEvent: DragEvent?): Boolean {
-                Log.e("Aman--", "dragEvent+ " + dragEvent)
-                return false
-            }
-        })
+        slidingLayoutInital!!.setOnDragListener { view, dragEvent ->
+            Log.e("Aman--", "dragEvent+ " + dragEvent)
+            false
+        }
 
         topBehaviour!!.setTopSheetCallback(object : TopSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
@@ -2217,11 +2160,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         if (intent.getBooleanExtra("isFromRatingScreen", false)) {
             try {
-                Handler().postDelayed(object : Runnable {
-                    override fun run() {
-                        behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
-                        topBehaviour!!.setState(TopSheetBehavior.STATE_COLLAPSED)
-                    }
+                Handler().postDelayed({
+                    behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                    topBehaviour!!.setState(TopSheetBehavior.STATE_COLLAPSED)
                 }, 100)
             } catch (e12: Exception) {
                 e12.printStackTrace()
@@ -2251,7 +2192,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     if (isScheduleON) {
                         textScheduleTimeDate!!.text = scheduleDateTime
                     } else {
-                        textScheduleTimeDate!!.text = getString(R.string.assigning_state_edit_text_hint)
+                        textScheduleTimeDate!!.text =
+                            getString(R.string.assigning_state_edit_text_hint)
                     }
                     TransitionManager.beginDelayedTransition(
                         llWhereDestinationForBottom,
@@ -2457,15 +2399,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }
         })
 
-        imageViewBackSearch!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (isBackPress) {
-                } else {
-                    isBackPress = true
-                    onBackPressed()
-                }
+        imageViewBackSearch!!.setOnClickListener {
+            if (isBackPress) {
+            } else {
+                isBackPress = true
+                onBackPressed()
             }
-        })
+        }
 
         //aman schedule
         ll_schedule!!.setOnClickListener(View.OnClickListener { v: View? ->
@@ -2485,35 +2425,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         callHandler()
 
-        ll_instagram!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View?) {
-                val uri = Uri.parse(Constants.instagram)
-                val likeIng = Intent(Intent.ACTION_VIEW, uri)
-                likeIng.setPackage("com.instagram.android")
-                try {
-                    startActivity(likeIng)
-                } catch (e: ActivityNotFoundException) {
-                    startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            Uri.parse(Constants.instagram)
-                        )
-                    )
-                }
-            }
-        })
+        ll_instagram!!.setOnClickListener { SocialHelper().openInstagram(mContext) }
         //  ll_twitter= binding.llTwitter;
-        ll_facebook!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View?) {
-                openFacebookPage()
-            }
-        })
+        ll_facebook!!.setOnClickListener { SocialHelper().openFacebookPage(mContext) }
 
-        ll_twitter!!.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View?) {
-                openTwitterProfile()
-            }
-        })
+        ll_twitter!!.setOnClickListener { SocialHelper().openTwitterProfile(mContext) }
 
         llRideCancelledStatus = binding!!.includeFindDriver.relativeFindDriver
         //Ride Cancel
@@ -2529,147 +2445,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
     }
 
-    fun openTwitterProfile() {
-        val twitterUsername = Constants.twitter
-        try {
-            // Try opening in Twitter/X app first
-            val intent = Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("twitter://user?screen_name=" + twitterUsername)
-            )
-            mContext.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            // Twitter app not installed, open in browser
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(twitterUsername))
-            mContext.startActivity(intent)
-        }
-    }
 
-    fun openFacebookPage() {
-        val facebookUrl = Constants.facebook_link
-        try {
-            // Try opening in Facebook app first
-            val intent =
-                Intent(Intent.ACTION_VIEW, Uri.parse("fb://facewebmodal/f?href=" + facebookUrl))
-            mContext.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            // Facebook app not installed or can't handle intent, open in browser
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(facebookUrl))
-            mContext.startActivity(intent)
-        }
-    }
-
-    fun isAppInstalled(context: Context, packageName: String): Boolean {
-        val pm = context.packageManager
-        try {
-            pm.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES)
-            return true
-        } catch (e: PackageManager.NameNotFoundException) {
-            return false
-        }
-    }
-
-
-    //aman time
-    fun getTimeDiffForMarketing(scheduleDate: String): Long {
-        val currentdate = SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault())
-        val cdate = currentdate.format(Date())
-        val start_date = cdate
-        val end_date = scheduleDate
-
-        val sdf = SimpleDateFormat("yyyy-mm-dd'T'HH:mm a")
-        try {
-            val d1 = sdf.parse(start_date)
-            val d2 = sdf.parse(end_date)
-            val difference_In_Time = d2!!.time - d1!!.time
-            // Calculate time difference in
-            // seconds, minutes, hours, years,
-            // and days
-            (difference_In_Time / (1000 * 60)) % 60
-            val difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24
-            (difference_In_Time / (1000L * 60 * 60 * 24 * 365))
-            (difference_In_Time / (1000 * 60 * 60 * 24)) % 365
-            return difference_In_Hours
-        } catch (e: ParseException) {
-            e.printStackTrace()
-        }
-        return 0
-    }
-
-    fun getDayDiffForMarketing(scheduleDate: String): Long {
-        val currentdate = SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault())
-        val cdate = currentdate.format(Date())
-        val start_date = cdate
-        val end_date = scheduleDate
-
-        val sdf = SimpleDateFormat("yyyy-mm-dd'T'HH:mm a")
-        try {
-            val d1 = sdf.parse(start_date)
-            val d2 = sdf.parse(end_date)
-            val difference_In_Time = d2!!.time - d1!!.time
-            // Calculate time difference in
-            // seconds, minutes, hours, years,
-            // and days
-            (difference_In_Time / (1000 * 60)) % 60
-            (difference_In_Time / (1000 * 60 * 60)) % 24
-            (difference_In_Time / (1000L * 60 * 60 * 24 * 365))
-            val difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365
-            return difference_In_Days
-        } catch (e: ParseException) {
-            e.printStackTrace()
-        }
-        return 0
-    }
-
-    fun ShowMarketingPopup() {
-        val currentdate = SimpleDateFormat("yyyy-mm-dd'T'HH:mm a", Locale.getDefault())
-        val cdate = currentdate.format(Date())
-        Preferences.save(mContext, Preferences.KEY_LAST_SYNC_TIME, cdate)
-
-        if (Preferences.get(mContext, Preferences.POPUP_URL) != "" &&
-            !Preferences.getBool(this, Preferences.IS_POPUP_DISPLAYED)
-        ) {
-            Preferences.saveBool(this, Preferences.IS_POPUP_DISPLAYED, false)
-            val dialog = Dialog(mContext, android.R.style.Theme_Translucent_NoTitleBar)
-            dialog.setContentView(R.layout.popup_from_api)
-            //dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-            val imagefromAPi = dialog.findViewById<ImageView?>(R.id.iv_image)
-            dialog.findViewById<ImageView?>(R.id.imgBack)
-            //   RoundedImageView nav_imageProfile = dialog.binding.includeNavHeader.navImageProfile;
-            val relativePp = dialog.findViewById<RelativeLayout>(R.id.relativePp)
-
-            //RelativeLayout relative_Popup=dialog.findViewById(R.id.relative_Popup);
-            relativePp.setOnClickListener(object : View.OnClickListener {
-                override fun onClick(view: View?) {
-                    val url = Preferences.get(mContext, Preferences.GOTO_URL)
-
-                    if (!url.equals("", ignoreCase = true)) {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW)
-                            intent.data = Uri.parse(url)
-                            startActivity(intent)
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-
-                        Handler().postDelayed(object : Runnable {
-                            override fun run() {
-                                dialog.dismiss()
-                            }
-                        }, 600)
-                    } else {
-                        dialog.dismiss()
-                    }
-                }
-            })
-
-            Log.e("POPUP_URL", Preferences.get(mContext, Preferences.POPUP_URL))
-
-            Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi)
-            //   Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
-            dialog.show()
-        }
-    }
 
     fun openScheduleDialog() {
         SchedulebottomSheetDialog = BottomSheetDialog(this)
@@ -2751,23 +2527,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 singleClickScheduleRIde = true
                 getCurretDateAndTimeForRide(scheduleDateTime)
 
-                /* long timeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
-                if (timeDifference>=2){
-                    txt_newScheduleView.setVisibility(View.GONE);
-                    txt_scheduleTimeView.setVisibility(View.VISIBLE);
-                    txt_scheduleTimeView.setText(scheduleDateTime);
-                    isScheduleON = true;
-                    dialogSchedule.dismiss();
-                    slidingLayoutInital.setVisibility(View.VISIBLE);
-                    long xtimeDifference = getCurretDateAndTimeForRide(scheduleDateTime);
-                }else{
-
-                }*/
-
-                /* Intent i = new Intent(mContext, ScheduleSearchPickupPlaceActivity.class);
-                i.putExtra("ScheduleTime", scheduleDateTime);
-                startActivity(i);
-                overridePendingTransition(R.anim.slide_in_bottom, R.anim.slide_out_bottom);*/
             }
         })
         SchedulebottomSheetDialog!!.show()
@@ -3039,19 +2798,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
         btnBack.visibility = View.GONE
-        btnBack.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                dialog.dismiss()
-            }
-        })
+        btnBack.setOnClickListener { dialog.dismiss() }
 
         val brnOK = dialog.findViewById<TextView>(R.id.brnOK)
 
-        brnOK.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                dialog.dismiss()
-            }
-        })
+        brnOK.setOnClickListener { dialog.dismiss() }
 
         dialog.show()
     }
@@ -3059,11 +2810,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     fun backFromSearchToInitial() {
         try {
             setUpTopAndBottomBehaviourPeekHght()
-            Handler().postDelayed(object : Runnable {
-                override fun run() {
-                    llSearchView!!.visibility = View.GONE
-                    linearRecentView!!.visibility = View.GONE
-                }
+            Handler().postDelayed({
+                llSearchView!!.visibility = View.GONE
+                linearRecentView!!.visibility = View.GONE
             }, 100)
         } catch (e: Exception) {
             e.printStackTrace()
@@ -3573,8 +3322,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
 
-
-
     private fun setMarkerBounce(marker: Marker) {
         val handler = Handler()
         val startTime = SystemClock.uptimeMillis()
@@ -3927,7 +3674,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                             val mHomeTabInside =
                                                 homeTabListModel!!.get(i)!!.list
                                             val mTabList = List()
-                                            mTabList.addressName = getString(R.string.current_location)
+                                            mTabList.addressName =
+                                                getString(R.string.current_location)
                                             mTabList.addressDes = "Set your current location"
                                             mHomeTabInside.add(0, mTabList)
 
@@ -4501,10 +4249,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                     R.drawable.ic_setmap_source
                                                 )
                                             )
-                                            tvPlaceNameOnSetOnMap!!.text = mContext.getString(R.string.conf_pickup_loc)
-                                            tvPlaceAddressOnSetOnMapText!!.text = mContext.getString(
-                                                R.string.pick_uploc
-                                            )
+                                            tvPlaceNameOnSetOnMap!!.text =
+                                                mContext.getString(R.string.conf_pickup_loc)
+                                            tvPlaceAddressOnSetOnMapText!!.text =
+                                                mContext.getString(
+                                                    R.string.pick_uploc
+                                                )
                                             selectedPlaceSetOnMap = splitName
                                             Preferences.save(
                                                 mContext,
@@ -4517,10 +4267,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                     R.drawable.ic_setmap_destination
                                                 )
                                             )
-                                            tvPlaceNameOnSetOnMap!!.text = mContext.getString(R.string.cnf_drop)
-                                            tvPlaceAddressOnSetOnMapText!!.text = mContext.getString(
-                                                R.string.destination
-                                            )
+                                            tvPlaceNameOnSetOnMap!!.text =
+                                                mContext.getString(R.string.cnf_drop)
+                                            tvPlaceAddressOnSetOnMapText!!.text =
+                                                mContext.getString(
+                                                    R.string.destination
+                                                )
                                             selectedPlaceSetOnMap = splitName
                                             Preferences.save(
                                                 mContext,
@@ -4612,7 +4364,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                     if (this@HomeActivityNew.currentEditFocus) {
                                         markerImage!!.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_source))
                                         tvPlaceNameOnSetOnMap!!.text = splitName
-                                        tvPlaceAddressOnSetOnMapText!!.text = mContext.getString(R.string.pick_uploc)
+                                        tvPlaceAddressOnSetOnMapText!!.text =
+                                            mContext.getString(R.string.pick_uploc)
                                         selectedPlaceSetOnMap = splitName
                                         Preferences.save(
                                             mContext,
@@ -4684,7 +4437,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                     } else {
                                         markerImage!!.setImageDrawable(getResources().getDrawable(R.drawable.ic_setmap_destination))
                                         tvPlaceNameOnSetOnMap!!.text = splitName
-                                        tvPlaceAddressOnSetOnMapText!!.text = mContext.getString(R.string.destination)
+                                        tvPlaceAddressOnSetOnMapText!!.text =
+                                            mContext.getString(R.string.destination)
                                         selectedPlaceSetOnMap = splitName
                                         textViewDestSearchNew!!.text = splitName
                                         Preferences.save(
@@ -4867,9 +4621,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                 )
                                             )
                                             tvPlaceNameOnSetOnMap!!.text = splitName
-                                            tvPlaceAddressOnSetOnMapText!!.text = mContext.getString(
-                                                R.string.pick_uploc
-                                            )
+                                            tvPlaceAddressOnSetOnMapText!!.text =
+                                                mContext.getString(
+                                                    R.string.pick_uploc
+                                                )
                                             selectedPlaceSetOnMap = splitName
                                             Preferences.save(
                                                 mContext,
@@ -4883,9 +4638,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                 )
                                             )
                                             tvPlaceNameOnSetOnMap!!.text = splitName
-                                            tvPlaceAddressOnSetOnMapText!!.text = mContext.getString(
-                                                R.string.destination
-                                            )
+                                            tvPlaceAddressOnSetOnMapText!!.text =
+                                                mContext.getString(
+                                                    R.string.destination
+                                                )
                                             selectedPlaceSetOnMap = splitName
                                             Preferences.save(
                                                 mContext,
@@ -5244,7 +5000,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             } else {
                 notificationIntent = Intent(mContext, ChooseLoginActivityNew::class.java)
             }
-            notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            notificationIntent.flags =
+                Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             val intent = PendingIntent.getActivity(
                 mContext,
                 0,
@@ -5860,8 +5617,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
         mMap!!.clear()
         //Draw polyline
-        addCustomerPointNoneA(mMap!!, p1)
-        addCustomerPointNoneB(mMap!!, p2)
+        AddCustomerHelper().addCustomerPointNoneA(mMap!!, p1, mContext)
+        AddCustomerHelper().addCustomerPointNoneB(mMap!!, p2, mContext)
         val builder = LatLngBounds.Builder()
         builder.include(p1).include(p2)
         //builder.include(mLatLongListForPolyline.get(0)).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size() - 1));
@@ -6085,8 +5842,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                             google_logo!!.layoutParams = paramsGoogleImage
 
 
-                                            txt_cashbackTitle!!.text = response.body()!!.cashback.title
-                                            txt_description!!.text = response.body()!!.cashback.subDesc
+                                            txt_cashbackTitle!!.text =
+                                                response.body()!!.cashback.title
+                                            txt_description!!.text =
+                                                response.body()!!.cashback.subDesc
 
                                             if (response.body()!!.cashback
                                                     .cashbackeyList.size > 0
@@ -6097,9 +5856,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                             .cashbackeyList.get(i)
                                                             .key == "Ride Left"
                                                     ) {
-                                                        txt_ride_left!!.text = response.body()!!.cashback
-                                                            .cashbackeyList.get(i)
-                                                            .values
+                                                        txt_ride_left!!.text =
+                                                            response.body()!!.cashback
+                                                                .cashbackeyList.get(i)
+                                                                .values
                                                     }
                                                 }
                                             }
@@ -6191,10 +5951,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                         newLatLngRide!!,
                                                         mDriverList!!.get(i)!!.marker
                                                     )
-                                                    mDriverList!!.get(i)!!.latitude = response.body()!!.drivers.get(j)
-                                                        .latitude
-                                                    mDriverList!!.get(i)!!.longitude = response.body()!!.drivers.get(j)
-                                                        .longitude
+                                                    mDriverList!!.get(i)!!.latitude =
+                                                        response.body()!!.drivers.get(j)
+                                                            .latitude
+                                                    mDriverList!!.get(i)!!.longitude =
+                                                        response.body()!!.drivers.get(j)
+                                                            .longitude
                                                 }
                                             }
                                         }
@@ -6265,7 +6027,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 params.put("op_drop_longitude", currentLongitude.toString() + "")
                 params.put("longitude", currentLongitude.toString() + "")
                 HomeUtil().putDefaultParams(params)
-                Log.i("FindADriver-callApiWhereToNearMeLoop", "" + JSONObject(params as Map<Any, Any>))
+                Log.i(
+                    "FindADriver-callApiWhereToNearMeLoop",
+                    "" + JSONObject(params as Map<Any, Any>)
+                )
 
                 val resultCall = apiInterface.getDriverLookUp(params)
                 resultCall.enqueue(object : Callback<DriverLookUpModel?> {
@@ -6283,22 +6048,30 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                             for (i in response.body()!!.data
                                                 .drivers.indices) {
                                                 val mRegionDriver = Driver()
-                                                mRegionDriver.bearing = response.body()!!.data.drivers.get(i)
-                                                    .bearing
-                                                mRegionDriver.driverId = response.body()!!.data.drivers.get(i)
-                                                    .driverId
-                                                mRegionDriver.distance = response.body()!!.data.drivers.get(i)
-                                                    .distance
-                                                mRegionDriver.region_id = response.body()!!.data.drivers.get(i)
-                                                    .regionId
-                                                mRegionDriver.historyIcon = response.body()!!.data.drivers.get(i)
-                                                    .historyIcon
-                                                mRegionDriver.latitude = response.body()!!.data.drivers.get(i)
-                                                    .latitude
-                                                mRegionDriver.longitude = response.body()!!.data.drivers.get(i)
-                                                    .longitude
-                                                mRegionDriver.vehicleType = response.body()!!.data.drivers.get(i)
-                                                    .vehicleType
+                                                mRegionDriver.bearing =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .bearing
+                                                mRegionDriver.driverId =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .driverId
+                                                mRegionDriver.distance =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .distance
+                                                mRegionDriver.region_id =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .regionId
+                                                mRegionDriver.historyIcon =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .historyIcon
+                                                mRegionDriver.latitude =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .latitude
+                                                mRegionDriver.longitude =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .longitude
+                                                mRegionDriver.vehicleType =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .vehicleType
                                                 mDriverList!!.add(mRegionDriver)
                                             }
                                         }
@@ -6338,22 +6111,30 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                         .vehicleType
                                                 ) {
                                                     val mRegionDriver = Driver()
-                                                    mRegionDriver.bearing = response.body()!!.data.drivers
-                                                        .get(i).bearing
-                                                    mRegionDriver.driverId = response.body()!!.data.drivers
-                                                        .get(i).driverId
-                                                    mRegionDriver.distance = response.body()!!.data.drivers
-                                                        .get(i).distance
-                                                    mRegionDriver.region_id = response.body()!!.data.drivers
-                                                        .get(i).regionId
-                                                    mRegionDriver.historyIcon = response.body()!!.data.drivers
-                                                        .get(i).historyIcon
-                                                    mRegionDriver.latitude = response.body()!!.data.drivers
-                                                        .get(i).latitude
-                                                    mRegionDriver.longitude = response.body()!!.data.drivers
-                                                        .get(i).longitude
-                                                    mRegionDriver.vehicleType = response.body()!!.data.drivers
-                                                        .get(i).vehicleType
+                                                    mRegionDriver.bearing =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).bearing
+                                                    mRegionDriver.driverId =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).driverId
+                                                    mRegionDriver.distance =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).distance
+                                                    mRegionDriver.region_id =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).regionId
+                                                    mRegionDriver.historyIcon =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).historyIcon
+                                                    mRegionDriver.latitude =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).latitude
+                                                    mRegionDriver.longitude =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).longitude
+                                                    mRegionDriver.vehicleType =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).vehicleType
 
                                                     mRegionDriver.marker = addCarMarkerAndGet(
                                                         LatLng(
@@ -6398,8 +6179,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                         newLatLngRide!!,
                                                         mDriverList!!.get(i)!!.marker
                                                     )
-                                                    mDriverList!!.get(i)!!.latitude = mCurrentList.get(j)!!.latitude
-                                                    mDriverList!!.get(i)!!.longitude = mCurrentList.get(j)!!.longitude
+                                                    mDriverList!!.get(i)!!.latitude =
+                                                        mCurrentList.get(j)!!.latitude
+                                                    mDriverList!!.get(i)!!.longitude =
+                                                        mCurrentList.get(j)!!.longitude
                                                 }
                                             }
                                             if (isAvailable) {
@@ -6597,8 +6380,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                             swipe_layout_driver!!.visibility = View.VISIBLE
                                             llCashBackDriver!!.visibility = View.VISIBLE
 
-                                            txt_cashbackTitle_driver!!.text = response.body()!!.cashback.title
-                                            txt_description_driver!!.text = response.body()!!.cashback.subDesc
+                                            txt_cashbackTitle_driver!!.text =
+                                                response.body()!!.cashback.title
+                                            txt_description_driver!!.text =
+                                                response.body()!!.cashback.subDesc
 
                                             if (response.body()!!.cashback
                                                     .cashbackeyList.size > 0
@@ -6609,9 +6394,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                             .cashbackeyList.get(i)
                                                             .key == "Ride Left"
                                                     ) {
-                                                        txt_ride_left_driver!!.text = response.body()!!.cashback
-                                                            .cashbackeyList.get(i)
-                                                            .values
+                                                        txt_ride_left_driver!!.text =
+                                                            response.body()!!.cashback
+                                                                .cashbackeyList.get(i)
+                                                                .values
                                                     }
                                                 }
                                             }
@@ -7598,22 +7384,30 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                             for (i in response.body()!!.data
                                                 .drivers.indices) {
                                                 val mRegionDriver = Driver()
-                                                mRegionDriver.bearing = response.body()!!.data.drivers.get(i)
-                                                    .bearing
-                                                mRegionDriver.driverId = response.body()!!.data.drivers.get(i)
-                                                    .driverId
-                                                mRegionDriver.distance = response.body()!!.data.drivers.get(i)
-                                                    .distance
-                                                mRegionDriver.region_id = response.body()!!.data.drivers.get(i)
-                                                    .regionId
-                                                mRegionDriver.historyIcon = response.body()!!.data.drivers.get(i)
-                                                    .historyIcon
-                                                mRegionDriver.latitude = response.body()!!.data.drivers.get(i)
-                                                    .latitude
-                                                mRegionDriver.longitude = response.body()!!.data.drivers.get(i)
-                                                    .longitude
-                                                mRegionDriver.vehicleType = response.body()!!.data.drivers.get(i)
-                                                    .vehicleType
+                                                mRegionDriver.bearing =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .bearing
+                                                mRegionDriver.driverId =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .driverId
+                                                mRegionDriver.distance =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .distance
+                                                mRegionDriver.region_id =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .regionId
+                                                mRegionDriver.historyIcon =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .historyIcon
+                                                mRegionDriver.latitude =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .latitude
+                                                mRegionDriver.longitude =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .longitude
+                                                mRegionDriver.vehicleType =
+                                                    response.body()!!.data.drivers.get(i)
+                                                        .vehicleType
                                                 mDriverList!!.add(mRegionDriver)
                                             }
                                         }
@@ -7653,22 +7447,30 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                         .vehicleType
                                                 ) {
                                                     val mRegionDriver = Driver()
-                                                    mRegionDriver.bearing = response.body()!!.data.drivers
-                                                        .get(i).bearing
-                                                    mRegionDriver.driverId = response.body()!!.data.drivers
-                                                        .get(i).driverId
-                                                    mRegionDriver.distance = response.body()!!.data.drivers
-                                                        .get(i).distance
-                                                    mRegionDriver.region_id = response.body()!!.data.drivers
-                                                        .get(i).regionId
-                                                    mRegionDriver.historyIcon = response.body()!!.data.drivers
-                                                        .get(i).historyIcon
-                                                    mRegionDriver.latitude = response.body()!!.data.drivers
-                                                        .get(i).latitude
-                                                    mRegionDriver.longitude = response.body()!!.data.drivers
-                                                        .get(i).longitude
-                                                    mRegionDriver.vehicleType = response.body()!!.data.drivers
-                                                        .get(i).vehicleType
+                                                    mRegionDriver.bearing =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).bearing
+                                                    mRegionDriver.driverId =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).driverId
+                                                    mRegionDriver.distance =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).distance
+                                                    mRegionDriver.region_id =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).regionId
+                                                    mRegionDriver.historyIcon =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).historyIcon
+                                                    mRegionDriver.latitude =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).latitude
+                                                    mRegionDriver.longitude =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).longitude
+                                                    mRegionDriver.vehicleType =
+                                                        response.body()!!.data.drivers
+                                                            .get(i).vehicleType
 
                                                     mRegionDriver.marker = addCarMarkerAndGet(
                                                         LatLng(
@@ -7713,8 +7515,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                         newLatLngRide!!,
                                                         mDriverList!!.get(i)!!.marker
                                                     )
-                                                    mDriverList!!.get(i)!!.latitude = mCurrentList.get(j)!!.latitude
-                                                    mDriverList!!.get(i)!!.longitude = mCurrentList.get(j)!!.longitude
+                                                    mDriverList!!.get(i)!!.latitude =
+                                                        mCurrentList.get(j)!!.latitude
+                                                    mDriverList!!.get(i)!!.longitude =
+                                                        mCurrentList.get(j)!!.longitude
                                                 }
                                             }
                                             if (isAvailable) {
@@ -7877,8 +7681,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                         if (response.body()!!.cashback.title != null) {
                                             swipe_layout_driver!!.visibility = View.VISIBLE
                                             llCashBackDriver!!.visibility = View.VISIBLE
-                                            txt_cashbackTitle_driver!!.text = response.body()!!.cashback.title
-                                            txt_description_driver!!.text = response.body()!!.cashback.subDesc
+                                            txt_cashbackTitle_driver!!.text =
+                                                response.body()!!.cashback.title
+                                            txt_description_driver!!.text =
+                                                response.body()!!.cashback.subDesc
 
                                             if (response.body()!!.cashback
                                                     .cashbackeyList.size > 0
@@ -7889,9 +7695,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                             .cashbackeyList.get(i)
                                                             .key == "Ride Left"
                                                     ) {
-                                                        txt_ride_left_driver!!.text = response.body()!!.cashback
-                                                            .cashbackeyList.get(i)
-                                                            .values
+                                                        txt_ride_left_driver!!.text =
+                                                            response.body()!!.cashback
+                                                                .cashbackeyList.get(i)
+                                                                .values
                                                     }
                                                 }
                                             }
@@ -8265,10 +8072,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                                             newLatLngRide!!,
                                                             mDriverList!!.get(i)!!.marker
                                                         )
-                                                        mDriverList!!.get(i)!!.latitude = response.body()!!.drivers.get(j)
-                                                            .latitude
-                                                        mDriverList!!.get(i)!!.longitude = response.body()!!.drivers.get(j)
-                                                            .longitude
+                                                        mDriverList!!.get(i)!!.latitude =
+                                                            response.body()!!.drivers.get(j)
+                                                                .latitude
+                                                        mDriverList!!.get(i)!!.longitude =
+                                                            response.body()!!.drivers.get(j)
+                                                                .longitude
                                                     }
                                                 }
                                             }
@@ -8538,12 +8347,29 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             clearCustomerMarkers()
             if (!isScheduleON) {
                 if (regions.get(pos)!!.busy) {
-                    MarkerHelper().addCustomerMarker("1", addCustomerPointNoneA(mMap!!, currentLocationz),markersCustomers)
-                    MarkerHelper().addCustomerMarker("2", addCustomerPointNoneB(mMap!!, destLoc),markersCustomers)
+                    MarkerHelper().addCustomerMarker(
+                        "1",
+                        AddCustomerHelper().addCustomerPointNoneA(
+                            mMap!!,
+                            currentLocationz,
+                            mContext
+                        ),
+                        markersCustomers
+                    )
+                    MarkerHelper().addCustomerMarker(
+                        "2",
+                        AddCustomerHelper().addCustomerPointNoneB(mMap!!, destLoc, mContext),
+                        markersCustomers
+                    )
                 } else {
-                    MarkerHelper(). addCustomerMarker(
+                    MarkerHelper().addCustomerMarker(
                         "3",
-                        AddCustomerHelper().addCustomerPointA(mMap!!, currentLocationz, "" + timeToReachCustomer,layoutInflater),markersCustomers
+                        AddCustomerHelper().addCustomerPointA(
+                            mMap!!,
+                            currentLocationz,
+                            "" + timeToReachCustomer,
+                            layoutInflater
+                        ), markersCustomers
                     )
 
                     val currentTimeNow = Calendar.getInstance()
@@ -8555,7 +8381,17 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     val tenMinsFromNow = currentTimeNow.getTime()
                     val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
                     val currentDateandTime = sdf.format(tenMinsFromNow)
-                    MarkerHelper().  addCustomerMarker("4", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, currentDateandTime,layoutInflater),markersCustomers)
+                    MarkerHelper().addCustomerMarker(
+                        "4",
+                        AddCustomerHelper().addCustomerPointB(
+                            mContext,
+                            mMap!!,
+                            destLoc,
+                            currentDateandTime,
+                            layoutInflater
+                        ),
+                        markersCustomers
+                    )
                 }
             } else {
                 // new Marker aman
@@ -8564,7 +8400,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     AddCustomerHelper().addCustomerSchedulePointA(
                         mMap!!, currentLocationz, "" + timeToReachCustomer,
                         layoutInflater = TODO()
-                    ),markersCustomers
+                    ), markersCustomers
                 )
                 val currentTimeNow = Calendar.getInstance()
                 println("Current time now : " + currentTimeNow.getTime())
@@ -8572,13 +8408,42 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 val tenMinsFromNow = currentTimeNow.getTime()
                 val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
                 val currentDateandTime = sdf.format(tenMinsFromNow)
-                MarkerHelper(). addCustomerMarker("6", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, currentDateandTime,layoutInflater),markersCustomers)
+                MarkerHelper().addCustomerMarker(
+                    "6",
+                    AddCustomerHelper().addCustomerPointB(
+                        mContext,
+                        mMap!!,
+                        destLoc,
+                        currentDateandTime,
+                        layoutInflater
+                    ),
+                    markersCustomers
+                )
             }
 
             //setMarkerBounce(markersCustomers.get(0));
         } else {
-            MarkerHelper().addCustomerMarker("7", AddCustomerHelper().addCustomerPointA(mMap!!, currentLocationz, "NA",layoutInflater),markersCustomers)
-            MarkerHelper(). addCustomerMarker("8", AddCustomerHelper().addCustomerPointB(mContext,mMap!!, destLoc, "NA",layoutInflater),markersCustomers)
+            MarkerHelper().addCustomerMarker(
+                "7",
+                AddCustomerHelper().addCustomerPointA(
+                    mMap!!,
+                    currentLocationz,
+                    "NA",
+                    layoutInflater
+                ),
+                markersCustomers
+            )
+            MarkerHelper().addCustomerMarker(
+                "8",
+                AddCustomerHelper().addCustomerPointB(
+                    mContext,
+                    mMap!!,
+                    destLoc,
+                    "NA",
+                    layoutInflater
+                ),
+                markersCustomers
+            )
         }
     }
 
@@ -8597,21 +8462,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         clearCustomerMarkers()
     }
 
-    fun addCustomerPointNoneA(map: GoogleMap, latLng: LatLng): Marker? {
-        val markerOptions = MarkerOptions().position(latLng)
-            .title(getString(R.string.current_location))
-            .snippet("Thinking of finding some thing...")
-            .icon(bitmapDescriptorFromVector(mContext, R.drawable.ic_source_no_driver))
 
-        return map.addMarker(markerOptions)
-    }
-
-    fun addSourceSetOnMapMarker(map: GoogleMap, latLng: LatLng): Marker? {
-        val markerOptions = MarkerOptions().position(latLng)
-            .icon(bitmapDescriptorFromVector(mContext, R.drawable.ic_setmap_source))
-
-        return map.addMarker(markerOptions)
-    }
 
     fun addCurrentLocationMarker(map: GoogleMap, latLng: LatLng): Marker? {
         Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latLng.latitude.toString() + "")
@@ -8643,14 +8494,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         return BitmapDescriptorFactory.fromBitmap(bitmap)
     }
 
-    fun addCustomerPointNoneB(map: GoogleMap, latLng: LatLng): Marker? {
-        val markerOptions = MarkerOptions().position(latLng)
-            .title(getString(R.string.current_location))
-            .snippet("Thinking of finding some thing...")
-            .icon(bitmapDescriptorFromVector(mContext, R.drawable.ic_destination_no_driver))
-
-        return map.addMarker(markerOptions)
-    }
 
     private val markersCustomers: ArrayList<Marker> = ArrayList<Marker>()
 
@@ -8662,11 +8505,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
 
-
     private val markersCurrentLocation = ArrayList<Marker>()
-
-
-
 
 
     fun getTextBitmap(context: Context, text: String?, fontSize: Int): Bitmap {
@@ -8732,26 +8571,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         return bmpText
     }
 
-    private fun createStoreMarker(time: String?): Bitmap {
-        val markerLayout = layoutInflater.inflate(R.layout.store_marker_layout, null)
-        val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
-        val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
-        markerImage.setImageResource(R.drawable.marker_newpink)
-        markerRating.text = time
-        markerLayout.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        markerLayout.layout(0, 0, markerLayout.measuredWidth, markerLayout.measuredHeight)
-        val bitmap = Bitmap.createBitmap(
-            markerLayout.measuredWidth,
-            markerLayout.measuredHeight,
-            Bitmap.Config.ARGB_8888
-        )
-        val canvas = Canvas(bitmap)
-        markerLayout.draw(canvas)
-        return bitmap
-    }
 
     private fun createArrivedMarker(): Bitmap {
         val markerLayout = layoutInflater.inflate(R.layout.pink_marker_layout, null)
@@ -8818,50 +8637,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         return bitmap
     }
 
-    fun getArriveTextBitmap(context: Context, text: String?, fontSize: Int): Bitmap {
-// ic_centre_pin_big
-        val textView = TextView(context)
-        val textToWrite = if (text == null) "--" else text
-        textView.text = textToWrite
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (2 * fontSize.toFloat()).toInt().toFloat())
-        val typeface = ResourcesCompat.getFont(mContext, R.font.poppins_semibold)
-        //textView.setGravity(Gravity.CENTER | Gravity.CENTER);
-        textView.setTypeface(typeface)
-        val boundsText = Rect()
-        val width = (220.0f * 0.85 * 2).toInt()
-        val height = (100.0f * 0.85 * 2).toInt()
-
-        val conf = Bitmap.Config.ARGB_8888
-        val bmpText = Bitmap.createBitmap(width, height, conf)
-
-        val paint: Paint = textView.paint
-        paint.getTextBounds(textToWrite, 0, textView.length(), boundsText)
-        paint.textAlign = Paint.Align.CENTER
-        paint.color = Color.WHITE
-        paint.style = Paint.Style.FILL
-
-
-        val canvasText = Canvas(bmpText)
-        val shape = context.resources.getDrawable(R.drawable.arrived_marker_ic)
-        shape.setBounds(0, 0, bmpText.width, bmpText.height)
-        shape.draw(canvasText)
-        if (text != null) {
-            canvasText.drawText(
-                textToWrite,
-                (canvasText.width / 2).toFloat(),
-                (25f * 2),
-                paint
-            )
-        } else {
-            canvasText.drawText(
-                textToWrite,
-                (canvasText.width / 2).toFloat(),
-                (25f * 2),
-                paint
-            )
-        }
-        return bmpText
-    }
 
     fun changeConfirmButtonName(name: String?) {
         if (!isScheduleON) {
@@ -8934,7 +8709,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun openSourcePickerFroFindDriverScreen() {
-        //addSourceSetOnMapMarker(mMap,markersCustomers.get(0).getPosition());
 
         isFromMarkerClick = true
         this@HomeActivityNew.currentEditFocus = true
@@ -10136,20 +9910,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 )
                 val params =
                     HashMap<String?, String?>()
-                params.put("access_token", access_token)
-                params.put(
-                    "latitude",
-                    Preferences.get(
-                        mContext,
-                        Preferences.KEY_LATITUDE
-                    )
+                params["access_token"] = access_token
+                params["latitude"] = Preferences.get(
+                    mContext,
+                    Preferences.KEY_LATITUDE
                 )
-                params.put(
-                    "longitude",
-                    Preferences.get(
-                        mContext,
-                        Preferences.KEY_LONGITUDE
-                    )
+                params["longitude"] = Preferences.get(
+                    mContext,
+                    Preferences.KEY_LONGITUDE
                 )
                 HomeUtil().putDefaultParams(params)
                 val resultCall =
@@ -10190,7 +9958,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 })
             }
         }
-
 
 
     override fun onMapReady(p0: GoogleMap) {
