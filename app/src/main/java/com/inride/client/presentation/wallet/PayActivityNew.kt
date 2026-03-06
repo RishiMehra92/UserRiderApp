@@ -17,7 +17,7 @@ import com.inride.client.HomeUtil
 import com.inride.client.R
 import com.inride.client.Utils.EncryptionUtils
 import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.StartBidActivity
+import com.inride.client.presentation.startbid.StartBidActivityNew
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
@@ -411,7 +411,7 @@ class PayActivityNew : ComponentActivity(), CallbackPaymentInterface {
                             val mJSonObj = jObj.getJSONObject("data")
                             val sessionId = mJSonObj.getInt("session_id")
 
-                            val i = Intent(this@PayActivityNew, StartBidActivity::class.java)
+                            val i = Intent(this@PayActivityNew, StartBidActivityNew::class.java)
                             i.putExtra("isFromFindDriver", true)
                             i.putExtra("sessionId", sessionId)
                             i.putExtra("drop_location_address", Preferences.get(this@PayActivityNew, Preferences.KEY_DESTINATION_NAME) ?: "")

@@ -390,4 +390,25 @@ interface ApiServiceNew {
     suspend fun requestPayout(
         @FieldMap params: Map<String, String>
     ): Response<JsonObject>
+
+    // ─────────────────────────────────────────────────────────────
+    // RatingScreen endpoints
+    // ─────────────────────────────────────────────────────────────
+
+    @POST("/get-ride-reason")
+    suspend fun getRideReason(
+        @Body params: com.inride.client.requestModel.RequestRideReasoneModel
+    ): Response<com.inride.client.responseModel.reasonModel.ReasonListModel>
+
+    @FormUrlEncoded
+    @POST("/rate_the_driver")
+    suspend fun rateTheDriver(
+        @FieldMap params: Map<String, String>
+    ): Response<com.inride.client.Models.FeedCommonResponse>
+
+    @FormUrlEncoded
+    @POST("/polyline/add_update")
+    suspend fun updatePolyLine(
+        @FieldMap params: Map<String, String>
+    ): Response<JsonObject>
 }

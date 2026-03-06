@@ -1,0 +1,498 @@
+package com.inride.client.presentation.home.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.inride.client.Models.regionfare.Region
+import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+
+/**
+ * Data class holding computed display values for a vehicle region item.
+ * Pre-computed outside the composable to avoid coupling to Preferences/Gson inside Compose.
+ */
+data class VehicleRegionDisplayData(
+    val hourlyFareText: String = "",
+    val hourlyTimeDisplay: String = "",
+    val hourlyDescText: String = "",
+    val hourlyDescIsError: Boolean = false,
+    val hourlyMaxError: Boolean = false
+)
+
+/**
+ * Single vehicle region card composable — handles both hourly and standard modes.
+ * Replaces the item rendering from both VehiclesRegionAdapter and VehiclesSecondRegionAdapter.
+ */
+@Composable
+fun VehicleRegionItem(
+    region: Region,
+    currency: String,
+    isScheduleOn: Boolean,
+    isSelected: Boolean,
+    isBusy: Boolean,
+    displayData: VehicleRegionDisplayData = VehicleRegionDisplayData(),
+    onItemClick: () -> Unit,
+    onInfoClick: () -> Unit,
+    onFareAdjustClick: () -> Unit = {},
+    onHourlyIncrement: () -> Unit = {},
+    onHourlyDecrement: () -> Unit = {}
+) {
+    val context = LocalContext.current
+
+    // Background shape based on selection state
+    val bgColor = when {
+        isSelected && isBusy -> Color(0xFFF9FAFB) // unselected-like for busy
+        isSelected -> Color(0xFFE8F5E9) // green selected bg
+        else -> Color(0xFFF9FAFB) // default light gray
+    }
+
+    val borderColor = if (isSelected && !isBusy) Color(0xFF32BB78) else Color.Transparent
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(bgColor)
+            .border(
+                width = if (isSelected && !isBusy) 1.dp else 0.dp,
+                color = borderColor,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .clickable { onItemClick() }
+    ) {
+        if (region.isHourly) {
+            HourlyRegionContent(
+                region = region,
+                currency = currency,
+                isScheduleOn = isScheduleOn,
+                isSelected = isSelected,
+                isBusy = isBusy,
+                displayData = displayData,
+                onInfoClick = onInfoClick,
+                onHourlyIncrement = onHourlyIncrement,
+                onHourlyDecrement = onHourlyDecrement
+            )
+        } else {
+            StandardRegionContent(
+                region = region,
+                currency = currency,
+                isScheduleOn = isScheduleOn,
+                isSelected = isSelected,
+                isBusy = isBusy,
+                onInfoClick = onInfoClick,
+                onFareAdjustClick = onFareAdjustClick
+            )
+        }
+
+        // Busy overlay
+        if (isBusy && isSelected) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .alpha(0.3f)
+                    .background(Color.White)
+            )
+        }
+    }
+}
+
+@Composable
+private fun StandardRegionContent(
+    region: Region,
+    currency: String,
+    isScheduleOn: Boolean,
+    isSelected: Boolean,
+    isBusy: Boolean,
+    onInfoClick: () -> Unit,
+    onFareAdjustClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val textAlpha = if (isBusy) 0.5f else 1f
+    val textColor = if (isBusy) Color(0xFFAAAAAA) else InRideColors.Black
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Vehicle image
+        AsyncImage(
+            model = ImageRequest.Builder(context)
+                .data(region.images?.historyIcon)
+                .crossfade(true)
+                .build(),
+            contentDescription = region.regionName,
+            placeholder = painterResource(R.drawable.ic_car_white),
+            error = painterResource(R.drawable.ic_car_white),
+            modifier = Modifier.size(50.dp),
+            contentScale = ContentScale.Fit
+        )
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        // Vehicle details
+        Column(modifier = Modifier.weight(1f)) {
+            // Name
+            PoppinsText(
+                text = region.regionName ?: "",
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                color = textColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            // ETA row
+            if (!isScheduleOn) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(
+                            if (isSelected && !isBusy) R.drawable.ic_time_pink_new
+                            else R.drawable.ic_grey_time_new
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                    PoppinsText(
+                        text = if (isBusy) {
+                            stringResource(R.string.busy)
+                        } else {
+                            "${region.nearestDriverEta ?: 0} ${stringResource(R.string.min)} ${stringResource(R.string.away)}"
+                        },
+                        fontSize = 11.sp,
+                        color = textColor
+                    )
+                }
+            }
+
+            // Seats + Arrival time
+            if (isSelected) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(
+                        painter = painterResource(
+                            if (isSelected && !isBusy) R.drawable.ic_people_new
+                            else R.drawable.ic_seat_new
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                    val seatsText = if (isBusy) {
+                        "${region.maxPeople ?: 0}"
+                    } else {
+                        val arrivalTime = calculateArrivalTime(
+                            region.nearestDriverEta ?: 0,
+                            region.rideTime ?: 0
+                        )
+                        "${region.maxPeople ?: 0} • ${stringResource(R.string.arrived_by)} $arrivalTime"
+                    }
+                    PoppinsText(
+                        text = seatsText,
+                        fontSize = 11.sp,
+                        color = textColor
+                    )
+                }
+            }
+        }
+
+        // Fare column
+        Column(horizontalAlignment = Alignment.End) {
+            val fare = region.fare ?: 0
+            val fareRounded = Math.round(fare.toFloat())
+
+            if (region.promo_applied != 0) {
+                // Strike-through original fare
+                val promoFare = Math.round(region.after_promo_fare ?: 0.0).toInt()
+                PoppinsText(
+                    text = formatFare(currency, fareRounded),
+                    fontSize = 12.sp,
+                    color = Color(0xFFAAAAAA),
+                    textDecoration = TextDecoration.LineThrough
+                )
+                PoppinsText(
+                    text = formatFare(currency, promoFare),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = textColor
+                )
+            } else {
+                PoppinsText(
+                    text = formatFare(currency, fareRounded),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = textColor
+                )
+
+                // Fare Adjustable button
+                if (isSelected) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(
+                                if (isBusy) Color(0xFFE0E0E0) else InRideColors.DarkBlue
+                            )
+                            .clickable { if (!isBusy) onFareAdjustClick() }
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                        PoppinsText(
+                            text = stringResource(R.string.fare_adjustable),
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = if (isBusy) InRideColors.GreyText else Color.White
+                        )
+                    }
+                }
+            }
+        }
+
+        // Info icon
+        Spacer(modifier = Modifier.width(6.dp))
+        Image(
+            painter = painterResource(R.drawable.info),
+            contentDescription = "Info",
+            modifier = Modifier
+                .size(20.dp)
+                .alpha(if (isBusy) 0.5f else 1f)
+                .clickable { onInfoClick() }
+        )
+    }
+}
+
+@Composable
+private fun HourlyRegionContent(
+    region: Region,
+    currency: String,
+    isScheduleOn: Boolean,
+    isSelected: Boolean,
+    isBusy: Boolean,
+    displayData: VehicleRegionDisplayData,
+    onInfoClick: () -> Unit,
+    onHourlyIncrement: () -> Unit,
+    onHourlyDecrement: () -> Unit
+) {
+    val context = LocalContext.current
+    val textColor = if (isBusy) Color(0xFFAAAAAA) else InRideColors.Black
+    val buttonAlpha = if (isBusy) 0.5f else 1f
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Vehicle image
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(region.image_houry)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = region.regionName,
+                placeholder = painterResource(R.drawable.ic_car_white),
+                error = painterResource(R.drawable.ic_car_white),
+                modifier = Modifier.size(50.dp),
+                contentScale = ContentScale.Fit
+            )
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                // Name
+                PoppinsText(
+                    text = region.regionName ?: "",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    color = textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                // ETA
+                if (!isScheduleOn) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(
+                                if (isSelected && !isBusy) R.drawable.ic_time_pink_new
+                                else R.drawable.ic_grey_time_new
+                            ),
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        PoppinsText(
+                            text = if (isBusy) {
+                                stringResource(R.string.busy)
+                            } else {
+                                "${region.nearestDriverEta ?: 0} ${stringResource(R.string.min)} ${stringResource(R.string.away)}"
+                            },
+                            fontSize = 11.sp,
+                            color = textColor
+                        )
+                    }
+                }
+
+                // Seats
+                if (isSelected) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(
+                                if (isSelected && !isBusy) R.drawable.ic_people_new
+                                else R.drawable.ic_seat_new
+                            ),
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        PoppinsText(
+                            text = " ${region.maxPeople ?: 0}",
+                            fontSize = 11.sp,
+                            color = textColor
+                        )
+                    }
+                }
+            }
+
+            // Info icon
+            Image(
+                painter = painterResource(R.drawable.info),
+                contentDescription = "Info",
+                modifier = Modifier
+                    .size(20.dp)
+                    .alpha(if (isBusy) 0.5f else 1f)
+                    .clickable { onInfoClick() }
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Hourly fare text
+        PoppinsText(
+            text = displayData.hourlyFareText,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Increment/Decrement row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            // Decrease button
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .alpha(buttonAlpha)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFE0E0E0))
+                    .clickable { if (!isBusy) onHourlyDecrement() },
+                contentAlignment = Alignment.Center
+            ) {
+                PoppinsText(
+                    text = "−",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InRideColors.Black
+                )
+            }
+
+            // Time display
+            PoppinsText(
+                text = displayData.hourlyTimeDisplay,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = textColor
+            )
+
+            // Increase button
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .alpha(buttonAlpha)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFE0E0E0))
+                    .clickable { if (!isBusy) onHourlyIncrement() },
+                contentAlignment = Alignment.Center
+            ) {
+                PoppinsText(
+                    text = "+",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InRideColors.Black
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // Hourly description text
+        PoppinsText(
+            text = displayData.hourlyDescText,
+            fontSize = 11.sp,
+            color = if (displayData.hourlyDescIsError || displayData.hourlyMaxError) {
+                InRideColors.Red
+            } else {
+                InRideColors.Black
+            },
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+// ─── Helper functions ──────────────────────────────────────────
+
+private fun formatFare(currency: String, fare: Int): String {
+    return "$currency $fare"
+}
+
+private fun calculateArrivalTime(etaMinutes: Int, rideMinutes: Int): String {
+    val calendar = Calendar.getInstance()
+    calendar.add(Calendar.MINUTE, etaMinutes + rideMinutes)
+    val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
+    return sdf.format(calendar.time)
+}

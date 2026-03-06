@@ -2,12 +2,12 @@ package com.inride.client.presentation.startbid
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonObject
 import com.inride.client.Models.RideResponse.RideStatusResponse
 import com.inride.client.Models.isInRide.IsInRideModel
 import com.inride.client.core.base.BaseResult
+import com.inride.client.core.base.BaseViewModel
 import com.inride.client.data.repository.StartBidRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -18,9 +18,9 @@ import javax.inject.Inject
  * Manages LiveData states for bid operations, driver actions, polyline, and status checks.
  */
 @HiltViewModel
-class StartBidViewModel @Inject constructor(
+class   StartBidViewModel @Inject constructor(
     private val repository: StartBidRepository
-) : ViewModel() {
+) : BaseViewModel() {
 
     // ─────────────────── Start Bid ───────────────────
     private val _startBidState = MutableLiveData<BaseResult<JsonObject>>()
@@ -28,7 +28,7 @@ class StartBidViewModel @Inject constructor(
 
     fun startBid(params: Map<String, String>) {
         _startBidState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _startBidState.value = repository.startBid(params)
         }
     }
@@ -39,7 +39,7 @@ class StartBidViewModel @Inject constructor(
 
     fun declineDriver(params: Map<String, String>) {
         _declineDriverState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _declineDriverState.value = repository.declineDriver(params)
         }
     }
@@ -50,7 +50,7 @@ class StartBidViewModel @Inject constructor(
 
     fun acceptDriver(params: Map<String, String>) {
         _acceptDriverState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _acceptDriverState.value = repository.acceptDriver(params)
         }
     }
@@ -61,7 +61,7 @@ class StartBidViewModel @Inject constructor(
 
     fun cancelBid(params: Map<String, String>) {
         _cancelBidState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _cancelBidState.value = repository.cancelBid(params)
         }
     }
@@ -72,7 +72,7 @@ class StartBidViewModel @Inject constructor(
 
     fun cancelBidMissed(params: Map<String, String>) {
         _cancelBidMissedState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _cancelBidMissedState.value = repository.cancelBid(params)
         }
     }
@@ -83,7 +83,7 @@ class StartBidViewModel @Inject constructor(
 
     fun getUserCurrentStatus(params: Map<String, String>) {
         _userStatusState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _userStatusState.value = repository.getUserCurrentStatus(params)
         }
     }
@@ -94,7 +94,7 @@ class StartBidViewModel @Inject constructor(
 
     fun isInRide(params: Map<String, String>) {
         _isInRideState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _isInRideState.value = repository.isInRide(params)
         }
     }
@@ -110,7 +110,7 @@ class StartBidViewModel @Inject constructor(
         steps: String
     ) {
         _polylineState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _polylineState.value = repository.createPolyLine(
                 srcLng, srcLat, destLng, destLat, overview, geometries, steps
             )
@@ -123,7 +123,7 @@ class StartBidViewModel @Inject constructor(
 
     fun getDirection(url: String) {
         _directionState.value = BaseResult.Loading
-        viewModelScope.launch {
+        viewModelScope.launch(exceptionHandler) {
             _directionState.value = repository.getDirection(url)
         }
     }

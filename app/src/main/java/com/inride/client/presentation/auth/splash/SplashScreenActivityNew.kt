@@ -42,12 +42,12 @@ import com.inride.client.Utils.MyApplication
 import com.inride.client.activity.ArrvingDriverActivity
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.NoInternetActivity
-import com.inride.client.activity.RatingScreenActivity
-import com.inride.client.activity.SessionExpiredActivity
+ import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.auth.signup.SignupNameActivityNew
+import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.retrofit.Constants
@@ -696,7 +696,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
                 ArrvingDriverActivity.cancelETATime()
                 navigateWhenReady {
-                    startActivity(Intent(this, RatingScreenActivity::class.java))
+                    startActivity(Intent(this, RatingScreenActivityNew::class.java))
                     finishAffinity()
                 }
             }

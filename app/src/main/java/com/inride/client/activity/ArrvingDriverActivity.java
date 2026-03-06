@@ -141,6 +141,7 @@ import com.inride.client.home.movecar.AnimationCarUtils;
 import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
+import com.inride.client.presentation.rating.RatingScreenActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -4708,7 +4709,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                             String mLastRideData = gson.toJson(lastRide);
                                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
                                             ArrvingDriverActivity.cancelETATime();
-                                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                            Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                                             startActivity(intent);
                                             finishAffinity();
 

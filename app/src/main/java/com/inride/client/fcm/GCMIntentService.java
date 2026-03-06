@@ -52,14 +52,14 @@ import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.CallActivity;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.activity.NotificationCenterActivity;
-import com.inride.client.activity.RatingScreenActivity;
-import com.inride.client.activity.SplashScreenActivity;
+ import com.inride.client.activity.SplashScreenActivity;
 import com.inride.client.activity.StartBidActivity;
 import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.presentation.notification.NotificationCenterActivityNew;
+import com.inride.client.presentation.rating.RatingScreenActivityNew;
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -1162,7 +1162,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 								Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
 
 								ArrvingDriverActivity.cancelETATime();
-								Intent intent = new Intent(mContext, RatingScreenActivity.class);
+								Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
 								intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 								intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 								startActivity(intent);
@@ -1197,7 +1197,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 							String mLastRideData = gson.toJson(lastRide);
 							Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
 							ArrvingDriverActivity.cancelETATime();
-							Intent intent = new Intent(mContext, RatingScreenActivity.class);
+							Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
 							intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 							intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 							startActivity(intent);
@@ -1321,7 +1321,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 				Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
 
 				ArrvingDriverActivity.cancelETATime();
-				Intent intent = new Intent(mContext, RatingScreenActivity.class);
+				Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
 				intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 				intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 				startActivity(intent);
@@ -1346,7 +1346,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			String mLastRideData = gson.toJson(lastRide);
 			Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
 			ArrvingDriverActivity.cancelETATime();
-			Intent intent = new Intent(mContext, RatingScreenActivity.class);
+			Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
 			intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 			intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 			startActivity(intent);

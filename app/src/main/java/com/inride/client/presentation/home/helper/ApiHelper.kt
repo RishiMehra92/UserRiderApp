@@ -1,0 +1,2192 @@
+package com.inride.client.presentation.home.helper
+
+import android.content.Intent
+import android.os.Handler
+import android.util.Log
+import android.view.View
+import android.widget.ProgressBar
+import android.widget.TextView
+import android.widget.Toast
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.PolylineOptions
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.reflect.TypeToken
+import com.inride.client.HomeUtil
+import com.inride.client.LocaleHelper
+import com.inride.client.Models.RideResponse.RideStatusResponse
+import com.inride.client.Models.fetchaddress.FetchAddress
+import com.inride.client.Models.hometab.HomeTabListModel
+import com.inride.client.Models.isInRide.IsInRideModel
+import com.inride.client.Models.regionfare.Driver
+import com.inride.client.Models.regionfare.Region
+import com.inride.client.Models.regionfare.RegionFareModel
+import com.inride.client.Models.searchSelf.SelfServerSearchModel
+import com.inride.client.Models.settingModel.SettingResponse
+import com.inride.client.Models.verifyOTP.MapPriority
+import com.inride.client.Models.verifyOTP.ReverseApiPriority
+import com.inride.client.NewSchedule.ScheduleNewModel
+import com.inride.client.R
+import com.inride.client.Utils.EncryptionUtils
+import com.inride.client.Utils.MyApplication
+import com.inride.client.Utils.Utils
+import com.inride.client.adapters.GoogleMapAutocompleteAdapter
+import com.inride.client.adapters.SelfSearchAutocompleteAdapter
+import com.inride.client.adapters.VehiclesRegionAdapter
+import com.inride.client.adapters.ViewPager2Adapter
+import com.inride.client.common.Preferences
+import com.inride.client.common.ZoomIcon
+import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.rating.RatingScreenActivityNew
+import com.inride.client.presentation.startbid.StartBidActivityNew
+import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.retrofit.Constants
+import com.inride.client.activity.ArrvingDriverActivity
+import com.inride.client.activity.SessionExpiredActivity
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import org.json.JSONArray
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+class ApiHelper(private val activity: HomeActivityNew) {
+
+    fun callFetchAddress(type: String) {
+        Log.e("testestest", type)
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface =
+                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
+                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                HomeUtil().putDefaultParams(params)
+                Log.i("CallFetchAddeess-Req", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.fetchUserAddressNew(params)
+                resultCall.enqueue(object : Callback<FetchAddress?> {
+                    override fun onResponse(
+                        call: Call<FetchAddress?>,
+                        response: Response<FetchAddress?>
+                    ) {
+                        try {
+                            Log.i("CallFetchAddeess-Res", "" + response.body().toString())
+                            if (response.body()!!.flag == 401 || response.body()!!.flag == 101) {
+                                activity.logoutUser()
+                            } else {
+                                if (response.body()!!.flag == 200) {
+                                    val timeStampFormat = java.text.SimpleDateFormat("dd/MM/yyyy")
+                                    val myDate = java.util.Date()
+                                    val currentDate = timeStampFormat.format(myDate)
+                                    Preferences.save(
+                                        activity.mContext,
+                                        Preferences.KEY_LAST_SYNC_DATE,
+                                        currentDate
+                                    )
+                                    Log.d("rajuuuuu", currentDate)
+
+                                    activity.homeTabListModel!!.clear()
+                                    Preferences.save(activity.mContext, Preferences.KEY_HOME_TAB_LIST, "")
+                                    activity.setupRecentLocationOnHome(
+                                        response.body()!!.data.savedAddress,
+                                        response.body()!!.data.recent
+                                    )
+                                } else if (response.body()!!.flag == 401) {
+                                    activity.logoutUser()
+                                } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                    if (!activity.isDialodShow) {
+                                        activity.somethingWentWrongDialog()
+                                    }
+                                } else {
+                                    callHomeTabList()
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<FetchAddress?>, t: Throwable) {
+                        t.printStackTrace()
+                        if (!activity.isDialodShow) {
+                            activity.somethingWentWrongDialog()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callHomeTabList() {
+        activity.binding!!.includeHomeInitial.shimmerViewHome!!.startShimmer()
+        activity.binding!!.includeHomeInitial.shimmerViewHome!!.visibility = View.VISIBLE
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface =
+                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
+                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.callHomeTabList(params)
+                resultCall.enqueue(object : Callback<HomeTabListModel?> {
+                    override fun onResponse(
+                        call: Call<HomeTabListModel?>,
+                        response: Response<HomeTabListModel?>
+                    ) {
+                        try {
+                            if (response.code() == 401 || response.code() == 401) {
+                                activity.logoutUser()
+                            } else {
+                                if (response.body()!!.flag == 200) {
+                                    activity.binding!!.includeHomeInitial.shimmerViewHome!!.stopShimmer()
+                                    activity.binding!!.includeHomeInitial.shimmerViewHome!!.visibility = View.GONE
+                                    activity.homeTabListModel!!.addAll(response.body()!!.data)
+
+                                    if (activity.homeTabListModel != null && activity.homeTabListModel!!.size > 0) {
+                                        for (i in activity.homeTabListModel!!.indices) {
+                                            val mHomeTabInside = activity.homeTabListModel!!.get(i)!!.list
+                                            val mTabList = com.inride.client.Models.hometab.List()
+                                            mTabList.addressName = activity.getString(R.string.current_location)
+                                            mTabList.addressDes = "Set your current location"
+                                            mHomeTabInside.add(0, mTabList)
+
+                                            val mTabList1 = com.inride.client.Models.hometab.List()
+                                            mTabList1.addressName = "Set On Map"
+                                            mTabList1.addressDes = "Set location on map"
+                                            mHomeTabInside.add(1, mTabList1)
+                                        }
+                                    }
+                                    val gson = GsonBuilder().create()
+                                    val myJson = gson.toJson(activity.homeTabListModel)
+                                    Preferences.save(activity.mContext, Preferences.KEY_HOME_TAB_LIST, myJson)
+
+                                    activity.viewPagerAdapter = ViewPager2Adapter(
+                                        activity.mContext,
+                                        activity.supportFragmentManager,
+                                        androidx.fragment.app.FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
+                                        activity.homeTabListModel!!.size,
+                                        activity.homeTabListModel,
+                                        "1",
+                                        activity.lifecycle
+                                    )
+
+                                    for (i in 0..<activity.viewPagerAdapter!!.itemCount) {
+                                        activity.binding!!.includeHomeInitial.tabs.addTab(
+                                            activity.binding!!.includeHomeInitial.tabs.newTab().setText(activity.homeTabListModel!!.get(i)!!.typeName)
+                                        )
+                                    }
+
+                                    activity.binding!!.includeHomeInitial.tabs.setTabGravity(com.google.android.material.tabs.TabLayout.GRAVITY_FILL)
+                                    activity.binding!!.includeHomeInitial.viewPager.setAdapter(activity.viewPagerAdapter)
+
+                                    activity.viewPagerAdapterInside = ViewPager2Adapter(
+                                        activity.mContext,
+                                        activity.supportFragmentManager,
+                                        androidx.fragment.app.FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
+                                        activity.homeTabListModel!!.size,
+                                        activity.homeTabListModel,
+                                        "2",
+                                        activity.lifecycle
+                                    )
+
+                                    for (i in 0..<activity.viewPagerAdapterInside!!.itemCount) {
+                                        activity.binding!!.includeHomeInitial.tabsInside.addTab(
+                                            activity.binding!!.includeHomeInitial.tabsInside.newTab().setText(activity.homeTabListModel!!.get(i)!!.typeName)
+                                        )
+                                    }
+                                    activity.binding!!.includeHomeInitial.tabsInside.setTabGravity(com.google.android.material.tabs.TabLayout.GRAVITY_FILL)
+                                    activity.binding!!.includeHomeInitial.viewPagerInside.setAdapter(activity.viewPagerAdapterInside)
+                                } else if (response.body()!!.flag == 401) {
+                                    activity.logoutUser()
+                                } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                    if (!activity.isDialodShow) {
+                                        activity.somethingWentWrongDialog()
+                                    }
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<HomeTabListModel?>, t: Throwable) {
+                        t.printStackTrace()
+                        if (!activity.isDialodShow) {
+                            activity.somethingWentWrongDialog()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callGetSetting() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface =
+                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val params = HashMap<String, String>()
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE)
+                params["longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE)
+                HomeUtil().putDefaultParams(params)
+                Log.i("callGetSetting-params", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.getSetting(params)
+                resultCall.enqueue(object : Callback<SettingResponse?> {
+                    override fun onResponse(
+                        call: Call<SettingResponse?>,
+                        response: Response<SettingResponse?>
+                    ) {
+                        try {
+                            if (response.body()!!.flag == 200) {
+                                val gson2 = Gson()
+                                if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
+                                    val decryptedData = EncryptionUtils.decrypt(response.body()!!.encryptData)
+                                    val settingResponse = gson2.fromJson<com.inride.client.Models.settingModel.Data?>(
+                                        decryptedData,
+                                        com.inride.client.Models.settingModel.Data::class.java
+                                    )
+                                    Log.e("EVIPP===", decryptedData + "")
+                                    response.body()!!.data = settingResponse
+                                }
+
+                                Preferences.save(
+                                    activity.mContext,
+                                    Preferences.KEY_GOOGLE_MAP_KEY,
+                                    response.body()!!.data.mapKey
+                                )
+
+                                val g_son = GsonBuilder().create()
+                                val myJson = g_son.toJson(response.body())
+                                Log.i("RegionCarResponse", "" + myJson)
+                                activity.regionImages = response.body()!!.data.regionImages
+
+                                var last_message: String? = ""
+                                var un_read_message_count = ""
+                                if (response.body()!!.data.last_message != null) {
+                                    last_message = response.body()!!.data.last_message
+                                }
+                                if (response.body()!!.data.un_read_message_count != null) {
+                                    un_read_message_count = response.body()!!.data.un_read_message_count
+                                }
+
+                                Preferences.save(activity.mContext, Preferences.LAST_MESSAGE, last_message)
+
+                                // Delegate menu list setup to SideDrawerHelper
+                                val sideMenus = response.body()!!.data.sideMenus
+                                if (sideMenus != null) {
+                                    activity.sideDrawerHelper.setupMenuList(sideMenus, un_read_message_count)
+                                }
+                                Preferences.save(
+                                    activity.mContext,
+                                    Preferences.CURRENCY,
+                                    response.body()!!.data.cityData.currency
+                                )
+                                Preferences.save(
+                                    activity.mContext,
+                                    Preferences.SharingUrl,
+                                    response.body()!!.data.sharingUrl
+                                )
+
+                                val gson = Gson()
+                                val bidMessage = gson.toJson(response.body()!!.data.biddingText)
+                                Preferences.save(activity.mContext, Preferences.BID_MESAGE, bidMessage)
+                                val cancellationReason = gson.toJson(response.body()!!.data.cancellation)
+                                Preferences.save(activity.mContext, Preferences.CANCELATION_REASON, cancellationReason)
+
+                                activity.regionHourlyRate = response.body()!!.data.cityHourlyRateList as ArrayList<com.inride.client.Models.settingModel.CityHourlyRate?>?
+                                val gsonList = GsonBuilder().create()
+                                val hourlyRateList = gsonList.toJson(response.body()!!.data.cityHourlyRateList)
+                                Preferences.save(activity.mContext, Preferences.HOURLY_LIST, hourlyRateList)
+
+                                if (response.body()!!.data.cityData != null) {
+                                    Preferences.save(
+                                        activity.mContext,
+                                        Preferences.CusetomerSupportNumber,
+                                        response.body()!!.data.cityData.customer_support_number
+                                    )
+                                    Preferences.save(
+                                        activity.mContext,
+                                        Preferences.Support_Chat,
+                                        response.body()!!.data.cityData.whatApp_chat_number
+                                    )
+                                }
+
+                                // promoSetting field not available on SettingResponse.Data model
+                                // Promo settings are read from Preferences.KEY_PROMO_SETTING elsewhere
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<SettingResponse?>, t: Throwable) {
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callGoogleMapAutoCompleteApi(searchKey: String?, sourceType: String?) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
+                val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
+                val langugage = Preferences.get(activity, Preferences.KEY_LANGUAGE)
+                val googleMapKey = Preferences.get(activity, Preferences.KEY_GOOGLE_MAP_KEY)
+                val apiInterface =
+                    ApiClient.getGoogleMapClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val location = lat + "," + longt
+                val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+
+                val resultCall = apiInterface.getAutoCompleteApi(
+                    searchKey,
+                    location,
+                    "100",
+                    langugage,
+                    googleMapKey,
+                    local
+                )
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            val mObj = JSONObject(response.body().toString())
+                            val g_son = GsonBuilder().create()
+                            val myJson = g_son.toJson(mObj.toString())
+                            Log.i("SearchResponse", "" + myJson)
+                            val placesAutocompleteResponse = GsonBuilder().create().fromJson<PlacesAutocompleteResponse>(
+                                mObj.toString(),
+                                PlacesAutocompleteResponse::class.java
+                            )
+
+                            val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
+                                activity.mContext,
+                                placesAutocompleteResponse.predictions as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>?,
+                                sourceType
+                            )
+                            activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(googleMapAutocompleteAdapter)
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        t.printStackTrace()
+                        if (!activity.isDialodShow) {
+                            activity.somethingWentWrongDialog()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callCurrentLocation() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
+                val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
+                val apiInterface =
+                    ApiClient.getOpenStreetClient().create<ApiInterface>(ApiInterface::class.java)
+                val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+
+                val resultCall = apiInterface.geoCodeNew("json", lat, longt, local)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            val mObj = JSONObject(response.body().toString())
+                            val splitName: Array<String?> = mObj.getString("display_name").split(",".toRegex())
+                                .dropLastWhile { it.isEmpty() }.toTypedArray()
+                            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName!![0])
+                            activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(activity.getString(R.string.current_location))
+                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callCurrentLocationFromSelfServer() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
+                val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
+                val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val urlForSelf = "http://157.175.112.169/nominatim/reverse.php?lat=" + lat +
+                        "&lon=" + longt + "&zoom=18&format=jsonv2&accept-language=" + local
+                val resultCall = apiInterface.getGoogleDirection(urlForSelf)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            val mObj = JSONObject(response.body().toString())
+                            val splitName: Array<String?> = mObj.getString("display_name").split(",".toRegex())
+                                .dropLastWhile { it.isEmpty() }.toTypedArray()
+                            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName!![0])
+                            activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(activity.getString(R.string.current_location))
+                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callApiOpenStreetPolyline(linePosition: Int, modify: ArrayList<MapPriority?>) {
+        Log.e("callApiOpenStreetPolyline", "callApiOpenStreetPolyline")
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getOpenStreetPolylineClient()
+                    .create<ApiInterface>(ApiInterface::class.java)
+                LocaleHelper.getLanguage(MyApplication.getInstance())
+                Log.e("ForPolyLine", "Open street")
+                val resultCall = apiInterface.createPolyLine(
+                    activity.sourceLongitude.toString() + "", activity.sourceLatitude.toString() + "",
+                    activity.destinationLongitude.toString() + "", activity.destinationLatitude.toString() + "",
+                    "false", "polyline", "true"
+                )
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            if (activity.isFromDriver) {
+                                if (!activity.isToLong) {
+                                    if (response.code() == 400) {
+                                        val mObj = JSONObject(response.errorBody()!!.string())
+                                        if (mObj.getString("code") == "NoRoute") {
+                                        } else {
+                                            Toast.makeText(activity.mContext, response.errorBody()!!.string(), Toast.LENGTH_SHORT).show()
+                                        }
+                                        activity.callPolylineAterFail(linePosition, modify)
+                                    } else {
+                                        val mObj = JSONObject(response.body().toString())
+                                        if (mObj.getString("code") == "NoRoute") {
+                                            Toast.makeText(activity.mContext, mObj.getString("message"), Toast.LENGTH_SHORT).show()
+                                            activity.callPolylineAterFail(linePosition, modify)
+                                        } else {
+                                            val mArray = mObj.getJSONArray("routes")
+                                            mArray.getJSONObject(0)
+
+                                            val mLatLongListForPolyline = Utils.getLatLngListFromOSM(response.body().toString())
+                                            if (mLatLongListForPolyline.size > 0) {
+                                                activity.runOnUiThread(object : Runnable {
+                                                    override fun run() {
+                                                        try {
+                                                            if (activity.pathToDropLocationPolyline != null) {
+                                                                activity.pathToDropLocationPolyline!!.remove()
+                                                            }
+                                                            activity.pathToDropLocationPolylineOptions = PolylineOptions()
+
+                                                            activity.pathToDropLocationPolylineOptions!!.color(
+                                                                androidx.core.content.ContextCompat.getColor(
+                                                                    activity.mContext,
+                                                                    R.color.dark_blue
+                                                                )
+                                                            ).geodesic(true).zIndex(0f)
+
+                                                            activity.pathToDropLocationPolylineOptions!!.width(10f)
+
+                                                            for (z in mLatLongListForPolyline.indices) {
+                                                                activity.pathToDropLocationPolylineOptions!!.add(mLatLongListForPolyline.get(z)!!)
+                                                            }
+
+                                                            if (activity.pathToDropLocationPolyline != null) {
+                                                                activity.pathToDropLocationPolyline!!.remove()
+                                                            }
+                                                            activity.pathToDropLocationPolyline = activity.mMap!!.addPolyline(activity.pathToDropLocationPolylineOptions!!)
+
+                                                            activity.builder = LatLngBounds.Builder()
+                                                            activity.builder!!.include(mLatLongListForPolyline.get(0)!!).include(mLatLongListForPolyline.get(mLatLongListForPolyline.size - 1)!!)
+
+                                                            activity.setupGoogleMap(800)
+                                                        } catch (e: Exception) {
+                                                            activity.callPolylineAterFail(linePosition, modify)
+                                                            e.printStackTrace()
+                                                        }
+                                                    }
+                                                })
+                                            } else {
+                                                activity.callPolylineAterFail(linePosition, modify)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                            activity.callPolylineAterFail(linePosition, modify)
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        activity.callPolylineAterFail(linePosition, modify)
+                        if (t.message!!.lowercase(java.util.Locale.getDefault()).contains("failed to connect")) {
+                            Toast.makeText(activity.mContext, activity.getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(activity.mContext, activity.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+                activity.callPolylineAterFail(linePosition, modify)
+            }
+        }
+    }
+
+    fun callScheduleRideApi(vehiclesRegionAdapter: VehiclesRegionAdapter) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                activity.binding!!.includeFindDriver.RRLoader.visibility = View.VISIBLE
+                activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = false
+                activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = false
+                Log.i("scheduleDateTime", "" + activity.scheduleDateTimeFormate)
+
+                val utcScheduleDateTime =ConvertInUtc(activity.scheduleDateTimeFormate)
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                params["latitude"] = activity.sourceLatitude.toString() + ""
+                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["promo_to_apply"] = "-1"
+                params["pickup_time"] = utcScheduleDateTime
+                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
+                params["longitude"] = activity.sourceLongitude.toString() + ""
+                params["region_id"] = vehiclesRegionAdapter.selectedRegion?.regionId.toString() + ""
+                params["preferred_payment_mode"] = "1"
+                params["ride_distance"] = "" + vehiclesRegionAdapter.selectedRegion?.rideDistance
+                params["vehicle_type"] = "" + vehiclesRegionAdapter.selectedRegion?.vehicleType
+                params["fare"] = "" + vehiclesRegionAdapter.selectedRegion?.fare
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-ScheduleRide", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.scheduleNewRide(params)
+                resultCall.enqueue(object : Callback<ScheduleNewModel?> {
+                    override fun onResponse(
+                        call: Call<ScheduleNewModel?>,
+                        response: Response<ScheduleNewModel?>
+                    ) {
+                        val gson = Gson()
+                        val selectedRegionData = gson.toJson(response.body())
+                        Log.i("INsretSchedule-Response", "" + selectedRegionData)
+                        if (response.body()!!.flag == 143) {
+                            activity.isScheduleON = false
+                            activity.ConfirmScheduleDialog(response)
+                        } else if (response.body()!!.flag == 103) {
+                            activity.errorDialog("Fail", response.body()!!.error)
+                        } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                            response.body()!!.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
+                        ) {
+                            Utils.logoutUser(activity.mContext, activity)
+                            activity.cancelFindDriverETATime()
+                        } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                            activity.binding!!.includeFindDriver.RRLoader.visibility = View.GONE
+                            activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
+                            activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
+                            if (!activity.isDialodShow) {
+                                activity.somethingWentWrongDialog()
+                            }
+                        } else {
+                            activity.binding!!.includeFindDriver.RRLoader.visibility = View.GONE
+                            activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
+                            activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
+                            if (!activity.isDialodShow) {
+                                activity.somethingWentWrongDialog()
+                            }
+                        }
+                    }
+
+                    override fun onFailure(call: Call<ScheduleNewModel?>, t: Throwable) {
+                        activity.binding!!.includeFindDriver.RRLoader.visibility = View.GONE
+                        activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
+                        activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
+                        t.printStackTrace()
+                        if (!activity.isDialodShow) {
+                            activity.somethingWentWrongDialog()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callApiWhereToNearMe() {
+        Log.w("IMRAN", "callApiWhereToNearMeaa")
+        activity.mMap!!.clear()
+        MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                params["ride_distance"] = "0"
+                params["latitude"] = activity.currentLatitude.toString() + ""
+                params["op_drop_latitude"] = activity.currentLatitude.toString() + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["promo_to_apply"] = "-1"
+                params["ride_time"] = "0"
+                params["requestType"] = "SEARCH"
+                params["op_drop_longitude"] = activity.currentLongitude.toString() + ""
+                params["longitude"] = activity.currentLongitude.toString() + ""
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-callApiWhereToNearMe", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.getRegionFare(params)
+                resultCall.enqueue(object : Callback<RegionFareModel?> {
+                    override fun onResponse(
+                        call: Call<RegionFareModel?>,
+                        response: Response<RegionFareModel?>
+                    ) {
+                        if (!activity.isFromDriver) {
+                            try {
+                                if (response.body()!!.flag == 200) {
+                                    val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
+                                }
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
+
+                    override fun onFailure(call: Call<RegionFareModel?>, t: Throwable) {
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callApiWhereToDriverLookUpLoop() {
+        MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                params["ride_distance"] = "0"
+                params["latitude"] = activity.currentLatitude.toString() + ""
+                params["op_drop_latitude"] = activity.currentLatitude.toString() + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["promo_to_apply"] = "-1"
+                params["ride_time"] = "0"
+                params["requestType"] = "LOOP"
+                params["op_drop_longitude"] = activity.currentLongitude.toString() + ""
+                params["longitude"] = activity.currentLongitude.toString() + ""
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-callApiWhereToNearMeLoop", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.getDriverLookUp(params)
+                resultCall.enqueue(object : Callback<com.inride.client.responseModel.driverLook.DriverLookUpModel?> {
+                    override fun onResponse(
+                        call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
+                        response: Response<com.inride.client.responseModel.driverLook.DriverLookUpModel?>
+                    ) {
+                        if (!activity.isFromDriver) {
+                            val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
+                            try {
+                                if (response.body()!!.flag == 200) {
+                                    if (activity.mDriverList != null && activity.mDriverList!!.size == 0) {
+                                        if (response.body()!!.data.drivers.size > 0) {
+                                            for (i in response.body()!!.data.drivers.indices) {
+                                                val mRegionDriver = Driver()
+                                                mRegionDriver.bearing = response.body()!!.data.drivers.get(i).bearing
+                                                mRegionDriver.driverId = response.body()!!.data.drivers.get(i).driverId
+                                                mRegionDriver.distance = response.body()!!.data.drivers.get(i).distance
+                                                mRegionDriver.region_id = response.body()!!.data.drivers.get(i).regionId
+                                                mRegionDriver.historyIcon = response.body()!!.data.drivers.get(i).historyIcon
+                                                mRegionDriver.latitude = response.body()!!.data.drivers.get(i).latitude
+                                                mRegionDriver.longitude = response.body()!!.data.drivers.get(i).longitude
+                                                mRegionDriver.vehicleType = response.body()!!.data.drivers.get(i).vehicleType
+                                                activity.mDriverList!!.add(mRegionDriver)
+                                            }
+                                        }
+
+                                        for (i in activity.mDriverList!!.indices) {
+                                            if (activity.mDriverList!!.get(i)!!.vehicleType === activity.mDriverList!!.get(0)!!.vehicleType) {
+                                                activity.mDriverList!![i]!!.marker = MarkerHelper().addCarMarkerAndGet(
+                                                    LatLng(activity.mDriverList!!.get(i)!!.latitude, activity.mDriverList!!.get(i)!!.longitude),
+                                                    activity.mMap
+                                                )
+                                                ZoomIcon.setIconAsPerZoomLevelCategory(
+                                                    "3",
+                                                    activity.mContext,
+                                                    zoomLevel,
+                                                    activity.mDriverList!!.get(i),
+                                                    null,
+                                                    null
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
+
+                    override fun onFailure(
+                        call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
+                        t: Throwable
+                    ) {
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callApiGetRegionFare() {
+        activity.isPromoVisible = false
+        if (MyApplication.getInstance().isOnline()) {
+            activity.shimmerLayout!!.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
+            activity.shimmer_view_container_two!!.startShimmer()
+            activity.shimmer_view_dialogFindDriverConfirm!!.visibility = View.VISIBLE
+            activity.recyclerViewVehicle!!.visibility = View.GONE
+            activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["ride_distance"] = "0"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                params["latitude"] = activity.sourceLatitude.toString() + ""
+                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
+                params["longitude"] = activity.sourceLongitude.toString() + ""
+                params["ride_time"] = "0"
+                params["requestType"] = "SEARCH"
+
+                if (activity.isScheduleON) {
+                    params["start_date"] = activity.scheduleDateTimeFormate
+                    params["promo_to_apply"] = "-1"
+                    params["promo_applied"] = "0"
+                } else {
+                    if (activity.appliedPromo != 0) {
+                        params["promo_to_apply"] = activity.appliedPromo.toString() + ""
+                        params["promo_applied"] = "1"
+                    } else {
+                        params["promo_to_apply"] = "-1"
+                        params["promo_applied"] = "0"
+                    }
+                }
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-callApiGetRegionFare", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.getRegionFare(params)
+                resultCall.enqueue(object : Callback<RegionFareModel?> {
+                    override fun onResponse(
+                        call: Call<RegionFareModel?>,
+                        response: Response<RegionFareModel?>
+                    ) {
+                        val gson = Gson()
+                        val selectedRegionData = gson.toJson(response.body())
+                        Log.i("FindADriver-Response", "" + selectedRegionData)
+
+                        if (activity.isFromDriver) {
+                            activity.shimmerLayout!!.stopShimmer()
+                            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+                            activity.shimmer_view_container_two!!.stopShimmer()
+
+                            activity.shimmerLayout!!.visibility = View.GONE
+                            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+                            activity.shimmer_view_dialogFindDriverConfirm!!.visibility = View.GONE
+                            val gsons = Gson()
+                            val successResponses = gsons.toJson(response.body())
+                            Log.i("ResionFare", successResponses)
+
+                            try {
+                                if (response.body()!!.flag == 200) {
+                                    activity.binding!!.includeMapIcon.imgCurrentLocation!!.visibility = View.VISIBLE
+                                    activity.binding!!.includeMapIcon.googleLogo!!.visibility = View.VISIBLE
+                                    activity.rideTime = response.body()!!.customerrideTime.toString() + ""
+                                    activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
+                                    activity.mCurrency = response.body()!!.currency
+                                    activity.recyclerViewVehicle!!.visibility = View.GONE
+                                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                                    activity.binding!!.includeFindDriver.rrPaymentView!!.visibility = View.VISIBLE
+
+                                    // Cashback handling
+                                    if (response.body()!!.cashback != null) {
+                                        if (response.body()!!.cashback.title != null) {
+                                            activity.isPromoVisible = true
+                                            activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.VISIBLE
+                                            activity.binding!!.includeFindDriver.llCashBackDriver.visibility = View.VISIBLE
+                                            activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = response.body()!!.cashback.title
+                                            activity.binding!!.includeFindDriver.txtDescriptionDriver.text = response.body()!!.cashback.subDesc
+
+                                            if (response.body()!!.cashback.cashbackeyList.size > 0) {
+                                                for (i in response.body()!!.cashback.cashbackeyList.indices) {
+                                                    if (response.body()!!.cashback.cashbackeyList[i].key == "Ride Left") {
+                                                        activity.binding!!.includeFindDriver.txtRideLeftDriver.text = response.body()!!.cashback.cashbackeyList[i].values
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.GONE
+                                            activity.binding!!.includeFindDriver.llCashBackDriver.visibility = View.GONE
+                                            activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = ""
+                                            activity.binding!!.includeFindDriver.txtDescriptionDriver.text = ""
+                                            activity.binding!!.includeFindDriver.txtRideLeftDriver.text = ""
+                                        }
+                                    } else {
+                                        activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.GONE
+                                        activity.binding!!.includeFindDriver.llCashBackDriver.visibility = View.GONE
+                                        activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = ""
+                                        activity.binding!!.includeFindDriver.txtDescriptionDriver.text = ""
+                                        activity.binding!!.includeFindDriver.txtRideLeftDriver.text = ""
+                                    }
+
+                                    // Region updates
+                                    if (response.body()!!.regions.size > 0) {
+                                        if (activity.regions!!.size > 0) {
+                                            for (i in activity.regions.indices) {
+                                                val regId = activity.regions[i]!!.regionId
+                                                val isOldSelected = activity.regions[i]!!.isSelected
+                                                for (j in response.body()!!.regions.indices) {
+                                                    val id = response.body()!!.regions[j].regionId
+                                                    val rideTimeVal = response.body()!!.regions[j].rideTime
+                                                    val resionCar = response.body()!!.regions[j].nearestDriverEta
+                                                    val maxppl = response.body()!!.regions[j].maxPeople
+                                                    val fare = response.body()!!.regions[j].fare
+                                                    val fare_min = response.body()!!.regions[j].minFare
+                                                    val fare_max = response.body()!!.regions[j].maxFare
+                                                    val promo_applied = response.body()!!.regions[j].promo_applied
+                                                    var promo_fare = 0.0
+                                                    if (response.body()!!.regions[j].after_promo_fare != null) {
+                                                        promo_fare = response.body()!!.regions[j].after_promo_fare
+                                                    }
+                                                    if (regId == id) {
+                                                        activity.regions[i]!!.isSelected = isOldSelected
+                                                        activity.regions[i]!!.rideTime = rideTimeVal
+                                                        activity.regions[i]!!.maxPeople = maxppl
+                                                        activity.regions[i]!!.fare = fare
+                                                        activity.regions[i]!!.minFare = fare_min
+                                                        activity.regions[i]!!.maxFare = fare_max
+                                                        activity.regions[i]!!.promo_applied = promo_applied
+                                                        activity.regions[i]!!.after_promo_fare = promo_fare
+                                                        if (resionCar == 0) {
+                                                            activity.regions[i]!!.isBusy = true
+                                                            activity.regions[i]!!.nearestDriverEta = resionCar
+                                                        } else {
+                                                            activity.regions[i]!!.isBusy = false
+                                                            activity.regions[i]!!.nearestDriverEta = resionCar
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            activity.refreshVehicleLists()
+                                        }
+                                        if (activity.Oldregions!!.size > 0) {
+                                            for (i in activity.Oldregions.indices) {
+                                                val regId = activity.Oldregions[i]!!.regionId
+                                                val isOldSelected = activity.Oldregions[i]!!.isSelected
+                                                for (j in response.body()!!.regions.indices) {
+                                                    val id = response.body()!!.regions[j].regionId
+                                                    val rideTimeVal = response.body()!!.regions[j].rideTime
+                                                    val resionCar = response.body()!!.regions[j].nearestDriverEta
+                                                    val maxppl = response.body()!!.regions[j].maxPeople
+                                                    val fare = response.body()!!.regions[j].fare
+                                                    val fare_min = response.body()!!.regions[j].minFare
+                                                    val fare_max = response.body()!!.regions[j].maxFare
+                                                    val promo_applied = response.body()!!.regions[j].promo_applied
+                                                    var promo_fare = 0.0
+                                                    if (response.body()!!.regions[j].after_promo_fare != null) {
+                                                        promo_fare = response.body()!!.regions[j].after_promo_fare
+                                                    }
+                                                    if (regId == id) {
+                                                        activity.Oldregions[i]!!.isSelected = isOldSelected
+                                                        activity.Oldregions[i]!!.rideTime = rideTimeVal
+                                                        activity.Oldregions[i]!!.maxPeople = maxppl
+                                                        activity.Oldregions[i]!!.fare = fare
+                                                        activity.Oldregions[i]!!.minFare = fare_min
+                                                        activity.Oldregions[i]!!.maxFare = fare_max
+                                                        activity.Oldregions[i]!!.promo_applied = promo_applied
+                                                        activity.Oldregions[i]!!.after_promo_fare = promo_fare
+                                                        if (resionCar == 0) {
+                                                            activity.Oldregions[i]!!.isBusy = true
+                                                            activity.Oldregions[i]!!.nearestDriverEta = resionCar
+                                                        } else {
+                                                            activity.Oldregions[i]!!.isBusy = false
+                                                            activity.Oldregions[i]!!.nearestDriverEta = resionCar
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if (activity.Secondregions!!.size > 0) {
+                                            for (i in activity.Secondregions.indices) {
+                                                val regId = activity.Secondregions[i]!!.regionId
+                                                val isOldSelected = activity.Secondregions[i]!!.isSelected
+                                                for (j in response.body()!!.regions.indices) {
+                                                    val id = response.body()!!.regions[j].regionId
+                                                    val rideTimeVal = response.body()!!.regions[j].rideTime
+                                                    val resionCar = response.body()!!.regions[j].nearestDriverEta
+                                                    val maxppl = response.body()!!.regions[j].maxPeople
+                                                    val fare = response.body()!!.regions[j].fare
+                                                    val fare_min = response.body()!!.regions[j].minFare
+                                                    val fare_max = response.body()!!.regions[j].maxFare
+                                                    val promo_applied = response.body()!!.regions[j].promo_applied
+                                                    var promo_fare = 0.0
+                                                    if (response.body()!!.regions[j].after_promo_fare != null) {
+                                                        promo_fare = response.body()!!.regions[j].after_promo_fare
+                                                    }
+                                                    if (regId == id) {
+                                                        activity.Secondregions[i]!!.isSelected = isOldSelected
+                                                        activity.Secondregions[i]!!.rideTime = rideTimeVal
+                                                        activity.Secondregions[i]!!.maxPeople = maxppl
+                                                        activity.Secondregions[i]!!.fare = fare
+                                                        activity.Secondregions[i]!!.minFare = fare_min
+                                                        activity.Secondregions[i]!!.maxFare = fare_max
+                                                        activity.Secondregions[i]!!.promo_applied = promo_applied
+                                                        activity.Secondregions[i]!!.after_promo_fare = promo_fare
+                                                        if (resionCar == 0) {
+                                                            activity.Secondregions[i]!!.isBusy = true
+                                                            activity.Secondregions[i]!!.nearestDriverEta = resionCar
+                                                        } else {
+                                                            activity.Secondregions[i]!!.isBusy = false
+                                                            activity.Secondregions[i]!!.nearestDriverEta = resionCar
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            activity.refreshVehicleLists()
+                                        }
+
+                                        // Initial population when Oldregions is empty
+                                        if (activity.Oldregions!!.size == 0) {
+                                            for (i in response.body()!!.regions.indices) {
+                                                activity.Oldregions.add(i, response.body()!!.regions[i])
+                                                activity.regions!!.add(i, response.body()!!.regions[i])
+                                            }
+                                            for (i in response.body()!!.regions.indices) {
+                                                if (i <= 1) {
+                                                    activity.Secondregions!!.add(i, response.body()!!.regions[i])
+                                                }
+                                            }
+
+                                            // Setup Compose vehicle lists (UI is Compose-based, not RecyclerView)
+                                            activity.setupVehicleComposeLists()
+                                            activity.refreshVehicleLists()
+                                        }
+                                    }
+
+                                    // Button management
+                                    activity.binding!!.includeFindDriver.btnConfirmRequestDisabled!!.visibility = View.GONE
+                                    if (activity.isScheduleON) {
+                                        activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.VISIBLE
+                                        activity.binding!!.includeFindDriver.buttonConfirmRequest!!.visibility = View.GONE
+                                    } else {
+                                        activity.binding!!.includeFindDriver.buttonConfirmRequest!!.visibility = View.VISIBLE
+                                        activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+                                    }
+
+                                    // Map updates
+                                    activity.changeTimeInMarkerRegion("1", ArrayList(response.body()!!.regions), 0)
+                                    val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
+                                    Log.i("mDriverListSize", "" + activity.mDriverList!!.size)
+
+                                    if (activity.mDriverList != null && activity.mDriverList!!.size == 0) {
+                                        activity.mDriverList = response.body()!!.drivers as ArrayList<Driver?>
+                                        for (i in activity.mDriverList!!.indices) {
+                                            activity.mDriverList!![i]!!.marker = MarkerHelper().addCarMarkerAndGet(
+                                                LatLng(
+                                                    response.body()!!.drivers[i].latitude,
+                                                    response.body()!!.drivers[i].longitude
+                                                ), activity.mMap
+                                            )
+                                            ZoomIcon.setIconAsPerZoomLevelCategory(
+                                                "4", activity.mContext, zoomLevel,
+                                                activity.mDriverList!![i], null, null
+                                            )
+                                        }
+                                    }
+                                } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    response.body()!!.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
+                                ) {
+                                    com.inride.client.Utils.Utils.logoutUser(activity.mContext, activity)
+                                    activity.cancelFindDriverETATime()
+                                } else if (response.body()!!.flag == 204 || response.body()!!.flag == 205 || response.body()!!.flag == 206) {
+                                    activity.isToLong = true
+                                    activity.binding!!.includeFindDriver.noRegionDriverInfoLayout!!.visibility = View.VISIBLE
+                                    activity.binding!!.includeMapIcon.imgCurrentLocation!!.visibility = View.GONE
+                                    activity.binding!!.includeFindDriver.tvNodriverTitle!!.text = response.body()!!.message
+                                    val sydney1 = LatLng(activity.sourceLatitude, activity.sourceLongitude)
+                                    val sydney2 = LatLng(activity.destinationLatitude, activity.destinationLongitude)
+                                    activity.showCurvedPolyline(sydney1, sydney2, 5.0)
+                                } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                    if (!activity.isDialodShow) {
+                                        activity.somethingWentWrongDialog()
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
+
+                    override fun onFailure(call: Call<RegionFareModel?>, t: Throwable) {
+                        activity.shimmerLayout!!.stopShimmer()
+                        activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+                        activity.shimmer_view_container_two!!.stopShimmer()
+                        activity.shimmerLayout!!.visibility = View.GONE
+                        activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+                        activity.shimmer_view_dialogFindDriverConfirm!!.visibility = View.GONE
+                        t.printStackTrace()
+                        if (!activity.isDialodShow) {
+                            activity.somethingWentWrongDialog()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callApiGetRegionFareFromSchedule() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                params["ride_distance"] = "0"
+                params["latitude"] = activity.sourceLatitude.toString() + ""
+                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["ride_time"] = "0"
+                params["requestType"] = "SEARCH"
+
+                if (activity.isScheduleON) {
+                    params["start_date"] = activity.scheduleDateTimeFormate
+                    params["promo_to_apply"] = "-1"
+                    params["promo_applied"] = "0"
+                } else {
+                    if (activity.appliedPromo != 0) {
+                        params["promo_to_apply"] = activity.appliedPromo.toString() + ""
+                        params["promo_applied"] = "1"
+                    } else {
+                        params["promo_to_apply"] = "-1"
+                        params["promo_applied"] = "0"
+                    }
+                }
+
+                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
+                params["longitude"] = activity.sourceLongitude.toString() + ""
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-callApiGetRegionFare", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.getRegionFare(params)
+                resultCall.enqueue(object : Callback<RegionFareModel?> {
+                    override fun onResponse(
+                        call: Call<RegionFareModel?>,
+                        response: Response<RegionFareModel?>
+                    ) {
+                        val gson = Gson()
+                        val selectedRegionData = gson.toJson(response.body())
+                        Log.i("FindADriver-Response", "" + selectedRegionData)
+
+                        if (activity.isFromDriver) {
+                            activity.regions!!.clear()
+                            activity.Oldregions!!.clear()
+                            activity.Secondregions!!.clear()
+                            activity.shimmerLayout!!.stopShimmer()
+                            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+                            activity.shimmer_view_container_two!!.stopShimmer()
+
+                            activity.shimmerLayout!!.visibility = View.GONE
+                            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+                            activity.shimmer_view_dialogFindDriverConfirm!!.visibility = View.GONE
+                            val gsons = Gson()
+                            val successResponses = gsons.toJson(response.body())
+                            Log.i("ResionFare", successResponses)
+
+                            try {
+                                if (response.body()!!.flag == 200) {
+                                    if (activity.mDriverList!!.size > 0) {
+                                        for (i in activity.mDriverList!!.indices) {
+                                            activity.mDriverList!!.get(i)!!.marker.remove()
+                                        }
+                                    }
+                                    activity.mDriverList!!.clear()
+
+                                    activity.binding!!.includeMapIcon.imgCurrentLocation!!.visibility = View.VISIBLE
+                                    activity.binding!!.includeMapIcon.googleLogo!!.visibility = View.VISIBLE
+                                    activity.rideTime = response.body()!!.customerrideTime.toString() + ""
+                                    activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
+                                    activity.mCurrency = response.body()!!.currency
+                                    activity.recyclerViewVehicle!!.visibility = View.GONE
+                                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                                    activity.binding!!.includeFindDriver.rrPaymentView!!.visibility = View.VISIBLE
+                                }
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
+
+                    override fun onFailure(call: Call<RegionFareModel?>, t: Throwable) {
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callGetDriverLookUpLoop() {
+        Log.w("IMRAN", "callGetRegionFareLoop")
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                params["ride_distance"] = activity.rideDistance
+                params["latitude"] = activity.sourceLatitude.toString() + ""
+                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
+                params["ride_time"] = activity.rideTime
+                params["requestType"] = "LOOP"
+                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
+                params["longitude"] = activity.sourceLongitude.toString() + ""
+
+                if (activity.isScheduleON) {
+                    params["start_date"] = activity.scheduleDateTimeFormate
+                    params["promo_to_apply"] = "-1"
+                    params["promo_applied"] = "0"
+                } else {
+                    if (activity.appliedPromo != 0) {
+                        params["promo_to_apply"] = activity.appliedPromo.toString() + ""
+                        params["promo_applied"] = "1"
+                    } else {
+                        params["promo_to_apply"] = "-1"
+                        params["promo_applied"] = "0"
+                    }
+                }
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-Prams-Aman", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.getDriverLookUp(params)
+                resultCall.enqueue(object : Callback<com.inride.client.responseModel.driverLook.DriverLookUpModel?> {
+                    override fun onResponse(
+                        call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
+                        response: Response<com.inride.client.responseModel.driverLook.DriverLookUpModel?>
+                    ) {
+                        val gson = Gson()
+                        val selectedRegionData = gson.toJson(response.body())
+                        Log.i("FindADriver-Response-Aman", "" + selectedRegionData)
+                        if (activity.isFromDriver) {
+                            try {
+                                if (response.body()!!.flag == 200) {
+                                    if (response.body()!!.data.activeRegions.size > 0) {
+                                        if (activity.regions!!.size > 0) {
+                                            for (i in activity.regions.indices) {
+                                                val regId = activity.regions.get(i)!!.regionId
+                                                val isOldSelected = activity.regions.get(i)!!.isSelected
+
+                                                for (j in response.body()!!.data.activeRegions.indices) {
+                                                    val id = response.body()!!.data.activeRegions.get(j).regionId
+                                                    val resionCar = response.body()!!.data.activeRegions.get(j).nearestDriverEta
+
+                                                    if (regId == id) {
+                                                        activity.regions!!.get(i)!!.isSelected = isOldSelected
+                                                        if (resionCar == 0) {
+                                                            activity.regions.get(i)!!.isBusy = true
+                                                            activity.regions!!.get(i)!!.nearestDriverEta = resionCar
+                                                        } else {
+                                                            activity.regions.get(i)!!.isBusy = false
+                                                            activity.regions!!.get(i)!!.nearestDriverEta = resionCar
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            activity.refreshVehicleLists()
+                                        }
+                                        if (activity.Oldregions!!.size > 0) {
+                                            for (i in activity.Oldregions.indices) {
+                                                val regId = activity.Oldregions.get(i)!!.regionId
+                                                val isOldSelected = activity.Oldregions!!.get(i)!!.isSelected
+                                                for (j in response.body()!!.data.activeRegions.indices) {
+                                                    val id = response.body()!!.data.activeRegions.get(j).regionId
+                                                    val resionCar = response.body()!!.data.activeRegions.get(j).nearestDriverEta
+
+                                                    if (regId == id) {
+                                                        activity.Oldregions!!.get(i)!!.isSelected = isOldSelected
+                                                        if (resionCar == 0) {
+                                                            activity.Oldregions.get(i)!!.isBusy = true
+                                                            activity.Oldregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                        } else {
+                                                            activity.Oldregions.get(i)!!.isBusy = false
+                                                            activity.Oldregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                        if (activity.Secondregions!!.size > 0) {
+                                            for (i in activity.Secondregions.indices) {
+                                                val regId = activity.Secondregions.get(i)!!.regionId
+                                                val isOldSelected = activity.Secondregions!!.get(i)!!.isSelected
+                                                for (j in response.body()!!.data.activeRegions.indices) {
+                                                    val id = response.body()!!.data.activeRegions.get(j).regionId
+                                                    val resionCar = response.body()!!.data.activeRegions.get(j).nearestDriverEta
+
+                                                    if (regId == id) {
+                                                        activity.Secondregions!!.get(i)!!.isSelected = isOldSelected
+                                                        if (resionCar == 0) {
+                                                            activity.Secondregions.get(i)!!.isBusy = true
+                                                            activity.Secondregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                        } else {
+                                                            activity.Secondregions.get(i)!!.isBusy = false
+                                                            activity.Secondregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                            activity.refreshVehicleLists()
+                                        }
+                                    } else {
+                                        if (activity.regions != null && activity.regions.size > 0) {
+                                            for (i in activity.regions.indices) {
+                                                activity.regions.get(i)!!.nearestDriverEta = 0
+                                                activity.regions.get(i)!!.isBusy = true
+                                            }
+                                            if (activity.vehiclesRegionAdapter != null) {
+                                                activity.refreshVehicleLists()
+                                                activity.refreshVehicleLists()
+                                            }
+                                        }
+                                    }
+                                    activity.binding!!.includeFindDriver.btnConfirmRequestDisabled!!.visibility = View.GONE
+                                    if (activity.isScheduleON) {
+                                        activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.VISIBLE
+                                        activity.binding!!.includeFindDriver.buttonConfirmRequest!!.visibility = View.GONE
+                                    } else {
+                                        activity.binding!!.includeFindDriver.buttonConfirmRequest!!.visibility = View.VISIBLE
+                                        activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+                                    }
+
+                                    if (activity.pathToDropLocationPolyline != null && activity.pathToDropLocationPolyline!!.isVisible) {
+                                        Log.e("pathToDropLocationPolyline", "1")
+                                    } else {
+                                        Log.e("pathToDropLocationPolyline", "4")
+                                    }
+
+                                    val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
+                                    if (activity.mDriverList != null && activity.mDriverList!!.size == 0) {
+                                        if (response.body()!!.data.drivers.size > 0) {
+                                            for (i in response.body()!!.data.drivers.indices) {
+                                                val mRegionDriver = Driver()
+                                                mRegionDriver.bearing = response.body()!!.data.drivers.get(i).bearing
+                                                mRegionDriver.driverId = response.body()!!.data.drivers.get(i).driverId
+                                                mRegionDriver.distance = response.body()!!.data.drivers.get(i).distance
+                                                mRegionDriver.region_id = response.body()!!.data.drivers.get(i).regionId
+                                                mRegionDriver.historyIcon = response.body()!!.data.drivers.get(i).historyIcon
+                                                mRegionDriver.latitude = response.body()!!.data.drivers.get(i).latitude
+                                                mRegionDriver.longitude = response.body()!!.data.drivers.get(i).longitude
+                                                mRegionDriver.vehicleType = response.body()!!.data.drivers.get(i).vehicleType
+                                                activity.mDriverList!!.add(mRegionDriver)
+                                            }
+                                        }
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
+                        }
+                    }
+
+                    override fun onFailure(
+                        call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
+                        t: Throwable
+                    ) {
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callCheckStatus() {
+        Log.w("callCheckStatusAPI", "callCheckStatus")
+
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["latitude"] = activity.currentLatitude.toString() + ""
+                params["longitude"] = activity.currentLongitude.toString() + ""
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.isInRide(params)
+                resultCall.enqueue(object : Callback<IsInRideModel?> {
+                    override fun onResponse(
+                        call: Call<IsInRideModel?>,
+                        response: Response<IsInRideModel?>
+                    ) {
+                        try {
+                            if (response.body()!!.flag == 200) {
+                                if (response.body()!!.data.isInRide) {
+                                    callApiLoginAccessToken()
+                                }
+                            } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                response.body()!!.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
+                            ) {
+                                Utils.logoutUser(activity.mContext, activity)
+                                activity.cancelFindDriverETATime()
+                            } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                if (!activity.isDialodShow) {
+                                    activity.somethingWentWrongDialog()
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<IsInRideModel?>, t: Throwable) {
+                        t.printStackTrace()
+                        if (!activity.isDialodShow) {
+                            activity.somethingWentWrongDialog()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callApiLoginAccessToken() {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val params = HashMap<String, String>()
+                val lat = Preferences.get(activity, Preferences.KEY_LATITUDE)
+                val longt = Preferences.get(activity, Preferences.KEY_LONGITUDE)
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["device_name"] = MyApplication.getInstance().deviceName()
+                params["os_version"] = MyApplication.getInstance().osVersion()
+                params["country"] = MyApplication.getInstance().country()
+                params["latitude"] = "" + lat
+                params["longitude"] = "" + longt
+                params["login_type"] = "0"
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("OTPparams", "" + JSONObject(params as Map<Any, Any>))
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val resultCall = apiInterface.getUserCurrentStatus(params)
+                resultCall.enqueue(object : Callback<RideStatusResponse?> {
+                    override fun onResponse(
+                        call: Call<RideStatusResponse?>,
+                        response: Response<RideStatusResponse?>
+                    ) {
+                        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.body()!!.flag) {
+                            val gson = Gson()
+                            gson.toJson(response.body())
+                            Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, "")
+                            if (response.body()!!.lastEngagementInfo != null &&
+                                (response.body()!!.flag == 132 || response.body()!!.flag == 105)
+                            ) {
+                                val lastEngagementInfo = response.body()!!.lastEngagementInfo.get(0)
+                                val mLastEngagmentData = gson.toJson(lastEngagementInfo)
+
+                                if (com.inride.client.Models.EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
+                                    com.inride.client.Models.EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
+                                    com.inride.client.Models.EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
+                                    com.inride.client.Models.EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
+                                ) {
+                                    activity.cancelFindDriverETATime()
+                                    Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
+                                    val i = Intent(activity.mContext, ArrvingDriverActivity::class.java)
+                                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    activity.startActivity(i)
+                                } else {
+                                    activity.cancelFindDriverETATime()
+                                    Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                                    Handler().postDelayed(Runnable {
+                                        val intent = Intent(activity.mContext, HomeActivityNew::class.java)
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                        activity.startActivity(intent)
+                                    }, 1000)
+                                }
+                            } else if (response.body() != null && response.body()!!.flag == 134) {
+                                activity.cancelFindDriverETATime()
+                                Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                                val lastRide = response.body()!!.lastRide
+                                val mLastRideData = gson.toJson(lastRide)
+                                Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
+
+                                ArrvingDriverActivity.cancelETATime()
+                                val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
+                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                activity.startActivity(intent)
+                            } else {
+                                activity.cancelFindDriverETATime()
+                                Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                                Handler().postDelayed(Runnable {
+                                    val intent = Intent(activity.mContext, HomeActivityNew::class.java)
+                                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    activity.startActivity(intent)
+                                }, 1000)
+                            }
+                        } else if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == (if (response.body() != null) response.body()!!.flag else null)) {
+                            val gson = Gson()
+                            if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).contains("get_current_user_status")) {
+                                val decryptedData = EncryptionUtils.decrypt(response.body()!!.encryptData)
+                                val mDataResponse = gson.fromJson<RideStatusResponse>(decryptedData, RideStatusResponse::class.java)
+                                Log.e("EVI===", decryptedData + "")
+                                activity.decryptedDataGetCurrentUserStatus(mDataResponse)
+                            }
+                        } else if (response.body() != null && response.body()!!.flag == 134) {
+                            activity.cancelFindDriverETATime()
+                            val gson = Gson()
+                            Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                            val lastRide = response.body()!!.lastRide
+                            val mLastRideData = gson.toJson(lastRide)
+                            Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
+                            ArrvingDriverActivity.cancelETATime()
+                            val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
+                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            activity.startActivity(intent)
+                        } else if (response.body()!!.flag == 101 || response.body()!!.flag == 401) {
+                            activity.cancelFindDriverETATime()
+                            Toast.makeText(activity.mContext, response.body()!!.error, Toast.LENGTH_SHORT).show()
+                            val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+                            intent.putExtra("no_anim", "yes")
+                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            activity.mContext.startActivity(intent)
+                        }
+                    }
+
+                    override fun onFailure(call: Call<RideStatusResponse?>, t: Throwable) {
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callSearchOpenPremises(
+        position: Int,
+        modify: ArrayList<ReverseApiPriority?>,
+        urlToCall: String?,
+        sourceType: String?
+    ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val resultCall = apiInterface.searchAutoCompleteOpenPremises(urlToCall)
+
+                resultCall.enqueue(object : Callback<JsonArray?> {
+                    override fun onResponse(
+                        call: Call<JsonArray?>,
+                        response: Response<JsonArray?>
+                    ) {
+                        try {
+                            val jsonArray = JSONArray(response.body().toString())
+                            val selfServerSearchList = ArrayList<SelfServerSearchModel?>()
+                            if (jsonArray.length() == 0) {
+                            } else {
+                                for (i in 0..<jsonArray.length()) {
+                                    val jsonObject = jsonArray.getJSONObject(i)
+                                    val selfServerSearchModel = SelfServerSearchModel()
+                                    selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"))
+                                    selfServerSearchModel.setLat(jsonObject.getString("lat"))
+                                    selfServerSearchModel.setLon(jsonObject.getString("lon"))
+                                    selfServerSearchList.add(selfServerSearchModel)
+                                }
+                            }
+                            val selfSearchAutocompleteAdapter = SelfSearchAutocompleteAdapter(
+                                activity.mContext,
+                                selfServerSearchList,
+                                sourceType
+                            )
+                            activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(selfSearchAutocompleteAdapter)
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                            callSearchAfterFail(position, modify, urlToCall, sourceType)
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonArray?>, t: Throwable) {
+                        Toast.makeText(
+                            activity.mContext,
+                            activity.getString(R.string.we_are_unable_to_process_your_request),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        callSearchAfterFail(position, modify, urlToCall, sourceType)
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+                callSearchAfterFail(position, modify, urlToCall, sourceType)
+            }
+        }
+    }
+
+    fun callSearchSelfServer(
+        position: Int,
+        modify: ArrayList<ReverseApiPriority?>,
+        urlToCall: String?,
+        sourceType: String?
+    ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val resultCall = apiInterface.searchAutoComplete(urlToCall)
+
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            val selfServerSearchList = ArrayList<SelfServerSearchModel?>()
+                            val mObj = JSONObject(response.body().toString())
+                            val jsonArray = mObj.getJSONArray("data")
+                            if (jsonArray.length() == 0) {
+                            } else {
+                                for (i in 0..<jsonArray.length()) {
+                                    val jsonObject = jsonArray.getJSONObject(i)
+                                    val selfServerSearchModel = SelfServerSearchModel()
+                                    selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"))
+                                    selfServerSearchModel.setLat(jsonObject.getString("lat"))
+                                    selfServerSearchModel.setLon(jsonObject.getString("lon"))
+                                    selfServerSearchList.add(selfServerSearchModel)
+                                }
+                            }
+                            val selfSearchAutocompleteAdapter = SelfSearchAutocompleteAdapter(
+                                activity.mContext,
+                                selfServerSearchList,
+                                sourceType
+                            )
+                            activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(selfSearchAutocompleteAdapter)
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                            callSearchAfterFail(position, modify, urlToCall, sourceType)
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        t.printStackTrace()
+                        Toast.makeText(
+                            activity.mContext,
+                            activity.getString(R.string.we_are_unable_to_process_your_request),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        callSearchAfterFail(position, modify, urlToCall, sourceType)
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+                callSearchAfterFail(position, modify, urlToCall, sourceType)
+            }
+        }
+    }
+
+    fun callSearchAfterFail(
+        linePosition: Int,
+        modify: ArrayList<ReverseApiPriority?>,
+        urlToCall: String?,
+        sourceType: String?
+    ) {
+        val updatePosition = linePosition + 1
+        if (updatePosition >= modify.size) {
+            println("Position is greater than the list size.")
+        } else {
+            val mapName = modify.get(updatePosition)!!.mapName
+            if (mapName.equals("ONPREMISES", ignoreCase = true)) {
+                Log.e("filterSearch", "ONPREMISES")
+                callSearchOpenPremises(updatePosition, modify, urlToCall, sourceType)
+            } else if (mapName.equals("GOOGLE", ignoreCase = true)) {
+                Log.e("filterSearch", "GoogleAPI")
+                callGoogleMapAutoComplete(linePosition, modify, urlToCall, sourceType)
+            } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
+                callSearchSelfServer(updatePosition, modify, urlToCall, sourceType)
+                Log.e("filterSearch", "SELFAPI")
+            }
+        }
+    }
+
+    fun callGoogleMapAutoComplete(
+        linePosition: Int,
+        modify: ArrayList<ReverseApiPriority?>,
+        urlToCall: String?,
+        sourceType: String?
+    ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getGoogleMapClient().create<ApiInterface>(ApiInterface::class.java)
+                val resultCall = apiInterface.searchAutoComplete(urlToCall)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            val mObj = JSONObject(response.body().toString())
+                            val g_son = GsonBuilder().create()
+                            val myJson = g_son.toJson(mObj.toString())
+                            Log.i("SearchResponse", "" + myJson)
+                            val placesAutocompleteResponse = GsonBuilder().create().fromJson<PlacesAutocompleteResponse>(
+                                mObj.toString(),
+                                PlacesAutocompleteResponse::class.java
+                            )
+
+                            val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
+                                activity.mContext,
+                                placesAutocompleteResponse.predictions as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>?,
+                                sourceType
+                            )
+                            activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(googleMapAutocompleteAdapter)
+                        } catch (e: Exception) {
+                            callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        t.printStackTrace()
+                        callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
+                    }
+                })
+            } catch (e: Exception) {
+                callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callApiEnterPromoCode(
+        bottomSheetDialog: BottomSheetDialog,
+        tvError: TextView,
+        progressBar: ProgressBar,
+        btnApplyCode: TextView,
+        mCode: String?
+    ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                progressBar.visibility = View.VISIBLE
+                btnApplyCode.visibility = View.GONE
+                tvError.visibility = View.GONE
+                val params = HashMap<String, String>()
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["code"] = mCode ?: ""
+                HomeUtil().putDefaultParams(params)
+                Log.i("OTPparams", "" + JSONObject(params as Map<Any, Any>))
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val resultCall = apiInterface.enterPromoCode(params)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        progressBar.visibility = View.GONE
+                        btnApplyCode.visibility = View.VISIBLE
+
+                        try {
+                            val jObj = JSONObject(response.body().toString())
+                            if (jObj.getInt("flag") == 200) {
+                                jObj.getString("message")
+                                val jsonObject = jObj.getJSONObject("data")
+                                activity.appliedPromo = jsonObject.getInt("applied_promo_id")
+                                activity.binding!!.includeFindDriver.tvEnterCode!!.text = activity.mContext.getString(R.string.coupon_applied_new)
+                                activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+                                tvError.setTextColor(activity.mContext.getColor(R.color.green))
+                                tvError.visibility = View.VISIBLE
+                                tvError.text = jObj.getString("message")
+                                bottomSheetDialog.dismiss()
+                                activity.showFireAnimation()
+                                callApiGetRegionFare()
+                            } else if (jObj.getInt("flag") == 103) {
+                                tvError.setTextColor(activity.mContext.getColor(R.color.red))
+                                tvError.visibility = View.VISIBLE
+                                tvError.text = jObj.getString("message")
+                            } else if (jObj.getInt("flag") == 101 || jObj.getInt("flag") == 401) {
+                                Toast.makeText(activity.mContext, "Session expired", Toast.LENGTH_SHORT).show()
+                                val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+                                intent.putExtra("no_anim", "yes")
+                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                activity.mContext.startActivity(intent)
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        progressBar.visibility = View.GONE
+                        btnApplyCode.visibility = View.VISIBLE
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    fun callApiStartBid(
+        mRegionObj: Region,
+        enteredAmount: Double?,
+        buttonConfirmRequest: TextView
+    ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
+                params["latitude"] = activity.sourceLatitude.toString() + ""
+                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
+
+                if (Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT).equals("", ignoreCase = true)) {
+                    params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
+                } else {
+                    params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) + ""
+                }
+
+                if (Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equals("", ignoreCase = true)) {
+                    params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                } else {
+                    params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + ""
+                }
+
+                if (activity.appliedPromo != 0) {
+                    params["promo_to_apply"] = activity.appliedPromo.toString() + ""
+                    params["promo_applied"] = "1"
+                } else {
+                    params["promo_to_apply"] = "-1"
+                    params["promo_applied"] = "0"
+                }
+                params["ride_time"] = "20"
+                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
+                params["longitude"] = activity.sourceLongitude.toString() + ""
+                params["region_id"] = mRegionObj.regionId.toString() + ""
+                params["customer_vat"] = mRegionObj.vehicleTax.toString() + ""
+                params["fare"] = enteredAmount.toString() + ""
+                params["customer_base_fare"] = mRegionObj.fare.toString() + ""
+                params["current_latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) + ""
+                params["current_longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE) + ""
+                params["payment_preference"] = Preferences.get(activity.mContext, Preferences.KEY_PAYMENT_PREFERENCE) + ""
+                if (mRegionObj.bidding_structure != null && mRegionObj.bidding_structure != "") {
+                    params["bidding_structure"] = mRegionObj.bidding_structure + ""
+                }
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.startBid(params)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            val jObj = JSONObject(response.body().toString())
+                            if (jObj.getInt("flag") == 200) {
+                                val mJSonObj = jObj.getJSONObject("data")
+                                val sessionId = mJSonObj.getInt("session_id")
+
+                                val i = Intent(activity.mContext, StartBidActivityNew::class.java)
+                                i.putExtra("isFromFindDriver", true)
+                                i.putExtra("sessionId", sessionId)
+                                i.putExtra("drop_location_address", Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + "")
+                                i.putExtra("ride_distance", mRegionObj.rideDistance.toString() + "")
+                                i.putExtra("latitude", activity.sourceLatitude)
+                                i.putExtra("op_drop_latitude", activity.destinationLatitude)
+                                i.putExtra("pickup_location_address", Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + "")
+                                i.putExtra("ride_time", mRegionObj.rideTime.toString() + "")
+                                i.putExtra("driver_eta_time", mRegionObj.nearestDriverEta.toString() + "")
+                                i.putExtra("op_drop_longitude", activity.destinationLongitude)
+                                i.putExtra("longitude", activity.sourceLongitude)
+                                i.putExtra("maxFare", (mRegionObj.maxFare.toDouble()))
+                                i.putExtra("minFare", (mRegionObj.minFare as Double))
+                                i.putExtra("enteredAmount", enteredAmount)
+                                i.putExtra("fare_interval", mRegionObj.fareInterval)
+                                i.putExtra("mainFare", mRegionObj.fare.toString() + "")
+                                i.putExtra("currency", activity.mCurrency)
+                                i.putExtra("region_id", mRegionObj.regionId)
+                                if (activity.appliedPromo != 0) {
+                                    i.putExtra("promo_to_apply", activity.appliedPromo.toString() + "")
+                                    i.putExtra("promo_applied", "1")
+                                } else {
+                                    i.putExtra("promo_to_apply", "-1")
+                                    i.putExtra("promo_applied", "0")
+                                }
+
+                                if (mRegionObj.bidding_structure != null && mRegionObj.bidding_structure != "") {
+                                    i.putExtra("bidding_structure", mRegionObj.bidding_structure)
+                                }
+
+                                activity.startActivity(i)
+                            } else if (jObj.getInt("flag") == 426) {
+                                buttonConfirmRequest.visibility = View.VISIBLE
+                                val `in` = Intent()
+                                `in`.putExtra("msg", jObj.getString("message") + "")
+                                activity.setResult(1001, `in`)
+                            } else if (jObj.getInt("flag") == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                jObj.getInt("flag") == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
+                            ) {
+                                Utils.logoutUser(activity.mContext, activity)
+                            } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                buttonConfirmRequest.visibility = View.VISIBLE
+                                if (!activity.isDialodShow) {
+                                    activity.somethingWentWrongDialog()
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        buttonConfirmRequest.visibility = View.VISIBLE
+                        Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
+                        t.printStackTrace()
+                        if (!activity.isDialodShow) {
+                            activity.somethingWentWrongDialog()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                buttonConfirmRequest.visibility = View.VISIBLE
+                e.printStackTrace()
+                if (!activity.isDialodShow) {
+                    activity.somethingWentWrongDialog()
+                }
+            }
+        }
+    }
+
+    fun callApiStartBidHourly(mRegionObj: Region, buttonConfirmRequest: TextView) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+
+                val params = HashMap<String, String>()
+                params["client_id"] = "EEBUOvQq7RRJBxJm"
+                params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+                params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                params["ride_distance"] = mRegionObj.rideDistance.toString() + ""
+                params["latitude"] = activity.sourceLatitude.toString() + ""
+                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
+                params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
+                params["promo_to_apply"] = "-1"
+                params["promo_applied"] = "0"
+
+                params["ride_time"] = "20"
+                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
+                params["longitude"] = activity.sourceLongitude.toString() + ""
+                params["region_id"] = mRegionObj.regionId.toString() + ""
+                params["customer_vat"] = mRegionObj.vehicleTax.toString() + ""
+                params["customer_base_fare"] = mRegionObj.fare.toString() + ""
+                params["current_latitude"] = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) + ""
+                params["current_longitude"] = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE) + ""
+                params["payment_preference"] = Preferences.get(activity.mContext, Preferences.KEY_PAYMENT_PREFERENCE) + ""
+                if (mRegionObj.bidding_structure != null && mRegionObj.bidding_structure != "") {
+                    params["bidding_structure"] = mRegionObj.bidding_structure + ""
+                }
+
+                params["fare"] = mRegionObj.slot_fare + ""
+                params["slot_matched"] = mRegionObj.selected_slot_matched.toString() + ""
+                params["slot_hour"] = mRegionObj.slot_hour + ""
+
+                if (Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT).equals("", ignoreCase = true)) {
+                    params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + ""
+                } else {
+                    params["short_picup_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME_SHORT) + ""
+                }
+
+                if (Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT).equals("", ignoreCase = true)) {
+                    params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
+                } else {
+                    params["short_drop_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME_SHORT) + ""
+                }
+
+                HomeUtil().putDefaultParams(params)
+                Log.i("FindADriver-Prams", "" + JSONObject(params as Map<Any, Any>))
+
+                val resultCall = apiInterface.startBid(params)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            val jObj = JSONObject(response.body().toString())
+                            if (jObj.getInt("flag") == 200) {
+                                val mJSonObj = jObj.getJSONObject("data")
+                                val sessionId = mJSonObj.getInt("session_id")
+
+                                val i = Intent(activity.mContext, StartBidActivityNew::class.java)
+                                i.putExtra("isFromFindDriver", true)
+                                i.putExtra("sessionId", sessionId)
+                                i.putExtra("drop_location_address", Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + "")
+                                i.putExtra("ride_distance", mRegionObj.rideDistance.toString() + "")
+                                i.putExtra("latitude", activity.sourceLatitude)
+                                i.putExtra("op_drop_latitude", activity.destinationLatitude)
+                                i.putExtra("pickup_location_address", Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) + "")
+                                i.putExtra("ride_time", mRegionObj.rideTime.toString() + "")
+                                i.putExtra("driver_eta_time", mRegionObj.nearestDriverEta.toString() + "")
+                                i.putExtra("op_drop_longitude", activity.destinationLongitude)
+                                i.putExtra("longitude", activity.sourceLongitude)
+                                i.putExtra("maxFare", (mRegionObj.maxFare.toDouble()))
+                                i.putExtra("minFare", (mRegionObj.minFare as Double))
+                                i.putExtra("enteredAmount", mRegionObj.slot_fare.toDouble())
+                                i.putExtra("slot_matched", mRegionObj.selected_slot_matched)
+                                i.putExtra("slot_hour", mRegionObj.slot_hour)
+
+                                i.putExtra("fare_interval", mRegionObj.fareInterval)
+                                i.putExtra("mainFare", mRegionObj.fare.toString() + "")
+                                i.putExtra("currency", activity.mCurrency)
+                                i.putExtra("region_id", mRegionObj.regionId)
+                                i.putExtra("promo_to_apply", "-1")
+                                i.putExtra("promo_applied", "0")
+
+                                if (mRegionObj.bidding_structure != null && mRegionObj.bidding_structure != "") {
+                                    i.putExtra("bidding_structure", mRegionObj.bidding_structure)
+                                }
+
+                                activity.startActivity(i)
+                            } else if (jObj.getInt("flag") == 426) {
+                                buttonConfirmRequest.visibility = View.VISIBLE
+                                val `in` = Intent()
+                                `in`.putExtra("msg", jObj.getString("message") + "")
+                                activity.setResult(1001, `in`)
+                            } else if (jObj.getInt("flag") == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                jObj.getInt("flag") == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
+                            ) {
+                                Utils.logoutUser(activity.mContext, activity)
+                            } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
+                                buttonConfirmRequest.visibility = View.VISIBLE
+                                if (!activity.isDialodShow) {
+                                    activity.somethingWentWrongDialog()
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        buttonConfirmRequest.visibility = View.VISIBLE
+                        Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
+                        t.printStackTrace()
+                        if (!activity.isDialodShow) {
+                            activity.somethingWentWrongDialog()
+                        }
+                    }
+                })
+            } catch (e: Exception) {
+                buttonConfirmRequest.visibility = View.VISIBLE
+                e.printStackTrace()
+                if (!activity.isDialodShow) {
+                    activity.somethingWentWrongDialog()
+                }
+            }
+        }
+    }
+
+    fun fetchWalletBalance() {
+        if (MyApplication.getInstance().isOnline()) {
+            val apiInterface =
+                ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+            val access_token = Preferences.get(
+                activity.mContext,
+                Preferences.ACCESS_TOKEN
+            )
+            val params = HashMap<String?, String?>()
+            params["access_token"] = access_token
+            params["latitude"] = Preferences.get(
+                activity.mContext,
+                Preferences.KEY_LATITUDE
+            )
+            params["longitude"] = Preferences.get(
+                activity.mContext,
+                Preferences.KEY_LONGITUDE
+            )
+            HomeUtil().putDefaultParams(params)
+            val resultCall = apiInterface.fetchWalletBalance(params)
+            resultCall.enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(
+                    call: Call<JsonObject?>,
+                    response: Response<JsonObject?>
+                ) {
+                    try {
+                        val jObj = JSONObject(response.body().toString())
+                        if (jObj != null) {
+                            val flag =
+                                jObj.optInt("flag", ApiResponseFlags.SUCCESS_FLAG.getOrdinal())
+
+                            if (flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+                                val jObjData = jObj.getJSONObject("data")
+                                val walletBalance =
+                                    jObjData.getDouble("wallet_balace")
+                                val walletBalanceFloat = walletBalance.toFloat()
+                                Preferences.saveFloat(
+                                    activity.mContext,
+                                    Preferences.WALLET_BALANCE,
+                                    walletBalanceFloat
+                                )
+                            }
+                        }
+                    } catch (exception: Exception) {
+                        exception.printStackTrace()
+                    }
+                }
+
+                override fun onFailure(
+                    call: Call<JsonObject?>,
+                    t: Throwable
+                ) {
+                }
+            })
+        }
+    }
+
+
+    fun ConvertInUtc(dateTime: String): String {
+        val inputDateString = dateTime
+        // Define input and output date formats
+        val inputDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val outputDateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ENGLISH)
+        outputDateFormat.timeZone = TimeZone.getTimeZone("UTC") // Set output timezone to UTC
+
+        try {
+            // Parse input string to Date
+            val date = inputDateFormat.parse(inputDateString)
+
+            // Format date to output format
+            val outputDateString = outputDateFormat.format(date)
+            return outputDateString
+        } catch (e: ParseException) {
+            e.printStackTrace()
+        }
+        return ""
+    }
+
+
+}

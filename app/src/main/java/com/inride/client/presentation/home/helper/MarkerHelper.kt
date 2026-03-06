@@ -1,5 +1,7 @@
 package com.inride.client.presentation.home.helper
 
+import android.animation.Animator
+import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -13,8 +15,17 @@ import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
+import com.inride.client.Models.driveNearby.MapUtils.getCarBitmap
+import com.inride.client.Models.regionfare.Driver
+import com.inride.client.Models.regionfare.Region
 import com.inride.client.R
+import com.inride.client.adapters.VehiclesRegionAdapter
 import com.inride.client.common.Preferences
+import com.inride.client.common.ZoomIcon
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import kotlin.jvm.internal.Intrinsics
 
 class MarkerHelper {
 
@@ -89,5 +100,289 @@ class MarkerHelper {
 //
 //        return mMap!!.addMarker(poolMarkerOptionStart)
 //    }
+
+      fun addCarMarkerAndGet(latLng: LatLng, mMap: GoogleMap?): Marker? {
+        val var10000 = BitmapDescriptorFactory.fromBitmap(getCarBitmap(this as Context))
+        Intrinsics.checkNotNullExpressionValue(
+            var10000,
+            "BitmapDescriptorFactory.…Utils.getCarBitmap(this))"
+        )
+        val bitmapDescriptor = var10000
+        val var3 = mMap
+        if (var3 == null) {
+            Intrinsics.throwUninitializedPropertyAccessException("googleMap")
+        }
+
+        return var3!!.addMarker(
+            (MarkerOptions()).position(latLng).flat(true).icon(bitmapDescriptor)
+        )
+    }
+
+    private fun showMarker(v: View, duration: Int) {
+        v.animate().alpha(1f).duration = duration.toLong()
+    }
+
+
+    fun updateDriverMarker(
+        mMap: GoogleMap?,
+        vehiclesRegionAdapter: VehiclesRegionAdapter?,
+        mDriverList: ArrayList<Driver?>?,
+        mContext: Context,
+        pastLatLngRide: LatLng?,
+        newLatLngRide: LatLng?,
+        tvLogs: TextView?
+    ) {
+
+        val zoomLevel = mMap!!.cameraPosition.zoom.toInt()
+        if (vehiclesRegionAdapter != null) {
+            val selectedRegion = vehiclesRegionAdapter.selectedRegion
+
+            if (mDriverList!!.isNotEmpty() && selectedRegion?.regionName != null) {
+                for (i in mDriverList.indices) {
+                    if (selectedRegion != null && selectedRegion.vehicleType == mDriverList.get(
+                            i
+                        )!!.vehicleType
+                    ) {
+                        mDriverList.get(i)!!.marker =MarkerHelper(). addCarMarkerAndGet(
+                            LatLng(
+                                mDriverList.get(i)!!.latitude,
+                                mDriverList[i]!!.longitude
+                            ),mMap
+                        )
+
+                        ZoomIcon.setIconAsPerZoomLevelCategory(
+                            "6",
+                            mContext,
+                            zoomLevel,
+                            mDriverList[i],
+                            pastLatLngRide,
+                            newLatLngRide
+                        )
+                        // Fade In Fade Out Car Marker
+                        ObjectAnimator.ofFloat(mDriverList[i]!!.marker, "alpha", 0f, 1f)
+                            .setDuration(500).start()
+                    } else {
+                        // Fade Out Car Marker
+                        val animator: Animator = ObjectAnimator.ofFloat(
+                            mDriverList[i]!!.marker,
+                            "alpha",
+                            1f,
+                            0f
+                        )
+                        val finalI = i
+                        animator.addListener(object : Animator.AnimatorListener {
+                            override fun onAnimationEnd(animator: Animator) {
+                                if (mDriverList.get(finalI)!!.marker != null) {
+                                    mDriverList.get(finalI)!!.marker.remove()
+                                }
+                            }
+
+                            override fun onAnimationStart(animator: Animator) {
+                            }
+
+                            override fun onAnimationCancel(animator: Animator) {
+                            }
+
+                            override fun onAnimationRepeat(animator: Animator) {
+                            }
+                        })
+                        animator.setDuration(500).start()
+
+                        //ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 0f, 1f).setDuration(500).start();
+                    }
+                }
+            } else {
+                for (i in mDriverList.indices) {
+                    mDriverList[i]!!.marker = MarkerHelper().addCarMarkerAndGet(
+                        LatLng(
+                            mDriverList[i]!!.latitude,
+                            mDriverList[i]!!.longitude
+                        ),mMap
+                    )
+
+
+                    ZoomIcon.setIconAsPerZoomLevelCategory(
+                        "7",
+                        mContext,
+                        zoomLevel,
+                        mDriverList[i],
+                        null,
+                        null
+                    )
+                    val pastLatLng = LatLng(
+                        mDriverList[i]!!.latitude,
+                        mDriverList[i]!!.longitude
+                    )
+
+                    mDriverList[i]!!.marker =MarkerHelper(). addCarMarkerAndGet(pastLatLng,mMap)
+
+                    for (j in mDriverList.indices) {
+                        if (mDriverList.get(i)!!.driverId === mDriverList!![j]!!
+                                .driverId
+                        ) {
+                            //Log.e("CarMoveee","chall");
+                            val newLatLng = LatLng(
+                                mDriverList[j]!!.latitude,
+                                mDriverList[j]!!.longitude
+                            )
+
+                            AnnimationHelper().updateBusLocation(
+                                "2",
+                                pastLatLng,
+                                newLatLng,
+                                mDriverList[i]!!.marker,tvLogs
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fun changeTimeInMarkerRegion(
+        type: String,
+        regions: MutableList<Region?>?,
+        pos: Int,
+        sourceLatitude: Double,
+        sourceLongitude: Double,
+        destinationLatitude: Double,
+        destinationLongitude: Double,
+        isScheduleON: Boolean,
+        mMap: GoogleMap?,
+        mContext: Context,
+        markersCustomers: ArrayList<Marker>,
+        layoutInflater: LayoutInflater
+    ) {
+         val currentLocationz = LatLng(sourceLatitude, sourceLongitude)
+        val destLoc = LatLng(destinationLatitude, destinationLongitude)
+        var timeToReachCustomer = 0
+        var timeToReachDestination = 0
+        if (regions != null && regions.size > 0) {
+            for (i in regions.indices) {
+                if (i == pos) {
+                    timeToReachCustomer = regions.get(i)!!.nearestDriverEta
+                    timeToReachDestination = regions.get(i)!!.rideTime
+                    break
+                }
+            }
+            clearCustomerMarkers(markersCustomers)
+            if (!isScheduleON) {
+                if (regions.get(pos)!!.busy) {
+                    MarkerHelper().addCustomerMarker(
+                        "1",
+                        AddCustomerHelper().addCustomerPointNoneA(
+                            mMap!!,
+                            currentLocationz,
+                            mContext
+                        ),
+                        markersCustomers
+                    )
+                    MarkerHelper().addCustomerMarker(
+                        "2",
+                        AddCustomerHelper().addCustomerPointNoneB(mMap!!, destLoc, mContext),
+                        markersCustomers
+                    )
+                } else {
+                    MarkerHelper().addCustomerMarker(
+                        "3",
+                        AddCustomerHelper().addCustomerPointA(
+                            mMap!!,
+                            currentLocationz,
+                            "" + timeToReachCustomer,
+                            layoutInflater
+                        ), markersCustomers
+                    )
+
+                    val currentTimeNow = Calendar.getInstance()
+                    println("Current time now : " + currentTimeNow.getTime())
+                    currentTimeNow.add(
+                        Calendar.MINUTE,
+                        (timeToReachCustomer + timeToReachDestination)
+                    )
+                    val tenMinsFromNow = currentTimeNow.getTime()
+                    val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
+                    val currentDateandTime = sdf.format(tenMinsFromNow)
+                    MarkerHelper().addCustomerMarker(
+                        "4",
+                        AddCustomerHelper().addCustomerPointB(
+                            mContext,
+                            mMap!!,
+                            destLoc,
+                            currentDateandTime,
+                            layoutInflater
+                        ),
+                        markersCustomers
+                    )
+                }
+            } else {
+                // new Marker aman
+                MarkerHelper().addCustomerMarker(
+                    "5",
+                    AddCustomerHelper().addCustomerSchedulePointA(
+                        mMap!!, currentLocationz, "" + timeToReachCustomer,
+                        layoutInflater = TODO()
+                    ), markersCustomers
+                )
+                val currentTimeNow = Calendar.getInstance()
+                println("Current time now : " + currentTimeNow.getTime())
+                currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer + timeToReachDestination))
+                val tenMinsFromNow = currentTimeNow.getTime()
+                val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
+                val currentDateandTime = sdf.format(tenMinsFromNow)
+                MarkerHelper().addCustomerMarker(
+                    "6",
+                    AddCustomerHelper().addCustomerPointB(
+                        mContext,
+                        mMap!!,
+                        destLoc,
+                        currentDateandTime,
+                        layoutInflater
+                    ),
+                    markersCustomers
+                )
+            }
+
+            //setMarkerBounce(markersCustomers.get(0));
+        } else {
+            MarkerHelper().addCustomerMarker(
+                "7",
+                AddCustomerHelper().addCustomerPointA(
+                    mMap!!,
+                    currentLocationz,
+                    "NA",
+                    layoutInflater
+                ),
+                markersCustomers
+            )
+            MarkerHelper().addCustomerMarker(
+                "8",
+                AddCustomerHelper().addCustomerPointB(
+                    mContext,
+                    mMap,
+                    destLoc,
+                    "NA",
+                    layoutInflater
+                ),
+                markersCustomers
+            )
+        }
+    }
+
+
+
+    fun changeMarkerRegion(regions: MutableList<Region?>, pos: Int) {
+//        LatLng(sourceLatitude, sourceLongitude)
+//        LatLng(destinationLatitude, destinationLongitude)
+//        var timeToReachCustomer = 0
+//        var timeToReachDestination = 0
+//        for (i in regions.indices) {
+//            if (i == pos) {
+//                timeToReachCustomer = regions.get(i)!!.nearestDriverEta
+//                timeToReachDestination = regions.get(i)!!.rideTime
+//                break
+//            }
+//        }
+//        clearCustomerMarkers()
+    }
 
 }

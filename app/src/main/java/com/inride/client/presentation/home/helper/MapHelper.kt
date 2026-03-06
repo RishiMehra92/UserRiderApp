@@ -1,0 +1,1216 @@
+package com.inride.client.presentation.home.helper
+
+import android.Manifest.permission
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.location.Criteria
+import android.location.Location
+import android.location.LocationManager
+import android.os.Handler
+import android.os.SystemClock
+import android.provider.Settings
+import android.util.Log
+import android.util.TypedValue
+import android.view.View
+import android.view.animation.BounceInterpolator
+import android.view.animation.Interpolator
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.Dash
+import com.google.android.gms.maps.model.Gap
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.android.gms.maps.model.Marker
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PatternItem
+import com.google.android.gms.maps.model.PolylineOptions
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.reflect.TypeToken
+import com.google.maps.android.SphericalUtil
+import com.inride.client.Models.regionfare.Region
+import com.inride.client.Models.verifyOTP.MapPriority
+import com.inride.client.Utils.MyApplication
+import com.inride.client.R
+import com.inride.client.common.Utils
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import com.inride.client.Utils.ASSL
+import com.inride.client.common.MapStateListener
+import com.inride.client.common.Preferences
+import com.inride.client.common.ZoomIcon
+import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.presentation.home.HomeActivityNew
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.util.Arrays
+import java.util.Locale
+import kotlin.math.max
+import kotlin.math.min
+
+class MapHelper(val activity: HomeActivityNew) {
+
+    fun setupGoogleMap(durationMS: Int) {
+        var bottom = 30
+        val top = (activity.screenHeight / 100.0f).toInt() * 11
+        if (activity.binding!!.includeFindDriver.relPromoCodeView.visibility == View.VISIBLE) {
+            bottom = (activity.screenHeight / 100.0f).toInt() * 52
+         } else {
+            bottom = (activity.screenHeight / 100.0f).toInt() * 40
+            Log.e("sdfdssdfds2", bottom.toString() + "")
+        }
+
+        val sourceLocation = LatLng(activity.sourceLatitude, activity.sourceLongitude)
+        val destinationLocation = LatLng(activity.destinationLatitude, activity.destinationLongitude)
+
+        val builder = LatLngBounds.Builder()
+        builder.include(sourceLocation).include(destinationLocation)
+
+        val padding = (activity.screenHeight / 100.0f).toInt() * 11
+        if (activity.mMap != null) {
+            activity.mMap!!.setPadding(60, top, 60, bottom)
+            activity.mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngBounds(builder.build(), padding),
+                durationMS,
+                null
+            )
+        }
+    }
+
+    fun setupCurrentLocationButton() {
+        if (activity.binding!!.includeHomeInitial.whereToLayout!!.visibility == View.VISIBLE) {
+            val paramsGoogleImage = activity.binding!!.includeMapIcon.googleLogo.layoutParams as RelativeLayout.LayoutParams
+            val updatedBottomMarginGoogle = activity.bottomGoogleLogo
+
+            paramsGoogleImage.setMargins(
+                paramsGoogleImage.leftMargin,
+                paramsGoogleImage.topMargin,
+                paramsGoogleImage.rightMargin,
+                updatedBottomMarginGoogle
+            )
+
+            activity.binding!!.includeMapIcon.googleLogo.layoutParams = paramsGoogleImage
+
+            val params =
+                activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams as RelativeLayout.LayoutParams
+
+            params.bottomMargin = activity.bottomCurrentLocation
+            activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
+        } else {
+            var marginPect = 5
+            if (activity.binding!!.includeFindDriver.relPromoCodeView.visibility == View.VISIBLE) {
+                marginPect = (activity.screenHeight / 100.0f).toInt() * 60
+                Log.e("relPromoCodeView1", marginPect.toString() + "")
+            } else {
+                marginPect = (activity.screenHeight / 100.0f).toInt() * 55
+                Log.e("relPromoCodeView2", marginPect.toString() + "")
+            }
+
+            val paramsGoogleImage = activity.binding!!.includeMapIcon.googleLogo.layoutParams as RelativeLayout.LayoutParams
+            val updatedBottomMarginGoogle = marginPect
+
+            paramsGoogleImage.setMargins(
+                paramsGoogleImage.leftMargin,
+                paramsGoogleImage.topMargin,
+                paramsGoogleImage.rightMargin,
+                updatedBottomMarginGoogle
+            )
+
+            activity.binding!!.includeMapIcon.googleLogo.layoutParams = paramsGoogleImage
+            val params =
+                activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams as RelativeLayout.LayoutParams
+
+            params.bottomMargin = marginPect
+            activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
+        }
+    }
+
+    fun filterPolylineData() {
+        val gson = Gson()
+        val mapSequenceData = Preferences.get(activity.mContext, Preferences.KEY_MAP_SEQUANCE)
+        if (!mapSequenceData.equals("", ignoreCase = true)) {
+            val mapPriorityListType = object : TypeToken<ArrayList<MapPriority?>?>() {
+            }.type
+            val mapPolylineList =
+                gson.fromJson<ArrayList<MapPriority?>>(mapSequenceData, mapPriorityListType)
+            val modify =
+                gson.fromJson<ArrayList<MapPriority?>>(mapSequenceData, mapPriorityListType)
+            for (i in mapPolylineList.indices) {
+                val priorityOrder = mapPolylineList.get(i)!!.priorityOrder
+                modify.set(priorityOrder - 1, mapPolylineList.get(i))
+            }
+            val linePosition = 0
+
+            if (modify.size > 0) {
+                val mapName = mapPolylineList.get(0)!!.mapName
+                if (mapName.equals("GOOGLE", ignoreCase = true)) {
+                    val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
+                    val urlTopass = com.inride.client.Utils.Utils.makeURL(
+                        google_key,
+                        activity.sourceLatitude,
+                        activity.sourceLongitude,
+                        activity.destinationLatitude,
+                        activity.destinationLongitude
+                    )
+                    callGoogleDirection(urlTopass, linePosition, modify)
+                    Log.e("GoogleAPIURL", "-" + urlTopass)
+                } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
+                    callApiOpenStreetPolyline(linePosition, modify)
+                } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
+                    val selfServerUrl = mapPolylineList.get(0)!!.info.url
+                    val urlTopass = com.inride.client.Utils.Utils.makeURLForSelf(
+                        selfServerUrl,
+                        activity.sourceLatitude,
+                        activity.sourceLongitude,
+                        activity.destinationLatitude,
+                        activity.destinationLongitude
+                    )
+                    callSelfDirection(urlTopass, linePosition, modify)
+                    Log.e("SelfAPIURL", "-" + urlTopass)
+                }
+            }
+        }
+    }
+
+    fun callPolylineAterFail(linePosition: Int, modify: ArrayList<MapPriority?>) {
+        val updatePosition = linePosition + 1
+        if (updatePosition >= modify.size) {
+            println("Position is greater than the list size.")
+        } else {
+            val mapName = modify.get(updatePosition)!!.mapName
+            if (mapName.equals("GOOGLE", ignoreCase = true)) {
+                val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
+                val urlTopass = com.inride.client.Utils.Utils.makeURL(
+                    google_key,
+                    activity.sourceLatitude,
+                    activity.sourceLongitude,
+                    activity.destinationLatitude,
+                    activity.destinationLongitude
+                )
+                callGoogleDirection(urlTopass, updatePosition, modify)
+                Log.e("GoogleAPIURL", "-" + urlTopass)
+            } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
+                callApiOpenStreetPolyline(updatePosition, modify)
+            } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
+                val selfServerUrl = modify.get(updatePosition)!!.info.url
+                val urlTopass = com.inride.client.Utils.Utils.makeURLForSelf(
+                    selfServerUrl,
+                    activity.sourceLatitude,
+                    activity.sourceLongitude,
+                    activity.destinationLatitude,
+                    activity.destinationLongitude
+                )
+                callSelfDirection(urlTopass, updatePosition, modify)
+                Log.e("SelfAPIURL", "-" + urlTopass)
+            }
+        }
+    }
+
+    fun openPlacePicker() {
+        activity.showLocation(false)
+        activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+        activity.menuImgView!!.visibility = View.GONE
+        activity.binding!!.txtMainHeading!!.visibility = View.GONE
+        activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility = View.VISIBLE
+
+        if (Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) != "") {
+            activity.currentLatitude = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDouble()
+            activity.currentLongitude = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDouble()
+        }
+        val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
+        if (activity.currentEditFocus) {
+            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16f))
+            activity.mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f),
+                800,
+                null
+            )
+            activity.binding!!.includePlacePicker.markerImage!!.setImageDrawable(activity.getResources().getDrawable(R.drawable.ic_setmap_source))
+            activity.binding!!.includePlacePicker.btnConfirmDestinationOnSetOnMap!!.text = activity.getString(R.string.confirm_location)
+            activity.binding!!.includePlacePicker.btnConfirmNoRegionOnSetOnMap!!.text = activity.getString(R.string.confirm_location)
+        } else {
+            activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 18f))
+            activity.mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(currentLocation, 15.0f),
+                800,
+                null
+            )
+
+            activity.binding!!.includePlacePicker.markerImage!!.setImageDrawable(activity.getResources().getDrawable(R.drawable.ic_setmap_destination))
+            activity.binding!!.includePlacePicker.btnConfirmDestinationOnSetOnMap!!.text = activity.getString(R.string.confirm_destination)
+            activity.binding!!.includePlacePicker.btnConfirmNoRegionOnSetOnMap!!.text = activity.getString(R.string.confirm_destination)
+        }
+    }
+
+    fun setOnMapSourceClick() {
+        Log.e("MapPadding", "4")
+        activity.mMap!!.setPadding(0, 0, 0, 0)
+
+        if (activity.pathToDropLocationPolyline != null) {
+            activity.pathToDropLocationPolyline!!.remove()
+        }
+        MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
+        activity.isFromMarkerClick = false
+        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+        activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
+        activity.binding!!.rrBlurToolbar!!.visibility = View.GONE
+        activity.manageState = ApiResponseFlags.OPEN_PLACE_SOURCE
+
+        Utils.hideKeyboard(activity)
+        activity.currentEditFocus = true
+        openPlacePicker()
+    }
+
+    fun setOnMapDestinationClick() {
+        Log.e("MapPadding", "5")
+        activity.mMap!!.setPadding(0, 0, 0, 0)
+
+        if (activity.pathToDropLocationPolyline != null) {
+            activity.pathToDropLocationPolyline!!.remove()
+        }
+        MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
+        activity.isFromMarkerClick = false
+        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+        activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
+        activity.binding!!.rrBlurToolbar!!.visibility = View.GONE
+        activity.manageState = ApiResponseFlags.OPEN_PLACE_DEST
+        Utils.hideKeyboard(activity)
+        activity.currentEditFocus = false
+        openPlacePicker()
+    }
+
+    fun setMarkerBounce(marker: Marker) {
+        val handler = Handler()
+        val startTime = SystemClock.uptimeMillis()
+        val duration: Long = 2000
+        val interpolator: Interpolator = BounceInterpolator()
+        handler.post(object : Runnable {
+            override fun run() {
+                val elapsed = SystemClock.uptimeMillis() - startTime
+                val t = max(1 - interpolator.getInterpolation(elapsed.toFloat() / duration), 0f)
+                marker.setAnchor(0.5f, 1.0f + t)
+
+                if (t > 0.0) {
+                    handler.postDelayed(this, 16)
+                } else {
+                    setMarkerBounce(marker)
+                }
+            }
+        })
+    }
+
+    fun showCurvedPolyline(p1: LatLng, p2: LatLng, k: Double) {
+        val d = SphericalUtil.computeDistanceBetween(p1, p2)
+        val h = SphericalUtil.computeHeading(p1, p2)
+
+        val p = SphericalUtil.computeOffset(p1, d * 0.5, h)
+
+        val x = (1 - k * k) * d * 0.5 / (2 * k)
+        val r = (1 + k * k) * d * 0.5 / (2 * k)
+
+        val c = SphericalUtil.computeOffset(p, x, h + 90.0)
+
+        val options = PolylineOptions()
+        val pattern = Arrays.asList<PatternItem?>(Dash(1f), Gap(0f))
+
+        val h1 = SphericalUtil.computeHeading(c, p1)
+        val h2 = SphericalUtil.computeHeading(c, p2)
+
+        val numpoints = 100
+        val step = (h2 - h1) / numpoints
+
+        for (i in 0..<numpoints) {
+            val pi = SphericalUtil.computeOffset(c, r, h1 + i * step)
+            options.add(pi)
+        }
+        activity.mMap!!.clear()
+        AddCustomerHelper().addCustomerPointNoneA(activity.mMap!!, p1, activity.mContext)
+        AddCustomerHelper().addCustomerPointNoneB(activity.mMap!!, p2, activity.mContext)
+        val builder = LatLngBounds.Builder()
+        builder.include(p1).include(p2)
+        val bottom = 650
+        Log.e("MapPadding", "8")
+        activity.mMap!!.setPadding(150, 150, 150, bottom)
+
+        Log.e("Google-Animater", "11")
+        activity.mMap!!.animateCamera(CameraUpdateFactory.newLatLngBounds(builder.build(), 80), 300, null)
+        activity.mMap!!.addPolyline(
+            options.width(10f).color(activity.getColor(R.color.dark_blue)).geodesic(false).pattern(pattern)
+        )
+    }
+
+    private fun hideMarker(v: View, duration: Int) {
+        v.animate().alpha(0f).duration = duration.toLong()
+    }
+
+    fun addCurrentLocationMarker(map: GoogleMap, latLng: LatLng): Marker? {
+        Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, latLng.latitude.toString() + "")
+        Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, latLng.longitude.toString() + "")
+
+        val markerOptions = MarkerOptions().position(latLng)
+            .title(activity.getString(R.string.current_location))
+            .snippet("Current")
+            .icon(bitmapDescriptorFromVector(activity.mContext, R.drawable.current_location_pin))
+        return map.addMarker(markerOptions)
+    }
+
+    fun bitmapDescriptorFromVector(context: Context, vectorResId: Int): BitmapDescriptor {
+        val vectorDrawable = ContextCompat.getDrawable(activity.mContext, vectorResId)
+        vectorDrawable!!.setBounds(
+            0,
+            0,
+            vectorDrawable!!.intrinsicWidth,
+            vectorDrawable!!.intrinsicHeight
+        )
+        val bitmap = Bitmap.createBitmap(
+            vectorDrawable!!.intrinsicWidth,
+            vectorDrawable!!.intrinsicHeight,
+            Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(bitmap)
+        vectorDrawable.draw(canvas)
+        return BitmapDescriptorFactory.fromBitmap(bitmap)
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun changeTimeInMarkerRegion(
+        type: String,
+        regions: ArrayList<Region>?,
+        pos: Int
+    ) {
+        MarkerHelper().changeTimeInMarkerRegion(
+            type = type,
+            regions = regions as? MutableList<Region?>?,
+            pos = pos,
+            sourceLatitude = activity.sourceLatitude,
+            sourceLongitude = activity.sourceLongitude,
+            destinationLatitude = activity.destinationLatitude,
+            destinationLongitude = activity.destinationLongitude,
+            isScheduleON = activity.isScheduleON,
+            mMap = activity.mMap,
+            mContext = activity,
+            markersCustomers = activity.markersCustomers,
+            layoutInflater = activity.layoutInflater
+        )
+    }
+
+    fun getTextBitmap(context: Context, text: String?, fontSize: Int): Bitmap {
+        min(ASSL.Xscale(), ASSL.Yscale())
+        val textView = TextView(context)
+        val textToWrite = if (text == null) "--" else text
+        textView.text = textToWrite
+
+        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, (2 * fontSize.toFloat()).toInt().toFloat())
+        val typeface = ResourcesCompat.getFont(activity.mContext, R.font.poppins_semibold)
+        textView.setTypeface(typeface)
+        textView.setPadding(0, 5, 0, 0)
+        val boundsText = Rect()
+        val width = (57.0f * 0.85 * 2).toInt()
+        val height = (95.0f * 0.85 * 2).toInt()
+
+        val conf = Bitmap.Config.ARGB_8888
+        val bmpText = Bitmap.createBitmap(width, height, conf)
+
+        val paint: Paint = textView.paint
+        paint.getTextBounds(textToWrite, 0, textView.length(), boundsText)
+        paint.textAlign = Paint.Align.CENTER
+        paint.color = Color.WHITE
+
+        val canvasText = Canvas(bmpText)
+
+        val shape = context.resources.getDrawable(R.drawable.marker_newpink)
+        shape.setBounds(0, 0, bmpText.width, bmpText.height)
+        shape.draw(canvasText)
+        if (text != null) {
+            var minsText = context.getString(R.string.min).uppercase(Locale.getDefault())
+            try {
+                minsText =
+                    if (Math.round(text.toDouble()) > 1) context.getString(R.string.mins).uppercase(
+                        Locale.getDefault()
+                    ) else context.getString(R.string.min).uppercase(Locale.getDefault())
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            val extraMargin = if (text.equals("-", ignoreCase = true)) (50f * 2).toInt() else 0
+            canvasText.drawText(
+                minsText,
+                (canvasText.width / 2).toFloat(),
+                ((23f * 2).toInt() + boundsText.height() + extraMargin).toFloat(),
+                paint
+            )
+            canvasText.drawText(
+                textToWrite,
+                (canvasText.width / 2).toFloat(),
+                (20f * 2),
+                paint
+            )
+        } else {
+            canvasText.drawText(
+                textToWrite,
+                (canvasText.width / 2).toFloat(),
+                (23f * 2),
+                paint
+            )
+        }
+        return bmpText
+    }
+
+    fun createArrivedMarker(): Bitmap {
+        val markerLayout = activity.layoutInflater.inflate(R.layout.pink_marker_layout, null)
+        val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
+        markerImage.setImageResource(R.drawable.source_new_pink_icon)
+        markerLayout.measure(
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        markerLayout.layout(0, 0, markerLayout.measuredWidth, markerLayout.measuredHeight)
+        val bitmap = Bitmap.createBitmap(
+            markerLayout.measuredWidth,
+            markerLayout.measuredHeight,
+            Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(bitmap)
+        markerLayout.draw(canvas)
+        return bitmap
+    }
+
+    fun getArriveTextBitmapSvg(context: Context?, text: String?, fontSize: Int): Bitmap {
+        val markerLayout = activity.layoutInflater.inflate(R.layout.arrived_marker_layout, null)
+        val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
+        val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
+        markerImage.setImageResource(R.drawable.ic_arrived_marker)
+        markerRating.text = text
+        markerLayout.measure(
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        markerLayout.layout(0, 0, markerLayout.measuredWidth, markerLayout.measuredHeight)
+        val bitmap = Bitmap.createBitmap(
+            markerLayout.measuredWidth,
+            markerLayout.measuredHeight,
+            Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(bitmap)
+        markerLayout.draw(canvas)
+        return bitmap
+    }
+
+    fun getScheduleDateTextBitmapSvg(context: Context?, text: String?, fontSize: Int): Bitmap {
+        val markerLayout = activity.layoutInflater.inflate(R.layout.schedule_marker_layout, null)
+        val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
+        val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
+        markerImage.setImageResource(R.drawable.ic_schedule_marker)
+        markerRating.text = text
+        markerLayout.measure(
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        markerLayout.layout(0, 0, markerLayout.measuredWidth, markerLayout.measuredHeight)
+        val bitmap = Bitmap.createBitmap(
+            markerLayout.measuredWidth,
+            markerLayout.measuredHeight,
+            Bitmap.Config.ARGB_8888
+        )
+        val canvas = Canvas(bitmap)
+        markerLayout.draw(canvas)
+        return bitmap
+    }
+
+    private fun callGetCityApiOnSetOnMap(selectedLat: Double, selectLong: Double) {
+        activity.selectedLatSetOnMap = selectedLat
+        activity.selectedLongSetOnMap = selectLong
+        activity.filterReverseGeoCodeData(false, true)
+    }
+
+    fun addSetOnMapMarker(latLng: LatLng): Marker? {
+        val poolMarkerOptionStart = MarkerOptions()
+        poolMarkerOptionStart.title("Pickup location")
+        poolMarkerOptionStart.position(latLng)
+        poolMarkerOptionStart.zIndex(2.0f)
+        poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromResource(R.drawable.source_marker_marker))
+        return activity.mMap!!.addMarker(poolMarkerOptionStart)
+    }
+
+    fun openSourcePickerFroFindDriverScreen() {
+        activity.isFromMarkerClick = true
+        activity.currentEditFocus = true
+        activity.manageState =
+            ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER
+
+        if (activity.markersCustomers != null && activity.markersCustomers.size > 0) {
+            activity.markersCustomers.get(0).isVisible = false
+            activity.markersCustomers.get(1).isVisible = false
+        }
+        if (activity.pathToDropLocationPolyline != null) {
+            activity.pathToDropLocationPolyline!!.isVisible = false
+        }
+        Log.e("MapPadding", "9")
+        activity.mMap!!.setPadding(0, 0, 0, 0)
+
+        activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+        activity.menuImgView!!.visibility = View.GONE
+        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+        activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
+        activity.binding!!.txtMainHeading!!.visibility = View.GONE
+        activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.GONE
+        activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility = View.VISIBLE
+        activity.binding!!.includePlacePicker.markerImage!!.setImageDrawable(activity.getResources().getDrawable(R.drawable.ic_setmap_source))
+
+        activity.mMap!!.cameraPosition.zoom.toInt()
+        val currentLocation = LatLng(activity.sourceLatitude, activity.sourceLongitude)
+        Handler().postDelayed(object : Runnable {
+            override fun run() {
+                activity.mMap!!.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f),
+                    500,
+                    null
+                )
+            }
+        }, 500)
+
+        activity.binding!!.includePlacePicker.btnConfirmDestinationOnSetOnMap!!.text = activity.getString(R.string.confirm_location)
+    }
+
+    fun openDestinationPickerFroFindDriverScreen() {
+        activity.isFromMarkerClick = true
+        activity.currentEditFocus = false
+        activity.manageState = ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER
+
+        if (activity.markersCustomers != null && activity.markersCustomers.size > 0) {
+            activity.markersCustomers.get(0).isVisible = false
+            activity.markersCustomers.get(1).isVisible = false
+        }
+        if (activity.pathToDropLocationPolyline != null) {
+            activity.pathToDropLocationPolyline!!.isVisible = false
+        }
+
+        Log.e("MapPadding", "10")
+        activity.mMap!!.setPadding(0, 0, 0, 0)
+
+        Log.e("longtitude", activity.destinationLatitude.toString() + "")
+        activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+        activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
+        activity.menuImgView!!.visibility = View.GONE
+        activity.binding!!.txtMainHeading!!.visibility = View.GONE
+        activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.GONE
+        activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility = View.VISIBLE
+        val currentLocation = LatLng(activity.destinationLatitude, activity.destinationLongitude)
+        activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 12f))
+        Handler().postDelayed(object : Runnable {
+            override fun run() {
+                activity.mMap!!.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(currentLocation, 17.0f),
+                    500,
+                    null
+                )
+            }
+        }, 500)
+        activity.binding!!.includePlacePicker.markerImage!!.setImageDrawable(activity.getResources().getDrawable(R.drawable.ic_setmap_destination))
+        activity.binding!!.includePlacePicker.btnConfirmDestinationOnSetOnMap!!.text = activity.getString(R.string.confirm_destination)
+    }
+
+    fun onMarkerClick(marker: Marker): Boolean {
+        if (activity.markersCustomers != null && activity.markersCustomers.size > 0 && activity.markersCustomers.get(0) == marker) {
+            openSourcePickerFroFindDriverScreen()
+        } else if (activity.markersCustomers != null && activity.markersCustomers.size > 0 && activity.markersCustomers.get(1) == marker) {
+            openDestinationPickerFroFindDriverScreen()
+        }
+        return false
+    }
+
+    fun onMapReady(p0: GoogleMap) {
+        activity.mMap = p0
+        Log.e("screenHeight==", activity.screenHeight.toString() + "")
+        val padding = (activity.screenHeight / 100.0f).toInt() * 42
+        activity.mMap!!.setPadding(0, 0, 0, padding)
+        activity.mMap!!.setOnMarkerClickListener(activity)
+
+        activity.mMap!!.uiSettings.isMapToolbarEnabled = false
+
+        if (Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) != "") {
+            activity.currentLatitude = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDouble()
+            activity.currentLongitude = Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDouble()
+        }
+        val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
+
+        MarkerHelper().clearCurrentLocationMarker(activity.markersCurrentLocation)
+
+        activity.mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(activity, R.raw.map_style_json))
+
+        activity.mMap!!.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 900, null)
+
+        activity.mMap!!.uiSettings.isMyLocationButtonEnabled = false
+        activity.mMap!!.uiSettings.isCompassEnabled = false
+        activity.mMap!!.uiSettings.isRotateGesturesEnabled = false
+
+        activity.mMap!!.uiSettings.isScrollGesturesEnabled = false
+        activity.mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = false
+
+        Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString() + "")
+        Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString() + "")
+        activity.callGetSetting()
+        activity.callApiWhereToNearMe()
+
+        Handler().postDelayed(object : Runnable {
+            override fun run() {
+                activity.updateTabAddress()
+            }
+        }, 500)
+
+        object : MapStateListener(activity.mMap, activity.mapTouchFragment, activity) {
+            override fun onMapTouched() {
+            }
+
+            override fun onMapReleased() {
+            }
+
+            override fun onMapUnsettled() {
+            }
+
+            override fun onMapSettled() {
+                val dis = Utils.distanceFrom_in_Km(
+                    activity.currentLatitude,
+                    activity.currentLongitude,
+                    activity.mMap!!.cameraPosition.target.latitude,
+                    activity.mMap!!.cameraPosition.target.longitude
+                )
+                Log.e("cameramoveeee", "testset" + dis)
+                if (dis > 200) {
+                } else {
+                }
+            }
+        }
+
+        if (ActivityCompat.checkSelfPermission(
+                activity,
+                permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                activity,
+                permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        activity.mMap!!.isMyLocationEnabled = true
+
+        activity.mMap!!.setOnCameraMoveListener(object : GoogleMap.OnCameraMoveListener {
+            override fun onCameraMove() {
+                if (activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility == View.VISIBLE) {
+                    activity.binding!!.includePlacePicker.markerSadowImageView!!.visibility = View.VISIBLE
+                }
+            }
+        })
+
+        activity.mMap!!.setOnCameraMoveListener {
+            activity.mMap!!.cameraPosition.zoom.toInt()
+            if (activity.previousZoomLevel != activity.mMap!!.cameraPosition.zoom.toInt()) {
+                activity.mMap!!.uiSettings.isScrollGesturesEnabled = false
+                activity.mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = false
+            }
+            activity.previousZoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
+        }
+
+        activity.mMap!!.setOnCameraIdleListener(object : GoogleMap.OnCameraIdleListener {
+            override fun onCameraIdle() {
+                activity.mMap!!.uiSettings.isScrollGesturesEnabled = true
+                activity.mMap!!.uiSettings.isScrollGesturesEnabledDuringRotateOrZoom = true
+
+                val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
+                Log.e("shubham-zoomLevel-onCameraIdle", zoomLevel.toString() + "")
+
+                if (activity.mDriverList != null && activity.mDriverList!!.size > 0) {
+                    if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE && activity.vehiclesRegionAdapter != null && activity.vehiclesRegionAdapter!!.selectedRegion != null) {
+                        for (i in activity.mDriverList!!.indices) {
+                            if (activity.mDriverList!!.get(i)!!.marker != null) {
+                                activity.mDriverList!!.get(i)!!.marker.isVisible = false
+                                activity.mDriverList!!.get(i)!!.marker.alpha = 0f
+                                activity.mDriverList!!.get(i)!!.marker = MarkerHelper().addCarMarkerAndGet(
+                                    LatLng(
+                                        activity.mDriverList!!.get(i)!!.latitude,
+                                        activity.mDriverList!!.get(i)!!.longitude
+                                    ), activity.mMap
+                                )
+                                if (activity.vehiclesRegionAdapter!!.selectedRegion!!
+                                        .vehicleType == activity.mDriverList!![i]!!.vehicleType
+                                ) {
+                                    ZoomIcon.setIconAsPerZoomLevelCategory(
+                                        "1",
+                                        activity.mContext,
+                                        zoomLevel,
+                                        activity.mDriverList!![i],
+                                        activity.pastLatLngRide,
+                                        activity.newLatLngRide
+                                    )
+                                } else {
+                                    activity.mDriverList!![i]!!.marker.isVisible = false
+                                    activity.mDriverList!![i]!!.marker.alpha = 0f
+                                }
+                            }
+                        }
+                    } else {
+                        Log.e("mDriverList--", activity.mDriverList!!.size.toString() + "")
+                        if (activity.mDriverList != null) {
+                            for (i in activity.mDriverList!!.indices) {
+                                if (activity.mDriverList!![i]!!.marker != null) {
+                                    ZoomIcon.setIconAsPerZoomLevel(
+                                        activity.mContext,
+                                        zoomLevel,
+                                        activity.mDriverList!!.get(i),
+                                        activity.pastLatLngRide,
+                                        activity.newLatLngRide
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility == View.VISIBLE) {
+                    activity.binding!!.includePlacePicker.markerSadowImageView!!.visibility = View.GONE
+                    val latLng = activity.mMap!!.cameraPosition.target
+                    callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
+                }
+            }
+        })
+
+        if (activity.intent.getBooleanExtra("isFromBookAgain", false)) {
+            activity.openFindADriverScreen("BOOK_AGAIN")
+        }
+    }
+
+    fun showLocation(isApiCall: Boolean) {
+        if (ActivityCompat.checkSelfPermission(
+                activity,
+                permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                activity,
+                permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        activity.fusedLocationClient!!.lastLocation
+            .addOnSuccessListener(activity, OnSuccessListener { location: Location? ->
+                if (location != null) {
+                    if (location.longitude != 0.0) {
+                        Preferences.save(
+                            activity,
+                            Preferences.KEY_LATITUDE,
+                            location.latitude.toString()
+                        )
+                        Preferences.save(
+                            activity,
+                            Preferences.KEY_LONGITUDE,
+                            location.longitude.toString()
+                        )
+                        if (isApiCall) {
+                            activity.filterReverseGeoCodeData(false, false)
+                        }
+
+                        if (Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) != "") {
+                            activity.currentLatitude =
+                                Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDouble()
+                            activity.currentLongitude =
+                                Preferences.get(activity.mContext, Preferences.KEY_LONGITUDE).toDouble()
+                        }
+                        LatLng(activity.currentLatitude, activity.currentLongitude)
+
+                        MarkerHelper().clearCurrentLocationMarker(activity.markersCurrentLocation)
+                    } else {
+                        Toast.makeText(
+                            activity.mContext,
+                            "Unable to fetch your location",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } else {
+                    activity.locationManager = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                    if (activity.locationManager!!.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                        val criteria = Criteria()
+                        criteria.accuracy = Criteria.ACCURACY_COARSE
+                        if (ActivityCompat.checkSelfPermission(
+                                activity,
+                                permission.ACCESS_FINE_LOCATION
+                            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                                activity,
+                                permission.ACCESS_COARSE_LOCATION
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            return@OnSuccessListener
+                        }
+                        activity.locationManager!!.requestSingleUpdate(criteria, activity, null)
+                    } else if (activity.locationManager!!.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                        val criteria = Criteria()
+                        criteria.accuracy = Criteria.ACCURACY_COARSE
+                        activity.locationManager!!.requestSingleUpdate(criteria, activity, null)
+                    } else {
+                        Toast.makeText(activity, "Please enable GPS", Toast.LENGTH_SHORT).show()
+                        activity.startActivityForResult(
+                            Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+                            155
+                        )
+                    }
+                }
+            })
+    }
+
+    fun showCurrentLocationAndCenter() {
+        if (ActivityCompat.checkSelfPermission(
+                activity,
+                permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                activity,
+                permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        activity.fusedLocationClient!!.lastLocation
+            .addOnSuccessListener(activity, OnSuccessListener { location: Location? ->
+                if (location != null) {
+                    if (location.longitude != 0.0) {
+                        activity.currentLatitude = location.latitude
+                        activity.currentLongitude = location.longitude
+                        Preferences.save(
+                            activity,
+                            Preferences.KEY_LATITUDE,
+                            location.latitude.toString()
+                        )
+                        Preferences.save(
+                            activity,
+                            Preferences.KEY_LONGITUDE,
+                            location.longitude.toString()
+                        )
+
+                        val currentLocation = LatLng(activity.currentLatitude, activity.currentLongitude)
+                        activity.mMap!!.animateCamera(
+                            CameraUpdateFactory.newLatLngZoom(
+                                currentLocation,
+                                16.0f
+                            ), 900, null
+                        )
+                    } else {
+                        Toast.makeText(
+                            activity.mContext,
+                            "Unable to fetch your location",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                } else {
+                    activity.locationManager = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                    if (activity.locationManager!!.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                        val criteria = Criteria()
+                        criteria.accuracy = Criteria.ACCURACY_COARSE
+                        if (ActivityCompat.checkSelfPermission(
+                                activity,
+                                permission.ACCESS_FINE_LOCATION
+                            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                                activity,
+                                permission.ACCESS_COARSE_LOCATION
+                            ) != PackageManager.PERMISSION_GRANTED
+                        ) {
+                            return@OnSuccessListener
+                        }
+                        activity.locationManager!!.requestSingleUpdate(criteria, activity, null)
+                    } else if (activity.locationManager!!.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                        val criteria = Criteria()
+                        criteria.accuracy = Criteria.ACCURACY_COARSE
+                        activity.locationManager!!.requestSingleUpdate(criteria, activity, null)
+                    } else {
+                        Toast.makeText(activity, "Please enable GPS", Toast.LENGTH_SHORT).show()
+                        activity.startActivityForResult(
+                            Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+                            155
+                        )
+                    }
+                }
+            })
+    }
+
+    fun callApiOpenStreetPolyline(linePosition: Int, modify: ArrayList<MapPriority?>) {
+        activity.apiHelper.callApiOpenStreetPolyline(linePosition, modify)
+    }
+
+    fun callGoogleDirection(
+        url: String?,
+        linePosition: Int,
+        modify: ArrayList<MapPriority?>
+    ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface =
+                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                Log.e("ForPolyLine", "Google")
+                val resultCall = apiInterface.getGoogleDirection(url)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            if (activity.isFromDriver) {
+                                if (!activity.isToLong) {
+                                    if (response.code() == 400) {
+                                        val mObj = JSONObject(response.errorBody()!!.string())
+                                        if (mObj.getString("code") == "NoRoute") {
+                                        } else {
+                                            Toast.makeText(
+                                                activity.mContext,
+                                                response.errorBody()!!.string(),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                        callPolylineAterFail(linePosition, modify)
+                                    } else {
+                                        try {
+                                            val json = JSONObject(response.body().toString())
+                                            val routeArray = json.getJSONArray("routes")
+                                            if (routeArray.length() > 0) {
+                                                val routes = routeArray.getJSONObject(0)
+
+                                                val overviewPolylines = routes
+                                                    .getJSONObject("overview_polyline")
+                                                val encodedString =
+                                                    overviewPolylines.getString("points")
+                                                val mLatLongListForPolyline =
+                                                    com.inride.client.Utils.Utils.decodePoly(
+                                                        encodedString
+                                                    )
+                                                if (mLatLongListForPolyline.size > 0) {
+                                                    activity.runOnUiThread(object : Runnable {
+                                                        override fun run() {
+                                                            try {
+                                                                if (activity.pathToDropLocationPolyline != null) {
+                                                                    activity.pathToDropLocationPolyline!!.remove()
+                                                                }
+                                                                activity.pathToDropLocationPolylineOptions =
+                                                                    PolylineOptions()
+
+                                                                activity.pathToDropLocationPolylineOptions!!.color(
+                                                                    ContextCompat.getColor(
+                                                                        activity.mContext,
+                                                                        R.color.dark_blue
+                                                                    )
+                                                                )
+                                                                    .geodesic(true).zIndex(0f)
+
+                                                                activity.pathToDropLocationPolylineOptions!!.width(
+                                                                    10f
+                                                                )
+
+                                                                for (z in mLatLongListForPolyline.indices) {
+                                                                    activity.pathToDropLocationPolylineOptions!!.add(
+                                                                        mLatLongListForPolyline.get(
+                                                                            z
+                                                                        )!!
+                                                                    )
+                                                                }
+
+                                                                if (activity.pathToDropLocationPolyline != null) {
+                                                                    activity.pathToDropLocationPolyline!!.remove()
+                                                                }
+                                                                activity.pathToDropLocationPolyline =
+                                                                    activity.mMap!!.addPolyline(
+                                                                        activity.pathToDropLocationPolylineOptions!!
+                                                                    )
+
+                                                                activity.builder = LatLngBounds.Builder()
+                                                                activity.builder!!.include(
+                                                                    mLatLongListForPolyline.get(0)!!
+                                                                ).include(
+                                                                    mLatLongListForPolyline.get(
+                                                                        mLatLongListForPolyline.size - 1
+                                                                    )!!
+                                                                )
+
+                                                                setupGoogleMap(800)
+                                                            } catch (e: Exception) {
+                                                                e.printStackTrace()
+                                                                callPolylineAterFail(
+                                                                    linePosition,
+                                                                    modify
+                                                                )
+                                                            }
+                                                        }
+                                                    })
+                                                } else {
+                                                    callPolylineAterFail(linePosition, modify)
+                                                }
+                                            } else {
+                                                callPolylineAterFail(linePosition, modify)
+                                            }
+                                        } catch (e: Exception) {
+                                            e.printStackTrace()
+                                            callPolylineAterFail(linePosition, modify)
+                                        }
+                                    }
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                            callPolylineAterFail(linePosition, modify)
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        callPolylineAterFail(linePosition, modify)
+                    }
+                })
+            } catch (e: Exception) {
+                callPolylineAterFail(linePosition, modify)
+            }
+        }
+    }
+
+    fun callSelfDirection(
+        url: String?,
+        linePosition: Int,
+        modify: ArrayList<MapPriority?>
+    ) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val apiInterface =
+                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
+                val resultCall = apiInterface.getGoogleDirection(url)
+                Log.e("ForPolyLine", "Self Server")
+
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(
+                        call: Call<JsonObject?>,
+                        response: Response<JsonObject?>
+                    ) {
+                        try {
+                            val gsons = Gson()
+                            val successResponses = gsons.toJson(response.body())
+                            Log.e("SelfServer", successResponses)
+                            if (activity.isFromDriver) {
+                                if (!activity.isToLong) {
+                                    if (response.code() == 400) {
+                                        callPolylineAterFail(linePosition, modify)
+                                    } else if (response.code() == 200) {
+                                        try {
+                                            val jsonObject = JSONObject(response.body().toString())
+                                            if (jsonObject.has("features")) {
+                                                val featuresArray =
+                                                    jsonObject.getJSONArray("features")
+                                                if (featuresArray.length() > 0) {
+                                                    val mLatLongListForPolyline =
+                                                        com.inride.client.Utils.Utils.extractLatLngFromSelfServer(
+                                                            response.body().toString()
+                                                        )
+
+                                                    if (mLatLongListForPolyline.size > 0) {
+                                                        activity.runOnUiThread(object : Runnable {
+                                                            override fun run() {
+                                                                try {
+                                                                    if (activity.pathToDropLocationPolyline != null) {
+                                                                        activity.pathToDropLocationPolyline!!.remove()
+                                                                    }
+                                                                    activity.pathToDropLocationPolylineOptions =
+                                                                        PolylineOptions()
+
+                                                                    activity.pathToDropLocationPolylineOptions!!.color(
+                                                                        ContextCompat.getColor(
+                                                                            activity.mContext,
+                                                                            R.color.dark_blue
+                                                                        )
+                                                                    )
+                                                                        .geodesic(true).zIndex(0f)
+
+                                                                    activity.pathToDropLocationPolylineOptions!!.width(
+                                                                        10f
+                                                                    )
+
+                                                                    for (z in mLatLongListForPolyline.indices) {
+                                                                        activity.pathToDropLocationPolylineOptions!!.add(
+                                                                            mLatLongListForPolyline.get(
+                                                                                z
+                                                                            )!!
+                                                                        )
+                                                                    }
+
+                                                                    if (activity.pathToDropLocationPolyline != null) {
+                                                                        activity.pathToDropLocationPolyline!!.remove()
+                                                                    }
+                                                                    activity.pathToDropLocationPolyline =
+                                                                        activity.mMap!!.addPolyline(
+                                                                            activity.pathToDropLocationPolylineOptions!!
+                                                                        )
+
+                                                                    activity.builder = LatLngBounds.Builder()
+                                                                    activity.builder!!.include(
+                                                                        mLatLongListForPolyline.get(
+                                                                            0
+                                                                        )!!
+                                                                    ).include(
+                                                                        mLatLongListForPolyline.get(
+                                                                            mLatLongListForPolyline.size - 1
+                                                                        )!!
+                                                                    )
+
+                                                                    setupGoogleMap(800)
+                                                                } catch (e: Exception) {
+                                                                    e.printStackTrace()
+                                                                }
+                                                            }
+                                                        })
+                                                    } else {
+                                                        callPolylineAterFail(linePosition, modify)
+                                                    }
+                                                } else {
+                                                    callPolylineAterFail(linePosition, modify)
+                                                }
+                                            } else {
+                                                callPolylineAterFail(linePosition, modify)
+                                            }
+                                        } catch (e: Exception) {
+                                            e.printStackTrace()
+                                            callPolylineAterFail(linePosition, modify)
+                                        }
+                                    } else {
+                                        callPolylineAterFail(linePosition, modify)
+                                    }
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                            callPolylineAterFail(linePosition, modify)
+                        }
+                    }
+
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        t.printStackTrace()
+                        Log.e("Fail_poliline", "Fail")
+                        callPolylineAterFail(linePosition, modify)
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Log.e("Fail_poliline", "Fail")
+                callPolylineAterFail(linePosition, modify)
+            }
+        }
+
+
+    }
+}

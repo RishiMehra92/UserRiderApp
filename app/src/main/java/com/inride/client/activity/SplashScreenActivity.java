@@ -101,6 +101,7 @@ import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.location.SingleShotLocationProvider;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
+import com.inride.client.presentation.rating.RatingScreenActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -918,7 +919,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
                                             String mLastRideData = gson.toJson(lastRide);
                                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
                                             ArrvingDriverActivity.cancelETATime();
-                                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                            Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                                             startActivity(intent);
                                             finishAffinity();
 

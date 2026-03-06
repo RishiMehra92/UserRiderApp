@@ -577,6 +577,11 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".presentation.rating.RatingScreenActivityNew"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".activity.TermaConditionActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
@@ -765,6 +770,12 @@
             android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity
             android:name=".activity.StartBidActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateHidden" />
+        <activity
+            android:name=".presentation.startbid.StartBidActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait"

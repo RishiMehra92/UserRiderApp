@@ -136,6 +136,11 @@ public class Region implements Serializable {
      private String slot_hour;
     private String slot_fare;
 
+    // Transient display fields for Compose UI (not serialized)
+    private transient String hourlyFareText;
+    private transient String hourlyTimeDisplay;
+    private transient String hourlyDescText;
+
     public Integer getSelected_slot_matched() {
         return selected_slot_matched;
     }
@@ -230,6 +235,30 @@ public class Region implements Serializable {
 
     public void setSlot_hour(String slot_hour) {
         this.slot_hour = slot_hour;
+    }
+
+    public String getHourlyFareText() {
+        return hourlyFareText;
+    }
+
+    public void setHourlyFareText(String hourlyFareText) {
+        this.hourlyFareText = hourlyFareText;
+    }
+
+    public String getHourlyTimeDisplay() {
+        return hourlyTimeDisplay;
+    }
+
+    public void setHourlyTimeDisplay(String hourlyTimeDisplay) {
+        this.hourlyTimeDisplay = hourlyTimeDisplay;
+    }
+
+    public String getHourlyDescText() {
+        return hourlyDescText;
+    }
+
+    public void setHourlyDescText(String hourlyDescText) {
+        this.hourlyDescText = hourlyDescText;
     }
 
     public String getMax_houry_error_message() {

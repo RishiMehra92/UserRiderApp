@@ -23,6 +23,7 @@ import com.inride.client.data.repository.RideIssueSupportRepository
 import com.inride.client.data.repository.ScheduleRepository
 import com.inride.client.data.repository.SupportChatRepository
 import com.inride.client.data.repository.VerifyEmailRepository
+import com.inride.client.data.repository.RatingRepository
 import com.inride.client.data.repository.WalletRepository
 import dagger.Module
 import dagger.Provides
@@ -185,5 +186,13 @@ object RepositoryModule {
         apiServiceNew: ApiServiceNew
     ): WalletRepository {
         return WalletRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideRatingRepository(
+        apiServiceNew: ApiServiceNew
+    ): RatingRepository {
+        return RatingRepository(apiServiceNew)
     }
 }

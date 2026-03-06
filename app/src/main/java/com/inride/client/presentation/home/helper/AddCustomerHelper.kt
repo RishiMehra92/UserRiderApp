@@ -64,8 +64,7 @@ class AddCustomerHelper {
         poolMarkerOptionStart.title("Pickup location")
         poolMarkerOptionStart.position(latLng)
         poolMarkerOptionStart.zIndex(2.0f)
-        // poolMarkerOptionStart.icon(BitmapDescriptorFactory.fromBitmap(getTextBitmap(mContext, time, 16)));
-        poolMarkerOptionStart.icon(
+         poolMarkerOptionStart.icon(
             BitmapDescriptorFactory.fromBitmap(
                 MarkerHelper().createStoreMarker(
                     time,

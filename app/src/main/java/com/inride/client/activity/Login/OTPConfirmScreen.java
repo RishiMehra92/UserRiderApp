@@ -52,9 +52,9 @@ import com.inride.client.Utils.Utils;
 import com.inride.client.activity.ArrvingDriverActivity;
 import com.inride.client.activity.BaseActivity;
 import com.inride.client.presentation.home.HomeActivityNew;
-import com.inride.client.activity.RatingScreenActivity;
-import com.inride.client.activity.Signup.SignupNameActivity;
+ import com.inride.client.activity.Signup.SignupNameActivity;
 import com.inride.client.common.Preferences;
+import com.inride.client.presentation.rating.RatingScreenActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -597,7 +597,7 @@ public class OTPConfirmScreen extends BaseActivity {
                                         String mLastRideData = gson.toJson(lastRide);
                                         Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
 
-                                        Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                        Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                                         startActivity(intent);
                                         finishAffinity();
 

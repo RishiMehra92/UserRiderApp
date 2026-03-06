@@ -867,33 +867,25 @@
                             android:layout_marginEnd="@dimen/_10sdp"
                             android:layout_alignParentEnd="true"
                             app:layout_constraintRight_toRightOf="parent"
-                            app:layout_constraintBottom_toTopOf="@id/recyclerViewVehicle"/>
+                            app:layout_constraintBottom_toTopOf="@id/composeVehicleList"/>
 
 
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/recyclerViewVehicle"
+                        <androidx.compose.ui.platform.ComposeView
+                            android:id="@+id/composeVehicleList"
                             android:layout_width="match_parent"
                             android:layout_height="@dimen/_590sdp"
                             android:layout_below="@+id/llRideDetails"
                             android:layout_marginTop="@dimen/_5sdp"
                             android:background="@drawable/rounded_dialog_for_confirm_request"
-                            android:splitMotionEvents="false"
-                            android:visibility="gone"
-                            android:focusableInTouchMode="true"
-                            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/recyclerViewVehicleSecond"
+                            android:visibility="gone" />
+                        <androidx.compose.ui.platform.ComposeView
+                            android:id="@+id/composeVehicleListSecond"
                             android:layout_width="match_parent"
                             android:layout_height="@dimen/_590sdp"
                             android:layout_below="@+id/llRideDetails"
                             android:layout_marginTop="@dimen/_5sdp"
                             android:background="@drawable/rounded_dialog_for_confirm_request"
-                            android:splitMotionEvents="false"
-                            android:visibility="gone"
-                            android:focusableInTouchMode="true"
-                            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+                            android:visibility="gone" />
 
                         <com.facebook.shimmer.ShimmerFrameLayout
                             android:id="@+id/shimmer_view_container_car_list"

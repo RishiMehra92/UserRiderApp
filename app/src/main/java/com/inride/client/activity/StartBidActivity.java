@@ -90,6 +90,7 @@ import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.interfacee.Internetchange;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
+import com.inride.client.presentation.rating.RatingScreenActivityNew;
 import com.inride.client.receiver.MyInternetReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -2159,7 +2160,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
 
                                 ArrvingDriverActivity.cancelETATime();
-                                Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 startActivity(intent);
@@ -2196,7 +2197,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             String mLastRideData = gson.toJson(lastRide);
                             Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
                             ArrvingDriverActivity.cancelETATime();
-                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                            Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             startActivity(intent);
@@ -2405,7 +2406,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                                 Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
 
                                 ArrvingDriverActivity.cancelETATime();
-                                Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                                Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                 startActivity(intent);
@@ -2442,7 +2443,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                             String mLastRideData = gson.toJson(lastRide);
                             Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
                             ArrvingDriverActivity.cancelETATime();
-                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                            Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             startActivity(intent);
@@ -2519,7 +2520,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
                 Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
 
                 ArrvingDriverActivity.cancelETATime();
-                Intent intent = new Intent(mContext, RatingScreenActivity.class);
+                Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 startActivity(intent);
@@ -2546,7 +2547,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
             String mLastRideData = gson.toJson(lastRide);
             Preferences.save(mContext,Preferences.LAST_RIDE_DATA,mLastRideData);
             ArrvingDriverActivity.cancelETATime();
-            Intent intent = new Intent(mContext, RatingScreenActivity.class);
+            Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);

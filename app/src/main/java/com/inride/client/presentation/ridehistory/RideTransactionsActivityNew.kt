@@ -145,23 +145,19 @@ class RideTransactionsActivityNew : ComponentActivity() {
 
         try {
             val request = RequestTransactionHistoryModel().apply {
-                setAccessToken(Preferences.get(this@RideTransactionsActivityNew, Preferences.ACCESS_TOKEN))
-                setAppVersion(MyApplication.getInstance().appVersion().toString())
-                setClientId("EEBUOvQq7RRJBxJm")
-                setOperatorToken("249469694e7e17f335cf23e203dd64ba")
-                setLoginType("1")
-                setDeviceType("1")
-                setPage(recentPage)
-                setLocale(Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LANGUAGE))
-                setParPageLimit(recentPageSize)
-                setLatitude(
-                    Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LATITUDE)
-                        .toDoubleOrNull() ?: 0.0
-                )
-                setLongitude(
-                    Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LONGITUDE)
-                        .toDoubleOrNull() ?: 0.0
-                )
+                accessToken = Preferences.get(this@RideTransactionsActivityNew, Preferences.ACCESS_TOKEN)
+                appVersion = MyApplication.getInstance().appVersion().toString()
+                clientId = "EEBUOvQq7RRJBxJm"
+                operatorToken = "249469694e7e17f335cf23e203dd64ba"
+                loginType = "1"
+                deviceType = "1"
+                page = recentPage
+                locale = Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LANGUAGE)
+                parPageLimit = recentPageSize
+                latitude = Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LATITUDE)
+                    .toDoubleOrNull() ?: 0.0
+                longitude = Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LONGITUDE)
+                    .toDoubleOrNull() ?: 0.0
             }
 
             val params = HashMap<String, String>()
@@ -271,23 +267,19 @@ class RideTransactionsActivityNew : ComponentActivity() {
 
         try {
             val request = RequestTransactionHistoryModel().apply {
-                setAccessToken(Preferences.get(this@RideTransactionsActivityNew, Preferences.ACCESS_TOKEN))
-                setAppVersion(MyApplication.getInstance().appVersion().toString())
-                setClientId("EEBUOvQq7RRJBxJm")
-                setOperatorToken("249469694e7e17f335cf23e203dd64ba")
-                setLoginType("1")
-                setDeviceType("1")
-                setLocale(Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LANGUAGE))
-                setPage(1)
-                setParPageLimit(30)
-                setLatitude(
-                    Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LATITUDE)
-                        .toDoubleOrNull() ?: 0.0
-                )
-                setLongitude(
-                    Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LONGITUDE)
-                        .toDoubleOrNull() ?: 0.0
-                )
+                accessToken = Preferences.get(this@RideTransactionsActivityNew, Preferences.ACCESS_TOKEN)
+                appVersion = MyApplication.getInstance().appVersion().toString()
+                clientId = "EEBUOvQq7RRJBxJm"
+                operatorToken = "249469694e7e17f335cf23e203dd64ba"
+                loginType = "1"
+                deviceType = "1"
+                locale = Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LANGUAGE)
+                page = 1
+                parPageLimit = 30
+                latitude = Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LATITUDE)
+                    .toDoubleOrNull() ?: 0.0
+                longitude = Preferences.get(this@RideTransactionsActivityNew, Preferences.KEY_LONGITUDE)
+                    .toDoubleOrNull() ?: 0.0
             }
 
             apiInterface.upcomingRides(request).enqueue(object : Callback<UpcomingRideResponse> {

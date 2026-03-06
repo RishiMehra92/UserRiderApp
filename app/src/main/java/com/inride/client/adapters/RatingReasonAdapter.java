@@ -18,9 +18,9 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 
 import com.inride.client.R;
-import com.inride.client.activity.RatingScreenActivity;
-import com.inride.client.mydialog.BottomSheetIssueDetailDialog;
+ import com.inride.client.mydialog.BottomSheetIssueDetailDialog;
 import com.inride.client.mydialog.BottomSheetMoreIssueDialog;
+import com.inride.client.presentation.rating.RatingScreenActivityNew;
 import com.inride.client.responseModel.reasonModel.Iteam;
 import com.inride.client.responseModel.reasonModel.MoreReason;
 import com.squareup.picasso.Picasso;
@@ -111,7 +111,7 @@ public class RatingReasonAdapter extends RecyclerView.Adapter<RatingReasonAdapte
                     BottomSheetIssueDetailDialog bottomSheet = new BottomSheetIssueDetailDialog(context,
                             (ArrayList<Iteam>) searchResults.get(position).getIteam(),searchResults.get(position).getReasonText());
                     bottomSheet.setCancelable(true);
-                    bottomSheet.show( ((RatingScreenActivity) context).mFragmentManager(), "ModalBottomSheet");
+                    bottomSheet.show( ((RatingScreenActivityNew) context).mFragmentManager(), "ModalBottomSheet");
 
                     bottomSheet.getLifecycle().addObserver((LifecycleEventObserver) (source, event) -> {
                         if(event == Lifecycle.Event.ON_DESTROY)
