@@ -1,0 +1,91 @@
+package com.inride.client.presentation.home.helper
+
+import android.content.Intent
+import android.os.Handler
+import android.widget.Toast
+import com.google.gson.Gson
+import com.inride.client.Models.RideResponse.RideStatusResponse
+import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.Models.EngagementStatus
+import com.inride.client.activity.ArrvingDriverActivity
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.rating.RatingScreenActivityNew
+
+class RideStatusHelper(private val activity: HomeActivityNew) {
+
+    fun decryptedDataGetCurrentUserStatus(mDataResponse: RideStatusResponse) {
+        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.flag) {
+            val gson = Gson()
+            Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, "")
+            if (mDataResponse.lastEngagementInfo != null &&
+                (mDataResponse.flag == 132 || mDataResponse.flag == 105)
+            ) {
+                val lastEngagementInfo = mDataResponse.lastEngagementInfo[0]
+                val mLastEngagmentData = gson.toJson(lastEngagementInfo)
+
+                if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
+                    activity.cancelFindDriverETATime()
+                    Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
+                    val i = Intent(activity.mContext, ArrvingDriverActivity::class.java)
+                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    activity.startActivity(i)
+                } else {
+                    activity.cancelFindDriverETATime()
+                    Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                    Handler().postDelayed(Runnable {
+                        val intent = Intent(activity.mContext, HomeActivityNew::class.java)
+                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        activity.startActivity(intent)
+                    }, 1000)
+                }
+            } else if (mDataResponse != null &&
+                mDataResponse.flag == 134
+            ) {
+                activity.cancelFindDriverETATime()
+                Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                val lastRide = mDataResponse.lastRide
+                val mLastRideData = gson.toJson(lastRide)
+                Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
+
+                ArrvingDriverActivity.cancelETATime()
+                val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
+                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                activity.startActivity(intent)
+            } else {
+                activity.cancelFindDriverETATime()
+                Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+                Handler().postDelayed(Runnable {
+                    val intent = Intent(activity.mContext, HomeActivityNew::class.java)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    activity.startActivity(intent)
+                }, 1000)
+            }
+        } else if (mDataResponse != null && mDataResponse.flag == 134) {
+            activity.cancelFindDriverETATime()
+            val gson = Gson()
+            Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
+            val lastRide = mDataResponse.lastRide
+            val mLastRideData = gson.toJson(lastRide)
+            Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
+            ArrvingDriverActivity.cancelETATime()
+            val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            activity.startActivity(intent)
+        } else if (mDataResponse.flag == 101 || mDataResponse.flag == 401) {
+            activity.cancelFindDriverETATime()
+            Toast.makeText(activity.mContext, mDataResponse.error, Toast.LENGTH_SHORT).show()
+            val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+            intent.putExtra("no_anim", "yes")
+            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            activity.mContext.startActivity(intent)
+        }
+    }
+}

@@ -1,0 +1,87 @@
+package com.inride.client.presentation.home.helper
+
+import android.os.Handler
+import android.util.Log
+import android.view.View
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.inride.client.Utils.Utils
+import com.inride.client.common.Preferences
+import com.inride.client.common.TopSheetBehavior
+import com.inride.client.presentation.home.HomeActivityNew
+
+class BackButtonHelper(private val activity: HomeActivityNew) {
+
+    fun handleBackPressedWithResult(): Boolean {
+        if (activity.isOfferFareShow) {
+            if (activity.bottomSheetDialog != null) {
+                activity.bottomSheetDialog!!.dismiss()
+            }
+            activity.isOfferFareShow = false
+        }
+        if (activity.binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
+            activity.isFromDriver = false
+            MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
+
+            activity.rideTime = ""
+            activity.rideDistance = ""
+            if (activity.mDriverList != null && activity.mDriverList!!.size > 0) {
+                activity.mDriverList!!.clear()
+            }
+
+            WhereToHelper().whereToInitialScreen(
+                activity.fromDriver,
+                activity.appliedPromo,
+                activity.binding,
+                activity.pathToDropLocationPolyline,
+                activity.mMap,
+                activity.markersCustomers,
+                activity.mContext,
+                activity.currentLatitude,
+                activity.currentLongitude
+            )
+            HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+            Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString() + "")
+            Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString() + "")
+            activity.filterReverseGeoCodeData(false, false)
+            return false
+        } else {
+            activity.isBackButtonPress = true
+            Handler().postDelayed({
+                activity.isBackPress = false
+                activity.isBackButtonPress = false
+            }, 300)
+            Utils.hideKeyboard(activity)
+            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
+
+            if (activity.binding!!.includePlacePicker.llPlacePickerMain.visibility == View.VISIBLE) {
+                activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
+                activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
+                val padding = (activity.screenHeight / 100.0f).toInt() * 40
+                activity.mMap!!.setPadding(0, 0, 0, padding)
+            } else {
+                activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+                activity.binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
+            }
+
+            Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear")
+            if (HomeActivityNew.behaviorInitial!!.getState() == BottomSheetBehavior.STATE_EXPANDED || activity.topBehaviour!!.state == TopSheetBehavior.STATE_EXPANDED) {
+                backFromSearchToInitial()
+                return false
+            } else {
+                return true
+            }
+        }
+    }
+
+    fun backFromSearchToInitial() {
+        try {
+            activity.setUpTopAndBottomBehaviourPeekHght()
+            Handler().postDelayed({
+                activity.binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
+                activity.binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
+            }, 100)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+}

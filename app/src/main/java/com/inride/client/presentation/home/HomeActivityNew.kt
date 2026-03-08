@@ -153,6 +153,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.inride.client.presentation.home.helper.RefrralHelper
+import com.inride.client.presentation.home.helper.VehicleSelectionHelper
+import com.inride.client.presentation.home.helper.RideStatusHelper
+import com.inride.client.presentation.home.helper.SearchAutocompleteHelper
+import com.inride.client.presentation.home.helper.BackButtonHelper
+import com.inride.client.presentation.home.helper.TabHelper
+import com.inride.client.presentation.home.helper.PermissionHelper
+import com.inride.client.presentation.home.helper.LocationDataHelper
+import com.inride.client.presentation.home.helper.UserDataHelper
 
 @AndroidEntryPoint
 class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
@@ -166,6 +174,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     val driverHelper = DriverHelper(this)
     val bottomSheetHelper = BottomSheetHelper(this)
     val openStreetGeoCodeHelper = OpenStreetGeoCodeHelper(this)
+    val vehicleSelectionHelper = VehicleSelectionHelper(this)
+    val rideStatusHelper = RideStatusHelper(this)
+    val searchAutocompleteHelper = SearchAutocompleteHelper(this)
+    val backButtonHelper = BackButtonHelper(this)
+    val tabHelper = TabHelper(this)
+    val permissionHelper = PermissionHelper(this)
+    val locationDataHelper = LocationDataHelper(this)
+    val userDataHelper = UserDataHelper(this)
     var binding: ActivityHomeBinding? = null
     var locationManager: LocationManager? = null
     private var permissionsToRequest: ArrayList<String>? = null
@@ -1612,15 +1628,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun backFromSearchToInitial() {
-        try {
-            setUpTopAndBottomBehaviourPeekHght()
-            Handler().postDelayed({
-                binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
-                binding!!.includeHomeInitial.linearRecentView.visibility = View.GONE
-            }, 100)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        backButtonHelper.backFromSearchToInitial()
     }
 
 
@@ -1629,28 +1637,15 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     private fun findUnAskedPermissions(wanted: ArrayList<String>): ArrayList<String> {
-        val result = ArrayList<String>()
-
-        for (perm in wanted) {
-            if (!hasPermission(perm)) {
-                result.add(perm)
-            }
-        }
-
-        return result
+        return permissionHelper.findUnAskedPermissions(wanted)
     }
 
     private fun hasPermission(permission: String?): Boolean {
-        if (canMakeSmores()) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                return (checkSelfPermission(permission!!) == PackageManager.PERMISSION_GRANTED)
-            }
-        }
-        return true
+        return permissionHelper.hasPermission(permission)
     }
 
     private fun canMakeSmores(): Boolean {
-        return (Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP_MR1)
+        return permissionHelper.canMakeSmores()
     }
 
     // Open Find a Driver Layout
@@ -1794,24 +1789,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun logoutUser() {
-        try {
-            Preferences.clearPreference(mContext)
-
-            runOnUiThread(object : Runnable {
-                override fun run() {
-                    val intent = Intent(mContext, SessionExpiredActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    mContext.startActivity(intent)
-                    finish()
-                    overridePendingTransition(
-                        R.anim.left_in,
-                        R.anim.left_out
-                    )
-                }
-            })
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        userDataHelper.logoutUser()
     }
 
     fun setSourceTextFromAdapter(source: String?, sourceType: String) {
@@ -1867,71 +1845,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     override fun onBackPressed() {
-        if (isOfferFareShow) {
-            //dialogOffer.dismiss();
-            if (bottomSheetDialog != null) {
-                bottomSheetDialog!!.dismiss()
-            }
-            isOfferFareShow = false
-        }
-        if (binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
-            isFromDriver = false
-            MarkerHelper().clearCustomerMarkers(markersCustomers)
-
-            rideTime = ""
-            rideDistance = ""
-            // For avoiding double car image for single location
-            if (mDriverList != null && mDriverList!!.size > 0) {
-                mDriverList!!.clear()
-            }
-
-            WhereToHelper().whereToInitialScreen(
-                fromDriver,
-                appliedPromo,
-                binding,
-                pathToDropLocationPolyline,
-                mMap,
-                markersCustomers,
-                mContext,
-                currentLatitude,
-                currentLongitude
-            )
-            behaviorInitial!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
-            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, currentLatitude.toString() + "")
-            Preferences.save(
-                mContext,
-                Preferences.KEY_SOURCE_LONG,
-                currentLongitude.toString() + ""
-            )
-            filterReverseGeoCodeData(false, false)
-        } else {
-            isBackButtonPress = true
-            Handler().postDelayed(object : Runnable {
-                override fun run() {
-                    isBackPress = false
-                    isBackButtonPress = false
-                }
-            }, 300)
-            Utils.hideKeyboard(this@HomeActivityNew)
-            binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
-
-            if (binding!!.includePlacePicker.llPlacePickerMain.visibility == View.VISIBLE) {
-                binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
-                binding!!.includeMapIcon.googleLogo.visibility = View.GONE
-
-                val padding = (screenHeight / 100.0f).toInt() * 40
-                mMap!!.setPadding(0, 0, 0, padding)
-            } else {
-                binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
-                binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
-            }
-
-            Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear")
-            if (behaviorInitial!!.getState() == BottomSheetBehavior.STATE_EXPANDED || topBehaviour!!.state == TopSheetBehavior.STATE_EXPANDED) {
-                backFromSearchToInitial()
-            } else {
-                super.onBackPressed()
-            }
+        if (backButtonHelper.handleBackPressedWithResult()) {
+            super.onBackPressed()
         }
     }
 
@@ -1949,20 +1864,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     override fun onLocationChanged(location: Location) {
-        Log.e("--", "lll" + location.latitude)
-        if (location != null) {
-            Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
-            Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
-            filterReverseGeoCodeData(false, false)
-
-            if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-            }
-            LatLng(currentLatitude, currentLongitude)
-
-            MarkerHelper().clearCurrentLocationMarker(markersCurrentLocation)
-        }
+        locationDataHelper.onLocationChanged(location)
     }
 
     override fun onProviderDisabled() {
@@ -2016,92 +1918,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun updateTabAddress() {
-        if (Preferences.get(mContext, Preferences.KEY_HOME_TAB_LIST) != "") {
-            val gson = GsonBuilder().create()
-            homeTabListModel = gson.fromJson<MutableList<Datum?>?>(
-                Preferences.get(
-                    mContext,
-                    Preferences.KEY_HOME_TAB_LIST
-                ), object : TypeToken<MutableList<Datum?>?>() {
-                }.type
-            )
-            binding!!.includeHomeInitial.shimmerViewHome!!.visibility = View.GONE
-
-            if (viewPagerAdapter == null) {
-                viewPagerAdapter = ViewPager2Adapter(
-                    mContext, supportFragmentManager,
-                    FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                    homeTabListModel!!.size, homeTabListModel, "1", lifecycle
-                )
-
-                for (i in 0..<viewPagerAdapter!!.itemCount) {
-                    binding!!.includeHomeInitial.tabs.addTab(
-                        binding!!.includeHomeInitial.tabs.newTab().setText(homeTabListModel!![i]!!.typeName)
-                    )
-                }
-                binding!!.includeHomeInitial.tabs.setTabGravity(TabLayout.GRAVITY_FILL)
-                binding!!.includeHomeInitial.viewPager.setAdapter(viewPagerAdapter)
-                if (homeTabListModel!!.size > 0) {
-                    binding!!.includeHomeInitial.viewPager.setOffscreenPageLimit(homeTabListModel!!.size)
-                }
-            } else {
-                binding!!.includeHomeInitial.viewPager.isSaveFromParentEnabled = false
-                viewPagerAdapter = null
-                binding!!.includeHomeInitial.tabs.removeAllTabs()
-
-                viewPagerAdapter = ViewPager2Adapter(
-                    mContext, supportFragmentManager,
-                    FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                    homeTabListModel!!.size, homeTabListModel, "1", lifecycle
-                )
-
-
-                for (i in 0..<viewPagerAdapter!!.itemCount) {
-                    binding!!.includeHomeInitial.tabs.addTab(
-                        binding!!.includeHomeInitial.tabs.newTab().setText(homeTabListModel!![i]!!.typeName)
-                    )
-                }
-                binding!!.includeHomeInitial.viewPager.setAdapter(viewPagerAdapter)
-                binding!!.includeHomeInitial.viewPager.setOffscreenPageLimit(homeTabListModel!!.size)
-            }
-
-
-            if (viewPagerAdapterInside == null) {
-                viewPagerAdapterInside = ViewPager2Adapter(
-                    mContext, supportFragmentManager,
-                    FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                    homeTabListModel!!.size, homeTabListModel, "2", lifecycle
-                )
-
-                for (i in 0..<viewPagerAdapterInside!!.itemCount) {
-                    binding!!.includeHomeInitial.tabsInside.addTab(
-                        binding!!.includeHomeInitial.tabsInside.newTab().setText(homeTabListModel!![i]!!.typeName)
-                    )
-                }
-                binding!!.includeHomeInitial.tabsInside.setTabGravity(TabLayout.GRAVITY_FILL)
-                binding!!.includeHomeInitial.viewPagerInside.setAdapter(viewPagerAdapterInside)
-                binding!!.includeHomeInitial.viewPagerInside.setOffscreenPageLimit(homeTabListModel!!.size)
-            } else {
-                binding!!.includeHomeInitial.viewPagerInside.isSaveFromParentEnabled = false
-                viewPagerAdapterInside = null
-                binding!!.includeHomeInitial.tabsInside.removeAllTabs()
-
-                viewPagerAdapterInside = ViewPager2Adapter(
-                    mContext, supportFragmentManager,
-                    FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
-                    homeTabListModel!!.size, homeTabListModel, "2", lifecycle
-                )
-
-
-                for (i in 0..<viewPagerAdapterInside!!.itemCount) {
-                    binding!!.includeHomeInitial.tabsInside.addTab(
-                        binding!!.includeHomeInitial.tabsInside.newTab().setText(homeTabListModel!![i]!!.typeName)
-                    )
-                }
-                binding!!.includeHomeInitial.viewPagerInside.setAdapter(viewPagerAdapterInside)
-                binding!!.includeHomeInitial.viewPagerInside.setOffscreenPageLimit(homeTabListModel!!.size)
-            }
-        }
+        tabHelper.updateTabAddress()
     }
 
     fun showCurvedPolyline(p1: LatLng, p2: LatLng, k: Double) {
@@ -2180,9 +1997,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     /** ////// ************** Place Picker ******************////////////// */
     fun callGetCityApiOnSetOnMap(selectedLat: Double, selectLong: Double) {
-        selectedLatSetOnMap = selectedLat
-        selectedLongSetOnMap = selectLong
-        filterReverseGeoCodeData(false, true)
+        locationDataHelper.callGetCityApiOnSetOnMap(selectedLat, selectLong)
     }
 
     fun addSetOnMapMarker(latLng: LatLng): Marker? {
@@ -2211,64 +2026,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     private fun filterSearchAutocompleteApi(searchKey: String, sourceType: String) {
-        val seqData = Preferences.get(this, Preferences.KEY_SEARCH_SEQUANCE)
-        if (seqData.isEmpty()) return
-
-        try {
-            val type: java.lang.reflect.Type =
-                object : TypeToken<ArrayList<ReverseApiPriority?>>() {}.type
-            val priorities = Gson().fromJson<ArrayList<ReverseApiPriority?>>(seqData, type)
-            if (priorities.isNullOrEmpty()) return
-
-            val mapName = priorities[0]?.mapName
-            val baseUrl = priorities[0]?.info?.url
-
-            when {
-                mapName.equals("ONPREMISES", true) ->
-                    callSearchOpenPremises(0, priorities, baseUrl + searchKey, sourceType)
-
-                mapName.equals("GOOGLE", true) -> {
-                    val lat = Preferences.get(this, Preferences.KEY_LATITUDE)
-                    val lng = Preferences.get(this, Preferences.KEY_LONGITUDE)
-                    val lang = Preferences.get(this, Preferences.KEY_LANGUAGE)
-                    val key = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY)
-                    callGoogleMapAutoComplete(
-                        0, priorities,
-                        "${baseUrl}input=$searchKey&location=$lat,$lng&radius=100&language=$lang&key=$key",
-                        sourceType
-                    )
-                }
-
-                mapName.equals("SELFSERVER", true) ->
-                    callSearchSelfServer(0, priorities, baseUrl + searchKey, sourceType)
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    private fun callSearchOpenPremises(
-        position: Int, modify: ArrayList<ReverseApiPriority?>,
-        urlToCall: String?, sourceType: String?
-    ) {
-        apiHelper.callSearchOpenPremises(position, modify, urlToCall, sourceType)
-    }
-
-    private fun callSearchSelfServer(
-        position: Int, modify: ArrayList<ReverseApiPriority?>,
-        urlToCall: String?, sourceType: String?
-    ) {
-        apiHelper.callSearchSelfServer(position, modify, urlToCall, sourceType)
-    }
-
-
-    private fun callGoogleMapAutoComplete(
-        linePosition: Int,
-        modify: ArrayList<ReverseApiPriority?>,
-        urlToCall: String?,
-        sourceType: String?
-    ) {
-        apiHelper.callGoogleMapAutoComplete(linePosition, modify, urlToCall, sourceType)
+        searchAutocompleteHelper.filterSearchAutocompleteApi(searchKey, sourceType)
     }
 
 
@@ -2292,82 +2050,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun decryptedDataGetCurrentUserStatus(mDataResponse: RideStatusResponse) {
-        if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.flag) {
-            val gson = Gson()
-            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "")
-            if (mDataResponse.lastEngagementInfo != null &&
-                (mDataResponse.flag == 132 || mDataResponse.flag == 105)
-            ) {
-                val lastEngagementInfo = mDataResponse.lastEngagementInfo[0]
-                val mLastEngagmentData = gson.toJson(lastEngagementInfo)
-
-                if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
-                    cancelFindDriverETATime()
-                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                    val i = Intent(mContext, ArrvingDriverActivity::class.java)
-                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(i)
-                } else {
-                    cancelFindDriverETATime()
-                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                    Handler().postDelayed(Runnable {
-                        val intent = Intent(mContext, HomeActivityNew::class.java)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        startActivity(intent)
-                    }, 1000)
-                }
-            } else if (mDataResponse != null &&
-                mDataResponse.flag == 134
-            ) {
-                cancelFindDriverETATime()
-                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                val lastRide = mDataResponse.lastRide
-                val mLastRideData = gson.toJson(lastRide)
-                Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-
-                ArrvingDriverActivity.cancelETATime()
-                val intent = Intent(mContext, RatingScreenActivityNew::class.java)
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                startActivity(intent)
-            } else {
-                cancelFindDriverETATime()
-                Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-                Handler().postDelayed(Runnable {
-                    val intent = Intent(mContext, HomeActivityNew::class.java)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(intent)
-                }, 1000)
-            }
-        } else if (mDataResponse != null && mDataResponse.flag == 134) {
-            cancelFindDriverETATime()
-            val gson = Gson()
-            Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "")
-            val lastRide = mDataResponse.lastRide
-            val mLastRideData = gson.toJson(lastRide)
-            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-            ArrvingDriverActivity.cancelETATime()
-            val intent = Intent(mContext, RatingScreenActivityNew::class.java)
-            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(intent)
-        } else if (mDataResponse.flag == 101 || mDataResponse.flag == 401) {
-            cancelFindDriverETATime()
-            Toast.makeText(mContext, mDataResponse.error, Toast.LENGTH_SHORT).show()
-            val intent = Intent(mContext, ChooseLoginActivityNew::class.java)
-            intent.putExtra("no_anim", "yes")
-            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            mContext.startActivity(intent)
-        }
+        rideStatusHelper.decryptedDataGetCurrentUserStatus(mDataResponse)
     }
 
     val walletBalance: Unit
         get() {
-            apiHelper.fetchWalletBalance()
+            userDataHelper.fetchWalletBalance()
         }
 
     override fun onMapReady(p0: GoogleMap) {
@@ -2391,7 +2079,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     currency = mCurrency ?: "",
                     isScheduleOn = isScheduleON,
                     isSecondList = false,
-                    callbacks = createVehicleListCallbacks(isSecondList = false),
+                    callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = false),
                     modifier = Modifier
                 )
             }
@@ -2408,92 +2096,15 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     isScheduleOn = isScheduleON,
                     maxItems = 3,
                     isSecondList = true,
-                    callbacks = createVehicleListCallbacks(isSecondList = true),
+                    callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = true),
                     modifier = Modifier
                 )
             }
         }
     }
 
-    fun createVehicleListCallbacks(isSecondList: Boolean): VehicleRegionListCallbacks {
-        return VehicleRegionListCallbacks(
-            onRegionSelected = { index -> handleRegionSelected(index, isSecondList) },
-            onInfoClick = { region, isHourly ->
-                val dialog = MyBottomSheetDialog.newInstance(region, isHourly)
-                dialog.show(supportFragmentManager, "RegionInfoDialog")
-            },
-            onFareAdjustClick = { region ->
-                gotoOfferFareActivity(region)
-            },
-            onHourlyIncrement = { index -> handleHourlyIncrement(index, isSecondList) },
-            onHourlyDecrement = { index -> handleHourlyDecrement(index, isSecondList) },
-            onExpandBottomSheet = {
-                behaviorConfirm?.state = BottomSheetBehavior.STATE_EXPANDED
-            }
-        )
-    }
-
     fun handleRegionSelected(index: Int, isSecondList: Boolean) {
-        val targetList = if (isSecondList) {
-            @Suppress("UNCHECKED_CAST")
-            (Secondregions as? ArrayList<Region>) ?: return
-        } else {
-            if (behaviorConfirm?.state == BottomSheetBehavior.STATE_EXPANDED) {
-                @Suppress("UNCHECKED_CAST")
-                (Oldregions as? ArrayList<Region>) ?: return
-            } else {
-                @Suppress("UNCHECKED_CAST")
-                (regions as? ArrayList<Region>) ?: return
-            }
-        }
-
-        // Deselect all in all lists
-        regions.filterNotNull().forEach { it.isSelected = false }
-        Oldregions.filterNotNull().forEach { it.isSelected = false }
-        Secondregions.filterNotNull().forEach { it.isSelected = false }
-
-        if (index in targetList.indices) {
-            targetList[index].isSelected = true
-
-            // Update UI elements
-            changeConfirmButtonName(targetList[index].regionName)
-            MarkerHelper().changeTimeInMarkerRegion(
-                "1",
-                @Suppress("UNCHECKED_CAST")
-                (regions as? MutableList<Region?>),
-                index,
-                sourceLatitude,
-                sourceLongitude,
-                destinationLatitude,
-                destinationLongitude,
-                isScheduleON,
-                mMap,
-                this@HomeActivityNew,
-                markersCustomers,
-                layoutInflater
-            )
-        }
-        refreshVehicleLists()
-    }
-
-    private fun handleHourlyIncrement(index: Int, isSecondList: Boolean) {
-        val targetList = if (isSecondList) Secondregions else regions
-        val region = targetList.getOrNull(index) ?: return
-        if (region.hourlyPos < VehicleRegionHelper.getHourlyRateSize(this, region) - 1) {
-            region.hourlyPos = region.hourlyPos + 1
-            VehicleRegionHelper.computeHourlyDisplayData(this, region, mCurrency ?: "")
-            refreshVehicleLists()
-        }
-    }
-
-    private fun handleHourlyDecrement(index: Int, isSecondList: Boolean) {
-        val targetList = if (isSecondList) Secondregions else regions
-        val region = targetList.getOrNull(index) ?: return
-        if (region.hourlyPos > 0) {
-            region.hourlyPos = region.hourlyPos - 1
-            VehicleRegionHelper.computeHourlyDisplayData(this, region, mCurrency ?: "")
-            refreshVehicleLists()
-        }
+        vehicleSelectionHelper.handleRegionSelected(index, isSecondList)
     }
 
     fun refreshVehicleLists() {
