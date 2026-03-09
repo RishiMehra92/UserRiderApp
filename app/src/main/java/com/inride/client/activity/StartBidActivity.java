@@ -476,7 +476,7 @@ public class StartBidActivity extends BaseActivity implements OnMapReadyCallback
     @Override
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
-        mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
+        mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style));
         LatLng currentLocation = new LatLng(sourceLatitude, sourceLongitude);
         mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16));
         String timeRide  =  Preferences.get(mContext,Preferences.DRIVER_ETA);

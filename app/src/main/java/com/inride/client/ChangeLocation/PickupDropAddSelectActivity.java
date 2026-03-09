@@ -212,7 +212,7 @@ public class PickupDropAddSelectActivity extends BaseActivity implements OnMapRe
       //  clearCurrentLocationMarker();
         //addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
 
-        mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
+        mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style));
         //mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
 
         mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14.0f), 1000, null);

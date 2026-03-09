@@ -1,0 +1,228 @@
+package com.inride.client.presentation.home.helper
+
+import android.app.Activity
+import android.content.Intent
+import android.util.Log
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
+import com.inride.client.HomeUtil
+import com.inride.client.Models.LoginOtp.LastEngagementInfo
+import com.inride.client.Models.SettleUserDebt
+import com.inride.client.R
+import com.inride.client.Utils.MyApplication
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.ui.CancelRideBottomSheet
+import com.inride.client.presentation.home.ui.CancelRideSheetState
+import com.inride.client.presentation.theme.InRideTheme
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import com.inride.client.retrofit.ApiResponseFlags
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+
+/**
+ * Self-contained cancel ride helper that works from any Activity.
+ * Manages its own Compose state and overlay — just call [show].
+ */
+class CancelRideHelper(private val activity: Activity) {
+
+    private val apiInterface: ApiInterface =
+        ApiClient.getClient().create(ApiInterface::class.java)
+
+    /** Compose state driving the CancelRideBottomSheet. */
+    var sheetState by mutableStateOf(CancelRideSheetState())
+        private set
+
+    private var overlay: ComposeView? = null
+
+    // ─── Public API ──────────────────────────────────────────────
+
+    /**
+     * Shows the cancel ride bottom sheet.
+     * Creates the ComposeView overlay lazily on first call.
+     */
+    fun show(isROR: Boolean = false, chargeMessage: String = "") {
+        val reasons = loadCancelReasons()
+        sheetState = CancelRideSheetState(
+            isVisible = true,
+            reasons = reasons,
+            isROR = isROR,
+            chargeMessage = chargeMessage
+        )
+        ensureOverlay()
+    }
+
+    /** Dismisses the cancel ride bottom sheet. */
+    fun dismiss() {
+        sheetState = CancelRideSheetState(isVisible = false)
+    }
+
+    // ─── Overlay Setup ───────────────────────────────────────────
+
+    private fun ensureOverlay() {
+        if (overlay != null) return
+
+        overlay = ComposeView(activity).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        root?.addView(overlay!!)
+
+        overlay!!.setContent {
+            InRideTheme {
+                CancelRideBottomSheet(
+                    state = sheetState,
+                    onConfirmCancel = { reason -> cancelRide(reason) },
+                    onDismiss = { dismiss() }
+                )
+            }
+        }
+    }
+
+    // ─── Cancel Reasons ──────────────────────────────────────────
+
+    private fun loadCancelReasons(): List<String> {
+        return try {
+            val json = Preferences.get(activity, Preferences.CANCELATION_REASON)
+            val jObj = JSONObject(json)
+            val jsonArray = jObj.getJSONArray("reasons")
+            val list = mutableListOf<String>()
+            for (i in 0 until jsonArray.length()) {
+                list.add(jsonArray.getString(i))
+            }
+            list
+        } catch (e: Exception) {
+            e.printStackTrace()
+            listOf(
+                activity.getString(R.string.driver_is_late),
+                "Driver denied duty",
+                "Changed my mind",
+                "Booked another auto"
+            )
+        }
+    }
+
+    // ─── Cancel Ride API ─────────────────────────────────────────
+
+    fun cancelRide(reason: String) {
+        if (!MyApplication.getInstance().isOnline()) {
+            sheetState = sheetState.copy(
+                errorMessage = activity.getString(R.string.something_went_wrong)
+            )
+            return
+        }
+
+        sheetState = sheetState.copy(isLoading = true, errorMessage = "")
+
+        try {
+            val accessToken = Preferences.get(activity, Preferences.ACCESS_TOKEN)
+            val params = HashMap<String, String>()
+            params["access_token"] = accessToken
+            params["reasons"] = reason
+            params["addn_reason"] = ""
+
+            val lastEngData = Preferences.get(activity, Preferences.LAST_ENGAGEMENT_DATA)
+            if (lastEngData.isNotEmpty()) {
+                val gson = GsonBuilder().create()
+                val lastEngagementInfo = gson.fromJson(
+                    lastEngData,
+                    object : TypeToken<LastEngagementInfo>() {}.type
+                ) as LastEngagementInfo
+                params["op_drop_latitude"] = lastEngagementInfo.opDropLatitude.toString()
+                params["op_drop_longitude"] = lastEngagementInfo.opDropLongitude.toString()
+            }
+
+            params["latitude"] = Preferences.get(activity, Preferences.KEY_LATITUDE)
+            params["longitude"] = Preferences.get(activity, Preferences.KEY_LONGITUDE)
+
+            if (sheetState.isROR) {
+                params["is_ror"] = "1"
+            }
+
+            HomeUtil().putDefaultParams(params)
+            Log.i("CancelRide", "params: ${JSONObject(params as Map<Any, Any>)}")
+
+            val resultCall = apiInterface.cancelRideByCustomer(params)
+            resultCall.enqueue(object : Callback<SettleUserDebt> {
+                override fun onResponse(
+                    call: Call<SettleUserDebt>,
+                    response: Response<SettleUserDebt>
+                ) {
+                    try {
+                        val successResponse = Gson().toJson(response.body())
+                        val jObj = JSONObject(successResponse)
+                        val flag = jObj.getInt("flag")
+
+                        when {
+                            ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag -> {
+                                sheetState = sheetState.copy(
+                                    isLoading = false,
+                                    errorMessage = jObj.getString("error")
+                                )
+                            }
+                            ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag -> {
+                                dismiss()
+                                val intent = Intent(activity, HomeActivityNew::class.java)
+                                intent.putExtra("RideCancel", "Yes")
+                                activity.startActivity(intent)
+                                activity.finishAffinity()
+                            }
+                            response.body()?.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                            response.body()?.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                dismiss()
+                                com.inride.client.Utils.Utils.logoutUser(activity, activity)
+                            }
+                            response.body()?.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
+                                sheetState = sheetState.copy(
+                                    isLoading = false,
+                                    errorMessage = activity.getString(R.string.something_went_wrong)
+                                )
+                            }
+                            else -> {
+                                dismiss()
+                                val intent = Intent(activity, HomeActivityNew::class.java)
+                                intent.putExtra("RideCancel", "Yes")
+                                activity.startActivity(intent)
+                                activity.finishAffinity()
+                            }
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        sheetState = sheetState.copy(
+                            isLoading = false,
+                            errorMessage = activity.getString(R.string.something_went_wrong)
+                        )
+                    }
+                }
+
+                override fun onFailure(call: Call<SettleUserDebt>, t: Throwable) {
+                    t.printStackTrace()
+                    sheetState = sheetState.copy(
+                        isLoading = false,
+                        errorMessage = activity.getString(R.string.something_went_wrong)
+                    )
+                }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
+            sheetState = sheetState.copy(
+                isLoading = false,
+                errorMessage = activity.getString(R.string.something_went_wrong)
+            )
+        }
+    }
+}

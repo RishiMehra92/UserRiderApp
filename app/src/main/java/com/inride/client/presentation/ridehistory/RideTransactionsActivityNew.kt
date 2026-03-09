@@ -357,9 +357,6 @@ class RideTransactionsActivityNew : ComponentActivity() {
         }
     }
 
-    // ─────────────────────────────────────────────────────────
-    // MAPPING
-    // ─────────────────────────────────────────────────────────
 
     private fun mapRecentRideGroups(data: ArrayList<Datum>): List<RecentRideGroupUi> {
         return data.map { datum ->

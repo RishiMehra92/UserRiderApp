@@ -127,6 +127,7 @@ import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
 import com.inride.client.RdieCancel.RideCancellationActivity;
+import com.inride.client.presentation.home.helper.CancelRideHelper;
 import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.DateOperations;
 import com.inride.client.Utils.EncryptionUtils;
@@ -197,6 +198,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     String driverID = "";
     int currentStatus = 0;
     boolean isRoR = false;
+    private CancelRideHelper cancelRideHelper;
     Marker driverLocationMarker ;
     LastEngagementInfo lastEngagementInfo;
     UserCurrentStatus userCurrentStatus;
@@ -281,6 +283,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
         setContentView(R.layout.activity_request_final);
         screenHeight = displayMetrics.heightPixels;
+        cancelRideHelper = new CancelRideHelper(this);
         LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.googleMap);
@@ -929,7 +932,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     @Override
     public void onMapReady(GoogleMap googleMap) {
         mMap = googleMap;
-        mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
+        mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style));
         moveCarInitialSource = new LatLng(sourceLatitude, sourceLongitude);
         moveCarDestination = new LatLng(destinationLatitude, destinationLongitude);
         mMap.clear();;
@@ -1561,52 +1564,17 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     }
 
 
-    private void dialogCancelRide(boolean s) {
-        final Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setCancelable(false);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
-
-        dialog.setContentView(R.layout.dialog_cancel_ride);
-
-
-        TextView btnBack = dialog.findViewById(R.id.btnBack);
-        TextView tvCancelRequestMessage = dialog.findViewById(R.id.tvCancelRequestMessage);
-        String cancelAmount =   Preferences.get(mContext,Preferences.CANCELATION_AMOUNT);
-        String cancelTime =    Preferences.get(mContext,Preferences.CANCELATION_TIME);
-
-        if (s){
-            tvCancelRequestMessage.setText("Cancellation charge of "+ cancelAmount +" SAR will be applied, if you cancel after "+ cancelTime +" minutes.");
-        }else{
-            tvCancelRequestMessage.setText(getString(R.string.you_might_have_to_wait_longer_if_you_cancel));
+    private void dialogCancelRide(boolean hasCharge) {
+        cancelETATime();
+        String chargeMessage;
+        if (hasCharge) {
+            String cancelAmount = Preferences.get(mContext, Preferences.CANCELATION_AMOUNT);
+            String cancelTime = Preferences.get(mContext, Preferences.CANCELATION_TIME);
+            chargeMessage = "Cancellation charge of " + cancelAmount + " SAR will be applied, if you cancel after " + cancelTime + " minutes.";
+        } else {
+            chargeMessage = getString(R.string.you_might_have_to_wait_longer_if_you_cancel);
         }
-
-        btnBack.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dialog.dismiss();
-            }
-        });
-
-        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
-        brnCancel.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                try {
-                    cancelETATime();
-                    Intent in = new Intent(ArrvingDriverActivity.this, RideCancellationActivity.class);
-                    in.putExtra("isROR",isRoR);
-                    startActivity(in);
-                    dialog.dismiss();
-                } catch (Exception e) {
-                    dialog.dismiss();
-                    e.printStackTrace();
-                }
-            }
-        });
-
-        dialog.show();
-
+        cancelRideHelper.show(isRoR, chargeMessage);
     }
 
 

@@ -583,7 +583,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     // ════════════════════════════════════════════════════════════════
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
-        mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json))
+        mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
         val currentLocation = LatLng(sourceLatitude, sourceLongitude)
         mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16f))
 

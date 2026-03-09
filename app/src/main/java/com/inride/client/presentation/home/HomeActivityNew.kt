@@ -99,8 +99,7 @@ import com.inride.client.common.Utils
 import com.inride.client.common.WhereToKeyboardMode
 import com.inride.client.databinding.ActivityHomeBinding
 import com.inride.client.location.IBaseLocationListener
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
+ import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew
 import com.inride.client.receiver.MyReceiver
 import com.inride.client.retrofit.ApiResponseFlags
@@ -154,6 +153,9 @@ import com.inride.client.presentation.home.ui.InAppPopupBanner
 import com.inride.client.presentation.home.ui.InAppPopupUiState
 import com.inride.client.presentation.home.ui.PromoBanner
 import com.inride.client.presentation.home.ui.PromoBannerUiState
+import com.inride.client.presentation.home.ui.PromoCodeBottomSheet
+import com.inride.client.presentation.home.ui.PromoCodeSheetState
+import com.inride.client.presentation.home.helper.CancelRideHelper
 import com.inride.client.presentation.home.ui.BottomPaymentBar
 import com.inride.client.presentation.home.ui.PaymentUiState
 import com.inride.client.presentation.home.ui.InAppStoryViewer
@@ -321,6 +323,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private var composePaymentSection: ComposeView? = null
     var paymentUiState by mutableStateOf(PaymentUiState())
     var selectedVehicleNameState by mutableStateOf("")
+
+    // ─── Compose Promo Code Sheet State ─────────────────────
+    var promoCodeSheetState by mutableStateOf(PromoCodeSheetState())
+
+    // ─── Cancel Ride Helper (self-contained state + overlay) ──
+    val cancelRideHelper by lazy { CancelRideHelper(this) }
 
     // ─── Compose InApp Popup State ──────────────────────────
     private var composeInAppBanner: ComposeView? = null
@@ -608,6 +616,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         recyclerViewVehicleSecond = composeVehicleListSecond
         composePaymentSection = binding!!.includeFindDriver.composePaymentSection
         setupPaymentComposeSection()
+        setupPromoCodeSheet()
         // ComposeViews don't need LayoutManager — handled by LazyColumn internally
         behaviorConfirm = BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutConfirm!!)
         behaviorConfirmButton =
@@ -623,7 +632,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        behaviorConfirm!!.maxHeight = 600 * 3
+        behaviorConfirm!!.maxHeight = screenHeight
         behaviorConfirmButton!!.maxHeight = 300 * 3
 
         // Initialize shimmer variables
@@ -2818,15 +2827,37 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         startActivityForResult(i, 1011)
                     },
                     onDiscountsClick = {
-                        // Open promo code entry screen
-                        try {
-                            binding!!.includeFindDriver.linearLayoutOfferConfirm.performClick()
-                        } catch (_: Exception) {
-                            // No handler set for discounts in legacy code
-                        }
+                        // Open promo code entry bottom sheet
+                        refrralHelper.showPromoCode()
                     },
                     onConfirmClick = {
                         binding!!.includeFindDriver.buttonConfirmRequest.performClick()
+                    }
+                )
+            }
+        }
+    }
+
+    fun setupPromoCodeSheet() {
+        // Add a ComposeView overlay to host the ModalBottomSheet
+        val promoCodeOverlay = ComposeView(this).apply {
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+        (binding!!.root as? android.view.ViewGroup)?.addView(promoCodeOverlay)
+
+        promoCodeOverlay.setContent {
+            InRideTheme {
+                val sheetState = promoCodeSheetState
+                PromoCodeBottomSheet(
+                    state = sheetState,
+                    onApplyCode = { code ->
+                        refrralHelper.applyPromoCode(code)
+                    },
+                    onDismiss = {
+                        refrralHelper.dismissPromoCode()
                     }
                 )
             }

@@ -166,7 +166,7 @@ class PickupDropAddSelectActivityNew :
         // Set map style
         try {
             mMap.setMapStyle(
-                MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json)
+                MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style)
             )
         } catch (e: Exception) {
             Log.e("MapStyle", "Error loading map style", e)

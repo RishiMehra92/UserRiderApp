@@ -3316,7 +3316,7 @@
 //        clearCurrentLocationMarker();
 //        //addCurrentLocationList(addCurrentLocationMarker(mMap,currentLocation));
 //
-//        mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json));
+//        mMap.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style));
 //        //mMap.moveCamera(CameraUpdateFactory.newLatLng(currentLocation));
 //
 //        mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 900, null);

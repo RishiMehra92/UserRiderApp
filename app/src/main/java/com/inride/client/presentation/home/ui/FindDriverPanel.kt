@@ -213,7 +213,7 @@ fun PromoBanner(
         // Apply Code button
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(100.dp))
                 .background(Color.White)
                 .clickable { onApplyClick() }
                 .padding(horizontal = 14.dp, vertical = 8.dp)

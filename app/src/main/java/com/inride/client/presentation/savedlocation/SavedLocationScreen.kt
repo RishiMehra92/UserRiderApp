@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -334,28 +335,32 @@ private fun DeleteAddressDialog(
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            // "No" button (grey capsule) — dismiss
-            PoppinsButton(
-                text = stringResource(R.string.no),
-                onClick = { onDismiss() },
-                height = 35.dp,
-                fontSize = 14.sp,
-                backgroundColor = Color(0xFFF4F4F6),
-                textColor = InRideColors.Black,
-                cornerRadius = 50.dp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp)
-            )
+            // Buttons in a single row
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                // "No" button (grey capsule) — dismiss
+                PoppinsButton(
+                    text = stringResource(R.string.no),
+                    onClick = { onDismiss() },
+                    height = 35.dp,
+                    fontSize = 14.sp,
+                    backgroundColor = Color(0xFFF4F4F6),
+                    textColor = InRideColors.Black,
+                    cornerRadius = 50.dp,
+                    modifier = Modifier.weight(1f)
+                )
 
-            Spacer(modifier = Modifier.height(15.dp))
-
-            // "Yes" button (DarkBlue capsule) — confirm delete
-            PoppinsButton(
-                text = stringResource(R.string.yes),
-                onClick = { onConfirm() },
-                height = 35.dp,
-                fontSize = 14.sp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp)
-            )
+                // "Yes" button (DarkBlue capsule) — confirm delete
+                PoppinsButton(
+                    text = stringResource(R.string.yes),
+                    onClick = { onConfirm() },
+                    height = 35.dp,
+                    fontSize = 14.sp,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }

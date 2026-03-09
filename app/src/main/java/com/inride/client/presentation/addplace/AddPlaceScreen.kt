@@ -195,7 +195,7 @@ private fun AddressCard(
                                 try {
                                     googleMap.setMapStyle(
                                         com.google.android.gms.maps.model.MapStyleOptions.loadRawResourceStyle(
-                                            context, R.raw.map_style_json
+                                            context, R.raw.map_style
                                         )
                                     )
                                 } catch (_: Exception) {}

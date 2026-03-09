@@ -87,25 +87,29 @@ public class MenuListAdapter extends RecyclerView.Adapter<MenuListAdapter.ViewHo
                 handler.postDelayed(new Runnable() {
                     @Override
                     public void run() {
-                        if (menuList.getTag().equals("offers")) {
-                            context.startActivity(new Intent(context, PromotionActivityNew.class));
-                        } else if (menuList.getTag().equals("wallet")) {
-                            context.startActivity(new Intent(context, WalletBalanceActivityNew.class));
-                        } else if (menuList.getTag().equals("history")) {
-                            Intent in = new Intent(context, RideTransactionsActivityNew.class);
-                            in.putExtra("type", "1");
-                            context.startActivity(in);
-                            // context.startActivity(new Intent(context, RideTransactionsActivity.class));
-                        } else if (menuList.getTag().equals("tickets")) { //support
-                            Intent in = new Intent(context, TicketActivityNew.class);
-                            in.putExtra("type", "1");
-                            context.startActivity(in);
-                            // context.startActivity(new Intent(context, RideTransactionsActivity.class));
-                        } else if (menuList.getTag().equals("call_support")) {
-                            String supportNumber = Preferences.get(context, Preferences.CusetomerSupportNumber);
-                            Utils.openCallIntent((HomeActivityNew) context, supportNumber);
-                        } else if (menuList.getTag().equals("notifications")) {
-                            context.startActivity(new Intent(context, NotificationCenterActivityNew.class));
+                        if (context instanceof HomeActivityNew) {
+                            ((HomeActivityNew) context).getSideDrawerHelper().handleMenuItemClick(menuList);
+                        } else {
+                            if (menuList.getTag().equals("offers")) {
+                                context.startActivity(new Intent(context, PromotionActivityNew.class));
+                            } else if (menuList.getTag().equals("wallet")) {
+                                context.startActivity(new Intent(context, WalletBalanceActivityNew.class));
+                            } else if (menuList.getTag().equals("history")) {
+                                Intent in = new Intent(context, RideTransactionsActivityNew.class);
+                                in.putExtra("type", "1");
+                                context.startActivity(in);
+                                // context.startActivity(new Intent(context, RideTransactionsActivity.class));
+                            } else if (menuList.getTag().equals("tickets")) { //support
+                                Intent in = new Intent(context, TicketActivityNew.class);
+                                in.putExtra("type", "1");
+                                context.startActivity(in);
+                                // context.startActivity(new Intent(context, RideTransactionsActivity.class));
+                            } else if (menuList.getTag().equals("call_support")) {
+                                String supportNumber = Preferences.get(context, Preferences.CusetomerSupportNumber);
+                                Utils.openCallIntent((HomeActivityNew) context, supportNumber);
+                            } else if (menuList.getTag().equals("notifications")) {
+                                context.startActivity(new Intent(context, NotificationCenterActivityNew.class));
+                            }
                         }
                     }
                 }, 180);

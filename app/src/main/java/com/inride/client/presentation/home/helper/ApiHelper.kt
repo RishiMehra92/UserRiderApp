@@ -901,7 +901,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = response.body()!!.cashback.title
                                             activity.binding!!.includeFindDriver.txtDescriptionDriver.text = response.body()!!.cashback.subDesc
 
-                                            if (response.body()!!.cashback.cashbackeyList.size > 0) {
+                                            if (response.body()!!.cashback.cashbackeyList.isNotEmpty()) {
                                                 for (i in response.body()!!.cashback.cashbackeyList.indices) {
                                                     if (response.body()!!.cashback.cashbackeyList[i].key == "Ride Left") {
                                                         activity.binding!!.includeFindDriver.txtRideLeftDriver.text = response.body()!!.cashback.cashbackeyList[i].values
@@ -924,8 +924,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     }
 
                                     // Region updates
-                                    if (response.body()!!.regions.size > 0) {
-                                        if (activity.regions!!.size > 0) {
+                                    if (response.body()!!.regions.isNotEmpty()) {
+                                        if (activity.regions!!.isNotEmpty()) {
                                             for (i in activity.regions.indices) {
                                                 val regId = activity.regions[i]!!.regionId
                                                 val isOldSelected = activity.regions[i]!!.isSelected
@@ -963,7 +963,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             }
                                             activity.refreshVehicleLists()
                                         }
-                                        if (activity.Oldregions!!.size > 0) {
+                                        if (activity.Oldregions.size > 0) {
                                             for (i in activity.Oldregions.indices) {
                                                 val regId = activity.Oldregions[i]!!.regionId
                                                 val isOldSelected = activity.Oldregions[i]!!.isSelected
@@ -1052,13 +1052,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             }
 
                                             // Default select first region (Economy)
-                                            if (activity.regions!!.size > 0 && activity.regions!!.none { it?.isSelected == true }) {
-                                                activity.regions!![0]!!.isSelected = true
-                                                activity.Oldregions!![0]!!.isSelected = true
-                                                if (activity.Secondregions!!.size > 0) {
-                                                    activity.Secondregions!![0]!!.isSelected = true
+                                            if (activity.regions.isNotEmpty() && activity.regions.none { it?.isSelected == true }) {
+                                                activity.regions[0]!!.isSelected = true
+                                                activity.Oldregions[0]!!.isSelected = true
+                                                if (activity.Secondregions.isNotEmpty()) {
+                                                    activity.Secondregions[0]!!.isSelected = true
                                                 }
-                                                activity.changeConfirmButtonName(activity.regions!![0]!!.regionName)
+                                                activity.changeConfirmButtonName(activity.regions[0]!!.regionName)
                                             }
 
                                             // Setup Compose vehicle lists (UI is Compose-based, not RecyclerView)
@@ -1068,12 +1068,12 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     }
 
                                     // Button management
-                                    activity.binding!!.includeFindDriver.btnConfirmRequestDisabled!!.visibility = View.GONE
+                                    activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
                                     if (activity.isScheduleON) {
                                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.VISIBLE
-                                        activity.binding!!.includeFindDriver.buttonConfirmRequest!!.visibility = View.GONE
+                                        activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
                                     } else {
-                                        activity.binding!!.includeFindDriver.buttonConfirmRequest!!.visibility = View.VISIBLE
+                                        activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.VISIBLE
                                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
                                     }
 

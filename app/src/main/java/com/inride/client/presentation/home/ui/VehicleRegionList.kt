@@ -6,6 +6,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import com.google.common.reflect.TypeToken
 import com.google.gson.GsonBuilder
 import com.inride.client.Models.regionfare.Region
@@ -49,8 +51,13 @@ fun VehicleRegionList(
 ) {
     val displayRegions = if (maxItems < regions.size) regions.take(maxItems) else regions
 
+    // nestedScroll interop ensures LazyColumn scroll works properly inside BottomSheetBehavior
+    val nestedScrollInterop = rememberNestedScrollInteropConnection()
+
     LazyColumn(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .nestedScroll(nestedScrollInterop)
     ) {
         itemsIndexed(displayRegions) { index, region ->
             VehicleRegionItem(

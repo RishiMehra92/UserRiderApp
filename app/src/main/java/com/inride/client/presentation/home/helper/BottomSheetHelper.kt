@@ -31,8 +31,10 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     // Hide promo banner behind expanded sheet
                     activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.GONE
 
-                    //fade from here
+                    // Show full vehicle list, hide collapsed list
+                    activity.recyclerViewVehicleSecond!!.visibility = View.GONE
                     activity.recyclerViewVehicleSecond!!.alpha = 0f
+                    activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                     activity.recyclerViewVehicle!!.animate().alpha(1f).start()
                 } else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     activity.behaviorConfirmButton!!.isHideable = false
@@ -44,9 +46,11 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.VISIBLE
                     }
 
-                    //fade from here
-                    activity.recyclerViewVehicleSecond!!.animate().alpha(1f)
-                    activity.recyclerViewVehicle!!.animate().alpha(0f).start()
+                    // Show collapsed list, hide full list
+                    activity.recyclerViewVehicle!!.visibility = View.GONE
+                    activity.recyclerViewVehicle!!.alpha = 0f
+                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                    activity.recyclerViewVehicleSecond!!.animate().alpha(1f).start()
                 }
             }
 

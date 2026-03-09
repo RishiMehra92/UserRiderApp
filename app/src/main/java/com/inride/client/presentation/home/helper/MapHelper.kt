@@ -655,7 +655,7 @@ class MapHelper(val activity: HomeActivityNew) {
 
         MarkerHelper().clearCurrentLocationMarker(activity.markersCurrentLocation)
 
-        activity.mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(activity, R.raw.map_style_json))
+        activity.mMap!!.setMapStyle(MapStyleOptions.loadRawResourceStyle(activity, R.raw.map_style))
 
         activity.mMap!!.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 900, null)
 

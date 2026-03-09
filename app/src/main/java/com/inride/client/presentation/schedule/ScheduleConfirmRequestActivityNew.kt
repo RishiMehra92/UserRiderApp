@@ -205,7 +205,7 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
 
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
-        mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style_json))
+        mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
 
         val currentLat = Preferences.get(this, Preferences.KEY_LATITUDE).toDoubleOrNull() ?: 0.0
         val currentLng = Preferences.get(this, Preferences.KEY_LONGITUDE).toDoubleOrNull() ?: 0.0

@@ -5,26 +5,30 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Handler
-import android.text.Editable
-import android.text.TextWatcher
 import android.util.Log
 import android.view.View
 import android.view.Window
-import android.widget.EditText
-import android.widget.ImageView
-import android.widget.ProgressBar
 import android.widget.TextView
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
+import android.widget.Toast
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
+import com.inride.client.HomeUtil
 import com.inride.client.Models.verifyOTP.PromoSetting
+import com.inride.client.Utils.MyApplication
 import com.inride.client.R
 import com.inride.client.common.Preferences
 import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.ui.PromoCodeSheetState
 import com.inride.client.presentation.home.ui.PromoBannerUiState
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.promotion.PromotionActivityNew
-import com.squareup.picasso.Picasso
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import com.google.gson.JsonObject
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class RefrralHelper(private val activity: HomeActivityNew) {
 
@@ -141,68 +145,114 @@ class RefrralHelper(private val activity: HomeActivityNew) {
         }
     }
 
+    /**
+     * Opens the Compose promo code bottom sheet.
+     */
     fun showPromoCode() {
-        val bottomSheetDialogPromocode = BottomSheetDialog(activity, R.style.DialogStyle)
-        bottomSheetDialogPromocode.setContentView(R.layout.dialog_promo_code)
-        val btnApplyCode = bottomSheetDialogPromocode.findViewById<TextView?>(R.id.btnApplyCode)
-        val btnApplyCodeDisable =
-            bottomSheetDialogPromocode.findViewById<TextView?>(R.id.btnApplyCodeDisable)
-        val tvError = bottomSheetDialogPromocode.findViewById<TextView?>(R.id.tvError)
-        val imgClose = bottomSheetDialogPromocode.findViewById<ImageView?>(R.id.imgClose)
-        val etPromocode = bottomSheetDialogPromocode.findViewById<EditText?>(R.id.etPromocode)
-        val pdLoading = bottomSheetDialogPromocode.findViewById<ProgressBar?>(R.id.pdLoading)
-
-        etPromocode!!.requestFocus()
-        bottomSheetDialogPromocode.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED)
-        bottomSheetDialogPromocode.setCanceledOnTouchOutside(false)
-        bottomSheetDialogPromocode.setCancelable(false)
-        btnApplyCode!!.setOnClickListener {
-            if (etPromocode.text.toString() == "") {
-                etPromocode.error = activity.mContext.getString(R.string.enter_code)
-            } else {
-                callApiEnterPromoCode(
-                    bottomSheetDialogPromocode,
-                    tvError!!,
-                    pdLoading!!,
-                    btnApplyCode!!,
-                    etPromocode!!.text.toString()
-                )
-            }
-        }
-        etPromocode.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(charSequence: CharSequence?, i: Int, i1: Int, i2: Int) {
-            }
-
-            override fun onTextChanged(charSequence: CharSequence?, i: Int, i1: Int, i2: Int) {
-            }
-
-            override fun afterTextChanged(editable: Editable) {
-                if (editable.toString().length > 0) {
-                    btnApplyCodeDisable!!.visibility = View.GONE
-                    btnApplyCode.visibility = View.VISIBLE
-                } else {
-                    btnApplyCodeDisable!!.visibility = View.VISIBLE
-                    btnApplyCode.visibility = View.GONE
-                }
-            }
-        })
-        imgClose!!.setOnClickListener { bottomSheetDialogPromocode.dismiss() }
-        bottomSheetDialogPromocode.show()
+        activity.promoCodeSheetState = PromoCodeSheetState(isVisible = true)
     }
 
-    fun callApiEnterPromoCode(
-        bottomSheetDialog: BottomSheetDialog,
-        tvError: TextView,
-        progressBar: ProgressBar,
-        btnApplyCode: TextView,
-        mCode: String?
-    ) {
-        activity.apiHelper.callApiEnterPromoCode(
-            bottomSheetDialog,
-            tvError,
-            progressBar,
-            btnApplyCode,
-            mCode
+    /**
+     * Dismisses the Compose promo code bottom sheet.
+     */
+    fun dismissPromoCode() {
+        activity.promoCodeSheetState = PromoCodeSheetState(isVisible = false)
+    }
+
+    /**
+     * Applies a promo code via API and updates Compose state accordingly.
+     */
+    fun applyPromoCode(code: String) {
+        if (!MyApplication.getInstance().isOnline()) return
+
+        // Show loading state
+        activity.promoCodeSheetState = activity.promoCodeSheetState.copy(
+            isLoading = true,
+            isError = false,
+            errorMessage = ""
         )
+
+        try {
+            val params = HashMap<String, String>()
+            params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN)
+            params["code"] = code
+            HomeUtil().putDefaultParams(params)
+
+            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val resultCall = apiInterface.enterPromoCode(params)
+
+            resultCall.enqueue(object : Callback<JsonObject?> {
+                override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                    try {
+                        val jObj = JSONObject(response.body().toString())
+                        when (jObj.getInt("flag")) {
+                            200 -> {
+                                val message = jObj.getString("message")
+                                val jsonObject = jObj.getJSONObject("data")
+                                activity.appliedPromo = jsonObject.getInt("applied_promo_id")
+                                activity.binding!!.includeFindDriver.tvEnterCode!!.text =
+                                    activity.mContext.getString(R.string.coupon_applied_new)
+                                activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+                                activity.hidePromoBanner()
+
+                                // Show success briefly then dismiss
+                                activity.promoCodeSheetState = activity.promoCodeSheetState.copy(
+                                    isLoading = false,
+                                    isSuccess = true,
+                                    successMessage = message
+                                )
+
+                                activity.showFireAnimation()
+                                activity.apiHelper.callApiGetRegionFare()
+
+                                // Auto-dismiss after short delay
+                                Handler().postDelayed({
+                                    dismissPromoCode()
+                                }, 800)
+                            }
+                            103 -> {
+                                activity.promoCodeSheetState = activity.promoCodeSheetState.copy(
+                                    isLoading = false,
+                                    isError = true,
+                                    errorMessage = jObj.getString("message")
+                                )
+                            }
+                            101, 401 -> {
+                                dismissPromoCode()
+                                Toast.makeText(activity.mContext, "Session expired", Toast.LENGTH_SHORT).show()
+                                val intent = Intent(activity.mContext, ChooseLoginActivityNew::class.java)
+                                intent.putExtra("no_anim", "yes")
+                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                activity.mContext.startActivity(intent)
+                            }
+                        }
+                    } catch (e: Exception) {
+                        activity.promoCodeSheetState = activity.promoCodeSheetState.copy(
+                            isLoading = false,
+                            isError = true,
+                            errorMessage = activity.getString(R.string.something_went_wrong)
+                        )
+                        e.printStackTrace()
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                    activity.promoCodeSheetState = activity.promoCodeSheetState.copy(
+                        isLoading = false,
+                        isError = true,
+                        errorMessage = activity.getString(R.string.something_went_wrong)
+                    )
+                    t.printStackTrace()
+                }
+            })
+        } catch (e: Exception) {
+            activity.promoCodeSheetState = activity.promoCodeSheetState.copy(
+                isLoading = false,
+                isError = true,
+                errorMessage = activity.getString(R.string.something_went_wrong)
+            )
+            e.printStackTrace()
+        }
     }
 }
