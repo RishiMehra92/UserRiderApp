@@ -13,8 +13,14 @@ import com.inride.client.Models.settingModel.SideMenu
 import com.inride.client.R
 import com.inride.client.adapters.MenuListAdapter
 import com.inride.client.common.Preferences
+import com.inride.client.common.Utils
 import com.inride.client.presentation.account.AccountActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.notification.NotificationCenterActivityNew
+import com.inride.client.presentation.promotion.PromotionActivityNew
+import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
+import com.inride.client.presentation.ticket.TicketActivityNew
+import com.inride.client.presentation.wallet.WalletBalanceActivityNew
 import com.squareup.picasso.Picasso
 
 class SideDrawerHelper(private val activity: HomeActivityNew) {
@@ -133,5 +139,56 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
             )
             activity.recyclerMenuList!!.adapter = menuListAdapter
         }
+    }
+
+    // ─── Compose Drawer Callbacks ─────────────────────────────
+
+    fun handleMenuItemClick(menuItem: SideMenu) {
+        activity.drawerLayout?.closeDrawers()
+        when (menuItem.tag) {
+            "offers" -> {
+                activity.startActivity(Intent(activity, PromotionActivityNew::class.java))
+            }
+            "wallet" -> {
+                activity.startActivity(Intent(activity, WalletBalanceActivityNew::class.java))
+            }
+            "history" -> {
+                val intent = Intent(activity, RideTransactionsActivityNew::class.java)
+                intent.putExtra("fromWhere", "menu")
+                activity.startActivity(intent)
+            }
+            "tickets" -> {
+                val intent = Intent(activity, TicketActivityNew::class.java)
+                intent.putExtra("fromWhere", "menu")
+                activity.startActivity(intent)
+            }
+            "call_support" -> {
+                val supportNumber = Preferences.get(activity, Preferences.CusetomerSupportNumber)
+                Utils.openCallIntent(activity, supportNumber)
+            }
+            "notifications" -> {
+                activity.startActivity(Intent(activity, NotificationCenterActivityNew::class.java))
+            }
+        }
+    }
+
+    fun openInstagram() {
+        SocialHelper().openInstagram(activity.mContext)
+    }
+
+    fun openTwitter() {
+        SocialHelper().openTwitterProfile(activity.mContext)
+    }
+
+    fun openFacebook() {
+        SocialHelper().openFacebookPage(activity.mContext)
+    }
+
+    fun openBecomeDriver() {
+        val browserIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://inride-driver.onelink.me/0wDs/1qgxifc9")
+        )
+        activity.startActivity(browserIntent)
     }
 }

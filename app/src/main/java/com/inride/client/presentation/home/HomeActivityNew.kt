@@ -235,11 +235,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var tvCouponCode: TextView? = null
     var llRideCancelledStatus: RelativeLayout? = null
 
-    private var isBackButtonPress = false
+    var isBackButtonPress = false
     var currentEditFocus: Boolean = true
     var isScheduleON = false
     var isFromDriver = false
-    private var isBackPress = false
+    var isBackPress = false
 
     var mUserMenu: MutableList<SideMenu?>? = ArrayList<SideMenu?>()
     var regionImages: MutableList<RegionImage?>? = ArrayList<RegionImage?>()
