@@ -1,5 +1,7 @@
 package com.inride.client.adapters;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -16,6 +18,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.JsonObject;
@@ -28,7 +31,7 @@ import com.inride.client.Models.hometab.List;
 import com.inride.client.NewSchedule.ScheduleSearchPickupPlaceActivity;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
-import com.inride.client.activity.AddPlaceActivity;
+import com.inride.client.presentation.addplace.AddPlaceActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
@@ -106,7 +109,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
     }
 
     @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
+    public void onBindViewHolder(@NonNull HomePlaceHolder holder, @SuppressLint("RecyclerView") int position) {
 
         List recentSearchModel = searchResults.get(position);
 
@@ -220,7 +223,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                 if(searchResults.get(position).getFavorite()){
                     deletePlace(position);
                 }else{
-                    Intent i = new Intent(context, AddPlaceActivity.class);
+                    Intent i = new Intent(context, AddPlaceActivityNew.class);
                     i.putExtra("latitude",searchResults.get(position).getLatitude());
                     i.putExtra("longitude",searchResults.get(position).getLongitude());
                     i.putExtra("fulladdress",searchResults.get(position).getAddressName());
@@ -230,6 +233,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
         });
 
         holder.relative.setOnClickListener(new View.OnClickListener() {
+            @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
             @Override
             public void onClick(View view) {
                 if(searchResults.get(position).getAddressName().equals("Current Location")){

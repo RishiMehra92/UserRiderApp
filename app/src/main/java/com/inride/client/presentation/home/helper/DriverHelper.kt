@@ -4,7 +4,6 @@ import android.Manifest.permission
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Handler
-import android.util.Log
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
@@ -36,7 +35,8 @@ class DriverHelper(private val activity: HomeActivityNew) {
     fun openFindADriverScreen(isFrom: String) {
         activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
 
-        //checkPromoAppliedStrip();
+        // Check and show promo banner if available
+        activity.refrralHelper.checkPromoAppliedStrip()
         activity.isFromDriver = true
         if (activity.isScheduleON) {
             activity.binding!!.includeFindDriver.llNowFindDSchedule.visibility = View.GONE
@@ -49,21 +49,21 @@ class DriverHelper(private val activity: HomeActivityNew) {
         }
 
         if (Preferences.getInt(activity.mContext, Preferences.KEY_IS_HOURLY_RIDE) == 1) {
-            activity.binding!!.includeFindDriver.llHourlyRide!!.visibility = View.VISIBLE
-            activity.binding!!.includeFindDriver.tvRideDetail!!.visibility = View.GONE
+            activity.binding!!.includeFindDriver.llHourlyRide.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.tvRideDetail.visibility = View.GONE
         } else {
-            activity.binding!!.includeFindDriver.llHourlyRide!!.visibility = View.GONE
-            activity.binding!!.includeFindDriver.tvRideDetail!!.visibility = View.GONE // Need to be visible
+            activity.binding!!.includeFindDriver.llHourlyRide.visibility = View.GONE
+            activity.binding!!.includeFindDriver.tvRideDetail.visibility = View.GONE // Need to be visible
         }
 
 
-        activity.binding!!.includeFindDriver.llHourlyBack!!.visibility = View.GONE
+        activity.binding!!.includeFindDriver.llHourlyBack.visibility = View.GONE
         activity.binding!!.includeFindDriver.llFinddriverScheduleride.visibility = View.VISIBLE
         activity.regions.clear()
         activity.Oldregions.clear()
         activity.Secondregions.clear()
 
-        if (activity.mDriverList!!.size > 0) {
+        if (activity.mDriverList!!.isNotEmpty()) {
             for (i in activity.mDriverList!!.indices) {
                 if (activity.mDriverList != null && activity.mDriverList!!.get(i)!!.marker != null) {
                     activity.mDriverList!!.get(i)!!.marker.remove()
@@ -121,10 +121,6 @@ class DriverHelper(private val activity: HomeActivityNew) {
                 "dropLongitude",
                 Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDouble()
             )
-            Log.e("BOOKAGAIN-sourceLatitude", activity.sourceLatitude.toString() + "")
-            Log.e("BOOKAGAIN-sourceLongitude", activity.sourceLongitude.toString() + "")
-            Log.e("BOOKAGAIN-destinationLatitude", activity.destinationLatitude.toString() + "")
-            Log.e("BOOKAGAIN-destinationLongitude", activity.destinationLongitude.toString() + "")
         } else {
             activity.sourceLatitude =
                 Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDouble()

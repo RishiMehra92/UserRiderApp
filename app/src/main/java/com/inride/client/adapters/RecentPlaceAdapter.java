@@ -1,5 +1,7 @@
 package com.inride.client.adapters;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -15,10 +17,12 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.JsonObject;
 import com.inride.client.LocaleHelper;
+import com.inride.client.presentation.addplace.AddPlaceActivityNew;
 import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
@@ -30,8 +34,7 @@ import com.inride.client.Models.settingModel.DefaultCity;
 import com.inride.client.NewSchedule.ScheduleSearchPickupPlaceActivity;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
-import com.inride.client.activity.AddPlaceActivity;
- import com.inride.client.presentation.home.HomeActivityNew;
+  import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
 import com.inride.client.requestModel.RequestDeleteAddress;
@@ -98,7 +101,7 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
     }
 
     @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
+    public void onBindViewHolder(@NonNull HomePlaceHolder holder, @SuppressLint("RecyclerView") int position) {
         Recent recentSearchModel = searchResults.get(position);
         holder.textViewSearchAddress.setText(recentSearchModel.getAddr());
 
@@ -150,7 +153,7 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                 if(searchResults.get(position).getFavorite()){
                     deletePlace(position);
                 }else{
-                    Intent i = new Intent(context, AddPlaceActivity.class);
+                    Intent i = new Intent(context, AddPlaceActivityNew.class);
                     i.putExtra("latitude",searchResults.get(position).getLat());
                     i.putExtra("longitude",searchResults.get(position).getLng());
                     i.putExtra("fulladdress",searchResults.get(position).getAddr());
@@ -161,6 +164,7 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
 
 
         holder.relative.setOnClickListener(new View.OnClickListener() {
+            @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
             @Override
             public void onClick(View view) {
                 if(context instanceof HomeActivityNew){

@@ -72,14 +72,14 @@ fun VehicleRegionItem(
 ) {
     val context = LocalContext.current
 
-    // Background shape based on selection state
+    // Background shape based on selection state - blue/indigo border per design
     val bgColor = when {
         isSelected && isBusy -> Color(0xFFF9FAFB) // unselected-like for busy
-        isSelected -> Color(0xFFE8F5E9) // green selected bg
+        isSelected -> Color(0xFFF0F2FF) // light blue selected bg
         else -> Color(0xFFF9FAFB) // default light gray
     }
 
-    val borderColor = if (isSelected && !isBusy) Color(0xFF32BB78) else Color.Transparent
+    val borderColor = if (isSelected && !isBusy) InRideColors.DarkBlue else Color.Transparent
 
     Box(
         modifier = Modifier
@@ -272,7 +272,7 @@ private fun StandardRegionContent(
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         PoppinsText(
-                            text = stringResource(R.string.fare_adjustable),
+                            text = stringResource(R.string.offer_your_fare),
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Medium,
                             color = if (isBusy) InRideColors.GreyText else Color.White
@@ -487,7 +487,7 @@ private fun HourlyRegionContent(
 // ─── Helper functions ──────────────────────────────────────────
 
 private fun formatFare(currency: String, fare: Int): String {
-    return "$currency $fare"
+    return "$fare $currency"
 }
 
 private fun calculateArrivalTime(etaMinutes: Int, rideMinutes: Int): String {

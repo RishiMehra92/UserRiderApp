@@ -95,6 +95,9 @@ class TabHelper(private val activity: HomeActivityNew) {
                 activity.binding!!.includeHomeInitial.viewPagerInside.setAdapter(activity.viewPagerAdapterInside)
                 activity.binding!!.includeHomeInitial.viewPagerInside.setOffscreenPageLimit(activity.homeTabListModel!!.size)
             }
+
+            // Sync tab data to Compose Where-To UI
+            activity.refreshWhereToTabs()
         }
     }
 }

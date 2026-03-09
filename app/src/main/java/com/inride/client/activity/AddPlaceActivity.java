@@ -1,3 +1,4 @@
+/*
 package com.inride.client.activity;
 
 import android.content.BroadcastReceiver;
@@ -231,7 +232,8 @@ public class AddPlaceActivity extends BaseActivity implements OnMapReadyCallback
                             R.anim.left_in,
                             R.anim.left_out);
 
-                   /* AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
+                   */
+/* AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
                     builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
                     builder.setCancelable(false);
                     builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
@@ -254,7 +256,8 @@ public class AddPlaceActivity extends BaseActivity implements OnMapReadyCallback
                     });
 
                     AlertDialog alertDialog = builder.create();
-                    alertDialog.show();*/
+                    alertDialog.show();*//*
+
                 }
             });
 
@@ -267,4 +270,4 @@ public class AddPlaceActivity extends BaseActivity implements OnMapReadyCallback
     }
 
 
-}
+}*/

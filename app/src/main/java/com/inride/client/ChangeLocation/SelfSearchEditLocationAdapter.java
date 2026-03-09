@@ -22,8 +22,8 @@ import com.inride.client.Models.searchSelf.SelfServerSearchModel;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
-import com.inride.client.activity.AddPlaceActivity;
-import com.inride.client.activity.AddSavedPlaceActivity;
+ import com.inride.client.activity.AddSavedPlaceActivity;
+import com.inride.client.presentation.addplace.AddPlaceActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
@@ -108,7 +108,7 @@ public class SelfSearchEditLocationAdapter extends RecyclerView.Adapter<SelfSear
         holder.llDeleteAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(context, AddPlaceActivity.class);
+                Intent i = new Intent(context, AddPlaceActivityNew.class);
                 i.putExtra("latitude",searchResults.get(position).getLat());
                 i.putExtra("longitude",searchResults.get(position).getLat());
                 i.putExtra("fulladdress",searchResults.get(position).getAddress_name());
@@ -152,7 +152,7 @@ public class SelfSearchEditLocationAdapter extends RecyclerView.Adapter<SelfSear
 
 
                                     if(sourceType.equals("savedLocation")){
-                                        Intent i = new Intent(context,AddPlaceActivity.class);
+                                        Intent i = new Intent(context,AddPlaceActivityNew.class);
                                         i.putExtra("isSavedLocation", true);
                                         i.putExtra("latitude",prediction.getLat());
                                         i.putExtra("longitude",prediction.getLon());

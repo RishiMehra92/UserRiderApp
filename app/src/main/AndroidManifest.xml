@@ -427,8 +427,14 @@
             android:name=".activity.LookingForDriverActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
-        <activity
+       <!-- <activity
             android:name=".activity.AddPlaceActivity"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />-->
+        <activity
+            android:name=".presentation.addplace.AddPlaceActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"

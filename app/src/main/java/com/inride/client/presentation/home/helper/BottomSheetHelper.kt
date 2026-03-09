@@ -28,6 +28,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                     activity.refreshVehicleLists()
 
+                    // Hide promo banner behind expanded sheet
+                    activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.GONE
+
                     //fade from here
                     activity.recyclerViewVehicleSecond!!.alpha = 0f
                     activity.recyclerViewVehicle!!.animate().alpha(1f).start()
@@ -35,6 +38,11 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.behaviorConfirmButton!!.isHideable = false
                     activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
                     if (activity.vehiclesRegionAdapter != null) activity.refreshVehicleLists()
+
+                    // Show promo banner when collapsed (if it has content)
+                    if (activity.promoBannerState.isVisible) {
+                        activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.VISIBLE
+                    }
 
                     //fade from here
                     activity.recyclerViewVehicleSecond!!.animate().alpha(1f)
@@ -44,57 +52,50 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
                 activity.binding!!.includeFindDriver.imgDimmer!!.alpha = slideOffset
-                //  behaviorConfirmButton.setDraggable(true);
                 bottomSheet.requestLayout()
                 bottomSheet.invalidate()
-                if (slideOffset > 0.8) {
-                    activity.isupDonw = true
-                    activity.recyclerViewVehicleSecond!!.alpha = 0f
-                    activity.recyclerViewVehicle!!.animate().alpha(slideOffset).start()
-                    activity.recyclerViewVehicleSecond!!.visibility = View.GONE
-                    activity.recyclerViewVehicle!!.visibility = View.VISIBLE
-                    activity.behaviorConfirmButton!!.isHideable = true
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
-                } else if (slideOffset > 0.7) {
-                    activity.isupDonw = true
-                    activity.recyclerViewVehicleSecond!!.alpha = 0f
-                    activity.recyclerViewVehicle!!.animate().alpha(slideOffset).start()
-                    activity.behaviorConfirmButton!!.isHideable = true
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
 
+                // Fade out promo banner as sheet slides up
+                if (activity.promoBannerState.isVisible) {
+                    val promoAlpha = Math.max(0f, 1f - slideOffset * 3f)
+                    activity.binding!!.includeFindDriver.composePromoBanner.alpha = promoAlpha
+                }
+
+                // Crossfade between collapsed (second/short list) and expanded (full list)
+                if (slideOffset > 0.2) {
                     activity.isupDonw = true
-                } else if (slideOffset > 0.6) {
-                    activity.recyclerViewVehicleSecond!!.alpha = 0.0f
-                    activity.behaviorConfirmButton!!.isHideable = true
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
-                    activity.recyclerViewVehicle!!.animate().alpha(slideOffset).start()
-                } else if (slideOffset > 0.5) {
-                    if (activity.isupDonw) {
-                    } else {
+                    // Fade out collapsed list, fade in expanded list
+                    activity.recyclerViewVehicleSecond!!.alpha = Math.max(0f, 1f - slideOffset * 3f)
+                    activity.recyclerViewVehicle!!.alpha = Math.min(1f, slideOffset * 1.5f)
+
+                    if (slideOffset > 0.5) {
+                        activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+                        activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                     }
 
-                    activity.recyclerViewVehicleSecond!!.alpha = 0.0f
-                    activity.recyclerViewVehicle!!.animate().alpha(slideOffset).start()
-                    activity.behaviorConfirmButton!!.isHideable = true
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
-                } else if (slideOffset > 0.3) {
-                    activity.recyclerViewVehicleSecond!!.alpha = 0.6f
-                    activity.recyclerViewVehicle!!.animate().alpha(slideOffset).start()
-                    activity.behaviorConfirmButton!!.isHideable = true
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
-                } else if (slideOffset > 0.2) {
-                    activity.recyclerViewVehicleSecond!!.alpha = 0.8f
-                    activity.recyclerViewVehicle!!.animate().alpha(slideOffset).start()
+                    // Hide payment section as vehicle list expands
                     activity.behaviorConfirmButton!!.isHideable = true
                     activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                 } else if (slideOffset.toDouble() == 0.0) {
-                    activity.recyclerViewVehicleSecond!!.animate().alpha(1f)
-                    activity.recyclerViewVehicle!!.animate().alpha(slideOffset).start()
+                    // Fully collapsed — show collapsed list and payment
+                    activity.recyclerViewVehicleSecond!!.alpha = 1f
+                    activity.recyclerViewVehicle!!.alpha = 0f
                     activity.recyclerViewVehicle!!.visibility = View.GONE
                     activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                     activity.behaviorConfirmButton!!.isHideable = false
                     activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
                     activity.isupDonw = false
+
+                    // Reset promo alpha when fully collapsed
+                    if (activity.promoBannerState.isVisible) {
+                        activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
+                    }
+                } else {
+                    // Low slide offset (0.0 to 0.2) — beginning to slide
+                    activity.recyclerViewVehicleSecond!!.alpha = 1f - (slideOffset * 5f)
+                    activity.recyclerViewVehicle!!.alpha = slideOffset * 2f
+                    activity.behaviorConfirmButton!!.isHideable = true
+                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                 }
             }
         })
@@ -138,6 +139,8 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     Log.e("BottomSheetBehavior", "STATE_COLLAPSED")
+                    activity.updateWhereToSlideOffset(0f)
+                    activity.showInAppBannerIfNeeded()
 
                     activity.fromDriver = false
                     TransitionManager.beginDelayedTransition(activity.binding!!.includeHomeInitial.llWhereTo, AutoTransition())
@@ -169,6 +172,8 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     )
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     Log.e("BottomSheetBehavior", "STATE_EXPANDED")
+                    activity.updateWhereToSlideOffset(1f)
+                    activity.hideInAppBanner()
 
                     TransitionManager.beginDelayedTransition(activity.binding!!.includeHomeInitial.llWhereTo, AutoTransition())
                     TransitionManager.beginDelayedTransition(
@@ -197,6 +202,14 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
 
             @SuppressLint("WrongConstant")
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
+                // Update Compose Where-To UI with current slide offset
+                activity.updateWhereToSlideOffset(slideOffset)
+
+                // Hide/show InApp popup banner based on slide direction
+                if (slideOffset > 0.05f) {
+                    activity.hideInAppBanner()
+                }
+
                 if (slideOffset > 0.8) {
                     activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
                         activity.getDrawable(R.drawable.plan_rounded_dialog)

@@ -24,6 +24,18 @@ public class PromoSetting {
     @Expose
     private String promo_icon;
 
+    @SerializedName("popup_colur_code")
+    @Expose
+    private String popup_colur_code;
+
+    @SerializedName("promo_title_ar")
+    @Expose
+    private String promo_title_ar;
+
+    @SerializedName("promo_desc_ar")
+    @Expose
+    private String promo_desc_ar;
+
     public int getPromo_id() {
         return promo_id;
     }
@@ -62,5 +74,29 @@ public class PromoSetting {
 
     public void setPromo_icon(String promo_icon) {
         this.promo_icon = promo_icon;
+    }
+
+    public String getPopup_colur_code() {
+        return popup_colur_code;
+    }
+
+    public void setPopup_colur_code(String popup_colur_code) {
+        this.popup_colur_code = popup_colur_code;
+    }
+
+    public String getPromo_title_ar() {
+        return promo_title_ar;
+    }
+
+    public void setPromo_title_ar(String promo_title_ar) {
+        this.promo_title_ar = promo_title_ar;
+    }
+
+    public String getPromo_desc_ar() {
+        return promo_desc_ar;
+    }
+
+    public void setPromo_desc_ar(String promo_desc_ar) {
+        this.promo_desc_ar = promo_desc_ar;
     }
 }

@@ -1,5 +1,7 @@
 package com.inride.client.adapters;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.GsonBuilder;
@@ -28,8 +31,8 @@ import com.inride.client.Models.hometab.List;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
-import com.inride.client.activity.AddPlaceActivity;
 import com.inride.client.activity.AddSavedPlaceActivity;
+import com.inride.client.presentation.addplace.AddPlaceActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
@@ -96,7 +99,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
     }
 
     @Override
-    public void onBindViewHolder(@NonNull GoggleAutoHolder holder, int position) {
+    public void onBindViewHolder(@NonNull GoggleAutoHolder holder, @SuppressLint("RecyclerView") int position) {
 
         if(searchResults.get(position).getDescription().contains(",")){
             String[] splitAddress = searchResults.get(position).getDescription().split(",");
@@ -110,7 +113,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
         holder.llDeleteAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(context, AddPlaceActivity.class);
+                Intent i = new Intent(context, AddPlaceActivityNew.class);
                 i.putExtra("latitude",searchResults.get(position).getLat());
                 i.putExtra("longitude",searchResults.get(position).getLng());
                 i.putExtra("fulladdress",searchResults.get(position).getDescription());
@@ -172,6 +175,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
 
                 Call<JsonObject> resultCall = apiInterface.getGooglePlaceApi(placeApi,googleMapKey);
                 resultCall.enqueue(new Callback<JsonObject>() {
+                    @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
                     @Override
                     public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
                         try{
@@ -187,7 +191,7 @@ public class GoogleMapAutocompleteAdapter extends RecyclerView.Adapter<GoogleMap
                                     Utils.setRecentList(context,prediction);
 
                                     if(sourceType.equals("savedLocation")){
-                                        Intent i = new Intent(context,AddPlaceActivity.class);
+                                        Intent i = new Intent(context, AddPlaceActivityNew.class);
                                         i.putExtra("isSavedLocation", true);
                                         i.putExtra("latitude",placeDetailsResponse.getResult().getGeometry().getLocation().getLat());
                                         i.putExtra("longitude",placeDetailsResponse.getResult().getGeometry().getLocation().getLng());

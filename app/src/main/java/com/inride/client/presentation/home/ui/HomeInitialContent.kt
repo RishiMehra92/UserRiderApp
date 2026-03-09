@@ -1,0 +1,935 @@
+package com.inride.client.presentation.home.ui
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Divider
+import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.inride.client.Models.hometab.Datum
+import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsFamily
+import com.inride.client.presentation.theme.PoppinsText
+
+// ─── Data classes ────────────────────────────────────────────
+
+/**
+ * UI state for the Where-To bottom sheet.
+ * slideOffset: 0.0 = collapsed, 1.0 = fully expanded
+ */
+data class WhereToUiState(
+    val slideOffset: Float = 0f,
+    val sourceText: String = "",
+    val destinationText: String = "",
+    val sourceHint: String = "Start",
+    val destinationHint: String = "Destination",
+    val currentLocationLabel: String = "Current Location",
+    val isScheduleVisible: Boolean = true,
+    val scheduleText: String = "",
+    val isSearching: Boolean = false,
+    val tabs: List<Datum> = emptyList(),
+    val selectedTabIndex: Int = 0,
+    val isLoading: Boolean = false,
+    val searchResults: List<SearchResultItem> = emptyList()
+)
+
+/**
+ * A search result item for inline display in Compose list.
+ */
+data class SearchResultItem(
+    val placeId: String = "",
+    val primaryText: String = "",
+    val secondaryText: String = "",
+    val sourceType: String = ""
+)
+
+/**
+ * Callbacks from the Where-To bottom sheet.
+ */
+data class HomeInitialCallbacks(
+    val onWhereToClick: () -> Unit = {},
+    val onScheduleClick: () -> Unit = {},
+    val onBackClick: () -> Unit = {},
+    val onSourceTextChanged: (String) -> Unit = {},
+    val onDestinationTextChanged: (String) -> Unit = {},
+    val onSourceClearClick: () -> Unit = {},
+    val onDestinationClearClick: () -> Unit = {},
+    val onSwapClick: () -> Unit = {},
+    val onTabSelected: (Int) -> Unit = {},
+    val onItemClick: (com.inride.client.Models.hometab.List, String) -> Unit = { _, _ -> },
+    val onItemFavoriteClick: (com.inride.client.Models.hometab.List) -> Unit = {},
+    val onSetOnMapClick: () -> Unit = {},
+    val onCurrentLocationClick: () -> Unit = {},
+    val onSearchResultClick: (SearchResultItem) -> Unit = {}
+)
+
+// ─── Main WhereToCard with slide-based animations ────────────
+
+/**
+ * The bottom sheet content with slide animations between collapsed and expanded
+ * based on slideOffset (0.0 = collapsed, 1.0 = expanded).
+ *
+ * Collapsed: "Where To?" bar slides down/out
+ * Expanded: "Set Destination" panel slides down from top
+ *
+ * 3-step behavior:
+ * Step 1 (collapsed): "Where To?" bar + tabs + 1 visible item (~35% screen)
+ * Step 2 (half):       Same UI, more items visible as sheet slides up (~60% screen)
+ * Step 3 (expanded):   "Set Destination" + source/dest inputs + tabs + full list
+ */
+@Composable
+fun WhereToCard(
+    state: WhereToUiState,
+    callbacks: HomeInitialCallbacks,
+    tabContent: @Composable (tabIndex: Int, datum: Datum) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val offset = state.slideOffset
+
+    // ─── Slide animation values ───
+    // Collapsed "Where To?" bar: slides downward & fades out as sheet expands
+    val collapsedAlpha = animateFloatAsState(
+        targetValue = if (offset < 0.5f) 1f else 0f,
+        animationSpec = tween(200), label = "collapsedAlpha"
+    )
+    val collapsedSlideDown = animateFloatAsState(
+        targetValue = if (offset < 0.5f) 0f else 80f,
+        animationSpec = tween(250), label = "collapsedSlide"
+    )
+
+    // Expanded "Set Destination" panel: slides down from top
+    val expandedAlpha = animateFloatAsState(
+        targetValue = if (offset > 0.5f) 1f else 0f,
+        animationSpec = tween(200), label = "expandedAlpha"
+    )
+    val expandedSlideFromTop = animateFloatAsState(
+        targetValue = if (offset > 0.5f) 0f else -120f,
+        animationSpec = tween(300), label = "expandedSlide"
+    )
+
+    // Use rounded corners only when collapsed, flat when expanded
+    val cornerRadius = ((1f - offset) * 16f).coerceIn(0f, 16f)
+
+    val density = LocalDensity.current
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Color.White,
+                RoundedCornerShape(topStart = cornerRadius.dp, topEnd = cornerRadius.dp)
+            )
+    ) {
+        // Drag handle — visible only when collapsed
+        if (offset < 0.6f) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 4.dp)
+                    .alpha(collapsedAlpha.value),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(40.dp)
+                        .height(5.dp)
+                        .background(Color(0xFFDDDDDD), RoundedCornerShape(3.dp))
+                )
+            }
+        }
+
+        // ─── Collapsed: "Where To?" bar (slides down & fades out) ───
+        if (offset < 0.6f) {
+            Box(
+                modifier = Modifier
+                    .alpha(collapsedAlpha.value)
+                    .offset {
+                        IntOffset(0, (collapsedSlideDown.value * density.density).toInt())
+                    }
+            ) {
+                CollapsedWhereToBar(
+                    scheduleText = state.scheduleText,
+                    isScheduleVisible = state.isScheduleVisible,
+                    onWhereToClick = callbacks.onWhereToClick,
+                    onScheduleClick = callbacks.onScheduleClick
+                )
+            }
+        }
+
+        // ─── Expanded: "Set Destination" panel (slides from top) ───
+        if (offset > 0.3f) {
+            Box(
+                modifier = Modifier
+                    .alpha(expandedAlpha.value)
+                    .offset {
+                        IntOffset(0, (expandedSlideFromTop.value * density.density).toInt())
+                    }
+            ) {
+                ExpandedSearchPanel(
+                    state = state,
+                    callbacks = callbacks
+                )
+            }
+        }
+
+        // ─── Search Results (shown inline when searching) ───
+        if (state.isSearching && state.searchResults.isNotEmpty() && offset > 0.5f) {
+            SearchResultSection(
+                searchResults = state.searchResults,
+                onSetOnMapClick = callbacks.onSetOnMapClick,
+                onSearchResultClick = callbacks.onSearchResultClick
+            )
+        } else {
+            // Tab row + content (always visible)
+            if (state.tabs.isNotEmpty()) {
+                HomeTabSection(
+                    tabs = state.tabs,
+                    selectedTabIndex = state.selectedTabIndex,
+                    onTabSelected = callbacks.onTabSelected,
+                    tabContent = tabContent,
+                    isLoading = state.isLoading
+                )
+            }
+        }
+    }
+}
+
+// ─── Collapsed Where To Bar ──────────────────────────────────
+
+@Composable
+private fun CollapsedWhereToBar(
+    scheduleText: String,
+    isScheduleVisible: Boolean,
+    onWhereToClick: () -> Unit,
+    onScheduleClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp)
+            .padding(top = 6.dp, bottom = 4.dp)
+            .height(46.dp)
+            .border(1.5.dp, InRideColors.DarkBlue, RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(24.dp))
+            .clickable { onWhereToClick() }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Search icon
+        Image(
+            painter = painterResource(R.drawable.search),
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            colorFilter = ColorFilter.tint(InRideColors.GreyText)
+        )
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        // "Where To?" text
+        PoppinsText(
+            text = stringResource(R.string.text_where_to_go),
+            fontWeight = FontWeight.Bold,
+            color = InRideColors.Black,
+            modifier = Modifier.weight(1f)
+        )
+
+        // Schedule / Calendar button
+        if (isScheduleVisible) {
+            Box(
+                modifier = Modifier
+                    .clickable { onScheduleClick() }
+                    .padding(4.dp)
+            ) {
+                if (scheduleText.isNotEmpty()) {
+                    PoppinsText(
+                        text = scheduleText,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InRideColors.DarkBlue
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(R.drawable.ic_calendar),
+                        contentDescription = "Schedule",
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ─── Expanded Search Panel ───────────────────────────────────
+
+@Composable
+private fun ExpandedSearchPanel(
+    state: WhereToUiState,
+    callbacks: HomeInitialCallbacks,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        // Top bar: X button + "Set Destination" title
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Close (X) button
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .clickable { callbacks.onBackClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_cross_internal),
+                    contentDescription = "Close",
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+
+            // Title
+            PoppinsText(
+                text = stringResource(R.string.assigning_state_edit_text_hint),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = InRideColors.Black,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 36.dp),
+                textAlign = TextAlign.Center
+            )
+        }
+
+        // Source + Destination input card
+        SearchInputCard(
+            sourceText = state.sourceText,
+            destinationText = state.destinationText,
+            currentLocationLabel = state.currentLocationLabel,
+            onSourceTextChanged = callbacks.onSourceTextChanged,
+            onDestinationTextChanged = callbacks.onDestinationTextChanged,
+            onSourceClearClick = callbacks.onSourceClearClick,
+            onDestinationClearClick = callbacks.onDestinationClearClick,
+            onSwapClick = callbacks.onSwapClick
+        )
+    }
+}
+
+// ─── Search Input Card ───────────────────────────────────────
+
+@Composable
+private fun SearchInputCard(
+    sourceText: String,
+    destinationText: String,
+    currentLocationLabel: String,
+    onSourceTextChanged: (String) -> Unit,
+    onDestinationTextChanged: (String) -> Unit,
+    onSourceClearClick: () -> Unit,
+    onDestinationClearClick: () -> Unit,
+    onSwapClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp)
+            .padding(bottom = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.5.dp, InRideColors.DarkBlue, RoundedCornerShape(12.dp))
+                .padding(vertical = 4.dp)
+        ) {
+            // Source row
+            SearchInputRow(
+                icon = R.drawable.ic_source_front,
+                text = sourceText.ifEmpty { currentLocationLabel },
+                hint = "Start",
+                label = "Start",
+                isHintMode = sourceText.isEmpty(),
+                onTextChanged = onSourceTextChanged,
+                onClearClick = onSourceClearClick
+            )
+
+            // Divider
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp)
+            ) {
+                Divider(color = Color(0xFFE0E0E0), thickness = 1.dp)
+            }
+
+            // Destination row
+            SearchInputRow(
+                icon = R.drawable.ic_destination_front,
+                text = destinationText,
+                hint = stringResource(R.string.assigning_state_edit_text_hint),
+                label = "Destination",
+                isHintMode = destinationText.isEmpty(),
+                onTextChanged = onDestinationTextChanged,
+                onClearClick = onDestinationClearClick
+            )
+        }
+
+        // Swap button (positioned on the right, overlapping the divider)
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 20.dp)
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(Color.White)
+                .border(1.dp, Color(0xFFE0E0E0), CircleShape)
+                .clickable { onSwapClick() },
+            contentAlignment = Alignment.Center
+        ) {
+            PoppinsText(
+                text = "⇅",
+                fontSize = 18.sp,
+                color = InRideColors.DarkBlue,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+// ─── Search Input Row ────────────────────────────────────────
+
+@Composable
+private fun SearchInputRow(
+    icon: Int,
+    text: String,
+    hint: String,
+    label: String,
+    isHintMode: Boolean,
+    onTextChanged: (String) -> Unit,
+    onClearClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Icon
+        Image(
+            painter = painterResource(icon),
+            contentDescription = null,
+            modifier = Modifier.size(17.dp)
+        )
+
+        Spacer(modifier = Modifier.width(10.dp))
+
+        // Text input area
+        Column(modifier = Modifier.weight(1f)) {
+            if (label.isNotEmpty()) {
+                PoppinsText(
+                    text = label,
+                    fontSize = 10.sp,
+                    color = InRideColors.GreyText
+                )
+            }
+
+            if (isHintMode && text.isNotEmpty()) {
+                // Show as label (e.g., "Current Location")
+                PoppinsText(
+                    text = text,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = InRideColors.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            } else {
+                BasicTextField(
+                    value = text,
+                    onValueChange = onTextChanged,
+                    singleLine = true,
+                    textStyle = TextStyle(
+                        fontFamily = PoppinsFamily,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = InRideColors.Black
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                    decorationBox = { innerTextField ->
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            if (text.isEmpty()) {
+                                PoppinsText(
+                                    text = hint,
+                                    fontSize = 14.sp,
+                                    color = Color(0xFFAAAAAA)
+                                )
+                            }
+                            innerTextField()
+                        }
+                    }
+                )
+            }
+        }
+
+        // Clear button (blue circled X — only when text present and not hint mode)
+        if (text.isNotEmpty() && !isHintMode) {
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(InRideColors.DarkBlue)
+                    .clickable { onClearClick() },
+                contentAlignment = Alignment.Center
+            ) {
+                PoppinsText(
+                    text = "✕",
+                    fontSize = 11.sp,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            // Extra spacer so clear button doesn't overlap the swap button
+            Spacer(modifier = Modifier.width(40.dp))
+        } else {
+            // Reserve space for swap button even when no clear button
+            Spacer(modifier = Modifier.width(40.dp))
+        }
+    }
+}
+
+// ─── Search Result Section (inline) ─────────────────────────
+
+@Composable
+private fun SearchResultSection(
+    searchResults: List<SearchResultItem>,
+    onSetOnMapClick: () -> Unit,
+    onSearchResultClick: (SearchResultItem) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(modifier = modifier.fillMaxWidth()) {
+        // "Search Result" header
+        item {
+            PoppinsText(
+                text = "Search Result",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = InRideColors.Black,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+            )
+            Divider(color = Color(0xFFF0F0F0), thickness = 1.dp)
+        }
+
+        // "Set on Map" row (always visible in search results)
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSetOnMapClick() }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_set_on_map),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                PoppinsText(
+                    text = "Set on Map",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = InRideColors.Black
+                )
+            }
+            Divider(
+                color = Color(0xFFF0F0F0),
+                thickness = 1.dp,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+
+        // Search result items
+        itemsIndexed(searchResults) { _, result ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSearchResultClick(result) }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_search_place),
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp)
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    PoppinsText(
+                        text = result.primaryText,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = InRideColors.Black,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (result.secondaryText.isNotEmpty()) {
+                        PoppinsText(
+                            text = result.secondaryText,
+                            fontSize = 12.sp,
+                            color = Color(0xFF888888),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                // Favorite icon placeholder
+                Image(
+                    painter = painterResource(R.drawable.new_saved_location),
+                    contentDescription = "Save",
+                    modifier = Modifier.size(24.dp),
+                    colorFilter = ColorFilter.tint(InRideColors.DarkBlue)
+                )
+            }
+            Divider(
+                color = Color(0xFFF0F0F0),
+                thickness = 1.dp,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            )
+        }
+    }
+}
+
+// ─── Tab Section ─────────────────────────────────────────────
+
+@Composable
+fun HomeTabSection(
+    tabs: List<Datum>,
+    selectedTabIndex: Int,
+    onTabSelected: (Int) -> Unit,
+    tabContent: @Composable (tabIndex: Int, datum: Datum) -> Unit,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier
+) {
+    var currentTabIndex by remember(selectedTabIndex) { mutableStateOf(selectedTabIndex) }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        if (tabs.size > 1) {
+            ScrollableTabRow(
+                selectedTabIndex = currentTabIndex.coerceIn(0, tabs.size - 1),
+                containerColor = Color.White,
+                contentColor = InRideColors.DarkBlue,
+                edgePadding = 0.dp,
+                indicator = { tabPositions ->
+                    if (currentTabIndex < tabPositions.size) {
+                        TabRowDefaults.Indicator(
+                            modifier = Modifier.tabIndicatorOffset(tabPositions[currentTabIndex]),
+                            color = InRideColors.DarkBlue
+                        )
+                    }
+                },
+                divider = { Divider(color = Color(0xFFE8E8E8), thickness = 1.dp) }
+            ) {
+                tabs.forEachIndexed { index, datum ->
+                    Tab(
+                        selected = currentTabIndex == index,
+                        onClick = {
+                            currentTabIndex = index
+                            onTabSelected(index)
+                        },
+                        text = {
+                            PoppinsText(
+                                text = datum.typeName ?: "",
+                                fontSize = 14.sp,
+                                fontWeight = if (currentTabIndex == index) FontWeight.SemiBold else FontWeight.Normal,
+                                color = if (currentTabIndex == index) InRideColors.Black else Color(0xFF888888)
+                            )
+                        }
+                    )
+                }
+            }
+        }
+
+        // Tab content
+        if (isLoading) {
+            ShimmerPlaceholder(modifier = Modifier.fillMaxWidth())
+        } else {
+            val safeIndex = currentTabIndex.coerceIn(0, (tabs.size - 1).coerceAtLeast(0))
+            if (tabs.isNotEmpty()) {
+                tabContent(safeIndex, tabs[safeIndex])
+            }
+        }
+    }
+}
+
+// ─── Tab List Content ────────────────────────────────────────
+
+@Composable
+fun HomeTabListContent(
+    items: List<com.inride.client.Models.hometab.List>,
+    tabName: String,
+    typeId: Int,
+    listType: String,
+    currentEditFocus: Boolean,
+    slideOffset: Float = 0f,
+    onItemClick: (com.inride.client.Models.hometab.List, String) -> Unit,
+    onFavoriteClick: (com.inride.client.Models.hometab.List) -> Unit,
+    onSetOnMapClick: () -> Unit,
+    onCurrentLocationClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // Disable LazyColumn scrolling when bottom sheet is collapsed/half to prevent
+    // scroll gesture conflict with BottomSheetBehavior — fixes single-click not registering
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        userScrollEnabled = slideOffset > 0.5f
+    ) {
+        itemsIndexed(items) { index, item ->
+            if (item != null) {
+                val isCurrentLocation = item.addressName == "Current Location"
+                val isSetOnMap = item.addressName == "Set On Map" || item.addressName == "Set on Map"
+
+                // Special items (Set On Map, Current Location) have latitude 0.0 by default.
+                // Only skip non-special items that have latitude == 0.0
+                if (!isCurrentLocation && !isSetOnMap && item.latitude == 0.0) return@itemsIndexed
+
+                // Hide "Set On Map" when bottom sheet is NOT fully expanded (listType "1" = collapsed)
+                if (isSetOnMap && listType == "1") return@itemsIndexed
+                // Hide "Current Location" when bottom sheet is NOT fully expanded
+                if (isCurrentLocation && listType == "1") return@itemsIndexed
+                // Hide "Current Location" when source is focused (user is picking source)
+                if (isCurrentLocation && !currentEditFocus) return@itemsIndexed
+
+                HomeTabListItem(
+                    item = item,
+                    tabName = tabName,
+                    typeId = typeId,
+                    isCurrentLocation = isCurrentLocation,
+                    isSetOnMap = isSetOnMap,
+                    onClick = {
+                        when {
+                            isCurrentLocation -> onCurrentLocationClick()
+                            isSetOnMap -> onSetOnMapClick()
+                            else -> onItemClick(item, tabName)
+                        }
+                    },
+                    onFavoriteClick = { onFavoriteClick(item) }
+                )
+
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+    }
+}
+
+// ─── Single List Item ────────────────────────────────────────
+
+@Composable
+private fun HomeTabListItem(
+    item: com.inride.client.Models.hometab.List,
+    tabName: String,
+    typeId: Int,
+    isCurrentLocation: Boolean,
+    isSetOnMap: Boolean,
+    onClick: () -> Unit,
+    onFavoriteClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Left icon
+        val iconRes = when {
+            isCurrentLocation -> R.drawable.ic_current_location
+            isSetOnMap -> R.drawable.ic_set_on_map
+            tabName == "Recent" -> R.drawable.ic_history_pressed
+            tabName == "Saved" -> R.drawable.ic_saved_location
+            typeId == 13 || typeId == 22 -> getMetroDrawable(item.bg_color)
+            else -> R.drawable.ic_search_place
+        }
+
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(32.dp)
+        )
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        // Name + subtitle
+        Column(modifier = Modifier.weight(1f)) {
+            PoppinsText(
+                text = item.addressName ?: "",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = InRideColors.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            if (!item.addressDes.isNullOrEmpty()) {
+                val subtitleColor = if (typeId == 13 || typeId == 22) {
+                    getMetroLineColor(item.bg_color)
+                } else {
+                    Color(0xFF888888)
+                }
+                PoppinsText(
+                    text = item.addressDes ?: "",
+                    fontSize = 12.sp,
+                    color = subtitleColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        // Distance (for metro stations)
+        if ((typeId == 13 || typeId == 22) && !item.distanceBetween.isNullOrEmpty()) {
+            PoppinsText(
+                text = "${item.distanceBetween} km",
+                fontSize = 12.sp,
+                color = InRideColors.GreyText,
+                modifier = Modifier.padding(end = 8.dp)
+            )
+        }
+
+        // Favorite / Save icon
+        if (!isCurrentLocation && !isSetOnMap) {
+            Image(
+                painter = painterResource(
+                    if (item.getFavorite()) R.drawable.ic_new_saved_selected_location
+                    else R.drawable.new_saved_location
+                ),
+                contentDescription = if (item.getFavorite()) "Saved" else "Save",
+                modifier = Modifier
+                    .size(24.dp)
+                    .clickable { onFavoriteClick() },
+                colorFilter = if (!item.getFavorite()) ColorFilter.tint(InRideColors.DarkBlue) else null
+            )
+        }
+    }
+}
+
+// ─── Metro Station Helpers ───────────────────────────────────
+
+private fun getMetroDrawable(bgColor: Int): Int {
+    return when (bgColor) {
+        1 -> R.drawable.metro_green
+        2 -> R.drawable.metro_yellow
+        3 -> R.drawable.metro_orange
+        4 -> R.drawable.metro_red
+        5 -> R.drawable.metro_blue
+        6 -> R.drawable.metro_purple
+        else -> R.drawable.ic_search_place
+    }
+}
+
+private fun getMetroLineColor(bgColor: Int): Color {
+    return when (bgColor) {
+        1 -> Color(0xFF4CAF50)
+        2 -> Color(0xFFFFC107)
+        3 -> Color(0xFFFF9800)
+        4 -> Color(0xFFF44336)
+        5 -> Color(0xFF2196F3)
+        6 -> Color(0xFF9C27B0)
+        else -> Color(0xFF888888)
+    }
+}
+
+// ─── Shimmer Placeholder ─────────────────────────────────────
+
+@Composable
+fun ShimmerPlaceholder(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.padding(16.dp)
+    ) {
+        repeat(5) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFFE8E8E8))
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.6f)
+                            .height(14.dp)
+                            .background(Color(0xFFE8E8E8), RoundedCornerShape(4.dp))
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.4f)
+                            .height(10.dp)
+                            .background(Color(0xFFF0F0F0), RoundedCornerShape(4.dp))
+                    )
+                }
+            }
+        }
+    }
+}

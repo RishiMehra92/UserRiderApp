@@ -116,6 +116,10 @@ public class Datum {
     @Expose
     private PopupData popupData;
 
+    @SerializedName("inApp_popup_data")
+    @Expose
+    private InAppPopupData inAppPopupData;
+
     @SerializedName("referralUsed")
     @Expose
     private String referralUsed;
@@ -460,6 +464,14 @@ public class Datum {
 
     public void setPopupData(PopupData popupData) {
         this.popupData = popupData;
+    }
+
+    public InAppPopupData getInAppPopupData() {
+        return inAppPopupData;
+    }
+
+    public void setInAppPopupData(InAppPopupData inAppPopupData) {
+        this.inAppPopupData = inAppPopupData;
     }
 
     public Boolean getIs_socket() {

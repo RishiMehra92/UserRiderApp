@@ -19,8 +19,8 @@ import com.google.gson.JsonObject;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
-import com.inride.client.activity.AddPlaceActivity;
-import com.inride.client.common.Preferences;
+ import com.inride.client.common.Preferences;
+import com.inride.client.presentation.addplace.AddPlaceActivityNew;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
 import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse;
 import com.inride.client.retrofit.ApiClient;
@@ -102,7 +102,7 @@ public class GoogleMapEditLocationAutocompleteAdapter extends RecyclerView.Adapt
         holder.imgSaveLocation.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(context, AddPlaceActivity.class);
+                Intent i = new Intent(context, AddPlaceActivityNew.class);
                 i.putExtra("latitude",searchResults.get(position).getLat());
                 i.putExtra("longitude",searchResults.get(position).getLng());
                 i.putExtra("fulladdress",searchResults.get(position).getDescription());

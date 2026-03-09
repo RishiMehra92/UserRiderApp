@@ -22,6 +22,7 @@ import com.inride.client.Models.verifyOTP.PromoSetting
 import com.inride.client.R
 import com.inride.client.common.Preferences
 import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.ui.PromoBannerUiState
 import com.inride.client.presentation.promotion.PromotionActivityNew
 import com.squareup.picasso.Picasso
 
@@ -65,31 +66,7 @@ class RefrralHelper(private val activity: HomeActivityNew) {
     }
 
     fun setupPromoClickListeners() {
-        activity.binding!!.includeFindDriver.btnApplyPromoCodeTop!!.setOnClickListener {
-            if (Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING) != "") {
-                val gsonpromo = GsonBuilder().create()
-                val promoSetting = gsonpromo.fromJson<PromoSetting>(
-                    Preferences.get(
-                        activity.mContext,
-                        Preferences.KEY_PROMO_SETTING
-                    ), object : TypeToken<PromoSetting?>() {
-                    }.type
-                )
-                activity.appliedPromo = promoSetting.promo_id
-                activity.showFireAnimation()
-                activity.callApiGetRegionFare()
-                Log.e("dsffs", activity.appliedPromo.toString() + "")
-                Handler().postDelayed(object : Runnable {
-                    override fun run() {
-                        activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
-                        activity.binding!!.includeFindDriver.tvEnterCode!!.text = activity.mContext.getString(R.string.coupon_applied_new)
-                        activity.setupGoogleMap(200)
-                        activity.setupCurrentLocationButton()
-                    }
-                }, 500)
-            }
-        }
-
+        // Cashback listeners (unchanged)
         activity.binding!!.includeHomeInitial.llCashBack.setOnClickListener {
             val i = Intent(activity.mContext, PromotionActivityNew::class.java)
             activity.startActivity(i)
@@ -101,6 +78,33 @@ class RefrralHelper(private val activity: HomeActivityNew) {
         }
 
         activity.binding!!.includeFindDriver.llPromoCode!!.setOnClickListener { showPromoCode() }
+    }
+
+    /**
+     * Called when "Apply Code" is tapped on the Compose promo banner.
+     */
+    fun applyPromoBanner() {
+        if (Preferences.get(activity.mContext, Preferences.KEY_PROMO_SETTING) != "") {
+            val gsonpromo = GsonBuilder().create()
+            val promoSetting = gsonpromo.fromJson<PromoSetting>(
+                Preferences.get(
+                    activity.mContext,
+                    Preferences.KEY_PROMO_SETTING
+                ), object : TypeToken<PromoSetting?>() {
+                }.type
+            )
+            activity.appliedPromo = promoSetting.promo_id
+            activity.showFireAnimation()
+            activity.callApiGetRegionFare()
+            Log.e("PromoBanner", "Applied promo: ${activity.appliedPromo}")
+            Handler().postDelayed({
+                activity.hidePromoBanner()
+                activity.binding!!.includeFindDriver.tvEnterCode!!.text =
+                    activity.mContext.getString(R.string.coupon_applied_new)
+                activity.setupGoogleMap(200)
+                activity.setupCurrentLocationButton()
+            }, 500)
+        }
     }
 
     fun checkPromoAppliedStrip() {
@@ -116,23 +120,23 @@ class RefrralHelper(private val activity: HomeActivityNew) {
 
             if (promoSetting.promo_id != 0) {
                 activity.appliedPromo = 0
-                activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.VISIBLE
-                activity.binding!!.includeFindDriver.tvEnterCode!!.text = activity.mContext.getString(R.string.enter_code)
-                activity.binding!!.includeFindDriver.tvCouponCodeTitle!!.text = promoSetting.promo_title
-                activity.binding!!.includeFindDriver.tvCouponCodeDesc!!.text = promoSetting.promo_desc
-                if (promoSetting.promo_icon != null && promoSetting.promo_icon != "") {
-                    Picasso.get().load(promoSetting.promo_icon)
-                        .placeholder(R.drawable.discount)
-                        .into(activity.binding!!.includeFindDriver.imgPromoIcon)
-                } else {
-                    Picasso.get().load(R.drawable.discount)
-                        .placeholder(R.drawable.discount)
-                        .into(activity.binding!!.includeFindDriver.imgPromoIcon)
-                }
-                activity.binding!!.includeFindDriver.tvCouponCodeDesc!!.text = promoSetting.promo_desc
+                activity.binding!!.includeFindDriver.tvEnterCode!!.text =
+                    activity.mContext.getString(R.string.enter_code)
+
+                // Show Compose promo banner
+                activity.showPromoBanner(
+                    PromoBannerUiState(
+                        isVisible = true,
+                        title = promoSetting.promo_title ?: "",
+                        description = promoSetting.promo_desc ?: "",
+                        imageUrl = promoSetting.promo_icon ?: "",
+                        isApplied = false,
+                        backgroundColorHex = promoSetting.popup_colur_code ?: ""
+                    )
+                )
                 activity.setupGoogleMap(800)
             } else {
-                activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+                activity.hidePromoBanner()
             }
         }
     }

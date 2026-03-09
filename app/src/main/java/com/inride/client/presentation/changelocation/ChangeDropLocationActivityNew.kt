@@ -43,6 +43,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import java.lang.reflect.Type
+import kotlin.jvm.java
 
 /**
  * MVVM + Hilt conversion of ChangeDropLocationActivity.
@@ -92,7 +93,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         searchAdapter = ChangeLocationSearchAdapter(
             onItemClick = { item -> onSearchItemSelected(item) },
             onSaveClick = { item ->
-                val intent = Intent(this, com.inride.client.activity.AddPlaceActivity::class.java).apply {
+                val intent = Intent(this, com.inride.client.presentation.addplace.AddPlaceActivityNew::class.java).apply {
                     putExtra("latitude", item.latitude)
                     putExtra("longitude", item.longitude)
                     putExtra("fulladdress", item.fullAddress)

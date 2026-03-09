@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +46,8 @@ data class PromoBannerUiState(
     val title: String = "",
     val description: String = "",
     val imageUrl: String = "",
-    val isApplied: Boolean = false
+    val isApplied: Boolean = false,
+    val backgroundColorHex: String = ""  // e.g. "#678f0f" from popup_colur_code
 )
 
 /**
@@ -149,43 +151,41 @@ fun PromoBanner(
 ) {
     val context = LocalContext.current
 
+    // Use dynamic background color from API, fallback to olive green
+    val bgColor = remember(state.backgroundColorHex) {
+        try {
+            if (state.backgroundColorHex.isNotEmpty()) {
+                Color(android.graphics.Color.parseColor(state.backgroundColorHex))
+            } else {
+                Color(0xFF8B9F1C)
+            }
+        } catch (_: Exception) {
+            Color(0xFF8B9F1C)
+        }
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF8B9F1C))
+            .clip(RoundedCornerShape(12.dp))
+            .background(bgColor)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Promo image
-        if (state.imageUrl.isNotEmpty()) {
-            AsyncImage(
-                model = ImageRequest.Builder(context)
-                    .data(state.imageUrl)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = "Promo",
-                placeholder = painterResource(R.drawable.ic_promo_all),
-                error = painterResource(R.drawable.ic_promo_all),
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(6.dp)),
-                contentScale = ContentScale.Crop
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(Color(0xFF6B7E16)),
-                contentAlignment = Alignment.Center
-            ) {
-                PoppinsText(
-                    text = "600×400",
-                    fontSize = 7.sp,
-                    color = Color.White
-                )
-            }
-        }
+        AsyncImage(
+            model = ImageRequest.Builder(context)
+                .data(state.imageUrl.ifEmpty { null })
+                .crossfade(true)
+                .build(),
+            contentDescription = "Promo",
+            placeholder = painterResource(R.drawable.discount),
+            error = painterResource(R.drawable.discount),
+            modifier = Modifier
+                .size(48.dp)
+                .clip(RoundedCornerShape(6.dp)),
+            contentScale = ContentScale.Crop
+        )
 
         Spacer(modifier = Modifier.width(12.dp))
 
@@ -223,7 +223,7 @@ fun PromoBanner(
                 else stringResource(R.string.apply_code),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF8B9F1C)
+                color = bgColor
             )
         }
     }
@@ -375,7 +375,7 @@ fun BottomPaymentBar(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     PoppinsText(
-                        text = stringResource(R.string.payment_method),
+                        text = "Payment Method",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = InRideColors.Black

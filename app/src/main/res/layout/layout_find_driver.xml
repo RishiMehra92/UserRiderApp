@@ -461,107 +461,51 @@
                     app:layout_constraintTop_toTopOf="parent"
                     >
 
+                    <!-- Old XML promo banner hidden, replaced by Compose -->
                     <RelativeLayout
                         android:id="@+id/relPromoCodeView"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:visibility="gone"
-                        android:background="@drawable/background_blue_promo"
-                        android:tag="@string/dont_touch_me"
-                        android:paddingTop="@dimen/_9sdp"
-                        android:paddingBottom="@dimen/_9sdp"
-                        android:layout_marginStart="@dimen/_10sdp"
-                        android:layout_marginEnd="@dimen/_10sdp"
-                        android:paddingStart="@dimen/_12sdp"
-                        android:paddingEnd="@dimen/_12sdp"
-
-
-                        >
-
-                        <LinearLayout
-                            android:id="@+id/lllView"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:orientation="horizontal"
-                            android:paddingTop="3dp"
-                            android:layout_marginEnd="@dimen/_10sdp"
-                            android:layout_toStartOf="@+id/btnApplyPromoCodeTop"
-                            android:paddingEnd="10dp"
-                            android:paddingBottom="3dp">
-
-                            <ImageView
-                                android:id="@+id/imgPromoIcon"
-                                android:layout_width="@dimen/_30sdp"
-                                android:layout_height="@dimen/_30sdp"
-                                android:src="@drawable/discount">
-
-                            </ImageView>
-
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="5dp"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layoutDirection="locale"
-                                    android:id="@+id/tvCouponCodeTitle"
-                                    android:layout_weight="1"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="bottom"
-                                    android:ellipsize="marquee"
-                                    android:fontFamily="@font/poppins_bold"
-                                    android:singleLine="true"
-                                    android:text="وفّر وسيّطر"
-                                    android:textColor="@color/white"
-                                    android:textSize="@dimen/_12sdp" />
-
-                                <TextView
-                                    android:layoutDirection="locale"
-                                    android:id="@+id/tvCouponCodeDesc"
-                                    android:layout_weight="1"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="bottom"
-                                    android:ellipsize="marquee"
-                                    android:singleLine="true"
-                                    android:text="@string/share_the_ride_nsplit_the_fare"
-                                    android:textColor="@color/white"
-                                    android:textSize="@dimen/_12sdp" />
-                            </LinearLayout>
-
-
-                        </LinearLayout>
+                        android:visibility="gone">
 
                         <TextView
                             android:id="@+id/btnApplyPromoCodeTop"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_alignParentEnd="true"
-                            android:layout_centerVertical="true"
-                            android:textColor="@color/blue_new"
-                            android:paddingTop="@dimen/_4sdp"
-                            android:textSize="@dimen/_11sdp"
-                            android:fontFamily="@font/poppins_regular"
-                            android:paddingBottom="@dimen/_4sdp"
-                            android:paddingStart="@dimen/_8sdp"
-                            android:paddingEnd="@dimen/_8sdp"
-                            android:background="@drawable/capsule_white"
-                            android:text="@string/apply_code">
-
-                        </TextView>
-
-
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:visibility="gone" />
+                        <ImageView
+                            android:id="@+id/imgPromoIcon"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/tvCouponCodeTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:visibility="gone" />
+                        <TextView
+                            android:id="@+id/tvCouponCodeDesc"
+                            android:layout_width="0dp"
+                            android:layout_height="0dp"
+                            android:visibility="gone" />
                     </RelativeLayout>
+
+                    <androidx.compose.ui.platform.ComposeView
+                        android:id="@+id/composePromoBanner"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/relPromoCodeView"
+                        android:layout_marginStart="@dimen/_10sdp"
+                        android:layout_marginEnd="@dimen/_10sdp"
+                        android:layout_marginBottom="@dimen/_5sdp"
+                        android:visibility="gone" />
 
 
                     <RelativeLayout
                         android:id="@+id/swipe_layout_driver"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_below="@+id/composePromoBanner"
                         android:background="@drawable/background_blue_promo"
                         android:tag="@string/dont_touch_me"
                         android:paddingTop="@dimen/_3sdp"
@@ -681,18 +625,17 @@
                     <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/rounded_dialog"
+                        android:background="@drawable/bg_bottom_sheet_rounded"
                         android:elevation="50dp"
-                        android:paddingTop="5dp">
+                        android:paddingTop="8dp">
 
 
                         <View
                             android:id="@+id/vvConfrimLine"
-                            android:layout_width="@dimen/_30sdp"
-                            android:layout_height="7dp"
+                            android:layout_width="40dp"
+                            android:layout_height="4dp"
                             android:layout_centerHorizontal="true"
-                            android:layout_marginTop="@dimen/_5sdp"
-                            android:background="@drawable/bg_grey_shape"></View>
+                            android:background="@drawable/bg_bottom_sheet_handle" />
 
                         <LinearLayout
                             android:id="@+id/llRideDetails"
@@ -873,7 +816,7 @@
                         <androidx.compose.ui.platform.ComposeView
                             android:id="@+id/composeVehicleList"
                             android:layout_width="match_parent"
-                            android:layout_height="@dimen/_590sdp"
+                            android:layout_height="wrap_content"
                             android:layout_below="@+id/llRideDetails"
                             android:layout_marginTop="@dimen/_5sdp"
                             android:background="@drawable/rounded_dialog_for_confirm_request"
@@ -881,7 +824,7 @@
                         <androidx.compose.ui.platform.ComposeView
                             android:id="@+id/composeVehicleListSecond"
                             android:layout_width="match_parent"
-                            android:layout_height="@dimen/_590sdp"
+                            android:layout_height="wrap_content"
                             android:layout_below="@+id/llRideDetails"
                             android:layout_marginTop="@dimen/_5sdp"
                             android:background="@drawable/rounded_dialog_for_confirm_request"
@@ -1132,30 +1075,41 @@
                 android:id="@+id/slidingLayoutBottomConfirm"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:behavior_peekHeight="@dimen/_110sdp"
+                app:behavior_peekHeight="@dimen/_170sdp"
                 app:behavior_hideable="false"
                 android:visibility="visible"
                 app:layout_behavior="@string/bottom_sheet_behavior">
+
+                <!-- Compose-based payment section -->
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/composePaymentSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_bottom_sheet_rounded"
+                    android:visibility="visible" />
+
                 <RelativeLayout
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/_110sdp">
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:background="@drawable/bg_bottom_sheet_rounded">
                     <View
                         android:id="@+id/toolbar_shedow"
-                        android:layout_width="match_parent"
-                        android:layout_below="@+id/rr_head"
-                        android:layout_height="10dp"
+                        android:layout_width="40dp"
+                        android:layout_height="4dp"
+                        android:layout_centerHorizontal="true"
+                        android:layout_marginTop="8dp"
                         android:visibility="visible"
-                        android:layout_marginTop="-5dp"
-                        android:background="@drawable/card_dropshadow"/>
+                        android:background="@drawable/bg_bottom_sheet_handle"/>
                     <RelativeLayout
                         android:id="@+id/relBottomConfirm"
                         android:layout_below="@+id/toolbar_shedow"
                         android:layout_width="match_parent"
-                        android:layout_height="@dimen/_110sdp"
+                        android:layout_height="wrap_content"
                         android:tag="@string/dont_touch_me"
                         android:clickable="true"
                         android:visibility="visible"
-                        android:background="@color/white"
+                        android:layout_marginTop="4dp"
                         android:layout_alignParentBottom="true">
                         <RelativeLayout
                             android:id="@+id/rr_paymentView"
@@ -1205,16 +1159,16 @@
                                             android:gravity="center_vertical"
                                             android:visibility="visible"
                                             android:textColor="@color/payment_method"
-                                            android:textSize="@dimen/_13sdp"
+                                            android:textSize="@dimen/_12sdp"
                                             />
 
                                         <ImageView
                                             android:layout_width="@dimen/_9sdp"
                                             android:layout_height="@dimen/_11sdp"
-                                            android:layout_marginStart="8dp"
+                                            android:layout_marginStart="5dp"
                                             android:layout_marginTop="2dp"
                                             android:layout_centerVertical="true"
-                                            android:layout_toEndOf="@+id/textViewOffersConfirm"
+                                            android:layout_gravity="center_vertical"
                                             android:src="@drawable/downarrow_new">
 
                                         </ImageView>
@@ -1246,6 +1200,8 @@
                                             android:layout_marginStart="@dimen/_10sdp"
                                             android:layout_toEndOf="@+id/imageViewPaymentModeConfirm"
                                             android:gravity="center"
+                                            android:singleLine="true"
+                                            android:ellipsize="end"
                                             android:text="@string/wallet_payment"
                                             android:textColor="@color/text_color"
                                             android:textSize="@dimen/_13sdp" />

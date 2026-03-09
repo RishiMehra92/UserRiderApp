@@ -10,7 +10,7 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
-import com.inride.client.activity.AddPlaceActivity
+ import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.responseModel.autocompleteResponse.Prediction
 
 /**
@@ -52,7 +52,7 @@ class GoogleMapScheduleAutocompleteAdapterNew(
 
         // Save location button
         holder.llDeleteAdd.setOnClickListener {
-            val intent = Intent(context, AddPlaceActivity::class.java).apply {
+            val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
                 putExtra("latitude", prediction.lat)
                 putExtra("longitude", prediction.lng)
                 putExtra("fulladdress", description)

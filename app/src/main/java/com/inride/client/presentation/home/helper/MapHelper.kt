@@ -72,7 +72,7 @@ class MapHelper(val activity: HomeActivityNew) {
     fun setupGoogleMap(durationMS: Int) {
         var bottom = 30
         val top = (activity.screenHeight / 100.0f).toInt() * 11
-        if (activity.binding!!.includeFindDriver.relPromoCodeView.visibility == View.VISIBLE) {
+        if (activity.promoBannerState.isVisible) {
             bottom = (activity.screenHeight / 100.0f).toInt() * 52
          } else {
             bottom = (activity.screenHeight / 100.0f).toInt() * 40
@@ -117,7 +117,7 @@ class MapHelper(val activity: HomeActivityNew) {
             activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
         } else {
             var marginPect = 5
-            if (activity.binding!!.includeFindDriver.relPromoCodeView.visibility == View.VISIBLE) {
+            if (activity.promoBannerState.isVisible) {
                 marginPect = (activity.screenHeight / 100.0f).toInt() * 60
                 Log.e("relPromoCodeView1", marginPect.toString() + "")
             } else {

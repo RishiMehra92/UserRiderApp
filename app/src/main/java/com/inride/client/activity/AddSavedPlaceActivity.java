@@ -42,6 +42,7 @@ import com.inride.client.adapters.GoogleMapAutocompleteAdapter;
 import com.inride.client.adapters.SelfSearchAutocompleteAdapter;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
+import com.inride.client.presentation.addplace.AddPlaceActivityNew;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
@@ -171,7 +172,7 @@ public class AddSavedPlaceActivity extends BaseActivity {
             Double longitude = data.getDoubleExtra("sourceLongitude",Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)));
             String fullAddress = data.getStringExtra("fullAddress");
 
-            Intent i = new Intent(mContext, AddPlaceActivity.class);
+            Intent i = new Intent(mContext, AddPlaceActivityNew.class);
             i.putExtra("isSavedLocation", true);
             i.putExtra("latitude",latitude);
             i.putExtra("longitude",longitude);

@@ -4,8 +4,13 @@ import android.app.Dialog
 import android.content.Intent
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.compose.ui.platform.ComposeView
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.github.florent37.singledateandtimepicker.SingleDateAndTimePicker
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.gson.Gson
@@ -16,7 +21,10 @@ import com.inride.client.Utils.DateOperations
 import com.inride.client.activity.OfferYourFareActivity
 import com.inride.client.adapters.VehiclesRegionAdapter
 import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.ui.SchedulePickerSheet
+import com.inride.client.presentation.home.ui.SchedulePickerResult
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
+import com.inride.client.presentation.theme.InRideTheme
 import retrofit2.Response
 import java.text.ParseException
 import java.text.SimpleDateFormat
@@ -58,178 +66,113 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
     }
 
     fun openScheduleDialog() {
-        activity.SchedulebottomSheetDialog = BottomSheetDialog(activity)
-        activity.SchedulebottomSheetDialog!!.setContentView(R.layout.schedule_dialog_layout)
-        activity.SchedulebottomSheetDialog!!.setCancelable(false)
-        val currentdate = Date()
-        val calendar = Calendar.getInstance()
-        calendar.setTime(currentdate)
-        calendar.add(Calendar.HOUR, 2)
-        val currentDate = calendar.getTime()
-        val singleDateAndTimePicker =
-            activity.SchedulebottomSheetDialog!!.findViewById<SingleDateAndTimePicker?>(R.id.single_day_picker)
-        singleDateAndTimePicker!!.setCustomLocale(Locale.forLanguageTag("EN"))
-        singleDateAndTimePicker.setDefaultDate(currentDate)
-        singleDateAndTimePicker.setMinDate(currentDate)
+        val dialog = BottomSheetDialog(activity)
+        activity.SchedulebottomSheetDialog = dialog
+        dialog.setCancelable(false)
 
-
-        val changeListener =
-            SingleDateAndTimePicker.OnDateChangedListener { displayed: String?, date: Date? ->
-                display(date!!)
+        val composeView = ComposeView(activity).apply {
+            setContent {
+                InRideTheme {
+                    SchedulePickerSheet(
+                        isScheduleOn = activity.isScheduleON,
+                        onConfirm = { result ->
+                            handleScheduleConfirm(result, isFromFindDriver = false)
+                        },
+                        onCancel = {
+                            handleScheduleCancel(isFromFindDriver = false)
+                        }
+                    )
+                }
             }
-
-        singleDateAndTimePicker.addOnDateChangedListener(changeListener)
-
-
-        activity.buttonScheduleTime =
-            activity.SchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.buttonScheduleTime)
-        activity.cancelTxtView = activity.SchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.cancelTxtView)
-        if (activity.isScheduleON) {
-            activity.cancelTxtView!!.text = activity.getString(R.string.set_current_date)
-        } else {
-            activity.cancelTxtView!!.text = activity.getString(R.string.cancel)
         }
 
-        activity.cancelTxtView!!.setOnClickListener(View.OnClickListener { v: View? ->
-            activity.isScheduleON = false
-            activity.scheduleDateTime = ""
-            activity.scheduleDateTimeFormate = ""
-            activity.SchedulebottomSheetDialog!!.dismiss()
-
-            activity.binding!!.includeHomeInitial.slidingLayoutInital!!.visibility = View.VISIBLE
-            activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.VISIBLE
-            activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
-            activity.singleClickScheduleRIde = true
-        })
-
-        activity.buttonScheduleTime!!.setOnClickListener(View.OnClickListener { v: View? ->
-            if (!activity.scheduleDateTime.equals("", ignoreCase = true)) {
-                try {
-                    Log.e("scheduleDateTime===", activity.scheduleDateTime)
-                    val outputFormat = "yyyy-MM-dd HH:mm:ss"
-                    // Parse input date
-                    val inputFormatter = SimpleDateFormat("EEE dd MMM H:mm", Locale.ENGLISH)
-                    var date = inputFormatter.parse(activity.scheduleDateTime)
-                    // Get the current year
-                    val currentYear = Calendar.getInstance().get(Calendar.YEAR)
-                    // Set the current year to the parsed date
-                    val ScheduleCalendar = Calendar.getInstance()
-                    ScheduleCalendar.setTime(date)
-                    ScheduleCalendar.set(Calendar.YEAR, currentYear)
-                    date = ScheduleCalendar.getTime()
-
-                    // Format the date to the desired output format
-                    val outputFormatter = SimpleDateFormat(outputFormat, Locale.ENGLISH)
-                    val outputDate = outputFormatter.format(date)
-
-                    activity.scheduleDateTimeFormate = outputDate
-                    Log.i("Current Date+", activity.scheduleDateTimeFormate)
-                } catch (e: ParseException) {
-                    e.printStackTrace()
-                }
-                activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.GONE
-                activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.VISIBLE
-                activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.text = activity.scheduleDateTime
-                activity.isScheduleON = true
-                activity.SchedulebottomSheetDialog!!.dismiss()
-                activity.binding!!.includeHomeInitial.slidingLayoutInital!!.visibility = View.VISIBLE
-                activity.singleClickScheduleRIde = true
-                getCurretDateAndTimeForRide(activity.scheduleDateTime)
-
-            }
-        })
-        activity.SchedulebottomSheetDialog!!.show()
+        dialog.setContentView(composeView)
+        // Set lifecycle owner on the dialog's decorView so ComposeView can find it
+        dialog.window?.decorView?.let { decorView ->
+            decorView.setViewTreeLifecycleOwner(activity)
+            decorView.setViewTreeSavedStateRegistryOwner(activity)
+        }
+        dialog.show()
     }
 
 
     fun openScheduleDialogFromFindDriver() {
-        activity.SchedulebottomSheetDialog = BottomSheetDialog(activity)
-        activity.SchedulebottomSheetDialog!!.setContentView(R.layout.schedule_dialog_layout)
-        activity.SchedulebottomSheetDialog!!.setCancelable(false)
-        activity.SchedulebottomSheetDialog!!.window!!.setSoftInputMode(
-            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
-                    WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
-        )
-        activity.SchedulebottomSheetDialog!!.getBehavior().isDraggable = false
-        activity.SchedulebottomSheetDialog!!.getBehavior().maxHeight = 600 * 3
+        val dialog = BottomSheetDialog(activity)
+        activity.SchedulebottomSheetDialog = dialog
+        dialog.setCancelable(false)
+        dialog.getBehavior().isDraggable = false
+        dialog.getBehavior().maxHeight = 600 * 3
 
-
-        //new Date picker and set 2 hours later time
-        val currentdate = Date()
-        val calendar = Calendar.getInstance()
-        calendar.setTime(currentdate)
-        calendar.add(Calendar.HOUR, 2)
-        val currentDateWith2Hour = calendar.getTime()
-        val singleDateAndTimePicker =
-            activity.SchedulebottomSheetDialog!!.findViewById<SingleDateAndTimePicker?>(R.id.single_day_picker)
-        singleDateAndTimePicker!!.setDefaultDate(currentDateWith2Hour)
-        singleDateAndTimePicker.setMinDate(currentDateWith2Hour)
-        singleDateAndTimePicker.setCustomLocale(Locale.ENGLISH)
-        val changeListener =
-            SingleDateAndTimePicker.OnDateChangedListener { displayed: String?, date: Date? ->
-                display(date!!)
+        val composeView = ComposeView(activity).apply {
+            setContent {
+                InRideTheme {
+                    SchedulePickerSheet(
+                        isScheduleOn = activity.isScheduleON,
+                        onConfirm = { result ->
+                            handleScheduleConfirm(result, isFromFindDriver = true)
+                        },
+                        onCancel = {
+                            handleScheduleCancel(isFromFindDriver = true)
+                        }
+                    )
+                }
             }
-
-        singleDateAndTimePicker.addOnDateChangedListener(changeListener)
-        activity.buttonScheduleTime =
-            activity.SchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.buttonScheduleTime)
-        activity.cancelTxtView = activity.SchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.cancelTxtView)
-        if (activity.isScheduleON) {
-            activity.cancelTxtView!!.text = activity.getString(R.string.set_current_date)
-        } else {
-            activity.cancelTxtView!!.text = activity.getString(R.string.cancel)
         }
 
-        activity.cancelTxtView!!.setOnClickListener(View.OnClickListener { v: View? ->
-            activity.isScheduleON = false
-            activity.singleClickScheduleRIde = true
-            activity.scheduleDateTime = ""
-            activity.scheduleDateTimeFormate = ""
-            activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.VISIBLE
-            activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
-            activity.SchedulebottomSheetDialog!!.dismiss()
+        dialog.setContentView(composeView)
+        // Set lifecycle owner on the dialog's decorView so ComposeView can find it
+        dialog.window?.decorView?.let { decorView ->
+            decorView.setViewTreeLifecycleOwner(activity)
+            decorView.setViewTreeSavedStateRegistryOwner(activity)
+        }
+        dialog.show()
+    }
+
+    // ─── Shared Compose picker callbacks ────────────────────────
+
+    private fun handleScheduleConfirm(result: SchedulePickerResult, isFromFindDriver: Boolean) {
+        activity.scheduleDateTime = result.displayText
+        activity.scheduleDateTimeFormate = result.formattedDateTime
+        Log.i("SchedulePicker", "display=${result.displayText} formatted=${result.formattedDateTime}")
+
+        if (isFromFindDriver) {
+            activity.binding!!.includeFindDriver.llNowFindDSchedule!!.visibility = View.GONE
+            activity.binding!!.includeFindDriver.txtfindDriverScheduleTime!!.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.txtfindDriverScheduleTime!!.text = activity.scheduleDateTime
+        } else {
+            activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.GONE
+            activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.VISIBLE
+            activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.text = activity.scheduleDateTime
+            activity.binding!!.includeHomeInitial.slidingLayoutInital!!.visibility = View.VISIBLE
+        }
+
+        activity.isScheduleON = true
+        activity.SchedulebottomSheetDialog!!.dismiss()
+        activity.singleClickScheduleRIde = true
+        getCurretDateAndTimeForRide(activity.scheduleDateTime)
+
+        if (isFromFindDriver) {
+            callApiGetRegionFareFromSchedule()
+        }
+    }
+
+    private fun handleScheduleCancel(isFromFindDriver: Boolean) {
+        activity.isScheduleON = false
+        activity.singleClickScheduleRIde = true
+        activity.scheduleDateTime = ""
+        activity.scheduleDateTimeFormate = ""
+
+        activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.VISIBLE
+        activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
+        activity.SchedulebottomSheetDialog!!.dismiss()
+
+        if (isFromFindDriver) {
             activity.binding!!.includeFindDriver.llNowFindDSchedule!!.visibility = View.VISIBLE
             activity.binding!!.includeFindDriver.txtfindDriverScheduleTime!!.visibility = View.GONE
             callApiGetRegionFareFromSchedule()
-        })
-
-        activity.buttonScheduleTime!!.setOnClickListener(View.OnClickListener { v: View? ->
-            if (!activity.scheduleDateTime.equals("", ignoreCase = true)) {
-                try {
-                    val outputFormat = "yyyy-MM-dd HH:mm:ss"
-                    // Parse input date
-                    val inputFormatter = SimpleDateFormat("EEE dd MMM h:mm a", Locale.ENGLISH)
-                    var date = inputFormatter.parse(activity.scheduleDateTime)
-                    // Get the current year
-                    val currentYear = Calendar.getInstance().get(Calendar.YEAR)
-                    // Set the current year to the parsed date
-                    val ScheduleCalendar = Calendar.getInstance()
-                    ScheduleCalendar.setTime(date)
-                    ScheduleCalendar.set(Calendar.YEAR, currentYear)
-                    date = ScheduleCalendar.getTime()
-
-                    // Format the date to the desired output format
-                    val outputFormatter = SimpleDateFormat(outputFormat, Locale.ENGLISH)
-                    val outputDate = outputFormatter.format(date)
-
-                    activity.scheduleDateTimeFormate = outputDate
-                    Log.i("Current Date+", activity.scheduleDateTimeFormate)
-                } catch (e: ParseException) {
-                    e.printStackTrace()
-                }
-
-
-                activity.binding!!.includeFindDriver.llNowFindDSchedule!!.visibility = View.GONE
-                activity.binding!!.includeFindDriver.txtfindDriverScheduleTime!!.visibility = View.VISIBLE
-                activity.binding!!.includeFindDriver.txtfindDriverScheduleTime!!.text = activity.scheduleDateTime
-                activity.isScheduleON = true
-                activity.SchedulebottomSheetDialog!!.dismiss()
-                getCurretDateAndTimeForRide(activity.scheduleDateTime)
-                activity.singleClickScheduleRIde = true
-                callApiGetRegionFareFromSchedule()
-            }
-        })
-        activity.SchedulebottomSheetDialog!!.show()
+        } else {
+            activity.binding!!.includeHomeInitial.slidingLayoutInital!!.visibility = View.VISIBLE
+        }
     }
 
     //new Schedule aman

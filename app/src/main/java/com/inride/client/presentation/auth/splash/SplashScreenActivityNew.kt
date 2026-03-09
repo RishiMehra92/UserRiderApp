@@ -643,6 +643,13 @@ class SplashScreenActivityNew : ComponentActivity() {
             Preferences.save(this, Preferences.POPUP_URL, "")
         }
 
+        // Save inApp_popup_data for story-type popups on home screen
+        if (data.inAppPopupData != null) {
+            Preferences.save(this, Preferences.KEY_INAPP_POPUP_DATA, gson.toJson(data.inAppPopupData))
+        } else {
+            Preferences.save(this, Preferences.KEY_INAPP_POPUP_DATA, "")
+        }
+
         Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
         Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
 

@@ -5,6 +5,7 @@ import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
 import com.inride.client.data.remote.PolylineApiService
 import com.inride.client.data.repository.AccountRepository
+import com.inride.client.data.repository.AddPlaceRepository
 import com.inride.client.data.repository.ChangeLanguageRepository
 import com.inride.client.data.repository.EditAccountRepository
 import com.inride.client.data.repository.EnterPromocodeRepository
@@ -97,6 +98,12 @@ object RepositoryModule {
     @Singleton
     fun provideEnterPromocodeRepository(apiServiceNew: ApiServiceNew): EnterPromocodeRepository {
         return EnterPromocodeRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideAddPlaceRepository(apiServiceNew: ApiServiceNew): AddPlaceRepository {
+        return AddPlaceRepository(apiServiceNew)
     }
 
     @Provides

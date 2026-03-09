@@ -1,5 +1,7 @@
 package com.inride.client.adapters;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -13,6 +15,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.RequiresPermission;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.gson.JsonObject;
@@ -22,8 +25,8 @@ import com.inride.client.Models.searchSelf.SelfServerSearchModel;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
-import com.inride.client.activity.AddPlaceActivity;
-import com.inride.client.activity.AddSavedPlaceActivity;
+ import com.inride.client.activity.AddSavedPlaceActivity;
+import com.inride.client.presentation.addplace.AddPlaceActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
@@ -94,7 +97,7 @@ public class SelfSearchAutocompleteAdapter extends RecyclerView.Adapter<SelfSear
     }
 
     @Override
-    public void onBindViewHolder(@NonNull GoggleAutoHolder holder, int position) {
+    public void onBindViewHolder(@NonNull GoggleAutoHolder holder, @SuppressLint("RecyclerView") int position) {
 
         if(searchResults.get(position).getAddress_name().contains(",")){
             String[] splitAddress = searchResults.get(position).getAddress_name().split(",");
@@ -108,7 +111,7 @@ public class SelfSearchAutocompleteAdapter extends RecyclerView.Adapter<SelfSear
         holder.llDeleteAdd.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent i = new Intent(context, AddPlaceActivity.class);
+                Intent i = new Intent(context, AddPlaceActivityNew.class);
                 i.putExtra("latitude",searchResults.get(position).getLat());
                 i.putExtra("longitude",searchResults.get(position).getLat());
                 i.putExtra("fulladdress",searchResults.get(position).getAddress_name());
@@ -118,6 +121,7 @@ public class SelfSearchAutocompleteAdapter extends RecyclerView.Adapter<SelfSear
         });
 
         holder.relative.setOnClickListener(new View.OnClickListener() {
+            @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
             @Override
             public void onClick(View view) {
                 Log.e("GoogleCLick","Click");
@@ -162,6 +166,7 @@ public class SelfSearchAutocompleteAdapter extends RecyclerView.Adapter<SelfSear
         return searchResults.size();
     }
 
+    @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
     private void callGoogleMapAutoCompleteApi(SelfServerSearchModel prediction) {
 
                         try{
@@ -169,7 +174,7 @@ public class SelfSearchAutocompleteAdapter extends RecyclerView.Adapter<SelfSear
                                     Utils.setRecentListFromSelfServer(context,prediction);
 
                                     if(sourceType.equals("savedLocation")){
-                                        Intent i = new Intent(context,AddPlaceActivity.class);
+                                        Intent i = new Intent(context,AddPlaceActivityNew.class);
                                         i.putExtra("isSavedLocation", true);
                                         i.putExtra("latitude",prediction.getLat());
                                         i.putExtra("longitude",prediction.getLon());

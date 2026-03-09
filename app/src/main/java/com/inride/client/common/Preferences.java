@@ -67,6 +67,7 @@ public class Preferences {
     public static String POPUP_URL = "POPUP_URL";
     public static String GOTO_URL = "GOTO_URL";
     public static String IS_POPUP_DISPLAYED = "IS_POPUP_DISPLAYED";
+    public static String KEY_INAPP_POPUP_DATA = "KEY_INAPP_POPUP_DATA";
     public static String SELECTED_DATE = "SELECTED_DATE";
     public static String SELECTED_PLACE = "SELECTED_PLACE";
     public static String SELECTED_PLACE_LENGTH = "SELECTED_PLACE_LENGTH";

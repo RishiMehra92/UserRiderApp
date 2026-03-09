@@ -160,8 +160,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 activity.logoutUser()
                             } else {
                                 if (response.body()!!.flag == 200) {
-                                    activity.binding!!.includeHomeInitial.shimmerViewHome!!.stopShimmer()
-                                    activity.binding!!.includeHomeInitial.shimmerViewHome!!.visibility = View.GONE
+                                    activity.binding!!.includeHomeInitial.shimmerViewHome.stopShimmer()
+                                    activity.binding!!.includeHomeInitial.shimmerViewHome.visibility = View.GONE
                                     activity.homeTabListModel!!.addAll(response.body()!!.data)
 
                                     if (activity.homeTabListModel != null && activity.homeTabListModel!!.size > 0) {
@@ -218,6 +218,9 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     }
                                     activity.binding!!.includeHomeInitial.tabsInside.setTabGravity(com.google.android.material.tabs.TabLayout.GRAVITY_FILL)
                                     activity.binding!!.includeHomeInitial.viewPagerInside.setAdapter(activity.viewPagerAdapterInside)
+
+                                    // Sync tab data to Compose Where-To UI
+                                    activity.refreshWhereToTabs()
                                 } else if (response.body()!!.flag == 401) {
                                     activity.logoutUser()
                                 } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
@@ -1043,9 +1046,19 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 activity.regions!!.add(i, response.body()!!.regions[i])
                                             }
                                             for (i in response.body()!!.regions.indices) {
-                                                if (i <= 1) {
+                                                if (i <= 2) {
                                                     activity.Secondregions!!.add(i, response.body()!!.regions[i])
                                                 }
+                                            }
+
+                                            // Default select first region (Economy)
+                                            if (activity.regions!!.size > 0 && activity.regions!!.none { it?.isSelected == true }) {
+                                                activity.regions!![0]!!.isSelected = true
+                                                activity.Oldregions!![0]!!.isSelected = true
+                                                if (activity.Secondregions!!.size > 0) {
+                                                    activity.Secondregions!![0]!!.isSelected = true
+                                                }
+                                                activity.changeConfirmButtonName(activity.regions!![0]!!.regionName)
                                             }
 
                                             // Setup Compose vehicle lists (UI is Compose-based, not RecyclerView)
@@ -1616,6 +1629,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 sourceType
                             )
                             activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(selfSearchAutocompleteAdapter)
+                            // Update Compose inline search results
+                            activity.updateComposeSearchResultsFromSelf(selfServerSearchList, sourceType ?: "")
                         } catch (e: Exception) {
                             e.printStackTrace()
                             callSearchAfterFail(position, modify, urlToCall, sourceType)
@@ -1675,6 +1690,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 sourceType
                             )
                             activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(selfSearchAutocompleteAdapter)
+                            // Update Compose inline search results
+                            activity.updateComposeSearchResultsFromSelf(selfServerSearchList, sourceType ?: "")
                         } catch (e: Exception) {
                             e.printStackTrace()
                             callSearchAfterFail(position, modify, urlToCall, sourceType)
@@ -1722,6 +1739,51 @@ class ApiHelper(private val activity: HomeActivityNew) {
         }
     }
 
+    /**
+     * Called from Compose search result click — fetches Google Place details by placeId,
+     * saves lat/lng to preferences, and navigates appropriately.
+     */
+    fun callGooglePlaceDetailForCompose(placeId: String, sourceType: String) {
+        if (MyApplication.getInstance().isOnline()) {
+            try {
+                val googleMapKey = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
+                val apiInterface = ApiClient.getGoogleMapClient().create<ApiInterface>(ApiInterface::class.java)
+                val resultCall = apiInterface.getGooglePlaceApi(placeId, googleMapKey)
+                resultCall.enqueue(object : Callback<JsonObject?> {
+                    override fun onResponse(call: Call<JsonObject?>, response: Response<JsonObject?>) {
+                        try {
+                            val mObj = JSONObject(response.body().toString())
+                            val placeDetailsResponse = GsonBuilder().create().fromJson(
+                                mObj.toString(),
+                                com.inride.client.responseModel.placeDetail.PlaceDetailsResponse::class.java
+                            )
+                            if (placeDetailsResponse.status == "OK" && placeDetailsResponse.result != null) {
+                                val lat = placeDetailsResponse.result.geometry.location.lat
+                                val lng = placeDetailsResponse.result.geometry.location.lng
+
+                                if (sourceType == "source") {
+                                    Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LAT, lat.toString())
+                                    Preferences.save(activity.mContext, Preferences.KEY_SOURCE_LONG, lng.toString())
+                                } else {
+                                    Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LAT, lat.toString())
+                                    Preferences.save(activity.mContext, Preferences.KEY_DESTINATION_LONG, lng.toString())
+                                    activity.openFindADriverScreen("COMPOSE_SEARCH_RESULT")
+                                }
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                        t.printStackTrace()
+                    }
+                })
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
     fun callGoogleMapAutoComplete(
         linePosition: Int,
         modify: ArrayList<ReverseApiPriority?>,
@@ -1747,12 +1809,15 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 PlacesAutocompleteResponse::class.java
                             )
 
+                            val predictions = placesAutocompleteResponse.predictions as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>?
                             val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
                                 activity.mContext,
-                                placesAutocompleteResponse.predictions as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>?,
+                                predictions,
                                 sourceType
                             )
                             activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(googleMapAutocompleteAdapter)
+                            // Update Compose inline search results
+                            activity.updateComposeSearchResults(predictions, sourceType ?: "")
                         } catch (e: Exception) {
                             callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
                             e.printStackTrace()
@@ -1807,6 +1872,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 activity.appliedPromo = jsonObject.getInt("applied_promo_id")
                                 activity.binding!!.includeFindDriver.tvEnterCode!!.text = activity.mContext.getString(R.string.coupon_applied_new)
                                 activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+                                activity.hidePromoBanner()
                                 tvError.setTextColor(activity.mContext.getColor(R.color.green))
                                 tvError.visibility = View.VISIBLE
                                 tvError.text = jObj.getString("message")

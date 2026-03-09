@@ -146,12 +146,32 @@ import com.inride.client.presentation.home.helper.WhereToHelper
 import com.inride.client.presentation.home.ui.VehicleRegionList
 import com.inride.client.presentation.home.ui.VehicleRegionListCallbacks
 import com.inride.client.presentation.home.ui.VehicleRegionHelper
+import com.inride.client.presentation.home.ui.WhereToCard
+import com.inride.client.presentation.home.ui.WhereToUiState
+import com.inride.client.presentation.home.ui.HomeInitialCallbacks
+import com.inride.client.presentation.home.ui.HomeTabListContent
+import com.inride.client.presentation.home.ui.InAppPopupBanner
+import com.inride.client.presentation.home.ui.InAppPopupUiState
+import com.inride.client.presentation.home.ui.PromoBanner
+import com.inride.client.presentation.home.ui.PromoBannerUiState
+import com.inride.client.presentation.home.ui.BottomPaymentBar
+import com.inride.client.presentation.home.ui.PaymentUiState
+import com.inride.client.presentation.home.ui.InAppStoryViewer
+import com.inride.client.presentation.home.ui.StoryItem
+import com.inride.client.presentation.home.ui.SearchResultItem
+import android.view.Gravity
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.inride.client.presentation.theme.InRideTheme
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import android.view.ViewGroup
 import com.inride.client.common.MyBottomSheetDialog
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.inride.client.HomeUtil
 import com.inride.client.presentation.home.helper.RefrralHelper
 import com.inride.client.presentation.home.helper.VehicleSelectionHelper
 import com.inride.client.presentation.home.helper.RideStatusHelper
@@ -287,6 +307,25 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private var composeVehicleList: androidx.compose.ui.platform.ComposeView? = null
     private var composeVehicleListSecond: androidx.compose.ui.platform.ComposeView? = null
     private var vehicleListVersion by mutableStateOf(0)
+
+    // ─── Compose Where-To State ─────────────────────────────
+    private var composeHomeInitial: ComposeView? = null
+    var whereToState by mutableStateOf(WhereToUiState())
+    private var whereToVersion by mutableStateOf(0)
+
+    // ─── Compose Promo Banner State ─────────────────────────
+    private var composePromoBanner: ComposeView? = null
+    var promoBannerState by mutableStateOf(PromoBannerUiState())
+
+    // ─── Compose Payment Section State ───────────────────────
+    private var composePaymentSection: ComposeView? = null
+    var paymentUiState by mutableStateOf(PaymentUiState())
+    var selectedVehicleNameState by mutableStateOf("")
+
+    // ─── Compose InApp Popup State ──────────────────────────
+    private var composeInAppBanner: ComposeView? = null
+    private var composeInAppStory: ComposeView? = null
+    var inAppPopupState by mutableStateOf(InAppPopupUiState())
 
 
     var vehiclesRegionAdapter: VehiclesRegionAdapter? = null
@@ -561,10 +600,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         )
 
         //****** Find a driver ********//
+        composePromoBanner = binding!!.includeFindDriver.composePromoBanner
+        setupPromoBannerCompose()
         composeVehicleList = binding!!.includeFindDriver.composeVehicleList
         composeVehicleListSecond = binding!!.includeFindDriver.composeVehicleListSecond
         recyclerViewVehicle = composeVehicleList
         recyclerViewVehicleSecond = composeVehicleListSecond
+        composePaymentSection = binding!!.includeFindDriver.composePaymentSection
+        setupPaymentComposeSection()
         // ComposeViews don't need LayoutManager — handled by LazyColumn internally
         behaviorConfirm = BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutConfirm!!)
         behaviorConfirmButton =
@@ -599,6 +642,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         } else {
             binding!!.includeFindDriver.textViewPaymentModeValueConfirm.text = getString(R.string.wallet_payment)
         }
+        updatePaymentState()
 
         if (Preferences.getInt(mContext, Preferences.KEY_IS_HOURLY_RIDE) == 1) {
             binding!!.includeFindDriver.llHourlyRide.visibility = View.VISIBLE
@@ -649,6 +693,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 binding!!.includeFindDriver.llCashBackDriver.visibility = View.GONE
             }
             binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+            hidePromoBanner()
 
             if (vehiclesRegionAdapter != null) {
                 binding!!.includeFindDriver.llHourlyBack.visibility = View.VISIBLE
@@ -772,7 +817,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         selectedPlaceSetOnMap.length
                     )
                     binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
-
+                    // Sync Compose state after Set On Map
+                    whereToState = whereToState.copy(sourceText = selectedPlaceSetOnMap ?: "")
                     binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
                 }
             } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
@@ -1251,7 +1297,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (mMap != null) {
                 if (binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
                     var bottom = 30
-                    if (binding!!.includeFindDriver.relPromoCodeView.visibility == View.VISIBLE) {
+                    if (promoBannerState.isVisible) {
                         bottom = (screenHeight / 100.0f).toInt() * 48
                     } else {
                         bottom = (screenHeight / 100.0f).toInt() * 38
@@ -1575,8 +1621,613 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 }
             }, 3000)
         }
+
+        setupComposeHomeContent()
+        setupInAppPopup()
     }
 
+
+    // ─── Compose Home Initial Content Setup ────────────────────
+
+    @Suppress("UNCHECKED_CAST")
+    private fun setupComposeHomeContent() {
+        // Create ComposeView and embed it INSIDE the bottom sheet container (slidingLayoutInital)
+        // This way the existing BottomSheetBehavior handles the 3-step sliding natively.
+        composeHomeInitial = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            id = View.generateViewId()
+            visibility = View.GONE  // Initially hidden, shown when tab data is ready
+        }
+
+        // Add ComposeView inside slidingLayoutInital (the bottom sheet ConstraintLayout)
+        val slidingLayout = binding!!.includeHomeInitial.slidingLayoutInital
+        if (slidingLayout is androidx.constraintlayout.widget.ConstraintLayout) {
+            val lp = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
+                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.MATCH_PARENT,
+                androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.MATCH_PARENT
+            )
+            slidingLayout.addView(composeHomeInitial, lp)
+        }
+
+        composeHomeInitial?.setContent {
+            val version = whereToVersion  // observe version changes
+            // Cache callbacks to avoid creating new instances on every recomposition
+            val callbacks = remember { createWhereToCallbacks() }
+            InRideTheme {
+                WhereToCard(
+                    state = whereToState,
+                    callbacks = callbacks,
+                    tabContent = { tabIndex, datum ->
+                        val items = datum.list?.filterNotNull() ?: emptyList()
+                        HomeTabListContent(
+                            items = items,
+                            tabName = datum.typeName ?: "",
+                            typeId = datum.typeId ?: 0,
+                            listType = if (whereToState.slideOffset > 0.5f) "2" else "1",
+                            currentEditFocus = currentEditFocus,
+                            slideOffset = whereToState.slideOffset,
+                            onItemClick = { item, tabName ->
+                                handleWhereToItemClick(item, tabName)
+                            },
+                            onFavoriteClick = { item ->
+                                handleWhereToFavoriteClick(item)
+                            },
+                            onSetOnMapClick = {
+                                if (currentEditFocus) {
+                                    setOnMapDestinationClick()
+                                } else {
+                                    setOnMapSourceClick()
+                                }
+                            },
+                            onCurrentLocationClick = {
+                                handleCurrentLocationClick()
+                            }
+                        )
+                    }
+                )
+            }
+        }
+    }
+
+    // ─── InApp Popup Setup ──────────────────────────────────────
+
+    /**
+     * Only parses popup data from preferences. Views are added lazily
+     * when data exists — never pre-added to the hierarchy so they
+     * cannot intercept touches or interfere with other views.
+     */
+    private fun setupInAppPopup() {
+        parseAndShowInAppPopup()
+    }
+
+    private fun parseAndShowInAppPopup() {
+        val popupJson = Preferences.get(mContext, Preferences.KEY_INAPP_POPUP_DATA)
+        if (popupJson.isNullOrEmpty()) return
+
+        try {
+            val gson = GsonBuilder().create()
+            val popupData = gson.fromJson(popupJson, com.inride.client.Models.verifyOTP.InAppPopupData::class.java)
+                ?: return
+
+            // Parse background color
+            val bgColor = try {
+                val colorStr = popupData.popupColorCode ?: "#000000"
+                val colorInt = android.graphics.Color.parseColor(colorStr)
+                androidx.compose.ui.graphics.Color(colorInt)
+            } catch (_: Exception) {
+                androidx.compose.ui.graphics.Color.Black
+            }
+
+            // Parse story items from popup_data JSON string
+            val storyItems = mutableListOf<StoryItem>()
+            val storyDataJson = popupData.popupData
+            if (!storyDataJson.isNullOrEmpty()) {
+                try {
+                    val jsonArray = org.json.JSONArray(storyDataJson)
+                    for (i in 0 until jsonArray.length()) {
+                        val obj = jsonArray.getJSONObject(i)
+                        val storyType = obj.optString("story_type", "")
+                        when (storyType) {
+                            "TEXT" -> {
+                                storyItems.add(
+                                    StoryItem.TextItem(
+                                        title = obj.optString("title", ""),
+                                        titleAr = obj.optString("title_ar", "")
+                                    )
+                                )
+                            }
+                            "LINK" -> {
+                                storyItems.add(
+                                    StoryItem.LinkItem(
+                                        linkText = obj.optString("linkText", ""),
+                                        linkTextAr = obj.optString("linkText_ar", ""),
+                                        linkUrl = obj.optString("linkURL", "")
+                                    )
+                                )
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.e("InAppPopup", "Error parsing story data: ${e.message}")
+                }
+            }
+
+            inAppPopupState = InAppPopupUiState(
+                isVisible = true,
+                isStoryOpen = false,
+                popupType = popupData.popupType ?: "",
+                backgroundColor = bgColor,
+                title = popupData.title ?: "",
+                descriptionEn = popupData.popupDescriptionEn ?: "",
+                descriptionAr = popupData.popupDescriptionAr ?: "",
+                storyItems = storyItems
+            )
+
+            // Only now add the banner to the view hierarchy
+            showInAppBanner()
+        } catch (e: Exception) {
+            Log.e("InAppPopup", "Error parsing inApp_popup_data: ${e.message}")
+        }
+    }
+
+    /**
+     * Lazily creates and adds the banner ComposeView into the CoordinatorLayout,
+     * positioned just above the bottom sheet.
+     */
+    private fun showInAppBanner() {
+        // Remove previous banner if any
+        removeInAppBanner()
+
+        composeInAppBanner = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            id = View.generateViewId()
+        }
+
+        val coordinatorLayout = binding!!.includeHomeInitial.whereToLayout
+        if (coordinatorLayout is CoordinatorLayout) {
+            val peekHeightPx = behaviorInitial?.peekHeight ?: (302 * resources.displayMetrics.density).toInt()
+            val bannerLp = CoordinatorLayout.LayoutParams(
+                CoordinatorLayout.LayoutParams.MATCH_PARENT,
+                CoordinatorLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.BOTTOM
+                bottomMargin = peekHeightPx
+            }
+            coordinatorLayout.addView(composeInAppBanner, bannerLp)
+        }
+
+        composeInAppBanner?.setContent {
+            InRideTheme {
+                InAppPopupBanner(
+                    state = inAppPopupState,
+                    onBannerClick = {
+                        inAppPopupState = inAppPopupState.copy(isStoryOpen = true)
+                        removeInAppBanner()
+                        showInAppStoryViewer()
+                    }
+                )
+            }
+        }
+    }
+
+    /**
+     * Lazily creates and adds the story viewer ComposeView as a full-screen overlay.
+     */
+    private fun showInAppStoryViewer() {
+        // Remove previous story viewer if any
+        removeInAppStory()
+
+        composeInAppStory = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            id = View.generateViewId()
+        }
+
+        val mainContainer = (binding!!.root as? ViewGroup)?.getChildAt(0)
+        if (mainContainer is ViewGroup) {
+            val storyLp = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            mainContainer.addView(composeInAppStory, storyLp)
+        }
+
+        composeInAppStory?.setContent {
+            InRideTheme {
+                InAppStoryViewer(
+                    state = inAppPopupState,
+                    onClose = {
+                        dismissInAppPopup()
+                    }
+                )
+            }
+        }
+    }
+
+    /**
+     * Remove the banner ComposeView from the view hierarchy entirely.
+     */
+    private fun removeInAppBanner() {
+        composeInAppBanner?.let { banner ->
+            (banner.parent as? ViewGroup)?.removeView(banner)
+        }
+        composeInAppBanner = null
+    }
+
+    /**
+     * Remove the story viewer ComposeView from the view hierarchy entirely.
+     */
+    private fun removeInAppStory() {
+        composeInAppStory?.let { story ->
+            (story.parent as? ViewGroup)?.removeView(story)
+        }
+        composeInAppStory = null
+    }
+
+    /**
+     * Dismiss the entire in-app popup (both banner and story), remove views,
+     * and clear from preferences.
+     */
+    private fun dismissInAppPopup() {
+        inAppPopupState = inAppPopupState.copy(isStoryOpen = false, isVisible = false)
+        removeInAppStory()
+        removeInAppBanner()
+        Preferences.save(mContext, Preferences.KEY_INAPP_POPUP_DATA, "")
+    }
+
+    fun hideInAppBanner() {
+        if (inAppPopupState.isVisible && !inAppPopupState.isStoryOpen) {
+            removeInAppBanner()
+        }
+    }
+
+    /**
+     * Re-show the banner when the bottom sheet collapses back down,
+     * only if popup data is still active (not yet dismissed by user).
+     */
+    fun showInAppBannerIfNeeded() {
+        if (inAppPopupState.isVisible && !inAppPopupState.isStoryOpen && composeInAppBanner == null) {
+            showInAppBanner()
+        }
+    }
+
+    private fun createWhereToCallbacks(): HomeInitialCallbacks {
+        return HomeInitialCallbacks(
+            onWhereToClick = {
+                // Expand the Where To sheet — the BottomSheetBehavior handles the slide
+                hideInAppBanner()
+                openWhereToBotoomSheet()
+            },
+            onScheduleClick = {
+                openScheduleDialog()
+            },
+            onBackClick = {
+                // Clear search state
+                whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
+                binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
+                // First hide keyboard, then collapse after a short delay
+                Utils.hideKeyboard(this@HomeActivityNew)
+                binding?.root?.postDelayed({
+                    behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
+                }, 200)
+            },
+            onSourceTextChanged = { text ->
+                whereToState = whereToState.copy(sourceText = text)
+                currentEditFocus = false
+                // Trigger autocomplete search via XML TextWatcher
+                if (text.length >= 2) {
+                    whereToState = whereToState.copy(isSearching = true)
+                    binding?.includeHomeInitial?.editTextSearchInitial?.setText(text)
+                } else {
+                    whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
+                }
+            },
+            onDestinationTextChanged = { text ->
+                whereToState = whereToState.copy(destinationText = text)
+                currentEditFocus = true
+                // Trigger autocomplete search via XML TextWatcher
+                if (text.length >= 2) {
+                    whereToState = whereToState.copy(isSearching = true)
+                    binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(text)
+                } else {
+                    whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
+                }
+            },
+            onSourceClearClick = {
+                whereToState = whereToState.copy(sourceText = "", isSearching = false, searchResults = emptyList())
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
+                binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
+            },
+            onDestinationClearClick = {
+                whereToState = whereToState.copy(destinationText = "", isSearching = false, searchResults = emptyList())
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.setText("")
+                binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
+            },
+            onSwapClick = {
+                val src = whereToState.sourceText
+                val dst = whereToState.destinationText
+                whereToState = whereToState.copy(sourceText = dst, destinationText = src)
+                // Also swap in preferences
+                val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT)
+                val srcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG)
+                val srcName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME)
+                val dstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
+                val dstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
+                val dstName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, dstLat)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, dstLng)
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, dstName)
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, srcLat)
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, srcLng)
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, srcName)
+            },
+            onTabSelected = { index ->
+                whereToState = whereToState.copy(selectedTabIndex = index)
+            },
+            onItemClick = { item, tabName ->
+                handleWhereToItemClick(item, tabName)
+            },
+            onItemFavoriteClick = { item ->
+                handleWhereToFavoriteClick(item)
+            },
+            onSetOnMapClick = {
+                if (currentEditFocus) {
+                    setOnMapDestinationClick()
+                } else {
+                    setOnMapSourceClick()
+                }
+            },
+            onCurrentLocationClick = {
+                handleCurrentLocationClick()
+            },
+            onSearchResultClick = { searchResult ->
+                handleSearchResultClick(searchResult)
+            }
+        )
+    }
+
+    private fun handleWhereToItemClick(item: com.inride.client.Models.hometab.List, tabName: String) {
+        val latitude = item.latitude
+        val longitude = item.longitude
+        val addressName = item.addressName ?: ""
+
+        if (currentEditFocus) {
+            // Destination focus
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, latitude.toString())
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, longitude.toString())
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
+            whereToState = whereToState.copy(destinationText = addressName)
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
+            openFindADriverScreen("COMPOSE_WHERE_TO")
+        } else {
+            // Source focus
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString())
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, longitude.toString())
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
+            whereToState = whereToState.copy(sourceText = addressName)
+            binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
+            // Move focus to destination
+            currentEditFocus = true
+            binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+        }
+    }
+
+    private fun handleWhereToFavoriteClick(item: List) {
+        if (item.getFavorite()) {
+            // Already saved — show delete confirmation dialog
+            showDeleteSavedPlaceDialog(item)
+        } else {
+            // Not saved — open AddPlaceActivityNew (Compose) to save the location
+            val intent = Intent(this, com.inride.client.presentation.addplace.AddPlaceActivityNew::class.java)
+            intent.putExtra("latitude", item.latitude)
+            intent.putExtra("longitude", item.longitude)
+            intent.putExtra("fulladdress", item.addressName)
+            startActivity(intent)
+        }
+    }
+
+    private fun showDeleteSavedPlaceDialog(item: List) {
+        val dialog = android.app.Dialog(this)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(false)
+        dialog.setContentView(R.layout.dialog_delete_address)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+
+        val btnBack = dialog.findViewById<android.widget.TextView>(R.id.btnBack)
+        btnBack.setOnClickListener { dialog.dismiss() }
+
+        val btnCancel = dialog.findViewById<android.widget.TextView>(R.id.brnCancel)
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+            callDeleteSavedAddress(item)
+        }
+        dialog.show()
+    }
+
+    private fun callDeleteSavedAddress(item: List) {
+        try {
+            val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
+                .create(com.inride.client.retrofit.ApiInterface::class.java)
+
+            val currentLat = Preferences.get(mContext, Preferences.KEY_LATITUDE)
+            val currentLng = Preferences.get(mContext, Preferences.KEY_LONGITUDE)
+            val localeLang = com.inride.client.LocaleHelper.getLanguage(
+                com.inride.client.Utils.MyApplication.getInstance()
+            )
+
+            val request = com.inride.client.requestModel.RequestDeleteAddress().apply {
+                access_token = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
+                address_id = item.addressID.toString()
+                operator_token = getString(R.string.operator_token)
+                client_id = "EEBUOvQq7RRJBxJm"
+                locale = localeLang
+                app_version = com.inride.client.Utils.MyApplication.getInstance().appVersion().toString()
+                login_type = "0"
+                device_type = "0"
+                latitude = currentLat
+                longitude = currentLng
+            }
+
+            apiInterface.deleteAddress(request).enqueue(object : retrofit2.Callback<com.google.gson.JsonObject?> {
+                override fun onResponse(
+                    call: retrofit2.Call<com.google.gson.JsonObject?>,
+                    response: retrofit2.Response<com.google.gson.JsonObject?>
+                ) {
+                    try {
+                        if (response.code() == 200) {
+                            item.setFavorite(false)
+                            com.inride.client.Utils.Utils.deleteSavedAddres(
+                                mContext, item.addressID, "Saved"
+                            )
+                            refreshWhereToTabs()
+                            android.widget.Toast.makeText(
+                                mContext,
+                                getString(R.string.delete_address),
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
+                }
+
+                override fun onFailure(call: retrofit2.Call<com.google.gson.JsonObject?>, t: Throwable) {
+                    t.printStackTrace()
+                }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun handleCurrentLocationClick() {
+        if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+            currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+            currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+        }
+        if (currentEditFocus) {
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, currentLatitude.toString())
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, currentLongitude.toString())
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "Current Location")
+            whereToState = whereToState.copy(destinationText = "Current Location")
+            openFindADriverScreen("COMPOSE_CURRENT_LOCATION")
+        }
+    }
+
+    private fun handleSearchResultClick(result: SearchResultItem) {
+        // Clear search state
+        whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
+        binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
+
+        if (result.placeId.isNotEmpty()) {
+            // Google Places result — use the place_id to get details
+            // Simulate adapter click by calling the same logic
+            val addressName = result.primaryText
+            if (result.sourceType == "source" || !currentEditFocus) {
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
+                whereToState = whereToState.copy(sourceText = addressName)
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
+                currentEditFocus = true
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+            } else {
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
+                whereToState = whereToState.copy(destinationText = addressName)
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
+                Utils.hideKeyboard(this@HomeActivityNew)
+            }
+            // Fetch place details using placeId via the existing adapter method
+            apiHelper.callGooglePlaceDetailForCompose(result.placeId, result.sourceType)
+        } else {
+            // SelfServer/OpenPremises result — lat/lng already available
+            val addressName = result.primaryText
+            if (result.sourceType == "source" || !currentEditFocus) {
+                whereToState = whereToState.copy(sourceText = addressName)
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
+                currentEditFocus = true
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+            } else {
+                whereToState = whereToState.copy(destinationText = addressName)
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
+                Utils.hideKeyboard(this@HomeActivityNew)
+            }
+        }
+    }
+
+    /**
+     * Called from ApiHelper when Google autocomplete returns predictions.
+     * Converts predictions to SearchResultItem list for inline Compose display.
+     */
+    fun updateComposeSearchResults(
+        predictions: ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>?,
+        sourceType: String
+    ) {
+        val results = predictions?.filterNotNull()?.map { prediction ->
+            val desc = prediction.description ?: ""
+            val parts = desc.split(",", limit = 2)
+            SearchResultItem(
+                placeId = prediction.placeId ?: "",
+                primaryText = parts.getOrElse(0) { desc }.trim(),
+                secondaryText = parts.getOrElse(1) { "" }.trim(),
+                sourceType = sourceType
+            )
+        } ?: emptyList()
+        whereToState = whereToState.copy(searchResults = results)
+    }
+
+    /**
+     * Called from ApiHelper when SelfServer/OpenPremises search returns results.
+     */
+    fun updateComposeSearchResultsFromSelf(
+        selfResults: ArrayList<com.inride.client.Models.searchSelf.SelfServerSearchModel?>?,
+        sourceType: String
+    ) {
+        val results = selfResults?.filterNotNull()?.map { model ->
+            val desc = model.address_name ?: ""
+            val parts = desc.split(",", limit = 2)
+            SearchResultItem(
+                placeId = "",
+                primaryText = parts.getOrElse(0) { desc }.trim(),
+                secondaryText = parts.getOrElse(1) { "" }.trim(),
+                sourceType = sourceType
+            )
+        } ?: emptyList()
+        whereToState = whereToState.copy(searchResults = results)
+    }
+
+    /**
+     * Sync homeTabListModel data to Compose WhereToUiState.
+     * Call this whenever tab data changes (after API response, saved/recent address update).
+     */
+    fun refreshWhereToTabs() {
+        val tabs = homeTabListModel?.filterNotNull() ?: emptyList()
+        val currentLocation = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME).ifEmpty {
+            "Current Location"
+        }
+        whereToState = whereToState.copy(
+            tabs = tabs,
+            isLoading = false,
+            currentLocationLabel = currentLocation
+        )
+        whereToVersion++
+
+        // Show the Compose view and hide existing XML content inside bottom sheet
+        composeHomeInitial?.visibility = View.VISIBLE
+        binding?.includeHomeInitial?.ggg?.visibility = View.GONE
+    }
+
+    /**
+     * Show/hide the Compose Where-To sheet.
+     */
+    fun showComposeWhereToSheet(visible: Boolean) {
+        composeHomeInitial?.visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * Called from BottomSheetHelper.onSlide() to update the Compose slide offset.
+     * This drives the crossfade between collapsed ("Where To?") and expanded ("Set Destination").
+     */
+    fun updateWhereToSlideOffset(offset: Float) {
+        whereToState = whereToState.copy(slideOffset = offset.coerceIn(0f, 1f))
+    }
 
     fun openScheduleDialog() {
         scheduleHelper.openScheduleDialog()
@@ -1793,15 +2444,21 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun setSourceTextFromAdapter(source: String?, sourceType: String) {
+        // Hide search results after selection
+        binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
+        whereToState = whereToState.copy(isSearching = false, searchResults = emptyList())
+
         if (sourceType == "source") {
-            //Preferences.save(mContext,Preferences.KEY_CURRENT_LOCATION,source);
             Log.e("setLocation", "3")
             binding!!.includeHomeInitial.editTextSearchInitial.setText(source)
-
-            Log.e("", "3")
+            // Update Compose state
+            whereToState = whereToState.copy(sourceText = source ?: "")
+            currentEditFocus = true  // Switch focus to destination
             binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
         } else {
             binding!!.includeHomeInitial.editTextSearchDestInitial.setText(source)
+            // Update Compose state
+            whereToState = whereToState.copy(destinationText = source ?: "")
             Utils.hideKeyboard(this@HomeActivityNew)
          }
     }
@@ -1824,6 +2481,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, fullAddress + "")
             Log.e("setLocation", "4")
             binding!!.includeHomeInitial.editTextSearchInitial.setText(fullAddress)
+            // Sync Compose state after Set On Map returns
+            whereToState = whereToState.copy(sourceText = fullAddress ?: "")
             binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
         } else if (resultCode != 0 && requestCode == 1001) {
             binding!!.includeFindDriver.tvNoRegionTitle.text = data!!.getStringExtra("msg")
@@ -1836,6 +2495,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         } else if (resultCode != 0 && requestCode == 1011) {
             paymentPrereference = data!!.getStringExtra("paymentPreference")
             Preferences.save(mContext, Preferences.KEY_PAYMENT_PREFERENCE, paymentPrereference)
+            updatePaymentState()
             if (paymentPrereference == "1") {
                 binding!!.includeFindDriver.textViewPaymentModeValueConfirm.text = getString(R.string.cash_payment)
             } else {
@@ -1964,6 +2624,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun changeConfirmButtonName(name: String?) {
+        selectedVehicleNameState = name ?: ""
         if (!isScheduleON) {
             binding!!.includeFindDriver.buttonConfirmRequest.text = getResources().getString(R.string.select) + " " + name
             binding!!.includeFindDriver.llPaymentDialog.visibility = View.VISIBLE
@@ -1982,6 +2643,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             binding!!.includeFindDriver.llPaymentDialog.visibility = View.VISIBLE
             binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
             binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+            hidePromoBanner()
             MarkerHelper().updateDriverMarker(
                 mMap,
                 vehiclesRegionAdapter, mDriverList, mContext, pastLatLngRide,
@@ -2062,6 +2724,35 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         mapHelper.onMapReady(p0)
     }
 
+    fun setupPromoBannerCompose() {
+        composePromoBanner?.setContent {
+            InRideTheme {
+                val state = promoBannerState
+                if (state.isVisible) {
+                    PromoBanner(
+                        state = state,
+                        onApplyClick = {
+                            refrralHelper.applyPromoBanner()
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    fun showPromoBanner(state: PromoBannerUiState) {
+        promoBannerState = state
+        composePromoBanner?.visibility = if (state.isVisible) View.VISIBLE else View.GONE
+        composePromoBanner?.alpha = 1f // Reset alpha in case it was faded by slide
+        // Keep old XML view hidden
+        binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+    }
+
+    fun hidePromoBanner() {
+        promoBannerState = promoBannerState.copy(isVisible = false)
+        composePromoBanner?.visibility = View.GONE
+    }
+
     fun setupVehicleComposeLists() {
         composeVehicleList?.setContent {
             InRideTheme {
@@ -2109,6 +2800,54 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     fun refreshVehicleLists() {
         vehicleListVersion++
+    }
+
+    fun setupPaymentComposeSection() {
+        composePaymentSection?.setContent {
+            InRideTheme {
+                val payment = paymentUiState
+                val vehicleName = selectedVehicleNameState
+                BottomPaymentBar(
+                    payment = payment,
+                    selectedVehicleName = vehicleName,
+                    isConfirmEnabled = true,
+                    isLoading = false,
+                    onPaymentMethodClick = {
+                        val i = Intent(mContext, WalletBalanceActivityNew::class.java)
+                        i.putExtra("isFromWhereTo", true)
+                        startActivityForResult(i, 1011)
+                    },
+                    onDiscountsClick = {
+                        // Open promo code entry screen
+                        try {
+                            binding!!.includeFindDriver.linearLayoutOfferConfirm.performClick()
+                        } catch (_: Exception) {
+                            // No handler set for discounts in legacy code
+                        }
+                    },
+                    onConfirmClick = {
+                        binding!!.includeFindDriver.buttonConfirmRequest.performClick()
+                    }
+                )
+            }
+        }
+    }
+
+    fun updatePaymentState() {
+        val paymentMode = if (paymentPrereference == "1") {
+            getString(R.string.cash_payment)
+        } else {
+            getString(R.string.wallet_payment)
+        }
+        val iconRes = if (paymentPrereference == "1") {
+            R.drawable.ic_cash_new
+        } else {
+            R.drawable.ic_cash_new // wallet icon - use same for now
+        }
+        paymentUiState = paymentUiState.copy(
+            paymentMode = paymentMode,
+            paymentIconRes = iconRes
+        )
     }
 
     companion object {
