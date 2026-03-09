@@ -28,6 +28,7 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
                 activity.mDriverList!!.clear()
             }
 
+            activity.noRegionDriverHelper.dismiss()
             WhereToHelper().whereToInitialScreen(
                 activity.fromDriver,
                 activity.appliedPromo,

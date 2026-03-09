@@ -228,12 +228,6 @@ private fun ToolbarRow(
 }
 
 
-// TabBar removed — now uses reusable SlidingTabBar from presentation.components
-
-// ─────────────────────────────────────────────────────────────
-// Recent Rides Tab Content
-// ─────────────────────────────────────────────────────────────
-
 @Composable
 private fun RecentRidesContent(
     uiState: RideTransactionsUiState,

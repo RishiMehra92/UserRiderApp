@@ -293,7 +293,17 @@ class LoginMobileActivityNew : ComponentActivity() {
 
     private fun onPhoneChanged(newValue: String) {
         // Accept only digits — no formatting to avoid Compose BasicTextField feedback loop
-        val digitsOnly = newValue.replace("[^\\d]".toRegex(), "")
+        var digitsOnly = newValue.replace("[^\\d]".toRegex(), "")
+
+        // Auto-strip leading zero at index 0 (e.g. "0788846573" → "788846573")
+        if (digitsOnly.isNotEmpty() && digitsOnly[0] == '0') {
+            digitsOnly = digitsOnly.substring(1)
+        }
+
+        // Enforce maximum 10 digits
+        if (digitsOnly.length > 10) {
+            digitsOnly = digitsOnly.substring(0, 10)
+        }
 
         // Clear error when typing
         val clearError = digitsOnly.length > 1
@@ -322,7 +332,6 @@ class LoginMobileActivityNew : ComponentActivity() {
 
         when {
             phoneNumber.isEmpty() -> showPhoneError()
-            phoneNumber.length > 10 -> showPhoneError()
             phoneNumber.length < 9 -> showPhoneError()
             else -> {
                 if (Utils.checkIfOnlyDigits(phoneNumber)) {

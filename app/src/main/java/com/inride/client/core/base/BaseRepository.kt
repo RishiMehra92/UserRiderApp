@@ -16,7 +16,7 @@ abstract class BaseRepository {
     protected suspend fun <T> execute(apiCall: suspend () -> Response<T>): BaseResult<T> {
         return when (val result = safeApiCall(apiCall)) {
             is ApiResult.Success -> BaseResult.Success(result.data)
-            is ApiResult.Error -> BaseResult.Error(result.message)
+            is ApiResult.Error -> BaseResult.Error(result.message, result.code)
         }
     }
 }

@@ -156,6 +156,7 @@ import com.inride.client.presentation.home.ui.PromoBannerUiState
 import com.inride.client.presentation.home.ui.PromoCodeBottomSheet
 import com.inride.client.presentation.home.ui.PromoCodeSheetState
 import com.inride.client.presentation.home.helper.CancelRideHelper
+import com.inride.client.presentation.home.helper.NoRegionDriverHelper
 import com.inride.client.presentation.home.ui.BottomPaymentBar
 import com.inride.client.presentation.home.ui.PaymentUiState
 import com.inride.client.presentation.home.ui.InAppStoryViewer
@@ -329,6 +330,26 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     // ─── Cancel Ride Helper (self-contained state + overlay) ──
     val cancelRideHelper by lazy { CancelRideHelper(this) }
+
+    // ─── No Region Driver Helper (self-contained state + overlay) ──
+    val noRegionDriverHelper by lazy {
+        NoRegionDriverHelper(this) {
+            rideTime = ""
+            rideDistance = ""
+            WhereToHelper().whereToInitialScreen(
+                fromDriver,
+                appliedPromo,
+                binding,
+                pathToDropLocationPolyline,
+                mMap,
+                markersCustomers,
+                mContext,
+                currentLatitude,
+                currentLongitude
+            )
+            behaviorInitial?.setState(BottomSheetBehavior.STATE_EXPANDED)
+        }
+    }
 
     // ─── Compose InApp Popup State ──────────────────────────
     private var composeInAppBanner: ComposeView? = null
@@ -746,8 +767,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             )
         }
 
-        binding!!.includeFindDriver.noRegionDriverInfoLayout.setOnClickListener { }
-
         binding!!.includeFindDriver.llPaymentDialog.setOnClickListener {
             val i = Intent(mContext, WalletBalanceActivityNew::class.java)
             i.putExtra("isFromWhereTo", true)
@@ -1076,6 +1095,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             )
 
             filterReverseGeoCodeData(false, false)
+            noRegionDriverHelper.dismiss()
             WhereToHelper().whereToInitialScreen(
                 fromDriver,
                 appliedPromo,
@@ -1087,6 +1107,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 currentLatitude,
                 currentLongitude
             )
+
+            // Reset bottom sheet to collapsed so it doesn't cover the menu icon
+            behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
 
             regions!!.clear()
             Oldregions!!.clear()
@@ -1100,27 +1123,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             mMap!!.clear()
             setupCurrentLocationButton()
         }
-        binding!!.includeFindDriver.btnChangeRegion.setOnClickListener {
-            rideTime = ""
-            rideDistance = ""
-            WhereToHelper().whereToInitialScreen(
-                fromDriver,
-                appliedPromo,
-                binding,
-                pathToDropLocationPolyline,
-                mMap,
-                markersCustomers,
-                mContext,
-                currentLatitude,
-                currentLongitude
-            )
-
-            behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-        }
+        // btnChangeRegion click is now handled by noRegionDriverHelper's onChangeDestination callback
 
         binding!!.includeFindDriver.imgDestinationRight.setOnClickListener {
             rideTime = ""
             rideDistance = ""
+            noRegionDriverHelper.dismiss()
             WhereToHelper().whereToInitialScreen(
                 fromDriver,
                 appliedPromo,
@@ -2839,14 +2847,19 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun setupPromoCodeSheet() {
-        // Add a ComposeView overlay to host the ModalBottomSheet
+        // Add ComposeView overlay inside the ConstraintLayout (first child of DrawerLayout).
+        // - NOT binding.root (DrawerLayout) → breaks DrawerLayout's 2-child structure
+        // - NOT android.R.id.content → sits above DrawerLayout, blocks drawer item clicks
+        // Inside ConstraintLayout: drawer renders ON TOP of overlay → items clickable,
+        // and overlay is on top of other content → ModalBottomSheet displays correctly.
         val promoCodeOverlay = ComposeView(this).apply {
-            layoutParams = android.widget.FrameLayout.LayoutParams(
-                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-                android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+            layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
             )
         }
-        (binding!!.root as? android.view.ViewGroup)?.addView(promoCodeOverlay)
+        val contentLayout = (binding!!.drawerLayout as android.view.ViewGroup).getChildAt(0) as? android.view.ViewGroup
+        contentLayout?.addView(promoCodeOverlay)
 
         promoCodeOverlay.setContent {
             InRideTheme {

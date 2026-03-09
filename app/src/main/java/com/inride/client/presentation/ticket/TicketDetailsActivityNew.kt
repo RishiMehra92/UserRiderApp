@@ -18,10 +18,7 @@ import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 
-/**
- * Compose version of TicketDetailsActivity.
- * Old TicketDetailsActivity.java remains UNTOUCHED.
- */
+
 @AndroidEntryPoint
 class TicketDetailsActivityNew : ComponentActivity() {
 

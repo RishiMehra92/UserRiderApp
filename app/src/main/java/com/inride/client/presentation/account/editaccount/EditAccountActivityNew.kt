@@ -212,7 +212,11 @@ class EditAccountActivityNew : ComponentActivity() {
                 }
                 is BaseResult.Error -> {
                     uiState = uiState.copy(isLoading = false, showDoneButton = true)
-                    showSomethingWentWrongDialog()
+                    if (result.code == 401 || result.code == 101) {
+                        Utils.logoutUser(this, this)
+                    } else {
+                        showSomethingWentWrongDialog()
+                    }
                 }
             }
         }
@@ -229,7 +233,15 @@ class EditAccountActivityNew : ComponentActivity() {
                 }
                 is BaseResult.Error -> {
                     uiState = uiState.copy(isImageUploading = false)
-                    showSomethingWentWrongDialog()
+                    if (result.code == 401 || result.code == 101) {
+                        Utils.logoutUser(this, this)
+                    } else {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.we_are_unable_to_process_your_request),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             }
         }

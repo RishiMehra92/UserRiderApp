@@ -34,7 +34,6 @@ class WhereToHelper {
         binding. menuImgView!!.visibility = View.VISIBLE
         binding!!.txtMainHeading!!.visibility = View.VISIBLE
         binding!!.includeFindDriver.relativeFindDriver!!.visibility = View.GONE
-        binding!!.includeFindDriver.noRegionDriverInfoLayout!!.visibility = View.GONE
         binding!!.rrBlurToolbar!!.visibility = View.VISIBLE
 
         if (pathToDropLocationPolyline != null) {

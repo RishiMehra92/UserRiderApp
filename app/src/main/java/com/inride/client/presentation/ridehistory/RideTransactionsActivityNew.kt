@@ -16,7 +16,7 @@ import com.inride.client.Models.rideHistory.Datum
 import com.inride.client.Models.rideHistory.RideHistoryModel
 import com.inride.client.R
 import com.inride.client.RideHistory.Detail.ScheduleRideDetailsActivity
-import com.inride.client.RideHistory.RideDetail.RideDetailActivity
+import com.inride.client.presentation.ridehistory.RideDetailActivityNew
 import com.inride.client.RideHistory.UpcomingRide
 import com.inride.client.RideHistory.UpcomingRideResponse
 import com.inride.client.Utils.MyApplication
@@ -419,7 +419,7 @@ class RideTransactionsActivityNew : ComponentActivity() {
 
     private fun navigateToRideDetail(ride: RecentRideItemUi) {
         try {
-            val intent = Intent(this, RideDetailActivity::class.java).apply {
+            val intent = Intent(this, RideDetailActivityNew::class.java).apply {
                 putExtra("E_id", ride.engagementId)
                 putExtra("status", ride.status.toString())
             }

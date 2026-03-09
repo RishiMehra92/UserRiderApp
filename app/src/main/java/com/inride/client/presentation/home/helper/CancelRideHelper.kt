@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Intent
 import android.util.Log
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -73,14 +72,28 @@ class CancelRideHelper(private val activity: Activity) {
         if (overlay != null) return
 
         overlay = ComposeView(activity).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
             )
         }
 
-        val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        root?.addView(overlay!!)
+        // Add to the content ConstraintLayout inside DrawerLayout (if HomeActivityNew),
+        // otherwise fall back to android.R.id.content.
+        // This ensures the overlay doesn't block DrawerLayout's drawer item clicks.
+        val addedToContent = try {
+            val drawerLayout = activity.findViewById<ViewGroup>(R.id.drawerLayout)
+            val contentLayout = drawerLayout?.getChildAt(0) as? ViewGroup
+            if (contentLayout != null) {
+                contentLayout.addView(overlay!!)
+                true
+            } else false
+        } catch (_: Exception) { false }
+
+        if (!addedToContent) {
+            val root = activity.findViewById<ViewGroup>(android.R.id.content)
+            root?.addView(overlay!!)
+        }
 
         overlay!!.setContent {
             InRideTheme {

@@ -1104,9 +1104,10 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     activity.cancelFindDriverETATime()
                                 } else if (response.body()!!.flag == 204 || response.body()!!.flag == 205 || response.body()!!.flag == 206) {
                                     activity.isToLong = true
-                                    activity.binding!!.includeFindDriver.noRegionDriverInfoLayout!!.visibility = View.VISIBLE
                                     activity.binding!!.includeMapIcon.imgCurrentLocation!!.visibility = View.GONE
-                                    activity.binding!!.includeFindDriver.tvNodriverTitle!!.text = response.body()!!.message
+                                    activity.noRegionDriverHelper.show(
+                                        title = response.body()!!.message ?: "InRide does not operate in this area"
+                                    )
                                     val sydney1 = LatLng(activity.sourceLatitude, activity.sourceLongitude)
                                     val sydney2 = LatLng(activity.destinationLatitude, activity.destinationLongitude)
                                     activity.showCurvedPolyline(sydney1, sydney2, 5.0)

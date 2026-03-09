@@ -395,7 +395,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
 
     fun openWhereToBotoomSheet() {
         try {
-            activity.binding!!.includeFindDriver.noRegionDriverInfoLayout.visibility = View.GONE
+            activity.noRegionDriverHelper.dismiss()
             activity.currentEditFocus = false
             activity.isBottomSheetSlide = true
             HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
