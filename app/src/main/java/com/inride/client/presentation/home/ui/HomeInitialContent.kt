@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
@@ -95,6 +96,8 @@ data class HomeInitialCallbacks(
     val onBackClick: () -> Unit = {},
     val onSourceTextChanged: (String) -> Unit = {},
     val onDestinationTextChanged: (String) -> Unit = {},
+    val onSourceFocused: () -> Unit = {},
+    val onDestinationFocused: () -> Unit = {},
     val onSourceClearClick: () -> Unit = {},
     val onDestinationClearClick: () -> Unit = {},
     val onSwapClick: () -> Unit = {},
@@ -138,16 +141,6 @@ fun WhereToCard(
     val collapsedSlideDown = animateFloatAsState(
         targetValue = if (offset < 0.5f) 0f else 80f,
         animationSpec = tween(250), label = "collapsedSlide"
-    )
-
-    // Expanded "Set Destination" panel: slides down from top
-    val expandedAlpha = animateFloatAsState(
-        targetValue = if (offset > 0.5f) 1f else 0f,
-        animationSpec = tween(200), label = "expandedAlpha"
-    )
-    val expandedSlideFromTop = animateFloatAsState(
-        targetValue = if (offset > 0.5f) 0f else -120f,
-        animationSpec = tween(300), label = "expandedSlide"
     )
 
     // Use rounded corners only when collapsed, flat when expanded
@@ -199,13 +192,25 @@ fun WhereToCard(
             }
         }
 
-        // ─── Expanded: "Set Destination" panel (slides from top) ───
-        if (offset > 0.3f) {
+        // ─── Expanded: "Set Destination" panel (slides down from top, only when fully expanded) ──
+        val showExpanded = offset >= 0.95f
+        val expandedSlideFromTop by animateFloatAsState(
+            targetValue = if (showExpanded) 0f else -1f,
+            animationSpec = tween(durationMillis = 250),
+            label = "expandedSlide"
+        )
+        val expandedAlpha by animateFloatAsState(
+            targetValue = if (showExpanded) 1f else 0f,
+            animationSpec = tween(durationMillis = 200),
+            label = "expandedAlpha"
+        )
+
+        if (showExpanded || expandedSlideFromTop > -1f) {
             Box(
                 modifier = Modifier
-                    .alpha(expandedAlpha.value)
+                    .alpha(expandedAlpha)
                     .offset {
-                        IntOffset(0, (expandedSlideFromTop.value * density.density).toInt())
+                        IntOffset(0, (expandedSlideFromTop * 200 * density.density).toInt())
                     }
             ) {
                 ExpandedSearchPanel(
@@ -303,6 +308,50 @@ private fun CollapsedWhereToBar(
     }
 }
 
+// ─── Set Destination Overlay (separate top layer, NOT inside bottom sheet) ──
+
+/**
+ * Rendered as a separate ComposeView at the TOP of the CoordinatorLayout.
+ * Slides down from top when slideOffset >= 0.7.
+ * White background so it covers the map behind it.
+ */
+@Composable
+fun SetDestinationOverlay(
+    state: WhereToUiState,
+    callbacks: HomeInitialCallbacks,
+    modifier: Modifier = Modifier
+) {
+    val offset = state.slideOffset
+    val showPanel = offset >= 0.7f
+
+    // Slide-from-top animation: translates from -100% (off screen top) to 0 when appearing
+    val slideProgress by animateFloatAsState(
+        targetValue = if (showPanel) 0f else -1f,
+        animationSpec = tween(durationMillis = 250),
+        label = "setDestSlideY"
+    )
+
+    val density = LocalDensity.current
+
+    // Render while animating in/out or fully visible
+    if (showPanel || slideProgress > -1f) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .offset {
+                    // Slide from -300dp above to 0
+                    IntOffset(0, (slideProgress * 300 * density.density).toInt())
+                }
+                .background(Color.White)
+        ) {
+            ExpandedSearchPanel(
+                state = state,
+                callbacks = callbacks
+            )
+        }
+    }
+}
+
 // ─── Expanded Search Panel ───────────────────────────────────
 
 @Composable
@@ -354,6 +403,8 @@ private fun ExpandedSearchPanel(
             currentLocationLabel = state.currentLocationLabel,
             onSourceTextChanged = callbacks.onSourceTextChanged,
             onDestinationTextChanged = callbacks.onDestinationTextChanged,
+            onSourceFocused = callbacks.onSourceFocused,
+            onDestinationFocused = callbacks.onDestinationFocused,
             onSourceClearClick = callbacks.onSourceClearClick,
             onDestinationClearClick = callbacks.onDestinationClearClick,
             onSwapClick = callbacks.onSwapClick
@@ -370,6 +421,8 @@ private fun SearchInputCard(
     currentLocationLabel: String,
     onSourceTextChanged: (String) -> Unit,
     onDestinationTextChanged: (String) -> Unit,
+    onSourceFocused: () -> Unit,
+    onDestinationFocused: () -> Unit,
     onSourceClearClick: () -> Unit,
     onDestinationClearClick: () -> Unit,
     onSwapClick: () -> Unit,
@@ -395,6 +448,7 @@ private fun SearchInputCard(
                 label = "Start",
                 isHintMode = sourceText.isEmpty(),
                 onTextChanged = onSourceTextChanged,
+                onFocused = onSourceFocused,
                 onClearClick = onSourceClearClick
             )
 
@@ -415,6 +469,7 @@ private fun SearchInputCard(
                 label = "Destination",
                 isHintMode = destinationText.isEmpty(),
                 onTextChanged = onDestinationTextChanged,
+                onFocused = onDestinationFocused,
                 onClearClick = onDestinationClearClick
             )
         }
@@ -451,6 +506,7 @@ private fun SearchInputRow(
     label: String,
     isHintMode: Boolean,
     onTextChanged: (String) -> Unit,
+    onFocused: () -> Unit,
     onClearClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -501,7 +557,13 @@ private fun SearchInputRow(
                         fontWeight = FontWeight.Normal,
                         color = InRideColors.Black
                     ),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { focusState ->
+                            if (focusState.isFocused) {
+                                onFocused()
+                            }
+                        },
                     decorationBox = { innerTextField ->
                         Box(
                             modifier = Modifier.fillMaxWidth(),
@@ -727,41 +789,84 @@ fun HomeTabListContent(
     onCurrentLocationClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Separate special items (Set on Map, Current Location) from regular items
+    // so they always appear at the TOP of the list, visible even when sheet is collapsed
+    val setOnMapItem = items.firstOrNull {
+        it?.addressName == "Set On Map" || it?.addressName == "Set on Map"
+    }
+    val currentLocationItem = items.firstOrNull {
+        it?.addressName == "Current Location"
+    }
+    val regularItems = items.filter { item ->
+        item != null &&
+        item.addressName != "Set On Map" &&
+        item.addressName != "Set on Map" &&
+        item.addressName != "Current Location"
+    }
+
     // Disable LazyColumn scrolling when bottom sheet is collapsed/half to prevent
     // scroll gesture conflict with BottomSheetBehavior — fixes single-click not registering
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
         userScrollEnabled = slideOffset > 0.5f
     ) {
-        itemsIndexed(items) { index, item ->
+        // ── Fixed items at the top: only visible when sheet is fully expanded ──
+        // (i.e., "Set Destination" panel with source/destination inputs is showing)
+        val isFullyExpanded = slideOffset >= 0.95f
+
+        // "Set on Map" — only visible when fully expanded
+        if (setOnMapItem != null && isFullyExpanded) {
+            item {
+                HomeTabListItem(
+                    item = setOnMapItem,
+                    tabName = tabName,
+                    typeId = typeId,
+                    isCurrentLocation = false,
+                    isSetOnMap = true,
+                    onClick = { onSetOnMapClick() },
+                    onFavoriteClick = {}
+                )
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+
+        // "Current Location" — visible when fully expanded and destination field is focused
+        if (currentLocationItem != null && isFullyExpanded && currentEditFocus) {
+            item {
+                HomeTabListItem(
+                    item = currentLocationItem,
+                    tabName = tabName,
+                    typeId = typeId,
+                    isCurrentLocation = true,
+                    isSetOnMap = false,
+                    onClick = { onCurrentLocationClick() },
+                    onFavoriteClick = {}
+                )
+                Divider(
+                    color = Color(0xFFF0F0F0),
+                    thickness = 1.dp,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+
+        // ── Regular items below ──
+        itemsIndexed(regularItems) { index, item ->
             if (item != null) {
-                val isCurrentLocation = item.addressName == "Current Location"
-                val isSetOnMap = item.addressName == "Set On Map" || item.addressName == "Set on Map"
-
-                // Special items (Set On Map, Current Location) have latitude 0.0 by default.
-                // Only skip non-special items that have latitude == 0.0
-                if (!isCurrentLocation && !isSetOnMap && item.latitude == 0.0) return@itemsIndexed
-
-                // Hide "Set On Map" when bottom sheet is NOT fully expanded (listType "1" = collapsed)
-                if (isSetOnMap && listType == "1") return@itemsIndexed
-                // Hide "Current Location" when bottom sheet is NOT fully expanded
-                if (isCurrentLocation && listType == "1") return@itemsIndexed
-                // Hide "Current Location" when source is focused (user is picking source)
-                if (isCurrentLocation && !currentEditFocus) return@itemsIndexed
+                // Skip items with latitude 0.0 (invalid/placeholder addresses)
+                if (item.latitude == 0.0) return@itemsIndexed
 
                 HomeTabListItem(
                     item = item,
                     tabName = tabName,
                     typeId = typeId,
-                    isCurrentLocation = isCurrentLocation,
-                    isSetOnMap = isSetOnMap,
-                    onClick = {
-                        when {
-                            isCurrentLocation -> onCurrentLocationClick()
-                            isSetOnMap -> onSetOnMapClick()
-                            else -> onItemClick(item, tabName)
-                        }
-                    },
+                    isCurrentLocation = false,
+                    isSetOnMap = false,
+                    onClick = { onItemClick(item, tabName) },
                     onFavoriteClick = { onFavoriteClick(item) }
                 )
 

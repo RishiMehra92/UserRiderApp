@@ -168,19 +168,13 @@
 
         </RelativeLayout>
 
-
-
-
-
-
-
         <View
             android:layout_width="match_parent"
             android:layout_height="@dimen/_20sdp"
             android:layout_marginStart="@dimen/_16sdp"
             android:layout_marginEnd="@dimen/_16sdp"
             android:layout_marginTop="@dimen/_20sdp"
-             ></View>
+             />
 
 
     </LinearLayout>

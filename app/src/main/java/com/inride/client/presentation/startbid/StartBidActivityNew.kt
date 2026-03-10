@@ -12,12 +12,17 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,8 +33,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -184,6 +187,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     private var countdownSeconds by mutableIntStateOf(0)
     private var showFarePanel by mutableStateOf(true)
 
+    // Progressive driver reveal: controls how many drivers are visible at a time
+    private var visibleDriverCount by mutableIntStateOf(0)
+    private var driverRevealTimer: Timer? = null
+
+    // "Drivers viewing your request" state
+    private var viewingDriverCount by mutableIntStateOf(0)
+    private val viewingAvatars = mutableStateListOf<ViewingDriverAvatar>()
+
     // More offers dialog state
     private var showMoreOffersDialog by mutableStateOf(false)
     private var moreOfferTexts by mutableStateOf<MORE_OFFER?>(null)
@@ -272,52 +283,13 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     // Parse intent extras or restore session
     // ════════════════════════════════════════════════════════════════
     private fun parseIntentOrSession() {
-        val lastSessionData = Preferences.get(this, Preferences.LAST_SESSION_DATA) ?: ""
+        // Check isFromFindDriver FIRST — fresh ride from OfferYourFare takes priority
+        // over any stale LAST_SESSION_DATA from a previous session
+        val fromFindDriver = intent.getBooleanExtra("isFromFindDriver", false)
 
-        if (lastSessionData.isNotEmpty()) {
-            val gson = GsonBuilder().create()
-            userCurrentStatus = gson.fromJson(lastSessionData, object : TypeToken<UserCurrentStatus>() {}.type)
-
-            userCurrentStatus?.let { ucs ->
-                sourceLatitude = ucs.latitude
-                sourceLongitude = ucs.longitude
-                destinationLatitude = ucs.opDropLatitude
-                destinationLongitude = ucs.opDropLongitude
-                destinationName = ucs.dropLocationAddress ?: ""
-                sourceName = ucs.pickupLocationAddress ?: ""
-                distanceValue = "10"
-                sessionId = ucs.sessionId ?: 0
-                currency = ucs.currency ?: ""
-                enteredAmount = ucs.finalSettledFare ?: 0.0
-                minFare = ucs.min_fare ?: 0.0
-                maxFare = ucs.max_fare ?: 0.0
-                fareInterval = ucs.fare_interval ?: 0.0
-                regionId = ucs.regionId ?: 0
-                customerVat = ucs.customer_vat ?: 0
-                mainFare = "${ucs.finalSettledFare ?: 0.0}"
-                sessionStarted = ucs.sessionStarted ?: 0
-                activeBid = ArrayList(ucs.activeBids.orEmpty())
-
-                val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
-                initialTimer = timerStr.toIntOrNull() ?: 0
-                if (sessionStarted < initialTimer) {
-                    countdownSeconds = initialTimer - sessionStarted
-                }
-
-                if (ucs.flag == 402) {
-                    extractSlotInfo(ucs)
-                    showMoreOffersDialogWithType("1")
-                } else if (sessionStarted > initialTimer) {
-                    extractSlotInfo(ucs)
-                    showMoreOffersDialogWithType("2")
-                } else if (ucs.flag == 105) {
-                    parseActiveBidsFromIntent()
-                    showDriverListDialog = true
-                    showFarePanel = false
-                    startDriverCountdownTimer()
-                }
-            }
-        } else {
+        if (fromFindDriver) {
+            // Fresh ride: read all intent extras and start driver countdown
+            isFromFindDriver = true
             sourceLatitude = intent.getDoubleExtra("latitude", 0.0)
             sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
             destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
@@ -332,7 +304,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             fareInterval = intent.getDoubleExtra("fare_interval", 0.0)
             regionId = intent.getIntExtra("region_id", 0)
             customerVat = intent.getIntExtra("customer_vat", 0)
-            isFromFindDriver = intent.getBooleanExtra("isFromFindDriver", false)
             rideTime = intent.getStringExtra("ride_time")
             driverEta = intent.getStringExtra("driver_eta_time")
             mainFare = intent.getStringExtra("mainFare") ?: ""
@@ -341,19 +312,106 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             slotHour = intent.getStringExtra("slot_hour")
             promoApplied = intent.getStringExtra("promo_applied") ?: "0"
             biddingStructure = intent.getStringExtra("bidding_structure") ?: ""
+            sessionId = intent.getIntExtra("sessionId", 0)
 
             Preferences.save(this, Preferences.DRIVER_ETA, rideTime ?: "")
             Preferences.save(this, Preferences.RIDE_TIME, driverEta ?: "")
 
+            // Clear stale session data so it doesn't interfere
+            Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
+
             val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
             initialTimer = timerStr.toIntOrNull() ?: 0
+            if (initialTimer <= 0) initialTimer = 60 // Safety fallback
             countdownSeconds = initialTimer
 
-            if (isFromFindDriver) {
-                sessionId = intent.getIntExtra("sessionId", 0)
-                showDriverListDialog = true
-                showFarePanel = false
-                startDriverCountdownTimer()
+            // Show "Looking for drivers" — NOT MoreOffersBottomSheet
+            showMoreOffersDialog = false
+            showDriverListDialog = true
+            showFarePanel = false
+            driverList.clear()
+            startDriverCountdownTimer()
+
+        } else {
+            // Not from OfferYourFare — check for session restore
+            val lastSessionData = Preferences.get(this, Preferences.LAST_SESSION_DATA) ?: ""
+
+            if (lastSessionData.isNotEmpty()) {
+                val gson = GsonBuilder().create()
+                userCurrentStatus = gson.fromJson(lastSessionData, object : TypeToken<UserCurrentStatus>() {}.type)
+
+                userCurrentStatus?.let { ucs ->
+                    sourceLatitude = ucs.latitude
+                    sourceLongitude = ucs.longitude
+                    destinationLatitude = ucs.opDropLatitude
+                    destinationLongitude = ucs.opDropLongitude
+                    destinationName = ucs.dropLocationAddress ?: ""
+                    sourceName = ucs.pickupLocationAddress ?: ""
+                    distanceValue = "10"
+                    sessionId = ucs.sessionId ?: 0
+                    currency = ucs.currency ?: ""
+                    enteredAmount = ucs.finalSettledFare ?: 0.0
+                    minFare = ucs.min_fare ?: 0.0
+                    maxFare = ucs.max_fare ?: 0.0
+                    fareInterval = ucs.fare_interval ?: 0.0
+                    regionId = ucs.regionId ?: 0
+                    customerVat = ucs.customer_vat ?: 0
+                    mainFare = "${ucs.finalSettledFare ?: 0.0}"
+                    sessionStarted = ucs.sessionStarted ?: 0
+                    activeBid = ArrayList(ucs.activeBids.orEmpty())
+
+                    val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
+                    initialTimer = timerStr.toIntOrNull() ?: 0
+                    if (initialTimer <= 0) initialTimer = 60 // Safety fallback
+                    if (sessionStarted < initialTimer) {
+                        countdownSeconds = initialTimer - sessionStarted
+                    }
+
+                    if (ucs.flag == 402) {
+                        extractSlotInfo(ucs)
+                        showMoreOffersDialogWithType("1")
+                    } else if (sessionStarted > initialTimer) {
+                        extractSlotInfo(ucs)
+                        showMoreOffersDialogWithType("2")
+                    } else if (ucs.flag == 105) {
+                        parseActiveBidsFromIntent()
+                        showDriverListDialog = true
+                        showFarePanel = false
+                        startDriverCountdownTimer()
+                    }
+                }
+            } else {
+                // No session data and not from find driver — read intent extras normally
+                sourceLatitude = intent.getDoubleExtra("latitude", 0.0)
+                sourceLongitude = intent.getDoubleExtra("longitude", 0.0)
+                destinationLatitude = intent.getDoubleExtra("op_drop_latitude", 0.0)
+                destinationLongitude = intent.getDoubleExtra("op_drop_longitude", 0.0)
+                destinationName = intent.getStringExtra("drop_location_address") ?: ""
+                sourceName = intent.getStringExtra("pickup_location_address") ?: ""
+                distanceValue = intent.getStringExtra("ride_distance") ?: ""
+                currency = intent.getStringExtra("currency") ?: ""
+                enteredAmount = intent.getDoubleExtra("enteredAmount", 0.0)
+                minFare = intent.getDoubleExtra("minFare", 0.0)
+                maxFare = intent.getDoubleExtra("maxFare", 0.0)
+                fareInterval = intent.getDoubleExtra("fare_interval", 0.0)
+                regionId = intent.getIntExtra("region_id", 0)
+                customerVat = intent.getIntExtra("customer_vat", 0)
+                rideTime = intent.getStringExtra("ride_time")
+                driverEta = intent.getStringExtra("driver_eta_time")
+                mainFare = intent.getStringExtra("mainFare") ?: ""
+                promoToApply = intent.getStringExtra("promo_to_apply") ?: "-1"
+                slotMatched = intent.getIntExtra("slot_matched", -1)
+                slotHour = intent.getStringExtra("slot_hour")
+                promoApplied = intent.getStringExtra("promo_applied") ?: "0"
+                biddingStructure = intent.getStringExtra("bidding_structure") ?: ""
+
+                Preferences.save(this, Preferences.DRIVER_ETA, rideTime ?: "")
+                Preferences.save(this, Preferences.RIDE_TIME, driverEta ?: "")
+
+                val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
+                initialTimer = timerStr.toIntOrNull() ?: 0
+                if (initialTimer <= 0) initialTimer = 60 // Safety fallback
+                countdownSeconds = initialTimer
             }
         }
 
@@ -430,10 +488,25 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         val flag = jObj.getInt("flag")
                         when {
                             flag == 200 -> {
+                                // Extract session_id from response if available
+                                val data = jObj.optJSONObject("data")
+                                if (data != null && data.has("session_id")) {
+                                    sessionId = data.getInt("session_id")
+                                }
+
+                                // Re-read initialTimer from preferences (may have been updated)
+                                val timerStr = Preferences.get(this, Preferences.SESSION_TIMER) ?: "0"
+                                initialTimer = timerStr.toIntOrNull() ?: 0
+                                if (initialTimer <= 0) initialTimer = 60 // Safety fallback
+
                                 timerDriver = Timer()
                                 countdownSeconds = initialTimer
+
+                                // Ensure MoreOffers is hidden and driver list shows
+                                showMoreOffersDialog = false
                                 showDriverListDialog = true
                                 showFarePanel = false
+                                driverList.clear()
                                 startDriverCountdownTimer()
                             }
                             flag == 426 -> {
@@ -650,6 +723,19 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 if (!alreadyExists) {
                     val driver = parseDriverFromJson(jObj)
                     driverList.add(driver)
+
+                    // Update viewing avatars from real driver data
+                    val driverImg = jObj.optString("driver_image", "")
+                    val driverName = jObj.optString("driver_name", "Driver")
+                    if (!viewingAvatars.any { it.name == driverName && it.imageUrl == driverImg }) {
+                        viewingAvatars.add(ViewingDriverAvatar(driverImg, driverName))
+                    }
+                    viewingDriverCount = viewingAvatars.size
+
+                    // Progressive reveal: show this new driver after a short delay
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        visibleDriverCount = driverList.size
+                    }, 1500)
                 }
             }
 
@@ -697,11 +783,28 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
     }
 
+    /**
+     * Initialize dummy driver avatars for the "X drivers viewing your request" strip.
+     * Populated with random placeholder images until real drivers come via socket.
+     */
+    private fun initDummyViewingAvatars() {
+        if (viewingAvatars.isEmpty()) {
+            val dummyCount = (3..5).random()
+            viewingAvatars.addAll(DUMMY_DRIVER_AVATARS.take(dummyCount))
+            viewingDriverCount = dummyCount
+        }
+    }
+
     // ════════════════════════════════════════════════════════════════
     // Timer for driver countdown
     // ════════════════════════════════════════════════════════════════
     private fun startDriverCountdownTimer() {
+        initDummyViewingAvatars()
+        startMapRippleAnimation()
         cancelDriverETATime()
+        // Reset progressive reveal
+        visibleDriverCount = 0
+        startProgressiveDriverReveal()
         timerDriver = Timer()
         driverTimerTaskETA = object : TimerTask() {
             override fun run() {
@@ -744,6 +847,65 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             timerDriver?.cancel()
             timerDriver?.purge()
             timerDriver = null
+        } catch (_: Exception) {}
+        stopMapRippleAnimation()
+        cancelDriverRevealTimer()
+    }
+
+    /**
+     * Start the map ripple animation around the pickup location.
+     * Shows expanding circular pulses like a radar/sonar effect.
+     */
+    private fun startMapRippleAnimation() {
+        try {
+            mapRipple?.stopRippleMapAnimation()
+            val currentLocation = LatLng(sourceLatitude, sourceLongitude)
+            mMap?.let { map ->
+                mapRipple = MapRipple(map, currentLocation, this).apply {
+                    withNumberOfRipples(3)
+                    withFillColor(getColor(R.color.light_blue))
+                    withStrokeColor(getColor(R.color.light_blue))
+                    withStrokewidth(0)
+                    withDistance(1500.0)
+                    withRippleDuration(6000)
+                    withTransparency(0.4f)
+                    startRippleMapAnimation()
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("StartBidNew", "startMapRipple", e)
+        }
+    }
+
+    private fun stopMapRippleAnimation() {
+        try {
+            mapRipple?.stopRippleMapAnimation()
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * Progressive driver reveal: shows drivers one by one with a 2-second interval.
+     * First reveals 1 driver, then increments so more appear over time.
+     */
+    private fun startProgressiveDriverReveal() {
+        cancelDriverRevealTimer()
+        driverRevealTimer = Timer()
+        driverRevealTimer?.scheduleAtFixedRate(object : TimerTask() {
+            override fun run() {
+                runOnUiThread {
+                    if (driverList.isNotEmpty() && visibleDriverCount < driverList.size) {
+                        visibleDriverCount += 1
+                    }
+                }
+            }
+        }, 2000, 2000) // Start after 2s, then every 2s reveal another driver
+    }
+
+    private fun cancelDriverRevealTimer() {
+        try {
+            driverRevealTimer?.cancel()
+            driverRevealTimer?.purge()
+            driverRevealTimer = null
         } catch (_: Exception) {}
     }
 
@@ -1206,10 +1368,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // ██ COMPOSE UI ██
-    // ════════════════════════════════════════════════════════════════
-
+ 
     @Composable
     private fun StartBidScreen() {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -1230,9 +1389,98 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 modifier = Modifier.fillMaxSize()
             )
 
-            // ── Bottom fare adjustment panel ──
+            // ── "Looking for drivers" overlay (top bar + driver viewing strip + driver list) ──
+            if (showDriverListDialog) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                ) {
+                    LookingForDriversTopBar(
+                        countdownSeconds = countdownSeconds,
+                        initialTimer = initialTimer,
+                        onCancelRequest = { showCancelConfirmDialog = true }
+                    )
+
+                    DriverViewingStrip(
+                        viewingCount = viewingDriverCount,
+                        avatars = viewingAvatars
+                    )
+
+                    // ── Driver cards sliding down from below top bar ──
+                    val driversToShow = driverList.take(visibleDriverCount)
+                    if (driversToShow.isNotEmpty()) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(
+                                bottomStart = 20.dp,
+                                bottomEnd = 20.dp
+                            ),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 8.dp)
+                            ) {
+                                driversToShow.forEachIndexed { index, driver ->
+                                    AnimatedVisibility(
+                                        visible = true,
+                                        enter = slideInVertically(
+                                            initialOffsetY = { -it },
+                                            animationSpec = tween(
+                                                durationMillis = 500,
+                                                delayMillis = index * 300
+                                            )
+                                        ) + fadeIn(
+                                            animationSpec = tween(
+                                                durationMillis = 500,
+                                                delayMillis = index * 300
+                                            )
+                                        )
+                                    ) {
+                                        DriverItemCard(driver)
+                                    }
+                                }
+
+                                // Cancel button inside the curved card
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                ) {
+                                    PoppinsButton(
+                                        text = stringResource(R.string.cancel_request),
+                                        onClick = { showCancelConfirmDialog = true },
+                                        backgroundColor = InRideColors.White,
+                                        textColor = InRideColors.Red,
+                                        borderColor = InRideColors.Red,
+                                        cornerRadius = 12.dp
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ── Bottom fare adjustment panel (new slider design) ──
             if (showFarePanel) {
-                FareAdjustmentPanel(
+                FareAdjustmentBottomSheet(
+                    state = FareAdjustUiState(
+                        currentFare = enteredAmount,
+                        minFare = minFare,
+                        maxFare = maxFare,
+                        currency = currency
+                    ),
+                    isRaiseFareLoading = isRaiseFareLoading,
+                    isCancelLoading = isCancelLoading,
+                    callbacks = FareAdjustCallbacks(
+                        onFareChanged = { newFare -> enteredAmount = newFare },
+                        onTryAgain = { callApiStartBid() },
+                        onCancelRequest = { callCancelRequest() }
+                    ),
                     modifier = Modifier.align(Alignment.BottomCenter)
                 )
             }
@@ -1252,217 +1500,71 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             }
         }
 
-        // ── Driver List Dialog ──
-        if (showDriverListDialog) {
-            DriverListDialogContent()
-        }
-
-        // ── More Offers Dialog ──
+        // ── More Offers Bottom Sheet (new slider design) ──
         if (showMoreOffersDialog) {
-            MoreOffersDialogContent()
+            MoreOffersBottomSheet(
+                state = MoreOffersUiState(
+                    title = moreOfferTexts?.dinnot ?: getString(R.string.didnt_find),
+                    description = moreOfferTexts?.wE_RECOMMENT ?: getString(R.string.recemmend_try_again),
+                    getMoreOffersText = moreOfferTexts?.getmorE_OFFER ?: getString(R.string.try_again),
+                    changeFareText = moreOfferTexts?.changE_FARE ?: getString(R.string.changes_fare),
+                    cancelRequestText = moreOfferTexts?.canceL_REQUEST ?: getString(R.string.cancel_request),
+                    showChangeFare = slotHour.isNullOrEmpty(),
+                    isCancelLoading = isCancelLoading
+                ),
+                fareState = FareAdjustUiState(
+                    currentFare = enteredAmount,
+                    minFare = minFare,
+                    maxFare = maxFare,
+                    currency = currency
+                ),
+                callbacks = MoreOffersCallbacks(
+                    onGetMoreOffers = {
+                        if (MyApplication.getInstance().isOnline) {
+                            cancelDriverETATime()
+                            showMoreOffersDialog = false
+                            callApiStartBid()
+                        } else {
+                            android.widget.Toast.makeText(
+                                this@StartBidActivityNew,
+                                "No Internet Connection",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    onChangeFare = {
+                        if (MyApplication.getInstance().isOnline) {
+                            cancelDriverETATime()
+                            showMoreOffersDialog = false
+                            showFarePanel = true
+                        } else {
+                            android.widget.Toast.makeText(
+                                this@StartBidActivityNew,
+                                "No Internet Connection",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    },
+                    onCancelRequest = {
+                        if (MyApplication.getInstance().isOnline) {
+                            cancelDriverETATime()
+                            callCancelRequest()
+                        } else {
+                            android.widget.Toast.makeText(
+                                this@StartBidActivityNew,
+                                "No Internet Connection",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                ),
+                onFareChanged = { newFare -> enteredAmount = newFare }
+            )
         }
 
         // ── Cancel Confirmation Dialog ──
         if (showCancelConfirmDialog) {
             CancelConfirmDialogContent()
-        }
-    }
-
-    // ── Fare Adjustment Panel ─────────────────────────────────────
-    @Composable
-    private fun FareAdjustmentPanel(modifier: Modifier = Modifier) {
-        Card(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            colors = CardDefaults.cardColors(containerColor = InRideColors.White)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Fare display with +/- buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Decrease button
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(InRideColors.GreyLight)
-                            .clickable { onDecreaseFare() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PoppinsText(
-                            text = "-${fareInterval.toLong()}",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = InRideColors.DarkBlue
-                        )
-                    }
-
-                    // Current fare
-                    PoppinsText(
-                        text = "$currency$enteredAmount",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = InRideColors.DarkBlue
-                    )
-
-                    // Increase button
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(InRideColors.GreyLight)
-                            .clickable { onIncreaseFare() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PoppinsText(
-                            text = "+${fareInterval.toLong()}",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = InRideColors.DarkBlue
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Raise Fare button
-                PoppinsButton(
-                    text = stringResource(R.string.raise_fare),
-                    onClick = { callApiStartBid() },
-                    isLoading = isRaiseFareLoading,
-                    isEnabled = !isRaiseFareLoading,
-                    backgroundColor = InRideColors.DarkBlue,
-                    height = 50.dp,
-                    cornerRadius = 12.dp
-                )
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Cancel Request button
-                PoppinsButton(
-                    text = stringResource(R.string.cancel_request),
-                    onClick = { callCancelRequest() },
-                    isLoading = isCancelLoading,
-                    isEnabled = !isCancelLoading,
-                    backgroundColor = InRideColors.White,
-                    textColor = InRideColors.Red,
-                    borderColor = InRideColors.Red,
-                    height = 50.dp,
-                    cornerRadius = 12.dp
-                )
-            }
-        }
-    }
-
-    private fun onIncreaseFare() {
-        val calculated = enteredAmount + fareInterval
-        if (calculated < maxFare) {
-            enteredAmount = calculated
-        } else {
-            toastMessage = "Max fare for this ride is $currency$maxFare"
-        }
-    }
-
-    private fun onDecreaseFare() {
-        val calculated = enteredAmount - fareInterval
-        if (calculated < minFare) {
-            toastMessage = "Min fare for this ride is $currency$minFare"
-        } else {
-            enteredAmount = calculated
-        }
-    }
-
-    // ── Driver List Dialog ────────────────────────────────────────
-    @Composable
-    private fun DriverListDialogContent() {
-        Dialog(
-            onDismissRequest = { /* non-dismissable */ },
-            properties = DialogProperties(
-                dismissOnBackPress = false,
-                dismissOnClickOutside = false,
-                usePlatformDefaultWidth = false
-            )
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = Color.White
-            ) {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    // Timer progress bar (shown when no drivers)
-                    if (driverList.isEmpty() && countdownSeconds > 0) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Spacer(modifier = Modifier.height(40.dp))
-                            PoppinsText(
-                                text = stringResource(R.string.looking_for_driver),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            LinearProgressIndicator(
-                                progress = if (initialTimer > 0) countdownSeconds.toFloat() / initialTimer else 0f,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp)),
-                                color = InRideColors.DarkBlue,
-                                trackColor = InRideColors.GreyLight
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            PoppinsText(
-                                text = "$countdownSeconds s",
-                                fontSize = 14.sp,
-                                color = InRideColors.GreyText
-                            )
-                        }
-                    }
-
-                    // Driver list
-                    LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                    ) {
-                        itemsIndexed(driverList) { _, driver ->
-                            DriverItemCard(driver)
-                        }
-                    }
-
-                    // Cancel button at bottom
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        PoppinsButton(
-                            text = stringResource(R.string.cancel_request),
-                            onClick = { showCancelConfirmDialog = true },
-                            backgroundColor = InRideColors.White,
-                            textColor = InRideColors.Red,
-                            borderColor = InRideColors.Red,
-                            height = 50.dp,
-                            cornerRadius = 12.dp
-                        )
-                    }
-                }
-            }
         }
     }
 
@@ -1590,7 +1692,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             modifier = Modifier.weight(1f),
                             backgroundColor = InRideColors.GreyLight,
                             textColor = InRideColors.Black,
-                            height = 42.dp,
                             cornerRadius = 10.dp
                         )
                         PoppinsButton(
@@ -1605,7 +1706,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             },
                             modifier = Modifier.weight(1f),
                             backgroundColor = InRideColors.Green,
-                            height = 42.dp,
                             cornerRadius = 10.dp
                         )
                     }
@@ -1614,123 +1714,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         text = "",
                         onClick = {},
                         isLoading = true,
-                        height = 42.dp,
                         cornerRadius = 10.dp
                     )
-                }
-            }
-        }
-    }
-
-    // ── More Offers Dialog ────────────────────────────────────────
-    @Composable
-    private fun MoreOffersDialogContent() {
-        Dialog(
-            onDismissRequest = {},
-            properties = DialogProperties(
-                dismissOnBackPress = false,
-                dismissOnClickOutside = false,
-                usePlatformDefaultWidth = false
-            )
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = Color(0x99000000)
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = InRideColors.White)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            PoppinsText(
-                                text = moreOfferTexts?.dinnot ?: getString(R.string.didnt_find),
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            PoppinsText(
-                                text = moreOfferTexts?.wE_RECOMMENT ?: "",
-                                fontSize = 14.sp,
-                                color = InRideColors.GreyText,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            // Get More Offers
-                            PoppinsButton(
-                                text = moreOfferTexts?.getmorE_OFFER ?: getString(R.string.get_more_offer),
-                                onClick = {
-                                    if (MyApplication.getInstance().isOnline) {
-                                        cancelDriverETATime()
-                                        showMoreOffersDialog = false
-                                        callApiStartBid()
-                                    } else {
-                                        Toast.makeText(this@StartBidActivityNew, "No Internet Connection", Toast.LENGTH_SHORT).show()
-                                    }
-                                },
-                                height = 50.dp,
-                                cornerRadius = 12.dp
-                            )
-
-                            // Change Fare (hidden if slot_hour is set)
-                            if (slotHour.isNullOrEmpty()) {
-                                Spacer(modifier = Modifier.height(12.dp))
-                                PoppinsButton(
-                                    text = moreOfferTexts?.changE_FARE ?: getString(R.string.changes_fare),
-                                    onClick = {
-                                        if (MyApplication.getInstance().isOnline) {
-                                            cancelDriverETATime()
-                                            showMoreOffersDialog = false
-                                            showFarePanel = true
-                                        } else {
-                                            Toast.makeText(this@StartBidActivityNew, "No Internet Connection", Toast.LENGTH_SHORT).show()
-                                        }
-                                    },
-                                    backgroundColor = InRideColors.White,
-                                    textColor = InRideColors.DarkBlue,
-                                    borderColor = InRideColors.DarkBlue,
-                                    height = 50.dp,
-                                    cornerRadius = 12.dp
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            // Cancel Request
-                            PoppinsButton(
-                                text = moreOfferTexts?.canceL_REQUEST ?: stringResource(R.string.cancel_request),
-                                onClick = {
-                                    if (MyApplication.getInstance().isOnline) {
-                                        cancelDriverETATime()
-                                        callCancelRequest()
-                                    } else {
-                                        Toast.makeText(this@StartBidActivityNew, "No Internet Connection", Toast.LENGTH_SHORT).show()
-                                    }
-                                },
-                                backgroundColor = InRideColors.White,
-                                textColor = InRideColors.Red,
-                                borderColor = InRideColors.Red,
-                                height = 50.dp,
-                                cornerRadius = 12.dp
-                            )
-                        }
-                    }
                 }
             }
         }
@@ -1783,7 +1768,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             },
                             isLoading = isCancelConfirmLoading,
                             backgroundColor = InRideColors.Red,
-                            height = 50.dp,
                             cornerRadius = 12.dp
                         )
 
@@ -1795,7 +1779,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             onClick = { showCancelConfirmDialog = false },
                             backgroundColor = InRideColors.GreyLight,
                             textColor = InRideColors.Black,
-                            height = 50.dp,
                             cornerRadius = 12.dp
                         )
                     }

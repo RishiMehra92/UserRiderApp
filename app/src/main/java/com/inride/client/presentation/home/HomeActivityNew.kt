@@ -99,7 +99,7 @@ import com.inride.client.common.Utils
 import com.inride.client.common.WhereToKeyboardMode
 import com.inride.client.databinding.ActivityHomeBinding
 import com.inride.client.location.IBaseLocationListener
- import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
+import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew
 import com.inride.client.receiver.MyReceiver
 import com.inride.client.retrofit.ApiResponseFlags
@@ -127,7 +127,7 @@ import com.google.android.libraries.places.api.model.Place.Field
 import com.inride.client.activity.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.startbid.StartBidActivityNew
-import com.inride.client.activity.OfferYourFareActivity
+import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.activity.ArrvingDriverActivity
 import com.inride.client.presentation.rating.RatingScreenActivityNew
@@ -1295,7 +1295,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                             binding!!.includeFindDriver.llNoRegionFound.visibility = View.GONE
                             val gson = Gson()
                             val selectedRegionData = gson.toJson(selectedRegion)
-                            val i = Intent(mContext, OfferYourFareActivity::class.java)
+                            val i = Intent(mContext, OfferYourFareActivityNew::class.java)
                             i.putExtra("latitude", sourceLatitude)
                             i.putExtra("longitude", sourceLongitude)
                             i.putExtra("op_drop_latitude", destinationLatitude)
@@ -2477,11 +2477,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             // Update Compose state
             whereToState = whereToState.copy(destinationText = source ?: "")
             Utils.hideKeyboard(this@HomeActivityNew)
-         }
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-         super.onActivityResult(requestCode, resultCode, data)
+        super.onActivityResult(requestCode, resultCode, data)
         if (resultCode == RESULT_OK && requestCode == 2022) {
             val latitude = data!!.getDoubleExtra(
                 "sourceLatitude",

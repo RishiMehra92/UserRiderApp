@@ -1,5 +1,6 @@
 package com.inride.client.adapters;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -16,8 +17,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.inride.client.Models.startbid.RideRequestDriverList;
 import com.inride.client.R;
-import com.inride.client.activity.StartBidActivity;
-import com.inride.client.common.Preferences;
+ import com.inride.client.common.Preferences;
+import com.inride.client.presentation.startbid.StartBidActivityNew;
 import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
@@ -78,7 +79,7 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
     }
 
     @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
+    public void onBindViewHolder(@NonNull HomePlaceHolder holder, @SuppressLint("RecyclerView") int position) {
 
         holder.tvBrandName.setText(rideRequestDriverLists.get(position).getModel());
         holder.tvDriverName.setText(rideRequestDriverLists.get(position).getDriverName()+" ("+rideRequestDriverLists.get(position).getTotal_ride_taken()+" "+context.getString(R.string.rides)+")");
@@ -128,26 +129,20 @@ public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.Ho
 
         }
 
-        holder.btnDeclined.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                try{
-                    rideRequestDriverLists.get(position).setDriverTimer(0);
-                    ((StartBidActivity)context).callDeclinedApi(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
-                }catch (Exception e){
-                    Toast.makeText(context, context.getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show();
-                    e.printStackTrace();
-                }
+        holder.btnDeclined.setOnClickListener(view -> {
+            try{
+                rideRequestDriverLists.get(position).setDriverTimer(0);
+                ((StartBidActivityNew)context).callDeclinedApi(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
+            }catch (Exception e){
+                Toast.makeText(context, context.getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show();
+                e.printStackTrace();
             }
         });
 
-        holder.btnAccept.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                ((StartBidActivity)context).callAcceptRide(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
-                rideRequestDriverLists.get(position).setAcceptclick(true);
-                notifyDataSetChanged();
-            }
+        holder.btnAccept.setOnClickListener(view -> {
+            ((StartBidActivityNew)context).callAcceptRide(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
+            rideRequestDriverLists.get(position).setAcceptclick(true);
+            notifyDataSetChanged();
         });
     }
 

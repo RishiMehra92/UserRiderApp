@@ -443,14 +443,23 @@
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/slidingLayoutConfirm"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 app:behavior_peekHeight="@dimen/_350sdp"
                 android:visibility="visible"
                 android:focusable="true"
                 app:behavior_hideable="false"
                 app:layout_behavior="@string/bottom_sheet_behavior">
 
-
+                <!-- Unified Compose sheet: renders ALL content (promo + vehicles + payment + button) -->
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/composeUnifiedFindDriver"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:visibility="gone" />
 
                 <RelativeLayout
                     android:id="@+id/relativeLayoutPoolInfoBarConfirm"
@@ -499,7 +508,6 @@
                         android:layout_marginEnd="@dimen/_10sdp"
                         android:layout_marginBottom="@dimen/_5sdp"
                         android:visibility="gone" />
-
 
                     <RelativeLayout
                         android:id="@+id/swipe_layout_driver"

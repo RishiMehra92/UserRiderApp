@@ -1,0 +1,561 @@
+package com.inride.client.presentation.startbid
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.zIndex
+import coil.compose.AsyncImage
+import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsText
+
+// ═══════════════════════════════════════════════════════════════
+// Data classes for StartBid UI
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * UI state for the "More Offers" bottom sheet dialog.
+ */
+data class MoreOffersUiState(
+    val title: String = "",
+    val description: String = "",
+    val getMoreOffersText: String = "",
+    val changeFareText: String = "",
+    val cancelRequestText: String = "",
+    val showChangeFare: Boolean = true,
+    val isCancelLoading: Boolean = false
+)
+
+/**
+ * UI state for the fare adjustment bottom sheet.
+ */
+data class FareAdjustUiState(
+    val currentFare: Double = 0.0,
+    val minFare: Double = 0.0,
+    val maxFare: Double = 0.0,
+    val currency: String = ""
+)
+
+/**
+ * Callbacks for the "More Offers" bottom sheet.
+ */
+data class MoreOffersCallbacks(
+    val onGetMoreOffers: () -> Unit = {},
+    val onChangeFare: () -> Unit = {},
+    val onCancelRequest: () -> Unit = {}
+)
+
+/**
+ * Callbacks for the fare adjustment bottom sheet.
+ */
+data class FareAdjustCallbacks(
+    val onFareChanged: (Double) -> Unit = {},
+    val onTryAgain: () -> Unit = {},
+    val onCancelRequest: () -> Unit = {}
+)
+
+// ═══════════════════════════════════════════════════════════════
+// "Looking for drivers" top bar overlay
+// ═══════════════════════════════════════════════════════════════
+
+@Composable
+fun LookingForDriversTopBar(
+    countdownSeconds: Int,
+    initialTimer: Int,
+    onCancelRequest: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(Color.White)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PoppinsText(
+            text = stringResource(R.string.looking_for_driver),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = InRideColors.Black
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+
+        // Countdown with determinate circular progress (decreases with timer)
+        Box(
+            modifier = Modifier.size(32.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            val progress = if (initialTimer > 0) {
+                countdownSeconds.toFloat() / initialTimer.toFloat()
+            } else {
+                1f
+            }
+            CircularProgressIndicator(
+                progress = progress.coerceIn(0f, 1f),
+                modifier = Modifier.size(32.dp),
+                color = InRideColors.DarkBlue,
+                strokeWidth = 2.5.dp
+            )
+            PoppinsText(
+                text = "$countdownSeconds",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = InRideColors.Black
+            )
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        PoppinsText(
+            text = stringResource(R.string.cancel_request),
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = InRideColors.Red,
+            modifier = Modifier.clickable { onCancelRequest() }
+        )
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Driver viewing strip with overlapping avatars
+// ═══════════════════════════════════════════════════════════════
+
+data class ViewingDriverAvatar(
+    val imageUrl: String = "",
+    val name: String = ""
+)
+
+val DUMMY_DRIVER_AVATARS = listOf(
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/32.jpg", "Driver 1"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/45.jpg", "Driver 2"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/67.jpg", "Driver 3"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/22.jpg", "Driver 4"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/85.jpg", "Driver 5"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/11.jpg", "Driver 6"),
+    ViewingDriverAvatar("https://randomuser.me/api/portraits/men/56.jpg", "Driver 7")
+)
+
+@Composable
+fun DriverViewingStrip(
+    viewingCount: Int,
+    avatars: List<ViewingDriverAvatar>,
+    modifier: Modifier = Modifier,
+    maxVisible: Int = 5
+) {
+    if (viewingCount <= 0) return
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(
+            bottomStart = 16.dp,
+            bottomEnd = 16.dp
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PoppinsText(
+                text = "$viewingCount drivers viewing your request",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Normal,
+                color = InRideColors.GreyText,
+                modifier = Modifier.weight(1f)
+            )
+
+            val visibleAvatars = avatars.take(maxVisible)
+            val extraCount = viewingCount - maxVisible
+            val avatarSize = 36.dp
+            val overlap = 10.dp
+
+            Box(
+                modifier = Modifier.height(avatarSize),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                visibleAvatars.forEachIndexed { index, avatar ->
+                    AsyncImage(
+                        model = avatar.imageUrl.ifEmpty { null },
+                        contentDescription = avatar.name,
+                        placeholder = painterResource(R.drawable.ic_driver),
+                        error = painterResource(R.drawable.ic_driver),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(avatarSize)
+                            .offset(x = -(overlap * (visibleAvatars.size - 1 - index)))
+                            .zIndex((visibleAvatars.size - index).toFloat())
+                            .clip(CircleShape)
+                            .border(2.dp, Color.White, CircleShape)
+                    )
+                }
+
+                if (extraCount > 0) {
+                    Box(
+                        modifier = Modifier
+                            .size(avatarSize)
+                            .zIndex(0f)
+                            .clip(CircleShape)
+                            .background(Color(0xFFF2F2F2))
+                            .border(2.dp, Color.White, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PoppinsText(
+                            text = "+$extraCount",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = InRideColors.Black
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MoreOffersBottomSheet(
+    state: MoreOffersUiState,
+    fareState: FareAdjustUiState,
+    callbacks: MoreOffersCallbacks,
+    onFareChanged: (Double) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Dialog(
+        onDismissRequest = {},
+        properties = DialogProperties(
+            dismissOnBackPress = false,
+            dismissOnClickOutside = false,
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        // Remove the Dialog's default dim scrim
+        val dialogWindow = (LocalView.current.parent as? android.view.Window)
+        SideEffect {
+            dialogWindow?.setDimAmount(0f)
+        }
+
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            // Bottom sheet card (no dim overlay — map stays fully visible)
+            Card(
+                modifier = modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                colors = CardDefaults.cardColors(containerColor = InRideColors.White)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                        .padding(top = 12.dp, bottom = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // ── Drag handle ──
+                    Box(
+                        modifier = Modifier
+                            .width(40.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(Color(0xFFDDDDDD))
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    // ── Title ──
+                    PoppinsText(
+                        text = state.title.ifEmpty { stringResource(R.string.didnt_find) },
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        color = InRideColors.Black,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // ── Description ──
+                    PoppinsText(
+                        text = state.description.ifEmpty {
+                            stringResource(R.string.recemmend_try_again)
+                        },
+                        color = InRideColors.BlueLight, // Yellow/gold text as in screenshot
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // ── Current fare pill ──
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(Color(0xFFF0F0F8))
+                            .padding(horizontal = 24.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PoppinsText(
+                            text = "${fareState.currency} ${"%.1f".format(fareState.currentFare)}",
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = InRideColors.Black
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // ── Min / Max labels ──
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        PoppinsText(
+                            text = "Min",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = InRideColors.Black
+                        )
+                        PoppinsText(
+                            text = "Max",
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = InRideColors.Black
+                        )
+                    }
+
+                    // ── Fare slider ──
+                    val range = fareState.minFare.toFloat()..fareState.maxFare.toFloat()
+                    Slider(
+                        value = fareState.currentFare.toFloat()
+                            .coerceIn(range.start, range.endInclusive),
+                        onValueChange = { newValue ->
+                            onFareChanged(newValue.toDouble())
+                        },
+                        valueRange = range,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = SliderDefaults.colors(
+                            thumbColor = InRideColors.BlueLight,
+                            activeTrackColor = InRideColors.BlueLight,
+                            inactiveTrackColor = Color(0xFFE0E0E0)
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // ── Side-by-side buttons: Try again | Cancel request ──
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        // Try again button (dark blue)
+                        PoppinsButton(
+                            text = state.getMoreOffersText.ifEmpty {
+                                stringResource(R.string.try_again)
+                            },
+                            onClick = callbacks.onGetMoreOffers,
+                            modifier = Modifier.weight(1f),
+                            backgroundColor = InRideColors.DarkBlue,
+                            cornerRadius = 28.dp
+                        )
+
+                        // Cancel request button (red)
+                        PoppinsButton(
+                            text = state.cancelRequestText.ifEmpty {
+                                stringResource(R.string.cancel_request)
+                            },
+                            onClick = callbacks.onCancelRequest,
+                            isLoading = state.isCancelLoading,
+                            isEnabled = !state.isCancelLoading,
+                            modifier = Modifier.weight(1f),
+                            backgroundColor = InRideColors.Red,
+                            cornerRadius = 28.dp
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Fare Adjustment Bottom Sheet (new design - replaces old Card)
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * Bottom-anchored fare adjustment panel with slider.
+ *
+ * New design: bottom sheet with drag handle, fare display + slider,
+ * and side-by-side "Try again" / "Cancel request" buttons.
+ * Replaces the old design with Decrease/Increase circle buttons.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FareAdjustmentBottomSheet(
+    state: FareAdjustUiState,
+    isRaiseFareLoading: Boolean,
+    isCancelLoading: Boolean,
+    callbacks: FareAdjustCallbacks,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = InRideColors.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(top = 12.dp, bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // ── Drag handle ──
+            Box(
+                modifier = Modifier
+                    .width(40.dp)
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Color(0xFFDDDDDD))
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // ── Title ──
+            PoppinsText(
+                text = stringResource(R.string.current_fare),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = InRideColors.Black
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // ── Current fare pill ──
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFF0F0F8))
+                    .padding(horizontal = 24.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                PoppinsText(
+                    text = "${state.currency} ${"%.1f".format(state.currentFare)}",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InRideColors.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // ── Min / Max labels ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                PoppinsText(
+                    text = "Min",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = InRideColors.Black
+                )
+                PoppinsText(
+                    text = "Max",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = InRideColors.Black
+                )
+            }
+
+            // ── Fare slider ──
+            val range = state.minFare.toFloat()..state.maxFare.toFloat()
+            Slider(
+                value = state.currentFare.toFloat()
+                    .coerceIn(range.start, range.endInclusive),
+                onValueChange = { newValue ->
+                    callbacks.onFareChanged(newValue.toDouble())
+                },
+                valueRange = range,
+                modifier = Modifier.fillMaxWidth(),
+                colors = SliderDefaults.colors(
+                    thumbColor = InRideColors.DarkBlue,
+                    activeTrackColor = InRideColors.DarkBlue,
+                    inactiveTrackColor = Color(0xFFE0E0E0)
+                )
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // ── Side-by-side buttons: Raise Fare | Cancel Request ──
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                PoppinsButton(
+                    text = stringResource(R.string.raise_fare),
+                    onClick = callbacks.onTryAgain,
+                    isLoading = isRaiseFareLoading,
+                    isEnabled = !isRaiseFareLoading,
+                    modifier = Modifier.weight(1f),
+                    backgroundColor = InRideColors.DarkBlue,
+                    height = 50.dp,
+                    cornerRadius = 28.dp
+                )
+
+                PoppinsButton(
+                    text = stringResource(R.string.cancel_request),
+                    onClick = callbacks.onCancelRequest,
+                    isLoading = isCancelLoading,
+                    isEnabled = !isCancelLoading,
+                    modifier = Modifier.weight(1f),
+                    backgroundColor = InRideColors.Red,
+                    height = 50.dp,
+                    cornerRadius = 28.dp
+                )
+            }
+        }
+    }
+}

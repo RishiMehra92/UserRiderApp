@@ -441,7 +441,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
     fun handleDispatchTouchEvent(ev: MotionEvent) {
         if (activity.behaviorConfirm!!.getState() == BottomSheetBehavior.STATE_EXPANDED) {
             val outRect = Rect()
-            activity.binding!!.includeFindDriver.slidingLayoutConfirm!!.getGlobalVisibleRect(outRect)
+            activity.binding!!.includeFindDriver.slidingLayoutConfirm.getGlobalVisibleRect(outRect)
 
             if (!outRect.contains(
                     ev.rawX.toInt(),

@@ -69,10 +69,6 @@ data class PaymentUiState(
     val promoCode: String = "",
     val isPromoApplied: Boolean = false
 )
-
-/**
- * Callbacks for the FindDriverPanel.
- */
 data class FindDriverPanelCallbacks(
     val onApplyPromoClick: () -> Unit = {},
     val onHourlyRidesClick: () -> Unit = {},
@@ -85,10 +81,7 @@ data class FindDriverPanelCallbacks(
 
 // ─── Main panel composable ────────────────────────────────────
 
-/**
- * Complete "Find a Driver" bottom panel replacing the XML-based layout.
- * Contains: promo banner → action row → vehicle list → payment bar → confirm button.
- */
+
 @Composable
 fun FindDriverPanel(
     promoBanner: PromoBannerUiState,

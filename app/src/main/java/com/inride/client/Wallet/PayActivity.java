@@ -21,9 +21,8 @@ import com.inride.client.R;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.activity.BaseActivity;
-import com.inride.client.activity.OfferYourFareActivity;
-import com.inride.client.activity.StartBidActivity;
-import com.inride.client.common.Preferences;
+  import com.inride.client.common.Preferences;
+import com.inride.client.presentation.startbid.StartBidActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
 import com.inride.client.retrofit.ApiResponseFlags;
@@ -496,7 +495,7 @@ public class PayActivity extends BaseActivity implements CallbackPaymentInterfac
                                 JSONObject mJSonObj = jObj.getJSONObject("data");
                                 int   sessionId = mJSonObj.getInt("session_id");
 
-                                Intent i = new Intent(mContext, StartBidActivity.class);
+                                Intent i = new Intent(mContext, StartBidActivityNew.class);
                                 i.putExtra("isFromFindDriver", true);
                                 i.putExtra("sessionId", sessionId);
                                 i.putExtra("drop_location_address", Preferences.get(mContext,Preferences.KEY_DESTINATION_NAME) + "");

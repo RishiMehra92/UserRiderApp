@@ -53,13 +53,13 @@ import com.inride.client.activity.CallActivity;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.activity.NotificationCenterActivity;
  import com.inride.client.activity.SplashScreenActivity;
-import com.inride.client.activity.StartBidActivity;
 import com.inride.client.activity.SupportChatActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.PushFlags;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.presentation.notification.NotificationCenterActivityNew;
 import com.inride.client.presentation.rating.RatingScreenActivityNew;
+import com.inride.client.presentation.startbid.StartBidActivityNew;
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
@@ -218,7 +218,7 @@ public class GCMIntentService extends FirebaseMessagingService implements Notifi
 			Intent notificationIntent;
 			if(!Preferences.get(context,Preferences.ACCESS_TOKEN).equals("")){
 				Log.i("NTS_NEW","GCMIntentService : notificationManager :1");
-				notificationIntent = new Intent(context, StartBidActivity.class);
+				notificationIntent = new Intent(context, StartBidActivityNew.class);
 			} else{
 				Log.i("NTS_NEW","GCMIntentService : notificationManager :2");
 				notificationIntent = new Intent(context, ChooseLoginActivityNew.class);

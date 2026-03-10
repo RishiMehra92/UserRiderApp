@@ -29,18 +29,9 @@ class VehicleSelectionHelper(private val activity: HomeActivityNew) {
     }
 
     fun handleRegionSelected(index: Int, isSecondList: Boolean) {
-        val targetList = if (isSecondList) {
-            @Suppress("UNCHECKED_CAST")
-            (activity.Secondregions as? ArrayList<Region>) ?: return
-        } else {
-            if (activity.behaviorConfirm?.state == BottomSheetBehavior.STATE_EXPANDED) {
-                @Suppress("UNCHECKED_CAST")
-                (activity.Oldregions as? ArrayList<Region>) ?: return
-            } else {
-                @Suppress("UNCHECKED_CAST")
-                (activity.regions as? ArrayList<Region>) ?: return
-            }
-        }
+        // Unified sheet always uses the main regions list
+        @Suppress("UNCHECKED_CAST")
+        val targetList = (activity.regions as? ArrayList<Region>) ?: return
 
         activity.regions.filterNotNull().forEach { it.isSelected = false }
         activity.Oldregions.filterNotNull().forEach { it.isSelected = false }
