@@ -1,7 +1,9 @@
 package com.inride.client.di
 
  import com.google.gson.GsonBuilder
+import android.content.Context
 import com.inride.client.BuildConfig
+import com.inride.client.core.network.AuthInterceptor
 import com.inride.client.data.remote.ApiServiceNew
 import com.inride.client.data.remote.GoogleMapsApiService
 import com.inride.client.data.remote.OpenStreetApiService
@@ -10,6 +12,7 @@ import com.inride.client.retrofit.Constants
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -58,7 +61,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient {
+    fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
             level = if (BuildConfig.DEBUG) {
                 HttpLoggingInterceptor.Level.BODY
@@ -69,6 +72,7 @@ object NetworkModule {
 
         return OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
+            .addInterceptor(AuthInterceptor(context))
             // Dynamic base URL interceptor: rewrites every request to
             // the current Constants.BASE_URL so that runtime changes
             // (from Remote Config) are always picked up.

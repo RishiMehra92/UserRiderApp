@@ -1,3 +1,4 @@
+/*
 package com.inride.client.RideHistory.Detail;
 
 import android.app.Activity;
@@ -406,3 +407,4 @@ public class ScheduleRideDetailsActivity extends BaseActivity {
 	}
 
 }
+*/

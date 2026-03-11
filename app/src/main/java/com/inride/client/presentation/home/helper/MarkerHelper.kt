@@ -320,7 +320,7 @@ class MarkerHelper {
                     "5",
                     AddCustomerHelper().addCustomerSchedulePointA(
                         mMap!!, currentLocationz, "" + timeToReachCustomer,
-                        layoutInflater = TODO()
+                        layoutInflater = layoutInflater
                     ), markersCustomers
                 )
                 val currentTimeNow = Calendar.getInstance()

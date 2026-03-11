@@ -223,8 +223,13 @@ class SplashScreenActivityNew : ComponentActivity() {
                 }
 
                 is BaseResult.Error -> {
-                    Log.e(TAG, "Login error: ${result.message}")
-                    fetchCurrentUrl()
+                    Log.e(TAG, "Login error: code=${result.code} ${result.message}")
+                    if (result.code == 401) {
+                        // HTTP 401 — token is invalid/expired, redirect to login
+                        logoutUser()
+                    } else {
+                        fetchCurrentUrl()
+                    }
                 }
             }
         }
@@ -859,8 +864,9 @@ class SplashScreenActivityNew : ComponentActivity() {
         try {
             Preferences.clearPreference(this)
             navigateWhenReady {
-                val intent = Intent(this, SessionExpiredActivity::class.java)
+                val intent = Intent(this, ChooseLoginActivityNew::class.java)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                intent.putExtra("no_anim", "yes")
                 startActivity(intent)
                 finish()
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)

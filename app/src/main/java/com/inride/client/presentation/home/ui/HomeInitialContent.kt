@@ -1,7 +1,5 @@
 package com.inride.client.presentation.home.ui
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -132,16 +130,14 @@ fun WhereToCard(
 ) {
     val offset = state.slideOffset
 
-    // ─── Slide animation values ───
-    // Collapsed "Where To?" bar: slides downward & fades out as sheet expands
-    val collapsedAlpha = animateFloatAsState(
-        targetValue = if (offset < 0.5f) 1f else 0f,
-        animationSpec = tween(200), label = "collapsedAlpha"
-    )
-    val collapsedSlideDown = animateFloatAsState(
-        targetValue = if (offset < 0.5f) 0f else 80f,
-        animationSpec = tween(250), label = "collapsedSlide"
-    )
+    // ─── Continuous interpolation from slideOffset ───
+    // Collapsed "Where To?" bar: slides UP & fades out between 0.4→0.65
+    val collapsedAlpha = ((0.65f - offset) / 0.25f).coerceIn(0f, 1f)
+    val collapsedSlideUp = ((offset - 0.4f) / 0.25f).coerceIn(0f, 1f) * -80f  // 0 → -80dp (upward)
+
+    // Expanded "Set Destination" panel: slides DOWN from top, starts at 60-70% (0.6→0.85)
+    val expandedAlpha = ((offset - 0.6f) / 0.25f).coerceIn(0f, 1f)
+    val expandedSlideFromTop = (1f - expandedAlpha) * -150f  // -150dp → 0dp (top to bottom)
 
     // Use rounded corners only when collapsed, flat when expanded
     val cornerRadius = ((1f - offset) * 16f).coerceIn(0f, 16f)
@@ -156,13 +152,13 @@ fun WhereToCard(
                 RoundedCornerShape(topStart = cornerRadius.dp, topEnd = cornerRadius.dp)
             )
     ) {
-        // Drag handle — visible only when collapsed
-        if (offset < 0.6f) {
+        // Drag handle — visible only when collapsed, fades with collapsed bar
+        if (collapsedAlpha > 0f) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 8.dp, bottom = 4.dp)
-                    .alpha(collapsedAlpha.value),
+                    .alpha(collapsedAlpha),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
@@ -174,13 +170,13 @@ fun WhereToCard(
             }
         }
 
-        // ─── Collapsed: "Where To?" bar (slides down & fades out) ───
-        if (offset < 0.6f) {
+        // ─── Collapsed: "Where To?" bar (slides UP & fades out continuously) ───
+        if (collapsedAlpha > 0f) {
             Box(
                 modifier = Modifier
-                    .alpha(collapsedAlpha.value)
+                    .alpha(collapsedAlpha)
                     .offset {
-                        IntOffset(0, (collapsedSlideDown.value * density.density).toInt())
+                        IntOffset(0, (collapsedSlideUp * density.density).toInt())
                     }
             ) {
                 CollapsedWhereToBar(
@@ -192,25 +188,13 @@ fun WhereToCard(
             }
         }
 
-        // ─── Expanded: "Set Destination" panel (slides down from top, only when fully expanded) ──
-        val showExpanded = offset >= 0.95f
-        val expandedSlideFromTop by animateFloatAsState(
-            targetValue = if (showExpanded) 0f else -1f,
-            animationSpec = tween(durationMillis = 250),
-            label = "expandedSlide"
-        )
-        val expandedAlpha by animateFloatAsState(
-            targetValue = if (showExpanded) 1f else 0f,
-            animationSpec = tween(durationMillis = 200),
-            label = "expandedAlpha"
-        )
-
-        if (showExpanded || expandedSlideFromTop > -1f) {
+        // ─── Expanded: "Set Destination" panel (slides down from top, fades in continuously) ──
+        if (expandedAlpha > 0f) {
             Box(
                 modifier = Modifier
                     .alpha(expandedAlpha)
                     .offset {
-                        IntOffset(0, (expandedSlideFromTop * 200 * density.density).toInt())
+                        IntOffset(0, (expandedSlideFromTop * density.density).toInt())
                     }
             ) {
                 ExpandedSearchPanel(
@@ -322,25 +306,20 @@ fun SetDestinationOverlay(
     modifier: Modifier = Modifier
 ) {
     val offset = state.slideOffset
-    val showPanel = offset >= 0.7f
 
-    // Slide-from-top animation: translates from -100% (off screen top) to 0 when appearing
-    val slideProgress by animateFloatAsState(
-        targetValue = if (showPanel) 0f else -1f,
-        animationSpec = tween(durationMillis = 250),
-        label = "setDestSlideY"
-    )
+    // Continuous interpolation: fade in 0.6→0.85, slide from -200dp → 0 (top to bottom)
+    val overlayAlpha = ((offset - 0.6f) / 0.25f).coerceIn(0f, 1f)
+    val slideFromTop = (1f - overlayAlpha) * -200f
 
     val density = LocalDensity.current
 
-    // Render while animating in/out or fully visible
-    if (showPanel || slideProgress > -1f) {
+    if (overlayAlpha > 0f) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
+                .alpha(overlayAlpha)
                 .offset {
-                    // Slide from -300dp above to 0
-                    IntOffset(0, (slideProgress * 300 * density.density).toInt())
+                    IntOffset(0, (slideFromTop * density.density).toInt())
                 }
                 .background(Color.White)
         ) {
@@ -361,7 +340,7 @@ private fun ExpandedSearchPanel(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        // Top bar: X button + "Set Destination" title
+        // Top bar: X button + title (schedule date/time or "Set Destination")
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -383,9 +362,13 @@ private fun ExpandedSearchPanel(
                 )
             }
 
-            // Title
+            // Title: show schedule date/time if active, otherwise "Set Destination"
             PoppinsText(
-                text = stringResource(R.string.assigning_state_edit_text_hint),
+                text = if (state.scheduleText.isNotEmpty()) {
+                    state.scheduleText
+                } else {
+                    stringResource(R.string.assigning_state_edit_text_hint)
+                },
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = InRideColors.Black,

@@ -35,7 +35,6 @@ import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.adapters.GoogleMapAutocompleteAdapter
 import com.inride.client.adapters.SelfSearchAutocompleteAdapter
-import com.inride.client.adapters.VehiclesRegionAdapter
 import com.inride.client.adapters.ViewPager2Adapter
 import com.inride.client.common.Preferences
 import com.inride.client.common.ZoomIcon
@@ -594,7 +593,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
         }
     }
 
-    fun callScheduleRideApi(vehiclesRegionAdapter: VehiclesRegionAdapter) {
+    fun callScheduleRideApi(selectedRegion: Region) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 activity.binding!!.includeFindDriver.RRLoader.visibility = View.VISIBLE
@@ -602,7 +601,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = false
                 Log.i("scheduleDateTime", "" + activity.scheduleDateTimeFormate)
 
-                val utcScheduleDateTime =ConvertInUtc(activity.scheduleDateTimeFormate)
+                val utcScheduleDateTime = ConvertInUtc(activity.scheduleDateTimeFormate)
                 val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
                 val params = HashMap<String, String>()
                 params["client_id"] = "EEBUOvQq7RRJBxJm"
@@ -616,11 +615,11 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["pickup_time"] = utcScheduleDateTime
                 params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
                 params["longitude"] = activity.sourceLongitude.toString() + ""
-                params["region_id"] = vehiclesRegionAdapter.selectedRegion?.regionId.toString() + ""
+                params["region_id"] = selectedRegion.regionId.toString() + ""
                 params["preferred_payment_mode"] = "1"
-                params["ride_distance"] = "" + vehiclesRegionAdapter.selectedRegion?.rideDistance
-                params["vehicle_type"] = "" + vehiclesRegionAdapter.selectedRegion?.vehicleType
-                params["fare"] = "" + vehiclesRegionAdapter.selectedRegion?.fare
+                params["ride_distance"] = "" + selectedRegion.rideDistance
+                params["vehicle_type"] = "" + selectedRegion.vehicleType
+                params["fare"] = "" + selectedRegion.fare
 
                 HomeUtil().putDefaultParams(params)
                 Log.i("FindADriver-ScheduleRide", "" + JSONObject(params as Map<Any, Any>))

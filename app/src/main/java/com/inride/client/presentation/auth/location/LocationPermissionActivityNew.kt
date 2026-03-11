@@ -24,13 +24,6 @@ import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
-/**
- * New Kotlin version of LocationPermissionActivity (MVVM + Hilt migration).
- * Replaces the old LocationPermissionActivity as LAUNCHER.
- * Old LocationPermissionActivity is NOT modified or deleted.
- *
- * Flow: LocationPermissionActivityNew → SplashScreenActivityNew
- */
 @AndroidEntryPoint
 class LocationPermissionActivityNew : ComponentActivity() {
 

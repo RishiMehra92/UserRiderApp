@@ -13,12 +13,12 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.inride.client.presentation.ridehistory.ScheduleRideDetailsActivityNew;
 import com.squareup.picasso.Picasso;
 
 import java.util.List;
 
 import com.inride.client.R;
-import com.inride.client.RideHistory.Detail.ScheduleRideDetailsActivity;
 
 public class ScheduleRideAdapter extends RecyclerView.Adapter<ScheduleRideAdapter.MyViewHolder> {
 
@@ -93,7 +93,7 @@ public class ScheduleRideAdapter extends RecyclerView.Adapter<ScheduleRideAdapte
             holder.relative.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-               Intent in = new Intent(context, ScheduleRideDetailsActivity.class);
+               Intent in = new Intent(context, ScheduleRideDetailsActivityNew.class);
                 in.putExtra("pickup_id",m.getEngagementId());
                 in.putExtra("latitude",m.getLatitude());
                 in.putExtra("longitude",m.getLongitude());

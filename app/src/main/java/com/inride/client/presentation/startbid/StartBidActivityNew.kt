@@ -37,9 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,6 +62,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.alpha
 import androidx.fragment.app.FragmentContainerView
 import coil.compose.AsyncImage
 import com.arsy.maps_library.MapRipple
@@ -114,6 +114,11 @@ import com.inride.client.receiver.MyInternetReceiver
 import com.inride.client.interfacee.Internetchange
 import com.inride.client.retrofit.ApiResponseFlags
 import com.inride.client.socketcode.CustomerRequestSocket
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import dagger.hilt.android.AndroidEntryPoint
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -122,15 +127,14 @@ import org.json.JSONObject
 import java.util.Timer
 import java.util.TimerTask
 
-/**
- * Compose-based replacement for StartBidActivity.
- * Uses MVVM + Hilt + Compose with PoppinsText / PoppinsButton custom widgets.
- * Old StartBidActivity.java remains UNTOUCHED.
- */
+
 @AndroidEntryPoint
 class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetchange {
 
     private val viewModel: StartBidViewModel by viewModels()
+
+    // ── Location client ──
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
 
     // ── Google Map state (kept imperative — Compose does not own the map) ──
     private var mMap: GoogleMap? = null
@@ -194,6 +198,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     // "Drivers viewing your request" state
     private var viewingDriverCount by mutableIntStateOf(0)
     private val viewingAvatars = mutableStateListOf<ViewingDriverAvatar>()
+    private var isMatchingNearby by mutableStateOf(true)
 
     // More offers dialog state
     private var showMoreOffersDialog by mutableStateOf(false)
@@ -211,6 +216,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     // ════════════════════════════════════════════════════════════════
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
         mReceiver = MyInternetReceiver(this)
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
@@ -265,6 +272,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             EventBus.getDefault().unregister(this)
         }
         cancelDriverETATime()
+        cancelZoomOut()
         showDriverListDialog = false
         showMoreOffersDialog = false
         try { unregisterReceiver(mReceiver) } catch (_: Exception) {}
@@ -415,7 +423,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             }
         }
 
-        filterPolylineData()
+        // No polyline — only show user marker with ripple
     }
 
     private fun extractSlotInfo(ucs: UserCurrentStatus) {
@@ -508,6 +516,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                 showFarePanel = false
                                 driverList.clear()
                                 startDriverCountdownTimer()
+
+                                // Restart map ripple and zoom-out (may have been stopped by cancelDriverETATime)
+                                startMapRippleAnimation()
+                                startSmoothZoomOut()
                             }
                             flag == 426 -> {
                                 Toast.makeText(this, jObj.getString("message"), Toast.LENGTH_SHORT).show()
@@ -657,14 +669,69 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
         mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(this, R.raw.map_style))
-        val currentLocation = LatLng(sourceLatitude, sourceLongitude)
-        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 16f))
 
-        val timeRide = Preferences.get(this, Preferences.DRIVER_ETA) ?: ""
-        val driverETAVal = Preferences.get(this, Preferences.RIDE_TIME) ?: ""
+        // Disable map gestures during searching
+        mMap?.uiSettings?.apply {
+            isScrollGesturesEnabled = false
+            isRotateGesturesEnabled = false
+            isTiltGesturesEnabled = false
+            isZoomControlsEnabled = false
+            isZoomGesturesEnabled = false
+        }
 
-        addCustomerMarker(addCustomerPointB(LatLng(destinationLatitude, destinationLongitude), timeRide))
-        addCustomerMarker(addCustomerPointA(LatLng(sourceLatitude, sourceLongitude), driverETAVal))
+        val pickupLocation = LatLng(sourceLatitude, sourceLongitude)
+
+        // Try to get user's real current GPS location first
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        ) {
+            fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                if (location != null) {
+                    val userLocation = LatLng(location.latitude, location.longitude)
+                    // Show user's current GPS location first
+                    mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(userLocation, 16f))
+
+                    // Animate to pickup location, then start all functionality
+                    mMap?.animateCamera(
+                        CameraUpdateFactory.newLatLngZoom(pickupLocation, 16f),
+                        1500,
+                        object : GoogleMap.CancelableCallback {
+                            override fun onFinish() {
+                                onPickupLocationReady(pickupLocation)
+                            }
+                            override fun onCancel() {
+                                onPickupLocationReady(pickupLocation)
+                            }
+                        }
+                    )
+                } else {
+                    // No last location available — go straight to pickup
+                    mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, 16f))
+                    onPickupLocationReady(pickupLocation)
+                }
+            }.addOnFailureListener {
+                // Location fetch failed — go straight to pickup
+                mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, 16f))
+                onPickupLocationReady(pickupLocation)
+            }
+        } else {
+            // No location permission — go straight to pickup
+            mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, 16f))
+            onPickupLocationReady(pickupLocation)
+        }
+    }
+
+    /**
+     * Called after the map has navigated to the pickup location.
+     * Adds the pickup marker and starts ripple + zoom-out if searching for drivers.
+     */
+    private fun onPickupLocationReady(pickupLocation: LatLng) {
+        addCustomerMarker(addCustomerPointA(pickupLocation, ""))
+
+        if (showDriverListDialog) {
+            startMapRippleAnimation()
+            startSmoothZoomOut()
+        }
     }
 
     private fun addCustomerPointB(latLng: LatLng, time: String): Marker? {
@@ -698,7 +765,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 withFillColor(getColor(R.color.light_blue))
                 withStrokeColor(getColor(R.color.light_blue))
                 withStrokewidth(1)
-                withDistance(500.0)
+                withDistance(1500.0)
                 withRippleDuration(8000)
                 withTransparency(0.5f)
                 startRippleMapAnimation()
@@ -785,24 +852,55 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     /**
      * Initialize dummy driver avatars for the "X drivers viewing your request" strip.
-     * Populated with random placeholder images until real drivers come via socket.
+     * Starts at 0 then progressively increases: 0 → 1 → 3 → 5 → 7
      */
+    private var viewingRevealTimer: Timer? = null
+
     private fun initDummyViewingAvatars() {
-        if (viewingAvatars.isEmpty()) {
-            val dummyCount = (3..5).random()
-            viewingAvatars.addAll(DUMMY_DRIVER_AVATARS.take(dummyCount))
-            viewingDriverCount = dummyCount
-        }
+        // Pre-load 7 avatars (max we'll show)
+        viewingAvatars.clear()
+        viewingAvatars.addAll(DUMMY_DRIVER_AVATARS.take(7))
+        viewingDriverCount = 0
+        isMatchingNearby = true // Show "Matching nearby drivers..." first
+
+        // Progressive reveal: "matching..." → 1 → 3 → 5 → 7
+        val steps = listOf(1, 3, 5, 7)
+        cancelViewingRevealTimer()
+        viewingRevealTimer = Timer()
+        var stepIndex = 0
+        viewingRevealTimer?.scheduleAtFixedRate(object : TimerTask() {
+            override fun run() {
+                runOnUiThread {
+                    if (stepIndex < steps.size) {
+                        isMatchingNearby = false // Switch from "matching" to count
+                        viewingDriverCount = steps[stepIndex]
+                        stepIndex++
+                    } else {
+                        cancelViewingRevealTimer()
+                    }
+                }
+            }
+        }, 3000, 3000) // First count after 3s, then every 3s
+    }
+
+    private fun cancelViewingRevealTimer() {
+        try {
+            viewingRevealTimer?.cancel()
+            viewingRevealTimer?.purge()
+            viewingRevealTimer = null
+        } catch (_: Exception) {}
     }
 
     // ════════════════════════════════════════════════════════════════
     // Timer for driver countdown
     // ════════════════════════════════════════════════════════════════
     private fun startDriverCountdownTimer() {
-        initDummyViewingAvatars()
-        startMapRippleAnimation()
+        // Note: startMapRippleAnimation() is called from onMapReady() instead,
+        // because mMap may not be initialized yet at this point
         cancelDriverETATime()
-        // Reset progressive reveal
+        // Initialize viewing strip AFTER cancelDriverETATime() so the timer isn't immediately killed
+        initDummyViewingAvatars()
+        // Reset progressive reveal for real driver cards
         visibleDriverCount = 0
         startProgressiveDriverReveal()
         timerDriver = Timer()
@@ -850,12 +948,9 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         } catch (_: Exception) {}
         stopMapRippleAnimation()
         cancelDriverRevealTimer()
+        cancelViewingRevealTimer()
     }
 
-    /**
-     * Start the map ripple animation around the pickup location.
-     * Shows expanding circular pulses like a radar/sonar effect.
-     */
     private fun startMapRippleAnimation() {
         try {
             mapRipple?.stopRippleMapAnimation()
@@ -880,13 +975,74 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     private fun stopMapRippleAnimation() {
         try {
             mapRipple?.stopRippleMapAnimation()
+            mapRipple = null
+            val location = LatLng(sourceLatitude, sourceLongitude)
+            mMap?.clear()
+            markersCustomers.clear()
+            addCustomerMarker(addCustomerPointA(location, ""))
         } catch (_: Exception) {}
     }
 
-    /**
-     * Progressive driver reveal: shows drivers one by one with a 2-second interval.
-     * First reveals 1 driver, then increments so more appear over time.
-     */
+
+    private val zoomOutHandler = Handler(Looper.getMainLooper())
+
+    private fun startSmoothZoomOut() {
+        zoomOutHandler.removeCallbacksAndMessages(null)
+        val location = LatLng(sourceLatitude, sourceLongitude)
+
+        // Reset camera to zoomed-in position before starting zoom-out
+        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 16f))
+
+        // Smooth camera animation over 30 seconds: zoom 16 → 12
+        mMap?.animateCamera(
+            CameraUpdateFactory.newLatLngZoom(location, 12f),
+            30_000,
+            null
+        )
+
+        // At 10s: grow ripple from 1500 → 3000
+        zoomOutHandler.postDelayed({
+            recreateRipple(location, 3000.0)
+        }, 10_000L)
+
+        // At 20s: grow ripple from 3000 → 5000
+        zoomOutHandler.postDelayed({
+            recreateRipple(location, 5000.0)
+        }, 20_000L)
+    }
+
+    private fun recreateRipple(location: LatLng, distance: Double) {
+        try {
+            mapRipple?.stopRippleMapAnimation()
+            mapRipple = null
+            mMap?.clear()
+
+            // Re-add the user marker since clear() removes everything
+            markersCustomers.clear()
+            addCustomerMarker(addCustomerPointA(location, ""))
+
+            // Create fresh ripple with new distance
+            mMap?.let { map ->
+                mapRipple = MapRipple(map, location, this).apply {
+                    withNumberOfRipples(3)
+                    withFillColor(getColor(R.color.light_blue))
+                    withStrokeColor(getColor(R.color.light_blue))
+                    withStrokewidth(0)
+                    withDistance(distance)
+                    withRippleDuration(6000)
+                    withTransparency(0.4f)
+                    startRippleMapAnimation()
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("StartBidNew", "recreateRipple", e)
+        }
+    }
+
+    private fun cancelZoomOut() {
+        zoomOutHandler.removeCallbacksAndMessages(null)
+    }
+
     private fun startProgressiveDriverReveal() {
         cancelDriverRevealTimer()
         driverRevealTimer = Timer()
@@ -1181,7 +1337,21 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             val gson = GsonBuilder().create()
             moreOfferTexts = gson.fromJson(moreOfferJson, object : TypeToken<MORE_OFFER>() {}.type)
         }
+
+        // Reset map to initial zoom when showing MoreOffers dialog
+        resetMapToInitialZoom()
+
         showMoreOffersDialog = true
+    }
+
+    /**
+     * Reset map camera to initial zoomed-in position (zoom 16).
+     * Called when dialogs open so map looks clean behind the panel.
+     */
+    private fun resetMapToInitialZoom() {
+        cancelZoomOut()
+        val location = LatLng(sourceLatitude, sourceLongitude)
+        mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(location, 16f), 500, null)
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -1402,13 +1572,18 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         onCancelRequest = { showCancelConfirmDialog = true }
                     )
 
-                    DriverViewingStrip(
-                        viewingCount = viewingDriverCount,
-                        avatars = viewingAvatars
-                    )
-
                     // ── Driver cards sliding down from below top bar ──
                     val driversToShow = driverList.take(visibleDriverCount)
+
+                    // Show dummy viewing strip ONLY when no real driver bids are visible
+                    if (driversToShow.isEmpty()) {
+                        DriverViewingStrip(
+                            viewingCount = viewingDriverCount,
+                            avatars = viewingAvatars,
+                            isMatchingNearby = isMatchingNearby
+                        )
+                    }
+
                     if (driversToShow.isNotEmpty()) {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -1442,22 +1617,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                     ) {
                                         DriverItemCard(driver)
                                     }
-                                }
-
-                                // Cancel button inside the curved card
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                                ) {
-                                    PoppinsButton(
-                                        text = stringResource(R.string.cancel_request),
-                                        onClick = { showCancelConfirmDialog = true },
-                                        backgroundColor = InRideColors.White,
-                                        textColor = InRideColors.Red,
-                                        borderColor = InRideColors.Red,
-                                        cornerRadius = 12.dp
-                                    )
                                 }
                             }
                         }
@@ -1523,6 +1682,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         if (MyApplication.getInstance().isOnline) {
                             cancelDriverETATime()
                             showMoreOffersDialog = false
+                            resetMapToInitialZoom()
                             callApiStartBid()
                         } else {
                             android.widget.Toast.makeText(
@@ -1537,6 +1697,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             cancelDriverETATime()
                             showMoreOffersDialog = false
                             showFarePanel = true
+                            resetMapToInitialZoom()
                         } else {
                             android.widget.Toast.makeText(
                                 this@StartBidActivityNew,
@@ -1568,9 +1729,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
     }
 
-    // ── Single Driver Card ────────────────────────────────────────
+    // ── Single Driver Card (matches screenshot design) ────────────
     @Composable
     private fun DriverItemCard(driver: RideRequestDriverList) {
+        val currencySymbol = Preferences.get(this@StartBidActivityNew, Preferences.CURRENCY) ?: ""
+
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1579,10 +1742,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
             colors = CardDefaults.cardColors(containerColor = InRideColors.White)
         ) {
-            Column(modifier = Modifier.padding(12.dp)) {
+            Column(modifier = Modifier.padding(14.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.Top
                 ) {
                     // Driver image
                     AsyncImage(
@@ -1592,44 +1755,74 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         error = painterResource(R.drawable.ic_driver),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .size(50.dp)
+                            .size(56.dp)
                             .clip(CircleShape)
                     )
 
                     Spacer(modifier = Modifier.width(12.dp))
 
+                    // Left column: vehicle, name, rating
                     Column(modifier = Modifier.weight(1f)) {
+                        // Vehicle: "Brand - Model"
                         PoppinsText(
-                            text = "${driver.driverName} (${driver.total_ride_taken} ${getString(R.string.rides)})",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            text = "${driver.brand} - ${driver.model}",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = InRideColors.Black,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        // Driver name + ride count
                         PoppinsText(
-                            text = "${driver.brand}-${driver.model}",
-                            fontSize = 12.sp,
-                            color = InRideColors.GreyText
+                            text = "${driver.driverName} (${driver.total_ride_taken} ${getString(R.string.rides)})",
+                            fontSize = 14.sp,
+                            color = InRideColors.Black,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        // Rating
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 painter = painterResource(R.drawable.star_ic),
                                 contentDescription = null,
                                 tint = Color.Unspecified,
-                                modifier = Modifier.size(14.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
-                            PoppinsText(text = "${driver.rating}", fontSize = 12.sp)
+                            PoppinsText(
+                                text = "${driver.rating}",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = InRideColors.Black
+                            )
                         }
                     }
 
-                    // Fare
-                    PoppinsText(
-                        text = "${driver.driverFare} ${Preferences.get(this@StartBidActivityNew, Preferences.CURRENCY) ?: ""}",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (driver.isSamePrice) InRideColors.Green else InRideColors.Black
-                    )
+                    // Right column: fare, time, distance
+                    Column(horizontalAlignment = Alignment.End) {
+                        PoppinsText(
+                            text = "$currencySymbol ${driver.driverFare}",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (driver.isSamePrice) InRideColors.Green else InRideColors.Black
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        PoppinsText(
+                            text = driver.pickupTime.ifEmpty { "0min" },
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = InRideColors.Black
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        PoppinsText(
+                            text = driver.pickupDistance.ifEmpty { "0.0km" },
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = InRideColors.Black
+                        )
+                    }
                 }
 
                 // Provider name
@@ -1642,40 +1835,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Time and distance row
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    PoppinsText(
-                        text = driver.pickupTime,
-                        fontSize = 12.sp,
-                        color = InRideColors.GreyText
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    PoppinsText(
-                        text = driver.pickupDistance,
-                        fontSize = 12.sp,
-                        color = InRideColors.GreyText
-                    )
-                }
-
-                // Timer progress
-                if (driver.driverActualTimer > 0) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    LinearProgressIndicator(
-                        progress = driver.driverTimer.toFloat() / driver.driverActualTimer,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(3.dp)
-                            .clip(RoundedCornerShape(2.dp)),
-                        color = InRideColors.DarkBlue,
-                        trackColor = InRideColors.GreyLight
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-                Divider(color = InRideColors.GreyLight)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 // Accept / Decline buttons
                 if (!driver.isAcceptclick) {
@@ -1690,9 +1850,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                 callDeclinedApi(driver.driverID, driver.driverFare)
                             },
                             modifier = Modifier.weight(1f),
-                            backgroundColor = InRideColors.GreyLight,
+                            backgroundColor = Color.White,
                             textColor = InRideColors.Black,
-                            cornerRadius = 10.dp
+                            borderColor = Color(0xFFDDDDDD),
+                            cornerRadius = 24.dp,
+                            height = 44.dp
                         )
                         PoppinsButton(
                             text = stringResource(R.string.accept),
@@ -1705,8 +1867,9 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                 driverList.addAll(snapshot)
                             },
                             modifier = Modifier.weight(1f),
-                            backgroundColor = InRideColors.Green,
-                            cornerRadius = 10.dp
+                            backgroundColor = InRideColors.DarkBlue,
+                            cornerRadius = 24.dp,
+                            height = 44.dp
                         )
                     }
                 } else {
@@ -1714,7 +1877,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         text = "",
                         onClick = {},
                         isLoading = true,
-                        cornerRadius = 10.dp
+                        cornerRadius = 24.dp,
+                        height = 44.dp
                     )
                 }
             }

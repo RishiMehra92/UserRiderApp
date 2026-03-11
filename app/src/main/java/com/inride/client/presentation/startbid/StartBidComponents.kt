@@ -153,10 +153,6 @@ fun LookingForDriversTopBar(
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// Driver viewing strip with overlapping avatars
-// ═══════════════════════════════════════════════════════════════
-
 data class ViewingDriverAvatar(
     val imageUrl: String = "",
     val name: String = ""
@@ -176,11 +172,10 @@ val DUMMY_DRIVER_AVATARS = listOf(
 fun DriverViewingStrip(
     viewingCount: Int,
     avatars: List<ViewingDriverAvatar>,
+    isMatchingNearby: Boolean = false,
     modifier: Modifier = Modifier,
     maxVisible: Int = 5
 ) {
-    if (viewingCount <= 0) return
-
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(
@@ -193,58 +188,79 @@ fun DriverViewingStrip(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Text: "Matching nearby drivers..." or "X drivers viewing your request"
             PoppinsText(
-                text = "$viewingCount drivers viewing your request",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Normal,
-                color = InRideColors.GreyText,
+                text = if (isMatchingNearby) {
+                    "Matching nearby drivers..."
+                } else {
+                    "$viewingCount ${if (viewingCount == 1) "driver" else "drivers"} viewing your request"
+                },
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = InRideColors.DarkBlue,
                 modifier = Modifier.weight(1f)
             )
 
-            val visibleAvatars = avatars.take(maxVisible)
-            val extraCount = viewingCount - maxVisible
-            val avatarSize = 36.dp
-            val overlap = 10.dp
+            // Only show avatars when we have a count
+            if (!isMatchingNearby && viewingCount > 0) {
+                // Show up to viewingCount avatars (capped at maxVisible), plus "+N" badge
+                val showCount = viewingCount.coerceAtMost(maxVisible)
+                val visibleAvatars = avatars.take(showCount)
+                // Show "+N" badge only when count exceeds maxVisible (i.e. 7 > 5)
+                val extraCount = viewingCount - maxVisible
+                val showPlusBadge = extraCount > 0
+                val avatarSize = 36.dp
+                val overlapPx = 10.dp
 
-            Box(
-                modifier = Modifier.height(avatarSize),
-                contentAlignment = Alignment.CenterEnd
-            ) {
-                visibleAvatars.forEachIndexed { index, avatar ->
-                    AsyncImage(
-                        model = avatar.imageUrl.ifEmpty { null },
-                        contentDescription = avatar.name,
-                        placeholder = painterResource(R.drawable.ic_driver),
-                        error = painterResource(R.drawable.ic_driver),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(avatarSize)
-                            .offset(x = -(overlap * (visibleAvatars.size - 1 - index)))
-                            .zIndex((visibleAvatars.size - index).toFloat())
-                            .clip(CircleShape)
-                            .border(2.dp, Color.White, CircleShape)
-                    )
-                }
+                // Calculate total width for proper overlap layout
+                val totalItems = visibleAvatars.size + if (showPlusBadge) 1 else 0
+                val totalWidth = avatarSize + (overlapPx * 2) * (totalItems - 1)
 
-                if (extraCount > 0) {
-                    Box(
-                        modifier = Modifier
-                            .size(avatarSize)
-                            .zIndex(0f)
-                            .clip(CircleShape)
-                            .background(Color(0xFFF2F2F2))
-                            .border(2.dp, Color.White, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        PoppinsText(
-                            text = "+$extraCount",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = InRideColors.Black
+                Box(
+                    modifier = Modifier
+                        .width(totalWidth)
+                        .height(avatarSize)
+                ) {
+                    // Stack: first image at bottom, each next one overlaps on top,
+                    // +N badge sits on the very top (highest zIndex)
+                    visibleAvatars.forEachIndexed { index, avatar ->
+                        AsyncImage(
+                            model = avatar.imageUrl.ifEmpty { null },
+                            contentDescription = avatar.name,
+                            placeholder = painterResource(R.drawable.ic_driver),
+                            error = painterResource(R.drawable.ic_driver),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(avatarSize)
+                                .offset(x = overlapPx * 2 * index)
+                                .zIndex(index.toFloat())
+                                .clip(CircleShape)
+                                .border(2.dp, Color.White, CircleShape)
                         )
+                    }
+
+                    // "+N" badge at the end — shows total viewingCount, on top of all avatars
+                    if (showPlusBadge) {
+                        Box(
+                            modifier = Modifier
+                                .size(avatarSize)
+                                .offset(x = overlapPx * 2 * visibleAvatars.size)
+                                .zIndex(totalItems.toFloat())
+                                .clip(CircleShape)
+                                .background(Color.White)
+                                .border(2.dp, InRideColors.BlueLight, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            PoppinsText(
+                                text = "+7",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = InRideColors.DarkBlue
+                            )
+                        }
                     }
                 }
             }
@@ -321,7 +337,7 @@ fun MoreOffersBottomSheet(
                         text = state.description.ifEmpty {
                             stringResource(R.string.recemmend_try_again)
                         },
-                        color = InRideColors.BlueLight, // Yellow/gold text as in screenshot
+                        color = InRideColors.DarkBlue.copy(alpha = 0.3f),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )

@@ -111,7 +111,12 @@ class MyScheduleRideFragmentNew : Fragment() {
                         val flag = response.flag
 
                         when {
-                            flag == ApiResponseFlags.ACTION_COMPLETE.getOrdinal() -> {
+                            flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                com.inride.client.Utils.Utils.logoutUser(requireContext(), requireActivity())
+                            }
+                            else -> {
+                                // Show data if list is available, regardless of flag value
                                 val list = response.list
                                 if (!list.isNullOrEmpty()) {
                                     recyclerView.visibility = View.VISIBLE
@@ -121,14 +126,6 @@ class MyScheduleRideFragmentNew : Fragment() {
                                     recyclerView.visibility = View.GONE
                                     noDataLayout.visibility = View.VISIBLE
                                 }
-                            }
-                            flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                                com.inride.client.Utils.Utils.logoutUser(requireContext(), requireActivity())
-                            }
-                            else -> {
-                                recyclerView.visibility = View.GONE
-                                noDataLayout.visibility = View.VISIBLE
                             }
                         }
                     }, 1000)
@@ -199,11 +196,7 @@ class ScheduleRideAdapterNew(
                 .placeholder(R.drawable.ic_driver)
                 .into(holder.imageViewProductType)
         } else {
-            Picasso.get()
-                .load(icon)
-                .error(R.drawable.ic_car_white)
-                .placeholder(R.drawable.ic_car_white)
-                .into(holder.imageViewProductType)
+            holder.imageViewProductType.setImageResource(R.drawable.ic_car_white)
         }
 
         // Item click → navigate to ScheduleRideDetailsActivityNew

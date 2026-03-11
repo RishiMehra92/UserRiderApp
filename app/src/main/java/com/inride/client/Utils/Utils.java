@@ -35,6 +35,7 @@ import java.util.Objects;
 import com.inride.client.Models.hometab.Datum;
 import com.inride.client.Models.searchSelf.SelfServerSearchModel;
 import com.inride.client.activity.SessionExpiredActivity;
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.picker.Country;
 import com.inride.client.picker.CountryPicker;
@@ -70,7 +71,8 @@ public class Utils {
 
                 @Override
                 public void run() {
-                    Intent intent = new Intent(context, SessionExpiredActivity.class);
+                    Intent intent = new Intent(context, ChooseLoginActivityNew.class);
+                    intent.putExtra("no_anim", "yes");
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     context.startActivity(intent);
                     activity.finish();

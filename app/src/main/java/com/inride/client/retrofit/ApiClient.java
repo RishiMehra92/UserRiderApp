@@ -34,6 +34,7 @@ import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.SSLHelper;
 import com.inride.client.common.Preferences;
+import com.inride.client.core.network.AuthInterceptor;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -89,6 +90,7 @@ public class ApiClient extends Application {
                 })
                 //.sslSocketFactory(sslContext.getSocketFactory(), systemDefaultTrustManager())
                 .addInterceptor(new CurlLoggerInterceptor())
+                .addInterceptor(new AuthInterceptor(MyApplication.getInstance()))
                 .readTimeout(30, TimeUnit.SECONDS)
                 .connectTimeout(30, TimeUnit.SECONDS).build();
 
@@ -125,6 +127,7 @@ public class ApiClient extends Application {
                     return chain.proceed(request);
                 })
                 .addInterceptor(new CurlLoggerInterceptor())
+                .addInterceptor(new AuthInterceptor(MyApplication.getInstance()))
                 .readTimeout(8, TimeUnit.SECONDS)
                 .connectTimeout(8, TimeUnit.SECONDS).build();
 
@@ -157,6 +160,7 @@ public class ApiClient extends Application {
                     return chain.proceed(request);
                 })
                 .addInterceptor(new CurlLoggerInterceptor())
+                .addInterceptor(new AuthInterceptor(MyApplication.getInstance()))
                 .readTimeout(20, TimeUnit.SECONDS)
                 .connectTimeout(30, TimeUnit.SECONDS).build();
 

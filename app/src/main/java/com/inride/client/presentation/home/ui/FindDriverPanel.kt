@@ -125,6 +125,7 @@ fun FindDriverPanel(
         BottomPaymentBar(
             payment = payment,
             selectedVehicleName = selectedVehicleName,
+            isScheduleOn = isScheduleOn,
             isConfirmEnabled = isConfirmEnabled,
             isLoading = isLoading,
             onPaymentMethodClick = callbacks.onPaymentMethodClick,
@@ -339,6 +340,7 @@ fun ActionRow(
 fun BottomPaymentBar(
     payment: PaymentUiState,
     selectedVehicleName: String,
+    isScheduleOn: Boolean = false,
     isConfirmEnabled: Boolean,
     isLoading: Boolean,
     onPaymentMethodClick: () -> Unit,
@@ -442,9 +444,13 @@ fun BottomPaymentBar(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Confirm button
+        // Confirm button — text changes based on schedule state
         PoppinsButton(
-            text = "Select $selectedVehicleName".trim(),
+            text = if (isScheduleOn) {
+                "Schedule $selectedVehicleName".trim()
+            } else {
+                "Select $selectedVehicleName".trim()
+            },
             onClick = onConfirmClick,
             isEnabled = isConfirmEnabled,
             isLoading = isLoading,

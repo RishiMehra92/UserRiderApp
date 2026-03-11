@@ -478,9 +478,6 @@ private fun ScheduleRidesContent(
     }
 }
 
-// ─────────────────────────────────────────────────────────────
-// Schedule Ride Row
-// ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun ScheduleRideRow(
@@ -492,67 +489,73 @@ private fun ScheduleRideRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = 16.dp, vertical = 0.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 0.dp, vertical = 5.dp)
         ) {
-            // Vehicle icon
-            AsyncImage(
-                model = ride.scheduledIconUrl,
-                contentDescription = "Vehicle",
-                modifier = Modifier.size(30.dp),
-                contentScale = ContentScale.Fit,
-                placeholder = painterResource(id = R.drawable.ic_driver),
-                error = painterResource(
-                    id = if (ride.scheduledIconUrl.isNotEmpty()) R.drawable.ic_driver
-                    else R.drawable.ic_car_white
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Vehicle icon
+                AsyncImage(
+                    model = ride.scheduledIconUrl,
+                    contentDescription = "Vehicle",
+                    modifier = Modifier.size(30.dp),
+                    contentScale = ContentScale.Fit,
+                    placeholder = painterResource(id = R.drawable.ic_driver),
+                    error = painterResource(
+                        id = if (ride.scheduledIconUrl.isNotEmpty()) R.drawable.ic_driver
+                        else R.drawable.ic_car_white
+                    )
                 )
-            )
 
-            Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(10.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
-                // Date/time
-                ride.pickupTime?.let { time ->
+                Column(modifier = Modifier.weight(1f)) {
+                    // Date/time
+                    ride.pickupTime?.let { time ->
+                        PoppinsText(
+                            text = time,
+                            fontSize = 11.sp,
+                            color = Color(0xFF999999)
+                        )
+                    }
+
+                    // Pickup address
                     PoppinsText(
-                        text = time,
+                        text = ride.pickupAddress,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    // Status
+                    PoppinsText(
+                        text = ride.statusText,
                         fontSize = 11.sp,
                         color = Color(0xFF999999)
                     )
                 }
 
-                // Pickup address
-                PoppinsText(
-                    text = ride.pickupAddress,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 13.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-
-                // Status
-                PoppinsText(
-                    text = ride.statusText,
-                    fontSize = 11.sp,
-                    color = Color(0xFF999999)
-                )
-            }
-
-            // Delete icon (only for "Ride Scheduled")
-            if (ride.showDelete) {
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clickable { onDelete() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_delete_feed),
-                        contentDescription = "Delete",
-                        modifier = Modifier.size(20.dp)
-                    )
+                // Delete icon (only for "Ride Scheduled")
+                if (ride.showDelete) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clickable { onDelete() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_delete_feed),
+                            contentDescription = "Delete",
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
             }
         }

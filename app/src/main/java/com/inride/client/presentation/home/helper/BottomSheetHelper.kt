@@ -393,10 +393,16 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
         })
     }
 
-    fun openWhereToBotoomSheet() {
+    /**
+     * Opens the Where To bottom sheet.
+     * @param focusDestination If true, auto-focus on the destination field
+     *        (used when coming from schedule flow where source is already set).
+     *        If false, default behavior — source field focused.
+     */
+    fun openWhereToBotoomSheet(focusDestination: Boolean = false) {
         try {
             activity.noRegionDriverHelper.dismiss()
-            activity.currentEditFocus = false
+            activity.currentEditFocus = focusDestination
             activity.isBottomSheetSlide = true
             HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
@@ -405,6 +411,11 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 Log.e("AmanRajhans", "llWhereTo")
                 activity.topBehaviour!!.setPeekHeight(activity.binding!!.includeHomeInitial.topBarAnimation.measuredHeight)
                 activity.binding!!.includeHomeInitial.topBarAnimation.requestLayout()
+
+                // When focusing destination, request focus on destination EditText
+                if (focusDestination) {
+                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+                }
             }
         } catch (e12: Exception) {
             e12.printStackTrace()

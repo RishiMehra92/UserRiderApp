@@ -1479,7 +1479,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 }
 
                 if (!isBackButtonPress) {
-                    this@HomeActivityNew.currentEditFocus = false
+                    this@HomeActivityNew.currentEditFocus = true  // Destination focused
                     binding!!.includeHomeInitial.textViewTitleWhere.text =
                         mContext.getString(R.string.assigning_state_edit_text_hint)
 
@@ -1538,7 +1538,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     }
                 }
                 EventBus.getDefault().post(MessageEvent("PICKUPPPP"))
-                this@HomeActivityNew.currentEditFocus = true
+                this@HomeActivityNew.currentEditFocus = false  // Source focused
                 binding!!.includeHomeInitial.textViewTitleWhere.text = mContext.getString(R.string.set_pickup_location)
                 //relSourceWhereTo.setBackground(getDrawable(R.drawable.bg_grey_corner));
                 binding!!.includeHomeInitial.relDestinationWhereTo.background = getDrawable(R.drawable.bg_grey_corner)
@@ -1927,6 +1927,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
                 }, 200)
             },
+            onSourceFocused = {
+                currentEditFocus = false  // Source focused
+            },
+            onDestinationFocused = {
+                currentEditFocus = true  // Destination focused
+            },
             onSourceTextChanged = { text ->
                 whereToState = whereToState.copy(sourceText = text)
                 currentEditFocus = false
@@ -2003,6 +2009,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     private fun handleWhereToItemClick(item: com.inride.client.Models.hometab.List, tabName: String) {
+        // Hide keyboard first before processing the item click
+        Utils.hideKeyboard(this@HomeActivityNew)
+
         val latitude = item.latitude
         val longitude = item.longitude
         val addressName = item.addressName ?: ""
@@ -2338,8 +2347,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         mapHelper.callPolylineAterFail(linePosition, modify)
     }
 
-    fun openWhereToBotoomSheet() {
-        bottomSheetHelper.openWhereToBotoomSheet()
+    fun openWhereToBotoomSheet(focusDestination: Boolean = false) {
+        bottomSheetHelper.openWhereToBotoomSheet(focusDestination)
     }
 
     // Open Place Picket Layout
@@ -2827,6 +2836,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 BottomPaymentBar(
                     payment = payment,
                     selectedVehicleName = vehicleName,
+                    isScheduleOn = isScheduleON,
                     isConfirmEnabled = true,
                     isLoading = false,
                     onPaymentMethodClick = {
@@ -2839,7 +2849,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         refrralHelper.showPromoCode()
                     },
                     onConfirmClick = {
-                        binding!!.includeFindDriver.buttonConfirmRequest.performClick()
+                        if (isScheduleON) {
+                            binding!!.includeFindDriver.buttonConfirmSchedule.performClick()
+                        } else {
+                            binding!!.includeFindDriver.buttonConfirmRequest.performClick()
+                        }
                     }
                 )
             }

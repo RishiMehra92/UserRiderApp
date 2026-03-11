@@ -1,17 +1,12 @@
 package com.inride.client.presentation.home.helper
 
-import android.app.Dialog
 import android.content.Intent
 import android.util.Log
 import android.view.View
-import android.view.ViewGroup
-import android.view.WindowManager
-import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.github.florent37.singledateandtimepicker.SingleDateAndTimePicker
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.gson.Gson
 import com.inride.client.Models.regionfare.Region
@@ -19,8 +14,9 @@ import com.inride.client.NewSchedule.ScheduleNewModel
 import com.inride.client.R
 import com.inride.client.Utils.DateOperations
 import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
-import com.inride.client.adapters.VehiclesRegionAdapter
 import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.home.ui.ConfirmScheduleSheet
+import com.inride.client.presentation.home.ui.ScheduleConfirmData
 import com.inride.client.presentation.home.ui.SchedulePickerSheet
 import com.inride.client.presentation.home.ui.SchedulePickerResult
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
@@ -58,8 +54,8 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
                 // Find selected region from Compose-managed region lists for schedule
                 @Suppress("UNCHECKED_CAST")
                 val selectedRegion = (activity.regions as? ArrayList<Region>)?.firstOrNull { it.isSelected }
-                if (selectedRegion != null && activity.vehiclesRegionAdapter != null) {
-                    callScheduleRideApi(activity.vehiclesRegionAdapter!!)
+                if (selectedRegion != null) {
+                    callScheduleRideApi(selectedRegion)
                 }
             }
         })
@@ -151,8 +147,17 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
         activity.singleClickScheduleRIde = true
         getCurretDateAndTimeForRide(activity.scheduleDateTime)
 
+        // Update Compose state with schedule text
+        activity.whereToState = activity.whereToState.copy(
+            scheduleText = result.displayText
+        )
+
         if (isFromFindDriver) {
             callApiGetRegionFareFromSchedule()
+        } else {
+            // Expand the existing Where To bottom sheet with destination focused
+            // (source is already set to current location from schedule flow)
+            activity.openWhereToBotoomSheet(focusDestination = true)
         }
     }
 
@@ -161,6 +166,9 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
         activity.singleClickScheduleRIde = true
         activity.scheduleDateTime = ""
         activity.scheduleDateTimeFormate = ""
+
+        // Clear Compose schedule text
+        activity.whereToState = activity.whereToState.copy(scheduleText = "")
 
         activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.VISIBLE
         activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
@@ -175,48 +183,61 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
         }
     }
 
-    //new Schedule aman
+    //new Schedule aman — Compose version
     fun ConfirmScheduleDialog(response: Response<ScheduleNewModel?>) {
         activity.binding!!.includeFindDriver.RRLoader!!.visibility = View.GONE
         activity.binding!!.includeFindDriver.buttonConfirmSchedule!!.isClickable = true
         activity.binding!!.includeFindDriver.buttonConfirmSchedule!!.isEnabled = true
-        activity.ConfirmSchedulebottomSheetDialog = BottomSheetDialog(activity)
-        activity.ConfirmSchedulebottomSheetDialog!!.setContentView(R.layout.confirm_schedule_dialog_layout)
-        activity.ConfirmSchedulebottomSheetDialog!!.setCancelable(false)
-        val buttonManaegRide =
-            activity.ConfirmSchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.buttonManaegRide)
-        val ok = activity.ConfirmSchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.ok)
-        val txt_scheduleTime =
-            activity.ConfirmSchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.txt_scheduleTime)
-        val tvPickup2 = activity.ConfirmSchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.tvPickup2)
-        val tvDropLoc = activity.ConfirmSchedulebottomSheetDialog!!.findViewById<TextView?>(R.id.tvDropLoc)
-        txt_scheduleTime!!.text = activity.scheduleDateTime
-        tvPickup2!!.text = response.body()!!.data.pickupLocationAddress
-        tvDropLoc!!.text = response.body()!!.data.dropLocationAddress
 
+        val dialog = BottomSheetDialog(activity)
+        activity.ConfirmSchedulebottomSheetDialog = dialog
+        dialog.setCancelable(false)
 
-        ok!!.setOnClickListener(View.OnClickListener { v: View? ->
-            activity.ConfirmSchedulebottomSheetDialog!!.dismiss()
-            activity.isScheduleON = false
-            activity.scheduleDateTime = ""
-            activity.scheduleDateTimeFormate = ""
-            activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.VISIBLE
-            activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
-            activity.binding!!.includeFindDriver.imgDestinationBack!!.performClick()
-        })
+        val confirmData = ScheduleConfirmData(
+            pickupAddress = response.body()!!.data.pickupLocationAddress ?: "",
+            dropAddress = response.body()!!.data.dropLocationAddress ?: "",
+            scheduleDateTime = activity.scheduleDateTime
+        )
 
-        buttonManaegRide!!.setOnClickListener(View.OnClickListener { v: View? ->
-            activity.scheduleDateTime = ""
-            activity.scheduleDateTimeFormate = ""
-            activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.VISIBLE
-            activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
-            activity.binding!!.includeFindDriver.imgDestinationBack!!.performClick()
-            activity.ConfirmSchedulebottomSheetDialog!!.dismiss()
-            val `in` = Intent(activity.mContext, RideTransactionsActivityNew::class.java)
-            `in`.putExtra("type", "2")
-            activity.startActivity(`in`)
-        })
-        activity.ConfirmSchedulebottomSheetDialog!!.show()
+        val composeView = ComposeView(activity).apply {
+            setContent {
+                InRideTheme {
+                    ConfirmScheduleSheet(
+                        data = confirmData,
+                        onOkayClick = {
+                            dialog.dismiss()
+                            activity.isScheduleON = false
+                            activity.scheduleDateTime = ""
+                            activity.scheduleDateTimeFormate = ""
+                            activity.whereToState = activity.whereToState.copy(scheduleText = "")
+                            activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.VISIBLE
+                            activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
+                            activity.binding!!.includeFindDriver.imgDestinationBack!!.performClick()
+                        },
+                        onManageRideClick = {
+                            activity.scheduleDateTime = ""
+                            activity.scheduleDateTimeFormate = ""
+                            activity.whereToState = activity.whereToState.copy(scheduleText = "")
+                            activity.binding!!.includeHomeInitial.txtNewScheduleView!!.visibility = View.VISIBLE
+                            activity.binding!!.includeHomeInitial.txtScheduleTimeView!!.visibility = View.GONE
+                            activity.binding!!.includeFindDriver.imgDestinationBack!!.performClick()
+                            dialog.dismiss()
+                            val intent = Intent(activity.mContext, RideTransactionsActivityNew::class.java)
+                            intent.putExtra("type", "2")
+                            activity.startActivity(intent)
+                        }
+                    )
+                }
+            }
+        }
+
+        dialog.setContentView(composeView)
+        // Set lifecycle owner so ComposeView can find it
+        dialog.window?.decorView?.let { decorView ->
+            decorView.setViewTreeLifecycleOwner(activity)
+            decorView.setViewTreeSavedStateRegistryOwner(activity)
+        }
+        dialog.show()
     }
 
     fun gotoOfferFareActivity(mRegionFromFare: Region?) {
@@ -258,12 +279,12 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
     }
 
     fun display(date: Date) {
-        val sdf = SimpleDateFormat("EEE dd MMM H:mm a", Locale.ENGLISH)
+        val sdf = SimpleDateFormat("d MMM, h:mm a", Locale.ENGLISH)
         activity.scheduleDateTime = sdf.format(date)
     }
 
-    fun callScheduleRideApi(vehiclesRegionAdapter: VehiclesRegionAdapter) {
-        activity.apiHelper.callScheduleRideApi(vehiclesRegionAdapter)
+    fun callScheduleRideApi(selectedRegion: Region) {
+        activity.apiHelper.callScheduleRideApi(selectedRegion)
     }
 
     fun callApiGetRegionFareFromSchedule() {

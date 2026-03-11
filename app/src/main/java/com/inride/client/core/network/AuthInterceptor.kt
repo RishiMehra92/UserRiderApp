@@ -1,0 +1,74 @@
+package com.inride.client.core.network
+
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import okhttp3.Interceptor
+import okhttp3.Response
+
+/**
+ * OkHttp interceptor that globally handles HTTP 401 Unauthorized responses.
+ *
+ * When any API returns HTTP 401, the interceptor:
+ * 1. Clears user session (preferences)
+ * 2. Navigates to ChooseLoginActivityNew (login type screen)
+ *
+ * This avoids showing "Something went wrong" dialogs for auth failures.
+ *
+ * Thread-safe: Uses a flag to prevent multiple simultaneous redirects.
+ */
+class AuthInterceptor(private val context: Context) : Interceptor {
+
+    companion object {
+        private const val TAG = "AuthInterceptor"
+
+        @Volatile
+        private var isRedirecting = false
+    }
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val response = chain.proceed(request)
+
+        if (response.code == 401 && !isRedirecting) {
+            Log.w(TAG, "HTTP 401 received for: ${request.url}")
+
+            // Skip redirect for initial auth endpoints (phone login, OTP) where 401
+            // means "wrong credentials", not "expired session".
+            // Note: login_using_access_token SHOULD trigger redirect (token expired).
+            val path = request.url.encodedPath
+            if (path.contains("verify_otp") || path.contains("send_otp") ||
+                path.contains("google_login") || path.contains("social_login") ||
+                (path.endsWith("/login") && !path.contains("access_token"))
+            ) {
+                Log.d(TAG, "Skipping redirect for auth endpoint: $path")
+                return response
+            }
+
+            synchronized(this) {
+                if (!isRedirecting) {
+                    isRedirecting = true
+                    try {
+                        Preferences.clearPreference(context)
+                        val intent = Intent(context, ChooseLoginActivityNew::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            putExtra("no_anim", "yes")
+                        }
+                        context.startActivity(intent)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed to redirect to login", e)
+                    } finally {
+                        // Reset after a short delay to allow activity transition
+                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                            isRedirecting = false
+                        }, 3000)
+                    }
+                }
+            }
+        }
+
+        return response
+    }
+}

@@ -389,7 +389,7 @@ private fun buildPickerResult(
     cal.set(Calendar.MINUTE, minuteItems[safeMinute].toInt())
     cal.set(Calendar.SECOND, 0)
 
-    val displayFormat = SimpleDateFormat("EEE dd MMM h:mm a", Locale.ENGLISH)
+    val displayFormat = SimpleDateFormat("d MMM, h:mm a", Locale.ENGLISH)
     val outputFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
 
     return SchedulePickerResult(

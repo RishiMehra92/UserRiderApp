@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,7 +16,6 @@ import com.inride.client.HomeUtil
 import com.inride.client.Models.rideHistory.Datum
 import com.inride.client.Models.rideHistory.RideHistoryModel
 import com.inride.client.R
-import com.inride.client.RideHistory.Detail.ScheduleRideDetailsActivity
 import com.inride.client.presentation.ridehistory.RideDetailActivityNew
 import com.inride.client.RideHistory.UpcomingRide
 import com.inride.client.RideHistory.UpcomingRideResponse
@@ -35,11 +35,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
 
-/**
- * Compose version of RideTransactionsActivity (Hilt + Compose).
- * Replaces the Fragment-based tab architecture with Compose state.
- * Old RideTransactionsActivity.java remains UNTOUCHED.
- */
+
 @AndroidEntryPoint
 class RideTransactionsActivityNew : ComponentActivity() {
 
@@ -56,9 +52,6 @@ class RideTransactionsActivityNew : ComponentActivity() {
         private const val TAG = "RideTransactionsNew"
     }
 
-    // ─────────────────────────────────────────────────────────
-    // LIFECYCLE
-    // ─────────────────────────────────────────────────────────
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -288,7 +281,24 @@ class RideTransactionsActivityNew : ComponentActivity() {
                     response: Response<UpcomingRideResponse>
                 ) {
                     try {
-                        val body = response.body() ?: run {
+                        Log.e(TAG, "ScheduleRides: HTTP code=${response.code()}")
+
+                        if (response.code() == 401 || response.code() == 101) {
+                            logoutUser()
+                            return
+                        }
+
+                        val body = response.body()
+                        Log.e(TAG, "ScheduleRides: body null=${body == null}")
+                        if (body != null) {
+                            val gson = com.google.gson.Gson()
+                            Log.e(TAG, "ScheduleRides: parsed JSON=${gson.toJson(body)}")
+                        }
+
+                        if (body == null) {
+                            // Try to read error body for debugging
+                            val errorBody = response.errorBody()?.string()
+                            Log.e(TAG, "ScheduleRides: errorBody=$errorBody")
                             uiState = uiState.copy(
                                 scheduleShowShimmer = false,
                                 scheduleShowEmpty = true
@@ -297,36 +307,36 @@ class RideTransactionsActivityNew : ComponentActivity() {
                         }
 
                         val flag = body.flag
+                        val list = body.list
+                        Log.e(TAG, "ScheduleRides: flag=$flag, list null=${list == null}, list size=${list?.size ?: 0}")
 
                         when {
-                            flag == ApiResponseFlags.ACTION_COMPLETE.getOrdinal() -> {
-                                val list = body.list
+                            flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                logoutUser()
+                            }
+                            else -> {
+                                // Show data if list is available, regardless of flag value
                                 if (!list.isNullOrEmpty()) {
                                     val items = mapScheduleRides(list)
+                                    Log.e(TAG, "ScheduleRides: mapped ${items.size} items, updating UI state")
                                     uiState = uiState.copy(
                                         scheduleShowShimmer = false,
                                         scheduleRides = items,
                                         scheduleShowEmpty = false
                                     )
+                                    Log.e(TAG, "ScheduleRides: uiState updated - shimmer=${uiState.scheduleShowShimmer}, empty=${uiState.scheduleShowEmpty}, rides=${uiState.scheduleRides.size}")
                                 } else {
+                                    Log.e(TAG, "ScheduleRides: list is null or empty, showing empty state")
                                     uiState = uiState.copy(
                                         scheduleShowShimmer = false,
                                         scheduleShowEmpty = true
                                     )
                                 }
                             }
-                            flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                                logoutUser()
-                            }
-                            else -> {
-                                uiState = uiState.copy(
-                                    scheduleShowShimmer = false,
-                                    scheduleShowEmpty = true
-                                )
-                            }
                         }
                     } catch (e: Exception) {
+                        Log.e(TAG, "ScheduleRides: EXCEPTION in onResponse", e)
                         e.printStackTrace()
                         uiState = uiState.copy(
                             scheduleShowShimmer = false,
@@ -388,13 +398,13 @@ class RideTransactionsActivityNew : ComponentActivity() {
     private fun mapScheduleRides(list: List<UpcomingRide>): List<ScheduleRideItemUi> {
         return list.map { ride ->
             ScheduleRideItemUi(
-                engagementId = ride.engagementId,
-                pickupAddress = ride.pickUpAddress,
-                destinationAddress = ride.destinationAddress,
-                vehicleName = ride.vehicleName,
-                scheduledIconUrl = ride.scheduledIcon,
+                engagementId = ride.engagementId ?: "",
+                pickupAddress = ride.pickUpAddress ?: "",
+                destinationAddress = ride.destinationAddress ?: "",
+                vehicleName = ride.vehicleName ?: "",
+                scheduledIconUrl = ride.scheduledIcon ?: "",
                 pickupTime = ride.pickUpTime,
-                statusText = ride.status_text,
+                statusText = ride.status_text ?: "",
                 rideStatus = ride.getRideStatus(),
                 showDelete = ride.status_text == "Ride Scheduled",
                 latitude = ride.latitude,
@@ -402,20 +412,17 @@ class RideTransactionsActivityNew : ComponentActivity() {
                 opDropLatitude = ride.op_drop_latitude,
                 opDropLongitude = ride.op_drop_longitude,
                 fare = ride.fare,
-                driverName = ride.driver_name,
-                vehicleNo = ride.vehicle_no,
-                colorText = ride.color_text,
-                phoneNo = ride.phone_no,
-                brandText = ride.brand_text,
-                modelText = ride.model_text,
-                driverImage = ride.driver_image
+                driverName = ride.driver_name ?: "",
+                vehicleNo = ride.vehicle_no ?: "",
+                colorText = ride.color_text ?: "",
+                phoneNo = ride.phone_no ?: "",
+                brandText = ride.brand_text ?: "",
+                modelText = ride.model_text ?: "",
+                driverImage = ride.driver_image ?: ""
             )
         }
     }
 
-    // ─────────────────────────────────────────────────────────
-    // NAVIGATION
-    // ─────────────────────────────────────────────────────────
 
     private fun navigateToRideDetail(ride: RecentRideItemUi) {
         try {
@@ -447,7 +454,7 @@ class RideTransactionsActivityNew : ComponentActivity() {
     }
 
     private fun navigateToScheduleDetail(ride: ScheduleRideItemUi) {
-        val intent = Intent(this, ScheduleRideDetailsActivity::class.java).apply {
+        val intent = Intent(this, ScheduleRideDetailsActivityNew::class.java).apply {
             putExtra("pickup_id", ride.engagementId)
             putExtra("latitude", ride.latitude)
             putExtra("longitude", ride.longitude)
