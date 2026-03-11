@@ -654,6 +654,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             e.printStackTrace()
         }
         behaviorConfirm!!.maxHeight = screenHeight
+        // Enable 3-state bottom sheet: collapsed → half-expanded → expanded
+        behaviorConfirm!!.isFitToContents = false
+        behaviorConfirm!!.halfExpandedRatio = 0.62f  // ~62% of screen — big enough gap from peekHeight for reliable 3-step snap
         behaviorConfirmButton!!.maxHeight = 300 * 3
 
         // Initialize shimmer variables
@@ -2252,7 +2255,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      * This drives the crossfade between collapsed ("Where To?") and expanded ("Set Destination").
      */
     fun updateWhereToSlideOffset(offset: Float) {
-        whereToState = whereToState.copy(slideOffset = offset.coerceIn(0f, 1f))
+        val clamped = offset.coerceIn(0f, 1f)
+        whereToState = whereToState.copy(slideOffset = clamped)
+
+        // No separate overlay — Set Destination is rendered inside WhereToCard
     }
 
     fun openScheduleDialog() {
@@ -2769,22 +2775,44 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     fun showPromoBanner(state: PromoBannerUiState) {
         promoBannerState = state
         composePromoBanner?.visibility = if (state.isVisible) View.VISIBLE else View.GONE
-        composePromoBanner?.alpha = 1f // Reset alpha in case it was faded by slide
-        // Keep old XML view hidden
+        composePromoBanner?.alpha = 1f
         binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
+        // Keep slidingLayoutConfirm transparent so promo rounded top corners show against map
+        // Set green only on llConfirmScreen — green peeks behind listing's rounded white corners
+        if (state.isVisible) {
+            try {
+                val hex = state.backgroundColorHex.ifEmpty { "#8B9F1C" }
+                binding!!.includeFindDriver.llConfirmScreen.setBackgroundColor(
+                    android.graphics.Color.parseColor(hex)
+                )
+            } catch (_: Exception) {
+                binding!!.includeFindDriver.llConfirmScreen.setBackgroundColor(
+                    android.graphics.Color.parseColor("#8B9F1C")
+                )
+            }
+        } else {
+            binding!!.includeFindDriver.llConfirmScreen.setBackgroundColor(
+                android.graphics.Color.WHITE
+            )
+        }
     }
 
     fun hidePromoBanner() {
         promoBannerState = promoBannerState.copy(isVisible = false)
         composePromoBanner?.visibility = View.GONE
+        binding!!.includeFindDriver.llConfirmScreen.setBackgroundColor(
+            android.graphics.Color.WHITE
+        )
     }
 
     fun setupVehicleComposeLists() {
         composeVehicleList?.setContent {
             InRideTheme {
                 val version = vehicleListVersion // observe recomposition trigger
+                val currentState = behaviorConfirm?.state
                 val displayRegions =
-                    if (behaviorConfirm?.state == BottomSheetBehavior.STATE_EXPANDED) {
+                    if (currentState == BottomSheetBehavior.STATE_EXPANDED ||
+                        currentState == BottomSheetBehavior.STATE_HALF_EXPANDED) {
                         @Suppress("UNCHECKED_CAST")
                         (Oldregions as? ArrayList<Region>) ?: emptyList()
                     } else {

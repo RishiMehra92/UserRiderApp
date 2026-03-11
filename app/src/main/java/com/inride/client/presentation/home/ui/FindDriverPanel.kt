@@ -161,9 +161,10 @@ fun PromoBanner(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .background(bgColor)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 16.dp)
+            .padding(top = 12.dp, bottom = 20.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Promo image

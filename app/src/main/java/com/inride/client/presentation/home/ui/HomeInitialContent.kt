@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -129,98 +130,112 @@ fun WhereToCard(
     modifier: Modifier = Modifier
 ) {
     val offset = state.slideOffset
-
-    // ─── Continuous interpolation from slideOffset ───
-    // Collapsed "Where To?" bar: slides UP & fades out between 0.4→0.65
-    val collapsedAlpha = ((0.65f - offset) / 0.25f).coerceIn(0f, 1f)
-    val collapsedSlideUp = ((offset - 0.4f) / 0.25f).coerceIn(0f, 1f) * -80f  // 0 → -80dp (upward)
-
-    // Expanded "Set Destination" panel: slides DOWN from top, starts at 60-70% (0.6→0.85)
-    val expandedAlpha = ((offset - 0.6f) / 0.25f).coerceIn(0f, 1f)
-    val expandedSlideFromTop = (1f - expandedAlpha) * -150f  // -150dp → 0dp (top to bottom)
-
-    // Use rounded corners only when collapsed, flat when expanded
-    val cornerRadius = ((1f - offset) * 16f).coerceIn(0f, 16f)
-
     val density = LocalDensity.current
 
-    Column(
+    // Collapsed "Where To?" bar: fades out between 0.4→0.65
+    val collapsedAlpha = ((0.65f - offset) / 0.25f).coerceIn(0f, 1f)
+
+    // Expanded "Set Destination": slides down from top of card, 0.6→0.85
+    val expandedProgress = ((offset - 0.6f) / 0.25f).coerceIn(0f, 1f)
+    // Negative offset = above card top, slides to 0 (in position)
+    val expandedSlideDown = (1f - expandedProgress) * -400f
+
+    // Rounded corners only when collapsed
+    val cornerRadius = ((1f - offset) * 16f).coerceIn(0f, 16f)
+
+    // Box with clipToBounds: the expanded content starts above the card
+    // and slides into view — visually appears to come from behind status bar
+    // because the bottom sheet top is near the status bar when expanded.
+    // Everything is inside the bottom sheet so finger swipe always works.
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Color.White,
                 RoundedCornerShape(topStart = cornerRadius.dp, topEnd = cornerRadius.dp)
             )
+            .clipToBounds()
     ) {
-        // Drag handle — visible only when collapsed, fades with collapsed bar
+        // ─── Layer 1: Collapsed content (Where To + tabs) ───
         if (collapsedAlpha > 0f) {
-            Box(
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp, bottom = 4.dp)
-                    .alpha(collapsedAlpha),
-                contentAlignment = Alignment.Center
+                    .fillMaxSize()
+                    .alpha(collapsedAlpha)
             ) {
+                // Drag handle
                 Box(
                     modifier = Modifier
-                        .width(40.dp)
-                        .height(5.dp)
-                        .background(Color(0xFFDDDDDD), RoundedCornerShape(3.dp))
-                )
-            }
-        }
+                        .fillMaxWidth()
+                        .padding(top = 8.dp, bottom = 4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .width(40.dp)
+                            .height(5.dp)
+                            .background(Color(0xFFDDDDDD), RoundedCornerShape(3.dp))
+                    )
+                }
 
-        // ─── Collapsed: "Where To?" bar (slides UP & fades out continuously) ───
-        if (collapsedAlpha > 0f) {
-            Box(
-                modifier = Modifier
-                    .alpha(collapsedAlpha)
-                    .offset {
-                        IntOffset(0, (collapsedSlideUp * density.density).toInt())
-                    }
-            ) {
+                // "Where To?" bar
                 CollapsedWhereToBar(
                     scheduleText = state.scheduleText,
                     isScheduleVisible = state.isScheduleVisible,
                     onWhereToClick = callbacks.onWhereToClick,
                     onScheduleClick = callbacks.onScheduleClick
                 )
+
+                // Tabs + listing (recent, hospitals, malls)
+                if (state.tabs.isNotEmpty()) {
+                    HomeTabSection(
+                        tabs = state.tabs,
+                        selectedTabIndex = state.selectedTabIndex,
+                        onTabSelected = callbacks.onTabSelected,
+                        tabContent = tabContent,
+                        isLoading = state.isLoading
+                    )
+                }
             }
         }
 
-        // ─── Expanded: "Set Destination" panel (slides down from top, fades in continuously) ──
-        if (expandedAlpha > 0f) {
-            Box(
+        // ─── Layer 2: Expanded content (Set Destination + tabs) ───
+        // Slides down from above the card top (clipped by clipToBounds).
+        // Visually appears to come from behind the status bar.
+        if (expandedProgress > 0f) {
+            Column(
                 modifier = Modifier
-                    .alpha(expandedAlpha)
+                    .fillMaxSize()
                     .offset {
-                        IntOffset(0, (expandedSlideFromTop * density.density).toInt())
+                        IntOffset(0, (expandedSlideDown * density.density).toInt())
                     }
+                    .alpha(expandedProgress)
+                    .background(Color.White)
             ) {
+                // Set Destination search panel
                 ExpandedSearchPanel(
                     state = state,
                     callbacks = callbacks
                 )
-            }
-        }
 
-        // ─── Search Results (shown inline when searching) ───
-        if (state.isSearching && state.searchResults.isNotEmpty() && offset > 0.5f) {
-            SearchResultSection(
-                searchResults = state.searchResults,
-                onSetOnMapClick = callbacks.onSetOnMapClick,
-                onSearchResultClick = callbacks.onSearchResultClick
-            )
-        } else {
-            // Tab row + content (always visible)
-            if (state.tabs.isNotEmpty()) {
-                HomeTabSection(
-                    tabs = state.tabs,
-                    selectedTabIndex = state.selectedTabIndex,
-                    onTabSelected = callbacks.onTabSelected,
-                    tabContent = tabContent,
-                    isLoading = state.isLoading
-                )
+                // Search results OR tab listing
+                if (state.isSearching && state.searchResults.isNotEmpty()) {
+                    SearchResultSection(
+                        searchResults = state.searchResults,
+                        onSetOnMapClick = callbacks.onSetOnMapClick,
+                        onSearchResultClick = callbacks.onSearchResultClick
+                    )
+                } else {
+                    if (state.tabs.isNotEmpty()) {
+                        HomeTabSection(
+                            tabs = state.tabs,
+                            selectedTabIndex = state.selectedTabIndex,
+                            onTabSelected = callbacks.onTabSelected,
+                            tabContent = tabContent,
+                            isLoading = state.isLoading
+                        )
+                    }
+                }
             }
         }
     }
@@ -288,45 +303,6 @@ private fun CollapsedWhereToBar(
                     )
                 }
             }
-        }
-    }
-}
-
-// ─── Set Destination Overlay (separate top layer, NOT inside bottom sheet) ──
-
-/**
- * Rendered as a separate ComposeView at the TOP of the CoordinatorLayout.
- * Slides down from top when slideOffset >= 0.7.
- * White background so it covers the map behind it.
- */
-@Composable
-fun SetDestinationOverlay(
-    state: WhereToUiState,
-    callbacks: HomeInitialCallbacks,
-    modifier: Modifier = Modifier
-) {
-    val offset = state.slideOffset
-
-    // Continuous interpolation: fade in 0.6→0.85, slide from -200dp → 0 (top to bottom)
-    val overlayAlpha = ((offset - 0.6f) / 0.25f).coerceIn(0f, 1f)
-    val slideFromTop = (1f - overlayAlpha) * -200f
-
-    val density = LocalDensity.current
-
-    if (overlayAlpha > 0f) {
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .alpha(overlayAlpha)
-                .offset {
-                    IntOffset(0, (slideFromTop * density.density).toInt())
-                }
-                .background(Color.White)
-        ) {
-            ExpandedSearchPanel(
-                state = state,
-                callbacks = callbacks
-            )
         }
     }
 }

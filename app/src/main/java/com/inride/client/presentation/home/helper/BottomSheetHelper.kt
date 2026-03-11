@@ -23,84 +23,94 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
     fun setupBehaviorConfirmCallbacks() {
         activity.behaviorConfirm!!.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
-                if (newState == BottomSheetBehavior.STATE_EXPANDED) {
-                    activity.behaviorConfirmButton!!.isHideable = true
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
-                    activity.refreshVehicleLists()
+                when (newState) {
+                    BottomSheetBehavior.STATE_COLLAPSED -> {
+                        // Collapsed: show collapsed list (3 items) + payment visible
+                        activity.behaviorConfirmButton!!.isHideable = false
+                        activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+                        activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
+                        if (activity.vehiclesRegionAdapter != null) activity.refreshVehicleLists()
 
-                    // Hide promo banner behind expanded sheet
-                    activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.GONE
-
-                    // Show full vehicle list, hide collapsed list
-                    activity.recyclerViewVehicleSecond!!.visibility = View.GONE
-                    activity.recyclerViewVehicleSecond!!.alpha = 0f
-                    activity.recyclerViewVehicle!!.visibility = View.VISIBLE
-                    activity.recyclerViewVehicle!!.animate().alpha(1f).start()
-                } else if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
-                    activity.behaviorConfirmButton!!.isHideable = false
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-                    if (activity.vehiclesRegionAdapter != null) activity.refreshVehicleLists()
-
-                    // Show promo banner when collapsed (if it has content)
-                    if (activity.promoBannerState.isVisible) {
-                        activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.VISIBLE
+                        // Show collapsed list, hide full list
+                        activity.recyclerViewVehicle!!.visibility = View.GONE
+                        activity.recyclerViewVehicle!!.alpha = 0f
+                        activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                        activity.recyclerViewVehicleSecond!!.animate().alpha(1f).start()
+                        activity.isupDonw = false
                     }
+                    BottomSheetBehavior.STATE_HALF_EXPANDED -> {
+                        // Half-expanded: show full vehicle list + payment still visible
+                        activity.behaviorConfirmButton!!.isHideable = false
+                        activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+                        activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
+                        activity.refreshVehicleLists()
 
-                    // Show collapsed list, hide full list
-                    activity.recyclerViewVehicle!!.visibility = View.GONE
-                    activity.recyclerViewVehicle!!.alpha = 0f
-                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
-                    activity.recyclerViewVehicleSecond!!.animate().alpha(1f).start()
+                        // Show full vehicle list, hide collapsed list
+                        activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+                        activity.recyclerViewVehicleSecond!!.alpha = 0f
+                        activity.recyclerViewVehicle!!.visibility = View.VISIBLE
+                        activity.recyclerViewVehicle!!.animate().alpha(1f).start()
+                        activity.isupDonw = true
+                    }
+                    BottomSheetBehavior.STATE_EXPANDED -> {
+                        // Fully expanded: all vehicles, payment HIDDEN
+                        activity.behaviorConfirmButton!!.isHideable = true
+                        activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
+                        activity.refreshVehicleLists()
+
+                        // Full vehicle list visible
+                        activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+                        activity.recyclerViewVehicleSecond!!.alpha = 0f
+                        activity.recyclerViewVehicle!!.visibility = View.VISIBLE
+                        activity.recyclerViewVehicle!!.animate().alpha(1f).start()
+                    }
+                }
+                // Promo banner stays visible in all states
+                if (activity.promoBannerState.isVisible) {
+                    activity.binding!!.includeFindDriver.composePromoBanner.visibility = View.VISIBLE
+                    activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
                 }
             }
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
-                activity.binding!!.includeFindDriver.imgDimmer!!.alpha = slideOffset
-                bottomSheet.requestLayout()
-                bottomSheet.invalidate()
+                // No grey overlay on map — remove dimmer
+                // activity.binding!!.includeFindDriver.imgDimmer!!.alpha = slideOffset
 
-                // Fade out promo banner as sheet slides up
+                // Promo banner stays visible always (sticky at top)
                 if (activity.promoBannerState.isVisible) {
-                    val promoAlpha = Math.max(0f, 1f - slideOffset * 3f)
-                    activity.binding!!.includeFindDriver.composePromoBanner.alpha = promoAlpha
+                    activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
                 }
 
-                // Crossfade between collapsed (second/short list) and expanded (full list)
-                if (slideOffset > 0.2) {
-                    activity.isupDonw = true
-                    // Fade out collapsed list, fade in expanded list
-                    activity.recyclerViewVehicleSecond!!.alpha = Math.max(0f, 1f - slideOffset * 3f)
-                    activity.recyclerViewVehicle!!.alpha = Math.min(1f, slideOffset * 1.5f)
+                // halfExpandedRatio = 0.55, so:
+                // slideOffset 0.0 → collapsed, ~0.55 → half, 1.0 → expanded
+                // Crossfade: collapsed list → full list between 0.0 → 0.3
+                val listSwapProgress = (slideOffset / 0.3f).coerceIn(0f, 1f)
+                activity.recyclerViewVehicleSecond!!.alpha = 1f - listSwapProgress
+                activity.recyclerViewVehicle!!.alpha = listSwapProgress
 
-                    if (slideOffset > 0.5) {
-                        activity.recyclerViewVehicleSecond!!.visibility = View.GONE
-                        activity.recyclerViewVehicle!!.visibility = View.VISIBLE
-                    }
-
-                    // Hide payment section as vehicle list expands
-                    activity.behaviorConfirmButton!!.isHideable = true
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
-                } else if (slideOffset.toDouble() == 0.0) {
-                    // Fully collapsed — show collapsed list and payment
-                    activity.recyclerViewVehicleSecond!!.alpha = 1f
-                    activity.recyclerViewVehicle!!.alpha = 0f
+                if (listSwapProgress >= 1f) {
+                    activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+                    activity.recyclerViewVehicle!!.visibility = View.VISIBLE
+                } else if (listSwapProgress <= 0f) {
                     activity.recyclerViewVehicle!!.visibility = View.GONE
                     activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
-                    activity.behaviorConfirmButton!!.isHideable = false
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-                    activity.isupDonw = false
-
-                    // Reset promo alpha when fully collapsed
-                    if (activity.promoBannerState.isVisible) {
-                        activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
-                    }
                 } else {
-                    // Low slide offset (0.0 to 0.2) — beginning to slide
-                    activity.recyclerViewVehicleSecond!!.alpha = 1f - (slideOffset * 5f)
-                    activity.recyclerViewVehicle!!.alpha = slideOffset * 2f
-                    activity.behaviorConfirmButton!!.isHideable = true
-                    activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
+                    activity.recyclerViewVehicle!!.visibility = View.VISIBLE
+                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                 }
+
+                // Payment section: fade out approaching expanded (0.7→1.0)
+                // DO NOT call setState here — it fights with 3-state snapping.
+                // Only use alpha for smooth visual transition during slide.
+                // Actual hide/show is handled in onStateChanged.
+                val paymentAlpha = ((1f - slideOffset) / 0.3f).coerceIn(0f, 1f)
+                // paymentAlpha: 1.0 at offset ≤ 0.7, fades to 0.0 at offset = 1.0
+                try {
+                    activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha =
+                        if (slideOffset > 0.7f) paymentAlpha else 1f
+                } catch (_: Exception) {}
+
+                activity.isupDonw = slideOffset > 0.1f
             }
         })
         activity.behaviorConfirmButton!!.addBottomSheetCallback(object : BottomSheetCallback() {
@@ -199,8 +209,12 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
                     activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
-                    Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
+
+                    // Delay keyboard until Set Destination slide-down animation completes
+                    Handler().postDelayed({
+                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+                        Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
+                    }, 400)
                 }
             }
 
@@ -327,8 +341,12 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
                     activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
-                    Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
+
+                    // Delay keyboard until Set Destination slide-down animation completes
+                    Handler().postDelayed({
+                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+                        Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
+                    }, 400)
                 }
             }
 
@@ -450,15 +468,15 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
     }
 
     fun handleDispatchTouchEvent(ev: MotionEvent) {
-        if (activity.behaviorConfirm!!.getState() == BottomSheetBehavior.STATE_EXPANDED) {
+        val currentState = activity.behaviorConfirm!!.getState()
+        if (currentState == BottomSheetBehavior.STATE_EXPANDED ||
+            currentState == BottomSheetBehavior.STATE_HALF_EXPANDED) {
             val outRect = Rect()
             activity.binding!!.includeFindDriver.slidingLayoutConfirm.getGlobalVisibleRect(outRect)
 
-            if (!outRect.contains(
-                    ev.rawX.toInt(),
-                    ev.rawY.toInt()
-                )
-            ) activity.behaviorConfirm!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+            if (!outRect.contains(ev.rawX.toInt(), ev.rawY.toInt())) {
+                activity.behaviorConfirm!!.setState(BottomSheetBehavior.STATE_COLLAPSED)
+            }
         }
     }
 }
