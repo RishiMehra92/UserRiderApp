@@ -143,9 +143,7 @@ import com.inride.client.presentation.home.helper.MarkeetingHelper
 import com.inride.client.presentation.home.helper.MarkerHelper
 import com.inride.client.presentation.home.helper.WhereToHelper
 import com.inride.client.presentation.home.ui.VehicleRegionList
-import com.inride.client.presentation.home.ui.VehicleRegionListCallbacks
-import com.inride.client.presentation.home.ui.VehicleRegionHelper
-import com.inride.client.presentation.home.ui.WhereToCard
+  import com.inride.client.presentation.home.ui.WhereToCard
 import com.inride.client.presentation.home.ui.WhereToUiState
 import com.inride.client.presentation.home.ui.HomeInitialCallbacks
 import com.inride.client.presentation.home.ui.HomeTabListContent

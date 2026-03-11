@@ -1061,7 +1061,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             }
 
                                             // Setup Compose vehicle lists (UI is Compose-based, not RecyclerView)
-                                            activity.setupVehicleComposeLists()
+                                             activity.setupVehicleComposeLists()
                                             activity.refreshVehicleLists()
                                         }
                                     }

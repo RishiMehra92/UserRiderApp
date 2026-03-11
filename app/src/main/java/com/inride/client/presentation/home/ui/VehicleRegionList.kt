@@ -15,10 +15,7 @@ import com.inride.client.Models.settingModel.CityHourlyRate
 import com.inride.client.R
 import com.inride.client.common.Preferences
 
-/**
- * Callbacks interface for vehicle region list events.
- * Replaces the tightly-coupled (mContext as HomeActivityNew) pattern.
- */
+
 data class VehicleRegionListCallbacks(
     val onRegionSelected: (index: Int) -> Unit = {},
     val onInfoClick: (region: Region, isHourly: Boolean) -> Unit = { _, _ -> },
@@ -28,17 +25,7 @@ data class VehicleRegionListCallbacks(
     val onExpandBottomSheet: () -> Unit = {}
 )
 
-/**
- * LazyColumn-based vehicle list replacing both VehiclesRegionAdapter and VehiclesSecondRegionAdapter.
- *
- * @param regions The list of regions to display.
- * @param currency Currency string (e.g., "SAR").
- * @param isScheduleOn Whether scheduled ride mode is on.
- * @param maxItems Max items to show (use 3 for second/collapsed list, Int.MAX_VALUE for full list).
- * @param isSecondList If true, position 2 triggers bottom sheet expand instead of selection.
- * @param callbacks All event callbacks.
- * @param modifier Optional modifier.
- */
+
 @Composable
 fun VehicleRegionList(
     regions: List<Region>,

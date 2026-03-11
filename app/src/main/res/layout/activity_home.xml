@@ -14,8 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:focusable="true"
-        android:focusableInTouchMode="true"
-        >
+        android:focusableInTouchMode="true">
 
 
         <fragment
@@ -130,7 +129,7 @@
                     android:layout_height="wrap_content"
                     android:text="Logs"
                     android:textColor="@color/white"
-                    android:textSize="@dimen/_14sdp"></TextView>
+                    android:textSize="@dimen/_14sdp"/>
 
             </RelativeLayout>
         </ScrollView>

@@ -39,6 +39,7 @@ import com.inride.client.presentation.theme.PoppinsText
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Data class holding computed display values for a vehicle region item.
@@ -140,6 +141,7 @@ private fun StandardRegionContent(
     onInfoClick: () -> Unit,
     onFareAdjustClick: () -> Unit
 ) {
+    println("sdfhjshfj ${region.images.historyIcon}");
     val context = LocalContext.current
     val textAlpha = if (isBusy) 0.5f else 1f
     val textColor = if (isBusy) Color(0xFFAAAAAA) else InRideColors.Black
@@ -232,26 +234,31 @@ private fun StandardRegionContent(
         }
 
         // Fare column
-        Column(horizontalAlignment = Alignment.End) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             val fare = region.fare ?: 0
             val fareRounded = Math.round(fare.toFloat())
 
             if (region.promo_applied != 0) {
-                // Strike-through original fare
-                val promoFare = Math.round(region.after_promo_fare ?: 0.0).toInt()
+                val promoFare = (region.after_promo_fare ?: 0.0).roundToInt()
+
                 PoppinsText(
                     text = formatFare(currency, fareRounded),
                     fontSize = 12.sp,
                     color = Color(0xFFAAAAAA),
                     textDecoration = TextDecoration.LineThrough
                 )
+
                 PoppinsText(
                     text = formatFare(currency, promoFare),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = textColor
                 )
+
             } else {
+
                 PoppinsText(
                     text = formatFare(currency, fareRounded),
                     fontWeight = FontWeight.Bold,
@@ -259,9 +266,9 @@ private fun StandardRegionContent(
                     color = textColor
                 )
 
-                // Fare Adjustable button
                 if (isSelected) {
                     Spacer(modifier = Modifier.height(4.dp))
+
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(14.dp))
@@ -281,17 +288,66 @@ private fun StandardRegionContent(
                 }
             }
         }
+//        Column(horizontalAlignment = Alignment.End) {
+//            val fare = region.fare ?: 0
+//            val fareRounded = Math.round(fare.toFloat())
+//
+//            if (region.promo_applied != 0) {
+//                // Strike-through original fare
+//                val promoFare = (region.after_promo_fare ?: 0.0).roundToInt().toInt()
+//                PoppinsText(
+//                    text = formatFare(currency, fareRounded),
+//                    fontSize = 12.sp,
+//                    color = Color(0xFFAAAAAA),
+//                    textDecoration = TextDecoration.LineThrough
+//                )
+//                PoppinsText(
+//                    text = formatFare(currency, promoFare),
+//                    fontWeight = FontWeight.Bold,
+//                    fontSize = 14.sp,
+//                    color = textColor
+//                )
+//            } else {
+//                PoppinsText(
+//                    text = formatFare(currency, fareRounded),
+//                    fontWeight = FontWeight.Bold,
+//                    fontSize = 14.sp,
+//                    color = textColor
+//                )
+//
+//                // Fare Adjustable button
+//                if (isSelected) {
+//                    Spacer(modifier = Modifier.height(4.dp))
+//                    Box(
+//                        modifier = Modifier
+//                            .clip(RoundedCornerShape(14.dp))
+//                            .background(
+//                                if (isBusy) Color(0xFFE0E0E0) else InRideColors.DarkBlue
+//                            )
+//                            .clickable { if (!isBusy) onFareAdjustClick() }
+//                            .padding(horizontal = 8.dp, vertical = 3.dp)
+//                    ) {
+//                        PoppinsText(
+//                            text = stringResource(R.string.offer_your_fare),
+//                            fontSize = 9.sp,
+//                            fontWeight = FontWeight.Medium,
+//                            color = if (isBusy) InRideColors.GreyText else Color.White
+//                        )
+//                    }
+//                }
+//            }
+//        }
 
         // Info icon
-        Spacer(modifier = Modifier.width(6.dp))
-        Image(
-            painter = painterResource(R.drawable.info),
-            contentDescription = "Info",
-            modifier = Modifier
-                .size(20.dp)
-                .alpha(if (isBusy) 0.5f else 1f)
-                .clickable { onInfoClick() }
-        )
+//        Spacer(modifier = Modifier.width(6.dp))
+//        Image(
+//            painter = painterResource(R.drawable.info),
+//            contentDescription = "Info",
+//            modifier = Modifier
+//                .size(20.dp)
+//                .alpha(if (isBusy) 0.5f else 1f)
+//                .clickable { onInfoClick() }
+//        )
     }
 }
 
