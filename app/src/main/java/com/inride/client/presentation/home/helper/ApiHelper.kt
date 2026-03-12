@@ -818,6 +818,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
     fun callApiGetRegionFare() {
         activity.isPromoVisible = false
+        // Save selected region index before API call to preserve selection
+        val savedSelectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
         if (MyApplication.getInstance().isOnline()) {
             activity.shimmerLayout!!.visibility = View.VISIBLE
             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
@@ -1073,6 +1075,20 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                              activity.setupVehicleComposeLists()
                                             activity.refreshVehicleLists()
                                         }
+                                    }
+
+                                    // Restore selection if it was lost during API refresh
+                                    if (savedSelectedIndex >= 0 && activity.regions.none { it?.isSelected == true }) {
+                                        if (savedSelectedIndex in activity.regions.indices) {
+                                            activity.regions[savedSelectedIndex]!!.isSelected = true
+                                        }
+                                        if (savedSelectedIndex in activity.Oldregions.indices) {
+                                            activity.Oldregions[savedSelectedIndex]!!.isSelected = true
+                                        }
+                                        if (savedSelectedIndex in activity.Secondregions.indices) {
+                                            activity.Secondregions[savedSelectedIndex]!!.isSelected = true
+                                        }
+                                        activity.refreshVehicleLists()
                                     }
 
                                     // Button management

@@ -10,6 +10,7 @@ import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import android.transition.AutoTransition
 import android.transition.TransitionManager
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
 import com.inride.client.R
@@ -26,7 +27,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 when (newState) {
                     BottomSheetBehavior.STATE_DRAGGING, BottomSheetBehavior.STATE_SETTLING -> {
-                        // During drag/settle, ensure BOTH lists are visible for crossfade
+                        // During drag/settle, refresh lists so Compose shows latest selection
+                        activity.refreshVehicleLists()
+                        // Ensure BOTH lists are visible for crossfade
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                         return
@@ -36,7 +39,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.behaviorConfirmButton!!.isHideable = false
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
                         activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
-                        if (activity.vehiclesRegionAdapter != null) activity.refreshVehicleLists()
+                        activity.refreshVehicleLists()
 
                         // Show collapsed list, hide full list
                         activity.recyclerViewVehicle!!.visibility = View.GONE
@@ -79,6 +82,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 }
             }
 
+            // Track base zoom when slide starts for smooth map zoom
+            private var baseZoom: Float = -1f
+
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
                 // No grey overlay on map — remove dimmer
                 // activity.binding!!.includeFindDriver.imgDimmer!!.alpha = slideOffset
@@ -102,6 +108,24 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 try {
                     activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha =
                         if (slideOffset > 0.7f) paymentAlpha else 1f
+                } catch (_: Exception) {}
+
+                // Map zoom: zoom in when sliding up, zoom out when sliding down
+                // Slide up (offset 0→1) = zoom in by up to 1.5 levels
+                try {
+                    if (activity.mMap != null) {
+                        if (baseZoom < 0f) {
+                            baseZoom = activity.mMap!!.cameraPosition.zoom
+                        }
+                        val targetZoom = baseZoom + (slideOffset * 1.5f)
+                        activity.mMap!!.moveCamera(
+                            CameraUpdateFactory.zoomTo(targetZoom)
+                        )
+                        // Reset base zoom when fully collapsed
+                        if (slideOffset <= 0f) {
+                            baseZoom = -1f
+                        }
+                    }
                 } catch (_: Exception) {}
 
                 activity.isupDonw = slideOffset > 0.1f

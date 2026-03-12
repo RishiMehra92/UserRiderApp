@@ -29,10 +29,6 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.util.Locale
 
-/**
- * Compose version of WalletBalanceActivity (Hilt + Compose).
- * Old WalletBalanceActivity.java remains UNTOUCHED.
- */
 @AndroidEntryPoint
 class WalletBalanceActivityNew : ComponentActivity() {
 

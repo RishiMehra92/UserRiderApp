@@ -163,8 +163,8 @@ fun PromoBanner(
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .background(bgColor)
-            .padding(horizontal = 12.dp)
-            .padding(top = 8.dp, bottom = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 5.dp)
+            .padding(top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Promo image
@@ -354,9 +354,10 @@ fun BottomPaymentBar(
             .fillMaxWidth()
             .background(
                 Color.White,
-                RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp)
+            .padding(top = 16.dp, bottom = 12.dp)
     ) {
         // Payment Method + Discounts row
         Row(

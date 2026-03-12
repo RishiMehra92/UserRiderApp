@@ -243,6 +243,7 @@ class ScheduleRideDetailsActivityNew : AppCompatActivity() {
                         when {
                             flag == 143 -> {
                                 uiState = uiState.copy(showCancelDialog = false, isCancelling = false)
+                                setResult(RESULT_OK)
                                 finish()
                             }
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||

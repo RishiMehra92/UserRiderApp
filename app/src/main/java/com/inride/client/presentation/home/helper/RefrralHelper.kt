@@ -103,7 +103,7 @@ class RefrralHelper(private val activity: HomeActivityNew) {
             activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_HALF_EXPANDED
             activity.callApiGetRegionFare()
             Log.e("PromoBanner", "Applied promo: ${activity.appliedPromo}")
-            Handler().postDelayed({
+            Handler(android.os.Looper.getMainLooper()).postDelayed({
                 activity.hidePromoBanner()
                 activity.binding!!.includeFindDriver.tvEnterCode!!.text =
                     activity.mContext.getString(R.string.coupon_applied_new)
@@ -198,22 +198,17 @@ class RefrralHelper(private val activity: HomeActivityNew) {
                                 activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
                                 activity.hidePromoBanner()
 
-                                // Show success briefly then dismiss
-                                activity.promoCodeSheetState = activity.promoCodeSheetState.copy(
-                                    isLoading = false,
-                                    isSuccess = true,
-                                    successMessage = message
-                                )
+                                // Dismiss promo sheet immediately so scrim doesn't block UI
+                                dismissPromoCode()
 
                                 // Collapse sheet to 2-item view, then play firework
                                 activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_HALF_EXPANDED
                                 activity.apiHelper.callApiGetRegionFare()
 
-                                // Auto-dismiss promo sheet, then play firework after settling
-                                Handler().postDelayed({
-                                    dismissPromoCode()
+                                // Play firework after sheet settles
+                                Handler(android.os.Looper.getMainLooper()).postDelayed({
                                     activity.showFireAnimation()
-                                }, 800)
+                                }, 500)
                             }
                             103 -> {
                                 activity.promoCodeSheetState = activity.promoCodeSheetState.copy(

@@ -676,9 +676,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         behaviorConfirm!!.isFitToContents = false
         val dp = resources.displayMetrics.density
         val paymentPeek = behaviorConfirmButton!!.peekHeight // from XML _170sdp
-        // Content above payment bar: containerPad(16) + handle(4) + gap(5) + actionRow(44) + 1 item(80) + buffer(12) = 161dp
-        val oneItemPx = (161 * dp).toInt()
-        val twoItemPx = (241 * dp).toInt() // oneItem + 80dp for 2nd item
+        // Content above payment bar: containerPad(22) + handle(4) + gap(5) + actionRow(44) + 1 item(80) + buffer(12) = 167dp
+        val oneItemPx = (167 * dp).toInt()
+        val twoItemPx = (247 * dp).toInt() // oneItem + 80dp for 2nd item
         behaviorConfirm!!.peekHeight = paymentPeek + oneItemPx
         behaviorConfirm!!.halfExpandedRatio = ((paymentPeek + twoItemPx).toFloat() / screenHeight).coerceIn(0.25f, 0.75f)
         behaviorConfirmButton!!.maxHeight = 300 * 3
@@ -2436,6 +2436,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         filterReverseGeoCodeData(true, false)
         this.walletBalance
         setProfileData()
+
+        // Re-read payment preference in case it was changed in WalletBalanceActivityNew
+        val savedPayment = Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE)
+        if (!savedPayment.isNullOrEmpty() && savedPayment != paymentPrereference) {
+            paymentPrereference = savedPayment
+            updatePaymentState()
+        }
     }
 
     fun callFetchAddress(type: String) {
@@ -2860,7 +2867,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 container.setBackgroundResource(R.drawable.bg_bottom_sheet_rounded)
                 container.setPadding(
                     container.paddingLeft,
-                    (16 * density).toInt(),  // 16dp when no promo — handle bar needs breathing room
+                    (22 * density).toInt(),  // 22dp when no promo — more space around handle bar
                     container.paddingRight,
                     container.paddingBottom
                 )

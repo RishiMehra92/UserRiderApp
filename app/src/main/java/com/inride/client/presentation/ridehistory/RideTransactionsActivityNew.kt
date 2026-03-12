@@ -50,6 +50,7 @@ class RideTransactionsActivityNew : ComponentActivity() {
 
     companion object {
         private const val TAG = "RideTransactionsNew"
+        private const val REQUEST_SCHEDULE_DETAIL = 2001
     }
 
 
@@ -474,7 +475,17 @@ class RideTransactionsActivityNew : ComponentActivity() {
             putExtra("model", ride.modelText)
             putExtra("dImage", ride.driverImage)
         }
-        startActivity(intent)
+        startActivityForResult(intent, REQUEST_SCHEDULE_DETAIL)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_SCHEDULE_DETAIL && resultCode == RESULT_OK) {
+            // Ride was cancelled — refresh the upcoming rides list
+            uiState = uiState.copy(scheduleShowShimmer = true, scheduleShowEmpty = false)
+            fetchUpcomingRides()
+        }
     }
 
     private fun navigateToHome() {
