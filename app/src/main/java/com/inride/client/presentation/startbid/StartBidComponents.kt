@@ -345,7 +345,7 @@ fun MoreOffersBottomSheet(
                         text = state.description.ifEmpty {
                             stringResource(R.string.recemmend_try_again)
                         },
-                        color = InRideColors.DarkBlue.copy(alpha = 0.3f),
+                        color = InRideColors.BlueLight,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
                     )
