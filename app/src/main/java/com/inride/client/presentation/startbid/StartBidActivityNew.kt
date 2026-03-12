@@ -56,7 +56,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,7 +64,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.alpha
 import androidx.fragment.app.FragmentContainerView
 import coil.compose.AsyncImage
 import com.arsy.maps_library.MapRipple
@@ -85,7 +83,6 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.inride.client.HomeUtil
-import com.inride.client.LocaleHelper
 import com.inride.client.Models.EngagementStatus
 import com.inride.client.Models.RideResponse.LastEngagementInfo
 import com.inride.client.Models.RideResponse.RideStatusResponse
@@ -683,44 +680,9 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
         val pickupLocation = LatLng(sourceLatitude, sourceLongitude)
 
-        // Try to get user's real current GPS location first
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        ) {
-            fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-                if (location != null) {
-                    val userLocation = LatLng(location.latitude, location.longitude)
-                    // Show user's current GPS location first
-                    mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(userLocation, 16f))
-
-                    // Animate to pickup location, then start all functionality
-                    mMap?.animateCamera(
-                        CameraUpdateFactory.newLatLngZoom(pickupLocation, 16f),
-                        1500,
-                        object : GoogleMap.CancelableCallback {
-                            override fun onFinish() {
-                                onPickupLocationReady(pickupLocation)
-                            }
-                            override fun onCancel() {
-                                onPickupLocationReady(pickupLocation)
-                            }
-                        }
-                    )
-                } else {
-                    // No last location available — go straight to pickup
-                    mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, 16f))
-                    onPickupLocationReady(pickupLocation)
-                }
-            }.addOnFailureListener {
-                // Location fetch failed — go straight to pickup
-                mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, 16f))
-                onPickupLocationReady(pickupLocation)
-            }
-        } else {
-            // No location permission — go straight to pickup
-            mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, 16f))
-            onPickupLocationReady(pickupLocation)
-        }
+        // Start zoomed in at 21, then smooth zoom-out begins
+        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, 21f))
+        onPickupLocationReady(pickupLocation)
     }
 
     /**
@@ -736,14 +698,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
     }
 
-    private fun addCustomerPointB(latLng: LatLng, time: String): Marker? {
-        val options = MarkerOptions()
-            .title("End")
-            .position(latLng)
-            .zIndex(2.0f)
-            .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_VIOLET))
-        return mMap?.addMarker(options)
-    }
+//    private fun addCustomerPointB(latLng: LatLng, time: String): Marker? {
+//        val options = MarkerOptions()
+//            .title("End")
+//            .position(latLng)
+//            .zIndex(2.0f)
+//            .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_VIOLET))
+//        return mMap?.addMarker(options)
+//    }
 
     private fun addCustomerPointA(latLng: LatLng, time: String): Marker? {
         val options = MarkerOptions()
@@ -758,22 +720,22 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         marker?.let { markersCustomers.add(it) }
     }
 
-    private fun setMapRipple() {
-        mapRipple?.stopRippleMapAnimation()
-        val currentLocation = LatLng(sourceLatitude, sourceLongitude)
-        mMap?.let { map ->
-            mapRipple = MapRipple(map, currentLocation, this).apply {
-                withNumberOfRipples(2)
-                withFillColor(getColor(R.color.light_blue))
-                withStrokeColor(getColor(R.color.light_blue))
-                withStrokewidth(1)
-                withDistance(1500.0)
-                withRippleDuration(8000)
-                withTransparency(0.5f)
-                startRippleMapAnimation()
-            }
-        }
-    }
+//    private fun setMapRipple() {
+//        mapRipple?.stopRippleMapAnimation()
+//        val currentLocation = LatLng(sourceLatitude, sourceLongitude)
+//        mMap?.let { map ->
+//            mapRipple = MapRipple(map, currentLocation, this).apply {
+//                withNumberOfRipples(4)
+//                withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
+//                withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
+//                withStrokewidth(1)
+//                withDistance(9000.0)
+//                withRippleDuration(8000)
+//                withTransparency(0.5f)
+//                startRippleMapAnimation()
+//            }
+//        }
+//    }
 
     // ════════════════════════════════════════════════════════════════
     // EventBus socket handlers
@@ -970,11 +932,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             mMap?.let { map ->
                 mapRipple = MapRipple(map, currentLocation, this).apply {
                     withNumberOfRipples(3)
-                    withFillColor(getColor(R.color.light_blue))
-                    withStrokeColor(getColor(R.color.light_blue))
+                    withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
+                    withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
                     withStrokewidth(0)
-                    withDistance(1500.0)
-                    withRippleDuration(6000)
+                    withDistance(8000.0)
+                    withRippleDuration(3000)
                     withTransparency(0.4f)
                     startRippleMapAnimation()
                 }
@@ -1002,25 +964,24 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         zoomOutHandler.removeCallbacksAndMessages(null)
         val location = LatLng(sourceLatitude, sourceLongitude)
 
-        // Reset camera to zoomed-in position before starting zoom-out
-        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(location, 16f))
-
-        // Smooth camera animation over 30 seconds: zoom 16 → 12
+        // Smooth camera animation over 30 seconds: zoom 21 → 12
         mMap?.animateCamera(
             CameraUpdateFactory.newLatLngZoom(location, 12f),
             30_000,
             null
         )
 
-        // At 10s: grow ripple from 1500 → 3000
-        zoomOutHandler.postDelayed({
-            recreateRipple(location, 3000.0)
-        }, 10_000L)
-
-        // At 20s: grow ripple from 3000 → 5000
-        zoomOutHandler.postDelayed({
-            recreateRipple(location, 5000.0)
-        }, 20_000L)
+        // Progressive ripple growth — radius increases to stay roughly full screen width
+        // as the map zooms out. Each step recreates the ripple with a larger radius.
+        // Zoom ~21→19 (0-5s): small ripple 200m
+        // Zoom ~19→17 (5-10s): grow to 800m
+        // Zoom ~17→15 (10-18s): grow to 2500m
+        // Zoom ~15→13 (18-25s): grow to 6000m
+        // Zoom ~13→12 (25-30s): grow to 12000m
+        zoomOutHandler.postDelayed({ recreateRipple(location, 800.0) }, 5_000L)
+        zoomOutHandler.postDelayed({ recreateRipple(location, 2500.0) }, 10_000L)
+        zoomOutHandler.postDelayed({ recreateRipple(location, 6000.0) }, 18_000L)
+        zoomOutHandler.postDelayed({ recreateRipple(location, 12000.0) }, 25_000L)
     }
 
     private fun recreateRipple(location: LatLng, distance: Double) {
@@ -1037,11 +998,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             mMap?.let { map ->
                 mapRipple = MapRipple(map, location, this).apply {
                     withNumberOfRipples(3)
-                    withFillColor(getColor(R.color.light_blue))
-                    withStrokeColor(getColor(R.color.light_blue))
+                    withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
+                    withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
                     withStrokewidth(0)
-                    withDistance(distance)
-                    withRippleDuration(6000)
+                    withDistance(distance*2)
+                    withRippleDuration(3000)
                     withTransparency(0.4f)
                     startRippleMapAnimation()
                 }
