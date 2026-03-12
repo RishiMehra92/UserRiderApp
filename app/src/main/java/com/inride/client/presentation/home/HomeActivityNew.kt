@@ -262,6 +262,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var currentEditFocus: Boolean = true
     var isScheduleON = false
     var isFromDriver = false
+    var isRegionFareLoading = false
     var isBackPress = false
 
     var mUserMenu: MutableList<SideMenu?>? = ArrayList<SideMenu?>()
@@ -706,7 +707,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         if (Preferences.getInt(mContext, Preferences.KEY_IS_HOURLY_RIDE) == 1) {
             binding!!.includeFindDriver.llHourlyRide.visibility = View.VISIBLE
         } else {
-            binding!!.includeFindDriver.llHourlyRide.visibility = View.VISIBLE
+            binding!!.includeFindDriver.llHourlyRide.visibility = View.GONE
         }
 
         sideDrawerHelper.setupDrawerClickListeners()
@@ -1146,9 +1147,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (vehiclesRegionAdapter != null) {
                 refreshVehicleLists()
             }
-            shimmerLayout!!.visibility = View.VISIBLE
+            shimmerLayout?.visibility = View.VISIBLE
             binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
-            shimmer_view_dialogFindDriverConfirm!!.visibility = View.VISIBLE
+            shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
             mMap!!.clear()
             setupCurrentLocationButton()
         }
@@ -1199,9 +1200,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 refreshVehicleLists()
             }
 
-            shimmerLayout!!.visibility = View.VISIBLE
+            shimmerLayout?.visibility = View.VISIBLE
             binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
-            shimmer_view_dialogFindDriverConfirm!!.visibility = View.VISIBLE
+            shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
         }
         binding!!.includeFindDriver.buttonConfirmRequest.setOnClickListener {
             // Find selected region from Compose-managed region lists
@@ -1665,6 +1666,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     binding!!.includeFindDriver.relativeFindDriver.visibility = View.GONE
                 }
             }, 3000)
+        }
+
+        // Show whereToLayout after all view setup completes.
+        // It starts as GONE in XML to prevent the old schedule/where-to text
+        // from flashing before the correct data is loaded.
+        if (isRideCancelByUser == null || isRideCancelByUser == "") {
+            binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
         }
 
         setupComposeHomeContent()
@@ -2764,8 +2772,23 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
 
     fun showFireAnimation() {
-        firework_new!!.visibility = View.VISIBLE
-        Handler().postDelayed({ firework_new!!.visibility = View.GONE }, 1500)
+        firework_new?.let { lottie ->
+            // Size the lottie to 75% of screen height, centred
+            val screenH = resources.displayMetrics.heightPixels
+            val targetH = (screenH * 0.75).toInt()
+            lottie.layoutParams = lottie.layoutParams.apply {
+                height = targetH
+                width = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            }
+            lottie.requestLayout()
+            // No bringToFront() — firework plays behind the bottom sheet
+            lottie.visibility = View.VISIBLE
+            lottie.playAnimation()
+            Handler(android.os.Looper.getMainLooper()).postDelayed({
+                lottie.visibility = View.GONE
+                lottie.cancelAnimation()
+            }, 1500)
+        }
     }
 
 
@@ -2824,7 +2847,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     },
                     onScheduleClick = {
                         binding!!.includeFindDriver.llFinddriverScheduleride.performClick()
-                    }
+                    },
+                    isHourlyEnabled = Preferences.getInt(mContext, Preferences.KEY_IS_HOURLY_RIDE) == 1
                 )
             }
         }

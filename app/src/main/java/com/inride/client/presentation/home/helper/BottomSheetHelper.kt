@@ -22,9 +22,95 @@ import com.inride.client.presentation.home.HomeActivityNew
 
 class BottomSheetHelper(private val activity: HomeActivityNew) {
 
+    // Shared base zoom for map zoom calculations across slide and state changes
+    private var baseZoom: Float = -1f
+    private var lastAppliedZoom: Float = -1f
+
+    /**
+     * Apply map zoom for a given sheet offset during drag (throttled).
+     * Only updates the camera when the zoom change exceeds a threshold
+     * to avoid jittery updates on every pixel of drag.
+     */
+    private fun applyMapZoomOnSlide(slideOffset: Float) {
+        try {
+            if (activity.mMap != null) {
+                if (baseZoom < 0f) {
+                    baseZoom = activity.mMap!!.cameraPosition.zoom
+                    lastAppliedZoom = baseZoom
+                }
+                val targetZoom = baseZoom + (slideOffset * 1.5f)
+                // Only update if zoom changed by at least 0.15 levels to avoid jitter
+                if (Math.abs(targetZoom - lastAppliedZoom) >= 0.15f || slideOffset <= 0f || slideOffset >= 1f) {
+                    activity.mMap!!.moveCamera(
+                        CameraUpdateFactory.zoomTo(targetZoom)
+                    )
+                    lastAppliedZoom = targetZoom
+                }
+                // Reset base zoom when fully collapsed so next drag captures fresh
+                if (slideOffset <= 0f) {
+                    baseZoom = -1f
+                    lastAppliedZoom = -1f
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * Apply map zoom with smooth animation when the sheet settles at a state.
+     * Uses animateCamera for a gentle transition over [durationMs].
+     */
+    private fun applyMapZoomAnimated(slideOffset: Float, durationMs: Int = 400) {
+        try {
+            if (activity.mMap != null) {
+                if (baseZoom < 0f) {
+                    baseZoom = activity.mMap!!.cameraPosition.zoom
+                }
+                val targetZoom = baseZoom + (slideOffset * 1.5f)
+                activity.mMap!!.animateCamera(
+                    CameraUpdateFactory.zoomTo(targetZoom),
+                    durationMs,
+                    null
+                )
+                lastAppliedZoom = targetZoom
+                // Reset base zoom when fully collapsed
+                if (slideOffset <= 0f) {
+                    baseZoom = -1f
+                    lastAppliedZoom = -1f
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
     fun setupBehaviorConfirmCallbacks() {
         activity.behaviorConfirm!!.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
+                // Skip vehicle list visibility changes while region fare API is loading
+                // (shimmer is active — don't let sheet callbacks re-show the old data)
+                if (activity.isRegionFareLoading) {
+                    // Still handle payment bar and map zoom
+                    when (newState) {
+                        BottomSheetBehavior.STATE_COLLAPSED -> {
+                            activity.behaviorConfirmButton!!.isHideable = false
+                            activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+                            activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
+                            applyMapZoomAnimated(0f, 500)
+                        }
+                        BottomSheetBehavior.STATE_HALF_EXPANDED -> {
+                            activity.behaviorConfirmButton!!.isHideable = false
+                            activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+                            activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
+                            val halfRatio = activity.behaviorConfirm?.halfExpandedRatio ?: 0.5f
+                            applyMapZoomAnimated(halfRatio, 400)
+                        }
+                        BottomSheetBehavior.STATE_EXPANDED -> {
+                            activity.behaviorConfirmButton!!.isHideable = true
+                            activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
+                            applyMapZoomAnimated(1f, 400)
+                        }
+                    }
+                    return
+                }
+
                 when (newState) {
                     BottomSheetBehavior.STATE_DRAGGING, BottomSheetBehavior.STATE_SETTLING -> {
                         // During drag/settle, refresh lists so Compose shows latest selection
@@ -47,6 +133,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicleSecond!!.alpha = 1f
                         activity.isupDonw = false
+
+                        // Map zoom: smoothly animate back to base level
+                        applyMapZoomAnimated(0f, 500)
                     }
                     BottomSheetBehavior.STATE_HALF_EXPANDED -> {
                         // Half-expanded: show full vehicle list + payment still visible
@@ -61,6 +150,10 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicle!!.alpha = 1f
                         activity.isupDonw = true
+
+                        // Map zoom: smoothly animate to mid-level
+                        val halfRatio = activity.behaviorConfirm?.halfExpandedRatio ?: 0.5f
+                        applyMapZoomAnimated(halfRatio, 400)
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
                         // Fully expanded: all vehicles, payment HIDDEN
@@ -73,6 +166,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicleSecond!!.alpha = 0f
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicle!!.alpha = 1f
+
+                        // Map zoom: smoothly animate to full zoom
+                        applyMapZoomAnimated(1f, 400)
                     }
                 }
                 // Promo banner stays visible in all states
@@ -81,9 +177,6 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
                 }
             }
-
-            // Track base zoom when slide starts for smooth map zoom
-            private var baseZoom: Float = -1f
 
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
                 // No grey overlay on map — remove dimmer
@@ -110,23 +203,8 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         if (slideOffset > 0.7f) paymentAlpha else 1f
                 } catch (_: Exception) {}
 
-                // Map zoom: zoom in when sliding up, zoom out when sliding down
-                // Slide up (offset 0→1) = zoom in by up to 1.5 levels
-                try {
-                    if (activity.mMap != null) {
-                        if (baseZoom < 0f) {
-                            baseZoom = activity.mMap!!.cameraPosition.zoom
-                        }
-                        val targetZoom = baseZoom + (slideOffset * 1.5f)
-                        activity.mMap!!.moveCamera(
-                            CameraUpdateFactory.zoomTo(targetZoom)
-                        )
-                        // Reset base zoom when fully collapsed
-                        if (slideOffset <= 0f) {
-                            baseZoom = -1f
-                        }
-                    }
-                } catch (_: Exception) {}
+                // Map zoom: zoom in when sliding up, zoom out when sliding down (throttled)
+                applyMapZoomOnSlide(slideOffset)
 
                 activity.isupDonw = slideOffset > 0.1f
             }

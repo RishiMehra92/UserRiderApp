@@ -50,92 +50,14 @@ data class PromoBannerUiState(
     val backgroundColorHex: String = ""  // e.g. "#678f0f" from popup_colur_code
 )
 
-/**
- * UI state for the cashback banner.
- */
-data class CashbackBannerUiState(
-    val isVisible: Boolean = false,
-    val title: String = "",
-    val description: String = "",
-    val ridesLeft: String = ""
-)
 
-/**
- * UI state for the payment section.
- */
+
 data class PaymentUiState(
     val paymentMode: String = "",
     val paymentIconRes: Int = R.drawable.ic_cash_new,
     val promoCode: String = "",
     val isPromoApplied: Boolean = false
 )
-data class FindDriverPanelCallbacks(
-    val onApplyPromoClick: () -> Unit = {},
-    val onHourlyRidesClick: () -> Unit = {},
-    val onScheduleClick: () -> Unit = {},
-    val onPaymentMethodClick: () -> Unit = {},
-    val onDiscountsClick: () -> Unit = {},
-    val onConfirmClick: () -> Unit = {},
-    val onCashbackSwipe: () -> Unit = {}
-)
-
-// ─── Main panel composable ────────────────────────────────────
-
-
-@Composable
-fun FindDriverPanel(
-    promoBanner: PromoBannerUiState,
-    cashbackBanner: CashbackBannerUiState,
-    payment: PaymentUiState,
-    selectedVehicleName: String,
-    isScheduleOn: Boolean,
-    scheduleDateTime: String,
-    isConfirmEnabled: Boolean,
-    isLoading: Boolean = false,
-    callbacks: FindDriverPanelCallbacks,
-    modifier: Modifier = Modifier
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        // Promo banner
-        if (promoBanner.isVisible) {
-            PromoBanner(
-                state = promoBanner,
-                onApplyClick = callbacks.onApplyPromoClick
-            )
-        }
-
-        // Cashback banner
-        if (cashbackBanner.isVisible) {
-            CashbackBanner(state = cashbackBanner)
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        // Action row: Hourly Rides | Schedule
-        ActionRow(
-            isScheduleOn = isScheduleOn,
-            scheduleDateTime = scheduleDateTime,
-            onHourlyRidesClick = callbacks.onHourlyRidesClick,
-            onScheduleClick = callbacks.onScheduleClick
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Bottom payment bar + confirm button
-        BottomPaymentBar(
-            payment = payment,
-            selectedVehicleName = selectedVehicleName,
-            isScheduleOn = isScheduleOn,
-            isConfirmEnabled = isConfirmEnabled,
-            isLoading = isLoading,
-            onPaymentMethodClick = callbacks.onPaymentMethodClick,
-            onDiscountsClick = callbacks.onDiscountsClick,
-            onConfirmClick = callbacks.onConfirmClick
-        )
-    }
-}
-
-// ─── Promo banner ─────────────────────────────────────────────
 
 @Composable
 fun PromoBanner(
@@ -174,8 +96,8 @@ fun PromoBanner(
                 .crossfade(true)
                 .build(),
             contentDescription = "Promo",
-            placeholder = painterResource(R.drawable.discount),
-            error = painterResource(R.drawable.discount),
+//            placeholder = painterResource(R.drawable.discount),
+//            error = painterResource(R.drawable.discount),
             modifier = Modifier
                 .size(36.dp)
                 .clip(RoundedCornerShape(6.dp)),
@@ -224,50 +146,6 @@ fun PromoBanner(
     }
 }
 
-// ─── Cashback banner ──────────────────────────────────────────
-
-@Composable
-fun CashbackBanner(
-    state: CashbackBannerUiState,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(Color(0xFF8B9F1C))
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            PoppinsText(
-                text = state.title,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 13.sp,
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            PoppinsText(
-                text = state.description,
-                fontSize = 11.sp,
-                color = Color.White.copy(alpha = 0.9f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        if (state.ridesLeft.isNotEmpty()) {
-            PoppinsText(
-                text = state.ridesLeft,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.White
-            )
-        }
-    }
-}
-
-// ─── Action row (Hourly Rides / Schedule) ─────────────────────
 
 @Composable
 fun ActionRow(
@@ -275,36 +153,39 @@ fun ActionRow(
     scheduleDateTime: String,
     onHourlyRidesClick: () -> Unit,
     onScheduleClick: () -> Unit,
+    isHourlyEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+            .padding(horizontal = 16.dp, vertical = 0.dp),
+        horizontalArrangement = if (isHourlyEnabled) Arrangement.SpaceBetween else Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Hourly Rides pill
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .border(1.dp, Color(0xFFD0D5DD), RoundedCornerShape(8.dp))
-                .clickable { onHourlyRidesClick() }
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            PoppinsText(
-                text = stringResource(R.string.hourly_ride),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = InRideColors.Black
-            )
+        // Hourly Rides pill — only visible when hourly rides are enabled
+        if (isHourlyEnabled) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .border(1.dp, InRideColors.BlueLight, RoundedCornerShape(8.dp))
+                    .clickable { onHourlyRidesClick() }
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                PoppinsText(
+                    text = stringResource(R.string.hourly_ride),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = InRideColors.BlueLight
+                )
+            }
         }
 
         // Schedule pill
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(8.dp))
-                .border(1.dp, Color(0xFFD0D5DD), RoundedCornerShape(8.dp))
+                .border(1.dp, InRideColors.BlueLight, RoundedCornerShape(8.dp))
                 .clickable { onScheduleClick() }
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -323,7 +204,7 @@ fun ActionRow(
                 },
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                color = InRideColors.Black
+                color = InRideColors.BlueLight
             )
             Spacer(modifier = Modifier.width(4.dp))
             Image(

@@ -145,6 +145,8 @@ class MapHelper(val activity: HomeActivityNew) {
     }
 
     fun filterPolylineData() {
+        // Reset the "too long" flag so polyline can be drawn for the new route
+        activity.isToLong = false
         val gson = Gson()
         val mapSequenceData = Preferences.get(activity.mContext, Preferences.KEY_MAP_SEQUANCE)
         if (!mapSequenceData.equals("", ignoreCase = true)) {
@@ -1029,21 +1031,25 @@ class MapHelper(val activity: HomeActivityNew) {
                                                                 if (activity.pathToDropLocationPolyline != null) {
                                                                     activity.pathToDropLocationPolyline!!.remove()
                                                                 }
-                                                                activity.pathToDropLocationPolyline =
-                                                                    activity.mMap!!.addPolyline(
-                                                                        activity.pathToDropLocationPolylineOptions!!
+                                                                if (activity.mMap != null) {
+                                                                    activity.pathToDropLocationPolyline =
+                                                                        activity.mMap!!.addPolyline(
+                                                                            activity.pathToDropLocationPolylineOptions!!
+                                                                        )
+
+                                                                    activity.builder = LatLngBounds.Builder()
+                                                                    activity.builder!!.include(
+                                                                        mLatLongListForPolyline.get(0)!!
+                                                                    ).include(
+                                                                        mLatLongListForPolyline.get(
+                                                                            mLatLongListForPolyline.size - 1
+                                                                        )!!
                                                                     )
 
-                                                                activity.builder = LatLngBounds.Builder()
-                                                                activity.builder!!.include(
-                                                                    mLatLongListForPolyline.get(0)!!
-                                                                ).include(
-                                                                    mLatLongListForPolyline.get(
-                                                                        mLatLongListForPolyline.size - 1
-                                                                    )!!
-                                                                )
-
-                                                                setupGoogleMap(800)
+                                                                    setupGoogleMap(800)
+                                                                } else {
+                                                                    callPolylineAterFail(linePosition, modify)
+                                                                }
                                                             } catch (e: Exception) {
                                                                 e.printStackTrace()
                                                                 callPolylineAterFail(
@@ -1152,25 +1158,30 @@ class MapHelper(val activity: HomeActivityNew) {
                                                                     if (activity.pathToDropLocationPolyline != null) {
                                                                         activity.pathToDropLocationPolyline!!.remove()
                                                                     }
-                                                                    activity.pathToDropLocationPolyline =
-                                                                        activity.mMap!!.addPolyline(
-                                                                            activity.pathToDropLocationPolylineOptions!!
+                                                                    if (activity.mMap != null) {
+                                                                        activity.pathToDropLocationPolyline =
+                                                                            activity.mMap!!.addPolyline(
+                                                                                activity.pathToDropLocationPolylineOptions!!
+                                                                            )
+
+                                                                        activity.builder = LatLngBounds.Builder()
+                                                                        activity.builder!!.include(
+                                                                            mLatLongListForPolyline.get(
+                                                                                0
+                                                                            )!!
+                                                                        ).include(
+                                                                            mLatLongListForPolyline.get(
+                                                                                mLatLongListForPolyline.size - 1
+                                                                            )!!
                                                                         )
 
-                                                                    activity.builder = LatLngBounds.Builder()
-                                                                    activity.builder!!.include(
-                                                                        mLatLongListForPolyline.get(
-                                                                            0
-                                                                        )!!
-                                                                    ).include(
-                                                                        mLatLongListForPolyline.get(
-                                                                            mLatLongListForPolyline.size - 1
-                                                                        )!!
-                                                                    )
-
-                                                                    setupGoogleMap(800)
+                                                                        setupGoogleMap(800)
+                                                                    } else {
+                                                                        callPolylineAterFail(linePosition, modify)
+                                                                    }
                                                                 } catch (e: Exception) {
                                                                     e.printStackTrace()
+                                                                    callPolylineAterFail(linePosition, modify)
                                                                 }
                                                             }
                                                         })

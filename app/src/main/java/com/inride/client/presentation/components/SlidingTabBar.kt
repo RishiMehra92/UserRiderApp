@@ -33,28 +33,15 @@ import androidx.compose.ui.unit.sp
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText
 
-/**
- * A reusable sliding tab bar with smooth indicator animation.
- *
- * @param tabs              List of tab titles to display.
- * @param selectedIndex     Currently selected tab index (0-based).
- * @param onTabSelected     Callback with the index of the tapped tab.
- * @param modifier          Optional modifier for the container.
- * @param activeColor       Background color of the sliding indicator.
- * @param activeTextColor   Text color for the selected tab.
- * @param inactiveTextColor Text color for unselected tabs.
- * @param backgroundColor   Background color of the tab bar track.
- * @param cornerRadius      Corner radius of the bar and indicator.
- * @param animDurationMs    Duration of the slide animation in ms.
- */
+
 @Composable
 fun SlidingTabBar(
     tabs: List<String>,
     selectedIndex: Int,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    activeColor: Color = InRideColors.DarkBlue,
-    activeTextColor: Color = Color.White,
+    activeColor: Color = Color.White,
+    activeTextColor: Color =InRideColors.DarkBlue,
     inactiveTextColor: Color = Color(0xFF595969),
     backgroundColor: Color = Color(0xFFF2F2F2),
     cornerRadius: Dp = 28.dp,

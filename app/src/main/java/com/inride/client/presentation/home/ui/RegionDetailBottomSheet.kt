@@ -44,7 +44,7 @@ fun RegionDetailBottomSheet(
 ) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = false
+        skipPartiallyExpanded = true
     )
 
     // Filter region details by type: hourly = type 2, standard = type 1
@@ -83,7 +83,7 @@ fun RegionDetailBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.7f)
+                .fillMaxHeight(0.75f)
                 .verticalScroll(rememberScrollState())
         ) {
             // Banner image with handle bar overlay
@@ -125,7 +125,7 @@ fun RegionDetailBottomSheet(
                         .width(30.dp)
                         .height(4.dp)
                         .background(
-                            Color(0xFFD0D0D0),
+                            InRideColors.White,
                             RoundedCornerShape(2.dp)
                         )
                 )
@@ -135,7 +135,7 @@ fun RegionDetailBottomSheet(
             PoppinsText(
                 text = region.regionName ?: "",
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 15.sp,
+                fontSize = 18.sp,
                 color = InRideColors.Black,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
@@ -147,7 +147,7 @@ fun RegionDetailBottomSheet(
                 PoppinsText(
                     text = region.region_desc ?: "",
                     fontSize = 13.sp,
-                    color = InRideColors.Black,
+                    color = InRideColors.BlueLight,
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 10.dp, start = 14.dp, end = 14.dp)
@@ -159,7 +159,7 @@ fun RegionDetailBottomSheet(
                 PoppinsText(
                     text = popupTop,
                     fontSize = 13.sp,
-                    color = InRideColors.Black,
+                    color = InRideColors.GreyLight2,
                     modifier = Modifier
                         .padding(top = 10.dp, start = 14.dp, end = 14.dp)
                 )
@@ -181,7 +181,7 @@ fun RegionDetailBottomSheet(
                 PoppinsText(
                     text = popupBottom,
                     fontSize = 13.sp,
-                    color = InRideColors.Black,
+                    color = InRideColors.GreyLight2,
                     modifier = Modifier
                         .padding(top = 10.dp, start = 17.dp, end = 17.dp)
                 )

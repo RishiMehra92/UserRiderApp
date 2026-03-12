@@ -40,6 +40,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -897,8 +899,9 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     private fun startDriverCountdownTimer() {
         // Note: startMapRippleAnimation() is called from onMapReady() instead,
         // because mMap may not be initialized yet at this point
-        cancelDriverETATime()
-        // Initialize viewing strip AFTER cancelDriverETATime() so the timer isn't immediately killed
+        // Use cancelDriverETATimeOnly() so ripple & zoom-out keep running
+        cancelDriverETATimeOnly()
+        // Initialize viewing strip AFTER cancel so the timer isn't immediately killed
         initDummyViewingAvatars()
         // Reset progressive reveal for real driver cards
         visibleDriverCount = 0
@@ -939,6 +942,16 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     private fun cancelDriverETATime() {
+        cancelDriverETATimeOnly()
+        stopMapRippleAnimation()
+        cancelZoomOut()
+    }
+
+    /**
+     * Cancels only the countdown timer and reveal timers
+     * WITHOUT stopping the map ripple and zoom-out animations.
+     */
+    private fun cancelDriverETATimeOnly() {
         try {
             driverTimerTaskETA?.cancel()
             driverTimerTaskETA = null
@@ -946,7 +959,6 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             timerDriver?.purge()
             timerDriver = null
         } catch (_: Exception) {}
-        stopMapRippleAnimation()
         cancelDriverRevealTimer()
         cancelViewingRevealTimer()
     }
@@ -1569,7 +1581,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     LookingForDriversTopBar(
                         countdownSeconds = countdownSeconds,
                         initialTimer = initialTimer,
-                        onCancelRequest = { showCancelConfirmDialog = true }
+                        onCancelRequest = { showCancelConfirmDialog = true },
+                        showTimer = driverList.isEmpty()
                     )
 
                     // ── Driver cards sliding down from below top bar ──
@@ -1585,38 +1598,29 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     }
 
                     if (driversToShow.isNotEmpty()) {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(
-                                bottomStart = 20.dp,
-                                bottomEnd = 20.dp
-                            ),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color.White)
+                        // Transparent container — each DriverItemCard has its own white background
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 8.dp)
-                            ) {
-                                driversToShow.forEachIndexed { index, driver ->
-                                    AnimatedVisibility(
-                                        visible = true,
-                                        enter = slideInVertically(
-                                            initialOffsetY = { -it },
-                                            animationSpec = tween(
-                                                durationMillis = 500,
-                                                delayMillis = index * 300
-                                            )
-                                        ) + fadeIn(
-                                            animationSpec = tween(
-                                                durationMillis = 500,
-                                                delayMillis = index * 300
-                                            )
+                            driversToShow.forEachIndexed { index, driver ->
+                                AnimatedVisibility(
+                                    visible = true,
+                                    enter = slideInVertically(
+                                        initialOffsetY = { -it },
+                                        animationSpec = tween(
+                                            durationMillis = 500,
+                                            delayMillis = index * 300
                                         )
-                                    ) {
-                                        DriverItemCard(driver)
-                                    }
+                                    ) + fadeIn(
+                                        animationSpec = tween(
+                                            durationMillis = 500,
+                                            delayMillis = index * 300
+                                        )
+                                    )
+                                ) {
+                                    DriverItemCard(driver)
                                 }
                             }
                         }
@@ -1734,13 +1738,12 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     private fun DriverItemCard(driver: RideRequestDriverList) {
         val currencySymbol = Preferences.get(this@StartBidActivityNew, Preferences.CURRENCY) ?: ""
 
-        Card(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            shape = RoundedCornerShape(12.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            colors = CardDefaults.cardColors(containerColor = InRideColors.White)
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Color.White)
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Row(
@@ -1851,13 +1854,17 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             },
                             modifier = Modifier.weight(1f),
                             backgroundColor = Color.White,
-                            textColor = InRideColors.Black,
-                            borderColor = Color(0xFFDDDDDD),
+                            textColor = InRideColors.BlueLight,
+                            borderColor = InRideColors.BlueLight,
                             cornerRadius = 24.dp,
                             height = 44.dp
                         )
-                        PoppinsButton(
+                        // Accept button with depleting timer animation
+                        AcceptButtonWithTimer(
                             text = stringResource(R.string.accept),
+                            fraction = if (driver.driverActualTimer > 0)
+                                driver.driverTimer.toFloat() / driver.driverActualTimer.toFloat()
+                            else 1f,
                             onClick = {
                                 driver.isAcceptclick = true
                                 callAcceptRide(driver.driverID, driver.driverFare)
@@ -1866,10 +1873,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                 driverList.clear()
                                 driverList.addAll(snapshot)
                             },
-                            modifier = Modifier.weight(1f),
-                            backgroundColor = InRideColors.DarkBlue,
-                            cornerRadius = 24.dp,
-                            height = 44.dp
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 } else {
@@ -1892,15 +1896,21 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             onDismissRequest = { showCancelConfirmDialog = false },
             properties = DialogProperties(usePlatformDefaultWidth = false)
         ) {
+            // Remove the Dialog's default grey dim scrim
+            val dialogWindow = (LocalView.current.parent as? android.view.Window)
+            SideEffect {
+                dialogWindow?.setDimAmount(0f)
+            }
+
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.BottomCenter
             ) {
-                // Dim background
+                // Transparent background (no grey dim)
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0x66000000))
+                        .background(Color.Transparent)
                         .clickable { showCancelConfirmDialog = false }
                 )
 

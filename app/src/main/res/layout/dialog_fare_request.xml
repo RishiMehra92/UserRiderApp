@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         app:cardElevation="@dimen/_10sdp"
         android:layout_centerInParent="true"
-        app:cardBackgroundColor="#F9FAFB"
+        app:cardBackgroundColor="@android:color/white"
         android:layout_marginTop="@dimen/_7sdp"
         android:layoutDirection="locale"
         android:layout_marginStart="@dimen/_15sdp"

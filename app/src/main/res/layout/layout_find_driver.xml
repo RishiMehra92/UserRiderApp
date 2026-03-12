@@ -132,17 +132,18 @@
 
         </ImageView>
 
+        <!-- Firework lottie: placed BEFORE CoordinatorLayouts so it draws behind the bottom sheet -->
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/firework_new"
             android:visibility="gone"
-            android:layout_width="@dimen/_300sdp"
-            android:layout_height="@dimen/_250sdp"
-
-            android:layout_gravity="center"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_centerInParent="true"
+            android:clickable="false"
+            android:focusable="false"
             app:lottie_autoPlay="true"
             app:lottie_loop="true"
             app:lottie_rawRes="@raw/firework"/>
-
 
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:layout_width="match_parent"
@@ -812,6 +813,7 @@
                             android:layout_gravity="center"
                             android:background="@color/white"
                             android:layout_marginTop="@dimen/_5sdp"
+                            android:visibility="gone"
                             app:shimmer_auto_start="true"
                             android:orientation="vertical"
                             app:duration="2000"
@@ -1599,8 +1601,4 @@
         </FrameLayout>
     </RelativeLayout>
 </RelativeLayout>
-
-
-
-
 

@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -80,7 +81,7 @@ fun VehicleRegionItem(
         else -> Color(0xFFF9FAFB) // default light gray
     }
 
-    val borderColor = if (isSelected && !isBusy) InRideColors.DarkBlue else Color.Transparent
+    val borderColor = if (isSelected && !isBusy) InRideColors.BlueLight else Color.Transparent
 
     Box(
         modifier = Modifier
@@ -119,12 +120,12 @@ fun VehicleRegionItem(
             )
         }
 
-        // Busy overlay
-        if (isBusy && isSelected) {
+        // Fade overlay for inactive/busy regions (applied regardless of selection)
+        if (isBusy) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .alpha(0.3f)
+                    .alpha(0.4f)
                     .background(Color.White)
             )
         }
@@ -169,22 +170,32 @@ private fun StandardRegionContent(
         // Vehicle details
         Column(modifier = Modifier.weight(1f)) {
             // Name
-            PoppinsText(
-                text = region.regionName ?: "",
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
-                color = textColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PoppinsText(
+                    text = region.regionName ?: "",
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    color = textColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.width(3.dp))
+                Image(
+                    painter = painterResource(R.drawable.driver_sheet_info),
+                    contentDescription = "Info",
+                    modifier = Modifier
+                        .size(12.dp)
+                        .alpha(if (isBusy) 0.5f else 1f)
+                        .clickable { onInfoClick() }
+                )
+            }
             // ETA row
             if (!isScheduleOn) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(
-                            if (isSelected && !isBusy) R.drawable.ic_time_pink_new
-                            else R.drawable.ic_grey_time_new
+                            if (isSelected && !isBusy) R.drawable.driver_sheet_active_time
+                            else R.drawable.driver_sheet_deactive_time
                         ),
                         contentDescription = null,
                         modifier = Modifier.size(12.dp)
@@ -207,8 +218,8 @@ private fun StandardRegionContent(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(
-                            if (isSelected && !isBusy) R.drawable.ic_people_new
-                            else R.drawable.ic_seat_new
+                            if (isSelected && !isBusy) R.drawable.driver_sheet_person
+                            else R.drawable.driver_sheet_dective_person
                         ),
                         contentDescription = null,
                         modifier = Modifier.size(12.dp)
@@ -217,11 +228,12 @@ private fun StandardRegionContent(
                     val seatsText = if (isBusy) {
                         "${region.maxPeople ?: 0}"
                     } else {
+
                         val arrivalTime = calculateArrivalTime(
                             region.nearestDriverEta ?: 0,
                             region.rideTime ?: 0
                         )
-                        "${region.maxPeople ?: 0} • ${stringResource(R.string.arrived_by)} $arrivalTime"
+                        "${region.maxPeople ?: 0} • ${stringResource(R.string.arrived_by)}$arrivalTime"
                     }
                     PoppinsText(
                         text = seatsText,
@@ -242,23 +254,27 @@ private fun StandardRegionContent(
             if (region.promo_applied != 0) {
                 val promoFare = (region.after_promo_fare ?: 0.0).roundToInt()
 
-                PoppinsText(
-                    text = formatFare(currency, promoFare),
+                FareText(
+                    currency = currency,
+                    fare = promoFare,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = textColor
                 )
 
-                PoppinsText(
-                    text = formatFare(currency, fareRounded),
-                    fontSize = 12.sp,
+                FareText(
+                    currency = currency,
+                    fare = fareRounded,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     color = Color(0xFFAAAAAA),
                     textDecoration = TextDecoration.LineThrough
                 )
             } else {
 
-                PoppinsText(
-                    text = formatFare(currency, fareRounded),
+                FareText(
+                    currency = currency,
+                    fare = fareRounded,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = textColor
@@ -277,7 +293,7 @@ private fun StandardRegionContent(
                         .background(
                             when {
                                 isBusy -> Color(0xFFE0E0E0)
-                                isActive -> InRideColors.DarkBlue
+                                isActive -> InRideColors.BlueLight
                                 else -> Color(0xFFB0B0B0) // faded grey for unselected
                             }
                         )
@@ -351,15 +367,8 @@ private fun StandardRegionContent(
 //        }
 
         // Info icon
-//        Spacer(modifier = Modifier.width(6.dp))
-//        Image(
-//            painter = painterResource(R.drawable.info),
-//            contentDescription = "Info",
-//            modifier = Modifier
-//                .size(20.dp)
-//                .alpha(if (isBusy) 0.5f else 1f)
-//                .clickable { onInfoClick() }
-//        )
+      //  Spacer(modifier = Modifier.width(6.dp))
+
     }
 }
 
@@ -419,8 +428,8 @@ private fun HourlyRegionContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(
-                                if (isSelected && !isBusy) R.drawable.ic_time_pink_new
-                                else R.drawable.ic_grey_time_new
+                                if (isSelected && !isBusy) R.drawable.driver_sheet_active_time
+                                else R.drawable.driver_sheet_deactive_time
                             ),
                             contentDescription = null,
                             modifier = Modifier.size(12.dp)
@@ -443,8 +452,8 @@ private fun HourlyRegionContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(
-                                if (isSelected && !isBusy) R.drawable.ic_people_new
-                                else R.drawable.ic_seat_new
+                                if (isSelected && !isBusy) R.drawable.driver_sheet_person
+                                else R.drawable.driver_sheet_dective_person
                             ),
                             contentDescription = null,
                             modifier = Modifier.size(12.dp)
@@ -461,7 +470,7 @@ private fun HourlyRegionContent(
 
             // Info icon
             Image(
-                painter = painterResource(R.drawable.info),
+                painter = painterResource(R.drawable.driver_sheet_info),
                 contentDescription = "Info",
                 modifier = Modifier
                     .size(20.dp)
@@ -554,8 +563,38 @@ private fun HourlyRegionContent(
 
 // ─── Helper functions ──────────────────────────────────────────
 
-private fun formatFare(currency: String, fare: Int): String {
-    return "$fare $currency"
+/**
+ * Displays fare with Riyal icon for SAR currency, text-based currency otherwise.
+ */
+@Composable
+private fun FareText(
+    currency: String,
+    fare: Int,
+    fontWeight: FontWeight = FontWeight.Normal,
+    fontSize: androidx.compose.ui.unit.TextUnit = 14.sp,
+    color: Color = InRideColors.Black,
+    textDecoration: TextDecoration? = null,
+    iconSize: Dp = 14.dp
+) {
+    val isSar = currency.equals("SAR", ignoreCase = true)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (isSar) {
+            Image(
+                painter = painterResource(R.drawable.saudi_riyal_symbol),
+                contentDescription = "SAR",
+                modifier = Modifier.size(iconSize),
+                contentScale = ContentScale.Fit
+            )
+            Spacer(modifier = Modifier.width(3.dp))
+        }
+        PoppinsText(
+            text = if (isSar) "$fare" else "$fare $currency",
+            fontWeight = fontWeight,
+            fontSize = fontSize,
+            color = color,
+            textDecoration = textDecoration
+        )
+    }
 }
 
 private fun calculateArrivalTime(etaMinutes: Int, rideMinutes: Int): String {

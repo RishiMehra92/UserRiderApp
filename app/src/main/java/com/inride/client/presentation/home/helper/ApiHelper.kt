@@ -821,11 +821,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
         // Save selected region index before API call to preserve selection
         val savedSelectedIndex = activity.regions.indexOfFirst { it?.isSelected == true }
         if (MyApplication.getInstance().isOnline()) {
-            activity.shimmerLayout!!.visibility = View.VISIBLE
+            // Flag prevents bottom sheet callbacks from re-showing vehicle lists during shimmer
+            activity.isRegionFareLoading = true
+            activity.shimmerLayout?.visibility = View.VISIBLE
             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
-            activity.shimmer_view_container_two!!.startShimmer()
-            activity.shimmer_view_dialogFindDriverConfirm!!.visibility = View.VISIBLE
+            activity.shimmer_view_container_two?.startShimmer()
+            activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
             activity.recyclerViewVehicle!!.visibility = View.GONE
             activity.recyclerViewVehicleSecond!!.visibility = View.GONE
             try {
@@ -872,21 +874,23 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         Log.i("FindADriver-Response", "" + selectedRegionData)
 
                         if (activity.isFromDriver) {
-                            activity.shimmerLayout!!.stopShimmer()
+                            activity.shimmerLayout?.stopShimmer()
                             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
-                            activity.shimmer_view_container_two!!.stopShimmer()
+                            activity.shimmer_view_container_two?.stopShimmer()
 
-                            activity.shimmerLayout!!.visibility = View.GONE
+                            activity.shimmerLayout?.visibility = View.GONE
                             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
-                            activity.shimmer_view_dialogFindDriverConfirm!!.visibility = View.GONE
+                            activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                            // Allow bottom sheet callbacks to manage vehicle list visibility again
+                            activity.isRegionFareLoading = false
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
                             Log.i("ResionFare", successResponses)
 
                             try {
                                 if (response.body()!!.flag == 200) {
-                                    activity.binding!!.includeMapIcon.imgCurrentLocation!!.visibility = View.VISIBLE
-                                    activity.binding!!.includeMapIcon.googleLogo!!.visibility = View.VISIBLE
+                                    activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+                                    activity.binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
                                     activity.mCurrency = response.body()!!.currency
@@ -900,7 +904,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                         activity.recyclerViewVehicle!!.visibility = View.GONE
                                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                                     }
-                                    activity.binding!!.includeFindDriver.rrPaymentView!!.visibility = View.VISIBLE
+                                    activity.binding!!.includeFindDriver.rrPaymentView.visibility = View.VISIBLE
 
                                     // Cashback handling
                                     if (response.body()!!.cashback != null) {
@@ -935,7 +939,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                                     // Region updates
                                     if (response.body()!!.regions.isNotEmpty()) {
-                                        if (activity.regions!!.isNotEmpty()) {
+                                        if (activity.regions.isNotEmpty()) {
                                             for (i in activity.regions.indices) {
                                                 val regId = activity.regions[i]!!.regionId
                                                 val isOldSelected = activity.regions[i]!!.isSelected
@@ -973,7 +977,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             }
                                             activity.refreshVehicleLists()
                                         }
-                                        if (activity.Oldregions.size > 0) {
+                                        if (activity.Oldregions.isNotEmpty()) {
                                             for (i in activity.Oldregions.indices) {
                                                 val regId = activity.Oldregions[i]!!.regionId
                                                 val isOldSelected = activity.Oldregions[i]!!.isSelected
@@ -1010,7 +1014,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 }
                                             }
                                         }
-                                        if (activity.Secondregions!!.size > 0) {
+                                        if (activity.Secondregions!!.isNotEmpty()) {
                                             for (i in activity.Secondregions.indices) {
                                                 val regId = activity.Secondregions[i]!!.regionId
                                                 val isOldSelected = activity.Secondregions[i]!!.isSelected
@@ -1050,14 +1054,14 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                         }
 
                                         // Initial population when Oldregions is empty
-                                        if (activity.Oldregions!!.size == 0) {
+                                        if (activity.Oldregions!!.isEmpty()) {
                                             for (i in response.body()!!.regions.indices) {
                                                 activity.Oldregions.add(i, response.body()!!.regions[i])
-                                                activity.regions!!.add(i, response.body()!!.regions[i])
+                                                activity.regions.add(i, response.body()!!.regions[i])
                                             }
                                             for (i in response.body()!!.regions.indices) {
                                                 if (i <= 2) {
-                                                    activity.Secondregions!!.add(i, response.body()!!.regions[i])
+                                                    activity.Secondregions.add(i, response.body()!!.regions[i])
                                                 }
                                             }
 
@@ -1072,7 +1076,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             }
 
                                             // Setup Compose vehicle lists (UI is Compose-based, not RecyclerView)
-                                             activity.setupVehicleComposeLists()
+                                              activity.setupVehicleComposeLists()
                                             activity.refreshVehicleLists()
                                         }
                                     }
@@ -1147,12 +1151,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                     }
 
                     override fun onFailure(call: Call<RegionFareModel?>, t: Throwable) {
-                        activity.shimmerLayout!!.stopShimmer()
+                        activity.shimmerLayout?.stopShimmer()
                         activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
-                        activity.shimmer_view_container_two!!.stopShimmer()
-                        activity.shimmerLayout!!.visibility = View.GONE
+                        activity.shimmer_view_container_two?.stopShimmer()
+                        activity.shimmerLayout?.visibility = View.GONE
                         activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
-                        activity.shimmer_view_dialogFindDriverConfirm!!.visibility = View.GONE
+                        activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                        activity.isRegionFareLoading = false
                         t.printStackTrace()
                         if (!activity.isDialodShow) {
                             activity.somethingWentWrongDialog()
@@ -1160,6 +1165,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                     }
                 })
             } catch (e: Exception) {
+                activity.isRegionFareLoading = false
                 Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
                 e.printStackTrace()
             }
@@ -1217,13 +1223,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             activity.regions!!.clear()
                             activity.Oldregions!!.clear()
                             activity.Secondregions!!.clear()
-                            activity.shimmerLayout!!.stopShimmer()
+                            activity.shimmerLayout?.stopShimmer()
                             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
-                            activity.shimmer_view_container_two!!.stopShimmer()
+                            activity.shimmer_view_container_two?.stopShimmer()
 
-                            activity.shimmerLayout!!.visibility = View.GONE
+                            activity.shimmerLayout?.visibility = View.GONE
                             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
-                            activity.shimmer_view_dialogFindDriverConfirm!!.visibility = View.GONE
+                            activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
                             Log.i("ResionFare", successResponses)

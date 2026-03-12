@@ -29,12 +29,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -44,6 +47,7 @@ import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsFamily
 import com.inride.client.presentation.theme.PoppinsText
 
 // ═══════════════════════════════════════════════════════════════
@@ -100,6 +104,7 @@ fun LookingForDriversTopBar(
     countdownSeconds: Int,
     initialTimer: Int,
     onCancelRequest: () -> Unit,
+    showTimer: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -115,30 +120,33 @@ fun LookingForDriversTopBar(
             fontWeight = FontWeight.Bold,
             color = InRideColors.Black
         )
-        Spacer(modifier = Modifier.width(8.dp))
 
-        // Countdown with determinate circular progress (decreases with timer)
-        Box(
-            modifier = Modifier.size(32.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            val progress = if (initialTimer > 0) {
-                countdownSeconds.toFloat() / initialTimer.toFloat()
-            } else {
-                1f
-            }
-            CircularProgressIndicator(
-                progress = progress.coerceIn(0f, 1f),
+        if (showTimer) {
+            Spacer(modifier = Modifier.width(8.dp))
+
+            // Countdown with determinate circular progress (decreases with timer)
+            Box(
                 modifier = Modifier.size(32.dp),
-                color = InRideColors.DarkBlue,
-                strokeWidth = 2.5.dp
-            )
-            PoppinsText(
-                text = "$countdownSeconds",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = InRideColors.Black
-            )
+                contentAlignment = Alignment.Center
+            ) {
+                val progress = if (initialTimer > 0) {
+                    countdownSeconds.toFloat() / initialTimer.toFloat()
+                } else {
+                    1f
+                }
+                CircularProgressIndicator(
+                    progress = progress.coerceIn(0f, 1f),
+                    modifier = Modifier.size(32.dp),
+                    color = InRideColors.DarkBlue,
+                    strokeWidth = 2.5.dp
+                )
+                PoppinsText(
+                    text = "$countdownSeconds",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = InRideColors.Black
+                )
+            }
         }
 
         Spacer(modifier = Modifier.weight(1f))
@@ -573,5 +581,52 @@ fun FareAdjustmentBottomSheet(
                 )
             }
         }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Accept button with depleting timer animation
+// ═══════════════════════════════════════════════════════════════
+
+
+@Composable
+fun AcceptButtonWithTimer(
+    text: String,
+    fraction: Float,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    height: Dp = 44.dp,
+    cornerRadius: Dp = 24.dp
+) {
+    val shape = RoundedCornerShape(cornerRadius)
+    val clampedFraction = fraction.coerceIn(0f, 1f)
+    val fillColor = InRideColors.DarkBlue
+    val trackColor = Color(0xFFB0B8C8) // lighter muted blue-grey for the depleted area
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(shape)
+            .background(trackColor)
+            .drawBehind {
+                // Draw the dark blue fill from the left, shrinking as time runs out
+                val fillWidth = size.width * clampedFraction
+                drawRect(
+                    color = fillColor,
+                    size = Size(fillWidth, size.height)
+                )
+            }
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        androidx.compose.material3.Text(
+            text = text,
+            fontFamily = PoppinsFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            color = Color.White,
+            textAlign = TextAlign.Center
+        )
     }
 }

@@ -1,12 +1,13 @@
 package com.inride.client.presentation.home.ui
 
+import android.content.Context
+import android.view.WindowManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,10 +56,7 @@ data class PromoCodeSheetState(
     val isSuccess: Boolean = false
 )
 
-/**
- * Compose ModalBottomSheet for entering promo/discount codes.
- * Replaces the old XML-based BottomSheetDialog (dialog_promo_code.xml).
- */
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PromoCodeBottomSheet(
@@ -82,10 +81,30 @@ fun PromoCodeBottomSheet(
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         dragHandle = null
     ) {
+        // Configure the popup window to use ADJUST_RESIZE so the sheet
+        // sticks directly above the keyboard without a gap.
+        // The ModalBottomSheet creates its own popup window which inherits
+        // the activity's adjustPan mode — that causes double-handling with
+        // imePadding(), producing a gap on some devices.
+        val view = LocalView.current
+        LaunchedEffect(Unit) {
+            try {
+                val rootView = view.rootView
+                (rootView.layoutParams as? WindowManager.LayoutParams)?.let { lp ->
+                    lp.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or
+                            WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED
+                    val wm = rootView.context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                    wm?.updateViewLayout(rootView, lp)
+                }
+            } catch (_: Exception) {
+                // Fallback: if we can't modify the popup window, the sheet
+                // still works — keyboard just may not stick perfectly.
+            }
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .imePadding()
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(top = 20.dp, bottom = 16.dp)

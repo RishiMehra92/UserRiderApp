@@ -379,7 +379,7 @@ private fun RecentRideRow(
 
                 // Drop address
                 PoppinsText(
-                    text = ride.dropAddress,
+                    text = ride.pickupAddress,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
                     maxLines = 1,
@@ -414,7 +414,7 @@ private fun RecentRideRow(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(InRideColors.DarkBlue)
+                        .background(InRideColors.GreyLight)
                         .clickable { onBookAgain() }
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     contentAlignment = Alignment.Center
@@ -423,7 +423,7 @@ private fun RecentRideRow(
                         text = stringResource(R.string.book_again),
                         fontWeight = FontWeight.Medium,
                         fontSize = 12.sp,
-                        color = Color.White
+                        color = InRideColors.DarkBlue
                     )
                 }
             }
@@ -504,7 +504,7 @@ private fun ScheduleRideRow(
                 AsyncImage(
                     model = ride.scheduledIconUrl,
                     contentDescription = "Vehicle",
-                    modifier = Modifier.size(30.dp),
+                    modifier = Modifier.size(40.dp),
                     contentScale = ContentScale.Fit,
                     placeholder = painterResource(id = R.drawable.ic_driver),
                     error = painterResource(
