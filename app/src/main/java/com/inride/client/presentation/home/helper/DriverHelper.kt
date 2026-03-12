@@ -135,12 +135,12 @@ class DriverHelper(private val activity: HomeActivityNew) {
         val destinationName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)
         Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
         if (isFrom.equals("HOMEADAPTER", ignoreCase = true)) {
-            activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = Preferences.get(
-                activity,
-                Preferences.KEY_DESTINATION_NAME_DISPLAY
-            )
+            val displayName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME_DISPLAY)
+            activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = displayName
+            activity.destinationSearchText = displayName ?: ""
         } else {
             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = destinationName
+            activity.destinationSearchText = destinationName ?: ""
         }
 
         if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE) {

@@ -8,7 +8,7 @@
     android:layoutDirection="locale"
     app:layout_constraintTop_toBottomOf="@+id/relInternet"
     android:layout_alignParentBottom="true"
-    android:visibility="visible">
+    android:visibility="gone">
     <RelativeLayout
         android:id="@+id/clickOFBackgroundMap"
         android:layout_width="match_parent"
@@ -41,30 +41,33 @@
                     android:visibility="visible">
 
 
+                    <!-- Compose destination search bar -->
+                    <androidx.compose.ui.platform.ComposeView
+                        android:id="@+id/composeDestSearchBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="visible" />
+
+                    <!-- Old XML search bar — hidden, IDs kept for backward compat -->
                     <LinearLayout
                         android:id="@+id/relativeLayoutDestSearchBarNew"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:visibility="visible">
+                        android:visibility="gone">
 
                         <RelativeLayout
                             android:id="@+id/imgDestinationBack"
                             android:layout_width="@dimen/_40sdp"
                             android:layout_height="@dimen/_40sdp"
                             android:clickable="true"
-                            android:background="@drawable/destination_left_bg"
-                            >
-
+                            android:background="@drawable/destination_left_bg">
                             <ImageView
                                 android:layout_width="20dp"
                                 android:layout_height="14dp"
                                 android:layout_centerInParent="true"
-                                android:src="@drawable/ic_back_black_new">
-
-                            </ImageView>
+                                android:src="@drawable/ic_back_black_new" />
                         </RelativeLayout>
-
 
                         <RelativeLayout
                             android:id="@+id/imgDestinationRight"
@@ -72,66 +75,20 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:clickable="true"
-                            android:background="@drawable/destination_right_bg"
-                            >
+                            android:background="@drawable/destination_right_bg">
 
-                            <RelativeLayout
+                            <TextView
+                                android:id="@+id/textViewDestSearchNew"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_toStartOf="@+id/imgDestinationRight_new"
-                                android:background="@drawable/background_grey_white_find_driver"
-                                >
-
-                                <ImageView
-                                    android:id="@+id/imgSearchFindDriver"
-                                    android:layout_width="@dimen/_14sdp"
-                                    android:layout_height="@dimen/_14sdp"
-                                    android:layout_centerVertical="true"
-                                    android:layout_marginStart="@dimen/_10sdp"
-                                    android:background="@drawable/ic_search_find_driver">
-
-                                </ImageView>
-
-
-                                <TextView
-                                    android:id="@+id/textViewDestSearchNew"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:layout_toEndOf="@+id/imgSearchFindDriver"
-                                    android:layout_weight="1"
-                                    android:fontFamily="@font/poppins_medium"
-                                    android:gravity="center|center_vertical"
-                                    android:hint="@string/text_where_to_go"
-                                    android:layoutDirection="locale"
-                                    android:paddingStart="@dimen/_7sdp"
-                                    android:paddingEnd="@dimen/_7sdp"
-                                    android:singleLine="true"
-                                    android:textColor="@color/black"
-                                    android:textColorHint="@color/greyText"
-                                    android:textSize="@dimen/_13sdp" />
-
-                            </RelativeLayout>
+                                android:layout_height="match_parent"
+                                android:visibility="gone" />
 
                             <RelativeLayout
                                 android:id="@+id/imgDestinationRight_new"
-                                android:layout_alignParentEnd="true"
-                                android:layout_width="@dimen/_40sdp"
-                                android:layout_height="@dimen/_40sdp"
-                                android:background="@drawable/destination_right_bg"
-                                >
-
-                                <ImageView
-
-                                    android:layout_width="@dimen/_17sdp"
-                                    android:layout_height="@dimen/_15sdp"
-                                    android:layout_centerInParent="true"
-                                    android:src="@drawable/ic_pencil_black">
-
-                                </ImageView>
-                            </RelativeLayout>
-
+                                android:layout_width="0dp"
+                                android:layout_height="0dp"
+                                android:visibility="gone" />
                         </RelativeLayout>
-
                     </LinearLayout>
                     <RelativeLayout
                         android:id="@+id/relativeLayoutInitialSearchBarNew"
@@ -629,6 +586,7 @@
 
 
                     <RelativeLayout
+                        android:id="@+id/rlVehicleListContainer"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_bottom_sheet_rounded"
@@ -643,15 +601,25 @@
                             android:layout_centerHorizontal="true"
                             android:background="@drawable/bg_bottom_sheet_handle" />
 
+                        <!-- Compose ride options row (Hourly Rides + Schedule) -->
+                        <androidx.compose.ui.platform.ComposeView
+                            android:id="@+id/composeRideOptions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_below="@+id/vvConfrimLine"
+                            android:layout_marginTop="@dimen/_5sdp"
+                            android:visibility="visible" />
+
+                        <!-- Old XML ride details — hidden -->
                         <LinearLayout
                             android:id="@+id/llRideDetails"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/_5sdp"
-                            android:visibility="visible"
+                            android:visibility="gone"
                             android:layout_marginStart="@dimen/_14sdp"
                             android:layout_marginEnd="@dimen/_14sdp"
-                            android:layout_below="@+id/vvConfrimLine"
+                            android:layout_below="@+id/composeRideOptions"
                             android:orientation="horizontal">
 
 
@@ -823,7 +791,7 @@
                             android:id="@+id/composeVehicleList"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_below="@+id/llRideDetails"
+                            android:layout_below="@+id/composeRideOptions"
                             android:layout_marginTop="@dimen/_5sdp"
                             android:background="@drawable/rounded_dialog_for_confirm_request"
                             android:visibility="gone" />
@@ -831,7 +799,7 @@
                             android:id="@+id/composeVehicleListSecond"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_below="@+id/llRideDetails"
+                            android:layout_below="@+id/composeRideOptions"
                             android:layout_marginTop="@dimen/_5sdp"
                             android:background="@drawable/rounded_dialog_for_confirm_request"
                             android:visibility="gone" />
@@ -840,7 +808,7 @@
                             android:id="@+id/shimmer_view_container_car_list"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_below="@+id/llRideDetails"
+                            android:layout_below="@+id/composeRideOptions"
                             android:layout_gravity="center"
                             android:background="@color/white"
                             android:layout_marginTop="@dimen/_5sdp"

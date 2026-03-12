@@ -337,7 +337,7 @@ class VehiclesSecondRegionAdapter(
                 if (region.getPromo_applied() != 0) {
                     val promofare = Math.round(region.getAfter_promo_fare()).toInt()
                     holder.tvVehicleFareStrike.setVisibility(View.VISIBLE)
-                    holder.txt_fareAdjustable.setVisibility(View.GONE)
+                    holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
 
                     if (currency.equals("SAR", ignoreCase = true)) {
                         val drawable = AppCompatResources.getDrawable(
@@ -511,11 +511,7 @@ class VehiclesSecondRegionAdapter(
                     holder.relative_Shedow.setVisibility(View.GONE)
                     // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
                     if (region.isSelected()) {
-                        if (region.getPromo_applied() != 0) {
-                            holder.txt_fareAdjustable.setVisibility(View.GONE)
-                        } else {
-                            holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
-                        }
+                        holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
 
                         holder.relative.setBackground(
                             mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected)
@@ -594,7 +590,8 @@ class VehiclesSecondRegionAdapter(
                 } else {
                     if (MyApplication.getInstance().isOnline()) {
                         if (region.isSelected()) {
-                            // estimateDialog.show(mContext, regions.get(position));
+                            val bottomSheet = MyBottomSheetDialog.newInstance(region, false)
+                            bottomSheet.show(fragmentManager, "BottomSheet")
                         } else {
                             for (i in regions!!.indices) {
                                 regions!!.get(i).setSelected(false)
@@ -650,7 +647,8 @@ class VehiclesSecondRegionAdapter(
                 } else {
                     if (MyApplication.getInstance().isOnline()) {
                         if (region.isSelected()) {
-                            // estimateDialog.show(mContext, regions.get(position));
+                            val bottomSheet = MyBottomSheetDialog.newInstance(region, true)
+                            bottomSheet.show(fragmentManager, "BottomSheet")
                         } else {
                             for (i in regions!!.indices) {
                                 regions!!.get(i).setSelected(false)

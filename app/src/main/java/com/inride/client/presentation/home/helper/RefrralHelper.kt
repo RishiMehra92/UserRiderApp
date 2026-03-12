@@ -8,6 +8,7 @@ import android.os.Handler
 import android.util.Log
 import android.view.View
 import android.view.Window
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.widget.TextView
 import android.widget.Toast
 import com.google.gson.GsonBuilder
@@ -98,15 +99,17 @@ class RefrralHelper(private val activity: HomeActivityNew) {
                 }.type
             )
             activity.appliedPromo = promoSetting.promo_id
-            activity.showFireAnimation()
+            // Collapse sheet to 2-item view first, then play firework
+            activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_HALF_EXPANDED
             activity.callApiGetRegionFare()
             Log.e("PromoBanner", "Applied promo: ${activity.appliedPromo}")
             Handler().postDelayed({
                 activity.hidePromoBanner()
                 activity.binding!!.includeFindDriver.tvEnterCode!!.text =
                     activity.mContext.getString(R.string.coupon_applied_new)
-                activity.setupGoogleMap(200)
                 activity.setupCurrentLocationButton()
+                // Play firework after sheet has settled to half-expanded
+                activity.showFireAnimation()
             }, 500)
         }
     }
@@ -202,12 +205,14 @@ class RefrralHelper(private val activity: HomeActivityNew) {
                                     successMessage = message
                                 )
 
-                                activity.showFireAnimation()
+                                // Collapse sheet to 2-item view, then play firework
+                                activity.behaviorConfirm?.state = BottomSheetBehavior.STATE_HALF_EXPANDED
                                 activity.apiHelper.callApiGetRegionFare()
 
-                                // Auto-dismiss after short delay
+                                // Auto-dismiss promo sheet, then play firework after settling
                                 Handler().postDelayed({
                                     dismissPromoCode()
+                                    activity.showFireAnimation()
                                 }, 800)
                             }
                             103 -> {

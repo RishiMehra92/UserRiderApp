@@ -141,8 +141,7 @@ private fun StandardRegionContent(
     onInfoClick: () -> Unit,
     onFareAdjustClick: () -> Unit
 ) {
-    println("sdfhjshfj ${region.images.historyIcon}");
-    val context = LocalContext.current
+     val context = LocalContext.current
     val textAlpha = if (isBusy) 0.5f else 1f
     val textColor = if (isBusy) Color(0xFFAAAAAA) else InRideColors.Black
 
@@ -244,19 +243,18 @@ private fun StandardRegionContent(
                 val promoFare = (region.after_promo_fare ?: 0.0).roundToInt()
 
                 PoppinsText(
-                    text = formatFare(currency, fareRounded),
-                    fontSize = 12.sp,
-                    color = Color(0xFFAAAAAA),
-                    textDecoration = TextDecoration.LineThrough
-                )
-
-                PoppinsText(
                     text = formatFare(currency, promoFare),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                     color = textColor
                 )
 
+                PoppinsText(
+                    text = formatFare(currency, fareRounded),
+                    fontSize = 12.sp,
+                    color = Color(0xFFAAAAAA),
+                    textDecoration = TextDecoration.LineThrough
+                )
             } else {
 
                 PoppinsText(
@@ -265,26 +263,40 @@ private fun StandardRegionContent(
                     fontSize = 14.sp,
                     color = textColor
                 )
+            }
 
-                if (isSelected) {
-                    Spacer(modifier = Modifier.height(4.dp))
+            // "Offer Your Fare" button — hidden when promo applied,
+            // active (blue) when selected, faded/greyed when unselected
+            if (region.promo_applied == 0) {
+                Spacer(modifier = Modifier.height(4.dp))
 
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
-                                if (isBusy) Color(0xFFE0E0E0) else InRideColors.DarkBlue
-                            )
-                            .clickable { if (!isBusy) onFareAdjustClick() }
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                        PoppinsText(
-                            text = stringResource(R.string.offer_your_fare),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = if (isBusy) InRideColors.GreyText else Color.White
+                val isActive = isSelected && !isBusy
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            when {
+                                isBusy -> Color(0xFFE0E0E0)
+                                isActive -> InRideColors.DarkBlue
+                                else -> Color(0xFFB0B0B0) // faded grey for unselected
+                            }
                         )
-                    }
+                        .then(
+                            if (isActive) Modifier.clickable { onFareAdjustClick() }
+                            else Modifier
+                        )
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                    PoppinsText(
+                        text = stringResource(R.string.offer_your_fare),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = when {
+                            isBusy -> InRideColors.GreyText
+                            isActive -> Color.White
+                            else -> Color.White.copy(alpha = 0.7f)
+                        }
+                    )
                 }
             }
         }

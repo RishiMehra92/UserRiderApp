@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Handler
 import android.util.Log
 import android.view.View
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -887,8 +888,16 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
                                     activity.mCurrency = response.body()!!.currency
-                                    activity.recyclerViewVehicle!!.visibility = View.GONE
-                                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                                    // Show correct vehicle list based on current sheet state
+                                    val currentState = activity.behaviorConfirm?.state
+                                    if (currentState == BottomSheetBehavior.STATE_HALF_EXPANDED ||
+                                        currentState == BottomSheetBehavior.STATE_EXPANDED) {
+                                        activity.recyclerViewVehicle!!.visibility = View.VISIBLE
+                                        activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+                                    } else {
+                                        activity.recyclerViewVehicle!!.visibility = View.GONE
+                                        activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                                    }
                                     activity.binding!!.includeFindDriver.rrPaymentView!!.visibility = View.VISIBLE
 
                                     // Cashback handling
@@ -1217,8 +1226,16 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
                                     activity.mCurrency = response.body()!!.currency
-                                    activity.recyclerViewVehicle!!.visibility = View.GONE
-                                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                                    // Show correct vehicle list based on current sheet state
+                                    val currentState2 = activity.behaviorConfirm?.state
+                                    if (currentState2 == BottomSheetBehavior.STATE_HALF_EXPANDED ||
+                                        currentState2 == BottomSheetBehavior.STATE_EXPANDED) {
+                                        activity.recyclerViewVehicle!!.visibility = View.VISIBLE
+                                        activity.recyclerViewVehicleSecond!!.visibility = View.GONE
+                                    } else {
+                                        activity.recyclerViewVehicle!!.visibility = View.GONE
+                                        activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                                    }
                                     activity.binding!!.includeFindDriver.rrPaymentView!!.visibility = View.VISIBLE
                                 }
                             } catch (e: Exception) {

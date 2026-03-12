@@ -149,6 +149,8 @@ import com.inride.client.presentation.home.ui.HomeInitialCallbacks
 import com.inride.client.presentation.home.ui.HomeTabListContent
 import com.inride.client.presentation.home.ui.InAppPopupBanner
 import com.inride.client.presentation.home.ui.InAppPopupUiState
+import com.inride.client.presentation.home.ui.DestinationSearchBar
+import com.inride.client.presentation.home.ui.ActionRow
 import com.inride.client.presentation.home.ui.PromoBanner
 import com.inride.client.presentation.home.ui.PromoBannerUiState
 import com.inride.client.presentation.home.ui.PromoCodeBottomSheet
@@ -160,13 +162,13 @@ import com.inride.client.presentation.home.ui.PaymentUiState
 import com.inride.client.presentation.home.ui.InAppStoryViewer
 import com.inride.client.presentation.home.ui.StoryItem
 import com.inride.client.presentation.home.ui.SearchResultItem
+import com.inride.client.presentation.home.ui.RegionDetailBottomSheet
 import android.view.Gravity
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.inride.client.presentation.theme.InRideTheme
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import android.view.ViewGroup
-import com.inride.client.common.MyBottomSheetDialog
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -314,6 +316,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var whereToState by mutableStateOf(WhereToUiState())
     private var whereToVersion by mutableStateOf(0)
 
+    // ─── Compose Destination Search Bar ─────────────────────
+    private var composeDestSearchBar: ComposeView? = null
+    var destinationSearchText by mutableStateOf("")
+
+    // ─── Compose Ride Options Row ────────────────────────────
+    private var composeRideOptions: ComposeView? = null
+
     // ─── Compose Promo Banner State ─────────────────────────
     private var composePromoBanner: ComposeView? = null
     var promoBannerState by mutableStateOf(PromoBannerUiState())
@@ -325,6 +334,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     // ─── Compose Promo Code Sheet State ─────────────────────
     var promoCodeSheetState by mutableStateOf(PromoCodeSheetState())
+
+    // ─── Compose Region Detail Bottom Sheet State ──────────
+    var regionDetailSheetRegion by mutableStateOf<Region?>(null)
+    var regionDetailSheetIsHourly by mutableStateOf(false)
 
     // ─── Cancel Ride Helper (self-contained state + overlay) ──
     val cancelRideHelper by lazy { CancelRideHelper(this) }
@@ -627,6 +640,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         )
 
         //****** Find a driver ********//
+        composeDestSearchBar = binding!!.includeFindDriver.composeDestSearchBar
+        setupDestSearchBarCompose()
+        composeRideOptions = binding!!.includeFindDriver.composeRideOptions
+        setupRideOptionsCompose()
         composePromoBanner = binding!!.includeFindDriver.composePromoBanner
         setupPromoBannerCompose()
         composeVehicleList = binding!!.includeFindDriver.composeVehicleList
@@ -653,9 +670,20 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
         behaviorConfirm!!.maxHeight = screenHeight
         // Enable 3-state bottom sheet: collapsed → half-expanded → expanded
+        // Calculate peekHeight dynamically based on payment bar + content needed.
+        // Payment bar overlaps the bottom of the vehicle sheet, so we must add its
+        // height to the content we want visible above it.
         behaviorConfirm!!.isFitToContents = false
-        behaviorConfirm!!.halfExpandedRatio = 0.62f  // ~62% of screen — big enough gap from peekHeight for reliable 3-step snap
+        val dp = resources.displayMetrics.density
+        val paymentPeek = behaviorConfirmButton!!.peekHeight // from XML _170sdp
+        // Content above payment bar: containerPad(16) + handle(4) + gap(5) + actionRow(44) + 1 item(80) + buffer(12) = 161dp
+        val oneItemPx = (161 * dp).toInt()
+        val twoItemPx = (241 * dp).toInt() // oneItem + 80dp for 2nd item
+        behaviorConfirm!!.peekHeight = paymentPeek + oneItemPx
+        behaviorConfirm!!.halfExpandedRatio = ((paymentPeek + twoItemPx).toFloat() / screenHeight).coerceIn(0.25f, 0.75f)
         behaviorConfirmButton!!.maxHeight = 300 * 3
+        // Set initial container style (no promo at startup)
+        updateVehicleListContainerStyle(false)
 
         // Initialize shimmer variables
         shimmerLayout = binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container)
@@ -1551,16 +1579,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 binding!!.includeHomeInitial.imageViewSearchInital.setImageResource(R.drawable.ic_destination_front)
 
                 // Hide bottom search list when focus change
-                Handler().postDelayed({
-                    binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
-                    //editTextSearchDestInitial.clearFocus();
-                    binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
-                }, 500)
+                if (b) {
+                    // Only clear destination text when user GAINS focus on source field
+                    // (i.e., user tapped source to edit it). Don't clear on focus loss
+                    // which happens during sheet expand when dest gets requestFocus().
+                    Handler().postDelayed({
+                        binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
+                        binding!!.includeHomeInitial.llSearchView.visibility = View.GONE
+                    }, 500)
 
-                //llSearchView.setVisibility(View.GONE);
-                if (binding!!.includeHomeInitial.editTextSearchInitial.text.toString() == "") {
-                    binding!!.includeHomeInitial.editTextSearchInitial.setText("")
-                } else {
+                    // Clear "Current Location" placeholder only when user taps to type a new source
                     if (binding!!.includeHomeInitial.editTextSearchInitial.text
                             .toString() == getString(R.string.current_location)
                     ) {
@@ -1576,8 +1604,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         binding!!.includeHomeInitial.llWhereTo.setOnClickListener(View.OnClickListener { v: View? ->
             manageState = ApiResponseFlags.OPEN_WHERE_TO
-            // openWhereToBotoomSheet();
-            behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
+            openWhereToBotoomSheet(focusDestination = true)
         })
 
         binding!!.includeHomeInitial.imgCollepseSheet.setOnClickListener {
@@ -1967,16 +1994,23 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
             },
             onSwapClick = {
-                val src = whereToState.sourceText
-                val dst = whereToState.destinationText
-                whereToState = whereToState.copy(sourceText = dst, destinationText = src)
-                // Also swap in preferences
+                // Read current values from BOTH Compose state and Preferences
+                // Use Preferences as source of truth for names (they're always synced on selection)
+                val srcName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
+                val dstName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
                 val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT)
                 val srcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG)
-                val srcName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME)
                 val dstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
                 val dstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
-                val dstName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME)
+
+                // Swap in Compose state
+                whereToState = whereToState.copy(sourceText = dstName, destinationText = srcName)
+
+                // Swap in XML EditTexts
+                binding?.includeHomeInitial?.editTextSearchInitial?.setText(dstName)
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(srcName)
+
+                // Swap in Preferences
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, dstLat)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, dstLng)
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, dstName)
@@ -2754,6 +2788,41 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         mapHelper.onMapReady(p0)
     }
 
+    fun setupDestSearchBarCompose() {
+        composeDestSearchBar?.setContent {
+            InRideTheme {
+                DestinationSearchBar(
+                    destinationText = destinationSearchText,
+                    onBackClick = {
+                        // Same logic as imgDestinationBack click
+                        binding!!.includeFindDriver.imgDestinationBack.performClick()
+                    },
+                    onEditClick = {
+                        // Same logic as imgDestinationRight click
+                        binding!!.includeFindDriver.imgDestinationRight.performClick()
+                    }
+                )
+            }
+        }
+    }
+
+    fun setupRideOptionsCompose() {
+        composeRideOptions?.setContent {
+            InRideTheme {
+                ActionRow(
+                    isScheduleOn = isScheduleON,
+                    scheduleDateTime = scheduleDateTime ?: "",
+                    onHourlyRidesClick = {
+                        binding!!.includeFindDriver.llHourlyRide.performClick()
+                    },
+                    onScheduleClick = {
+                        binding!!.includeFindDriver.llFinddriverScheduleride.performClick()
+                    }
+                )
+            }
+        }
+    }
+
     fun setupPromoBannerCompose() {
         composePromoBanner?.setContent {
             InRideTheme {
@@ -2768,6 +2837,35 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 }
             }
         }
+    }
+
+    /**
+     * Updates the vehicle list container: corner radius + handle bar padding
+     * depending on promo visibility.
+     */
+    private fun updateVehicleListContainerStyle(isPromoVisible: Boolean) {
+        try {
+            val container = binding!!.includeFindDriver.rlVehicleListContainer
+            val density = resources.displayMetrics.density
+            // More rounded corners when promo is applied (28dp), normal 20dp otherwise
+            if (isPromoVisible) {
+                container.setBackgroundResource(R.drawable.bg_bottom_sheet_rounded_promo)
+                container.setPadding(
+                    container.paddingLeft,
+                    (8 * density).toInt(),   // 8dp when promo visible (overlap hides extra space)
+                    container.paddingRight,
+                    container.paddingBottom
+                )
+            } else {
+                container.setBackgroundResource(R.drawable.bg_bottom_sheet_rounded)
+                container.setPadding(
+                    container.paddingLeft,
+                    (16 * density).toInt(),  // 16dp when no promo — handle bar needs breathing room
+                    container.paddingRight,
+                    container.paddingBottom
+                )
+            }
+        } catch (_: Exception) {}
     }
 
     fun showPromoBanner(state: PromoBannerUiState) {
@@ -2789,18 +2887,24 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 )
             }
         } else {
-            binding!!.includeFindDriver.llConfirmScreen.setBackgroundColor(
-                android.graphics.Color.WHITE
+            binding!!.includeFindDriver.llConfirmScreen.setBackgroundResource(
+                R.drawable.bg_bottom_sheet_rounded
             )
         }
+        // Update corners and handle padding for promo state
+        updateVehicleListContainerStyle(state.isVisible)
     }
 
     fun hidePromoBanner() {
         promoBannerState = promoBannerState.copy(isVisible = false)
         composePromoBanner?.visibility = View.GONE
-        binding!!.includeFindDriver.llConfirmScreen.setBackgroundColor(
-            android.graphics.Color.WHITE
+        // Use the same rounded white drawable so the corner areas behind rlVehicleListContainer
+        // are white instead of transparent (which would show the map through the gaps)
+        binding!!.includeFindDriver.llConfirmScreen.setBackgroundResource(
+            R.drawable.bg_bottom_sheet_rounded
         )
+        // Update corners and handle padding for no-promo state
+        updateVehicleListContainerStyle(false)
     }
 
     fun setupVehicleComposeLists() {
@@ -2825,6 +2929,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = false),
                     modifier = Modifier
                 )
+
+                // Region detail bottom sheet (Compose)
+                val detailRegion = regionDetailSheetRegion
+                if (detailRegion != null) {
+                    RegionDetailBottomSheet(
+                        region = detailRegion,
+                        isHourly = regionDetailSheetIsHourly,
+                        onDismiss = { regionDetailSheetRegion = null }
+                    )
+                }
             }
         }
         composeVehicleListSecond?.setContent {

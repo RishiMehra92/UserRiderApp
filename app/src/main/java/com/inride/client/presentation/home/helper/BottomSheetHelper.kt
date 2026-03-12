@@ -13,6 +13,7 @@ import android.transition.TransitionManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
 import com.inride.client.R
+import com.inride.client.common.Preferences
 import com.inride.client.common.TopSheetBehavior
 import com.inride.client.common.TopSheetBehavior.TopSheetCallback
 import com.inride.client.common.Utils
@@ -24,6 +25,12 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
         activity.behaviorConfirm!!.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 when (newState) {
+                    BottomSheetBehavior.STATE_DRAGGING, BottomSheetBehavior.STATE_SETTLING -> {
+                        // During drag/settle, ensure BOTH lists are visible for crossfade
+                        activity.recyclerViewVehicle!!.visibility = View.VISIBLE
+                        activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
+                        return
+                    }
                     BottomSheetBehavior.STATE_COLLAPSED -> {
                         // Collapsed: show collapsed list (3 items) + payment visible
                         activity.behaviorConfirmButton!!.isHideable = false
@@ -35,7 +42,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicle!!.visibility = View.GONE
                         activity.recyclerViewVehicle!!.alpha = 0f
                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
-                        activity.recyclerViewVehicleSecond!!.animate().alpha(1f).start()
+                        activity.recyclerViewVehicleSecond!!.alpha = 1f
                         activity.isupDonw = false
                     }
                     BottomSheetBehavior.STATE_HALF_EXPANDED -> {
@@ -49,7 +56,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicleSecond!!.visibility = View.GONE
                         activity.recyclerViewVehicleSecond!!.alpha = 0f
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
-                        activity.recyclerViewVehicle!!.animate().alpha(1f).start()
+                        activity.recyclerViewVehicle!!.alpha = 1f
                         activity.isupDonw = true
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
@@ -62,7 +69,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicleSecond!!.visibility = View.GONE
                         activity.recyclerViewVehicleSecond!!.alpha = 0f
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
-                        activity.recyclerViewVehicle!!.animate().alpha(1f).start()
+                        activity.recyclerViewVehicle!!.alpha = 1f
                     }
                 }
                 // Promo banner stays visible in all states
@@ -81,30 +88,17 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.binding!!.includeFindDriver.composePromoBanner.alpha = 1f
                 }
 
-                // halfExpandedRatio = 0.55, so:
-                // slideOffset 0.0 → collapsed, ~0.55 → half, 1.0 → expanded
                 // Crossfade: collapsed list → full list between 0.0 → 0.3
+                // IMPORTANT: Only change alpha during slide — visibility changes trigger relayout
+                // which fights with the BottomSheetBehavior and causes the sheet to get stuck.
+                // Actual visibility toggling is done in onStateChanged.
                 val listSwapProgress = (slideOffset / 0.3f).coerceIn(0f, 1f)
                 activity.recyclerViewVehicleSecond!!.alpha = 1f - listSwapProgress
                 activity.recyclerViewVehicle!!.alpha = listSwapProgress
 
-                if (listSwapProgress >= 1f) {
-                    activity.recyclerViewVehicleSecond!!.visibility = View.GONE
-                    activity.recyclerViewVehicle!!.visibility = View.VISIBLE
-                } else if (listSwapProgress <= 0f) {
-                    activity.recyclerViewVehicle!!.visibility = View.GONE
-                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
-                } else {
-                    activity.recyclerViewVehicle!!.visibility = View.VISIBLE
-                    activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
-                }
-
                 // Payment section: fade out approaching expanded (0.7→1.0)
                 // DO NOT call setState here — it fights with 3-state snapping.
-                // Only use alpha for smooth visual transition during slide.
-                // Actual hide/show is handled in onStateChanged.
                 val paymentAlpha = ((1f - slideOffset) / 0.3f).coerceIn(0f, 1f)
-                // paymentAlpha: 1.0 at offset ≤ 0.7, fades to 0.0 at offset = 1.0
                 try {
                     activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha =
                         if (slideOffset > 0.7f) paymentAlpha else 1f
@@ -157,64 +151,62 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.showInAppBannerIfNeeded()
 
                     activity.fromDriver = false
-                    TransitionManager.beginDelayedTransition(activity.binding!!.includeHomeInitial.llWhereTo, AutoTransition())
-                    activity.binding!!.includeHomeInitial.llWhereTo.animate().alpha(1.0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.0f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.0f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.0f).start()
                     Utils.hideKeyboard(activity)
+
+                    // Final state: Where To visible, Set Destination hidden
+                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f
                     activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.VISIBLE
+
+                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = 0f
+                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = 0f
+                    activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = 0f
+                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = 0f
                     activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
                     activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+
+                    // Save source text before clearFocus to prevent focus-change listener from clearing it
+                    val sourceText = activity.binding!!.includeHomeInitial.editTextSearchInitial.text.toString()
                     activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
+                    activity.binding!!.includeHomeInitial.editTextSearchInitial.clearFocus()
                     activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
+                    // Restore source text that may have been cleared by focus-change listener
+                    if (sourceText.isNotEmpty()) {
+                        activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(sourceText)
+                    }
                     if (activity.isScheduleON) {
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.text = activity.scheduleDateTime
                     } else {
                         activity.binding!!.includeHomeInitial.textScheduleTimeDate.text =
                             activity.getString(R.string.assigning_state_edit_text_hint)
                     }
-                    TransitionManager.beginDelayedTransition(
-                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms,
-                        AutoTransition()
-                    )
-                    TransitionManager.beginDelayedTransition(
-                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms,
-                        AutoTransition()
-                    )
+                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                        activity.getDrawable(R.drawable.rounded_dialog)
                 } else if (newState == BottomSheetBehavior.STATE_EXPANDED) {
                     Log.e("BottomSheetBehavior", "STATE_EXPANDED")
                     activity.updateWhereToSlideOffset(1f)
                     activity.hideInAppBanner()
 
-                    TransitionManager.beginDelayedTransition(activity.binding!!.includeHomeInitial.llWhereTo, AutoTransition())
-                    TransitionManager.beginDelayedTransition(
-                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms,
-                        AutoTransition()
-                    )
-                    TransitionManager.beginDelayedTransition(
-                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms,
-                        AutoTransition()
-                    )
-
-                    activity.binding!!.includeHomeInitial.llWhereTo.animate().alpha(0.0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(1.0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(1.0f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(1.0f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(1.0f).start()
-
+                    // Final state: Where To hidden, Set Destination visible
+                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0f
                     activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
                     activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+
+                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = 1f
+                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = 1f
+                    activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = 1f
+                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = 1f
                     activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
 
-                    // Delay keyboard until Set Destination slide-down animation completes
+                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                        activity.getDrawable(R.drawable.plan_rounded_dialog)
+
+                    // Delay keyboard until fade-in completes
                     Handler().postDelayed({
                         activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
                         Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
-                    }, 400)
+                    }, 300)
                 }
             }
 
@@ -228,69 +220,43 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.hideInAppBanner()
                 }
 
-                if (slideOffset > 0.8) {
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.plan_rounded_dialog)
-                } else if (slideOffset > 0.7) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0f
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.plan_rounded_dialog)
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(1f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(1f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(1f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(1f).start()
-                } else if (slideOffset > 0.6) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
-                    activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+                // ── Smooth crossfade: Where To fades OUT, Set Destination fades IN ──
+                // Pure alpha transition — no translationY needed.
+                // Views slide up naturally with the sheet while fading, creating a smooth reveal.
+
+                // Where To: fully visible at 0, fully transparent by 0.4
+                val whereToAlpha = (1f - (slideOffset / 0.4f)).coerceIn(0f, 1f)
+                activity.binding!!.includeHomeInitial.llWhereTo.alpha = whereToAlpha
+
+                // Set Destination: starts fading in at 0.3, fully visible by 0.7
+                val destAlpha = ((slideOffset - 0.3f) / 0.4f).coerceIn(0f, 1f)
+                activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = destAlpha
+                activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = destAlpha
+                activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = destAlpha
+                activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = destAlpha
+
+                // Make destination views visible early so alpha transition works
+                if (slideOffset > 0.05f) {
                     activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.VISIBLE
-                    try {
-                        val imm = activity.getSystemService(AppCompatActivity.INPUT_METHOD_SERVICE) as InputMethodManager
-                        imm.hideSoftInputFromWindow(
-                            activity.binding!!.includeHomeInitial.imgCollepseSheet.windowToken,
-                            InputMethodManager.RESULT_UNCHANGED_SHOWN
-                        )
-                    } catch (e: Exception) {
-                    }
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0.3f
+                }
+
+                // Background shape transition at midpoint
+                if (slideOffset > 0.5f) {
+                    activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
+                    activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                        activity.getDrawable(R.drawable.plan_rounded_dialog)
+                } else {
+                    activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.VISIBLE
+                    activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
                         activity.getDrawable(R.drawable.rounded_dialog)
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.5f).start()
-                } else if (slideOffset > 0.5) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0.5f
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.5f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.5f).start()
-                } else if (slideOffset > 0.4) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0.7f
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.4f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.4f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.4f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.4f).start()
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.rounded_dialog)
-                } else if (slideOffset > 0.2) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0.2f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0.2f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0.2f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0.2f).start()
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.rounded_dialog)
-                } else if (slideOffset.toDouble() == 0.0) {
-                    activity.binding!!.includeHomeInitial.llWhereTo.animate().alpha(1f)
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.rounded_dialog)
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.animate().alpha(0f).start()
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.animate().alpha(0f).start()
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.animate().alpha(0f).start()
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.animate().alpha(0f).start()
+                }
+
+                if (slideOffset <= 0f) {
                     activity.fromDriver = false
                 }
             }
@@ -424,6 +390,34 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             activity.isBottomSheetSlide = true
             HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
+
+            // Always ensure source address is populated when opening the sheet
+            val sourceField = activity.binding!!.includeHomeInitial.editTextSearchInitial
+            val currentSourceText = sourceField.text?.toString().orEmpty()
+            val sourceTextToSet: String
+            if (currentSourceText.isEmpty()) {
+                val savedSource = Preferences.get(activity, Preferences.KEY_SOURCE_NAME)
+                if (!savedSource.isNullOrEmpty()) {
+                    sourceTextToSet = savedSource
+                } else {
+                    sourceTextToSet = activity.getString(R.string.current_location)
+                }
+                sourceField.setText(sourceTextToSet)
+            } else {
+                sourceTextToSet = currentSourceText
+            }
+
+            // Sync Compose state with source text so swap button works correctly
+            activity.whereToState = activity.whereToState.copy(
+                sourceText = sourceTextToSet,
+                destinationText = ""
+            )
+
+            // Save current source lat/lng to preferences if using current location
+            if (sourceTextToSet == activity.getString(R.string.current_location) || currentSourceText.isEmpty()) {
+                Preferences.save(activity, Preferences.KEY_SOURCE_LAT, activity.currentLatitude.toString())
+                Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
+            }
 
             Handler().post {
                 Log.e("AmanRajhans", "llWhereTo")

@@ -3,7 +3,6 @@ package com.inride.client.presentation.home.helper
 import android.view.View
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.inride.client.Models.regionfare.Region
-import com.inride.client.common.MyBottomSheetDialog
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.home.ui.VehicleRegionHelper
 import com.inride.client.presentation.home.ui.VehicleRegionListCallbacks
@@ -14,8 +13,9 @@ class VehicleSelectionHelper(private val activity: HomeActivityNew) {
         return VehicleRegionListCallbacks(
             onRegionSelected = { index -> handleRegionSelected(index, isSecondList) },
             onInfoClick = { region, isHourly ->
-                val dialog = MyBottomSheetDialog.newInstance(region, isHourly)
-                dialog.show(activity.supportFragmentManager, "RegionInfoDialog")
+                // Show Compose region detail bottom sheet
+                activity.regionDetailSheetRegion = region
+                activity.regionDetailSheetIsHourly = isHourly
             },
             onFareAdjustClick = { region ->
                 activity.gotoOfferFareActivity(region)
@@ -33,6 +33,14 @@ class VehicleSelectionHelper(private val activity: HomeActivityNew) {
         // Unified sheet always uses the main regions list
         @Suppress("UNCHECKED_CAST")
         val targetList = (activity.regions as? ArrayList<Region>) ?: return
+
+        if (index in targetList.indices && targetList[index].isSelected) {
+            // Already selected — open Compose vehicle detail bottom sheet
+            val region = targetList[index]
+            activity.regionDetailSheetRegion = region
+            activity.regionDetailSheetIsHourly = region.isHourly
+            return
+        }
 
         activity.regions.filterNotNull().forEach { it.isSelected = false }
         activity.Oldregions.filterNotNull().forEach { it.isSelected = false }

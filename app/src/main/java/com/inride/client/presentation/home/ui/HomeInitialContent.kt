@@ -793,25 +793,7 @@ fun HomeTabListContent(
             }
         }
 
-        // "Current Location" — visible when fully expanded and destination field is focused
-        if (currentLocationItem != null && isFullyExpanded && currentEditFocus) {
-            item {
-                HomeTabListItem(
-                    item = currentLocationItem,
-                    tabName = tabName,
-                    typeId = typeId,
-                    isCurrentLocation = true,
-                    isSetOnMap = false,
-                    onClick = { onCurrentLocationClick() },
-                    onFavoriteClick = {}
-                )
-                Divider(
-                    color = Color(0xFFF0F0F0),
-                    thickness = 1.dp,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-            }
-        }
+        // "Current Location" — hidden (user requested removal from Where To list)
 
         // ── Regular items below ──
         itemsIndexed(regularItems) { index, item ->

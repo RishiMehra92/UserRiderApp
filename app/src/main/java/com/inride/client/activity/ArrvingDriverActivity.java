@@ -809,21 +809,18 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
     public  void setPeekHeight(){
 
-        new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                totalSlidinghgt = slidingLayoutAssigning.getMeasuredHeight();
-                if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
-                    llPaymentLayoutHgt =  llPaymentMethod.getMeasuredHeight() +  llCancelRide.getMeasuredHeight() + (vvBaseLine2.getMeasuredHeight()*16);
-                }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
-                    llPaymentLayoutHgt =  llPaymentMethod.getMeasuredHeight() +  llCancelRide.getMeasuredHeight() + (vvBaseLine2.getMeasuredHeight()*16);
-                }else{
-                    llPaymentLayoutHgt =  llPaymentMethod.getMeasuredHeight() +  llCancelRide.getMeasuredHeight() + (vvBaseLine2.getMeasuredHeight()*14);
-                }
-                Log.d("HomeBehaviour FINAL",String.valueOf(totalSlidinghgt));
-                //  bottomSheetBehavior.setPeekHeight(totalSlidinghgt - llPaymentLayoutHgt);
-
+        new Handler().postDelayed(() -> {
+            totalSlidinghgt = slidingLayoutAssigning.getMeasuredHeight();
+            if(currentStatus == EngagementStatus.ACCEPTED.getOrdinal()){
+                llPaymentLayoutHgt =  llPaymentMethod.getMeasuredHeight() +  llCancelRide.getMeasuredHeight() + (vvBaseLine2.getMeasuredHeight()*16);
+            }else if(currentStatus == EngagementStatus.ARRIVED.getOrdinal()){
+                llPaymentLayoutHgt =  llPaymentMethod.getMeasuredHeight() +  llCancelRide.getMeasuredHeight() + (vvBaseLine2.getMeasuredHeight()*16);
+            }else{
+                llPaymentLayoutHgt =  llPaymentMethod.getMeasuredHeight() +  llCancelRide.getMeasuredHeight() + (vvBaseLine2.getMeasuredHeight()*14);
             }
+            Log.d("HomeBehaviour FINAL",String.valueOf(totalSlidinghgt));
+            //  bottomSheetBehavior.setPeekHeight(totalSlidinghgt - llPaymentLayoutHgt);
+
         },1000);
     }
 

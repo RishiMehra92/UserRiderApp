@@ -36,7 +36,13 @@ fun VehicleRegionList(
     callbacks: VehicleRegionListCallbacks = VehicleRegionListCallbacks(),
     modifier: Modifier = Modifier
 ) {
-    val displayRegions = if (maxItems < regions.size) regions.take(maxItems) else regions
+    // Defensive copy — the backing ArrayList may be mutated on another thread while
+    // LazyColumn is measuring, causing IndexOutOfBoundsException.
+    val displayRegions = if (maxItems < regions.size) {
+        regions.take(maxItems)
+    } else {
+        regions.toList()
+    }
 
     // nestedScroll interop ensures LazyColumn scroll works properly inside BottomSheetBehavior
     val nestedScrollInterop = rememberNestedScrollInteropConnection()
@@ -75,9 +81,7 @@ fun VehicleRegionList(
                     callbacks.onInfoClick(region, region.isHourly)
                 },
                 onFareAdjustClick = {
-                    if (region.isSelected) {
-                        callbacks.onFareAdjustClick(region)
-                    }
+                    callbacks.onFareAdjustClick(region)
                 },
                 onHourlyIncrement = {
                     callbacks.onHourlyIncrement(index)

@@ -163,8 +163,8 @@ fun PromoBanner(
             .fillMaxWidth()
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .background(bgColor)
-            .padding(horizontal = 16.dp)
-            .padding(top = 12.dp, bottom = 20.dp),
+            .padding(horizontal = 12.dp)
+            .padding(top = 8.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Promo image
@@ -177,33 +177,33 @@ fun PromoBanner(
             placeholder = painterResource(R.drawable.discount),
             error = painterResource(R.drawable.discount),
             modifier = Modifier
-                .size(48.dp)
+                .size(36.dp)
                 .clip(RoundedCornerShape(6.dp)),
             contentScale = ContentScale.Crop
         )
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(8.dp))
 
         // Title + description
         Column(modifier = Modifier.weight(1f)) {
             PoppinsText(
                 text = state.title,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                fontSize = 12.sp,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             PoppinsText(
                 text = state.description,
-                fontSize = 12.sp,
+                fontSize = 10.sp,
                 color = Color.White.copy(alpha = 0.9f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(6.dp))
 
         // Apply Code button
         Box(
@@ -211,12 +211,12 @@ fun PromoBanner(
                 .clip(RoundedCornerShape(100.dp))
                 .background(Color.White)
                 .clickable { onApplyClick() }
-                .padding(horizontal = 14.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 5.dp)
         ) {
             PoppinsText(
                 text = if (state.isApplied) stringResource(R.string.applied)
                 else stringResource(R.string.apply_code),
-                fontSize = 12.sp,
+                fontSize = 11.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = bgColor
             )
@@ -287,8 +287,8 @@ fun ActionRow(
         // Hourly Rides pill
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, Color(0xFFD0D5DD), RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.dp, Color(0xFFD0D5DD), RoundedCornerShape(8.dp))
                 .clickable { onHourlyRidesClick() }
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
@@ -303,8 +303,8 @@ fun ActionRow(
         // Schedule pill
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, Color(0xFFD0D5DD), RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(8.dp))
+                .border(1.dp, Color(0xFFD0D5DD), RoundedCornerShape(8.dp))
                 .clickable { onScheduleClick() }
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically

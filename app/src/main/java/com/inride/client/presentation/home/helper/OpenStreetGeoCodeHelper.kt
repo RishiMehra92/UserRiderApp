@@ -304,6 +304,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                             activity.mContext.getString(R.string.destination)
                                         activity.selectedPlaceSetOnMap = splitName
                                         activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = splitName
+                                        activity.destinationSearchText = splitName
                                         Preferences.save(
                                             activity.mContext,
                                             Preferences.KEY_DESTINATION_NAME,
@@ -506,6 +507,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                                 splitName
                                             )
                                             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = splitName
+                                            activity.destinationSearchText = splitName
                                         }
                                     } else {
                                         val splitName = mObj.getString("display_name")
