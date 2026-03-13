@@ -496,7 +496,7 @@
                                 android:id="@+id/imgPromoIcon"
                                 android:layout_width="@dimen/_30sdp"
                                 android:layout_height="@dimen/_30sdp"
-                                android:src="@drawable/discount">
+                                android:src="@drawable/discount_new">
 
                             </ImageView>
 

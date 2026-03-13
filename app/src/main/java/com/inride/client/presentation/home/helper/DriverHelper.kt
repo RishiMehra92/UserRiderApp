@@ -78,6 +78,7 @@ class DriverHelper(private val activity: HomeActivityNew) {
         ) {
         } else {
             activity.mMap!!.clear()
+            activity.pathToDropLocationPolyline = null
             if (ActivityCompat.checkSelfPermission(
                     activity,
                     permission.ACCESS_FINE_LOCATION

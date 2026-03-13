@@ -65,6 +65,7 @@ fun PromoBanner(
     onApplyClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
     val context = LocalContext.current
 
     // Use dynamic background color from API, fallback to olive green
@@ -86,7 +87,7 @@ fun PromoBanner(
             .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
             .background(bgColor)
             .padding(horizontal = 12.dp, vertical = 5.dp)
-            .padding(top = 8.dp, bottom = 8.dp),
+            .padding(top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Promo image
@@ -159,7 +160,7 @@ fun ActionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 0.dp),
+            .padding(horizontal = 20.dp, vertical = 0.dp),
         horizontalArrangement = if (isHourlyEnabled) Arrangement.SpaceBetween else Arrangement.End,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -167,10 +168,10 @@ fun ActionRow(
         if (isHourlyEnabled) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(1.dp, InRideColors.BlueLight, RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(1.dp, InRideColors.BlueLight, RoundedCornerShape(10.dp))
                     .clickable { onHourlyRidesClick() }
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .padding(start = 8.dp, top = 3.dp, bottom = 3.dp, end = 4.dp),
             ) {
                 PoppinsText(
                     text = stringResource(R.string.hourly_ride),
@@ -184,16 +185,17 @@ fun ActionRow(
         // Schedule pill
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(8.dp))
-                .border(1.dp, InRideColors.BlueLight, RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(10.dp))
+                .border(1.dp, InRideColors.BlueLight, RoundedCornerShape(10.dp))
                 .clickable { onScheduleClick() }
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(start = 8.dp, top = 3.dp, bottom = 3.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
             Image(
-                painter = painterResource(R.drawable.ic_schedule_marker),
+                painter = painterResource(R.drawable.driver_sheet_active_time),
                 contentDescription = null,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             PoppinsText(
@@ -210,7 +212,7 @@ fun ActionRow(
             Image(
                 painter = painterResource(R.drawable.ic_arrow_down),
                 contentDescription = null,
-                modifier = Modifier.size(12.dp)
+                modifier = Modifier.size(22.dp)
             )
         }
     }
@@ -230,6 +232,7 @@ fun BottomPaymentBar(
     onConfirmClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -255,22 +258,23 @@ fun BottomPaymentBar(
                     PoppinsText(
                         text = "Payment Method",
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Image(
                         painter = painterResource(R.drawable.ic_arrow_up),
                         contentDescription = null,
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
-                        painter = painterResource(payment.paymentIconRes),
+                        painter = painterResource(if (payment.paymentMode.isEmpty()) R.drawable.wallet
+                                else payment.paymentIconRes),
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     PoppinsText(
@@ -278,6 +282,7 @@ fun BottomPaymentBar(
                             stringResource(R.string.cash_payment)
                         },
                         fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
                         color = InRideColors.GreyText
                     )
                 }
@@ -294,22 +299,23 @@ fun BottomPaymentBar(
                     PoppinsText(
                         text = "Discounts",
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Medium,
                         color = InRideColors.Black
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Image(
                         painter = painterResource(R.drawable.ic_arrow_up),
                         contentDescription = null,
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(22.dp)
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
-                        painter = painterResource(R.drawable.ic_promo_new),
+                        painter = painterResource(if (payment.isPromoApplied) R.drawable.discount_new
+                                else R.drawable.ic_promo_new),
                         contentDescription = null,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     PoppinsText(
@@ -319,6 +325,7 @@ fun BottomPaymentBar(
                             stringResource(R.string.enter_code)
                         },
                         fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
                         color = InRideColors.GreyText
                     )
                 }
@@ -329,7 +336,7 @@ fun BottomPaymentBar(
 
         // Confirm button — text changes based on schedule state
         PoppinsButton(
-            text = if (isScheduleOn) {
+            text = if (isScheduleOn &&selectedVehicleName.isNotEmpty()) {
                 "Schedule $selectedVehicleName".trim()
             } else {
                 "Select $selectedVehicleName".trim()
@@ -338,7 +345,6 @@ fun BottomPaymentBar(
             isEnabled = isConfirmEnabled,
             isLoading = isLoading,
             backgroundColor = InRideColors.DarkBlue,
-            height = 50.dp,
             cornerRadius = 28.dp,
             modifier = Modifier.fillMaxWidth()
         )

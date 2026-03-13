@@ -2,12 +2,12 @@
     android:viewportHeight="82" android:viewportWidth="49"
     android:width="49dp" xmlns:android="http://schemas.android.com/apk/res/android">
     <path android:fillColor="#ffffff" android:pathData="M24.25,60.25m-13.25,0a13.25,13.25 0,1 1,26.5 0a13.25,13.25 0,1 1,-26.5 0"/>
-    <path android:fillColor="#FD15B3" android:pathData="M24.5,60.5m-10.5,0a10.5,10.5 0,1 1,21 0a10.5,10.5 0,1 1,-21 0"/>
+    <path android:fillColor="#1E2046" android:pathData="M24.5,60.5m-10.5,0a10.5,10.5 0,1 1,21 0a10.5,10.5 0,1 1,-21 0"/>
     <path android:fillColor="#ffffff" android:pathData="M24.25,60.25m-13.25,0a13.25,13.25 0,1 1,26.5 0a13.25,13.25 0,1 1,-26.5 0"/>
-    <path android:fillColor="#FD15B3" android:pathData="M24.5,60.5m-10.5,0a10.5,10.5 0,1 1,21 0a10.5,10.5 0,1 1,-21 0"/>
+    <path android:fillColor="#1E2046" android:pathData="M24.5,60.5m-10.5,0a10.5,10.5 0,1 1,21 0a10.5,10.5 0,1 1,-21 0"/>
     <path android:fillColor="#ffffff" android:pathData="M24.5,60.5m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0"/>
-    <path android:fillColor="#FD15B3" android:pathData="M25,39L25,39A2,2 0,0 1,27 41L27,60A2,2 0,0 1,25 62L25,62A2,2 0,0 1,23 60L23,41A2,2 0,0 1,25 39z"/>
-    <path android:fillColor="#FD15B3" android:pathData="M24.5,20.5m-20.5,0a20.5,20.5 0,1 1,41 0a20.5,20.5 0,1 1,-41 0"/>
+    <path android:fillColor="#1E2046" android:pathData="M25,39L25,39A2,2 0,0 1,27 41L27,60A2,2 0,0 1,25 62L25,62A2,2 0,0 1,23 60L23,41A2,2 0,0 1,25 39z"/>
+    <path android:fillColor="#1E2046" android:pathData="M24.5,20.5m-20.5,0a20.5,20.5 0,1 1,41 0a20.5,20.5 0,1 1,-41 0"/>
     <path android:fillColor="#ffffff" android:pathData="M25,21m-9,0a9,9 0,1 1,18 0a9,9 0,1 1,-18 0"/>
-    <path android:fillColor="#FD15B3" android:pathData="M16.876,29.004C16.392,28.52 16.392,27.736 16.876,27.252L31.252,12.876C31.736,12.392 32.52,12.392 33.004,12.876V12.876C33.487,13.36 33.487,14.144 33.004,14.628L18.628,29.004C18.144,29.487 17.36,29.487 16.876,29.004V29.004Z"/>
+    <path android:fillColor="#1E2046" android:pathData="M16.876,29.004C16.392,28.52 16.392,27.736 16.876,27.252L31.252,12.876C31.736,12.392 32.52,12.392 33.004,12.876V12.876C33.487,13.36 33.487,14.144 33.004,14.628L18.628,29.004C18.144,29.487 17.36,29.487 16.876,29.004V29.004Z"/>
 </vector>

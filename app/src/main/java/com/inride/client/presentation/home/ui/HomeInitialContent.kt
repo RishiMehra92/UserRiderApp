@@ -26,6 +26,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -73,7 +76,9 @@ data class WhereToUiState(
     val tabs: List<Datum> = emptyList(),
     val selectedTabIndex: Int = 0,
     val isLoading: Boolean = false,
-    val searchResults: List<SearchResultItem> = emptyList()
+    val searchResults: List<SearchResultItem> = emptyList(),
+    /** Set to true to request keyboard focus on the destination field (auto-reset after focus). */
+    val requestDestinationFocus: Boolean = false
 )
 
 /**
@@ -105,7 +110,9 @@ data class HomeInitialCallbacks(
     val onItemFavoriteClick: (com.inride.client.Models.hometab.List) -> Unit = {},
     val onSetOnMapClick: () -> Unit = {},
     val onCurrentLocationClick: () -> Unit = {},
-    val onSearchResultClick: (SearchResultItem) -> Unit = {}
+    val onSearchResultClick: (SearchResultItem) -> Unit = {},
+    /** Called after destination focus request has been consumed to reset the flag. */
+    val onDestinationFocusConsumed: () -> Unit = {}
 )
 
 // ─── Main WhereToCard with slide-based animations ────────────
@@ -131,6 +138,21 @@ fun WhereToCard(
 ) {
     val offset = state.slideOffset
     val density = LocalDensity.current
+
+    // FocusRequester for auto-focusing destination field when sheet expands
+    val destinationFocusRequester = remember { FocusRequester() }
+
+    // Auto-focus destination when requestDestinationFocus is set
+    LaunchedEffect(state.requestDestinationFocus) {
+        if (state.requestDestinationFocus) {
+            try {
+                destinationFocusRequester.requestFocus()
+            } catch (_: Exception) {
+                // FocusRequester may not be attached yet if expanded content isn't composed
+            }
+            callbacks.onDestinationFocusConsumed()
+        }
+    }
 
     // Collapsed "Where To?" bar: fades out between 0.4→0.65
     val collapsedAlpha = ((0.65f - offset) / 0.25f).coerceIn(0f, 1f)
@@ -215,7 +237,8 @@ fun WhereToCard(
                 // Set Destination search panel
                 ExpandedSearchPanel(
                     state = state,
-                    callbacks = callbacks
+                    callbacks = callbacks,
+                    destinationFocusRequester = destinationFocusRequester
                 )
 
                 // Search results OR tab listing
@@ -313,6 +336,7 @@ private fun CollapsedWhereToBar(
 private fun ExpandedSearchPanel(
     state: WhereToUiState,
     callbacks: HomeInitialCallbacks,
+    destinationFocusRequester: FocusRequester,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -366,7 +390,8 @@ private fun ExpandedSearchPanel(
             onDestinationFocused = callbacks.onDestinationFocused,
             onSourceClearClick = callbacks.onSourceClearClick,
             onDestinationClearClick = callbacks.onDestinationClearClick,
-            onSwapClick = callbacks.onSwapClick
+            onSwapClick = callbacks.onSwapClick,
+            destinationFocusRequester = destinationFocusRequester
         )
     }
 }
@@ -385,6 +410,7 @@ private fun SearchInputCard(
     onSourceClearClick: () -> Unit,
     onDestinationClearClick: () -> Unit,
     onSwapClick: () -> Unit,
+    destinationFocusRequester: FocusRequester = remember { FocusRequester() },
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -429,7 +455,8 @@ private fun SearchInputCard(
                 isHintMode = destinationText.isEmpty(),
                 onTextChanged = onDestinationTextChanged,
                 onFocused = onDestinationFocused,
-                onClearClick = onDestinationClearClick
+                onClearClick = onDestinationClearClick,
+                focusRequester = destinationFocusRequester
             )
         }
 
@@ -467,12 +494,20 @@ private fun SearchInputRow(
     onTextChanged: (String) -> Unit,
     onFocused: () -> Unit,
     onClearClick: () -> Unit,
+    focusRequester: FocusRequester? = null,
     modifier: Modifier = Modifier
 ) {
+    val localFocusRequester = focusRequester ?: remember { FocusRequester() }
+    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
+            .clickable(interactionSource = interactionSource, indication = null) {
+                try { localFocusRequester.requestFocus() } catch (e: Exception) {}
+                onFocused()
+            }
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -518,6 +553,7 @@ private fun SearchInputRow(
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
+                        .focusRequester(localFocusRequester)
                         .onFocusChanged { focusState ->
                             if (focusState.isFocused) {
                                 onFocused()

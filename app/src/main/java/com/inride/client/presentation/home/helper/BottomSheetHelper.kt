@@ -235,25 +235,41 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
 
         HomeActivityNew.behaviorInitial!!.addBottomSheetCallback(object : BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
+                val isComposeActive = activity.isComposeWhereToActive()
+
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) {
                     Log.e("BottomSheetBehavior", "STATE_COLLAPSED")
                     activity.updateWhereToSlideOffset(0f)
                     activity.showInAppBannerIfNeeded()
-
                     activity.fromDriver = false
                     Utils.hideKeyboard(activity)
 
-                    // Final state: Where To visible, Set Destination hidden
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f
-                    activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.VISIBLE
+                    if (isComposeActive) {
+                        // Compose handles its own collapsed UI — hide ALL XML content views
+                        activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
+                        // Clear search state in Compose
+                        activity.whereToState = activity.whereToState.copy(
+                            isSearching = false,
+                            searchResults = emptyList()
+                        )
+                    } else {
+                        // XML-only path: original behavior
+                        activity.binding!!.includeHomeInitial.llWhereTo.alpha = 1f
+                        activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.VISIBLE
+                        activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.VISIBLE
 
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = 0f
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = 0f
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = 0f
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = 0f
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = 0f
+                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = 0f
+                        activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = 0f
+                        activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = 0f
+                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                    }
 
                     // Save source text before clearFocus to prevent focus-change listener from clearing it
                     val sourceText = activity.binding!!.includeHomeInitial.editTextSearchInitial.text.toString()
@@ -277,26 +293,40 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.updateWhereToSlideOffset(1f)
                     activity.hideInAppBanner()
 
-                    // Final state: Where To hidden, Set Destination visible
-                    activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0f
-                    activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
-                    activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+                    if (isComposeActive) {
+                        // Compose handles its own expanded UI — hide ALL XML content views
+                        activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                            activity.getDrawable(R.drawable.plan_rounded_dialog)
+                        // Signal Compose to auto-focus destination field
+                        activity.whereToState = activity.whereToState.copy(requestDestinationFocus = true)
+                    } else {
+                        // XML-only path: original behavior
+                        activity.binding!!.includeHomeInitial.llWhereTo.alpha = 0f
+                        activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
+                        activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
 
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = 1f
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = 1f
-                    activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = 1f
-                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = 1f
-                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
-                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
+                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.alpha = 1f
+                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.alpha = 1f
+                        activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = 1f
+                        activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = 1f
+                        activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
+                        activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
 
-                    activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
-                        activity.getDrawable(R.drawable.plan_rounded_dialog)
+                        activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                            activity.getDrawable(R.drawable.plan_rounded_dialog)
 
-                    // Delay keyboard until fade-in completes
-                    Handler().postDelayed({
-                        activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
-                        Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
-                    }, 300)
+                        // Delay keyboard until fade-in completes
+                        Handler().postDelayed({
+                            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+                            Utils.showKeyboard(activity, activity.binding!!.includeHomeInitial.editTextSearchDestInitial)
+                        }, 300)
+                    }
                 }
             }
 
@@ -310,9 +340,24 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.hideInAppBanner()
                 }
 
-                // ── Smooth crossfade: Where To fades OUT, Set Destination fades IN ──
-                // Pure alpha transition — no translationY needed.
-                // Views slide up naturally with the sheet while fading, creating a smooth reveal.
+                // When Compose is active, it handles its own animations via slideOffset —
+                // skip all XML view manipulations to avoid visual overlap.
+                if (activity.isComposeWhereToActive()) {
+                    // Still update background shape for the bottom sheet container
+                    if (slideOffset > 0.5f) {
+                        activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                            activity.getDrawable(R.drawable.plan_rounded_dialog)
+                    } else {
+                        activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
+                            activity.getDrawable(R.drawable.rounded_dialog)
+                    }
+                    if (slideOffset <= 0f) {
+                        activity.fromDriver = false
+                    }
+                    return
+                }
+
+                // ── XML-only path: Smooth crossfade ──
 
                 // Where To: fully visible at 0, fully transparent by 0.4
                 val whereToAlpha = (1f - (slideOffset / 0.4f)).coerceIn(0f, 1f)
@@ -500,7 +545,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             // Sync Compose state with source text so swap button works correctly
             activity.whereToState = activity.whereToState.copy(
                 sourceText = sourceTextToSet,
-                destinationText = ""
+                destinationText = "",
+                isSearching = false,
+                searchResults = emptyList()
             )
 
             // Save current source lat/lng to preferences if using current location
@@ -509,13 +556,23 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 Preferences.save(activity, Preferences.KEY_SOURCE_LONG, activity.currentLongitude.toString())
             }
 
+            // When Compose is active, hide XML content views so they don't overlap
+            if (activity.isComposeWhereToActive()) {
+                activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
+                activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
+                activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
+                activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
+                activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
+            }
+
             Handler().post {
                 Log.e("AmanRajhans", "llWhereTo")
                 activity.topBehaviour!!.setPeekHeight(activity.binding!!.includeHomeInitial.topBarAnimation.measuredHeight)
                 activity.binding!!.includeHomeInitial.topBarAnimation.requestLayout()
 
-                // When focusing destination, request focus on destination EditText
-                if (focusDestination) {
+                // When Compose is active, focus is handled by Compose FocusRequester
+                if (!activity.isComposeWhereToActive() && focusDestination) {
                     activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
                 }
             }

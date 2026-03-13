@@ -318,6 +318,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var whereToState by mutableStateOf(WhereToUiState())
     private var whereToVersion by mutableStateOf(0)
 
+    /** Returns true when the Compose Where-To UI is active (covers XML views). */
+    fun isComposeWhereToActive(): Boolean = composeHomeInitial?.visibility == View.VISIBLE
+
     // ─── Compose Destination Search Bar ─────────────────────
     private var composeDestSearchBar: ComposeView? = null
     var destinationSearchText by mutableStateOf("")
@@ -349,6 +352,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         NoRegionDriverHelper(this) {
             rideTime = ""
             rideDistance = ""
+            appliedPromo = 0
+            if (regions != null) { for (r in regions) r?.promo_applied = 0 }
+            if (Oldregions != null) { for (r in Oldregions) r?.promo_applied = 0 }
+            if (Secondregions != null) { for (r in Secondregions) r?.promo_applied = 0 }
+            checkPromoAppliedStrip()
+            binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
+            
             WhereToHelper().whereToInitialScreen(
                 fromDriver,
                 appliedPromo,
@@ -360,6 +370,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 currentLatitude,
                 currentLongitude
             )
+            pathToDropLocationPolyline = null
             behaviorInitial?.setState(BottomSheetBehavior.STATE_EXPANDED)
         }
     }
@@ -678,11 +689,21 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         behaviorConfirm!!.isFitToContents = false
         val dp = resources.displayMetrics.density
         val paymentPeek = behaviorConfirmButton!!.peekHeight // from XML _170sdp
-        // Content above payment bar: containerPad(22) + handle(4) + gap(5) + actionRow(44) + 1 item(80) + buffer(12) = 167dp
-        val oneItemPx = (167 * dp).toInt()
-        val twoItemPx = (247 * dp).toInt() // oneItem + 80dp for 2nd item
+        // Calculate scalable gaps directly from resources to adapt to different screen sizes properly
+        val sdp5 = (5f * dp).toInt() // Fallback to 5dp roughly equal to _5sdp
+        
+        // Content above payment bar: containerPad(8) + handle(4) + optionsGap(_5sdp) + rideOptions(~44dp) + listGap(_5sdp) + extraBuffer(2dp)
+        val topStaticPx = (58 * dp).toInt() + (2 * sdp5)
+        
+        // 1 Item height = ~86dp to ensure no clipping bounds
+        val singleItemPx = (86 * dp).toInt()
+        
+        val oneItemPx = topStaticPx + singleItemPx
+        val twoItemPx = topStaticPx + (singleItemPx * 2)
+        
         behaviorConfirm!!.peekHeight = paymentPeek + oneItemPx
-        behaviorConfirm!!.halfExpandedRatio = ((paymentPeek + twoItemPx).toFloat() / screenHeight).coerceIn(0.25f, 0.75f)
+        // Increase upper bound for half expanded slightly to allow 2 items to fit on smaller screens smoothly
+        behaviorConfirm!!.halfExpandedRatio = ((paymentPeek + twoItemPx).toFloat() / screenHeight).coerceIn(0.25f, 0.85f)
         behaviorConfirmButton!!.maxHeight = 300 * 3
         // Set initial container style (no promo at startup)
         updateVehicleListContainerStyle(false)
@@ -1127,6 +1148,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
             filterReverseGeoCodeData(false, false)
             noRegionDriverHelper.dismiss()
+            appliedPromo = 0
+            if (regions != null) { for (r in regions) r?.promo_applied = 0 }
+            if (Oldregions != null) { for (r in Oldregions) r?.promo_applied = 0 }
+            if (Secondregions != null) { for (r in Secondregions) r?.promo_applied = 0 }
+            checkPromoAppliedStrip()
+            binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
+            
             WhereToHelper().whereToInitialScreen(
                 fromDriver,
                 appliedPromo,
@@ -1138,6 +1166,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 currentLatitude,
                 currentLongitude
             )
+            pathToDropLocationPolyline = null
 
             // Reset bottom sheet to collapsed so it doesn't cover the menu icon
             behaviorInitial?.state = BottomSheetBehavior.STATE_COLLAPSED
@@ -1152,6 +1181,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
             shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
             mMap!!.clear()
+            pathToDropLocationPolyline = null
             setupCurrentLocationButton()
         }
         // btnChangeRegion click is now handled by noRegionDriverHelper's onChangeDestination callback
@@ -1160,6 +1190,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             rideTime = ""
             rideDistance = ""
             noRegionDriverHelper.dismiss()
+            appliedPromo = 0
+            if (regions != null) { for (r in regions) r?.promo_applied = 0 }
+            if (Oldregions != null) { for (r in Oldregions) r?.promo_applied = 0 }
+            if (Secondregions != null) { for (r in Secondregions) r?.promo_applied = 0 }
+            checkPromoAppliedStrip()
+            binding!!.includeFindDriver.tvEnterCode.text = mContext.getString(R.string.enter_code)
+            
             WhereToHelper().whereToInitialScreen(
                 fromDriver,
                 appliedPromo,
@@ -1171,6 +1208,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 currentLatitude,
                 currentLongitude
             )
+            pathToDropLocationPolyline = null
 
             openWhereToBotoomSheet()
 
@@ -1965,9 +2003,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 }, 200)
             },
             onSourceFocused = {
+                Log.e("WhereToCompose", "onSourceFocused called -> currentEditFocus = false")
                 currentEditFocus = false  // Source focused
             },
             onDestinationFocused = {
+                Log.e("WhereToCompose", "onDestinationFocused called -> currentEditFocus = true")
                 currentEditFocus = true  // Destination focused
             },
             onSourceTextChanged = { text ->
@@ -1996,21 +2036,31 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 whereToState = whereToState.copy(sourceText = "", isSearching = false, searchResults = emptyList())
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText("")
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, "")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "0.0")
+                Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "0.0")
+                sourceLatitude = 0.0
+                sourceLongitude = 0.0
             },
             onDestinationClearClick = {
                 whereToState = whereToState.copy(destinationText = "", isSearching = false, searchResults = emptyList())
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.setText("")
                 binding?.includeHomeInitial?.llSearchView?.visibility = View.GONE
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, "")
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "0.0")
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, "0.0")
+                destinationLatitude = 0.0
+                destinationLongitude = 0.0
             },
             onSwapClick = {
                 // Read current values from BOTH Compose state and Preferences
-                // Use Preferences as source of truth for names (they're always synced on selection)
-                val srcName = Preferences.get(mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-                val dstName = Preferences.get(mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-                val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT)
-                val srcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG)
-                val dstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
-                val dstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
+                // Actually read directly from whereToState to get user's TYPED unselected text
+                val srcName = whereToState.sourceText
+                val dstName = whereToState.destinationText
+                val srcLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT) ?: "0.0"
+                val srcLng = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG) ?: "0.0"
+                val dstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
+                val dstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
 
                 // Swap in Compose state
                 whereToState = whereToState.copy(sourceText = dstName, destinationText = srcName)
@@ -2026,6 +2076,19 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, srcLat)
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, srcLng)
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, srcName)
+
+                // Swap activity lat/longs
+                val tempLat = sourceLatitude
+                val tempLng = sourceLongitude
+                sourceLatitude = destinationLatitude
+                sourceLongitude = destinationLongitude
+                destinationLatitude = tempLat
+                destinationLongitude = tempLng
+                
+                // Refresh list or map if swap api calling was asked
+                if (destinationLatitude != 0.0 && sourceLatitude != 0.0 && binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE) {
+                     callApiGetRegionFare()
+                }
             },
             onTabSelected = { index ->
                 whereToState = whereToState.copy(selectedTabIndex = index)
@@ -2048,6 +2111,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             },
             onSearchResultClick = { searchResult ->
                 handleSearchResultClick(searchResult)
+            },
+            onDestinationFocusConsumed = {
+                whereToState = whereToState.copy(requestDestinationFocus = false)
+                Log.e("WhereToCompose", "onDestinationFocusConsumed -> forcefully setting currentEditFocus=true")
+                currentEditFocus = true
             }
         )
     }
@@ -2059,6 +2127,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         val latitude = item.latitude
         val longitude = item.longitude
         val addressName = item.addressName ?: ""
+        Log.e("WhereToCompose", "Item clicked! tabName=$tabName, addressName=$addressName, currentEditFocus=$currentEditFocus")
 
         if (currentEditFocus) {
             // Destination focus
@@ -2210,14 +2279,18 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             // SelfServer/OpenPremises result — lat/lng already available
             val addressName = result.primaryText
             if (result.sourceType == "source" || !currentEditFocus) {
+                Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
                 whereToState = whereToState.copy(sourceText = addressName)
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
                 currentEditFocus = true
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
             } else {
+                Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
                 whereToState = whereToState.copy(destinationText = addressName)
                 binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
                 Utils.hideKeyboard(this@HomeActivityNew)
+                // Navigate to find driver screen for destination selection
+                openFindADriverScreen("COMPOSE_SELF_SERVER")
             }
         }
     }
@@ -2282,6 +2355,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         // Show the Compose view and hide existing XML content inside bottom sheet
         composeHomeInitial?.visibility = View.VISIBLE
         binding?.includeHomeInitial?.ggg?.visibility = View.GONE
+        // Hide XML Where-To views so they don't overlap with Compose UI
+        binding?.includeHomeInitial?.llWhereTo?.visibility = View.GONE
+        binding?.includeHomeInitial?.vvLineinitial12?.visibility = View.GONE
+        binding?.includeHomeInitial?.llWhereDestinationForBottoms?.visibility = View.GONE
+        binding?.includeHomeInitial?.llWhereSourceForBottoms?.visibility = View.GONE
+        binding?.includeHomeInitial?.imgCollepseSheet?.visibility = View.GONE
+        binding?.includeHomeInitial?.textScheduleTimeDate?.visibility = View.GONE
     }
 
     /**
@@ -2733,7 +2813,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
     }
 
-    private fun checkPromoAppliedStrip() {
+    fun checkPromoAppliedStrip() {
         refrralHelper.checkPromoAppliedStrip()
     }
 

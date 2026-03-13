@@ -2,6 +2,7 @@ package com.inride.client.presentation.home.ui
 
 import android.content.Context
 import android.view.WindowManager
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,11 +83,16 @@ fun PromoCodeBottomSheet(
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         dragHandle = null
     ) {
+        // BackHandler INSIDE ModalBottomSheet content — the sheet runs in its own
+        // popup window, so only a BackHandler here can intercept back press before
+        // the keyboard consumes it. This ensures a single back press closes the
+        // entire sheet (keyboard + bottom sheet) instead of just hiding the keyboard.
+        BackHandler(enabled = true) {
+            onDismiss()
+        }
+
         // Configure the popup window to use ADJUST_RESIZE so the sheet
         // sticks directly above the keyboard without a gap.
-        // The ModalBottomSheet creates its own popup window which inherits
-        // the activity's adjustPan mode — that causes double-handling with
-        // imePadding(), producing a gap on some devices.
         val view = LocalView.current
         LaunchedEffect(Unit) {
             try {
@@ -106,7 +112,7 @@ fun PromoCodeBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.55f)
+                .fillMaxHeight(0.45f)
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(top = 20.dp, bottom = 16.dp)

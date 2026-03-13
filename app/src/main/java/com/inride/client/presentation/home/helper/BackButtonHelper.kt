@@ -20,6 +20,23 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
         }
         if (activity.binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
             activity.isFromDriver = false
+            activity.appliedPromo = 0 // Reset applied promo code
+            activity.binding!!.includeFindDriver.tvEnterCode.text = activity.mContext.getString(com.inride.client.R.string.enter_code)
+            
+            // clear promo from regions to avoid showing promo rates
+            if (activity.regions != null) {
+                for (region in activity.regions) region?.promo_applied = 0
+            }
+            if (activity.Oldregions != null) {
+                for (region in activity.Oldregions) region?.promo_applied = 0
+            }
+            if (activity.Secondregions != null) {
+                for (region in activity.Secondregions) region?.promo_applied = 0
+            }
+            
+            // Re-show promo strip/banner since appliedPromo is reset
+            activity.checkPromoAppliedStrip()
+            
             MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
 
             activity.rideTime = ""

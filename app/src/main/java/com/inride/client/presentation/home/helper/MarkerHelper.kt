@@ -267,7 +267,7 @@ class MarkerHelper {
             }
             clearCustomerMarkers(markersCustomers)
             if (!isScheduleON) {
-                if (regions.get(pos)!!.busy) {
+                if (regions[pos]!!.busy) {
                     MarkerHelper().addCustomerMarker(
                         "1",
                         AddCustomerHelper().addCustomerPointNoneA(

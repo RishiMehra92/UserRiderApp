@@ -932,10 +932,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             mMap?.let { map ->
                 mapRipple = MapRipple(map, currentLocation, this).apply {
                     withNumberOfRipples(3)
-                    withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
-                    withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
+                    withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
+                    withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
                     withStrokewidth(0)
-                    withDistance(8000.0)
+                    withDistance(200.0) // Initial small distance for zoom 21
                     withRippleDuration(3000)
                     withTransparency(0.4f)
                     startRippleMapAnimation()
@@ -973,35 +973,26 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
         // Progressive ripple growth — radius increases to stay roughly full screen width
         // as the map zooms out. Each step recreates the ripple with a larger radius.
-        // Zoom ~21→19 (0-5s): small ripple 200m
-        // Zoom ~19→17 (5-10s): grow to 800m
-        // Zoom ~17→15 (10-18s): grow to 2500m
-        // Zoom ~15→13 (18-25s): grow to 6000m
-        // Zoom ~13→12 (25-30s): grow to 12000m
         zoomOutHandler.postDelayed({ recreateRipple(location, 800.0) }, 5_000L)
         zoomOutHandler.postDelayed({ recreateRipple(location, 2500.0) }, 10_000L)
-        zoomOutHandler.postDelayed({ recreateRipple(location, 6000.0) }, 18_000L)
-        zoomOutHandler.postDelayed({ recreateRipple(location, 12000.0) }, 25_000L)
+        zoomOutHandler.postDelayed({ recreateRipple(location, 8000.0) }, 18_000L)
+        zoomOutHandler.postDelayed({ recreateRipple(location, 18000.0) }, 24_000L)
+        zoomOutHandler.postDelayed({ recreateRipple(location, 35000.0) }, 28_000L)
     }
 
     private fun recreateRipple(location: LatLng, distance: Double) {
         try {
             mapRipple?.stopRippleMapAnimation()
             mapRipple = null
-            mMap?.clear()
-
-            // Re-add the user marker since clear() removes everything
-            markersCustomers.clear()
-            addCustomerMarker(addCustomerPointA(location, ""))
-
+            
             // Create fresh ripple with new distance
             mMap?.let { map ->
                 mapRipple = MapRipple(map, location, this).apply {
                     withNumberOfRipples(3)
-                    withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
-                    withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue),80))
+                    withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
+                    withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
                     withStrokewidth(0)
-                    withDistance(distance*2)
+                    withDistance(distance)
                     withRippleDuration(3000)
                     withTransparency(0.4f)
                     startRippleMapAnimation()
