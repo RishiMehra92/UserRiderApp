@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -236,16 +237,30 @@ fun BottomPaymentBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(elevation = 8.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
             .background(
                 Color.White,
-                RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
             )
-            .padding(horizontal = 16.dp)
-            .padding(top = 16.dp, bottom = 12.dp)
     ) {
+        // Handle bar for sliding
+//        Box(
+//            modifier = Modifier
+//                .padding(top = 8.dp)
+//                .size(width = 40.dp, height = 4.dp)
+//                .clip(RoundedCornerShape(2.dp))
+//                .background(Color(0xFFE0E0E0))
+//                .align(Alignment.CenterHorizontally)
+//        )
+
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 16.dp)
+                .padding(top = 8.dp, bottom = 12.dp)
+        ) {
         // Payment Method + Discounts row
         Row(
-            modifier = Modifier.fillMaxWidth(),
+             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             // Payment Method section
@@ -349,4 +364,5 @@ fun BottomPaymentBar(
             modifier = Modifier.fillMaxWidth()
         )
     }
+}
 }

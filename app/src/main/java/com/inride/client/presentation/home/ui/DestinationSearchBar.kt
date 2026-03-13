@@ -32,33 +32,25 @@ fun DestinationSearchBar(
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 6.dp)
-//            .shadow(
-//                elevation = 6.dp,
-//                shape = RoundedCornerShape(28.dp),
-//                clip = false
-//            )
             .clip(RoundedCornerShape(0.dp))
             .background(Color.White)
             .padding(horizontal = 5.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-
-        // Back icon
+        // Back icon - aligned to start
         Image(
             painter = painterResource(R.drawable.ic_back_black_new),
             contentDescription = "Back",
             modifier = Modifier
                 .size(20.dp)
+                .align(Alignment.CenterStart)
                 .clickable { onBackClick() }
         )
 
-        Spacer(modifier = Modifier.width(12.dp))
-
-        // Destination text
+        // Destination text - truly centered
         PoppinsText(
             text = destinationText,
             fontSize = 15.sp,
@@ -67,20 +59,21 @@ fun DestinationSearchBar(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
-                .weight(1f)
+                .align(Alignment.Center)
+                .padding(horizontal = 48.dp) // prevent overlap with icons
                 .clickable { onEditClick() }
         )
 
-        Spacer(modifier = Modifier.width(8.dp))
-
-        // Edit text
+        // Edit text - aligned to end
         PoppinsText(
             text = "Edit",
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             color = InRideColors.DarkBlue,
             textDecoration = TextDecoration.Underline,
-            modifier = Modifier.clickable { onEditClick() }
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .clickable { onEditClick() }
         )
     }
 }

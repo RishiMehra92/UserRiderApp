@@ -2964,7 +2964,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 container.setBackgroundResource(R.drawable.bg_bottom_sheet_rounded_promo)
                 container.setPadding(
                     container.paddingLeft,
-                    (8 * density).toInt(),   // 8dp when promo visible (overlap hides extra space)
+                    (4 * density).toInt(),   // Reduced from 8dp
                     container.paddingRight,
                     container.paddingBottom
                 )
@@ -2972,7 +2972,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 container.setBackgroundResource(R.drawable.bg_bottom_sheet_rounded)
                 container.setPadding(
                     container.paddingLeft,
-                    (22 * density).toInt(),  // 22dp when no promo — more space around handle bar
+                    (10 * density).toInt(),  // Reduced from 22dp to fix excess space
                     container.paddingRight,
                     container.paddingBottom
                 )
