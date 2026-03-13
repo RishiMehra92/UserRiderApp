@@ -15,6 +15,7 @@ import com.google.android.gms.maps.model.PolylineOptions
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.LocaleHelper
 import com.inride.client.Models.EngagementStatus
 import com.inride.client.Models.verifyOTP.MapPriority
@@ -30,7 +31,7 @@ import retrofit2.Callback
 import retrofit2.Response
 
 class ArrvingDriverPolylineHelper(
-    private val activity: ArrvingDriverActivityNew
+    private val activity: ArrvingDriverActivity
 ) {
     private val TAG = "ArrvingPolyline"
     private var pathToDropLocationPolylineOptions: PolylineOptions? = null
@@ -46,10 +47,10 @@ class ArrvingDriverPolylineHelper(
         isZoomPerform: Boolean
     ) {
         val mapSequenceData = Preferences.get(activity, Preferences.KEY_MAP_SEQUANCE)
-        val modify = activity.viewModel.parseMapSequence(mapSequenceData) ?: return
+        val modify: ArrayList<MapPriority> = activity.parseMapSequence(mapSequenceData) ?: return
 
-        if (modify.isNotEmpty()) {
-            val mapName = modify[0].mapName
+        if (modify.size > 0) {
+            val mapName = modify[0].mapName ?: ""
             when {
                 mapName.equals("GOOGLE", ignoreCase = true) ->
                     callGoogleDirection(0, modify, type, driverLatLng, source, destination, isZoomPerform)
@@ -90,7 +91,7 @@ class ArrvingDriverPolylineHelper(
         isZoomPerform: Boolean
     ): Pair<String, String>? {
         val mMap = activity.mMap ?: return null
-        val vm = activity.viewModel
+        val vm = activity
 
         activity.clearCustomerMarkers()
         when (vm.currentStatus) {
@@ -111,8 +112,9 @@ class ArrvingDriverPolylineHelper(
 
         val driverMarkerPos = if (!isZoomPerform) vm.moveCarCurrentSource ?: driverLatLng else driverLatLng
         val tag = if (!isZoomPerform) "1183" else "1186"
-        activity.driverLocationMarker = activity.getAssignedDriverCarMarkerOptions(tag, driverMarkerPos)
-        activity.addCustomerMarker(activity.driverLocationMarker!!, "driverMarker")
+        val driverMarker = activity.getAssignedDriverCarMarkerOptions(tag, driverMarkerPos)
+        activity.driverLocationMarker = driverMarker
+        activity.addCustomerMarker(driverMarker, "driverMarker")
 
         val prevLoc = Location("service Provider").apply {
             latitude = destination.latitude
@@ -122,7 +124,7 @@ class ArrvingDriverPolylineHelper(
             latitude = source.latitude
             longitude = source.longitude
         }
-        activity.driverLocationMarker?.rotation = prevLoc.bearingTo(newLoc)
+        driverMarker.rotation = prevLoc.bearingTo(newLoc)
 
         val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
         return "${polySrc.latitude},${polySrc.longitude}" to "${polyDst.latitude},${polyDst.longitude}"
@@ -175,7 +177,7 @@ class ArrvingDriverPolylineHelper(
         if (!MyApplication.getInstance().isOnline) return
         try {
             val coords = setupMarkersAndGetPolyCoords(driverLatLng, source, destination, isZoomPerform) ?: return
-            val vm = activity.viewModel
+            val vm = activity
             val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
 
             val apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface::class.java)
@@ -227,7 +229,7 @@ class ArrvingDriverPolylineHelper(
         if (!MyApplication.getInstance().isOnline) return
         try {
             setupMarkersAndGetPolyCoords(driverLatLng, source, destination, isZoomPerform) ?: return
-            val vm = activity.viewModel
+            val vm = activity
             val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
 
             val googleKey = Preferences.get(activity, Preferences.KEY_GOOGLE_MAP_KEY)
@@ -286,7 +288,7 @@ class ArrvingDriverPolylineHelper(
         if (!MyApplication.getInstance().isOnline) return
         try {
             setupMarkersAndGetPolyCoords(driverLatLng, source, destination, isZoomPerform) ?: return
-            val vm = activity.viewModel
+            val vm = activity
             val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
 
             val selfServerUrl = modify[linePosition].info.url
@@ -346,10 +348,10 @@ class ArrvingDriverPolylineHelper(
         isZoomPerform: Boolean
     ) {
         val mapSequenceData = Preferences.get(activity, Preferences.KEY_MAP_SEQUANCE)
-        val modify = activity.viewModel.parseMapSequence(mapSequenceData) ?: return
+        val modify: ArrayList<MapPriority> = activity.parseMapSequence(mapSequenceData) ?: return
 
-        if (modify.isNotEmpty()) {
-            val mapName = modify[0].mapName
+        if (modify.size > 0) {
+            val mapName = modify[0].mapName ?: ""
             when {
                 mapName.equals("GOOGLE", ignoreCase = true) ->
                     callGoogleDirectionAnimate(0, modify, "6", pastLatLong, currentLatLong, driverLatLng, source, destination, isZoomPerform)
@@ -387,7 +389,7 @@ class ArrvingDriverPolylineHelper(
 
     private fun setupAnimateMarkers(source: LatLng, destination: LatLng) {
         val mMap = activity.mMap ?: return
-        val vm = activity.viewModel
+        val vm = activity
         activity.clearOtherMarkers()
         when (vm.currentStatus) {
             EngagementStatus.ACCEPTED.ordinal ->
@@ -411,7 +413,7 @@ class ArrvingDriverPolylineHelper(
         if (!MyApplication.getInstance().isOnline) return
         try {
             setupAnimateMarkers(source, destination)
-            val vm = activity.viewModel
+            val vm = activity
             val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
 
             val apiInterface = ApiClient.getOpenStreetPolylineClient().create(ApiInterface::class.java)
@@ -459,7 +461,7 @@ class ArrvingDriverPolylineHelper(
         if (!MyApplication.getInstance().isOnline) return
         try {
             setupAnimateMarkers(source, destination)
-            val vm = activity.viewModel
+            val vm = activity
             val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
 
             val googleKey = Preferences.get(activity, Preferences.KEY_GOOGLE_MAP_KEY)
@@ -511,7 +513,7 @@ class ArrvingDriverPolylineHelper(
         if (!MyApplication.getInstance().isOnline) return
         try {
             setupAnimateMarkers(source, destination)
-            val vm = activity.viewModel
+            val vm = activity
             val (polySrc, polyDst) = vm.getPolylineSourceDest(driverLatLng, source, destination)
 
             val selfServerUrl = modify[linePosition].info.url

@@ -311,6 +311,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private var composeVehicleList: androidx.compose.ui.platform.ComposeView? = null
     private var composeVehicleListSecond: androidx.compose.ui.platform.ComposeView? = null
     private var vehicleListVersion by mutableStateOf(0)
+    var isVehicleSheetExpanded by mutableStateOf(false)
 
     // ─── Compose Where-To State ─────────────────────────────
     private var composeHomeInitial: ComposeView? = null
@@ -2957,6 +2958,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     currency = mCurrency ?: "",
                     isScheduleOn = isScheduleON,
                     isSecondList = false,
+                    isBottomSheetExpanded = isVehicleSheetExpanded,
                     callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = false),
                     modifier = Modifier
                 )
@@ -2984,6 +2986,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     isScheduleOn = isScheduleON,
                     maxItems = 3,
                     isSecondList = true,
+                    isBottomSheetExpanded = false, // collapsed list never scrolls internally
                     callbacks = vehicleSelectionHelper.createVehicleListCallbacks(isSecondList = true),
                     modifier = Modifier
                 )

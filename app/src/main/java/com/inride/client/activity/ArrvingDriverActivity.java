@@ -182,7 +182,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     View vvCouponCode;
     RelativeLayout relativeLayoutInRideCoupon;
     TextView textViewInRidePromoName, tvTest,textViewInRideState;
-    TextView textViewInRideDriverCarNumber, textViewInRideDriverName,textViewFinalDropLocationClick;
+    TextView textViewInRideDriverCarNumber, textViewInRideDriverName;
     LinearLayout llDriverImage;
     RelativeLayout buttonCallDriver;
     RelativeLayout llCancelRide,backgroundTransparent,backgroundTransparent_second;

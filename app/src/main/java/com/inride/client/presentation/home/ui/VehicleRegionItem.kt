@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -54,10 +56,7 @@ data class VehicleRegionDisplayData(
     val hourlyMaxError: Boolean = false
 )
 
-/**
- * Single vehicle region card composable — handles both hourly and standard modes.
- * Replaces the item rendering from both VehiclesRegionAdapter and VehiclesSecondRegionAdapter.
- */
+
 @Composable
 fun VehicleRegionItem(
     region: Region,
@@ -72,7 +71,6 @@ fun VehicleRegionItem(
     onHourlyIncrement: () -> Unit = {},
     onHourlyDecrement: () -> Unit = {}
 ) {
-    val context = LocalContext.current
 
     // Background shape based on selection state - blue/indigo border per design
     val bgColor = when {
@@ -81,7 +79,13 @@ fun VehicleRegionItem(
         else -> Color(0xFFF9FAFB) // default light gray
     }
 
-    val borderColor = if (isSelected && !isBusy) InRideColors.BlueLight else Color.Transparent
+    val borderColor = when {
+        isSelected && isBusy -> InRideColors.GreyLight3
+        isSelected -> InRideColors.BlueLight
+        else -> InRideColors.GreyLight2
+    }
+
+    val borderWidth = if (isSelected) 1.dp else 0.dp
 
     Box(
         modifier = Modifier
@@ -90,11 +94,14 @@ fun VehicleRegionItem(
             .clip(RoundedCornerShape(12.dp))
             .background(bgColor)
             .border(
-                width = if (isSelected && !isBusy) 1.dp else 0.dp,
+                width = borderWidth,
                 color = borderColor,
                 shape = RoundedCornerShape(12.dp)
             )
-            .clickable { onItemClick() }
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null // Remove ripple so touch doesn't show "focus" during drag
+            ) { onItemClick() }
     ) {
         if (region.isHourly) {
             HourlyRegionContent(
@@ -142,9 +149,8 @@ private fun StandardRegionContent(
     onInfoClick: () -> Unit,
     onFareAdjustClick: () -> Unit
 ) {
-     val context = LocalContext.current
-    val textAlpha = if (isBusy) 0.5f else 1f
-    val textColor = if (isBusy) Color(0xFFAAAAAA) else InRideColors.Black
+      val context = LocalContext.current
+     val textColor = if (isBusy) Color(0xFFAAAAAA) else InRideColors.GreyLight3
 
     Row(
         modifier = Modifier
@@ -181,7 +187,8 @@ private fun StandardRegionContent(
                 )
                 Spacer(modifier = Modifier.width(3.dp))
                 Image(
-                    painter = painterResource(R.drawable.driver_sheet_info),
+                    painter = painterResource(if (isSelected && !isBusy)R.drawable.driver_sheet_info
+                    else R.drawable.driver_sheet_deactivate_info),
                     contentDescription = "Info",
                     modifier = Modifier
                         .size(12.dp)
@@ -214,7 +221,7 @@ private fun StandardRegionContent(
             }
 
             // Seats + Arrival time
-            if (isSelected) {
+          //  if (isSelected) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Image(
                         painter = painterResource(
@@ -241,7 +248,7 @@ private fun StandardRegionContent(
                         color = textColor
                     )
                 }
-            }
+           // }
         }
 
         // Fare column
@@ -384,6 +391,7 @@ private fun HourlyRegionContent(
     onHourlyIncrement: () -> Unit,
     onHourlyDecrement: () -> Unit
 ) {
+    println("isBusy=== ${isBusy}")
     val context = LocalContext.current
     val textColor = if (isBusy) Color(0xFFAAAAAA) else InRideColors.Black
     val buttonAlpha = if (isBusy) 0.5f else 1f
@@ -448,7 +456,7 @@ private fun HourlyRegionContent(
                 }
 
                 // Seats
-                if (isSelected) {
+               // if (isSelected) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Image(
                             painter = painterResource(
@@ -464,13 +472,14 @@ private fun HourlyRegionContent(
                             fontSize = 11.sp,
                             color = textColor
                         )
-                    }
+              //      }
                 }
             }
 
             // Info icon
             Image(
-                painter = painterResource(R.drawable.driver_sheet_info),
+                painter = painterResource(if (isSelected && !isBusy)R.drawable.driver_sheet_info
+                else R.drawable.driver_sheet_deactivate_info),
                 contentDescription = "Info",
                 modifier = Modifier
                     .size(20.dp)

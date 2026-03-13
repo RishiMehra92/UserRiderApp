@@ -126,22 +126,24 @@ class RefrralHelper(private val activity: HomeActivityNew) {
             )
 
             if (promoSetting.promo_id != 0) {
-                activity.appliedPromo = 0
-                activity.binding!!.includeFindDriver.tvEnterCode!!.text =
-                    activity.mContext.getString(R.string.enter_code)
+                // IMPORTANT: Only reset and show the banner if NO promo is currently applied
+                if (activity.appliedPromo == 0) {
+                    activity.binding!!.includeFindDriver.tvEnterCode!!.text =
+                        activity.mContext.getString(R.string.enter_code)
 
-                // Show Compose promo banner
-                activity.showPromoBanner(
-                    PromoBannerUiState(
-                        isVisible = true,
-                        title = promoSetting.promo_title ?: "",
-                        description = promoSetting.promo_desc ?: "",
-                        imageUrl = promoSetting.promo_icon ?: "",
-                        isApplied = false,
-                        backgroundColorHex = promoSetting.popup_colur_code ?: ""
+                    // Show Compose promo banner
+                    activity.showPromoBanner(
+                        PromoBannerUiState(
+                            isVisible = true,
+                            title = promoSetting.promo_title ?: "",
+                            description = promoSetting.promo_desc ?: "",
+                            imageUrl = promoSetting.promo_icon ?: "",
+                            isApplied = false,
+                            backgroundColorHex = promoSetting.popup_colur_code ?: ""
+                        )
                     )
-                )
-                activity.setupGoogleMap(800)
+                    activity.setupGoogleMap(800)
+                }
             } else {
                 activity.hidePromoBanner()
             }
@@ -193,7 +195,7 @@ class RefrralHelper(private val activity: HomeActivityNew) {
                                 val message = jObj.getString("message")
                                 val jsonObject = jObj.getJSONObject("data")
                                 activity.appliedPromo = jsonObject.getInt("applied_promo_id")
-                                activity.binding!!.includeFindDriver.tvEnterCode!!.text =
+                                activity.binding!!.includeFindDriver.tvEnterCode.text =
                                     activity.mContext.getString(R.string.coupon_applied_new)
                                 activity.binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
                                 activity.hidePromoBanner()

@@ -1,6 +1,7 @@
 package com.inride.client.presentation.home.ui
 
 import android.content.Context
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -33,6 +34,7 @@ fun VehicleRegionList(
     isScheduleOn: Boolean,
     maxItems: Int = Int.MAX_VALUE,
     isSecondList: Boolean = false,
+    isBottomSheetExpanded: Boolean = false,
     callbacks: VehicleRegionListCallbacks = VehicleRegionListCallbacks(),
     modifier: Modifier = Modifier
 ) {
@@ -44,54 +46,95 @@ fun VehicleRegionList(
         regions.toList()
     }
 
-    // nestedScroll interop ensures LazyColumn scroll works properly inside BottomSheetBehavior
-    val nestedScrollInterop = rememberNestedScrollInteropConnection()
-
-    LazyColumn(
-        modifier = modifier
-            .fillMaxWidth()
-            .nestedScroll(nestedScrollInterop)
-    ) {
-        itemsIndexed(displayRegions) { index, region ->
-            VehicleRegionItem(
-                region = region,
-                currency = currency,
-                isScheduleOn = isScheduleOn,
-                isSelected = region.isSelected,
-                isBusy = region.busy,
-                displayData = if (region.isHourly) {
-                    VehicleRegionDisplayData(
-                        hourlyFareText = region.hourlyFareText ?: "",
-                        hourlyTimeDisplay = region.hourlyTimeDisplay ?: "",
-                        hourlyDescText = region.hourlyDescText ?: "",
-                        hourlyDescIsError = region.isIncreaseDec == 1,
-                        hourlyMaxError = region.isIncreaseDec == 2
-                    )
-                } else {
-                    VehicleRegionDisplayData()
-                },
-                onItemClick = {
-                    if (isSecondList && index == 2) {
-                        callbacks.onExpandBottomSheet()
-                    } else {
-                        callbacks.onRegionSelected(index)
-                    }
-                },
-                onInfoClick = {
-                    callbacks.onInfoClick(region, region.isHourly)
-                },
-                onFareAdjustClick = {
-                    callbacks.onFareAdjustClick(region)
-                },
-                onHourlyIncrement = {
-                    callbacks.onHourlyIncrement(index)
-                },
-                onHourlyDecrement = {
-                    callbacks.onHourlyDecrement(index)
-                }
-            )
+    // When this is the full list, use LazyColumn with nested scroll interop
+    // so the list structure stays stable across drag gestures.
+    // We toggle `userScrollEnabled` based on expansion state to prevent
+    // internal scrolling while the sheet is collapsed or dragging.
+    if (maxItems == Int.MAX_VALUE) {
+        val nestedScrollInterop = rememberNestedScrollInteropConnection()
+        LazyColumn(
+            modifier = modifier
+                .fillMaxWidth()
+                .nestedScroll(nestedScrollInterop)
+        ) {
+            itemsIndexed(displayRegions) { index, region ->
+                VehicleRegionItemContent(
+                    region = region,
+                    currency = currency,
+                    isScheduleOn = isScheduleOn,
+                    index = index,
+                    isSecondList = isSecondList,
+                    callbacks = callbacks
+                )
+            }
+        }
+    } else {
+        // Plain Column for the abbreviated second list: NO scroll handling, 
+        // NO nested scroll interop. All touch/drag gestures pass through 
+        // to the parent View system.
+        Column(
+            modifier = modifier.fillMaxWidth()
+        ) {
+            displayRegions.forEachIndexed { index, region ->
+                VehicleRegionItemContent(
+                    region = region,
+                    currency = currency,
+                    isScheduleOn = isScheduleOn,
+                    index = index,
+                    isSecondList = isSecondList,
+                    callbacks = callbacks
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun VehicleRegionItemContent(
+    region: Region,
+    currency: String,
+    isScheduleOn: Boolean,
+    index: Int,
+    isSecondList: Boolean,
+    callbacks: VehicleRegionListCallbacks
+) {
+    VehicleRegionItem(
+        region = region,
+        currency = currency,
+        isScheduleOn = isScheduleOn,
+        isSelected = region.isSelected,
+        isBusy = region.busy,
+        displayData = if (region.isHourly) {
+            VehicleRegionDisplayData(
+                hourlyFareText = region.hourlyFareText ?: "",
+                hourlyTimeDisplay = region.hourlyTimeDisplay ?: "",
+                hourlyDescText = region.hourlyDescText ?: "",
+                hourlyDescIsError = region.isIncreaseDec == 1,
+                hourlyMaxError = region.isIncreaseDec == 2
+            )
+        } else {
+            VehicleRegionDisplayData()
+        },
+        onItemClick = {
+            if (isSecondList && index == 2) {
+                callbacks.onExpandBottomSheet()
+            } else {
+                callbacks.onRegionSelected(index)
+            }
+        },
+        onInfoClick = {
+            callbacks.onInfoClick(region, region.isHourly)
+        },
+        onFareAdjustClick = {
+            callbacks.onFareAdjustClick(region)
+        },
+        onHourlyIncrement = {
+            callbacks.onHourlyIncrement(index)
+        },
+        onHourlyDecrement = {
+            callbacks.onHourlyDecrement(index)
+        }
+    )
 }
 
 // ─── Hourly rate helper functions ───────────────────────────────

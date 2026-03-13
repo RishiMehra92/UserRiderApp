@@ -109,6 +109,8 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
 
                 when (newState) {
                     BottomSheetBehavior.STATE_DRAGGING, BottomSheetBehavior.STATE_SETTLING -> {
+                        // Disable internal list scroll during drag so gestures go to the sheet
+                        activity.isVehicleSheetExpanded = false
                         // During drag/settle, refresh lists so Compose shows latest selection
                         activity.refreshVehicleLists()
                         // Ensure BOTH lists are visible for crossfade
@@ -118,6 +120,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     }
                     BottomSheetBehavior.STATE_COLLAPSED -> {
                         // Collapsed: show collapsed list (3 items) + payment visible
+                        activity.isVehicleSheetExpanded = false
                         activity.behaviorConfirmButton!!.isHideable = false
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
                         activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
@@ -132,6 +135,7 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     }
                     BottomSheetBehavior.STATE_HALF_EXPANDED -> {
                         // Half-expanded: show full vehicle list + payment still visible
+                        activity.isVehicleSheetExpanded = false
                         activity.behaviorConfirmButton!!.isHideable = false
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_EXPANDED)
                         activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha = 1f
@@ -145,7 +149,8 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.isupDonw = true
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
-                        // Fully expanded: all vehicles, payment HIDDEN
+                        // Fully expanded: all vehicles, list can scroll internally
+                        activity.isVehicleSheetExpanded = true
                         activity.behaviorConfirmButton!!.isHideable = true
                         activity.behaviorConfirmButton!!.setState(BottomSheetBehavior.STATE_HIDDEN)
                         activity.refreshVehicleLists()
