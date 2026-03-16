@@ -1348,6 +1348,20 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
     fun callApiGetRegionFareFromSchedule() {
         if (MyApplication.getInstance().isOnline()) {
+            // Show shimmer / hide vehicle lists while loading — same as callApiGetRegionFare()
+            activity.isRegionFareLoading = true
+            activity.shimmerLayout?.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
+            activity.shimmer_view_container_two?.startShimmer()
+            activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
+            activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+            activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+            activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
+            activity.binding!!.includeFindDriver.llPaymentDialog.visibility = View.GONE
+            activity.binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
+            activity.recyclerViewVehicle!!.visibility = View.GONE
+            activity.recyclerViewVehicleSecond!!.visibility = View.GONE
             try {
                 val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
 
@@ -1394,9 +1408,6 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         Log.i("FindADriver-Response", "" + selectedRegionData)
 
                         if (activity.isFromDriver) {
-                            activity.regions!!.clear()
-                            activity.Oldregions!!.clear()
-                            activity.Secondregions!!.clear()
                             activity.shimmerLayout?.stopShimmer()
                             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
                             activity.shimmer_view_container_two?.stopShimmer()
@@ -1404,33 +1415,19 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             activity.shimmerLayout?.visibility = View.GONE
                             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
                             activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                            activity.isRegionFareLoading = false
                             val gsons = Gson()
                             val successResponses = gsons.toJson(response.body())
                             Log.i("ResionFare", successResponses)
 
                             try {
                                 if (response.body()!!.flag == 200) {
-                                    if (response.body()!!.drivers != null) {
-                                        if (activity.mDriverList != null) {
-                                            for (driver in activity.mDriverList!!) {
-                                                driver?.marker?.remove()
-                                            }
-                                            activity.mDriverList!!.clear()
-                                        }
-                                        activity.mDriverList = ArrayList(response.body()!!.drivers)
-
-                                        activity.refreshDriverMarkers()
-                                    }
-
-                                    if (activity.pathToDropLocationPolyline == null) {
-                                        activity.filterPolylineData()
-                                    }
-
                                     activity.binding!!.includeMapIcon.imgCurrentLocation!!.visibility = View.VISIBLE
                                     activity.binding!!.includeMapIcon.googleLogo!!.visibility = View.VISIBLE
                                     activity.rideTime = response.body()!!.customerrideTime.toString() + ""
                                     activity.rideDistance = response.body()!!.customerRideDistance.toString() + ""
                                     activity.mCurrency = response.body()!!.currency
+
                                     // Show correct vehicle list based on current sheet state
                                     val currentState2 = activity.behaviorConfirm?.state
                                     if (currentState2 == BottomSheetBehavior.STATE_HALF_EXPANDED ||
@@ -1442,6 +1439,152 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                                     }
                                     activity.binding!!.includeFindDriver.rrPaymentView!!.visibility = View.VISIBLE
+
+                                    // ── Region processing (same as callApiGetRegionFare) ──
+                                    if (response.body()!!.regions.isNotEmpty()) {
+                                        if (activity.regions.isNotEmpty()) {
+                                            for (i in activity.regions.indices) {
+                                                val regId = activity.regions[i]!!.regionId
+                                                val isOldSelected = activity.regions[i]!!.isSelected
+                                                var isFoundInActiveRegions = false
+                                                for (j in response.body()!!.regions.indices) {
+                                                    val id = response.body()!!.regions[j].regionId
+                                                    if (regId == id) {
+                                                        isFoundInActiveRegions = true
+                                                        activity.regions[i]!!.isSelected = isOldSelected
+                                                        activity.regions[i]!!.rideTime = response.body()!!.regions[j].rideTime
+                                                        activity.regions[i]!!.maxPeople = response.body()!!.regions[j].maxPeople
+                                                        activity.regions[i]!!.fare = response.body()!!.regions[j].fare
+                                                        activity.regions[i]!!.minFare = response.body()!!.regions[j].minFare
+                                                        activity.regions[i]!!.maxFare = response.body()!!.regions[j].maxFare
+                                                        activity.regions[i]!!.promo_applied = response.body()!!.regions[j].promo_applied
+                                                        activity.regions[i]!!.after_promo_fare = response.body()!!.regions[j].after_promo_fare ?: 0.0
+                                                        val eta = response.body()!!.regions[j].nearestDriverEta
+                                                        activity.regions[i]!!.isBusy = (eta == 0)
+                                                        activity.regions[i]!!.nearestDriverEta = eta
+                                                    }
+                                                }
+                                                if (!isFoundInActiveRegions) {
+                                                    activity.regions[i]!!.isSelected = isOldSelected
+                                                    activity.regions[i]!!.isBusy = true
+                                                    activity.regions[i]!!.nearestDriverEta = 0
+                                                }
+                                            }
+                                            activity.refreshVehicleLists()
+                                            activity.refreshDriverMarkers()
+                                        }
+                                        if (activity.Oldregions.isNotEmpty()) {
+                                            for (i in activity.Oldregions.indices) {
+                                                val regId = activity.Oldregions[i]!!.regionId
+                                                val isOldSelected = activity.Oldregions[i]!!.isSelected
+                                                var isFoundInActiveRegions = false
+                                                for (j in response.body()!!.regions.indices) {
+                                                    val id = response.body()!!.regions[j].regionId
+                                                    if (regId == id) {
+                                                        isFoundInActiveRegions = true
+                                                        activity.Oldregions[i]!!.isSelected = isOldSelected
+                                                        activity.Oldregions[i]!!.rideTime = response.body()!!.regions[j].rideTime
+                                                        activity.Oldregions[i]!!.maxPeople = response.body()!!.regions[j].maxPeople
+                                                        activity.Oldregions[i]!!.fare = response.body()!!.regions[j].fare
+                                                        activity.Oldregions[i]!!.minFare = response.body()!!.regions[j].minFare
+                                                        activity.Oldregions[i]!!.maxFare = response.body()!!.regions[j].maxFare
+                                                        activity.Oldregions[i]!!.promo_applied = response.body()!!.regions[j].promo_applied
+                                                        activity.Oldregions[i]!!.after_promo_fare = response.body()!!.regions[j].after_promo_fare ?: 0.0
+                                                        val eta = response.body()!!.regions[j].nearestDriverEta
+                                                        activity.Oldregions[i]!!.isBusy = (eta == 0)
+                                                        activity.Oldregions[i]!!.nearestDriverEta = eta
+                                                    }
+                                                }
+                                                if (!isFoundInActiveRegions) {
+                                                    activity.Oldregions[i]!!.isSelected = isOldSelected
+                                                    activity.Oldregions[i]!!.isBusy = true
+                                                    activity.Oldregions[i]!!.nearestDriverEta = 0
+                                                }
+                                            }
+                                        }
+                                        if (activity.Secondregions!!.isNotEmpty()) {
+                                            for (i in activity.Secondregions.indices) {
+                                                val regId = activity.Secondregions[i]!!.regionId
+                                                val isOldSelected = activity.Secondregions[i]!!.isSelected
+                                                var isFoundInActiveRegions = false
+                                                for (j in response.body()!!.regions.indices) {
+                                                    val id = response.body()!!.regions[j].regionId
+                                                    if (regId == id) {
+                                                        isFoundInActiveRegions = true
+                                                        activity.Secondregions[i]!!.isSelected = isOldSelected
+                                                        activity.Secondregions[i]!!.rideTime = response.body()!!.regions[j].rideTime
+                                                        activity.Secondregions[i]!!.maxPeople = response.body()!!.regions[j].maxPeople
+                                                        activity.Secondregions[i]!!.fare = response.body()!!.regions[j].fare
+                                                        activity.Secondregions[i]!!.minFare = response.body()!!.regions[j].minFare
+                                                        activity.Secondregions[i]!!.maxFare = response.body()!!.regions[j].maxFare
+                                                        activity.Secondregions[i]!!.promo_applied = response.body()!!.regions[j].promo_applied
+                                                        activity.Secondregions[i]!!.after_promo_fare = response.body()!!.regions[j].after_promo_fare ?: 0.0
+                                                        val eta = response.body()!!.regions[j].nearestDriverEta
+                                                        activity.Secondregions[i]!!.isBusy = (eta == 0)
+                                                        activity.Secondregions[i]!!.nearestDriverEta = eta
+                                                    }
+                                                }
+                                                if (!isFoundInActiveRegions) {
+                                                    activity.Secondregions[i]!!.isSelected = isOldSelected
+                                                    activity.Secondregions[i]!!.isBusy = true
+                                                    activity.Secondregions[i]!!.nearestDriverEta = 0
+                                                }
+                                            }
+                                            activity.refreshVehicleLists()
+                                            activity.refreshDriverMarkers()
+                                        }
+
+                                        // Initial population when Oldregions is empty
+                                        if (activity.Oldregions!!.isEmpty()) {
+                                            for (i in response.body()!!.regions.indices) {
+                                                val region = response.body()!!.regions[i]
+                                                region.isBusy = (region.nearestDriverEta == 0)
+                                                activity.Oldregions.add(i, region)
+                                                activity.regions.add(i, region)
+                                            }
+                                            for (i in response.body()!!.regions.indices) {
+                                                if (i <= 2) {
+                                                    activity.Secondregions.add(i, response.body()!!.regions[i])
+                                                }
+                                            }
+                                            if (activity.regions.isNotEmpty() && activity.regions.none { it?.isSelected == true }) {
+                                                activity.regions[0]!!.isSelected = true
+                                                activity.Oldregions[0]!!.isSelected = true
+                                                if (activity.Secondregions.isNotEmpty()) {
+                                                    activity.Secondregions[0]!!.isSelected = true
+                                                }
+                                                activity.changeConfirmButtonName(activity.regions[0]!!.regionName)
+                                            }
+                                            activity.setupVehicleComposeLists()
+                                            activity.refreshVehicleLists()
+                                        }
+                                    }
+
+                                    // ── Button management ──
+                                    activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
+                                    if (activity.isScheduleON) {
+                                        activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.VISIBLE
+                                        activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+                                    } else {
+                                        activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.VISIBLE
+                                        activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+                                    }
+
+                                    // ── Driver + polyline updates ──
+                                    if (response.body()!!.drivers != null) {
+                                        if (activity.mDriverList != null) {
+                                            for (driver in activity.mDriverList!!) {
+                                                driver?.marker?.remove()
+                                            }
+                                            activity.mDriverList!!.clear()
+                                        }
+                                        activity.mDriverList = ArrayList(response.body()!!.drivers)
+                                        activity.refreshDriverMarkers()
+                                    }
+
+                                    if (activity.pathToDropLocationPolyline == null) {
+                                        activity.filterPolylineData()
+                                    }
                                 }
                             } catch (e: Exception) {
                                 e.printStackTrace()
@@ -1450,10 +1593,18 @@ class ApiHelper(private val activity: HomeActivityNew) {
                     }
 
                     override fun onFailure(call: Call<RegionFareModel?>, t: Throwable) {
+                        activity.shimmerLayout?.stopShimmer()
+                        activity.binding!!.includeFindDriver.shimmerViewContainerCarList.stopShimmer()
+                        activity.shimmer_view_container_two?.stopShimmer()
+                        activity.shimmerLayout?.visibility = View.GONE
+                        activity.binding!!.includeFindDriver.shimmerViewContainerCarList.visibility = View.GONE
+                        activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
+                        activity.isRegionFareLoading = false
                         t.printStackTrace()
                     }
                 })
             } catch (e: Exception) {
+                activity.isRegionFareLoading = false
                 Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
                 e.printStackTrace()
             }

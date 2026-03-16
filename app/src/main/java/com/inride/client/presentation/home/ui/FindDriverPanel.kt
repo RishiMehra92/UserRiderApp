@@ -39,6 +39,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.inride.client.R
@@ -249,7 +253,6 @@ fun BottomPaymentBar(
             .shadow(elevation = 8.dp, shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
             .background(
                 Color.White,
-                RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
             )
     ) {
         // Handle bar for sliding
@@ -276,6 +279,8 @@ fun BottomPaymentBar(
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    .padding(horizontal = 3.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { onPaymentMethodClick() }
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -316,6 +321,8 @@ fun BottomPaymentBar(
             Column(
                 modifier = Modifier
                     .weight(1f)
+                    .padding(horizontal = 3.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { onDiscountsClick() },
                 horizontalAlignment = Alignment.End
             ) {

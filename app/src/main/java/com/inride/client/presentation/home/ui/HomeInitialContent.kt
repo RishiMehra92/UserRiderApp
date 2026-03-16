@@ -45,8 +45,10 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -498,6 +500,19 @@ private fun SearchInputRow(
     val localFocusRequester = focusRequester ?: remember { FocusRequester() }
     val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
 
+    // Use TextFieldValue to manage cursor position — always place cursor at end
+    // when text changes externally (swap, set-on-map, initial load)
+    var textFieldValue by remember(text) {
+        mutableStateOf(TextFieldValue(text = text, selection = TextRange(text.length)))
+    }
+
+    // Keep textFieldValue in sync when text changes from outside (recomposition)
+    LaunchedEffect(text) {
+        if (textFieldValue.text != text) {
+            textFieldValue = TextFieldValue(text = text, selection = TextRange(text.length))
+        }
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -529,8 +544,11 @@ private fun SearchInputRow(
             }
 
             BasicTextField(
-                value = text,
-                onValueChange = onTextChanged,
+                value = textFieldValue,
+                onValueChange = { newValue ->
+                    textFieldValue = newValue
+                    onTextChanged(newValue.text)
+                },
                 singleLine = true,
                 textStyle = TextStyle(
                     fontFamily = PoppinsFamily,
@@ -543,6 +561,10 @@ private fun SearchInputRow(
                     .focusRequester(localFocusRequester)
                     .onFocusChanged { focusState ->
                         if (focusState.isFocused) {
+                            // Move cursor to end when field gains focus
+                            textFieldValue = textFieldValue.copy(
+                                selection = TextRange(textFieldValue.text.length)
+                            )
                             onFocused()
                         }
                     },
@@ -558,7 +580,7 @@ private fun SearchInputRow(
                                 color = Color(0xFFAAAAAA)
                             )
                         } else if (isHintMode) {
-                            // If it's hint mode but has text (e.g. Current Location), 
+                            // If it's hint mode but has text (e.g. Current Location),
                             // we can render it identically but handle clicking via the row modifier
                         }
                         innerTextField()

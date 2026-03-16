@@ -13,10 +13,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * ViewModel for StartBidActivityNew.
- * Manages LiveData states for bid operations, driver actions, polyline, and status checks.
- */
 @HiltViewModel
 class   StartBidViewModel @Inject constructor(
     private val repository: StartBidRepository
@@ -31,7 +27,7 @@ class   StartBidViewModel @Inject constructor(
         viewModelScope.launch(exceptionHandler) {
             _startBidState.value = repository.startBid(params)
         }
-    }
+    }   
 
     // ─────────────────── Decline Driver ───────────────────
     private val _declineDriverState = MutableLiveData<BaseResult<JsonObject>>()

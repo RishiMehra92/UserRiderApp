@@ -19,6 +19,11 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
             activity.isOfferFareShow = false
         }
         if (activity.binding!!.includeFindDriver.relativeFindDriver.visibility == View.VISIBLE) {
+            if (activity.behaviorConfirm != null && activity.behaviorConfirm!!.state == BottomSheetBehavior.STATE_EXPANDED) {
+                activity.behaviorConfirm!!.state = BottomSheetBehavior.STATE_COLLAPSED
+                return false
+            }
+
             activity.isFromDriver = false
             activity.appliedPromo = 0 // Reset applied promo code
             activity.binding!!.includeFindDriver.tvEnterCode.text = activity.mContext.getString(com.inride.client.R.string.enter_code)

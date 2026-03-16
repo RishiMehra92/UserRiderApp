@@ -395,16 +395,20 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 activity.binding!!.includeHomeInitial.imgCollepseSheet.alpha = destAlpha
                 activity.binding!!.includeHomeInitial.textScheduleTimeDate.alpha = destAlpha
 
-                // Make destination views visible early so alpha transition works
-                if (slideOffset > 0.05f) {
+                // Bidirectional visibility management based on alpha thresholds
+                if (slideOffset > 0.3f) {
                     activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.VISIBLE
+                } else {
+                    activity.binding!!.includeHomeInitial.llWhereDestinationForBottoms.visibility = View.GONE
+                    activity.binding!!.includeHomeInitial.llWhereSourceForBottoms.visibility = View.GONE
+                    activity.binding!!.includeHomeInitial.imgCollepseSheet.visibility = View.GONE
+                    activity.binding!!.includeHomeInitial.textScheduleTimeDate.visibility = View.GONE
                 }
 
-                // Background shape transition at midpoint
-                if (slideOffset > 0.5f) {
+                if (slideOffset >= 0.4f) {
                     activity.binding!!.includeHomeInitial.llWhereTo.visibility = View.GONE
                     activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.GONE
                     activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
@@ -414,6 +418,10 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                     activity.binding!!.includeHomeInitial.vvLineinitial12.visibility = View.VISIBLE
                     activity.binding!!.includeHomeInitial.rrWhereTOBackground!!.background =
                         activity.getDrawable(R.drawable.rounded_dialog)
+                }
+
+                if (slideOffset <= 0f) {
+                    activity.fromDriver = false
                 }
 
                 if (slideOffset <= 0f) {

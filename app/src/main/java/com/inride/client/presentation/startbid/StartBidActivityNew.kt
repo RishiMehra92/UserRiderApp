@@ -516,15 +516,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                                 driverList.clear()
                                 startDriverCountdownTimer()
 
-                                // Restart map ripple and zoom-out (may have been stopped by cancelDriverETATime)
-                                startMapRippleAnimation()
-                                startSmoothZoomOut()
+                                // Restart looping zoom-out + ripple (may have been stopped by cancelDriverETATime)
+                                startLoopingZoomOut()
                             }
                             flag == 426 -> {
                                 Toast.makeText(this, jObj.getString("message"), Toast.LENGTH_SHORT).show()
                             }
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                            flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
                             flag == 603 -> logoutUser()
@@ -560,7 +559,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         val flag = jObj.getInt("flag")
                         when {
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                            flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
                             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
@@ -588,7 +587,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         when {
                             flag == 200 -> callApiLoginAccessToken()
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                            flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
                             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
@@ -615,7 +614,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         val flag = jObj.getInt("flag")
                         when {
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                            flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 Utils.logoutUser(this, this)
                             }
                             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
@@ -650,7 +649,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                             }
                         }
                         response.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
-                        response.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
+                                response.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                             Utils.logoutUser(this, this)
                             cancelDriverETATime()
                         }
@@ -678,23 +677,22 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             isZoomGesturesEnabled = false
         }
 
+        // Navigate to current (pickup) location at initial zoom
         val pickupLocation = LatLng(sourceLatitude, sourceLongitude)
-
-        // Start zoomed in at 21, then smooth zoom-out begins
-        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, 21f))
+        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(pickupLocation, ZOOM_START))
         onPickupLocationReady(pickupLocation)
     }
 
     /**
      * Called after the map has navigated to the pickup location.
-     * Adds the pickup marker and starts ripple + zoom-out if searching for drivers.
+     * Adds the pickup marker and starts ripple + looping zoom-out if searching for drivers.
      */
     private fun onPickupLocationReady(pickupLocation: LatLng) {
         addCustomerMarker(addCustomerPointA(pickupLocation, ""))
 
         if (showDriverListDialog) {
-            startMapRippleAnimation()
-            startSmoothZoomOut()
+            // startLoopingZoomOut creates the initial ripple itself
+            startLoopingZoomOut()
         }
     }
 
@@ -925,9 +923,28 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         cancelViewingRevealTimer()
     }
 
-    private fun startMapRippleAnimation() {
+    companion object {
+        /** Initial camera zoom (close-up on pickup). */
+        private const val ZOOM_START = 16f
+        /** Target camera zoom (zoomed-out). */
+        private const val ZOOM_END = 12f
+        /** Duration (ms) for one zoom-out cycle. */
+        private const val ZOOM_OUT_DURATION = 20_000L
+        /** Ripple animation cycle duration — each layer expands over this time. */
+        private const val RIPPLE_DURATION = 3_000L
+    }
+
+    // ── Ripple animation ──
+
+    /**
+     * Creates a fresh 3-layer MapRipple at the given [distance] (metres).
+     * Must be called on the main thread.
+     */
+    private fun createRipple(distance: Double) {
         try {
             mapRipple?.stopRippleMapAnimation()
+            mapRipple = null
+
             val currentLocation = LatLng(sourceLatitude, sourceLongitude)
             mMap?.let { map ->
                 mapRipple = MapRipple(map, currentLocation, this).apply {
@@ -935,14 +952,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                     withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
                     withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
                     withStrokewidth(0)
-                    withDistance(200.0) // Initial small distance for zoom 21
-                    withRippleDuration(3000)
+                    withDistance(distance)
+                    withRippleDuration(RIPPLE_DURATION)
                     withTransparency(0.4f)
                     startRippleMapAnimation()
                 }
             }
         } catch (e: Exception) {
-            Log.e("StartBidNew", "startMapRipple", e)
+            Log.e("StartBidNew", "createRipple", e)
         }
     }
 
@@ -957,50 +974,55 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         } catch (_: Exception) {}
     }
 
+    // ── Looping zoom-out animation ──
 
     private val zoomOutHandler = Handler(Looper.getMainLooper())
 
-    private fun startSmoothZoomOut() {
+    /**
+     * Continuously zooms from [ZOOM_START] → [ZOOM_END], then snaps back
+     * to [ZOOM_START] and repeats.
+     *
+     * The ripple is recreated only 3 times per 20-second zoom cycle
+     * (at t=0 s, t=7 s, t=14 s) so each ripple runs for ~7 s —
+     * more than two full 3-second expansion cycles — and the 3 layers
+     * are always clearly visible.
+     */
+    private fun startLoopingZoomOut() {
         zoomOutHandler.removeCallbacksAndMessages(null)
+
         val location = LatLng(sourceLatitude, sourceLongitude)
 
-        // Smooth camera animation over 30 seconds: zoom 21 → 12
-        mMap?.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(location, 12f),
-            30_000,
-            null
-        )
+        // Ensure camera starts at ZOOM_START
+        mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START))
 
-        // Progressive ripple growth — radius increases to stay roughly full screen width
-        // as the map zooms out. Each step recreates the ripple with a larger radius.
-        zoomOutHandler.postDelayed({ recreateRipple(location, 800.0) }, 5_000L)
-        zoomOutHandler.postDelayed({ recreateRipple(location, 2500.0) }, 10_000L)
-        zoomOutHandler.postDelayed({ recreateRipple(location, 8000.0) }, 18_000L)
-        zoomOutHandler.postDelayed({ recreateRipple(location, 18000.0) }, 24_000L)
-        zoomOutHandler.postDelayed({ recreateRipple(location, 35000.0) }, 28_000L)
+        // Kick off the first cycle
+        startOneZoomCycle(location)
     }
 
-    private fun recreateRipple(location: LatLng, distance: Double) {
-        try {
-            mapRipple?.stopRippleMapAnimation()
-            mapRipple = null
-            
-            // Create fresh ripple with new distance
-            mMap?.let { map ->
-                mapRipple = MapRipple(map, location, this).apply {
-                    withNumberOfRipples(3)
-                    withFillColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
-                    withStrokeColor(ColorUtils.setAlphaComponent(getColor(R.color.light_blue), 80))
-                    withStrokewidth(0)
-                    withDistance(distance)
-                    withRippleDuration(3000)
-                    withTransparency(0.4f)
-                    startRippleMapAnimation()
+    private fun startOneZoomCycle(location: LatLng) {
+        // ── Step-1: Ripple for zoom 16 → ~14.5 (first 7 seconds) ──
+        createRipple(400.0)
+
+        // ── Step-2: Ripple for zoom ~14.5 → ~13 (seconds 7-14) ──
+        zoomOutHandler.postDelayed({ createRipple(1_500.0) }, 7_000L)
+
+        // ── Step-3: Ripple for zoom ~13 → 12 (seconds 14-20) ──
+        zoomOutHandler.postDelayed({ createRipple(5_000.0) }, 14_000L)
+
+        // Smooth camera animation: zoom 16 → 12 over 20 seconds
+        mMap?.animateCamera(
+            CameraUpdateFactory.newLatLngZoom(location, ZOOM_END),
+            ZOOM_OUT_DURATION.toInt(),
+            object : GoogleMap.CancelableCallback {
+                override fun onFinish() {
+                    // Reached zoom 12 → snap back to zoom 16 and repeat
+                    mMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START))
+                    // Small pause before next cycle so user sees the reset
+                    zoomOutHandler.postDelayed({ startOneZoomCycle(location) }, 500)
                 }
+                override fun onCancel() { /* cancelled externally — do nothing */ }
             }
-        } catch (e: Exception) {
-            Log.e("StartBidNew", "recreateRipple", e)
-        }
+        )
     }
 
     private fun cancelZoomOut() {
@@ -1309,13 +1331,14 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     /**
-     * Reset map camera to initial zoomed-in position (zoom 16).
+     * Reset map camera to initial zoomed-in position.
      * Called when dialogs open so map looks clean behind the panel.
      */
     private fun resetMapToInitialZoom() {
         cancelZoomOut()
+        stopMapRippleAnimation()
         val location = LatLng(sourceLatitude, sourceLongitude)
-        mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(location, 16f), 500, null)
+        mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(location, ZOOM_START), 500, null)
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -1502,7 +1525,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
     }
 
- 
+
     @Composable
     private fun StartBidScreen() {
         Box(modifier = Modifier.fillMaxSize()) {

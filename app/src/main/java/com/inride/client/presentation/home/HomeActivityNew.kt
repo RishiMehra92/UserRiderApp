@@ -231,7 +231,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var newLatLngRide: LatLng? = null
     var builder: LatLngBounds.Builder? = null
     var navigationMenu: Menu? = null
-    var scheduleDateTime: String = ""
+    var scheduleDateTime: String by mutableStateOf("")
     var scheduleDateTimeFormate: String = ""
     var recyclerViewVehicle: View? = null
     var recyclerViewVehicleSecond: View? = null
@@ -262,7 +262,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     var isBackButtonPress = false
     var currentEditFocus: Boolean = true
-    var isScheduleON = false
+    var isScheduleON by mutableStateOf(false)
     var isFromDriver = false
     var isRegionFareLoading = false
     var isBackPress = false
@@ -955,6 +955,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     selectedPlaceSetOnMap + ""
                 )
 
+                sourceLatitude = selectedLatSetOnMap
+                sourceLongitude = selectedLongSetOnMap
+
                 if (!isFromMarkerClick) {
                     Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
                     Preferences.saveInt(
@@ -963,9 +966,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         selectedPlaceSetOnMap.length
                     )
                     binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
-                    // Sync Compose state after Set On Map
-                    whereToState = whereToState.copy(sourceText = selectedPlaceSetOnMap ?: "")
-                    binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
+                    // Sync Compose state after Set On Map + request destination focus
+                    whereToState = whereToState.copy(
+                        sourceText = selectedPlaceSetOnMap ?: "",
+                        requestDestinationFocus = true
+                    )
                 }
             } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
                 binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
@@ -985,6 +990,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     Preferences.KEY_DESTINATION_NAME,
                     selectedPlaceSetOnMap + ""
                 )
+
+                // Sync Compose state + XML after Set On Map destination
+                whereToState = whereToState.copy(destinationText = selectedPlaceSetOnMap ?: "")
+                binding!!.includeHomeInitial.editTextSearchDestInitial.setText(selectedPlaceSetOnMap)
+                destinationLatitude = selectedLatSetOnMap
+                destinationLongitude = selectedLongSetOnMap
 
                 openFindADriverScreen("OPEN_PLACE_DEST")
             } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
@@ -2137,8 +2148,13 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 val dstLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT) ?: "0.0"
                 val dstLng = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG) ?: "0.0"
 
-                // Swap in Compose state
-                whereToState = whereToState.copy(sourceText = dstName, destinationText = srcName)
+                // Swap in Compose state (also clear search so old results don't linger)
+                whereToState = whereToState.copy(
+                    sourceText = dstName,
+                    destinationText = srcName,
+                    isSearching = false,
+                    searchResults = emptyList()
+                )
 
                 // Swap in XML EditTexts
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(dstName)
@@ -2162,10 +2178,18 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 
                 // Swap edit focus
                 currentEditFocus = !currentEditFocus
-                
-                // Refresh list or map if swap api calling was asked
-                if (destinationLatitude != 0.0 && sourceLatitude != 0.0 && binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE) {
-                     callApiGetRegionFare()
+
+                // If both source and destination have valid coordinates after swap,
+                // navigate to find driver (vehicle listing) screen
+                if (sourceLatitude != 0.0 && destinationLatitude != 0.0) {
+                    if (binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE) {
+                        // Already on find driver — just refresh fares
+                        callApiGetRegionFare()
+                    } else {
+                        // On "Set Destination" panel — navigate to vehicle listing
+                        Utils.hideKeyboard(this@HomeActivityNew)
+                        openFindADriverScreen("SWAP")
+                    }
                 }
             },
             onTabSelected = { index ->
@@ -3239,6 +3263,71 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     }
                 )
             }
+        }
+
+        var initialY = 0f
+        var isDragging = false
+        val touchSlop = android.view.ViewConfiguration.get(this).scaledTouchSlop
+
+        composePaymentSection?.setOnTouchListener { view, event ->
+            val mainSheet = binding?.includeFindDriver?.slidingLayoutConfirm
+            val coordinator = mainSheet?.parent as? androidx.coordinatorlayout.widget.CoordinatorLayout
+            
+            if (coordinator != null && mainSheet != null) {
+                val forwardedEvent = android.view.MotionEvent.obtain(event)
+                val locParent = IntArray(2)
+                coordinator.getLocationOnScreen(locParent)
+                val locMain = IntArray(2)
+                mainSheet.getLocationOnScreen(locMain)
+                
+                // Set the touch perfectly horizontally centered, exactly near the top inside the main sheet bounds
+                val targetX = (locMain[0] - locParent[0]) + mainSheet.width / 2f
+                val baseY = (locMain[1] - locParent[1]) + 20f
+
+                when (event.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        initialY = event.rawY
+                        isDragging = false
+                        
+                        forwardedEvent.setLocation(targetX, baseY)
+                        coordinator.dispatchTouchEvent(forwardedEvent)
+                        forwardedEvent.recycle()
+                        return@setOnTouchListener false
+                    }
+                    android.view.MotionEvent.ACTION_MOVE -> {
+                        val dy = event.rawY - initialY
+                        val absDy = Math.abs(dy)
+                        
+                        if (!isDragging && absDy > touchSlop) {
+                            isDragging = true
+                            // Cancel Compose click ripple
+                            val cancelEvent = android.view.MotionEvent.obtain(event)
+                            cancelEvent.action = android.view.MotionEvent.ACTION_CANCEL
+                            view.onTouchEvent(cancelEvent)
+                            cancelEvent.recycle()
+                        }
+                        
+                        if (isDragging) {
+                            forwardedEvent.setLocation(targetX, baseY + dy)
+                            coordinator.dispatchTouchEvent(forwardedEvent)
+                            forwardedEvent.recycle()
+                            return@setOnTouchListener true
+                        }
+                    }
+                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                        if (isDragging) {
+                            val dy = event.rawY - initialY
+                            forwardedEvent.setLocation(targetX, baseY + dy)
+                            coordinator.dispatchTouchEvent(forwardedEvent)
+                            isDragging = false
+                            forwardedEvent.recycle()
+                            return@setOnTouchListener true
+                        }
+                    }
+                }
+                forwardedEvent.recycle()
+            }
+            false
         }
     }
 
