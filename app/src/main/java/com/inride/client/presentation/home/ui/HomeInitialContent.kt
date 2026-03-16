@@ -426,7 +426,7 @@ private fun SearchInputCard(
             // Source row
             SearchInputRow(
                 icon = R.drawable.ic_source_front,
-                text = sourceText.ifEmpty { currentLocationLabel },
+                text = sourceText, // Rely on actual text so the clear button can vanish
                 hint = "Start",
                 label = "Start",
                 isHintMode = sourceText.isEmpty(),
@@ -528,62 +528,57 @@ private fun SearchInputRow(
                 )
             }
 
-            if (isHintMode && text.isNotEmpty()) {
-                // Show as label (e.g., "Current Location")
-                PoppinsText(
-                    text = text,
+            BasicTextField(
+                value = text,
+                onValueChange = onTextChanged,
+                singleLine = true,
+                textStyle = TextStyle(
+                    fontFamily = PoppinsFamily,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = InRideColors.Black,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            } else {
-                BasicTextField(
-                    value = text,
-                    onValueChange = onTextChanged,
-                    singleLine = true,
-                    textStyle = TextStyle(
-                        fontFamily = PoppinsFamily,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = InRideColors.Black
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(localFocusRequester)
-                        .onFocusChanged { focusState ->
-                            if (focusState.isFocused) {
-                                onFocused()
-                            }
-                        },
-                    decorationBox = { innerTextField ->
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            if (text.isEmpty()) {
-                                PoppinsText(
-                                    text = hint,
-                                    fontSize = 14.sp,
-                                    color = Color(0xFFAAAAAA)
-                                )
-                            }
-                            innerTextField()
+                    fontWeight = FontWeight.Normal,
+                    color = InRideColors.Black
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(localFocusRequester)
+                    .onFocusChanged { focusState ->
+                        if (focusState.isFocused) {
+                            onFocused()
                         }
+                    },
+                decorationBox = { innerTextField ->
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        if (text.isEmpty()) {
+                            PoppinsText(
+                                text = hint,
+                                fontSize = 14.sp,
+                                color = Color(0xFFAAAAAA)
+                            )
+                        } else if (isHintMode) {
+                            // If it's hint mode but has text (e.g. Current Location), 
+                            // we can render it identically but handle clicking via the row modifier
+                        }
+                        innerTextField()
                     }
-                )
-            }
+                }
+            )
         }
 
-        // Clear button (blue circled X — only when text present and not hint mode)
-        if (text.isNotEmpty() && !isHintMode) {
+        // Clear button (blue circled X — only when text present)
+        if (text.isNotEmpty()) {
             Box(
                 modifier = Modifier
                     .size(22.dp)
                     .clip(CircleShape)
                     .background(InRideColors.DarkBlue)
-                    .clickable { onClearClick() },
+                    .clickable { 
+                        onClearClick() 
+                        try { localFocusRequester.requestFocus() } catch (e: Exception) {}
+                        onFocused()
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 PoppinsText(

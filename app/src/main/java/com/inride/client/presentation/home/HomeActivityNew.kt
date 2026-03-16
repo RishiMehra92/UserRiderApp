@@ -2160,6 +2160,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 destinationLatitude = tempLat
                 destinationLongitude = tempLng
                 
+                // Swap edit focus
+                currentEditFocus = !currentEditFocus
+                
                 // Refresh list or map if swap api calling was asked
                 if (destinationLatitude != 0.0 && sourceLatitude != 0.0 && binding?.includeFindDriver?.relativeFindDriver?.visibility == View.VISIBLE) {
                      callApiGetRegionFare()
@@ -2211,7 +2214,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
             whereToState = whereToState.copy(destinationText = addressName)
             binding?.includeHomeInitial?.editTextSearchDestInitial?.setText(addressName)
-            openFindADriverScreen("COMPOSE_WHERE_TO")
+            
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                openFindADriverScreen("COMPOSE_WHERE_TO")
+            }, 300)
         } else {
             // Source focus
             Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, latitude.toString())
@@ -2219,9 +2225,17 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
             whereToState = whereToState.copy(sourceText = addressName)
             binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
-            // Move focus to destination
-            currentEditFocus = true
-            binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+            
+            // Move focus to destination if it's empty, otherwise go to driver screen
+            if (whereToState.destinationText.isEmpty()) {
+                currentEditFocus = true
+                whereToState = whereToState.copy(requestDestinationFocus = true)
+                binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+            } else {
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    openFindADriverScreen("COMPOSE_WHERE_TO_SOURCE_SET")
+                }, 300)
+            }
         }
     }
 
@@ -2334,14 +2348,21 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         if (result.placeId.isNotEmpty()) {
             // Google Places result — use the place_id to get details
-            // Simulate adapter click by calling the same logic
             val addressName = result.primaryText
-            if (result.sourceType == "source" || !currentEditFocus) {
+            if (!currentEditFocus) {
                 Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, addressName)
                 whereToState = whereToState.copy(sourceText = addressName)
                 binding?.includeHomeInitial?.editTextSearchInitial?.setText(addressName)
-                currentEditFocus = true
-                binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+
+                if (whereToState.destinationText.isEmpty()) {
+                    currentEditFocus = true
+                    whereToState = whereToState.copy(requestDestinationFocus = true)
+                    binding?.includeHomeInitial?.editTextSearchDestInitial?.requestFocus()
+                } else {
+                    // Start navigation/search logic since both are filled
+                    Utils.hideKeyboard(this@HomeActivityNew)
+                    // You might want to get Lat/Lng from Places API here before proceeding
+                }
             } else {
                 Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, addressName)
                 whereToState = whereToState.copy(destinationText = addressName)

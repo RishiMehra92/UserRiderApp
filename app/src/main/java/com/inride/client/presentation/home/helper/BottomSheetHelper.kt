@@ -549,7 +549,12 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
             activity.currentEditFocus = focusDestination
             activity.isBottomSheetSlide = true
             HomeActivityNew.behaviorInitial!!.setState(BottomSheetBehavior.STATE_EXPANDED)
-            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText("")
+            
+            // Retain destination text if it exists
+            val currentDestText = activity.binding!!.includeHomeInitial.editTextSearchDestInitial.text?.toString().orEmpty()
+            val savedDestName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME) ?: ""
+            val destTextToSet = if (currentDestText.isNotEmpty()) currentDestText else savedDestName
+            activity.binding!!.includeHomeInitial.editTextSearchDestInitial.setText(destTextToSet)
 
             // Always ensure source address is populated when opening the sheet
             val sourceField = activity.binding!!.includeHomeInitial.editTextSearchInitial
@@ -567,10 +572,10 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 sourceTextToSet = currentSourceText
             }
 
-            // Sync Compose state with source text so swap button works correctly
+            // Sync Compose state with source and destination text so swap button works correctly
             activity.whereToState = activity.whereToState.copy(
                 sourceText = sourceTextToSet,
-                destinationText = "",
+                destinationText = destTextToSet,
                 isSearching = false,
                 searchResults = emptyList()
             )
