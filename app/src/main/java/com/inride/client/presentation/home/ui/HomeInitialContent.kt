@@ -41,6 +41,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -154,21 +155,18 @@ fun WhereToCard(
         }
     }
 
-    // Collapsed "Where To?" bar: fades out between 0.4→0.65
-    val collapsedAlpha = ((0.65f - offset) / 0.25f).coerceIn(0f, 1f)
+    // Collapsed "Where To?" bar: fades out smoothly early on
+    val collapsedAlpha = (1f - (offset / 0.5f)).coerceIn(0f, 1f)
 
-    // Expanded "Set Destination": slides down from top of card, 0.6→0.85
-    val expandedProgress = ((offset - 0.6f) / 0.25f).coerceIn(0f, 1f)
-    // Negative offset = above card top, slides to 0 (in position)
-    val expandedSlideDown = (1f - expandedProgress) * -400f
+    // Expanded "Set Destination": fades in across the entire slide
+    val expandedProgress = offset.coerceIn(0f, 1f)
+    
+    // Slide down from high above the card so it appears to come from the status bar
+    val expandedSlideDown = (1f - offset) * -800f
 
     // Rounded corners only when collapsed
     val cornerRadius = ((1f - offset) * 16f).coerceIn(0f, 16f)
 
-    // Box with clipToBounds: the expanded content starts above the card
-    // and slides into view — visually appears to come from behind status bar
-    // because the bottom sheet top is near the status bar when expanded.
-    // Everything is inside the bottom sheet so finger swipe always works.
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -176,77 +174,77 @@ fun WhereToCard(
                 Color.White,
                 RoundedCornerShape(topStart = cornerRadius.dp, topEnd = cornerRadius.dp)
             )
-            .clipToBounds()
     ) {
-        // ─── Layer 1: Collapsed content (Where To + tabs) ───
-        if (collapsedAlpha > 0f) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .alpha(collapsedAlpha)
-            ) {
-                // Drag handle
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp, bottom = 4.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
+        Column(modifier = Modifier.fillMaxSize()) {
+            Layout(
+                content = {
+                    // Index 0: Collapsed Header
+                    Column(
                         modifier = Modifier
-                            .width(40.dp)
-                            .height(5.dp)
-                            .background(Color(0xFFDDDDDD), RoundedCornerShape(3.dp))
-                    )
+                            .fillMaxWidth()
+                            .alpha(collapsedAlpha)
+                    ) {
+                        // Drag handle
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp, bottom = 4.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(40.dp)
+                                    .height(5.dp)
+                                    .background(Color(0xFFDDDDDD), RoundedCornerShape(3.dp))
+                            )
+                        }
+
+                        // "Where To?" bar
+                        CollapsedWhereToBar(
+                            scheduleText = state.scheduleText,
+                            isScheduleVisible = state.isScheduleVisible,
+                            onWhereToClick = callbacks.onWhereToClick,
+                            onScheduleClick = callbacks.onScheduleClick
+                        )
+                    }
+
+                    // Index 1: Expanded Header
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .alpha(expandedProgress)
+                            .background(Color.White)
+                    ) {
+                        ExpandedSearchPanel(
+                            state = state,
+                            callbacks = callbacks,
+                            destinationFocusRequester = destinationFocusRequester
+                        )
+                    }
                 }
+            ) { measurables, constraints ->
+                val collapsedPlaceable = measurables[0].measure(constraints)
+                val expandedPlaceable = measurables[1].measure(constraints)
 
-                // "Where To?" bar
-                CollapsedWhereToBar(
-                    scheduleText = state.scheduleText,
-                    isScheduleVisible = state.isScheduleVisible,
-                    onWhereToClick = callbacks.onWhereToClick,
-                    onScheduleClick = callbacks.onScheduleClick
-                )
+                // The height interpolates based on offset
+                val currentHeight = (collapsedPlaceable.height + (expandedPlaceable.height - collapsedPlaceable.height) * offset).toInt()
 
-                // Tabs + listing (recent, hospitals, malls)
-                if (state.tabs.isNotEmpty()) {
-                    HomeTabSection(
-                        tabs = state.tabs,
-                        selectedTabIndex = state.selectedTabIndex,
-                        onTabSelected = callbacks.onTabSelected,
-                        tabContent = tabContent,
-                        isLoading = state.isLoading
-                    )
+                layout(constraints.maxWidth, currentHeight) {
+                    collapsedPlaceable.placeRelative(0, 0)
+                    
+                    val expandedY = (expandedSlideDown * density.density).toInt()
+                    expandedPlaceable.placeRelative(0, expandedY)
                 }
             }
-        }
 
-        // ─── Layer 2: Expanded content (Set Destination + tabs) ───
-        // Slides down from above the card top (clipped by clipToBounds).
-        // Visually appears to come from behind the status bar.
-        if (expandedProgress > 0f) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .offset {
-                        IntOffset(0, (expandedSlideDown * density.density).toInt())
-                    }
-                    .alpha(expandedProgress)
-                    .background(Color.White)
-            ) {
-                // Set Destination search panel
-                ExpandedSearchPanel(
-                    state = state,
-                    callbacks = callbacks,
-                    destinationFocusRequester = destinationFocusRequester
-                )
-
-                // Search results OR tab listing
+            // Shared Content area (Tabs + List)
+            Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
                 if (state.isSearching && state.searchResults.isNotEmpty()) {
                     SearchResultSection(
                         searchResults = state.searchResults,
                         onSetOnMapClick = callbacks.onSetOnMapClick,
-                        onSearchResultClick = callbacks.onSearchResultClick
+                        onSearchResultClick = callbacks.onSearchResultClick,
+                        modifier = Modifier.alpha(expandedProgress)
                     )
                 } else {
                     if (state.tabs.isNotEmpty()) {

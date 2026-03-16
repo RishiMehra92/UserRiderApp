@@ -1799,6 +1799,15 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         // Add ComposeView inside slidingLayoutInital (the bottom sheet ConstraintLayout)
         val slidingLayout = binding!!.includeHomeInitial.slidingLayoutInital
+        
+        // Disable clipping so Compose can draw the "Set Destination" header above the bottom sheet
+        slidingLayout.clipChildren = false
+        slidingLayout.clipToPadding = false
+        
+        val coordinatorLayout = binding!!.includeHomeInitial.whereToLayout
+        coordinatorLayout?.clipChildren = false
+        coordinatorLayout?.clipToPadding = false
+
         if (slidingLayout is androidx.constraintlayout.widget.ConstraintLayout) {
             val lp = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(
                 androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.MATCH_PARENT,
