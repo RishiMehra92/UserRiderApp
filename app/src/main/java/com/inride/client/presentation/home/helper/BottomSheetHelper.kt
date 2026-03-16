@@ -132,6 +132,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicleSecond!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicleSecond!!.alpha = 1f
                         activity.isupDonw = false
+
+                        // Show current location button above collapsed sheet
+                        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
                     }
                     BottomSheetBehavior.STATE_HALF_EXPANDED -> {
                         // Half-expanded: show full vehicle list + payment still visible
@@ -147,6 +150,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicle!!.alpha = 1f
                         activity.isupDonw = true
+
+                        // Show current location button above half-expanded sheet
+                        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
                     }
                     BottomSheetBehavior.STATE_EXPANDED -> {
                         // Fully expanded: all vehicles, list can scroll internally
@@ -160,6 +166,9 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                         activity.recyclerViewVehicleSecond!!.alpha = 0f
                         activity.recyclerViewVehicle!!.visibility = View.VISIBLE
                         activity.recyclerViewVehicle!!.alpha = 1f
+
+                        // Hide current location button when sheet is fully expanded
+                        activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
                     }
                 }
                 // Promo banner stays visible in all states
@@ -192,6 +201,22 @@ class BottomSheetHelper(private val activity: HomeActivityNew) {
                 try {
                     activity.binding!!.includeFindDriver.slidingLayoutBottomConfirm.alpha =
                         if (slideOffset > 0.7f) paymentAlpha else 1f
+                } catch (_: Exception) {}
+
+                // Slide current location button with bottom sheet
+                try {
+                    val dp = activity.resources.displayMetrics.density
+                    val buttonPadding = (12 * dp).toInt()
+                    val sheetTopMargin = activity.screenHeight - bottomSheet.top
+                    val newMargin = sheetTopMargin + buttonPadding
+
+                    val params = activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams as android.widget.RelativeLayout.LayoutParams
+                    params.bottomMargin = newMargin
+                    activity.binding!!.includeMapIcon.imgCurrentLocation.layoutParams = params
+
+                    val paramsGoogle = activity.binding!!.includeMapIcon.googleLogo.layoutParams as android.widget.RelativeLayout.LayoutParams
+                    paramsGoogle.bottomMargin = newMargin
+                    activity.binding!!.includeMapIcon.googleLogo.layoutParams = paramsGoogle
                 } catch (_: Exception) {}
 
                 activity.isupDonw = slideOffset > 0.1f

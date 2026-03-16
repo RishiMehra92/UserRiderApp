@@ -15,8 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -172,7 +181,7 @@ fun ActionRow(
                     .clip(RoundedCornerShape(10.dp))
                     .border(1.dp, InRideColors.BlueLight, RoundedCornerShape(10.dp))
                     .clickable { onHourlyRidesClick() }
-                    .padding(start = 8.dp, top = 3.dp, bottom = 3.dp, end = 4.dp),
+                    .padding(start = 8.dp, top = 3.dp, bottom = 3.dp, end = 8.dp),
             ) {
                 PoppinsText(
                     text = stringResource(R.string.hourly_ride),
@@ -349,20 +358,51 @@ fun BottomPaymentBar(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Confirm button — text changes based on schedule state
-        PoppinsButton(
-            text = if (isScheduleOn &&selectedVehicleName.isNotEmpty()) {
-                "Schedule $selectedVehicleName".trim()
-            } else {
-                "Select $selectedVehicleName".trim()
-            },
-            onClick = onConfirmClick,
-            isEnabled = isConfirmEnabled,
-            isLoading = isLoading,
-            backgroundColor = InRideColors.DarkBlue,
-            cornerRadius = 28.dp,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // Confirm button — shimmer while vehicle name is loading, then show actual button
+        if (selectedVehicleName.isEmpty()) {
+            // Shimmer placeholder matching button dimensions
+            val transition = rememberInfiniteTransition(label = "buttonShimmer")
+            val shimmerX by transition.animateFloat(
+                initialValue = -300f,
+                targetValue = 900f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 1200, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "shimmerX"
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color(0xFFE0E0E0),
+                                Color(0xFFF5F5F5),
+                                Color(0xFFE0E0E0)
+                            ),
+                            start = Offset(shimmerX, 0f),
+                            end = Offset(shimmerX + 300f, 0f)
+                        )
+                    )
+            )
+        } else {
+            PoppinsButton(
+                text = if (isScheduleOn && selectedVehicleName.isNotEmpty()) {
+                    "Schedule $selectedVehicleName".trim()
+                } else {
+                    "Select $selectedVehicleName".trim()
+                },
+                onClick = onConfirmClick,
+                isEnabled = isConfirmEnabled,
+                isLoading = isLoading,
+                backgroundColor = InRideColors.DarkBlue,
+                cornerRadius = 28.dp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 }

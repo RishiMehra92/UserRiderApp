@@ -48,6 +48,11 @@ class VehicleSelectionHelper(private val activity: HomeActivityNew) {
 
         if (index in targetList.indices) {
             targetList[index].isSelected = true
+            
+            // Sync selection state to other lists
+            activity.Oldregions.getOrNull(index)?.isSelected = true
+            activity.Secondregions.getOrNull(index)?.isSelected = true
+            
             activity.changeConfirmButtonName(targetList[index].regionName)
             MarkerHelper().changeTimeInMarkerRegion(
                 "1",

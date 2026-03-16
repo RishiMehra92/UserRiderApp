@@ -149,6 +149,15 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                                 splitName
                                             )
                                         }
+                                        // Update Compose place picker if visible
+                                        activity.updatePlacePickerComposeData(
+                                            placeName = if (activity.currentEditFocus)
+                                                activity.mContext.getString(R.string.conf_pickup_loc)
+                                            else activity.mContext.getString(R.string.cnf_drop),
+                                            placeAddress = if (activity.currentEditFocus)
+                                                activity.mContext.getString(R.string.pick_uploc)
+                                            else activity.mContext.getString(R.string.destination)
+                                        )
                                     } else {
                                         val splitName = jsonObject.getString("formatted_address")
                                         Preferences.save(
@@ -366,6 +375,14 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                             )
                                         }
                                     }
+                                    // Update Compose place picker if visible
+                                    activity.updatePlacePickerComposeData(
+                                        placeName = if (activity.currentEditFocus) splitName
+                                            else splitName,
+                                        placeAddress = if (activity.currentEditFocus)
+                                            activity.mContext.getString(R.string.pick_uploc)
+                                        else activity.mContext.getString(R.string.destination)
+                                    )
                                 } else {
                                     val splitName = mObj.getString("display_name")
                                     Preferences.save(
@@ -509,6 +526,13 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                             activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = splitName
                                             activity.destinationSearchText = splitName
                                         }
+                                        // Update Compose place picker if visible
+                                        activity.updatePlacePickerComposeData(
+                                            placeName = splitName,
+                                            placeAddress = if (activity.currentEditFocus)
+                                                activity.mContext.getString(R.string.pick_uploc)
+                                            else activity.mContext.getString(R.string.destination)
+                                        )
                                     } else {
                                         val splitName = mObj.getString("display_name")
                                         Preferences.save(

@@ -82,7 +82,7 @@ class MarkerHelper {
         markersCustomers: ArrayList<Marker>
     ) {
         Log.e("MarkerAdd", "ADD---" + type)
-        markersCustomers!!.add(marker!!)
+        markersCustomers.add(marker!!)
     }
       fun clearCurrentLocationMarker(markersCurrentLocation: ArrayList<Marker>) {
         for (marker in markersCurrentLocation) {
@@ -101,8 +101,9 @@ class MarkerHelper {
 //        return mMap!!.addMarker(poolMarkerOptionStart)
 //    }
 
-      fun addCarMarkerAndGet(latLng: LatLng, mMap: GoogleMap?): Marker? {
-        val var10000 = BitmapDescriptorFactory.fromBitmap(getCarBitmap(this as Context))
+      fun addCarMarkerAndGet(latLng: LatLng, mMap: GoogleMap?, mContext: Context? = null): Marker? {
+        val contextToUse = mContext ?: (this as? Context) ?: throw IllegalStateException("addCarMarkerAndGet requires a Context")
+        val var10000 = BitmapDescriptorFactory.fromBitmap(getCarBitmap(contextToUse))
         Intrinsics.checkNotNullExpressionValue(
             var10000,
             "BitmapDescriptorFactory.…Utils.getCarBitmap(this))"
@@ -123,6 +124,9 @@ class MarkerHelper {
     }
 
 
+    /**
+     * Legacy overload — delegates to the new method by extracting selectedRegion from adapter.
+     */
     fun updateDriverMarker(
         mMap: GoogleMap?,
         vehiclesRegionAdapter: VehiclesRegionAdapter?,
@@ -132,107 +136,108 @@ class MarkerHelper {
         newLatLngRide: LatLng?,
         tvLogs: TextView?
     ) {
+        val selectedRegion = vehiclesRegionAdapter?.selectedRegion
+        updateDriverMarkerForRegion(
+            mMap, selectedRegion, mDriverList, mContext, pastLatLngRide, newLatLngRide, tvLogs
+        )
+    }
 
-        val zoomLevel = mMap!!.cameraPosition.zoom.toInt()
-        if (vehiclesRegionAdapter != null) {
-            val selectedRegion = vehiclesRegionAdapter.selectedRegion
+    /**
+     * Updates driver markers on the map based on the selected region.
+     * - If selectedRegion is busy (isBusy=true), hides all driver markers.
+     * - If selectedRegion is set, only shows drivers matching its vehicleType.
+     * - If selectedRegion is null, shows all drivers.
+     */
+    fun updateDriverMarkerForRegion(
+        mMap: GoogleMap?,
+        selectedRegion: Region?,
+        mDriverList: ArrayList<Driver?>?,
+        mContext: Context,
+        pastLatLngRide: LatLng?,
+        newLatLngRide: LatLng?,
+        tvLogs: TextView?
+    ) {
+        if (mMap == null || mDriverList == null) return
 
-            if (mDriverList!!.isNotEmpty() && selectedRegion?.regionName != null) {
-                for (i in mDriverList.indices) {
-                    if (selectedRegion != null && selectedRegion.vehicleType == mDriverList.get(
-                            i
-                        )!!.vehicleType
-                    ) {
-                        mDriverList.get(i)!!.marker =MarkerHelper(). addCarMarkerAndGet(
-                            LatLng(
-                                mDriverList.get(i)!!.latitude,
-                                mDriverList[i]!!.longitude
-                            ),mMap
-                        )
+        val zoomLevel = mMap.cameraPosition.zoom.toInt()
 
-                        ZoomIcon.setIconAsPerZoomLevelCategory(
-                            "6",
-                            mContext,
-                            zoomLevel,
-                            mDriverList[i],
-                            pastLatLngRide,
-                            newLatLngRide
-                        )
-                        // Fade In Fade Out Car Marker
-                        ObjectAnimator.ofFloat(mDriverList[i]!!.marker, "alpha", 0f, 1f)
-                            .setDuration(500).start()
-                    } else {
-                        // Fade Out Car Marker
-                        val animator: Animator = ObjectAnimator.ofFloat(
-                            mDriverList[i]!!.marker,
-                            "alpha",
-                            1f,
-                            0f
-                        )
-                        val finalI = i
-                        animator.addListener(object : Animator.AnimatorListener {
-                            override fun onAnimationEnd(animator: Animator) {
-                                if (mDriverList.get(finalI)!!.marker != null) {
-                                    mDriverList.get(finalI)!!.marker.remove()
-                                }
-                            }
-
-                            override fun onAnimationStart(animator: Animator) {
-                            }
-
-                            override fun onAnimationCancel(animator: Animator) {
-                            }
-
-                            override fun onAnimationRepeat(animator: Animator) {
-                            }
-                        })
-                        animator.setDuration(500).start()
-
-                        //ObjectAnimator.ofFloat(mDriverList.get(i).getMarker(), "alpha", 0f, 1f).setDuration(500).start();
-                    }
+        // If the selected region is busy, hide all driver markers
+        if (selectedRegion != null && selectedRegion.isBusy) {
+            for (i in mDriverList.indices) {
+                val driver = mDriverList[i] ?: continue
+                val markerToRemove = driver.marker // Capture reference now, safe from list repopulation
+                if (markerToRemove != null) {
+                    driver.marker = null // Clear immediately so next cycle won't reference it
+                    val animator = ObjectAnimator.ofFloat(markerToRemove, "alpha", 1f, 0f)
+                    animator.addListener(object : Animator.AnimatorListener {
+                        override fun onAnimationEnd(animator: Animator) {
+                            markerToRemove.remove()
+                        }
+                        override fun onAnimationStart(animator: Animator) {}
+                        override fun onAnimationCancel(animator: Animator) {}
+                        override fun onAnimationRepeat(animator: Animator) {}
+                    })
+                    animator.setDuration(500).start()
                 }
-            } else {
-                for (i in mDriverList.indices) {
-                    mDriverList[i]!!.marker = MarkerHelper().addCarMarkerAndGet(
-                        LatLng(
-                            mDriverList[i]!!.latitude,
-                            mDriverList[i]!!.longitude
-                        ),mMap
-                    )
+            }
+            return
+        }
 
+        if (selectedRegion != null && selectedRegion.regionName != null && mDriverList.isNotEmpty()) {
+            for (i in mDriverList.indices) {
+                val driver = mDriverList[i] ?: continue
+                if (selectedRegion.vehicleType == driver.vehicleType) {
+                    // Remove old marker if exists before creating new one
+                    driver.marker?.remove()
+                    driver.marker = MarkerHelper().addCarMarkerAndGet(
+                        LatLng(driver.latitude, driver.longitude), mMap, mContext
+                    )
 
                     ZoomIcon.setIconAsPerZoomLevelCategory(
-                        "7",
-                        mContext,
-                        zoomLevel,
-                        mDriverList[i],
-                        null,
-                        null
+                        "6", mContext, zoomLevel, driver, pastLatLngRide, newLatLngRide
                     )
-                    val pastLatLng = LatLng(
-                        mDriverList[i]!!.latitude,
-                        mDriverList[i]!!.longitude
-                    )
+                    // Fade in marker
+                    ObjectAnimator.ofFloat(driver.marker, "alpha", 0f, 1f)
+                        .setDuration(500).start()
+                } else {
+                    // Fade out non-matching marker
+                    val markerToRemove = driver.marker
+                    if (markerToRemove != null) {
+                        driver.marker = null
+                        val animator = ObjectAnimator.ofFloat(markerToRemove, "alpha", 1f, 0f)
+                        animator.addListener(object : Animator.AnimatorListener {
+                            override fun onAnimationEnd(animator: Animator) {
+                                markerToRemove.remove()
+                            }
+                            override fun onAnimationStart(animator: Animator) {}
+                            override fun onAnimationCancel(animator: Animator) {}
+                            override fun onAnimationRepeat(animator: Animator) {}
+                        })
+                        animator.setDuration(500).start()
+                    }
+                }
+            }
+        } else {
+            // No selected region — show all drivers
+            for (i in mDriverList.indices) {
+                val driver = mDriverList[i] ?: continue
+                driver.marker = MarkerHelper().addCarMarkerAndGet(
+                    LatLng(driver.latitude, driver.longitude), mMap
+                )
 
-                    mDriverList[i]!!.marker =MarkerHelper(). addCarMarkerAndGet(pastLatLng,mMap)
+                ZoomIcon.setIconAsPerZoomLevelCategory(
+                    "7", mContext, zoomLevel, driver, null, null
+                )
+                val pastLatLng = LatLng(driver.latitude, driver.longitude)
+                driver.marker = MarkerHelper().addCarMarkerAndGet(pastLatLng, mMap, mContext)
 
-                    for (j in mDriverList.indices) {
-                        if (mDriverList.get(i)!!.driverId === mDriverList!![j]!!
-                                .driverId
-                        ) {
-                            //Log.e("CarMoveee","chall");
-                            val newLatLng = LatLng(
-                                mDriverList[j]!!.latitude,
-                                mDriverList[j]!!.longitude
-                            )
-
-                            AnnimationHelper().updateBusLocation(
-                                "2",
-                                pastLatLng,
-                                newLatLng,
-                                mDriverList[i]!!.marker,tvLogs
-                            )
-                        }
+                for (j in mDriverList.indices) {
+                    val otherDriver = mDriverList[j] ?: continue
+                    if (driver.driverId == otherDriver.driverId) {
+                        val newLatLng = LatLng(otherDriver.latitude, otherDriver.longitude)
+                        AnnimationHelper().updateBusLocation(
+                            "2", pastLatLng, newLatLng, driver.marker, tvLogs
+                        )
                     }
                 }
             }
@@ -267,7 +272,7 @@ class MarkerHelper {
             }
             clearCustomerMarkers(markersCustomers)
             if (!isScheduleON) {
-                if (regions[pos]!!.busy) {
+                if (regions[pos]!!.isBusy) {
                     MarkerHelper().addCustomerMarker(
                         "1",
                         AddCustomerHelper().addCustomerPointNoneA(
@@ -279,7 +284,7 @@ class MarkerHelper {
                     )
                     MarkerHelper().addCustomerMarker(
                         "2",
-                        AddCustomerHelper().addCustomerPointNoneB(mMap!!, destLoc, mContext),
+                        AddCustomerHelper().addCustomerPointNoneB(mMap, destLoc, mContext),
                         markersCustomers
                     )
                 } else {
@@ -306,7 +311,7 @@ class MarkerHelper {
                         "4",
                         AddCustomerHelper().addCustomerPointB(
                             mContext,
-                            mMap!!,
+                            mMap,
                             destLoc,
                             currentDateandTime,
                             layoutInflater
@@ -333,7 +338,7 @@ class MarkerHelper {
                     "6",
                     AddCustomerHelper().addCustomerPointB(
                         mContext,
-                        mMap!!,
+                        mMap,
                         destLoc,
                         currentDateandTime,
                         layoutInflater

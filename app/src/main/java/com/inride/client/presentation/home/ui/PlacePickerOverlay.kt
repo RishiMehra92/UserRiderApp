@@ -1,0 +1,363 @@
+package com.inride.client.presentation.home.ui
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsText
+
+// ─── State ─────────────────────────────────────────────────────
+
+data class PlacePickerState(
+    val isVisible: Boolean = false,
+    val isSource: Boolean = true,
+    val placeName: String = "",
+    val placeAddress: String = "",
+    val buttonText: String = "",
+    val isNoRegion: Boolean = false,
+    val noRegionTitle: String = "",
+    val noRegionSubTitle: String = "",
+    val isLoading: Boolean = true,
+    val isProgressVisible: Boolean = false
+)
+
+// ─── Main Overlay ──────────────────────────────────────────────
+
+@Composable
+fun PlacePickerOverlay(
+    state: PlacePickerState,
+    onBackClick: () -> Unit,
+    onMyLocationClick: () -> Unit,
+    onConfirmClick: () -> Unit,
+    onNoRegionConfirmClick: () -> Unit
+) {
+    if (!state.isVisible) return
+
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        // ── Back button (top-left) ──
+        Box(
+            modifier = Modifier
+                .padding(start = 10.dp, top = 30.dp)
+                .size(40.dp)
+                .shadow(2.dp, CircleShape)
+                .clip(CircleShape)
+                .background(Color.White)
+                .clickable { onBackClick() }
+                .align(Alignment.TopStart),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.baseline_arrow_back_24),
+                contentDescription = "Back",
+                modifier = Modifier.size(25.dp)
+            )
+        }
+
+        // ── Center marker image ──
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(
+                    id = if (state.isSource) R.drawable.ic_setmap_source
+                    else R.drawable.ic_setmap_destination
+                ),
+                contentDescription = "Marker",
+                modifier = Modifier.height(55.dp),
+                contentScale = ContentScale.Fit
+            )
+            // Shadow dot below marker
+            Image(
+                painter = painterResource(id = R.drawable.ic_shadow_dot),
+                contentDescription = null,
+                modifier = Modifier
+                    .width(8.dp)
+                    .height(11.dp)
+                    .offset(y = (-8).dp)
+            )
+        }
+
+        // ── Bottom section: google logo + my location + info panel ──
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            // Row with Google logo and My Location button
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Google logo
+                Image(
+                    painter = painterResource(id = R.drawable.map_logo_ic),
+                    contentDescription = "Google",
+                    modifier = Modifier
+                        .width(80.dp)
+                        .height(30.dp),
+                    contentScale = ContentScale.Inside
+                )
+
+                // My Location button (white circle + current location icon)
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .shadow(2.dp, CircleShape)
+                        .clip(CircleShape)
+                        .background(Color.White)
+                        .clickable { onMyLocationClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_current_location_black),
+                        contentDescription = "My Location",
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
+            }
+
+            // ── Info Panel (bottom card) ──
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .background(
+                        Color.White,
+                        RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+                    )
+            ) {
+                if (state.isLoading) {
+                    // Shimmer loading state
+                    PlacePickerShimmer()
+                } else if (state.isNoRegion) {
+                    // No region found state
+                    PlacePickerNoRegion(
+                        title = state.noRegionTitle,
+                        subtitle = state.noRegionSubTitle,
+                        buttonText = state.buttonText,
+                        onConfirmClick = onNoRegionConfirmClick
+                    )
+                } else {
+                    // Data found state
+                    PlacePickerDataFound(
+                        placeName = state.placeName,
+                        placeAddress = state.placeAddress,
+                        buttonText = state.buttonText,
+                        isProgressVisible = state.isProgressVisible,
+                        onConfirmClick = onConfirmClick
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ─── Data Found Panel ──────────────────────────────────────────
+
+@Composable
+private fun PlacePickerDataFound(
+    placeName: String,
+    placeAddress: String,
+    buttonText: String,
+    isProgressVisible: Boolean,
+    onConfirmClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column {
+            // Place address (subtitle)
+            if (placeAddress.isNotEmpty()) {
+                PoppinsText(
+                    text = placeAddress,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = Color(0xFF595968), // icon_tint
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            // Place name (title)
+            if (placeName.isNotEmpty()) {
+                PoppinsText(
+                    text = placeName,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF2F313E), // blackupdated
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 5.dp)
+                )
+            }
+        }
+
+        // Confirm button or progress
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isProgressVisible) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(36.dp),
+                    color = InRideColors.DarkBlue
+                )
+            } else {
+                PoppinsButton(
+                    text = buttonText,
+                    onClick = onConfirmClick,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
+// ─── No Region Panel ───────────────────────────────────────────
+
+@Composable
+private fun PlacePickerNoRegion(
+    title: String,
+    subtitle: String,
+    buttonText: String,
+    onConfirmClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 15.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column {
+            PoppinsText(
+                text = title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF2F313E),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            if (subtitle.isNotEmpty()) {
+                PoppinsText(
+                    text = subtitle,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = InRideColors.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 10.dp)
+                )
+            }
+        }
+
+        PoppinsButton(
+            text = buttonText,
+            onClick = onConfirmClick,
+            modifier = Modifier.fillMaxWidth(),
+            backgroundColor = Color(0xFF9E9E9E) // button_capsule_gray equivalent
+        )
+    }
+}
+
+// ─── Shimmer Loading ───────────────────────────────────────────
+
+@Composable
+private fun PlacePickerShimmer() {
+    val transition = rememberInfiniteTransition(label = "placePickerShimmer")
+    val shimmerX by transition.animateFloat(
+        initialValue = -300f,
+        targetValue = 900f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmerX"
+    )
+    val shimmerBrush = Brush.linearGradient(
+        colors = listOf(Color(0xFFE0E0E0), Color(0xFFF5F5F5), Color(0xFFE0E0E0)),
+        start = Offset(shimmerX, 0f),
+        end = Offset(shimmerX + 300f, 0f)
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        // Top shimmer row (circle + text line)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(shimmerBrush)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Box(
+                modifier = Modifier
+                    .width(80.dp)
+                    .height(10.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmerBrush)
+            )
+        }
+
+        // Bottom shimmer button
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(55.dp)
+                .padding(horizontal = 20.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(shimmerBrush)
+        )
+    }
+}

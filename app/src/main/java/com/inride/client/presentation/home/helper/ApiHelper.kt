@@ -733,7 +733,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
     }
 
     fun callApiWhereToDriverLookUpLoop() {
-        MarkerHelper().clearCustomerMarkers(activity.markersCustomers)
+        // Note: Removed clearCustomerMarkers() that was destroying source/dest markers every 10s
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val apiInterface = ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
@@ -760,47 +760,179 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
                         response: Response<com.inride.client.responseModel.driverLook.DriverLookUpModel?>
                     ) {
-                        if (!activity.isFromDriver) {
-                            val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
-                            try {
-                                if (response.body()!!.flag == 200) {
-                                    if (activity.mDriverList != null && activity.mDriverList!!.size == 0) {
-                                        if (response.body()!!.data.drivers.size > 0) {
-                                            for (i in response.body()!!.data.drivers.indices) {
-                                                val mRegionDriver = Driver()
-                                                mRegionDriver.bearing = response.body()!!.data.drivers.get(i).bearing
-                                                mRegionDriver.driverId = response.body()!!.data.drivers.get(i).driverId
-                                                mRegionDriver.distance = response.body()!!.data.drivers.get(i).distance
-                                                mRegionDriver.region_id = response.body()!!.data.drivers.get(i).regionId
-                                                mRegionDriver.historyIcon = response.body()!!.data.drivers.get(i).historyIcon
-                                                mRegionDriver.latitude = response.body()!!.data.drivers.get(i).latitude
-                                                mRegionDriver.longitude = response.body()!!.data.drivers.get(i).longitude
-                                                mRegionDriver.vehicleType = response.body()!!.data.drivers.get(i).vehicleType
-                                                activity.mDriverList!!.add(mRegionDriver)
-                                            }
-                                        }
+                        try {
+                            if (response.body()?.flag != 200) return
 
-                                        for (i in activity.mDriverList!!.indices) {
-                                            if (activity.mDriverList!!.get(i)!!.vehicleType === activity.mDriverList!!.get(0)!!.vehicleType) {
-                                                activity.mDriverList!![i]!!.marker = MarkerHelper().addCarMarkerAndGet(
-                                                    LatLng(activity.mDriverList!!.get(i)!!.latitude, activity.mDriverList!!.get(i)!!.longitude),
-                                                    activity.mMap
-                                                )
-                                                ZoomIcon.setIconAsPerZoomLevelCategory(
-                                                    "3",
-                                                    activity.mContext,
-                                                    zoomLevel,
-                                                    activity.mDriverList!!.get(i),
-                                                    null,
-                                                    null
-                                                )
+                            val responseBody = response.body()!!
+                            val zoomLevel = activity.mMap?.cameraPosition?.zoom?.toInt() ?: 15
+
+                            if (activity.isFromDriver) {
+                                // On find-driver screen: update busy status from activeRegions
+                                val activeRegions = responseBody.data?.activeRegions
+                                Log.d("MarkerDebug", "WhereToLoop isFromDriver=true, activeRegions=${activeRegions?.size}, drivers=${responseBody.data?.drivers?.size}")
+                                if (activeRegions != null && activeRegions.size > 0) {
+                                    // Update regions busy status
+                                    if (activity.regions.isNotEmpty()) {
+                                        for (i in activity.regions.indices) {
+                                            val region = activity.regions[i] ?: continue
+                                            val regId = region.regionId
+                                            val isOldSelected = region.isSelected
+                                            var isFoundInActiveRegions = false
+
+                                            for (j in activeRegions.indices) {
+                                                if (regId == activeRegions[j].regionId) {
+                                                    isFoundInActiveRegions = true
+                                                    region.isSelected = isOldSelected
+                                                    val eta = activeRegions[j].nearestDriverEta
+                                                    region.isBusy = eta == 0
+                                                    region.nearestDriverEta = eta
+                                                }
+                                            }
+                                            if (!isFoundInActiveRegions) {
+                                                region.isSelected = isOldSelected
+                                                region.isBusy = true
+                                                region.nearestDriverEta = 0
                                             }
                                         }
                                     }
+                                    // Update Oldregions busy status
+                                    if (activity.Oldregions.isNotEmpty()) {
+                                        for (i in activity.Oldregions.indices) {
+                                            val region = activity.Oldregions[i] ?: continue
+                                            val regId = region.regionId
+                                            val isOldSelected = region.isSelected
+                                            var isFoundInActiveRegions = false
+
+                                            for (j in activeRegions.indices) {
+                                                if (regId == activeRegions[j].regionId) {
+                                                    isFoundInActiveRegions = true
+                                                    region.isSelected = isOldSelected
+                                                    val eta = activeRegions[j].nearestDriverEta
+                                                    region.isBusy = eta == 0
+                                                    region.nearestDriverEta = eta
+                                                }
+                                            }
+                                            if (!isFoundInActiveRegions) {
+                                                region.isSelected = isOldSelected
+                                                region.isBusy = true
+                                                region.nearestDriverEta = 0
+                                            }
+                                        }
+                                    }
+                                    // Update Secondregions busy status
+                                    if (activity.Secondregions.isNotEmpty()) {
+                                        for (i in activity.Secondregions.indices) {
+                                            val region = activity.Secondregions[i] ?: continue
+                                            val regId = region.regionId
+                                            val isOldSelected = region.isSelected
+                                            var isFoundInActiveRegions = false
+
+                                            for (j in activeRegions.indices) {
+                                                if (regId == activeRegions[j].regionId) {
+                                                    isFoundInActiveRegions = true
+                                                    region.isSelected = isOldSelected
+                                                    val eta = activeRegions[j].nearestDriverEta
+                                                    region.isBusy = eta == 0
+                                                    region.nearestDriverEta = eta
+                                                }
+                                            }
+                                            if (!isFoundInActiveRegions) {
+                                                region.isSelected = isOldSelected
+                                                region.isBusy = true
+                                                region.nearestDriverEta = 0
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    // No active regions — mark all as busy
+                                    for (region in activity.regions.filterNotNull()) {
+                                        region.nearestDriverEta = 0
+                                        region.isBusy = true
+                                    }
+                                    for (region in activity.Oldregions.filterNotNull()) {
+                                        region.nearestDriverEta = 0
+                                        region.isBusy = true
+                                    }
+                                    for (region in activity.Secondregions.filterNotNull()) {
+                                        region.nearestDriverEta = 0
+                                        region.isBusy = true
+                                    }
                                 }
-                            } catch (e: Exception) {
-                                e.printStackTrace()
+
+                                // Refresh driver list from response
+                                if (responseBody.data?.drivers != null) {
+                                    if (activity.mDriverList != null) {
+                                        for (driver in activity.mDriverList!!) {
+                                            driver?.marker?.remove()
+                                        }
+                                        activity.mDriverList!!.clear()
+                                    } else {
+                                        activity.mDriverList = ArrayList()
+                                    }
+                                    for (i in responseBody.data.drivers.indices) {
+                                        val mRegionDriver = Driver()
+                                        mRegionDriver.bearing = responseBody.data.drivers[i].bearing
+                                        mRegionDriver.driverId = responseBody.data.drivers[i].driverId
+                                        mRegionDriver.distance = responseBody.data.drivers[i].distance
+                                        mRegionDriver.region_id = responseBody.data.drivers[i].regionId
+                                        mRegionDriver.historyIcon = responseBody.data.drivers[i].historyIcon
+                                        mRegionDriver.latitude = responseBody.data.drivers[i].latitude
+                                        mRegionDriver.longitude = responseBody.data.drivers[i].longitude
+                                        mRegionDriver.vehicleType = responseBody.data.drivers[i].vehicleType
+                                        activity.mDriverList!!.add(mRegionDriver)
+                                    }
+                                } else {
+                                    if (activity.mDriverList != null) {
+                                        for (driver in activity.mDriverList!!) {
+                                            driver?.marker?.remove()
+                                        }
+                                        activity.mDriverList!!.clear()
+                                    } else {
+                                        activity.mDriverList = ArrayList()
+                                    }
+                                }
+
+                                // Refresh vehicle list UI and map markers
+                                activity.refreshVehicleLists()
+                                activity.refreshDriverMarkers()
+                            } else {
+                                // Not on find-driver screen: basic driver population (first time only)
+                                if (activity.mDriverList != null && activity.mDriverList!!.size == 0) {
+                                    if (responseBody.data.drivers.size > 0) {
+                                        for (i in responseBody.data.drivers.indices) {
+                                            val mRegionDriver = Driver()
+                                            mRegionDriver.bearing = responseBody.data.drivers[i].bearing
+                                            mRegionDriver.driverId = responseBody.data.drivers[i].driverId
+                                            mRegionDriver.distance = responseBody.data.drivers[i].distance
+                                            mRegionDriver.region_id = responseBody.data.drivers[i].regionId
+                                            mRegionDriver.historyIcon = responseBody.data.drivers[i].historyIcon
+                                            mRegionDriver.latitude = responseBody.data.drivers[i].latitude
+                                            mRegionDriver.longitude = responseBody.data.drivers[i].longitude
+                                            mRegionDriver.vehicleType = responseBody.data.drivers[i].vehicleType
+                                            activity.mDriverList!!.add(mRegionDriver)
+                                        }
+                                    }
+
+                                    for (i in activity.mDriverList!!.indices) {
+                                        if (activity.mDriverList!![i]!!.vehicleType === activity.mDriverList!![0]!!.vehicleType) {
+                                            activity.mDriverList!![i]!!.marker = MarkerHelper().addCarMarkerAndGet(
+                                                LatLng(activity.mDriverList!![i]!!.latitude, activity.mDriverList!![i]!!.longitude),
+                                                activity.mMap, activity.mContext
+                                            )
+                                            ZoomIcon.setIconAsPerZoomLevelCategory(
+                                                "3",
+                                                activity.mContext,
+                                                zoomLevel,
+                                                activity.mDriverList!![i],
+                                                null,
+                                                null
+                                            )
+                                        }
+                                    }
+                                }
                             }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
                         }
                     }
 
@@ -829,6 +961,12 @@ class ApiHelper(private val activity: HomeActivityNew) {
             activity.binding!!.includeFindDriver.shimmerViewContainerCarList.startShimmer()
             activity.shimmer_view_container_two?.startShimmer()
             activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.VISIBLE
+            // Hide confirm button + payment area during loading — show shimmer instead of "Select"
+            activity.binding!!.includeFindDriver.buttonConfirmRequest.visibility = View.GONE
+            activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.GONE
+            activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
+            activity.binding!!.includeFindDriver.llPaymentDialog.visibility = View.GONE
+            activity.binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
             activity.recyclerViewVehicle!!.visibility = View.GONE
             activity.recyclerViewVehicleSecond!!.visibility = View.GONE
             try {
@@ -985,6 +1123,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 }
                                             }
                                             activity.refreshVehicleLists()
+                                            // Refresh driver markers to reflect updated busy status
+                                            activity.refreshDriverMarkers()
                                         }
                                         if (activity.Oldregions.isNotEmpty()) {
                                             for (i in activity.Oldregions.indices) {
@@ -1076,6 +1216,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 }
                                             }
                                             activity.refreshVehicleLists()
+                                            // Refresh driver markers to reflect updated busy status
+                                            activity.refreshDriverMarkers()
                                         }
 
                                         // Initial population when Oldregions is empty
@@ -1133,7 +1275,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     }
 
                                     // Map updates
-                                    activity.changeTimeInMarkerRegion("1", ArrayList(response.body()!!.regions), 0)
+                                    activity.changeTimeInMarkerRegion("1", ArrayList<Region?>(response.body()!!.regions), 0)
                                     val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
                                     Log.i("mDriverListSize", "" + (activity.mDriverList?.size ?: 0))
 
@@ -1146,19 +1288,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             activity.mDriverList!!.clear()
                                         }
                                         activity.mDriverList = ArrayList(response.body()!!.drivers)
-                                        
-                                        MarkerHelper().updateDriverMarker(
-                                            activity.mMap,
-                                            activity.vehiclesRegionAdapter, activity.mDriverList, activity.mContext, activity.pastLatLngRide,
-                                            activity.newLatLngRide,
-                                            activity.binding!!.tvLogs
-                                        )
+
+                                        // Use Compose-aware marker update with selected region + busy check
+                                        activity.refreshDriverMarkers()
                                     }
 
-                                    // Ensure polyline is drawn if it's missing (e.g. after a map clear or fail)
-                                    if (activity.pathToDropLocationPolyline == null) {
-                                        activity.filterPolylineData()
-                                    }
+                                    // Always draw polyline after region fare loads — the initial
+                                    // 1500ms delay in DriverHelper may fire before map/coords are ready.
+                                    activity.filterPolylineData()
+
+                                    // Start the marker watcher to auto-detect isBusy changes
+                                    activity.startMarkerWatcher()
                                 } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body()!!.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                                 ) {
@@ -1279,12 +1419,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                         }
                                         activity.mDriverList = ArrayList(response.body()!!.drivers)
 
-                                        MarkerHelper().updateDriverMarker(
-                                            activity.mMap,
-                                            activity.vehiclesRegionAdapter, activity.mDriverList, activity.mContext, activity.pastLatLngRide,
-                                            activity.newLatLngRide,
-                                            activity.binding!!.tvLogs
-                                        )
+                                        activity.refreshDriverMarkers()
                                     }
 
                                     if (activity.pathToDropLocationPolyline == null) {
@@ -1375,6 +1510,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         if (activity.isFromDriver) {
                             try {
                                 if (response.body()!!.flag == 200) {
+                                    Log.d("MarkerDebug", "GetDriverLookUpLoop: activeRegions=${response.body()!!.data.activeRegions?.size}, drivers=${response.body()!!.data.drivers?.size}")
                                     if (response.body()!!.data.activeRegions.size > 0) {
                                         if (activity.regions!!.size > 0) {
                                             for (i in activity.regions.indices) {
@@ -1466,18 +1602,28 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             activity.refreshVehicleLists()
                                         }
                                     } else {
-                                        if (activity.regions != null && activity.regions.size > 0) {
-                                            for (i in activity.regions.indices) {
-                                                activity.regions.get(i)!!.nearestDriverEta = 0
-                                                activity.regions.get(i)!!.isBusy = true
-                                            }
-                                            if (activity.vehiclesRegionAdapter != null) {
-                                                activity.refreshVehicleLists()
-                                                activity.refreshVehicleLists()
+                                        if (activity.regions.isNotEmpty()) {
+                                            for (region in activity.regions.filterNotNull()) {
+                                                region.nearestDriverEta = 0
+                                                region.isBusy = true
                                             }
                                         }
+                                        if (activity.Oldregions.isNotEmpty()) {
+                                            for (region in activity.Oldregions.filterNotNull()) {
+                                                region.nearestDriverEta = 0
+                                                region.isBusy = true
+                                            }
+                                        }
+                                        if (activity.Secondregions.isNotEmpty()) {
+                                            for (region in activity.Secondregions.filterNotNull()) {
+                                                region.nearestDriverEta = 0
+                                                region.isBusy = true
+                                            }
+                                        }
+                                        activity.refreshVehicleLists()
+                                        activity.refreshDriverMarkers()
                                     }
-                                    activity.binding!!.includeFindDriver.btnConfirmRequestDisabled!!.visibility = View.GONE
+                                    activity.binding!!.includeFindDriver.btnConfirmRequestDisabled.visibility = View.GONE
                                     if (activity.isScheduleON) {
                                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.visibility = View.VISIBLE
                                         activity.binding!!.includeFindDriver.buttonConfirmRequest!!.visibility = View.GONE
@@ -1515,14 +1661,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             mRegionDriver.vehicleType = response.body()!!.data.drivers.get(i).vehicleType
                                             activity.mDriverList!!.add(mRegionDriver)
                                         }
-
-                                        MarkerHelper().updateDriverMarker(
-                                            activity.mMap,
-                                            activity.vehiclesRegionAdapter, activity.mDriverList, activity.mContext, activity.pastLatLngRide,
-                                            activity.newLatLngRide,
-                                            activity.binding!!.tvLogs
-                                        )
+                                    } else {
+                                        if (activity.mDriverList != null) {
+                                            for (driver in activity.mDriverList!!) {
+                                                driver?.marker?.remove()
+                                            }
+                                            activity.mDriverList!!.clear()
+                                        } else {
+                                            activity.mDriverList = ArrayList()
+                                        }
                                     }
+                                    activity.refreshDriverMarkers()
 
                                     // Ensure polyline is drawn if it's missing in loop
                                     if (activity.pathToDropLocationPolyline == null) {

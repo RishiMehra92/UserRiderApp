@@ -3,6 +3,7 @@ package com.inride.client.presentation.home.helper
 import android.Manifest.permission
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.util.Log
 import android.os.Handler
 import android.view.View
 import android.widget.TextView
@@ -165,11 +166,17 @@ class DriverHelper(private val activity: HomeActivityNew) {
             findDriverETATimerTaskETA = object : TimerTask() {
                 override fun run() {
                     try {
+                        Log.d("MarkerDebug", "Timer tick - rideTime='${activity.rideTime}', isFromDriver=${activity.isFromDriver}")
                         if (activity.rideTime == "") {
+                            Log.d("MarkerDebug", "Timer -> callApiWhereToDriverLookUpLoop")
                             activity.runOnUiThread { callApiWhereToDriverLookUpLoop() }
                         } else {
-                            if (activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility != View.VISIBLE) {
+                            if (activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility != View.VISIBLE
+                                && !activity.isComposePlacePickerVisible()) {
+                                Log.d("MarkerDebug", "Timer -> callGetDriverLookUpLoop")
                                 callGetDriverLookUpLoop()
+                            } else {
+                                Log.d("MarkerDebug", "Timer -> SKIPPED (PlacePicker visible)")
                             }
                         }
                     } catch (e: Exception) {

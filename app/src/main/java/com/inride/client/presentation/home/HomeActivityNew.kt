@@ -163,6 +163,8 @@ import com.inride.client.presentation.home.ui.InAppStoryViewer
 import com.inride.client.presentation.home.ui.StoryItem
 import com.inride.client.presentation.home.ui.SearchResultItem
 import com.inride.client.presentation.home.ui.RegionDetailBottomSheet
+import com.inride.client.presentation.home.ui.PlacePickerOverlay
+import com.inride.client.presentation.home.ui.PlacePickerState
 import android.view.Gravity
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import com.inride.client.presentation.theme.InRideTheme
@@ -313,6 +315,65 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private var vehicleListVersion by mutableStateOf(0)
     var isVehicleSheetExpanded by mutableStateOf(false)
 
+    // ─── isBusy Marker Watcher ──────────────────────────────
+    // Periodically checks if any region's isBusy changed and auto-refreshes map markers
+    private val markerWatcherHandler = Handler(android.os.Looper.getMainLooper())
+    private var busyStateSnapshot: MutableMap<Int, Boolean> = mutableMapOf()
+    private var etaStateSnapshot: MutableMap<Int, Int> = mutableMapOf()
+    private var markerWatcherRunning = false
+    private val markerWatcherRunnable: Runnable = object : Runnable {
+        override fun run() {
+            if (!isFromDriver) {
+                markerWatcherRunning = false
+                return
+            }
+            try {
+                var changed = false
+                for (region in regions.filterNotNull()) {
+                    val id = region.regionId
+                    val oldBusy = busyStateSnapshot[id]
+                    val oldEta = etaStateSnapshot[id]
+                    if (oldBusy != null && (oldBusy != region.isBusy || oldEta != region.nearestDriverEta)) {
+                        Log.d("MarkerDebug", "Watcher detected change: region=${region.regionName}, " +
+                                "isBusy: $oldBusy->${region.isBusy}, eta: $oldEta->${region.nearestDriverEta}")
+                        changed = true
+                    }
+                    busyStateSnapshot[id] = region.isBusy
+                    etaStateSnapshot[id] = region.nearestDriverEta
+                }
+                if (changed) {
+                    Log.d("MarkerDebug", "Watcher triggering refreshDriverMarkers()")
+                    refreshDriverMarkers()
+                }
+            } catch (e: Exception) {
+                Log.e("MarkerDebug", "Watcher error", e)
+            }
+            markerWatcherHandler.postDelayed(this, 3000)
+        }
+    }
+
+    fun startMarkerWatcher() {
+        if (markerWatcherRunning) return
+        markerWatcherRunning = true
+        busyStateSnapshot.clear()
+        etaStateSnapshot.clear()
+        // Take initial snapshot
+        for (region in regions.filterNotNull()) {
+            busyStateSnapshot[region.regionId] = region.isBusy
+            etaStateSnapshot[region.regionId] = region.nearestDriverEta
+        }
+        Log.d("MarkerDebug", "Marker watcher started, initial snapshot: ${busyStateSnapshot.size} regions")
+        markerWatcherHandler.postDelayed(markerWatcherRunnable, 3000)
+    }
+
+    fun stopMarkerWatcher() {
+        markerWatcherRunning = false
+        markerWatcherHandler.removeCallbacks(markerWatcherRunnable)
+        busyStateSnapshot.clear()
+        etaStateSnapshot.clear()
+        Log.d("MarkerDebug", "Marker watcher stopped")
+    }
+
     // ─── Compose Where-To State ─────────────────────────────
     private var composeHomeInitial: ComposeView? = null
     var whereToState by mutableStateOf(WhereToUiState())
@@ -374,6 +435,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             behaviorInitial?.setState(BottomSheetBehavior.STATE_EXPANDED)
         }
     }
+
+    // ─── Compose Place Picker Overlay State ─────────────────
+    private var composePlacePicker: ComposeView? = null
+    var placePickerState by mutableStateOf(PlacePickerState())
 
     // ─── Compose InApp Popup State ──────────────────────────
     private var composeInAppBanner: ComposeView? = null
@@ -666,6 +731,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         composePaymentSection = binding!!.includeFindDriver.composePaymentSection
         setupPaymentComposeSection()
         setupPromoCodeSheet()
+        setupPlacePickerCompose()
         // ComposeViews don't need LayoutManager — handled by LazyColumn internally
         behaviorConfirm = BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutConfirm!!)
         behaviorConfirmButton =
@@ -2498,6 +2564,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     fun cancelFindDriverETATime() {
         driverHelper.cancelFindDriverETATime()
+        stopMarkerWatcher()
     }
 
 
@@ -2770,7 +2837,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     @Suppress("UNCHECKED_CAST")
     fun changeTimeInMarkerRegion(
         type: String,
-        regions: ArrayList<Region>?,
+        regions: ArrayList<Region?>?,
         pos: Int
     ) {
         mapHelper.changeTimeInMarkerRegion(type, regions, pos)
@@ -2783,6 +2850,47 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         return mapHelper.getTextBitmap(context, text, fontSize)
     }
 
+    /** Returns the currently selected region from the regions list, or null. */
+    fun getSelectedRegion(): Region? = regions.firstOrNull { it?.isSelected == true }
+
+    /**
+     * Refreshes driver markers AND customer markers (source/destination) on the map
+     * using the currently selected region. This ensures that when isBusy changes,
+     * the source marker updates from ic_source_no_driver to the ETA marker (and vice-versa).
+     */
+    fun refreshDriverMarkers() {
+        try {
+            val selectedRegion = getSelectedRegion()
+
+            Log.d("MarkerDebug", "refreshDriverMarkers called - selectedRegion: ${selectedRegion?.regionName}, isBusy: ${selectedRegion?.isBusy}, nearestDriverEta: ${selectedRegion?.nearestDriverEta}, driverListSize: ${mDriverList?.size}")
+
+            if (mMap == null) {
+                Log.w("MarkerDebug", "refreshDriverMarkers skipped — mMap is null")
+                return
+            }
+
+            // Update driver car markers
+            MarkerHelper().updateDriverMarkerForRegion(
+                mMap, selectedRegion, mDriverList, mContext, pastLatLngRide,
+                newLatLngRide, binding?.tvLogs
+            )
+
+            // Update customer source/destination markers to reflect busy status change
+            // (ic_source_no_driver ↔ ETA marker)
+            var selectedIndex = regions.indexOfFirst { it?.isSelected == true }
+            if (selectedIndex < 0 && regions.isNotEmpty()) {
+                selectedIndex = 0 // Fallback to first vehicle to ensure map ETA markers update
+            }
+
+            if (selectedIndex >= 0) {
+                Log.d("MarkerDebug", "changeTimeInMarkerRegion - index: $selectedIndex, isBusy: ${regions[selectedIndex]?.isBusy}, eta: ${regions[selectedIndex]?.nearestDriverEta}")
+                changeTimeInMarkerRegion("1", regions, selectedIndex)
+            }
+        } catch (e: Exception) {
+            Log.e("MarkerDebug", "refreshDriverMarkers error", e)
+        }
+    }
+
     fun changeConfirmButtonName(name: String?) {
         selectedVehicleNameState = name ?: ""
         if (!isScheduleON) {
@@ -2792,24 +2900,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             Log.w("checkPromoAppliedStrip", "checkPromoAppliedStrip2")
             checkPromoAppliedStrip()
             setupCurrentLocationButton()
-            MarkerHelper().updateDriverMarker(
-                mMap,
-                vehiclesRegionAdapter, mDriverList, mContext, pastLatLngRide,
-                newLatLngRide,
-                binding!!.tvLogs
-            )
+            refreshDriverMarkers()
         } else {
             binding!!.includeFindDriver.buttonConfirmSchedule.text = getResources().getString(R.string.Now) + " " + name
             binding!!.includeFindDriver.llPaymentDialog.visibility = View.VISIBLE
             binding!!.includeFindDriver.llPromoCode.visibility = View.GONE
             binding!!.includeFindDriver.relPromoCodeView.visibility = View.GONE
             hidePromoBanner()
-            MarkerHelper().updateDriverMarker(
-                mMap,
-                vehiclesRegionAdapter, mDriverList, mContext, pastLatLngRide,
-                newLatLngRide,
-                binding!!.tvLogs
-            )
+            refreshDriverMarkers()
         }
     }
 
@@ -3142,6 +3240,197 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     }
                 )
             }
+        }
+    }
+
+    fun setupPlacePickerCompose() {
+        composePlacePicker = ComposeView(this).apply {
+            layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        val contentLayout = (binding!!.drawerLayout as android.view.ViewGroup).getChildAt(0) as? android.view.ViewGroup
+        contentLayout?.addView(composePlacePicker)
+
+        composePlacePicker?.setContent {
+            InRideTheme {
+                PlacePickerOverlay(
+                    state = placePickerState,
+                    onBackClick = { onPlacePickerBackClick() },
+                    onMyLocationClick = { onPlacePickerMyLocationClick() },
+                    onConfirmClick = { onPlacePickerConfirmClick() },
+                    onNoRegionConfirmClick = { onPlacePickerNoRegionConfirmClick() }
+                )
+            }
+        }
+    }
+
+    private fun onPlacePickerMyLocationClick() {
+        if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+            currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+            currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+        }
+        val currentLocation = LatLng(currentLatitude, currentLongitude)
+        mMap!!.animateCamera(
+            CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
+            800,
+            null
+        )
+    }
+
+    private fun onPlacePickerConfirmClick() {
+        // Hide compose overlay
+        placePickerState = placePickerState.copy(isVisible = false)
+
+        if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
+            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            binding!!.menuImgView.visibility = View.GONE
+            binding!!.txtMainHeading.visibility = View.GONE
+            binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+            MarkerHelper().clearCustomerMarkers(markersCustomers)
+            if (pathToDropLocationPolyline != null) {
+                pathToDropLocationPolyline!!.remove()
+            }
+
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, selectedLatSetOnMap.toString() + "")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, selectedLongSetOnMap.toString() + "")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, selectedPlaceSetOnMap + "")
+
+            if (!isFromMarkerClick) {
+                binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
+            }
+            openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
+        } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
+            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
+            binding!!.menuImgView.visibility = View.GONE
+            binding!!.txtMainHeading.visibility = View.GONE
+            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
+            MarkerHelper().clearCustomerMarkers(markersCustomers)
+            if (pathToDropLocationPolyline != null) {
+                pathToDropLocationPolyline!!.remove()
+            }
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap.toString() + "")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap.toString() + "")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap + "")
+            openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
+        }
+    }
+
+    private fun onPlacePickerNoRegionConfirmClick() {
+        // Same as confirm click for no-region case
+        onPlacePickerConfirmClick()
+    }
+
+    private fun onPlacePickerBackClick() {
+        // Hide compose overlay
+        placePickerState = placePickerState.copy(isVisible = false)
+
+        binding!!.drawerLayout.fitsSystemWindows = true
+        binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
+        binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
+        binding!!.rrBlurToolbar.visibility = View.VISIBLE
+
+        if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
+            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
+            binding!!.menuImgView.visibility = View.GONE
+            binding!!.txtMainHeading.visibility = View.GONE
+            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
+            if (markersCustomers.isNotEmpty()) {
+                markersCustomers[0].isVisible = true
+                markersCustomers[1].isVisible = true
+            }
+            if (pathToDropLocationPolyline != null) {
+                pathToDropLocationPolyline!!.isVisible = true
+            }
+
+            Handler().postDelayed({
+                val sourceLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
+                val sourceLong = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
+                val sourceLocation = LatLng(sourceLat, sourceLong)
+
+                val destinationLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT).toDouble()
+                val destinationLong = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG).toDouble()
+                val destinationLocation = LatLng(destinationLat, destinationLong)
+
+                val builder = LatLngBounds.Builder()
+                builder.include(sourceLocation).include(destinationLocation)
+
+                val bottom = (screenHeight / 100.0f).toInt() * 45
+                val top = (screenHeight / 100.0f).toInt() * 10
+                val padding = (screenHeight / 100.0f).toInt() * 12
+
+                mMap!!.setPadding(150, top, 150, bottom)
+                mMap!!.animateCamera(
+                    CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null
+                )
+            }, 1000)
+        } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
+            binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
+            binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
+            binding!!.menuImgView.visibility = View.GONE
+            binding!!.txtMainHeading.visibility = View.GONE
+            binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
+            if (markersCustomers != null && markersCustomers.size > 0) {
+                markersCustomers[0].isVisible = true
+                markersCustomers[1].isVisible = true
+            }
+            if (pathToDropLocationPolyline != null) {
+                pathToDropLocationPolyline!!.isVisible = true
+            }
+
+            Handler().postDelayed({
+                val sourceLat = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
+                val sourceLong = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
+                val sourceLocation = LatLng(sourceLat, sourceLong)
+
+                val destinationLat = Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT).toDouble()
+                val destinationLong = Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG).toDouble()
+                val destinationLocation = LatLng(destinationLat, destinationLong)
+
+                val builder = LatLngBounds.Builder()
+                builder.include(sourceLocation).include(destinationLocation)
+
+                val bottom = (screenHeight / 100.0f).toInt() * 45
+                val top = (screenHeight / 100.0f).toInt() * 10
+                val padding = (screenHeight / 100.0f).toInt() * 12
+
+                mMap!!.setPadding(150, top, 150, bottom)
+                mMap!!.animateCamera(
+                    CameraUpdateFactory.newLatLngBounds(builder.build(), padding), 1000, null
+                )
+            }, 1000)
+        }
+    }
+
+    /** Check if the Compose place picker overlay is visible */
+    fun isComposePlacePickerVisible(): Boolean = placePickerState.isVisible
+
+    /** Update Compose place picker with geocode data (called from OpenStreetGeoCodeHelper) */
+    fun updatePlacePickerComposeData(placeName: String, placeAddress: String) {
+        if (isComposePlacePickerVisible()) {
+            placePickerState = placePickerState.copy(
+                isLoading = false,
+                isNoRegion = false,
+                placeName = placeName,
+                placeAddress = placeAddress,
+                isSource = currentEditFocus
+            )
+        }
+    }
+
+    /** Show no-region state on Compose place picker */
+    fun updatePlacePickerComposeNoRegion(title: String, subtitle: String) {
+        if (isComposePlacePickerVisible()) {
+            placePickerState = placePickerState.copy(
+                isLoading = false,
+                isNoRegion = true,
+                noRegionTitle = title,
+                noRegionSubTitle = subtitle,
+                isSource = currentEditFocus
+            )
         }
     }
 
