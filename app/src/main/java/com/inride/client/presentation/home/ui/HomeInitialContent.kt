@@ -157,13 +157,13 @@ fun WhereToCard(
         }
     }
 
-    // Collapsed "Where To?" bar: fades out smoothly early on
-    val collapsedAlpha = (1f - (offset / 0.5f)).coerceIn(0f, 1f)
+    // Collapsed "Where To?" bar: stays visible until 0.8 so there's no white gap
+    val collapsedAlpha = (1f - ((offset - 0.5f) / 0.3f)).coerceIn(0f, 1f)
 
     // Expanded "Set Destination": fades in across the entire slide
     val expandedProgress = offset.coerceIn(0f, 1f)
-    
-    // Slide down from high above the card so it appears to come from the status bar
+
+    // Slide down from above the card
     val expandedSlideDown = (1f - offset) * -800f
 
     // Rounded corners only when collapsed
@@ -228,12 +228,16 @@ fun WhereToCard(
                 val collapsedPlaceable = measurables[0].measure(constraints)
                 val expandedPlaceable = measurables[1].measure(constraints)
 
-                // The height interpolates based on offset
-                val currentHeight = (collapsedPlaceable.height + (expandedPlaceable.height - collapsedPlaceable.height) * offset).toInt()
+                // Height stays at collapsed size until offset ~0.7, then grows
+                // to expanded size. This prevents white space below the
+                // "Where To?" bar while "Set Destination" slides in from above.
+                val heightProgress = ((offset - 0.7f) / 0.3f).coerceIn(0f, 1f)
+                val currentHeight = (collapsedPlaceable.height +
+                        (expandedPlaceable.height - collapsedPlaceable.height) * heightProgress).toInt()
 
                 layout(constraints.maxWidth, currentHeight) {
                     collapsedPlaceable.placeRelative(0, 0)
-                    
+
                     val expandedY = (expandedSlideDown * density.density).toInt()
                     expandedPlaceable.placeRelative(0, expandedY)
                 }
