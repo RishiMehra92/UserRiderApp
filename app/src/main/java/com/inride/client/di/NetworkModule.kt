@@ -1,7 +1,7 @@
 package com.inride.client.di
 
- import com.google.gson.GsonBuilder
 import android.content.Context
+import com.google.gson.GsonBuilder
 import com.inride.client.BuildConfig
 import com.inride.client.core.network.AuthInterceptor
 import com.inride.client.data.remote.ApiServiceNew
@@ -14,6 +14,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import okhttp3.ConnectionPool
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -23,41 +24,41 @@ import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-/**
- * Qualifier to distinguish the NEW Retrofit instance from the old one.
- */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class NewRetrofit
 
-/**
- * Qualifier for the OpenStreetMap Nominatim Retrofit instance.
- */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class OpenStreetRetrofit
 
-/**
- * Qualifier for the Google Maps Platform Retrofit instance.
- */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class GoogleMapsRetrofit
 
-/**
- * Qualifier for the OpenStreetMap Polyline/Routing Retrofit instance.
- */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class PolylineRetrofit
 
 /**
- * Hilt module providing NEW network dependencies.
- * The old ApiClient / Retrofit remain completely UNTOUCHED.
+ * Hilt module providing network dependencies.
+ *
+ * Performance optimisations over the legacy ApiClient:
+ * - Shared [ConnectionPool] (10 idle, 5 min keep-alive) across all clients
+ * - Singleton OkHttpClient / Retrofit — TCP + TLS sessions reused
+ * - Reduced connect/write timeouts (15 s) to fail faster on bad networks
+ * - Debug-only interceptors stripped in release builds
  */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+
+    /** Shared pool so all Retrofit clients reuse TCP connections. */
+    private val connectionPool = ConnectionPool(10, 5, TimeUnit.MINUTES)
+
+    // ─────────────────────────────────────────────────────────────
+    // Main API
+    // ─────────────────────────────────────────────────────────────
 
     @Provides
     @Singleton
@@ -71,11 +72,10 @@ object NetworkModule {
         }
 
         return OkHttpClient.Builder()
+            .connectionPool(connectionPool)
             .addInterceptor(loggingInterceptor)
             .addInterceptor(AuthInterceptor(context))
-            // Dynamic base URL interceptor: rewrites every request to
-            // the current Constants.BASE_URL so that runtime changes
-            // (from Remote Config) are always picked up.
+            // Dynamic base URL interceptor
             .addInterceptor { chain ->
                 val original = chain.request()
                 val currentBaseUrl = Constants.BASE_URL
@@ -88,19 +88,21 @@ object NetworkModule {
                             .port(newBaseUrl.port)
                             .build()
                         val newRequest = original.newBuilder().url(newUrl).build()
-                        android.util.Log.d("NEW_API_URL", newRequest.url.toString())
+                        if (BuildConfig.DEBUG) {
+                            android.util.Log.d("NEW_API_URL", newRequest.url.toString())
+                        }
                         chain.proceed(newRequest)
                     } catch (e: IllegalArgumentException) {
                         android.util.Log.e("NEW_API_URL", "Invalid BASE_URL: $currentBaseUrl", e)
                         chain.proceed(original)
                     }
                 } else {
-                    android.util.Log.w("NEW_API_URL", "BASE_URL is empty, skipping request")
                     chain.proceed(original)
                 }
             }
             .readTimeout(30, TimeUnit.SECONDS)
-            .connectTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
             .build()
     }
 
@@ -108,13 +110,8 @@ object NetworkModule {
     @Singleton
     @NewRetrofit
     fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
-        val gson = GsonBuilder()
-            .setLenient()
-            .create()
+        val gson = GsonBuilder().setLenient().create()
 
-        // Use current BASE_URL if available, otherwise fall back to
-        // LIVE_BASE_URL. The dynamic interceptor above rewrites every
-        // request to the current Constants.BASE_URL at call time.
         val baseUrl = Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
             ?: Constants.LIVE_BASE_URL
 
@@ -132,33 +129,36 @@ object NetworkModule {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // OpenStreetMap Nominatim (separate base URL, no dynamic rewrite)
+    // Lightweight client shared by OpenStreet / Google / Polyline
+    // (no AuthInterceptor, no dynamic base URL rewrite)
     // ─────────────────────────────────────────────────────────────
 
-    private const val OPEN_STREET_BASE_URL = "https://nominatim.openstreetmap.org/"
+    private fun buildLightClient(): OkHttpClient {
+        val builder = OkHttpClient.Builder()
+            .connectionPool(connectionPool)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+
+        if (BuildConfig.DEBUG) {
+            builder.addInterceptor(HttpLoggingInterceptor().apply {
+                level = HttpLoggingInterceptor.Level.BODY
+            })
+        }
+
+        return builder.build()
+    }
+
+    // ── OpenStreetMap Nominatim ──
 
     @Provides
     @Singleton
     @OpenStreetRetrofit
     fun provideOpenStreetRetrofit(): Retrofit {
-        val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) {
-                HttpLoggingInterceptor.Level.BODY
-            } else {
-                HttpLoggingInterceptor.Level.NONE
-            }
-        }
-
-        val client = OkHttpClient.Builder()
-            .addInterceptor(loggingInterceptor)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .build()
-
         return Retrofit.Builder()
-            .baseUrl(OPEN_STREET_BASE_URL)
+            .baseUrl("https://nominatim.openstreetmap.org/")
             .addConverterFactory(GsonConverterFactory.create())
-            .client(client)
+            .client(buildLightClient())
             .build()
     }
 
@@ -168,34 +168,16 @@ object NetworkModule {
         return retrofit.create(OpenStreetApiService::class.java)
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // Google Maps Platform (separate base URL, no dynamic rewrite)
-    // ─────────────────────────────────────────────────────────────
-
-    private const val GOOGLE_MAPS_BASE_URL = "https://maps.googleapis.com/"
+    // ── Google Maps Platform ──
 
     @Provides
     @Singleton
     @GoogleMapsRetrofit
     fun provideGoogleMapsRetrofit(): Retrofit {
-        val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) {
-                HttpLoggingInterceptor.Level.BODY
-            } else {
-                HttpLoggingInterceptor.Level.NONE
-            }
-        }
-
-        val client = OkHttpClient.Builder()
-            .addInterceptor(loggingInterceptor)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .build()
-
         return Retrofit.Builder()
-            .baseUrl(GOOGLE_MAPS_BASE_URL)
+            .baseUrl("https://maps.googleapis.com/")
             .addConverterFactory(GsonConverterFactory.create())
-            .client(client)
+            .client(buildLightClient())
             .build()
     }
 
@@ -205,34 +187,16 @@ object NetworkModule {
         return retrofit.create(GoogleMapsApiService::class.java)
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // OpenStreetMap Polyline/Routing (separate base URL, no dynamic rewrite)
-    // ─────────────────────────────────────────────────────────────
-
-    private const val POLYLINE_BASE_URL = "https://routing.openstreetmap.de/"
+    // ── OpenStreetMap Polyline/Routing ──
 
     @Provides
     @Singleton
     @PolylineRetrofit
     fun providePolylineRetrofit(): Retrofit {
-        val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) {
-                HttpLoggingInterceptor.Level.BODY
-            } else {
-                HttpLoggingInterceptor.Level.NONE
-            }
-        }
-
-        val client = OkHttpClient.Builder()
-            .addInterceptor(loggingInterceptor)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .build()
-
         return Retrofit.Builder()
-            .baseUrl(POLYLINE_BASE_URL)
+            .baseUrl("https://routing.openstreetmap.de/")
             .addConverterFactory(GsonConverterFactory.create())
-            .client(client)
+            .client(buildLightClient())
             .build()
     }
 

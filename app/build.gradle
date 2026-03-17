@@ -188,7 +188,7 @@ dependencies {
     //   will be resolved when PayTabs releases a 16KB-compatible version
     implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
     implementation 'com.google.firebase:firebase-perf'
-    implementation 'com.github.grapesnberries:curlloggerinterceptor:0.1'
+    // Removed curlloggerinterceptor — was creating overhead on every API call
     //fb sdk
     implementation 'com.facebook.android:facebook-android-sdk:15.2.0'
 
