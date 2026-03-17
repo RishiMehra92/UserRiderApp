@@ -1,10 +1,8 @@
 package com.inride.client.presentation.arriving
 
 import android.Manifest
-import android.app.ActivityManager
 import android.app.Dialog
 import android.app.Notification
-import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -19,10 +17,8 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.TextUtils
 import android.util.DisplayMetrics
 import android.util.Log
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.Window
@@ -53,7 +49,6 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.google.maps.android.PolyUtil
 import com.inride.client.*
 import com.inride.client.R
 import com.inride.client.Models.*
@@ -65,27 +60,23 @@ import com.inride.client.Utils.MyApplication
 import com.inride.client.Utils.Utils
 import com.inride.client.activity.*
 import com.inride.client.common.*
-import com.inride.client.database.LocationModel
 import com.inride.client.fcm.*
 import com.inride.client.home.movecar.AnimationCarUtils
 import com.inride.client.location.IBaseLocationListener
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.home.helper.CancelRideHelper
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.retrofit.*
-import com.inride.client.ChangeLocation.ChangeDropLocationActivity
 import com.inride.client.socketcode.CustomerArrivedSocket
 import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
 import de.hdodenhof.circleimageview.CircleImageView
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import org.json.JSONArray
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -97,7 +88,6 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.ceil
-import kotlin.math.round
 
 /**
  * ArrvingDriverActivity - Driver arriving screen for ride-hailing app
@@ -503,7 +493,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
         llDropLocationFinal.setOnClickListener {
             islocationUpdate = false
-            val i = Intent(this, ChangeDropLocationActivity::class.java).apply {
+            val i = Intent(this, ChangeDropLocationActivityNew::class.java).apply {
                 putExtra("screen", "arrving")
                 putExtra("engagement_id", engagementID)
             }

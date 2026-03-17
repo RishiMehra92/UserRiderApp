@@ -1,0 +1,95 @@
+package com.inride.client.data.cache
+
+import android.content.Context
+import android.util.Log
+import com.inride.client.common.Preferences
+
+/**
+ * Lightweight cache manager for API responses using SharedPreferences.
+ * Stores JSON response + timestamp. Returns cached data if within TTL.
+ *
+ * Phase 2 optimization:
+ * - operator-settings: 24h TTL
+ * - city_address: 6h TTL
+ * - get_settings: 1h TTL
+ */
+object ApiCacheManager {
+
+    private const val TAG = "ApiCacheManager"
+
+    // TTL constants (milliseconds)
+    const val TTL_24_HOURS = 24 * 60 * 60 * 1000L
+    const val TTL_6_HOURS = 6 * 60 * 60 * 1000L
+    const val TTL_1_HOUR = 1 * 60 * 60 * 1000L
+
+    // TTL for login data freshness (avoid redundant calls right after login)
+    const val TTL_5_MINUTES = 5 * 60 * 1000L
+
+    // Cache keys
+    const val KEY_OPERATOR_SETTINGS_CACHE = "cache_operator_settings_json"
+    const val KEY_OPERATOR_SETTINGS_TIMESTAMP = "cache_operator_settings_ts"
+    const val KEY_CITY_ADDRESS_CACHE = "cache_city_address_json"
+    const val KEY_CITY_ADDRESS_TIMESTAMP = "cache_city_address_ts"
+    const val KEY_SETTINGS_CACHE = "cache_settings_json"
+    const val KEY_SETTINGS_TIMESTAMP = "cache_settings_ts"
+    const val KEY_LOGIN_DATA_TIMESTAMP = "cache_login_data_ts"
+    const val KEY_PREFETCH_ADDRESS_CACHE = "prefetch_address_json"
+    const val KEY_PREFETCH_ADDRESS_TIMESTAMP = "prefetch_address_ts"
+
+    /**
+     * Save a JSON response to cache with current timestamp.
+     */
+    fun put(context: Context, cacheKey: String, timestampKey: String, jsonData: String) {
+        Preferences.save(context, cacheKey, jsonData)
+        Preferences.save(context, timestampKey, System.currentTimeMillis().toString())
+        Log.d(TAG, "Cached $cacheKey (${jsonData.length} chars)")
+    }
+
+    /**
+     * Get cached JSON if within TTL, null otherwise.
+     */
+    fun get(context: Context, cacheKey: String, timestampKey: String, ttlMs: Long): String? {
+        val cached = Preferences.get(context, cacheKey)
+        if (cached.isNullOrEmpty()) return null
+
+        val timestampStr = Preferences.get(context, timestampKey)
+        if (timestampStr.isNullOrEmpty()) return null
+
+        return try {
+            val timestamp = timestampStr.toLong()
+            val age = System.currentTimeMillis() - timestamp
+            if (age <= ttlMs) {
+                Log.d(TAG, "Cache HIT for $cacheKey (age=${age / 1000}s, ttl=${ttlMs / 1000}s)")
+                cached
+            } else {
+                Log.d(TAG, "Cache EXPIRED for $cacheKey (age=${age / 1000}s, ttl=${ttlMs / 1000}s)")
+                null
+            }
+        } catch (e: NumberFormatException) {
+            null
+        }
+    }
+
+    /**
+     * Check if cache is valid (within TTL).
+     */
+    fun isValid(context: Context, timestampKey: String, ttlMs: Long): Boolean {
+        val timestampStr = Preferences.get(context, timestampKey)
+        if (timestampStr.isNullOrEmpty()) return false
+        return try {
+            val age = System.currentTimeMillis() - timestampStr.toLong()
+            age <= ttlMs
+        } catch (e: NumberFormatException) {
+            false
+        }
+    }
+
+    /**
+     * Invalidate a specific cache entry.
+     */
+    fun invalidate(context: Context, cacheKey: String, timestampKey: String) {
+        Preferences.save(context, cacheKey, "")
+        Preferences.save(context, timestampKey, "")
+        Log.d(TAG, "Invalidated cache: $cacheKey")
+    }
+}

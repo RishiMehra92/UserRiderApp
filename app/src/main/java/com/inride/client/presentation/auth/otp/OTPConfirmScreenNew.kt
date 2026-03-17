@@ -490,20 +490,23 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 // Pre-serialize engagement data on IO thread
                 val navigationInfo = prepareNavigationInfo(data, gson)
 
+                // Initialize EventManager on IO thread (SIP setup is heavy,
+                // blocks main thread and freezes the progress spinner)
+                try {
+                    MyApplication.eventManager = EventManager(this@OTPConfirmScreenNew, userid, userid, domain)
+                } catch (e: Exception) {
+                    Log.e(TAG, "EventManager init failed", e)
+                }
+
                 withContext(Dispatchers.Main) {
-                    // Stop the loading indicator immediately
-                    uiState = uiState.copy(isLoading = false)
+                    // Keep progress bar visible until navigation completes.
+                    // The activity finishes after startActivity, so no need to hide it.
 
                     MyApplication.getInstance().setmActivity(this@OTPConfirmScreenNew)
                     LocalBroadcastManager.getInstance(this@OTPConfirmScreenNew).registerReceiver(
                         MyApplication.getInstance().mMessageReceiver,
                         IntentFilter(EventManager.BROADCAST_EVENT)
                     )
-                    try {
-                        MyApplication.eventManager = EventManager(this@OTPConfirmScreenNew, userid, userid, domain)
-                    } catch (e: Exception) {
-                        Log.e(TAG, "EventManager init failed", e)
-                    }
 
                     ChangeLang()
                     navigateByInfo(response, data, navigationInfo, gson)

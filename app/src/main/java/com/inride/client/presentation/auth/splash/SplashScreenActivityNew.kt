@@ -44,6 +44,7 @@ import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.NoInternetActivity
  import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
+import com.inride.client.data.cache.ApiCacheManager
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.auth.signup.SignupNameActivityNew
@@ -68,6 +69,10 @@ sealed class SplashDialogState {
 class SplashScreenActivityNew : ComponentActivity() {
 
     private val viewModel: SplashViewModel by viewModels()
+
+    // Phase 1C: HomeRepository for prefetching Home data before navigation
+    @javax.inject.Inject
+    lateinit var homeRepository: com.inride.client.data.repository.HomeRepository
 
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var locationManager: LocationManager
@@ -252,8 +257,8 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun applyConfig() {
         try {
-              val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+             val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+           //val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
@@ -600,6 +605,12 @@ class SplashScreenActivityNew : ComponentActivity() {
         }
 
         saveUserDataToPreferences(data, response, gson)
+
+        // Phase 2B: Mark login data as fresh so HomeActivityNew can skip
+        // redundant get_settings call (google_key, feature flags already saved)
+        Preferences.save(this, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP,
+            System.currentTimeMillis().toString())
+
         handleEngagementStatus(data, response, gson)
     }
 
@@ -800,6 +811,9 @@ class SplashScreenActivityNew : ComponentActivity() {
     private fun redirectToHome(from: String) {
         navigateWhenReady {
             if (from == "1") {
+                // Phase 1C: Start prefetching Home APIs in background BEFORE navigation
+                com.inride.client.data.cache.HomePrefetchManager.prefetch(this, homeRepository)
+
                 startActivity(Intent(this, HomeActivityNew::class.java))
                 finishAffinity()
                 overridePendingTransition(R.anim.left_in, R.anim.left_out)

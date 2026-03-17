@@ -25,6 +25,7 @@ import com.inride.client.data.repository.ScheduleRepository
 import com.inride.client.data.repository.SupportChatRepository
 import com.inride.client.data.repository.VerifyEmailRepository
 import com.inride.client.data.repository.RatingRepository
+import com.inride.client.data.repository.SavedPlaceSearchRepository
 import com.inride.client.data.repository.WalletRepository
 import dagger.Module
 import dagger.Provides
@@ -201,5 +202,14 @@ object RepositoryModule {
         apiServiceNew: ApiServiceNew
     ): RatingRepository {
         return RatingRepository(apiServiceNew)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSavedPlaceSearchRepository(
+        apiServiceNew: ApiServiceNew,
+        googleMapsApiService: GoogleMapsApiService
+    ): SavedPlaceSearchRepository {
+        return SavedPlaceSearchRepository(apiServiceNew, googleMapsApiService)
     }
 }

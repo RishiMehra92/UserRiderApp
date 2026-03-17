@@ -25,13 +25,13 @@ import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
 
-import com.inride.client.ChangeLocation.EditLocationSearchPickupPlaceActivity;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.hometab.List;
 import com.inride.client.NewSchedule.ScheduleSearchPickupPlaceActivity;
 import com.inride.client.R;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.presentation.addplace.AddPlaceActivityNew;
+import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.common.Utils;
@@ -245,8 +245,8 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                         Utils.hideKeyboard((HomeActivityNew)context);
                     }else if(context instanceof ScheduleSearchPickupPlaceActivity){
                         Utils.hideKeyboard((ScheduleSearchPickupPlaceActivity)context);
-                    }else if(context instanceof EditLocationSearchPickupPlaceActivity){
-                        Utils.hideKeyboard((EditLocationSearchPickupPlaceActivity)context);
+                    }else if(context instanceof EditLocationSearchPickupPlaceActivityNew){
+                        Utils.hideKeyboard((EditLocationSearchPickupPlaceActivityNew)context);
                     }
 
                     if(selectedCursor.equals("DESTINATION")){
@@ -336,7 +336,7 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                                     com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
 
                                     //   ((ScheduleSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
-                                }else if(context instanceof EditLocationSearchPickupPlaceActivity){
+                                }else if(context instanceof EditLocationSearchPickupPlaceActivityNew){
                                     com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
                                     //  ((EditLocationSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
                                 }
@@ -346,8 +346,8 @@ public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlac
                                     ((HomeActivityNew)context).logoutUser();
                                 }else if(context instanceof ScheduleSearchPickupPlaceActivity){
                                     ((ScheduleSearchPickupPlaceActivity)context).logoutUser();
-                                }else if(context instanceof EditLocationSearchPickupPlaceActivity){
-                                    ((EditLocationSearchPickupPlaceActivity)context).logoutUser();
+                                }else if(context instanceof EditLocationSearchPickupPlaceActivityNew){
+                                    ((EditLocationSearchPickupPlaceActivityNew)context).logoutUser();
                                 }
 
                             }

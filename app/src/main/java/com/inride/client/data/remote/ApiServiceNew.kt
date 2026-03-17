@@ -411,4 +411,11 @@ interface ApiServiceNew {
     suspend fun updatePolyLine(
         @FieldMap params: Map<String, String>
     ): Response<JsonObject>
+
+    // ─── Search Autocomplete ─────────────────────────────────────
+    @GET
+    suspend fun searchAutoComplete(@Url url: String): Response<JsonObject>
+
+    @GET
+    suspend fun searchAutoCompleteOpenPremises(@Url url: String): Response<com.google.gson.JsonArray>
 }

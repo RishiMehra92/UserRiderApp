@@ -21,7 +21,6 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.inride.client.ChangeLocation.PickupDropAddSelectActivity
 import com.inride.client.HomeUtil
 import com.inride.client.Models.LoginOtp.LastEngagementInfo
 import com.inride.client.Models.verifyOTP.ReverseApiPriority
@@ -150,7 +149,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
             })
 
             imgSetOnMapDestinationConfirm.setOnClickListener {
-                val intent = Intent(this@ChangeDropLocationActivityNew, PickupDropAddSelectActivity::class.java)
+                val intent = Intent(this@ChangeDropLocationActivityNew, PickupDropAddSelectActivityNew::class.java)
                     .apply { putExtra("isPickUp", false) }
                 startActivityForResult(intent, 106)
             }
@@ -519,5 +518,23 @@ class ChangeDropLocationActivityNew : BaseActivity() {
 
     override fun somethingWentWrongDialog() {
         Toast.makeText(this, getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
+    }
+
+    // ─────────────────── Legacy Adapter Callbacks ───────────────────
+
+    fun setSourceTextFromAdapter(address: String, sourceType: String) {
+        // Legacy adapter callback - update the source/destination location text
+        if (sourceType == "source") {
+            binding.editTextSearchConfirm.setText(address)
+        } else {
+            binding.editTextSearchDestConfirm.setText(address)
+        }
+    }
+
+    fun estimateFire(lat: String, lng: String, address: String) {
+        // Legacy adapter callback - trigger estimate with coordinates
+        val dropLat = lat.takeIf { it.isNotEmpty() } ?: "0.0"
+        val dropLng = lng.takeIf { it.isNotEmpty() } ?: "0.0"
+        updateLocAPI(dropLat, dropLng, address, false, "")
     }
 }

@@ -46,8 +46,7 @@ import com.canhub.cropper.CropImageContractOptions;
 import com.canhub.cropper.CropImageOptions;
 import com.canhub.cropper.CropImageView;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.gson.Gson;
-import com.inride.client.BuildConfig;
+ import com.inride.client.BuildConfig;
 import com.inride.client.LocaleHelper;
 import com.inride.client.activity.SessionExpiredActivity;
 import com.inride.client.activity.Signup.Gender;
@@ -55,8 +54,6 @@ import com.inride.client.activity.Signup.GenderDropdownAdapter;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.squareup.picasso.Picasso;
 
-import com.canhub.cropper.CropImage;
-import com.canhub.cropper.CropImageActivity;
 
 
 import org.json.JSONObject;

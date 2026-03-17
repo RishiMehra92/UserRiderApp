@@ -89,15 +89,7 @@
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".ChangeLocation.PickupDropAddSelectActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ChangeLocation.ChangeDropLocationActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustPan|adjustResize" />
+
         <activity
             android:name=".activity.ChatActivity"
             android:exported="true"
@@ -419,52 +411,31 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
-<!--        <activity-->
-<!--            android:name=".activity.placepicker.ConfirmPickupPickerActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateHidden" />-->
-        <activity
-            android:name=".activity.FindADriverActivity"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustPan" />
+
         <activity
             android:name=".activity.LookingForDriverActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
-       <!-- <activity
-            android:name=".activity.AddPlaceActivity"
-            android:clearTaskOnLaunch="true"
+
+        <activity
+            android:name=".presentation.lookingfordriver.LookingForDriverActivityNew"
             android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize" />-->
+            android:screenOrientation="portrait" />
+
         <activity
             android:name=".presentation.addplace.AddPlaceActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
-        <activity
-            android:name=".RideHistory.Detail.ScheduleRideDetailsActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-<!--        <activity-->
-<!--            android:name=".Wallet.WalletBalanceActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait" />-->
+
+
         <activity
             android:name=".Wallet.WebViewAddCArdActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".Wallet.Fund.AddFundsActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+
         <activity
             android:name=".Wallet.WalletTransactionActivity"
             android:clearTaskOnLaunch="true"
@@ -540,6 +511,12 @@
             android:clearTaskOnLaunch="true"
             android:exported="true"
             android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".presentation.arriving.ArrvingDriverActivityNew"
+            android:clearTaskOnLaunch="true"
+            android:exported="true"
+            android:screenOrientation="portrait" />
 <!--        <activity-->
 <!--            android:name=".RideHistory.RideDetail.RideDetailActivity"-->
 <!--            android:clearTaskOnLaunch="true"-->
@@ -584,11 +561,7 @@
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".activity.RatingScreenActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+
         <activity
             android:name=".presentation.rating.RatingScreenActivityNew"
             android:clearTaskOnLaunch="true"
@@ -736,6 +709,12 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity
+            android:name=".presentation.savedplace.AddSavedPlaceActivityNew"
+            android:clearTaskOnLaunch="true"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
 <!--        <activity-->
 <!--            android:name=".Account.SavedLocationActivity"-->
 <!--            android:clearTaskOnLaunch="true"-->
@@ -748,45 +727,20 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
+
         <activity
-            android:name=".ChangeLocation.EditLocationSearchPickupPlaceActivity"
+            android:name=".presentation.changelocation.EditLocationSearchPickupPlaceActivityNew"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
-<!--        <activity-->
-<!--            android:name=".Promotion.PromotionDetailActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateHidden" />-->
+
         <activity
             android:name=".presentation.promotion.PromotionDetailActivityNew"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden" />
-<!--        <activity-->
-<!--            android:name=".Account.EnterPromocodeActivity"-->
-<!--            android:clearTaskOnLaunch="true"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
-<!--        <activity-->
-<!--            android:name=".activity.Signup.SignupNameActivity"-->
-<!--            android:exported="true"-->
-<!--            android:screenOrientation="portrait"-->
-<!--            android:windowSoftInputMode="stateVisible|adjustResize" />-->
-        <activity
-            android:name=".activity.Signup.SignupEmailActivity"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateVisible|adjustResize" />
-        <activity
-            android:name=".activity.StartBidActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="stateHidden" />
+
         <activity
             android:name=".presentation.startbid.StartBidActivityNew"
             android:clearTaskOnLaunch="true"
@@ -825,15 +779,7 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <activity
-            android:name=".activity.CallTestActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
 
-<!--        <activity-->
-<!--            android:name=".activity.NotificationCenterActivity"-->
-<!--            android:exported="false"-->
-<!--            android:screenOrientation="portrait" />-->
 
         <activity
             android:name=".presentation.notification.NotificationCenterActivityNew"

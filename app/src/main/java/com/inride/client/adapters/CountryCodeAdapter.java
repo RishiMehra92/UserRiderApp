@@ -26,8 +26,6 @@ public class CountryCodeAdapter extends RecyclerView.Adapter<CountryCodeAdapter.
         this.locales = locales;
     }
 
-
-
     @Override
     public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View convertView = layoutInflater.inflate(R.layout.adapter_country,parent,false);
@@ -71,7 +69,5 @@ public class CountryCodeAdapter extends RecyclerView.Adapter<CountryCodeAdapter.
             llCountryMaster = itemView.findViewById(R.id.llCountryMaster);
         }
     }
-
-
 
 }

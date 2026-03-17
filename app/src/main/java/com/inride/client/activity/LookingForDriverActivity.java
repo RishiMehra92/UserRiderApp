@@ -48,7 +48,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class   LookingForDriverActivity extends BaseActivity  implements OnMapReadyCallback {
+public class  LookingForDriverActivity extends BaseActivity  implements OnMapReadyCallback {
 
     Context mContext = this;
     private GoogleMap mMap;

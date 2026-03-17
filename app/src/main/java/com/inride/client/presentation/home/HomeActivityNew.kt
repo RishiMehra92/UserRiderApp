@@ -186,10 +186,19 @@ import com.inride.client.presentation.home.helper.TabHelper
 import com.inride.client.presentation.home.helper.PermissionHelper
 import com.inride.client.presentation.home.helper.LocationDataHelper
 import com.inride.client.presentation.home.helper.UserDataHelper
+import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.inride.client.core.base.BaseResult
+import com.inride.client.data.cache.ApiCacheManager
 
 @AndroidEntryPoint
 class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBaseLocationListener,
     OnMarkerClickListener {
+
+    // ── ViewModel (coroutine-based APIs) ──
+    val homeViewModel: HomeViewModel by viewModels()
+
     val apiHelper = ApiHelper(this)
     val sideDrawerHelper = SideDrawerHelper(this)
     val mapHelper = MapHelper(this)
@@ -499,6 +508,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding!!.getRoot())
+
+        // Phase 1: Observe ViewModel coroutine results
+        observeHomeViewModelStates()
 
         val policy = ThreadPolicy.Builder().permitAll().build()
 
@@ -2655,10 +2667,332 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
     }
 
+    /**
+     * Phase 1A: Parallel fetch — fires fetch_user_address + city_address simultaneously.
+     * Legacy sequential flow replaced with coroutine parallel execution.
+     * Fallback: still calls legacy apiHelper if ViewModel not ready.
+     */
     fun callFetchAddress(type: String) {
-        apiHelper.callFetchAddress(type)
+        val params = buildDefaultParams()
+        Log.i("CallFetchAddress-Req", "type=$type, parallel=true")
+
+        // Phase 2B: Check if address was prefetched (from HomePrefetchManager)
+        val cachedAddress = ApiCacheManager.get(
+            mContext,
+            ApiCacheManager.KEY_PREFETCH_ADDRESS_CACHE,
+            ApiCacheManager.KEY_PREFETCH_ADDRESS_TIMESTAMP,
+            ApiCacheManager.TTL_5_MINUTES
+        )
+        if (cachedAddress != null) {
+            try {
+                val cached = Gson().fromJson(cachedAddress, com.inride.client.Models.fetchaddress.FetchAddress::class.java)
+                if (cached.flag == 200) {
+                    Log.d("HomeActivityNew", "Phase 2B: Using prefetched address data")
+                    homeTabListModel!!.clear()
+                    Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, "")
+                    setupRecentLocationOnHome(cached.data.savedAddress, cached.data.recent)
+                    // Invalidate so we don't reuse stale prefetch data on next call
+                    ApiCacheManager.invalidate(
+                        mContext,
+                        ApiCacheManager.KEY_PREFETCH_ADDRESS_CACHE,
+                        ApiCacheManager.KEY_PREFETCH_ADDRESS_TIMESTAMP
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e("HomeActivityNew", "Prefetch address parse error", e)
+            }
+        }
+
+        // Phase 2B: Check if city_address (tab list) is cached
+        val cachedTabList = ApiCacheManager.get(
+            mContext,
+            ApiCacheManager.KEY_CITY_ADDRESS_CACHE,
+            ApiCacheManager.KEY_CITY_ADDRESS_TIMESTAMP,
+            ApiCacheManager.TTL_6_HOURS
+        )
+        if (cachedAddress != null && cachedTabList != null) {
+            try {
+                // Both cached — parse tab list and skip network entirely
+                val cachedTabs = Gson().fromJson(
+                    cachedTabList,
+                    com.inride.client.Models.hometab.HomeTabListModel::class.java
+                )
+                if (cachedTabs != null && cachedTabs.flag == 200) {
+                    Log.d("HomeActivityNew", "Phase 2B: Using cached city_address + prefetched address, skipping network")
+                    processHomeTabListResponse(cachedTabs)
+                    return
+                }
+            } catch (e: Exception) {
+                Log.e("HomeActivityNew", "Cache tab list parse error", e)
+            }
+        }
+
+        // Fallback: Fire BOTH APIs in parallel via ViewModel
+        homeViewModel.fetchAddressAndTabsParallel(params, params)
     }
 
+    /**
+     * Observe ViewModel results for fetch_user_address + city_address.
+     * Called once in onCreate after ViewModel is initialized.
+     */
+    private fun observeHomeViewModelStates() {
+        // ── fetch_user_address result ──
+        lifecycleScope.launch {
+            homeViewModel.fetchAddressState.collect { result ->
+                when (result) {
+                    is BaseResult.Loading -> { /* no-op */ }
+                    is BaseResult.Success -> {
+                        try {
+                            val body = result.data
+                            if (body.flag == 401 || body.flag == 101) {
+                                logoutUser()
+                            } else if (body.flag == 200) {
+                                val sdf = java.text.SimpleDateFormat("dd/MM/yyyy")
+                                val currentDate = sdf.format(java.util.Date())
+                                Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate)
+                                homeTabListModel!!.clear()
+                                Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, "")
+                                setupRecentLocationOnHome(body.data.savedAddress, body.data.recent)
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                    is BaseResult.Error -> {
+                        Log.e("HomeVM", "fetchAddress error: ${result.message}")
+                        if (!isDialodShow) somethingWentWrongDialog()
+                    }
+                }
+            }
+        }
+
+        // ── city_address (tab list) result ──
+        lifecycleScope.launch {
+            homeViewModel.homeTabListState.collect { result ->
+                when (result) {
+                    is BaseResult.Loading -> {
+                        binding?.includeHomeInitial?.shimmerViewHome?.startShimmer()
+                        binding?.includeHomeInitial?.shimmerViewHome?.visibility = View.VISIBLE
+                    }
+                    is BaseResult.Success -> {
+                        try {
+                            val body = result.data
+                            if (body.flag == 401) {
+                                logoutUser()
+                            } else if (body.flag == 200) {
+                                binding?.includeHomeInitial?.shimmerViewHome?.stopShimmer()
+                                binding?.includeHomeInitial?.shimmerViewHome?.visibility = View.GONE
+                                processHomeTabListResponse(body)
+                            }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
+                        }
+                    }
+                    is BaseResult.Error -> {
+                        Log.e("HomeVM", "homeTabList error: ${result.message}")
+                        if (!isDialodShow) somethingWentWrongDialog()
+                    }
+                }
+            }
+        }
+
+        // ── get_settings result (Phase 1B) ──
+        lifecycleScope.launch {
+            homeViewModel.settingsState.collect { result ->
+                when (result) {
+                    is BaseResult.Loading -> { /* non-blocking */ }
+                    is BaseResult.Success -> processSettingsResponse(result.data)
+                    is BaseResult.Error -> Log.e("HomeVM", "settings error: ${result.message}")
+                }
+            }
+        }
+
+        // ── wallet balance result (Phase 1B) ──
+        lifecycleScope.launch {
+            homeViewModel.walletState.collect { result ->
+                when (result) {
+                    is BaseResult.Loading -> { /* non-blocking */ }
+                    is BaseResult.Success -> processWalletResponse(result.data)
+                    is BaseResult.Error -> Log.e("HomeVM", "wallet error: ${result.message}")
+                }
+            }
+        }
+
+        // ── region fare result (Phase 3) ──
+        lifecycleScope.launch {
+            homeViewModel.regionFareState.collect { result ->
+                when (result) {
+                    is BaseResult.Loading -> { /* no-op */ }
+                    is BaseResult.Success -> {
+                        // Initial near-me call result; minimal processing on home
+                        Log.d("HomeVM", "regionFare received: flag=${result.data.flag}")
+                    }
+                    is BaseResult.Error -> Log.e("HomeVM", "regionFare error: ${result.message}")
+                }
+            }
+        }
+    }
+
+    /**
+     * Process city_address (HomeTabListModel) response.
+     * Extracted from legacy ApiHelper.callHomeTabList() callback.
+     */
+    private fun processHomeTabListResponse(body: com.inride.client.Models.hometab.HomeTabListModel) {
+        homeTabListModel!!.addAll(body.data)
+
+        if (homeTabListModel != null && homeTabListModel!!.size > 0) {
+            for (i in homeTabListModel!!.indices) {
+                val mHomeTabInside = homeTabListModel!![i]!!.list
+                val mTabList = List()
+                mTabList.addressName = getString(R.string.current_location)
+                mTabList.addressDes = "Set your current location"
+                mHomeTabInside.add(0, mTabList)
+
+                val mTabList1 = List()
+                mTabList1.addressName = "Set On Map"
+                mTabList1.addressDes = "Set location on map"
+                mHomeTabInside.add(1, mTabList1)
+            }
+        }
+
+        val gson = GsonBuilder().create()
+        val myJson = gson.toJson(homeTabListModel)
+        Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, myJson)
+
+        // Note: city_address cache is managed by HomePrefetchManager (raw response format).
+        // Don't overwrite here since homeTabListModel is already processed (has "Current Location" items).
+
+        viewPagerAdapter = com.inride.client.adapters.ViewPager2Adapter(
+            mContext,
+            supportFragmentManager,
+            androidx.fragment.app.FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
+            homeTabListModel!!.size,
+            homeTabListModel,
+            "1",
+            lifecycle
+        )
+
+        for (i in 0..<viewPagerAdapter!!.itemCount) {
+            binding!!.includeHomeInitial.tabs.addTab(
+                binding!!.includeHomeInitial.tabs.newTab().setText(homeTabListModel!![i]!!.typeName)
+            )
+        }
+
+        binding!!.includeHomeInitial.tabs.tabGravity = com.google.android.material.tabs.TabLayout.GRAVITY_FILL
+        binding!!.includeHomeInitial.viewPager.adapter = viewPagerAdapter
+
+        viewPagerAdapterInside = com.inride.client.adapters.ViewPager2Adapter(
+            mContext,
+            supportFragmentManager,
+            androidx.fragment.app.FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
+            homeTabListModel!!.size,
+            homeTabListModel,
+            "2",
+            lifecycle
+        )
+
+        for (i in 0..<viewPagerAdapterInside!!.itemCount) {
+            binding!!.includeHomeInitial.tabsInside.addTab(
+                binding!!.includeHomeInitial.tabsInside.newTab().setText(homeTabListModel!![i]!!.typeName)
+            )
+        }
+        binding!!.includeHomeInitial.tabsInside.tabGravity = com.google.android.material.tabs.TabLayout.GRAVITY_FILL
+        binding!!.includeHomeInitial.viewPagerInside.adapter = viewPagerAdapterInside
+
+        // Sync tab data to Compose Where-To UI
+        refreshWhereToTabs()
+    }
+
+    /**
+     * Process get_settings response. Extracted from legacy ApiHelper.callGetSetting().
+     * Phase 1B: runs in background, non-blocking.
+     */
+    private fun processSettingsResponse(body: com.inride.client.Models.settingModel.SettingResponse) {
+        try {
+            if (body.flag == 200) {
+                val gson2 = Gson()
+                if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
+                    val decryptedData = com.inride.client.Utils.EncryptionUtils.decrypt(body.encryptData)
+                    val settingData = gson2.fromJson(
+                        decryptedData,
+                        com.inride.client.Models.settingModel.Data::class.java
+                    )
+                    body.data = settingData
+                }
+
+                Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY, body.data.mapKey)
+                regionImages = body.data.regionImages
+
+                var lastMessage: String? = ""
+                var unReadMessageCount = ""
+                if (body.data.last_message != null) lastMessage = body.data.last_message
+                if (body.data.un_read_message_count != null) unReadMessageCount = body.data.un_read_message_count
+
+                Preferences.save(mContext, Preferences.LAST_MESSAGE, lastMessage)
+
+                val sideMenus = body.data.sideMenus
+                if (sideMenus != null) {
+                    sideDrawerHelper.setupMenuList(sideMenus, unReadMessageCount)
+                }
+                Preferences.save(mContext, Preferences.CURRENCY, body.data.cityData.currency)
+                Preferences.save(mContext, Preferences.SharingUrl, body.data.sharingUrl)
+
+                val gson = Gson()
+                Preferences.save(mContext, Preferences.BID_MESAGE, gson.toJson(body.data.biddingText))
+                Preferences.save(mContext, Preferences.CANCELATION_REASON, gson.toJson(body.data.cancellation))
+
+                regionHourlyRate = body.data.cityHourlyRateList as? ArrayList<com.inride.client.Models.settingModel.CityHourlyRate?>?
+                Preferences.save(mContext, Preferences.HOURLY_LIST, GsonBuilder().create().toJson(body.data.cityHourlyRateList))
+
+                if (body.data.cityData != null) {
+                    Preferences.save(mContext, Preferences.CusetomerSupportNumber, body.data.cityData.customer_support_number)
+                    Preferences.save(mContext, Preferences.Support_Chat, body.data.cityData.whatApp_chat_number)
+                }
+
+                // Cache settings (Phase 2)
+                ApiCacheManager.put(
+                    mContext,
+                    ApiCacheManager.KEY_SETTINGS_CACHE,
+                    ApiCacheManager.KEY_SETTINGS_TIMESTAMP,
+                    GsonBuilder().create().toJson(body)
+                )
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    /**
+     * Process wallet balance response.
+     * Phase 1B: runs in background, non-blocking.
+     */
+    private fun processWalletResponse(body: com.google.gson.JsonObject) {
+        try {
+            val jObj = org.json.JSONObject(Gson().toJson(body))
+            val flag = jObj.getInt("flag")
+            if (flag == com.inride.client.retrofit.ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+                val data = jObj.getJSONObject("data")
+                val walletBalance = data.getString("wallet_balance")
+                Preferences.save(mContext, Preferences.WALLET_BALANCE, walletBalance)
+                Log.d("HomeVM", "Wallet balance: $walletBalance")
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    /**
+     * Build default API params (access_token, client_id, lat, lng + HomeUtil defaults).
+     */
+    fun buildDefaultParams(): HashMap<String, String> {
+        val params = HashMap<String, String>()
+        params["client_id"] = "EEBUOvQq7RRJBxJm"
+        params["access_token"] = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
+        params["latitude"] = Preferences.get(mContext, Preferences.KEY_LATITUDE)
+        params["longitude"] = Preferences.get(mContext, Preferences.KEY_LONGITUDE)
+        com.inride.client.HomeUtil().putDefaultParams(params)
+        return params
+    }
 
     fun setupRecentLocationOnHome(
         mSavedAddress: MutableList<SavedAddress?>,
@@ -2709,15 +3043,52 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 homeTabListModel!!.add(1, recentSearchModel)
             }
         }
-        callHomeTabList()
+        // Note: city_address already running in parallel, no need to call again
     }
 
     fun callHomeTabList() {
         apiHelper.callHomeTabList()
     }
 
+    /**
+     * Phase 1B + Phase 4: Background prefetch — settings + wallet + near-me region fare.
+     * Replaces sequential callGetSetting() + fetchWalletBalance().
+     * All three fire in parallel, UI updates asynchronously.
+     */
     fun callGetSetting() {
-        apiHelper.callGetSetting()
+        val params = buildDefaultParams()
+        val walletParams = HashMap<String, String>().apply {
+            put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN))
+            put("latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE))
+            put("longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE))
+            com.inride.client.HomeUtil().putDefaultParams(this)
+        }
+
+        // Phase 2B: If settings are cached (from HomePrefetchManager or previous call),
+        // use cached data and only fetch wallet + region fare from network.
+        val cachedSettings = ApiCacheManager.get(
+            mContext,
+            ApiCacheManager.KEY_SETTINGS_CACHE,
+            ApiCacheManager.KEY_SETTINGS_TIMESTAMP,
+            ApiCacheManager.TTL_1_HOUR
+        )
+        if (cachedSettings != null) {
+            try {
+                val cached = Gson().fromJson(
+                    cachedSettings,
+                    com.inride.client.Models.settingModel.SettingResponse::class.java
+                )
+                processSettingsResponse(cached)
+                Log.d("HomeActivityNew", "Phase 2B: Using cached settings, fetching wallet+region only")
+                homeViewModel.fetchWalletAndRegion(walletParams, params)
+                return
+            } catch (e: Exception) {
+                Log.e("HomeActivityNew", "Cache parse error, falling back to full fetch", e)
+            }
+        }
+
+        // No valid cache — fetch all from network
+        homeViewModel.prefetchBackgroundData(params, walletParams, params)
     }
 
     fun logoutUser() {

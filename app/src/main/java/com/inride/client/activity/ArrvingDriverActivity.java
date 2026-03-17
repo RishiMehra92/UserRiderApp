@@ -114,7 +114,6 @@ import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
 
 import com.google.maps.android.PolyUtil;
-import com.inride.client.ChangeLocation.ChangeDropLocationActivity;
 import com.inride.client.HomeUtil;
 import com.inride.client.LocaleHelper;
 import com.inride.client.Models.EngagementStatus;
@@ -126,7 +125,7 @@ import com.inride.client.Models.verifyOTP.MapPriority;
 import com.inride.client.Models.verifyOTP.UserCurrentStatus;
 import com.inride.client.Models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
-import com.inride.client.RdieCancel.RideCancellationActivity;
+import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
 import com.inride.client.presentation.home.helper.CancelRideHelper;
 import com.inride.client.Utils.ASSL;
 import com.inride.client.Utils.DateOperations;
@@ -513,7 +512,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             public void onClick(View view) {
                 islocationUpdate = false;
                 // Intent i = new Intentactivi(mContext, EditLocationSearchPickupPlaceActivity.class);
-                Intent i = new Intent(mContext, ChangeDropLocationActivity.class);
+                Intent i = new Intent(mContext, ChangeDropLocationActivityNew.class);
                 i.putExtra("screen","arrving");
                 i.putExtra("engagement_id", engagementID);
                 startActivityForResult(i, 101);

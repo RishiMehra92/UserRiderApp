@@ -26,6 +26,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
  import com.inride.client.common.Preferences;
 import com.inride.client.presentation.addplace.AddPlaceActivityNew;
+import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
 import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse;
 import com.inride.client.retrofit.ApiClient;
@@ -116,16 +117,16 @@ public class GoogleMapChangeLocationAutocompleteAdapter extends RecyclerView.Ada
                 if(sourceType.equals("source")){
                     if(searchResults.get(position).getDescription().contains(",")){
                         String[] splitAddress = searchResults.get(position).getDescription().split(",");
-                        ((EditLocationSearchPickupPlaceActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
+                        ((EditLocationSearchPickupPlaceActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
-                        ((EditLocationSearchPickupPlaceActivity)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
+                        ((EditLocationSearchPickupPlaceActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
                     }
                 }else{
                     if(searchResults.get(position).getDescription().contains(",")){
                         String[] splitAddress = searchResults.get(position).getDescription().split(",");
-                        ((EditLocationSearchPickupPlaceActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
+                        ((EditLocationSearchPickupPlaceActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
-                        ((EditLocationSearchPickupPlaceActivity)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
+                        ((EditLocationSearchPickupPlaceActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
                     }
                 }
                 if(searchResults != null){
@@ -168,14 +169,14 @@ public class GoogleMapChangeLocationAutocompleteAdapter extends RecyclerView.Ada
                                         Preferences.save(context,Preferences.KEY_SOURCE_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
                                         Preferences.save(context,Preferences.KEY_SOURCE_NAME,prediction.getDescription());
 
-                                        ((EditLocationSearchPickupPlaceActivity)context).estimateFire(placeDetailsResponse,prediction.getDescription());
+                                        ((EditLocationSearchPickupPlaceActivityNew)context).estimateFire(placeDetailsResponse,prediction.getDescription());
 
                                     }else{
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LAT,placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"");
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
                                         Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getDescription());
 
-                                        ((EditLocationSearchPickupPlaceActivity)context).estimateFire(placeDetailsResponse,prediction.getDescription());
+                                        ((EditLocationSearchPickupPlaceActivityNew)context).estimateFire(placeDetailsResponse,prediction.getDescription());
 
                                         //CnfSchedule
                                         /*Intent i = new Intent(context, FindADriverActivity.class);

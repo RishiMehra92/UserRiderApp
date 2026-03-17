@@ -77,7 +77,7 @@ class AccountActivityNew : ComponentActivity() {
                         overridePendingTransition(R.anim.right_in, R.anim.right_out)
                     },
                     onAddFavLocationClick = {
-                        startActivity(Intent(this, AddSavedPlaceActivity::class.java))
+                        startActivity(Intent(this, com.inride.client.presentation.savedplace.AddSavedPlaceActivityNew::class.java))
                     },
                     onManageSavedLocationClick = {
                         startActivity(Intent(this, SavedLocationActivityNew::class.java))

@@ -71,21 +71,58 @@ class ArrvingDriverViewModel @Inject constructor(
      * Update state based on engagement status and data
      */
     private fun updateStateFromEngagement(engagement: LastEngagementInfo) {
+        val status = engagement.status ?: 0
+        val slotMatched = engagement.slot_matched != null && engagement.slot_matched != 0
+        val isRoR = status == EngagementStatus.RIDE_ON_RIDE.ordinal
+        val lang = Preferences.get(context, Preferences.KEY_LANGUAGE) ?: ""
+
+        // Company info
+        val hasFleet = engagement.driverFleet?.fleet_name != null
+        val companyName = if (hasFleet) {
+            if (lang.equals("en", ignoreCase = true))
+                engagement.driverFleet?.fleet_name ?: ""
+            else
+                engagement.driverFleet?.fleet_name_ar ?: ""
+        } else ""
+
+        // Compute status-based visibility
+        val showCancelRide = status != EngagementStatus.STARTED.ordinal
+        val showUpdateFare = status == EngagementStatus.STARTED.ordinal && !slotMatched
+        val showDriverFinishAnother = isRoR
+        val showCurrentPolylineBtn = !isRoR
+        val showCallDriver = status == EngagementStatus.ACCEPTED.ordinal
+        val showAudioCall = status != EngagementStatus.ACCEPTED.ordinal
+        val showDropLocation = status == EngagementStatus.ACCEPTED.ordinal
+
+        // Chat badge
+        val showChatBadge = engagement.total_messages != null && engagement.total_messages != 0
+
+        // Promotion & warnings
+        val hasPromotion = !engagement.promotion.isNullOrEmpty()
+        val hasWarning = !engagement.customer_ride_warning.isNullOrEmpty()
+
+        // ETA
+        val eta = engagement.eta?.let { kotlin.math.ceil(it.toDouble()).toInt() } ?: 0
+
         _uiState.value = _uiState.value.copy(
             engagementId = engagement.engagementId?.toString() ?: "",
             sessionId = engagement.sessionId?.toString() ?: "",
-            currentStatus = engagement.status ?: 0,
+            currentStatus = status,
             driverName = engagement.userName ?: "",
             driverNumber = engagement.phoneNo ?: "",
             driverId = engagement.driverId?.toString() ?: "",
-            driverImage = engagement.driverImage ?: "",
+            driverImage = engagement.userImage ?: "",
             driverCarPlate = engagement.driverCarNo ?: "",
+            driverEta = eta,
+            timeToReach = "$eta",
             fareAmount = engagement.final_settled_fare ?: "",
             currency = engagement.currency ?: "",
             pickupAddress = engagement.pickupLocationAddress ?: "",
             dropAddress = engagement.dropLocationAddress ?: "",
             sourceLatitude = engagement.pickupLatitude ?: 0.0,
             sourceLongitude = engagement.pickupLongitude ?: 0.0,
+            destinationLatitude = engagement.opDropLatitude ?: 0.0,
+            destinationLongitude = engagement.opDropLongitude ?: 0.0,
             driverLatitude = engagement.currentLocationLatitude ?: 0.0,
             driverLongitude = engagement.currentLocationLongitude ?: 0.0,
             vehicleBrand = engagement.vehicle_brand ?: "",
@@ -95,7 +132,26 @@ class ArrvingDriverViewModel @Inject constructor(
             paymentDescription = engagement.payment_description ?: "",
             shareEncryptedId = engagement.encrypted ?: "",
             rorLatitude = engagement.ror_latitude ?: 0.0,
-            rorLongitude = engagement.ror_longitude ?: 0.0
+            rorLongitude = engagement.ror_longitude ?: 0.0,
+            isRoR = isRoR,
+            showCancelRide = showCancelRide,
+            showUpdateFare = showUpdateFare,
+            showDriverFinishAnother = showDriverFinishAnother,
+            showCurrentPolylineBtn = showCurrentPolylineBtn,
+            showCallDriver = showCallDriver,
+            showAudioCall = showAudioCall,
+            showDropLocation = showDropLocation,
+            showChatBadge = showChatBadge,
+            showPromotion = hasPromotion,
+            promotionText = engagement.promotion ?: "",
+            showCustomerWarning = hasWarning,
+            customerWarning = engagement.customer_ride_warning ?: "",
+            showCompanyInfo = hasFleet,
+            taxiCompanyName = companyName,
+            licenseNo = engagement.driverFleet?.commercial_reg_no ?: "",
+            companyRating = engagement.driverFleet?.company_rating ?: "",
+            slotMatched = slotMatched,
+            slotHour = engagement.slot_hour ?: 0.0
         )
     }
 

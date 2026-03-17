@@ -24,6 +24,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
  import com.inride.client.activity.AddSavedPlaceActivity;
 import com.inride.client.presentation.addplace.AddPlaceActivityNew;
+import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.common.Preferences;
 import com.inride.client.retrofit.ApiClient;
@@ -121,13 +122,13 @@ public class SelfSearchEditLocationAdapter extends RecyclerView.Adapter<SelfSear
             @Override
             public void onClick(View view) {
                 if(sourceType.equals("source")){
-                    ((ChangeDropLocationActivity)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
+                    ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
                 }else{
-                    ((ChangeDropLocationActivity)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
+                    ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
 
                 }
                 if(searchResults != null){
-                    ((ChangeDropLocationActivity)context).estimateFire(searchResults.get(position).getLat(),searchResults.get(position).getLon(),searchResults.get(position).getAddress_name());
+                    ((ChangeDropLocationActivityNew)context).estimateFire(searchResults.get(position).getLat(),searchResults.get(position).getLon(),searchResults.get(position).getAddress_name());
                 }
             }
         });

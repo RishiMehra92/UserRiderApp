@@ -93,13 +93,13 @@ import com.inride.client.R;
 import com.inride.client.Utils.EncryptionUtils;
 import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
-import com.inride.client.activity.Signup.SignupNameActivity;
 import com.inride.client.common.Preferences;
 import com.inride.client.fcm.GCMIntentService;
 import com.inride.client.fcm.NotificationConstant;
 import com.inride.client.location.IBaseLocationListener;
 import com.inride.client.location.SingleShotLocationProvider;
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
+import com.inride.client.presentation.auth.signup.SignupNameActivityNew;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.presentation.rating.RatingScreenActivityNew;
 import com.inride.client.retrofit.ApiClient;
@@ -739,7 +739,7 @@ public class SplashScreenActivity extends AppCompatActivity implements IBaseLoca
 
 
                                     if (response.body().getData().getIs_new_user() != null && response.body().getData().getIs_new_user()) {
-                                        Intent intent = new Intent(mContext, SignupNameActivity.class);
+                                        Intent intent = new Intent(mContext, SignupNameActivityNew.class);
                                         intent.putExtra("phoneNumber", response.body().getData().getPhoneNo());
                                         mContext.startActivity(intent);
                                         finish();

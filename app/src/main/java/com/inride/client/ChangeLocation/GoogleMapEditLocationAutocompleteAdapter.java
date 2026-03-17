@@ -21,6 +21,7 @@ import com.inride.client.Utils.MyApplication;
 import com.inride.client.Utils.Utils;
  import com.inride.client.common.Preferences;
 import com.inride.client.presentation.addplace.AddPlaceActivityNew;
+import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
 import com.inride.client.responseModel.autocompleteResponse.Prediction;
 import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse;
 import com.inride.client.retrofit.ApiClient;
@@ -116,16 +117,16 @@ public class GoogleMapEditLocationAutocompleteAdapter extends RecyclerView.Adapt
                 if(sourceType.equals("source")){
                     if(searchResults.get(position).getDescription().contains(",")){
                         String[] splitAddress = searchResults.get(position).getDescription().split(",");
-                        ((ChangeDropLocationActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
+                        ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
-                        ((ChangeDropLocationActivity)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
+                        ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
                     }
                 }else{
                     if(searchResults.get(position).getDescription().contains(",")){
                         String[] splitAddress = searchResults.get(position).getDescription().split(",");
-                        ((ChangeDropLocationActivity)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
+                        ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
                     }else{
-                        ((ChangeDropLocationActivity)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
+                        ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
                     }
                 }
                 if(searchResults != null){
@@ -171,7 +172,7 @@ public class GoogleMapEditLocationAutocompleteAdapter extends RecyclerView.Adapt
                                         String drop_lat =  placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"";
                                         String drop_long =  placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"";
 
-                                        ((ChangeDropLocationActivity)context).estimateFire(drop_lat,drop_long,prediction.getDescription());
+                                        ((ChangeDropLocationActivityNew)context).estimateFire(drop_lat,drop_long,prediction.getDescription());
 
                                     }else{
                                         Preferences.save(context,Preferences.KEY_DESTINATION_LAT,placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"");
@@ -182,7 +183,7 @@ public class GoogleMapEditLocationAutocompleteAdapter extends RecyclerView.Adapt
                                         String drop_long =  placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"";
 
 
-                                        ((ChangeDropLocationActivity)context).estimateFire(drop_lat,drop_long,prediction.getDescription());
+                                        ((ChangeDropLocationActivityNew)context).estimateFire(drop_lat,drop_long,prediction.getDescription());
 
                                         //CnfSchedule
                                         /*Intent i = new Intent(context, FindADriverActivity.class);

@@ -162,8 +162,8 @@ class ChooseLoginActivityNew : ComponentActivity() {
             dialCode = "+966"
         )
 
-        // Try IP-based detection
-        checkCountryViaIp()
+        // Phase 2D: ip-api.com call removed — country detected from SIM/locale.
+        // Fallback default (Saudi Arabia) is sufficient when SIM not available.
     }
 
     private fun getDeviceRegionIso(): String? {
@@ -307,13 +307,35 @@ class ChooseLoginActivityNew : ComponentActivity() {
         loadCachedBanners()
 
         if (!MyApplication.getInstance().isOnline) {
-            // Already showing cached banners (or Fallback if no cache)
             if (bannerState is BannerState.Loading) {
                 bannerState = BannerState.Fallback
             }
             return
         }
 
+        // Phase 2A: Skip API call if operator-settings cached within 24h
+        val cachedSettings = com.inride.client.data.cache.ApiCacheManager.get(
+            this,
+            com.inride.client.data.cache.ApiCacheManager.KEY_OPERATOR_SETTINGS_CACHE,
+            com.inride.client.data.cache.ApiCacheManager.KEY_OPERATOR_SETTINGS_TIMESTAMP,
+            com.inride.client.data.cache.ApiCacheManager.TTL_24_HOURS
+        )
+        if (cachedSettings != null) {
+            Log.d(TAG, "operator-settings: using 24h cached response, skipping API call")
+            try {
+                val cachedJson = com.google.gson.JsonParser.parseString(cachedSettings).asJsonObject
+                handleOperatorSettingsSuccess(cachedJson)
+            } catch (e: Exception) {
+                Log.e(TAG, "Cache parse error, fetching fresh", e)
+                fetchOperatorSettingsFromNetwork()
+            }
+            return
+        }
+
+        fetchOperatorSettingsFromNetwork()
+    }
+
+    private fun fetchOperatorSettingsFromNetwork() {
         try {
             val lang = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: ""
             val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
@@ -376,6 +398,14 @@ class ChooseLoginActivityNew : ComponentActivity() {
 
             when {
                 flag == 143 -> {
+                    // Phase 2A: Cache operator-settings response (24h TTL)
+                    com.inride.client.data.cache.ApiCacheManager.put(
+                        this,
+                        com.inride.client.data.cache.ApiCacheManager.KEY_OPERATOR_SETTINGS_CACHE,
+                        com.inride.client.data.cache.ApiCacheManager.KEY_OPERATOR_SETTINGS_TIMESTAMP,
+                        jsonObject.toString()
+                    )
+
                     val data = jsonObject.getAsJsonObject("data") ?: return
 
                     if (data.has("operatorParam")) {

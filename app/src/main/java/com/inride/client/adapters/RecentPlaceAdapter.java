@@ -23,12 +23,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.gson.JsonObject;
 import com.inride.client.LocaleHelper;
 import com.inride.client.presentation.addplace.AddPlaceActivityNew;
+import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew;
 import com.squareup.picasso.Picasso;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import com.inride.client.ChangeLocation.EditLocationSearchPickupPlaceActivity;
 import com.inride.client.Models.fetchaddress.Recent;
 import com.inride.client.Models.settingModel.DefaultCity;
 import com.inride.client.NewSchedule.ScheduleSearchPickupPlaceActivity;
@@ -171,8 +171,8 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                     Utils.hideKeyboard((HomeActivityNew)context);
                 }else if(context instanceof ScheduleSearchPickupPlaceActivity){
                     Utils.hideKeyboard((ScheduleSearchPickupPlaceActivity)context);
-                }else if(context instanceof EditLocationSearchPickupPlaceActivity){
-                    Utils.hideKeyboard((EditLocationSearchPickupPlaceActivity)context);
+                }else if(context instanceof EditLocationSearchPickupPlaceActivityNew){
+                    Utils.hideKeyboard((EditLocationSearchPickupPlaceActivityNew)context);
                 }
 
 
@@ -249,8 +249,8 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                                     ((HomeActivityNew) context).callFetchAddress("7");
                                 } else if (context instanceof ScheduleSearchPickupPlaceActivity) {
                                     //   ((ScheduleSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
-                                } else if (context instanceof EditLocationSearchPickupPlaceActivity) {
-                                    //  ((EditLocationSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
+                                } else if (context instanceof EditLocationSearchPickupPlaceActivityNew) {
+                                    //  ((EditLocationSearchPickupPlaceActivityNew)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
                                 }
 
                             } else if(response.code()==401||response.code()==101){
@@ -258,8 +258,8 @@ public class RecentPlaceAdapter extends RecyclerView.Adapter<RecentPlaceAdapter.
                                     ((HomeActivityNew)context).logoutUser();
                                 }else if(context instanceof ScheduleSearchPickupPlaceActivity){
                                     ((ScheduleSearchPickupPlaceActivity)context).logoutUser();
-                                }else if(context instanceof EditLocationSearchPickupPlaceActivity){
-                                    ((EditLocationSearchPickupPlaceActivity)context).logoutUser();
+                                }else if(context instanceof EditLocationSearchPickupPlaceActivityNew){
+                                    ((EditLocationSearchPickupPlaceActivityNew)context).logoutUser();
                                 }
 
                             }

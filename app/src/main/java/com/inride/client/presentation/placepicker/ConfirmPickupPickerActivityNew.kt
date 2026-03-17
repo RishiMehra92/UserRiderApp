@@ -29,6 +29,7 @@ import com.inride.client.Utils.Utils
 import com.inride.client.activity.BaseActivity
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.LookingForDriverActivity
+import com.inride.client.presentation.lookingfordriver.LookingForDriverActivityNew
 import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.activity.placepicker.Constants
 import com.inride.client.common.Preferences
@@ -446,7 +447,7 @@ class ConfirmPickupPickerActivityNew : BaseActivity(), OnMapReadyCallback {
         try {
             when (data.flag) {
                 105 -> {
-                    val intent = Intent(this, LookingForDriverActivity::class.java).apply {
+                    val intent = Intent(this, LookingForDriverActivityNew::class.java).apply {
                         putExtra("session_id", data.sessionId.toString())
                     }
                     startActivity(intent)
