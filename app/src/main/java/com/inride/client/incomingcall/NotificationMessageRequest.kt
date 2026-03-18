@@ -1,53 +1,25 @@
-package com.inride.client.incomingcall;
+package com.inride.client.incomingcall
 
-public class NotificationMessageRequest {
-    private String myid;
-    private String mypassword;
-    private String domain;
-    private String otheruseruri;
-    private String otherusername;
+class NotificationMessageRequest {
+    var myid: String? = null
+    var mypassword: String? = null
+    var domain: String? = null
+    var otheruseruri: String? = null
+    var otherusername: String? = null
 
-    public NotificationMessageRequest() {
+    constructor()
 
-    }
-
-    public String getMyid() {
-        return myid;
-    }
-
-    public void setMyid(String myid) {
-        this.myid = myid;
-    }
-
-    public String getMypassword() {
-        return mypassword;
-    }
-
-    public void setMypassword(String mypassword) {
-        this.mypassword = mypassword;
-    }
-
-    public String getDomain() {
-        return domain;
-    }
-
-    public void setDomain(String domain) {
-        this.domain = domain;
-    }
-
-    public String getOtheruseruri() {
-        return otheruseruri;
-    }
-
-    public void setOtheruseruri(String otheruseruri) {
-        this.otheruseruri = otheruseruri;
-    }
-
-    public String getOtherusername() {
-        return otherusername;
-    }
-
-    public void setOtherusername(String otherusername) {
-        this.otherusername = otherusername;
+    constructor(
+        myid: String?,
+        mypassword: String?,
+        domain: String?,
+        otheruseruri: String?,
+        otherusername: String?
+    ) {
+        this.myid = myid
+        this.mypassword = mypassword
+        this.domain = domain
+        this.otheruseruri = otheruseruri
+        this.otherusername = otherusername
     }
 }

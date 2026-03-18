@@ -205,8 +205,9 @@ class PromotionActivityNew : ComponentActivity() {
 
     private fun mapToUiItem(promo: Promotion, index: Int, currency: String): PromotionItemUi {
         // Max cashback label
-        val maxLabel = if (promo.cashbackeyList != null && promo.cashbackeyList.size > 0) {
-            promo.cashbackeyList[0].key
+        val cashbackeyList = promo.cashbackeyList
+        val maxLabel = if (cashbackeyList != null && cashbackeyList.isNotEmpty()) {
+            cashbackeyList[0].key ?: ""
         } else {
             getString(R.string.maximum_cashback)
         }
@@ -223,8 +224,8 @@ class PromotionActivityNew : ComponentActivity() {
         }
 
         // Cashback list JSON for detail screen
-        val cashBackJson = if (promo.cashbackeyList != null && promo.cashbackeyList.size > 0) {
-            Gson().toJson(promo.cashbackeyList)
+        val cashBackJson = if (cashbackeyList != null && cashbackeyList.isNotEmpty()) {
+            Gson().toJson(cashbackeyList)
         } else {
             ""
         }

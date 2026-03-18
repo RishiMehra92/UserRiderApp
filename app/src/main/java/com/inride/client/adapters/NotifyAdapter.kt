@@ -1,164 +1,102 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.content.Context;
-import android.content.Intent;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.RelativeLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.R
+import com.inride.client.activity.NotificationImageActivity
+import com.inride.client.responseModel.notification.Datum
+import com.squareup.picasso.Picasso
 
-import androidx.recyclerview.widget.RecyclerView;
+class NotifyAdapter(
+    private val context: Context,
+    private val notificationList: ArrayList<Datum>,
+    private val totalRides: Int
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-
-import com.inride.client.R;
-import com.inride.client.activity.NotificationImageActivity;
-import com.inride.client.responseModel.notification.Datum;
-import com.squareup.picasso.Picasso;
-
-import java.util.ArrayList;
-
-public class NotifyAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
-
-
-    private Context context;
-    private ArrayList<Datum> notificationList;
-    int toalRides = 0;
-
-    public NotifyAdapter(Context context, ArrayList<Datum> notificationList, int totalRides) {
-        this.context = context;
-        this.notificationList = notificationList;
-
-        this.toalRides = totalRides;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.list_item_notification, parent, false)
+        return ViewHolder(view, context)
     }
 
+    override fun onBindViewHolder(viewholder: RecyclerView.ViewHolder, position: Int) {
+        val notification = notificationList[position]
 
+        if (viewholder is ViewHolder && notification != null) {
+            val holder = viewholder
 
-    @Override
-    public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item_notification, parent, false);
-        return new ViewHolder(v, context);
+            holder.textViewTitle.text = notification.title
+            holder.textViewDescription.text = notification.message
+            Log.i("NotifiationAdapter", "onBindViewHolder : description : ${notification.message}")
+            Log.i("NotifiationAdapter", "onBindViewHolder : title : ${notification.title}")
 
-    }
+            holder.linearRoot.tag = position
+            holder.linearLayoutText.tag = position
 
-
-    @Override
-    public void onBindViewHolder(RecyclerView.ViewHolder viewholder, int position) {
-        Datum notification = notificationList.get(position);
-
-        if(viewholder instanceof ViewHolder && notification != null) {
-
-            ViewHolder holder = (ViewHolder) viewholder;
-
-            holder.textViewTitle.setText(notification.getTitle());
-            holder.textViewDescription.setText(notification.getMessage());
-            Log.i("NotifiationAdapter","onBindViewHolder : description : "+notification.getMessage());
-            Log.i("NotifiationAdapter","onBindViewHolder : title : "+notification.getTitle());
-
-             holder.linearRoot.setTag(position);
-            holder.linearLayoutText.setTag(position);
-
-            holder.relMainData.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if(notificationList.get(position).getImage() != null && !notificationList.get(position).getImage().equalsIgnoreCase("")){
-                        Intent i = new Intent(context, NotificationImageActivity.class);
-                        i.putExtra("imageUrl",notificationList.get(position).getNotification_image());
-                        i.putExtra("title",notificationList.get(position).getTitle());
-                        i.putExtra("desc",notificationList.get(position).getMessage());
-                        context.startActivity(i);
-                    }else{
-                        Intent i = new Intent(context, NotificationImageActivity.class);
-                        i.putExtra("imageUrl","");
-                        i.putExtra("title",notificationList.get(position).getTitle());
-                        i.putExtra("desc",notificationList.get(position).getMessage());
-                        context.startActivity(i);
-                    }
+            val launchNotificationDetails = {
+                val imageUrl = if (!notification.image.isNullOrEmpty()) notification.notification_image else ""
+                Intent(context, NotificationImageActivity::class.java).apply {
+                    putExtra("imageUrl", imageUrl)
+                    putExtra("title", notification.title)
+                    putExtra("desc", notification.message)
+                    context.startActivity(this)
                 }
-            });
+            }
 
+            holder.relMainData.setOnClickListener {
+                launchNotificationDetails()
+            }
 
-            if(notificationList.get(position).getImage() != null && !notificationList.get(position).getImage().equalsIgnoreCase("")){
-                holder.imgNotification.setVisibility(View.VISIBLE);
+            if (!notification.image.isNullOrEmpty()) {
+                holder.imgNotification.visibility = View.VISIBLE
                 Picasso.get()
-                        .load(notificationList.get(position).getImage())
-                        .error(R.color.white)
-                        .placeholder(R.color.white)
-                        .into(holder.imgNotification);
-
-            }else{
-                holder.imgNotification.setVisibility(View.GONE);
-            }
-
-            if (notificationList.get(position).isExpanded()) {
-                holder.textViewDescription.setMaxLines(Integer.MAX_VALUE);
-                holder.tvReadMore.setText(R.string.read_less);
+                    .load(notification.image)
+                    .error(R.color.white)
+                    .placeholder(R.color.white)
+                    .into(holder.imgNotification)
             } else {
-                holder.textViewDescription.setMaxLines(2);
-                holder.tvReadMore.setText(R.string.read_more);
+                holder.imgNotification.visibility = View.GONE
             }
 
-            // Measure text and show "Read More" only if needed
-            holder.textViewDescription.post(() -> {
-                if (holder.textViewDescription.getLineCount() > 2) {
-                    holder.tvReadMore.setVisibility(View.VISIBLE);
-                } else {
-                    holder.tvReadMore.setVisibility(View.GONE);
-                }
-            });
+            if (notification.isExpanded) {
+                holder.textViewDescription.maxLines = Integer.MAX_VALUE
+                holder.tvReadMore.setText(R.string.read_less)
+            } else {
+                holder.textViewDescription.maxLines = 2
+                holder.tvReadMore.setText(R.string.read_more)
+            }
 
-            // Click listener to toggle expansion
-            holder.tvReadMore.setOnClickListener(v -> {
-                if(notificationList.get(position).getImage() != null && !notificationList.get(position).getImage().equalsIgnoreCase("")){
-                    Intent i = new Intent(context, NotificationImageActivity.class);
-                    i.putExtra("imageUrl",notificationList.get(position).getNotification_image());
-                    i.putExtra("title",notificationList.get(position).getTitle());
-                    i.putExtra("desc",notificationList.get(position).getMessage());
-                    context.startActivity(i);
-                }else{
-                    Intent i = new Intent(context, NotificationImageActivity.class);
-                    i.putExtra("imageUrl","");
-                    i.putExtra("title",notificationList.get(position).getTitle());
-                    i.putExtra("desc",notificationList.get(position).getMessage());
-                    context.startActivity(i);
-                }
+            holder.textViewDescription.post {
+                holder.tvReadMore.visibility = if (holder.textViewDescription.lineCount > 2) View.VISIBLE else View.GONE
+            }
 
-                //notificationList.get(position).setExpanded(!notificationList.get(position).isExpanded());  // Toggle expansion
-                //notifyItemChanged(position); // Refresh item
-            });
-
+            holder.tvReadMore.setOnClickListener {
+                launchNotificationDetails()
+            }
         }
     }
 
-    @Override
-    public int getItemCount() {
-        return notificationList.size();
+    override fun getItemCount(): Int = notificationList.size
+
+    inner class ViewHolder(convertView: View, context: Context) : RecyclerView.ViewHolder(convertView) {
+        val linearRoot: LinearLayout = itemView.findViewById(R.id.linearRoot)
+        val linearLayoutText: LinearLayout = itemView.findViewById(R.id.linearLayoutText)
+        val textViewTitle: TextView = itemView.findViewById(R.id.textViewTitle)
+        val textViewDescription: TextView = itemView.findViewById(R.id.textViewDescription)
+        val imgNotification: ImageView = itemView.findViewById(R.id.imgNotification)
+        val tvReadMore: TextView = itemView.findViewById(R.id.tv_read_more)
+        val relMainData: RelativeLayout = itemView.findViewById(R.id.relMainData)
     }
 
-    public class ViewHolder extends RecyclerView.ViewHolder {
-        public LinearLayout linearRoot, linearLayoutText ;
-        public TextView textViewTitle, textViewDescription;
-        ImageView imgNotification;
-        TextView tvReadMore;
-        RelativeLayout relMainData;
-
-        public ViewHolder(View convertView, Context context) {
-            super(convertView);
-            linearRoot = (LinearLayout) itemView.findViewById(R.id.linearRoot);
-            linearLayoutText = (LinearLayout) itemView.findViewById(R.id.linearLayoutText);
-            textViewTitle = (TextView) itemView.findViewById(R.id.textViewTitle);
-             textViewDescription = (TextView) itemView.findViewById(R.id.textViewDescription);
-            imgNotification =   itemView.findViewById(R.id.imgNotification);
-            tvReadMore =   itemView.findViewById(R.id.tv_read_more);
-            relMainData =   itemView.findViewById(R.id.relMainData);
-        }
+    interface Callback {
+        fun onShowMoreClick()
     }
-
-    public interface Callback{
-        void onShowMoreClick();
-    }
-
 }

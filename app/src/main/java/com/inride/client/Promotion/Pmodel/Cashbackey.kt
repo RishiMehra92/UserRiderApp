@@ -1,32 +1,14 @@
+package com.inride.client.Promotion.Pmodel
 
-package com.inride.client.Promotion.Pmodel;
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
 
-import com.google.gson.annotations.Expose;
-import com.google.gson.annotations.SerializedName;
-
-public class Cashbackey {
-
+data class Cashbackey(
     @SerializedName("key")
     @Expose
-    private String key;
+    var key: String? = null,
+
     @SerializedName("values")
     @Expose
-    private String values;
-
-    public String getKey() {
-        return key;
-    }
-
-    public void setKey(String key) {
-        this.key = key;
-    }
-
-    public String getValues() {
-        return values;
-    }
-
-    public void setValues(String values) {
-        this.values = values;
-    }
-
-}
+    var values: String? = null
+)

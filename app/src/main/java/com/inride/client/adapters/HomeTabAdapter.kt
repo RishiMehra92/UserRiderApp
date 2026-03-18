@@ -1,377 +1,306 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.Manifest;
-import android.annotation.SuppressLint;
-import android.app.Activity;
-import android.app.Dialog;
-import android.content.Context;
-import android.content.Intent;
-import android.graphics.drawable.ColorDrawable;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.view.Window;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.Manifest
+import android.app.Activity
+import android.app.Dialog
+import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.ColorDrawable
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.annotation.RequiresPermission
+import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.JsonObject
+import com.inride.client.LocaleHelper
+import com.inride.client.Models.hometab.List
+import com.inride.client.NewSchedule.ScheduleSearchPickupPlaceActivity
+import com.inride.client.R
+import com.inride.client.Utils.MyApplication
+import com.inride.client.common.Preferences
+import com.inride.client.common.Utils
+import com.inride.client.presentation.addplace.AddPlaceActivityNew
+import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew
+import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.requestModel.RequestDeleteAddress
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
-import androidx.annotation.NonNull;
-import androidx.annotation.RequiresPermission;
-import androidx.recyclerview.widget.RecyclerView;
+class HomeTabAdapter(
+    private val context: Context,
+    private var searchResults: ArrayList<List>,
+    private val tabName: String,
+    private val listType: String,
+    private val typeId: Int
+) : RecyclerView.Adapter<HomeTabAdapter.HomePlaceHolder>() {
 
-import com.google.gson.JsonObject;
+    private var selectedCursor = "DESTINATION"
 
-import java.util.ArrayList;
-
-import com.inride.client.LocaleHelper;
-import com.inride.client.Models.hometab.List;
-import com.inride.client.NewSchedule.ScheduleSearchPickupPlaceActivity;
-import com.inride.client.R;
-import com.inride.client.Utils.MyApplication;
-import com.inride.client.presentation.addplace.AddPlaceActivityNew;
-import com.inride.client.presentation.changelocation.EditLocationSearchPickupPlaceActivityNew;
-import com.inride.client.presentation.home.HomeActivityNew;
-import com.inride.client.common.Preferences;
-import com.inride.client.common.Utils;
-import com.inride.client.requestModel.RequestDeleteAddress;
-import com.inride.client.retrofit.ApiClient;
-import com.inride.client.retrofit.ApiInterface;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
-
-public class HomeTabAdapter extends RecyclerView.Adapter<HomeTabAdapter.HomePlaceHolder>{
-
-    private Context context;
-    private String listType;
-    private String tabName;
-     private int typeId;
-    private String selectedCursor = "DESTINATION";
-
-    private ArrayList<com.inride.client.Models.hometab.List> searchResults;
-
-    public HomeTabAdapter(Context context, ArrayList<com.inride.client.Models.hometab.List> searchResults,
-                          String tabName,String listType,int typeId )
-            throws IllegalStateException{
-        if(context instanceof Activity) {
-            this.tabName = tabName;
-            this.listType = listType;
-            this.context = context;
-            this.searchResults = searchResults;
-            this.typeId = typeId;
-        }
-        else{
-            throw new IllegalStateException("context passed is not of Activity type");
-        }
+    init {
+        require(context is Activity) { "context passed is not of Activity type" }
     }
 
-    public static class HomePlaceHolder extends RecyclerView.ViewHolder {
-
-        TextView textViewSearchName, textViewSearchAddress;
-        ImageView imageViewType, imgSaveLocation,imgSaved,imgRecentIcon,imgCurrentLocation,imageViewSep;
-        RelativeLayout relative;
-        RelativeLayout llDeleteAdd;
-        TextView tvDistance;
-
-        int id;
-
-        public HomePlaceHolder(View v) {
-            super(v);
-            tvDistance = v.findViewById(R.id.tvDistance);
-            textViewSearchName = v.findViewById(R.id.textViewSearchName);
-            textViewSearchAddress = v.findViewById(R.id.textViewSearchAddress);
-            imageViewType = v.findViewById(R.id.imageViewType);
-            imgCurrentLocation = v.findViewById(R.id.imgCurrentLocation);
-            imgSaved = v.findViewById(R.id.imgSaved);
-            imgRecentIcon = v.findViewById(R.id.imgRecentIcon);
-            imgSaveLocation = v.findViewById(R.id.imgSaveLocation);
-            relative = v.findViewById(R.id.relative);
-            llDeleteAdd = v.findViewById(R.id.llDeleteAdd);
-            imageViewSep = v.findViewById(R.id.imageViewSep);
-        }
+    class HomePlaceHolder(v: View) : RecyclerView.ViewHolder(v) {
+        val tvDistance: TextView = v.findViewById(R.id.tvDistance)
+        val textViewSearchName: TextView = v.findViewById(R.id.textViewSearchName)
+        val textViewSearchAddress: TextView = v.findViewById(R.id.textViewSearchAddress)
+        val imageViewType: ImageView = v.findViewById(R.id.imageViewType)
+        val imgCurrentLocation: ImageView = v.findViewById(R.id.imgCurrentLocation)
+        val imgSaved: ImageView = v.findViewById(R.id.imgSaved)
+        val imgRecentIcon: ImageView = v.findViewById(R.id.imgRecentIcon)
+        val imgSaveLocation: ImageView = v.findViewById(R.id.imgSaveLocation)
+        val relative: RelativeLayout = v.findViewById(R.id.relative)
+        val llDeleteAdd: RelativeLayout = v.findViewById(R.id.llDeleteAdd)
+        val imageViewSep: ImageView = v.findViewById(R.id.imageViewSep)
     }
 
-    public void setList(ArrayList<com.inride.client.Models.hometab.List> searchResults){
-        this.searchResults = searchResults;
-        notifyDataSetChanged();
+    fun setList(results: ArrayList<List>) {
+        searchResults = results
+        notifyDataSetChanged()
     }
 
-
-    @Override
-    public HomePlaceHolder onCreateViewHolder(ViewGroup parent,
-                                              int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_item_saved_place, parent, false);
-        HomePlaceHolder vh = new HomePlaceHolder(v);
-        return vh;
+    fun setSelectedCursor(cursorAt: String) {
+        selectedCursor = cursorAt
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, @SuppressLint("RecyclerView") int position) {
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomePlaceHolder {
+        val v = LayoutInflater.from(parent.context)
+            .inflate(R.layout.adapter_item_saved_place, parent, false)
+        return HomePlaceHolder(v)
+    }
 
-        List recentSearchModel = searchResults.get(position);
+    override fun onBindViewHolder(holder: HomePlaceHolder, position: Int) {
+        val item = searchResults[position]
 
+        if (item != null && item.latitude == 0.0) {
+            holder.relative.visibility = View.GONE
+            holder.imageViewSep.visibility = View.GONE
+        } else {
+            holder.tvDistance.visibility = View.GONE
+            holder.relative.visibility = View.VISIBLE
 
-        if(recentSearchModel != null && recentSearchModel.getLatitude() == 0.0){
-            holder.relative.setVisibility(View.GONE);
-            holder.imageViewSep.setVisibility(View.GONE);
-        }else{
-            holder.tvDistance.setVisibility(View.GONE);
-            holder.relative.setVisibility(View.VISIBLE);
-            if(recentSearchModel.getAddressName().equals("Current Location") && listType.equals("1")){
-                holder.relative.setVisibility(View.GONE);
-                holder.imageViewSep.setVisibility(View.GONE);
-            }else if(recentSearchModel.getAddressName().equals("Set On Map") && listType.equals("1")){
-                holder.relative.setVisibility(View.GONE);
-                holder.imageViewSep.setVisibility(View.GONE);
-            }else{
+            val addressName = item.addressName ?: ""
 
-                if( !((HomeActivityNew)context).getCurrentEditFocus() && recentSearchModel.getAddressName().equals("Current Location")){
-                    holder.relative.setVisibility(View.GONE);
-                    holder.imageViewSep.setVisibility(View.GONE);
-                }else{
-                    holder.relative.setVisibility(View.VISIBLE);
-                    holder.imageViewSep.setVisibility(View.VISIBLE);
+            // Hide "Current Location" and "Set On Map" in collapsed (listType "1") view
+            if (addressName == "Current Location" && listType == "1") {
+                holder.relative.visibility = View.GONE
+                holder.imageViewSep.visibility = View.GONE
+            } else if (addressName == "Set On Map" && listType == "1") {
+                holder.relative.visibility = View.GONE
+                holder.imageViewSep.visibility = View.GONE
+            } else {
+                if (!(context as HomeActivityNew).currentEditFocus && addressName == "Current Location") {
+                    holder.relative.visibility = View.GONE
+                    holder.imageViewSep.visibility = View.GONE
+                } else {
+                    holder.relative.visibility = View.VISIBLE
+                    holder.imageViewSep.visibility = View.VISIBLE
                 }
             }
-            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.grey_dark));
-            if(recentSearchModel.getAddressDes() != null ){
-                holder.textViewSearchAddress.setText(recentSearchModel.getAddressDes());
-            }else{
-                holder.textViewSearchAddress.setText("");
-            }
 
-            if(searchResults.get(position).getFavorite()){
-                holder.imgSaveLocation.setImageResource(R.drawable.new_saved_selected_location);
-            }else{
-                holder.imgSaveLocation.setImageResource(R.drawable.new_saved_location);
-            }
+            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.grey_dark))
+            holder.textViewSearchAddress.text = item.addressDes ?: ""
 
-            if(recentSearchModel.getAddressName().equals("Current Location")){
-                holder.llDeleteAdd.setVisibility(View.GONE);
-                holder.imgRecentIcon.setVisibility(View.GONE);
-                holder.imageViewType.setVisibility(View.GONE);
-                holder.imgCurrentLocation.setVisibility(View.VISIBLE);
-                holder.imgSaved.setVisibility(View.GONE);
-            } else if(recentSearchModel.getAddressName().equals("Set On Map")){
-                holder.llDeleteAdd.setVisibility(View.GONE);
-                holder.imgRecentIcon.setVisibility(View.GONE);
-                holder.imageViewType.setVisibility(View.VISIBLE);
-                holder.imgCurrentLocation.setVisibility(View.GONE);
-                holder.imgSaved.setVisibility(View.GONE);
-            }else{
-                if(tabName.equals("Recent")){
-                    holder.imgRecentIcon.setVisibility(View.VISIBLE);
-                    holder.imageViewType.setVisibility(View.GONE);
-                    holder.llDeleteAdd.setVisibility(View.VISIBLE);
-                    holder.imgCurrentLocation.setVisibility(View.GONE);
-                    holder.imgSaved.setVisibility(View.GONE);
-                }else if(tabName.equals("Saved")){
-                    holder.imgRecentIcon.setVisibility(View.GONE);
-                    holder.imgSaved.setVisibility(View.VISIBLE);
-                    holder.imageViewType.setVisibility(View.GONE);
-                    holder.llDeleteAdd.setVisibility(View.VISIBLE);
-                    holder.imgCurrentLocation.setVisibility(View.GONE);
-                }else {
+            holder.imgSaveLocation.setImageResource(
+                if (item.favorite) R.drawable.new_saved_selected_location
+                else R.drawable.new_saved_location
+            )
 
-                    // typeId = 13 or 22 for metro stations
-                    if(typeId == 13 || typeId == 22){
-                        holder.tvDistance.setVisibility(View.VISIBLE);
-                        holder.tvDistance.setText(recentSearchModel.getDistanceBetween()+context.getString(R.string.km));
-                        if(recentSearchModel.getBg_color() == 1){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_green));
-                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_green));
-                        }else if(recentSearchModel.getBg_color() == 2){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_yellow));
-                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_yellow));
-                        }else if(recentSearchModel.getBg_color() == 3){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_orange));
-                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_orange));
-                        }else if(recentSearchModel.getBg_color() == 4){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_red));
-                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_red));
-                        }else if(recentSearchModel.getBg_color() == 5){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_blue));
-                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_blue));
-                        }else if(recentSearchModel.getBg_color() == 6){
-                            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.metro_purple));
-                            holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.metro_purple));
+            when {
+                addressName == "Current Location" -> {
+                    holder.llDeleteAdd.visibility = View.GONE
+                    holder.imgRecentIcon.visibility = View.GONE
+                    holder.imageViewType.visibility = View.GONE
+                    holder.imgCurrentLocation.visibility = View.VISIBLE
+                    holder.imgSaved.visibility = View.GONE
+                }
+                addressName == "Set On Map" -> {
+                    holder.llDeleteAdd.visibility = View.GONE
+                    holder.imgRecentIcon.visibility = View.GONE
+                    holder.imageViewType.visibility = View.VISIBLE
+                    holder.imgCurrentLocation.visibility = View.GONE
+                    holder.imgSaved.visibility = View.GONE
+                }
+                tabName == "Recent" -> {
+                    holder.imgRecentIcon.visibility = View.VISIBLE
+                    holder.imageViewType.visibility = View.GONE
+                    holder.llDeleteAdd.visibility = View.VISIBLE
+                    holder.imgCurrentLocation.visibility = View.GONE
+                    holder.imgSaved.visibility = View.GONE
+                }
+                tabName == "Saved" -> {
+                    holder.imgRecentIcon.visibility = View.GONE
+                    holder.imgSaved.visibility = View.VISIBLE
+                    holder.imageViewType.visibility = View.GONE
+                    holder.llDeleteAdd.visibility = View.VISIBLE
+                    holder.imgCurrentLocation.visibility = View.GONE
+                }
+                else -> {
+                    // Metro stations (typeId 13 or 22)
+                    if (typeId == 13 || typeId == 22) {
+                        holder.tvDistance.visibility = View.VISIBLE
+                        holder.tvDistance.text = "${item.distanceBetween}${context.getString(R.string.km)}"
+                        val bgColor = item.bg_color
+                        val (textColor, drawable) = when (bgColor) {
+                            1 -> R.color.metro_green to R.drawable.metro_green
+                            2 -> R.color.metro_yellow to R.drawable.metro_yellow
+                            3 -> R.color.metro_orange to R.drawable.metro_orange
+                            4 -> R.color.metro_red to R.drawable.metro_red
+                            5 -> R.color.metro_blue to R.drawable.metro_blue
+                            6 -> R.color.metro_purple to R.drawable.metro_purple
+                            else -> null to null
                         }
-                    }else{
-                        holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.ic_search_place));
+                        if (textColor != null) {
+                            holder.textViewSearchAddress.setTextColor(context.getColor(textColor))
+                            holder.imageViewType.setImageDrawable(context.getDrawable(drawable!!))
+                        }
+                    } else {
+                        holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.ic_search_place))
                     }
 
-
-
-                    holder.imgRecentIcon.setVisibility(View.GONE);
-                    holder.imageViewType.setVisibility(View.VISIBLE);
-                    holder.llDeleteAdd.setVisibility(View.VISIBLE);
-                    holder.imgCurrentLocation.setVisibility(View.GONE);
-                    holder.imgSaved.setVisibility(View.GONE);
+                    holder.imgRecentIcon.visibility = View.GONE
+                    holder.imageViewType.visibility = View.VISIBLE
+                    holder.llDeleteAdd.visibility = View.VISIBLE
+                    holder.imgCurrentLocation.visibility = View.GONE
+                    holder.imgSaved.visibility = View.GONE
                 }
             }
 
-            holder.textViewSearchName.setText(recentSearchModel.getAddressName());
+            holder.textViewSearchName.text = addressName
         }
 
-
-        holder.llDeleteAdd.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(searchResults.get(position).getFavorite()){
-                    deletePlace(position);
-                }else{
-                    Intent i = new Intent(context, AddPlaceActivityNew.class);
-                    i.putExtra("latitude",searchResults.get(position).getLatitude());
-                    i.putExtra("longitude",searchResults.get(position).getLongitude());
-                    i.putExtra("fulladdress",searchResults.get(position).getAddressName());
-                    context.startActivity(i);
+        holder.llDeleteAdd.setOnClickListener {
+            val pos = holder.adapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+            if (searchResults[pos].favorite) {
+                deletePlace(pos)
+            } else {
+                val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
+                    putExtra("latitude", searchResults[pos].latitude)
+                    putExtra("longitude", searchResults[pos].longitude)
+                    putExtra("fulladdress", searchResults[pos].addressName)
                 }
+                context.startActivity(intent)
             }
-        });
+        }
 
-        holder.relative.setOnClickListener(new View.OnClickListener() {
-            @RequiresPermission(allOf = {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION})
-            @Override
-            public void onClick(View view) {
-                if(searchResults.get(position).getAddressName().equals("Current Location")){
-                    ((HomeActivityNew)context).showLocation(true);
-                }else if(searchResults.get(position).getAddressName().equals("Set On Map")){
-                    ((HomeActivityNew)context).setOnMapDestinationClick();
-                }else{
-                    if(context instanceof HomeActivityNew){
-                        Utils.hideKeyboard((HomeActivityNew)context);
-                    }else if(context instanceof ScheduleSearchPickupPlaceActivity){
-                        Utils.hideKeyboard((ScheduleSearchPickupPlaceActivity)context);
-                    }else if(context instanceof EditLocationSearchPickupPlaceActivityNew){
-                        Utils.hideKeyboard((EditLocationSearchPickupPlaceActivityNew)context);
+        holder.relative.setOnClickListener {
+            val pos = holder.adapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
+            val clickedItem = searchResults[pos]
+
+            when {
+                clickedItem.addressName == "Current Location" -> {
+                    (context as HomeActivityNew).showLocation(true)
+                }
+                clickedItem.addressName == "Set On Map" -> {
+                    (context as HomeActivityNew).setOnMapDestinationClick()
+                }
+                else -> {
+                    when (context) {
+                        is HomeActivityNew -> Utils.hideKeyboard(context as HomeActivityNew)
+                        is ScheduleSearchPickupPlaceActivity -> Utils.hideKeyboard(context as ScheduleSearchPickupPlaceActivity)
+                        is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context as EditLocationSearchPickupPlaceActivityNew)
                     }
 
-                    if(selectedCursor.equals("DESTINATION")){
-                        Preferences.save(context,Preferences.KEY_DESTINATION_LAT,recentSearchModel.getLatitude()+"");
-                        Preferences.save(context,Preferences.KEY_DESTINATION_LONG,recentSearchModel.getLongitude()+"");
-                        Preferences.save(context,Preferences.KEY_DESTINATION_NAME,recentSearchModel.getAddressName());
-                        Preferences.save(context,Preferences.KEY_DESTINATION_NAME_DISPLAY,recentSearchModel.getAddressName());
-                        ((HomeActivityNew)context).openFindADriverScreen("HOMEADAPTER");
-                    }else{
-                         Preferences.save(context, Preferences.KEY_SOURCE_LAT,recentSearchModel.getLatitude()+"");
-                        Preferences.save(context, Preferences.KEY_SOURCE_LONG,recentSearchModel.getLongitude()+"");
-
-                        Preferences.save(context, Preferences.SELECTED_PLACE,"PLACE_CLICK");
-                        Preferences.saveInt(context,Preferences.SELECTED_PLACE_LENGTH,recentSearchModel.getAddressName().length());
-
-                        ((HomeActivityNew)context).setSourceTextFromAdapter(recentSearchModel.getAddressName(),"source");
+                    if (selectedCursor == "DESTINATION") {
+                        Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${clickedItem.latitude}")
+                        Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${clickedItem.longitude}")
+                        Preferences.save(context, Preferences.KEY_DESTINATION_NAME, clickedItem.addressName)
+                        Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, clickedItem.addressName)
+                        (context as HomeActivityNew).openFindADriverScreen("HOMEADAPTER")
+                    } else {
+                        Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${clickedItem.latitude}")
+                        Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${clickedItem.longitude}")
+                        Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK")
+                        Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, clickedItem.addressName.length)
+                        (context as HomeActivityNew).setSourceTextFromAdapter(clickedItem.addressName, "source")
                     }
                 }
-
             }
-        });
+        }
     }
 
-    @Override
-    public int getItemCount() {
-        return searchResults != null ? searchResults.size() : 0;
-    }
+    override fun getItemCount(): Int = searchResults?.size ?: 0
 
-    private void deletePlace(int pos) {
-        final Dialog dialog = new Dialog(context);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        dialog.setCancelable(false);
-        dialog.setContentView(R.layout.dialog_delete_address);
-        dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
-        TextView btnBack = dialog.findViewById(R.id.btnBack);
+    // ── Delete saved place ──
 
-        btnBack.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dialog.dismiss();
-            }
-        });
+    private fun deletePlace(pos: Int) {
+        val dialog = Dialog(context).apply {
+            requestWindowFeature(Window.FEATURE_NO_TITLE)
+            setCancelable(false)
+            setContentView(R.layout.dialog_delete_address)
+            window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
+        }
 
-        TextView brnCancel = dialog.findViewById(R.id.brnCancel);
+        dialog.findViewById<TextView>(R.id.btnBack).setOnClickListener {
+            dialog.dismiss()
+        }
 
-        brnCancel.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dialog.dismiss();
-                try {
-                    callDeleteAddress(searchResults.get(pos));
-                } catch (Exception e) {
-                    Log.i("excption logout",
-                            e.toString());
-                }
-            }
-        });
-
-        dialog.show();
-    }
-
-    private void callDeleteAddress(com.inride.client.Models.hometab.List mRecentSearchModel) {
-        if (MyApplication.getInstance().isOnline()) {
+        dialog.findViewById<TextView>(R.id.brnCancel).setOnClickListener {
+            dialog.dismiss()
             try {
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-
-                RequestDeleteAddress requestDeleteAddress = new RequestDeleteAddress();
-                requestDeleteAddress.setAccess_token(Preferences.get(context,Preferences.ACCESS_TOKEN));
-                requestDeleteAddress.setOperator_token(MyApplication.getInstance().getString(R.string.operator_token));
-                requestDeleteAddress.setClient_id("EEBUOvQq7RRJBxJm");
-                requestDeleteAddress.setAddress_id(mRecentSearchModel.getAddressID()+"");
-                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
-                requestDeleteAddress.setLocale(local);
-                Log.i("callAddAddress-Prams", "" + requestDeleteAddress);
-
-                Call<JsonObject> resultCall = apiInterface.deleteAddress(requestDeleteAddress);
-                resultCall.enqueue(new Callback<JsonObject>() {
-                    @Override
-                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
-                            if(response.code() == 200){
-
-                                if(context instanceof HomeActivityNew){
-                                    com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
-                                    ((HomeActivityNew)context).updateTabAddress();
-                                }else if(context instanceof ScheduleSearchPickupPlaceActivity){
-                                    com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
-
-                                    //   ((ScheduleSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
-                                }else if(context instanceof EditLocationSearchPickupPlaceActivityNew){
-                                    com.inride.client.Utils.Utils.deleteSavedAddres(context,mRecentSearchModel.getAddressID(),"Saved");
-                                    //  ((EditLocationSearchPickupPlaceActivity)context).setupRecentLocationOnHome((ArrayList<Address>) response.body().getAddresses());
-                                }
-
-                            }else if(response.code()==401  || response.code()==101){
-                                if(context instanceof HomeActivityNew){
-                                    ((HomeActivityNew)context).logoutUser();
-                                }else if(context instanceof ScheduleSearchPickupPlaceActivity){
-                                    ((ScheduleSearchPickupPlaceActivity)context).logoutUser();
-                                }else if(context instanceof EditLocationSearchPickupPlaceActivityNew){
-                                    ((EditLocationSearchPickupPlaceActivityNew)context).logoutUser();
-                                }
-
-                            }
-                        }catch (Exception e){
-                            e.printStackTrace();
-                            Toast.makeText(context,   context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                    @Override
-                    public void onFailure(Call<JsonObject> call, Throwable t) {
-                        t.printStackTrace();
-                        Toast.makeText(context,   context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
+                callDeleteAddress(searchResults[pos])
+            } catch (e: Exception) {
+                Log.i("excption logout", e.toString())
             }
         }
+
+        dialog.show()
     }
 
-    public void setSelectedCursor(String cursorAt){
-        this.selectedCursor = cursorAt;
+    private fun callDeleteAddress(item: List) {
+        if (!MyApplication.getInstance().isOnline) return
+        try {
+            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val request = RequestDeleteAddress().apply {
+                access_token = Preferences.get(context, Preferences.ACCESS_TOKEN)
+                operator_token = MyApplication.getInstance().getString(R.string.operator_token)
+                client_id = "EEBUOvQq7RRJBxJm"
+                address_id = "${item.addressID}"
+                locale = LocaleHelper.getLanguage(MyApplication.getInstance())
+            }
+
+            apiInterface.deleteAddress(request).enqueue(object : Callback<JsonObject> {
+                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    try {
+                        when {
+                            response.code() == 200 -> {
+                                com.inride.client.Utils.Utils.deleteSavedAddres(context, item.addressID, "Saved")
+                                when (context) {
+                                    is HomeActivityNew -> (context as HomeActivityNew).updateTabAddress()
+                                }
+                            }
+                            response.code() == 401 || response.code() == 101 -> {
+                                when (context) {
+                                    is HomeActivityNew -> (context as HomeActivityNew).logoutUser()
+                                    is ScheduleSearchPickupPlaceActivity -> (context as ScheduleSearchPickupPlaceActivity).logoutUser()
+                                    is EditLocationSearchPickupPlaceActivityNew -> (context as EditLocationSearchPickupPlaceActivityNew).logoutUser()
+                                }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        Toast.makeText(context, context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                    t.printStackTrace()
+                    Toast.makeText(context, context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
-
-
 }

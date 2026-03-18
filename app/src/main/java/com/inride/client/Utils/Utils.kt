@@ -1,713 +1,549 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.util.DisplayMetrics;
-import android.util.Log;
-import android.view.View;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.util.DisplayMetrics
+import android.util.Log
+import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import androidx.core.app.ActivityCompat
+import com.google.android.gms.maps.model.LatLng
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.reflect.TypeToken
+import com.inride.client.Models.hometab.Datum
+import com.inride.client.Models.searchSelf.SelfServerSearchModel
+import com.inride.client.common.Preferences
+import com.inride.client.picker.Country
+import com.inride.client.picker.CountryPicker
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.inride.client.responseModel.RecentSearchModel
+import com.inride.client.responseModel.autocompleteResponse.Prediction
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.File
+import java.io.InputStreamReader
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.*
 
-import androidx.core.app.ActivityCompat;
+object Utils {
+    const val CLIENT_SHARED_SECRET = "gJJi0mlw2iVU5Syu58ImglbNYm0tJKyB"
 
-import com.google.android.gms.maps.model.LatLng;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.reflect.TypeToken;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.InputStreamReader;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-
-import com.inride.client.Models.hometab.Datum;
-import com.inride.client.Models.searchSelf.SelfServerSearchModel;
-import com.inride.client.activity.SessionExpiredActivity;
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
-import com.inride.client.common.Preferences;
-import com.inride.client.picker.Country;
-import com.inride.client.picker.CountryPicker;
-import com.inride.client.responseModel.RecentSearchModel;
-import com.inride.client.responseModel.autocompleteResponse.Prediction;
-
-public class Utils {
-
-    public static final String CLIENT_SHARED_SECRET = "gJJi0mlw2iVU5Syu58ImglbNYm0tJKyB";
-
-    public static void hideSoftKeyboard(Activity activity, View searchET) {
+    @JvmStatic
+    fun hideSoftKeyboard(activity: Activity, searchET: View) {
         try {
-            InputMethodManager mgr = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-            mgr.hideSoftInputFromWindow(searchET.getWindowToken(), 0);
-        } catch (Exception e) {
-            e.printStackTrace();
+            val mgr = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            mgr.hideSoftInputFromWindow(searchET.windowToken, 0)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
-    public static boolean isEmailValid(CharSequence email) {
-        return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches();
-    }
-    public static void showKeyboard(Activity activity, EditText editText){
-        InputMethodManager inputMethodManager = (InputMethodManager)activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-        inputMethodManager.showSoftInput(editText, InputMethodManager.SHOW_FORCED);
+
+    @JvmStatic
+    fun isEmailValid(email: CharSequence): Boolean {
+        return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
     }
 
+    @JvmStatic
+    fun showKeyboard(activity: Activity, editText: EditText?) {
+        val inputMethodManager = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        inputMethodManager.showSoftInput(editText, InputMethodManager.SHOW_FORCED)
+    }
 
-    public static void logoutUser(Context context, Activity activity) {
+    @JvmStatic
+    fun logoutUser(context: Context, activity: Activity) {
         try {
-            Preferences.clearPreference(context);
-
-            activity.runOnUiThread(new Runnable() {
-
-                @Override
-                public void run() {
-                    Intent intent = new Intent(context, ChooseLoginActivityNew.class);
-                    intent.putExtra("no_anim", "yes");
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    context.startActivity(intent);
-                    activity.finish();
+            Preferences.clearPreference(context)
+            activity.runOnUiThread {
+                val intent = Intent(context, ChooseLoginActivityNew::class.java).apply {
+                    putExtra("no_anim", "yes")
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 }
-            });
-
-            //TODO commented branch.io
-//            Branch.getInstance(cont).logout();
-
-        } catch (Exception e) {
-            e.printStackTrace();
+                context.startActivity(intent)
+                activity.finish()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
-
-
-    public static String retrieveOTPFromSMS(String message){
-        String[] arr = message.split("\\ ");
-        for(String iarr : arr){
-            iarr = iarr.replace(".", "");
-            if(iarr.length() >= 3 && checkIfOnlyDigits(iarr)){
-                return iarr;
+    @JvmStatic
+    fun retrieveOTPFromSMS(message: String): String {
+        val arr = message.split(" ".toRegex()).toTypedArray()
+        for (iarr in arr) {
+            val cleaned = iarr.replace(".", "")
+            if (cleaned.length >= 3 && checkIfOnlyDigits(cleaned)) {
+                return cleaned
             }
         }
-        return "";
+        return ""
     }
 
-    public static void showSoftKeyboard(Activity activity, View searchET){
+    @JvmStatic
+    fun showSoftKeyboard(activity: Activity, searchET: View?) {
         try {
-            InputMethodManager keyboard = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-            keyboard.showSoftInput(searchET, 0);
-        } catch (Exception e) {
-            e.printStackTrace();
+            val keyboard = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            keyboard.showSoftInput(searchET, 0)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
-    public static void hideKeyboard(Activity activity){
-        View view = activity.getCurrentFocus();
+    @JvmStatic
+    fun hideKeyboard(activity: Activity) {
+        val view = activity.currentFocus
         if (view != null) {
-            InputMethodManager imm = (InputMethodManager) activity.getSystemService(Context.INPUT_METHOD_SERVICE);
-            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+            val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.hideSoftInputFromWindow(view.windowToken, 0)
         }
     }
 
-    public static boolean checkIfOnlyDigits(String strTocheck){
-        String regex = "[0-9+]+";
-        if(strTocheck.matches(regex)){
-            return true;
-        }
-        else{
-            return false;
-        }
-    }
-    public static String retrievePhoneNumberTenChars(String phoneNo, String countryCode){
-        phoneNo = phoneNo.replace(" ", "");
-        phoneNo = phoneNo.replace("(", "");
-        phoneNo = phoneNo.replace("/", "");
-        phoneNo = phoneNo.replace(")", "");
-        phoneNo = phoneNo.replace("N", "");
-        phoneNo = phoneNo.replace(",", "");
-        phoneNo = phoneNo.replace("*", "");
-        phoneNo = phoneNo.replace(";", "");
-        phoneNo = phoneNo.replace("#", "");
-        phoneNo = phoneNo.replace("-", "");
-        phoneNo = phoneNo.replace(".", "");
-        phoneNo = phoneNo.replace(countryCode, "");
-        phoneNo = phoneNo.replace("+", "");
-        return phoneNo;
-    }
-    public static boolean validPhoneNumber(String phoneNo){
-        if(phoneNo.length() >= 7 && phoneNo.length() <= 14 && checkIfOnlyDigits(phoneNo)){
-            return isPhoneValid(phoneNo);
-        }
-        else{
-            return false;
-        }
-    }
-    public static boolean isPhoneValid(CharSequence phone) {
-        return android.util.Patterns.PHONE.matcher(phone).matches();
-    }
-    public static Country getCountry(Context context){
-        Country country = CountryPicker.getCountryFromSIM(context);
-        return country;
-    } public static Country getCountryLocale(Context context){
-        Country country = CountryPicker.getCountryLocale(context);
-        return country;
+    @JvmStatic
+    fun checkIfOnlyDigits(strTocheck: String): Boolean {
+        val regex = "[0-9+]+"
+        return strTocheck.matches(regex.toRegex())
     }
 
-    public static String shorAddres(String address) {
-        String addressVisible = "";
-        if(address.equals("")){
-            return  "";
-        }else{
-            if(address.contains(",")){
-                String splitAddress2[] = address.split(",");
-                addressVisible = splitAddress2[0]+", "+splitAddress2[1];
-            }else if(address.contains("،")){
-                String splitAddress2[] = address.split("،");
-                addressVisible = splitAddress2[0]+", "+splitAddress2[1];
-            }else{
-                return address;
+    @JvmStatic
+    fun retrievePhoneNumberTenChars(phoneNo: String, countryCode: String): String {
+        var result = phoneNo.replace(" ", "")
+            .replace("(", "")
+            .replace("/", "")
+            .replace(")", "")
+            .replace("N", "")
+            .replace(",", "")
+            .replace("*", "")
+            .replace(";", "")
+            .replace("#", "")
+            .replace("-", "")
+            .replace(".", "")
+            .replace(countryCode, "")
+            .replace("+", "")
+        return result
+    }
+
+    @JvmStatic
+    fun validPhoneNumber(phoneNo: String): Boolean {
+        return if (phoneNo.length in 7..14 && checkIfOnlyDigits(phoneNo)) {
+            isPhoneValid(phoneNo)
+        } else {
+            false
+        }
+    }
+
+    @JvmStatic
+    fun isPhoneValid(phone: CharSequence): Boolean {
+        return android.util.Patterns.PHONE.matcher(phone).matches()
+    }
+
+    @JvmStatic
+    fun getCountry(context: Context): Country? {
+        return CountryPicker.getCountryFromSIM(context)
+    }
+
+    @JvmStatic
+    fun getCountryLocale(context: Context): Country? {
+        return CountryPicker.getCountryLocale(context)
+    }
+
+    @JvmStatic
+    fun shorAddres(address: String): String {
+        if (address.isEmpty()) return ""
+        return try {
+            val delimiter = if (address.contains(",")) "," else if (address.contains("،")) "،" else null
+            if (delimiter != null) {
+                val parts = address.split(delimiter.toRegex()).toTypedArray()
+                if (parts.size >= 2) {
+                    "${parts[0]}, ${parts[1]}"
+                } else {
+                    address
+                }
+            } else {
+                address
             }
+        } catch (e: Exception) {
+            address
         }
-
-        return addressVisible;
-
     }
 
-    public static boolean isDeviceRooted() {
-        return checkRootMethod1() || checkRootMethod2() || checkRootMethod3();
+    @JvmStatic
+    fun isDeviceRooted(): Boolean {
+        return checkRootMethod1() || checkRootMethod2() || checkRootMethod3()
     }
-    private static boolean checkRootMethod1() {
-        String buildTags = android.os.Build.TAGS;
-        return buildTags != null && buildTags.contains("test-keys");
+
+    private fun checkRootMethod1(): Boolean {
+        val buildTags = android.os.Build.TAGS
+        return buildTags != null && buildTags.contains("test-keys")
     }
-    private static boolean checkRootMethod2() {
-        String[] paths = { "/system/app/Superuser.apk", "/sbin/su", "/system/bin/su", "/system/xbin/su", "/data/local/xbin/su", "/data/local/bin/su", "/system/sd/xbin/su",
-                "/system/bin/failsafe/su", "/data/local/su" };
-        for (String path : paths) {
-            if (new File(path).exists()) return true;
+
+    private fun checkRootMethod2(): Boolean {
+        val paths = arrayOf(
+            "/system/app/Superuser.apk", "/sbin/su", "/system/bin/su", "/system/xbin/su",
+            "/data/local/xbin/su", "/data/local/bin/su", "/system/sd/xbin/su",
+            "/system/bin/failsafe/su", "/data/local/su"
+        )
+        for (path in paths) {
+            if (File(path).exists()) return true
         }
-        return false;
+        return false
     }
-    private static boolean checkRootMethod3() {
-        Process process = null;
-        try {
-            process = Runtime.getRuntime().exec(new String[] { "/system/xbin/which", "su" });
-            BufferedReader in = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            if (in.readLine() != null) return true;
-            return false;
-        } catch (Throwable t) {
-            return false;
+
+    private fun checkRootMethod3(): Boolean {
+        var process: Process? = null
+        return try {
+            process = Runtime.getRuntime().exec(arrayOf("/system/xbin/which", "su"))
+            val reader = BufferedReader(InputStreamReader(process.inputStream))
+            reader.readLine() != null
+        } catch (t: Throwable) {
+            false
         } finally {
-            if (process != null) process.destroy();
+            process?.destroy()
         }
     }
 
-
-    public  static  void setRecentList(Context context, Prediction list){
-        if (Preferences.get(context, Preferences.KEY_RECENT_SEARCH).equals("")) {
-            ArrayList<RecentSearchModel> mRecentArray = new ArrayList<>();
-
-            RecentSearchModel mRecentSearchModel = new RecentSearchModel();
-            mRecentSearchModel.setLatitude(list.getLat());
-            if(list.getDescription().contains(",")){
-                String[] splitAddress = list.getDescription().split(",");
-                mRecentSearchModel.setName(splitAddress[0]);
-            }else{
-                mRecentSearchModel.setName(list.getDescription());
-            }
-            mRecentSearchModel.setLongitude(list.getLng());
-            mRecentSearchModel.setPlaceId(list.getPlaceId());
-            mRecentSearchModel.setAddress(list.getDescription());
-            mRecentSearchModel.setType("recent");
-            mRecentArray.add(mRecentSearchModel);
-            Gson gson = new GsonBuilder().create();
-            String myJson = gson.toJson(mRecentArray);
-            Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
+    @JvmStatic
+    fun setRecentList(context: Context, list: Prediction) {
+        val recentSearchJson = Preferences.get(context, Preferences.KEY_RECENT_SEARCH)
+        val gson = GsonBuilder().create()
+        val mRecentArray: ArrayList<RecentSearchModel>
+        
+        if (recentSearchJson.isNullOrEmpty()) {
+            mRecentArray = ArrayList()
         } else {
-            Gson gson = new GsonBuilder().create();
-            ArrayList<RecentSearchModel> mRecentArray = gson.fromJson(Preferences.get(context, Preferences.KEY_RECENT_SEARCH), new TypeToken<List<RecentSearchModel>>() {
-            }.getType());
-            if (mRecentArray != null && mRecentArray.size() > 0) {
-                Boolean isAlreadyAdded = false;
-                for (int i = 0; i < mRecentArray.size(); i++) {
-                    if (mRecentArray.get(i).getLatitude().equals(list.getLat())) {
-                        isAlreadyAdded = true;
-                        break;
-                    }
-                }
-                if (isAlreadyAdded == false) {
-                    if (mRecentArray != null && mRecentArray.size() == 10) {
-                        mRecentArray.remove(0);
-                    }
-                    RecentSearchModel mRecentSearchModel = new RecentSearchModel();
-                    mRecentSearchModel.setLatitude(list.getLat());
-                    if(list.getDescription().contains(",")){
-                        String[] splitAddress = list.getDescription().split(",");
-                        mRecentSearchModel.setName(splitAddress[0]);
-                    }else{
-                        mRecentSearchModel.setName(list.getDescription());
-                    }
-                    mRecentSearchModel.setLongitude(list.getLng());
-                    mRecentSearchModel.setPlaceId(list.getPlaceId());
-                    mRecentSearchModel.setAddress(list.getDescription());
-                    mRecentSearchModel.setType("recent");
-                    mRecentArray.add(mRecentSearchModel);
-                    String myJson = gson.toJson(mRecentArray);
-                    Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
-                }
-            } else {
-                if (mRecentArray != null && mRecentArray.size() == 10) {
-                    mRecentArray.remove(0);
-                }
-                RecentSearchModel mRecentSearchModel = new RecentSearchModel();
-                mRecentSearchModel.setLatitude(list.getLat());
-                if(list.getDescription().contains(",")){
-                    String[] splitAddress = list.getDescription().split(",");
-                    mRecentSearchModel.setName(splitAddress[0]);
-                }else{
-                    mRecentSearchModel.setName(list.getDescription());
-                }
-                mRecentSearchModel.setLongitude(list.getLng());
-                mRecentSearchModel.setPlaceId(list.getPlaceId());
-                mRecentSearchModel.setAddress(list.getDescription());
-                mRecentSearchModel.setType("recent");
-                mRecentArray.add(mRecentSearchModel);
-                String myJson = gson.toJson(mRecentArray);
-                Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
+            mRecentArray = gson.fromJson(recentSearchJson, object : TypeToken<List<RecentSearchModel>>() {}.type) ?: ArrayList()
+        }
+
+        val isAlreadyAdded = mRecentArray.any { it.latitude == list.lat }
+
+        if (!isAlreadyAdded) {
+            if (mRecentArray.size >= 10) {
+                mRecentArray.removeAt(0)
             }
+            val mRecentSearchModel = RecentSearchModel().apply {
+                latitude = list.lat
+                name = list.description?.let {
+                    if (it.contains(",")) it.split(",")[0] else it
+                }
+                longitude = list.lng
+                placeId = list.placeId
+                address = list.description
+                type = "recent"
+            }
+            mRecentArray.add(mRecentSearchModel)
+            Preferences.save(context, Preferences.KEY_RECENT_SEARCH, gson.toJson(mRecentArray))
         }
     }
 
-    public  static  void setRecentListFromSelfServer(Context context, SelfServerSearchModel list){
-        if (Preferences.get(context, Preferences.KEY_RECENT_SEARCH).equals("")) {
-            ArrayList<RecentSearchModel> mRecentArray = new ArrayList<>();
+    @JvmStatic
+    fun setRecentListFromSelfServer(context: Context, list: SelfServerSearchModel) {
+        val recentSearchJson = Preferences.get(context, Preferences.KEY_RECENT_SEARCH)
+        val gson = GsonBuilder().create()
+        val mRecentArray: ArrayList<RecentSearchModel>
 
-            RecentSearchModel mRecentSearchModel = new RecentSearchModel();
-            mRecentSearchModel.setLatitude(Double.parseDouble(list.getLat()));
-            if(list.getAddress_name().contains(",")){
-                String[] splitAddress = list.getAddress_name().split(",");
-                mRecentSearchModel.setName(splitAddress[0]);
-            }else{
-                mRecentSearchModel.setName(list.getAddress_name());
-            }
-            mRecentSearchModel.setLongitude(Double.parseDouble(list.getLon()));
-            mRecentSearchModel.setPlaceId("");
-            mRecentSearchModel.setAddress(list.getAddress_name());
-            mRecentSearchModel.setType("recent");
-            mRecentArray.add(mRecentSearchModel);
-            Gson gson = new GsonBuilder().create();
-            String myJson = gson.toJson(mRecentArray);
-            Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
+        if (recentSearchJson.isNullOrEmpty()) {
+            mRecentArray = ArrayList()
         } else {
-            Gson gson = new GsonBuilder().create();
-            ArrayList<RecentSearchModel> mRecentArray = gson.fromJson(Preferences.get(context, Preferences.KEY_RECENT_SEARCH), new TypeToken<List<RecentSearchModel>>() {
-            }.getType());
-            if (mRecentArray != null && mRecentArray.size() > 0) {
-                Boolean isAlreadyAdded = false;
-                for (int i = 0; i < mRecentArray.size(); i++) {
-                    if (mRecentArray.get(i).getLatitude().equals(list.getLat())) {
-                        isAlreadyAdded = true;
-                        break;
+            mRecentArray = gson.fromJson(recentSearchJson, object : TypeToken<List<RecentSearchModel>>() {}.type) ?: ArrayList()
+        }
+
+        val isAlreadyAdded = mRecentArray.any { it.latitude?.toString() == list.lat }
+
+        if (!isAlreadyAdded) {
+            if (mRecentArray.size >= 10) {
+                mRecentArray.removeAt(0)
+            }
+            val mRecentSearchModel = RecentSearchModel().apply {
+                latitude = list.lat?.toDoubleOrNull() ?: 0.0
+                name = list.address_name?.let {
+                    if (it.contains(",")) it.split(",")[0] else it
+                }
+                longitude = list.lon?.toDoubleOrNull() ?: 0.0
+                placeId = ""
+                address = list.address_name
+                type = "recent"
+            }
+            mRecentArray.add(mRecentSearchModel)
+            Preferences.save(context, Preferences.KEY_RECENT_SEARCH, gson.toJson(mRecentArray))
+        }
+    }
+
+    @JvmStatic
+    fun setSavedAddressOnLocalHomeTab(context: Context, list: com.inride.client.Models.hometab.List, typee: String) {
+        val homeTabListJson = Preferences.get(context, Preferences.KEY_HOME_TAB_LIST)
+        if (!homeTabListJson.isNullOrEmpty()) {
+            val gson = GsonBuilder().create()
+            val mHomeTabList: ArrayList<Datum> = gson.fromJson(homeTabListJson, object : TypeToken<List<Datum>>() {}.type) ?: return
+            
+            var isAlreadyAdded = false
+            for (datum in mHomeTabList) {
+                if (datum.typeName.equals(typee, ignoreCase = true)) {
+                    for (item in datum.list) {
+                        if (item.latitude == list.latitude) {
+                            isAlreadyAdded = true
+                            break
+                        }
                     }
                 }
-                if (isAlreadyAdded == false) {
-                    if (mRecentArray != null && mRecentArray.size() == 10) {
-                        mRecentArray.remove(0);
+            }
+
+            if (!isAlreadyAdded) {
+                var isSavedAvailable = false
+                var mHomeTabInside: MutableList<com.inride.client.Models.hometab.List>? = null
+                
+                for (datum in mHomeTabList) {
+                    if (datum.typeName.equals(typee, ignoreCase = true)) {
+                        isSavedAvailable = true
+                        mHomeTabInside = datum.list as? MutableList<com.inride.client.Models.hometab.List>
+                        break
                     }
-                    RecentSearchModel mRecentSearchModel = new RecentSearchModel();
-                    mRecentSearchModel.setLatitude(Double.parseDouble(list.getLat()));
-                    if(list.getAddress_name().contains(",")){
-                        String[] splitAddress = list.getAddress_name().split(",");
-                        mRecentSearchModel.setName(splitAddress[0]);
-                    }else{
-                        mRecentSearchModel.setName(list.getAddress_name());
+                }
+
+                if (isSavedAvailable && mHomeTabInside != null) {
+                    val isCurrentLocationAdded = mHomeTabInside.any { it.addressName == "Current Location" }
+
+                    if (!isCurrentLocationAdded) {
+                        mHomeTabInside.add(0, com.inride.client.Models.hometab.List().apply {
+                            addressName = "Current Location"
+                            addressDes = "Set your current location"
+                        })
+                        mHomeTabInside.add(1, com.inride.client.Models.hometab.List().apply {
+                            addressName = "Set On Map"
+                            addressDes = "Set location on map"
+                        })
                     }
-                    mRecentSearchModel.setLongitude(Double.parseDouble(list.getLon()));
-                    mRecentSearchModel.setPlaceId("");
-                    mRecentSearchModel.setAddress(list.getAddress_name());
-                    mRecentSearchModel.setType("recent");
-                    mRecentArray.add(mRecentSearchModel);
-                    String myJson = gson.toJson(mRecentArray);
-                    Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
+                    mHomeTabInside.add(2, list)
+                } else {
+                    val newInside = mutableListOf<com.inride.client.Models.hometab.List>().apply {
+                        add(com.inride.client.Models.hometab.List().apply {
+                            addressName = "Current Location"
+                            addressDes = "Set your current location"
+                        })
+                        add(com.inride.client.Models.hometab.List().apply {
+                            addressName = "Set On Map"
+                            addressDes = "Set location on map"
+                        })
+                        add(list)
+                    }
+                    val homeTabMasterList = Datum().apply {
+                        typeId = -1
+                        typeName = typee
+                        this.list = newInside
+                    }
+                    if (typee == "Recent") {
+                        mHomeTabList.add(1, homeTabMasterList)
+                    } else {
+                        mHomeTabList.add(0, homeTabMasterList)
+                    }
                 }
-            } else {
-                if (mRecentArray != null && mRecentArray.size() == 10) {
-                    mRecentArray.remove(0);
-                }
-                RecentSearchModel mRecentSearchModel = new RecentSearchModel();
-                mRecentSearchModel.setLatitude(Double.parseDouble(list.getLat()));
-                if(list.getAddress_name().contains(",")){
-                    String[] splitAddress = list.getAddress_name().split(",");
-                    mRecentSearchModel.setName(splitAddress[0]);
-                }else{
-                    mRecentSearchModel.setName(list.getAddress_name());
-                }
-                mRecentSearchModel.setLongitude(Double.parseDouble(list.getLon()));
-                mRecentSearchModel.setPlaceId("");
-                mRecentSearchModel.setAddress(list.getAddress_name());
-                mRecentSearchModel.setType("recent");
-                mRecentArray.add(mRecentSearchModel);
-                String myJson = gson.toJson(mRecentArray);
-                Preferences.save(context, Preferences.KEY_RECENT_SEARCH, myJson);
+                Preferences.save(context, Preferences.KEY_HOME_TAB_LIST, gson.toJson(mHomeTabList))
             }
         }
     }
 
-
-    public  static  void setSavedAddressOnLocalHomeTab(Context context, com.inride.client.Models.hometab.List list, String typee){
-        if (!Preferences.get(context, Preferences.KEY_HOME_TAB_LIST).equals("")) {
-            Gson gson = new GsonBuilder().create();
-            ArrayList<Datum> mHomeTabList = gson.fromJson(Preferences.get(context, Preferences.KEY_HOME_TAB_LIST), new TypeToken<List<Datum>>() {
-            }.getType());
-            if (mHomeTabList != null && mHomeTabList.size() > 0) {
-                Boolean isAlreadyAdded = false;
-                for (int i = 0; i < mHomeTabList.size(); i++) {
-                    if(mHomeTabList.get(i).getTypeName().equalsIgnoreCase(typee)){
-                        for (int j=0;j<mHomeTabList.get(i).getList().size();j++){
-                            if (Objects.equals(mHomeTabList.get(i).getList().get(j).getLatitude(), list.getLatitude())) {
-                                isAlreadyAdded = true;
-                                break;
+    @JvmStatic
+    fun deleteSavedAddres(context: Context, addressID: Int, typee: String) {
+        val homeTabListJson = Preferences.get(context, Preferences.KEY_HOME_TAB_LIST)
+        if (!homeTabListJson.isNullOrEmpty()) {
+            val gson = GsonBuilder().create()
+            val mHomeTabList: ArrayList<Datum> = gson.fromJson(homeTabListJson, object : TypeToken<List<Datum>>() {}.type) ?: return
+            
+            for (i in mHomeTabList.indices.reversed()) {
+                val datum = mHomeTabList[i]
+                if (datum.typeName.equals(typee, ignoreCase = true)) {
+                    val listItems = datum.list
+                    for (j in listItems.indices.reversed()) {
+                        if (listItems[j].addressID == addressID) {
+                            listItems.removeAt(j)
+                            if (listItems.size == 2) {
+                                mHomeTabList.removeAt(i)
                             }
-                        }
-                    }
-                }
-                 if (!isAlreadyAdded) {
-
-                    Boolean isSavedAvailable = false;
-                    List<com.inride.client.Models.hometab.List> mHomeTabInside = new ArrayList<>();
-                    Datum homeTabMasterList = new Datum();
-                    homeTabMasterList.setTypeId(-1);
-                    homeTabMasterList.setTypeName(typee);
-                    if (mHomeTabList != null && mHomeTabList.size() > 0) {
-                        for (int i = 0; i < mHomeTabList.size(); i++) {
-                            if(mHomeTabList.get(i).getTypeName().equalsIgnoreCase(typee)){
-                                isSavedAvailable = true;
-                                mHomeTabInside = mHomeTabList.get(i).getList();
-                                break;
-                            }
-                        }
-                    }
-
-                    if(isSavedAvailable){
-                        Boolean isCurrentLocationAdded = false;
-                        if(mHomeTabInside != null ){
-                            for (int k=0;k<mHomeTabInside.size();k++){
-                                if(mHomeTabInside.get(k).getAddressName().equals("Current Location")){
-                                    isCurrentLocationAdded = true;
-                                    break;
-                                }
-                            }
-                        }
-
-                        if(!isCurrentLocationAdded){
-                            com.inride.client.Models.hometab.List mTabList = new com.inride.client.Models.hometab.List();
-                            mTabList.setAddressName("Current Location");
-                            mTabList.setAddressDes("Set your current location");
-                            mHomeTabInside.add(0,mTabList);
-
-                            com.inride.client.Models.hometab.List mTabList1 = new com.inride.client.Models.hometab.List();
-                            mTabList1.setAddressName("Set On Map");
-                            mTabList1.setAddressDes("Set location on map");
-                            mHomeTabInside.add(1,mTabList1);
-                        }
-
-                        mHomeTabInside.add(2,list);
-                    }else{
-
-                        com.inride.client.Models.hometab.List mTabList = new com.inride.client.Models.hometab.List();
-                        mTabList.setAddressName("Current Location");
-                        mTabList.setAddressDes("Set your current location");
-                        mHomeTabInside.add(0,mTabList);
-
-                        com.inride.client.Models.hometab.List mTabList1 = new com.inride.client.Models.hometab.List();
-                        mTabList1.setAddressName("Set On Map");
-                        mTabList1.setAddressDes("Set location on map");
-                        mHomeTabInside.add(1,mTabList1);
-
-                        mHomeTabInside.add(2,list);
-                        homeTabMasterList.setList(mHomeTabInside);
-                        if(typee.equals("Recent")){
-                            mHomeTabList.add(1,homeTabMasterList);
-                        }else{
-                            mHomeTabList.add(0,homeTabMasterList);
-                        }
-                    }
-                    String myJson = gson.toJson(mHomeTabList);
-                    Preferences.save(context, Preferences.KEY_HOME_TAB_LIST, myJson);
-                }
-            }
-        }
-    }
-
-
-    public  static  void deleteSavedAddres(Context context, int addressID, String typee){
-        if (!Preferences.get(context, Preferences.KEY_HOME_TAB_LIST).equals("")) {
-            Gson gson = new GsonBuilder().create();
-            ArrayList<Datum> mHomeTabList = gson.fromJson(Preferences.get(context, Preferences.KEY_HOME_TAB_LIST), new TypeToken<List<Datum>>() {
-            }.getType());
-            if (mHomeTabList != null && mHomeTabList.size() > 0) {
-                Boolean isAlreadyAdded = false;
-                for (int i = 0; i < mHomeTabList.size(); i++) {
-                    if(mHomeTabList.get(i).getTypeName().equalsIgnoreCase(typee)){
-                        for (int j=0;j<mHomeTabList.get(i).getList().size();j++){
-                            if (mHomeTabList.get(i).getList().get(j).getAddressID() == addressID) {
-                                mHomeTabList.get(i).getList().remove(j);
-                                if(mHomeTabList.get(i).getList().size() == 2){
-                                    mHomeTabList.remove(i);
-                                }
-                                break;
-                            }
-                        }
-                    }
-                }
-
-
-                String myJson = gson.toJson(mHomeTabList);
-                Preferences.save(context, Preferences.KEY_HOME_TAB_LIST, myJson);
-            }
-        }
-    }
-
-
-
-    public  static List<com.inride.client.Models.hometab.List> getSavedAddres(Context context){
-        ArrayList<com.inride.client.Models.hometab.List> mSavedLocationList = new ArrayList<>();
-        if (!Preferences.get(context, Preferences.KEY_HOME_TAB_LIST).equals("")) {
-            Gson gson = new GsonBuilder().create();
-            ArrayList<Datum> mHomeTabList = gson.fromJson(Preferences.get(context, Preferences.KEY_HOME_TAB_LIST), new TypeToken<List<Datum>>() {
-            }.getType());
-            if (mHomeTabList != null && mHomeTabList.size() > 0) {
-                for (int i = 0; i < mHomeTabList.size(); i++) {
-                    if(mHomeTabList.get(i).getTypeName().equalsIgnoreCase("Saved")){
-                        for (int j=2;j<mHomeTabList.get(i).getList().size();j++){
-                            mSavedLocationList.add(mHomeTabList.get(i).getList().get(j));
+                            break
                         }
                     }
                 }
             }
+            Preferences.save(context, Preferences.KEY_HOME_TAB_LIST, gson.toJson(mHomeTabList))
         }
-
-        return  mSavedLocationList;
     }
 
+    @JvmStatic
+    fun getSavedAddres(context: Context): List<com.inride.client.Models.hometab.List> {
+        val mSavedLocationList = ArrayList<com.inride.client.Models.hometab.List>()
+        val homeTabListJson = Preferences.get(context, Preferences.KEY_HOME_TAB_LIST)
+        if (!homeTabListJson.isNullOrEmpty()) {
+            val gson = GsonBuilder().create()
+            val mHomeTabList: ArrayList<Datum> = gson.fromJson(homeTabListJson, object : TypeToken<List<Datum>>() {}.type) ?: return mSavedLocationList
+            for (datum in mHomeTabList) {
+                if (datum.typeName.equals("Saved", ignoreCase = true)) {
+                    for (j in 2 until datum.list.size) {
+                        mSavedLocationList.add(datum.list[j])
+                    }
+                }
+            }
+        }
+        return mSavedLocationList
+    }
 
-    public static List<LatLng> getLatLngListFromOSM(String result){
-        try {
-            final JSONObject json = new JSONObject(result);
-            JSONArray routeArray = json.getJSONArray("routes");
-            JSONObject routes = routeArray.getJSONObject(0);
-            JSONArray legs = routes.getJSONArray("legs");
-            JSONObject legs0 = legs.getJSONObject(0);
-            JSONArray steps = legs0.getJSONArray("steps");
-            List<LatLng> list = new ArrayList<>();
-            if(steps != null && steps.length()>0){
-                for (int i=0;i<steps.length();i++){
-                    JSONObject insideStep = steps.getJSONObject(i);
-                    JSONObject maneuver = insideStep.getJSONObject("maneuver");
-                    JSONArray mLocationArray = maneuver.getJSONArray("location");
-                    LatLng m = new LatLng(Double.parseDouble(mLocationArray.get(1).toString()),Double.parseDouble(mLocationArray.get(0).toString()));
-                    list.add(m);
+    @JvmStatic
+    fun getLatLngListFromOSM(result: String): List<LatLng> {
+        return try {
+            val json = JSONObject(result)
+            val routeArray = json.getJSONArray("routes")
+            val routes = routeArray.getJSONObject(0)
+            val legs = routes.getJSONArray("legs")
+            val legs0 = legs.getJSONObject(0)
+            val steps = legs0.getJSONArray("steps")
+            val list = ArrayList<LatLng>()
+            if (steps != null && steps.length() > 0) {
+                for (i in 0 until steps.length()) {
+                    val insideStep = steps.getJSONObject(i)
+                    val maneuver = insideStep.getJSONObject("maneuver")
+                    val mLocationArray = maneuver.getJSONArray("location")
+                    list.add(LatLng(mLocationArray.getDouble(1), mLocationArray.getDouble(0)))
 
-                    JSONArray intersect = insideStep.getJSONArray("intersections");
-                    if(intersect != null && intersect.length()>0){
-                        for (int j=0;j<intersect.length();j++){
-                            JSONObject insideIntersect = intersect.getJSONObject(j);
-                            JSONArray mInsideLocationArray = insideIntersect.getJSONArray("location");
-                            LatLng m1 = new LatLng(Double.parseDouble(mInsideLocationArray.get(1).toString()),Double.parseDouble(mInsideLocationArray.get(0).toString()));
-                            list.add(m1);
+                    val intersect = insideStep.optJSONArray("intersections")
+                    if (intersect != null && intersect.length() > 0) {
+                        for (j in 0 until intersect.length()) {
+                            val insideIntersect = intersect.getJSONObject(j)
+                            val mInsideLocationArray = insideIntersect.getJSONArray("location")
+                            list.add(LatLng(mInsideLocationArray.getDouble(1), mInsideLocationArray.getDouble(0)))
                         }
                     }
                 }
             }
-            Log.d("listSIZEEE",list.size()+"");
-
-//			JSONObject overviewPolylines = routes.getJSONObject("overview_polyline");
-//			String encodedString = overviewPolylines.getString("points");
-//			List<LatLng> list = MapUtils.decodeDirectionsPolyline(encodedString);
-//			Log.d("listSIZEEE",list.size()+"");
-//			if(list != null){
-//				for (int i=0;i<list.size();i++){
-//					Log.d("listSIZEEE",list.get(i).latitude+"");
-//				}
-//			}
-
-            return list;
-        }
-        catch (Exception e) {
-            e.printStackTrace();
-            return new ArrayList<LatLng>();
+            list
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ArrayList()
         }
     }
-    public static List<LatLng> decodePoly(String encoded) {
 
-        List<LatLng> poly = new ArrayList<LatLng>();
-        int index = 0, len = encoded.length();
-        int lat = 0, lng = 0;
+    @JvmStatic
+    fun decodePoly(encoded: String): List<LatLng> {
+        val poly = ArrayList<LatLng>()
+        var index = 0
+        val len = encoded.length
+        var lat = 0
+        var lng = 0
 
         while (index < len) {
-            int b, shift = 0, result = 0;
+            var b: Int
+            var shift = 0
+            var result = 0
             do {
-                b = encoded.charAt(index++) - 63;
-                result |= (b & 0x1f) << shift;
-                shift += 5;
-            } while (b >= 0x20);
-            int dlat = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
-            lat += dlat;
+                b = encoded[index++].toInt() - 63
+                result = result or (b and 0x1f shl shift)
+                shift += 5
+            } while (b >= 0x20)
+            val dlat = if (result and 1 != 0) (result shr 1).inv() else result shr 1
+            lat += dlat
 
-            shift = 0;
-            result = 0;
+            shift = 0
+            result = 0
             do {
-                b = encoded.charAt(index++) - 63;
-                result |= (b & 0x1f) << shift;
-                shift += 5;
-            } while (b >= 0x20);
-            int dlng = ((result & 1) != 0 ? ~(result >> 1) : (result >> 1));
-            lng += dlng;
+                b = encoded[index++].toInt() - 63
+                result = result or (b and 0x1f shl shift)
+                shift += 5
+            } while (b >= 0x20)
+            val dlng = if (result and 1 != 0) (result shr 1).inv() else result shr 1
+            lng += dlng
 
-            LatLng p = new LatLng((((double) lat / 1E5)),
-                    (((double) lng / 1E5)));
-            poly.add(p);
+            val p = LatLng(lat.toDouble() / 1E5, lng.toDouble() / 1E5)
+            poly.add(p)
         }
-
-        return poly;
+        return poly
     }
 
+    @JvmStatic
+    fun extractLatLngFromSelfServer(jsonData: String): List<LatLng> {
+        return try {
+            val latLngList = ArrayList<LatLng>()
+            val jsonObject = JSONObject(jsonData)
+            val coordinatesArray = jsonObject.getJSONArray("features")
+                .getJSONObject(0)
+                .getJSONObject("geometry")
+                .getJSONArray("coordinates")
 
-    public static List<LatLng> extractLatLngFromSelfServer(String jsonData) {
-        try {
-            List<LatLng> latLngList = new ArrayList<>();
-            JSONObject jsonObject = new JSONObject(jsonData);
-            JSONArray coordinatesArray = jsonObject.getJSONArray("features")
-                    .getJSONObject(0)
-                    .getJSONObject("geometry")
-                    .getJSONArray("coordinates");
-
-            for (int i = 0; i < coordinatesArray.length(); i++) {
-                JSONArray coordinate = coordinatesArray.getJSONArray(i);
-                double longitude = coordinate.getDouble(0);
-                double latitude = coordinate.getDouble(1);
-                latLngList.add(new LatLng(latitude, longitude));
+            for (i in 0 until coordinatesArray.length()) {
+                val coordinate = coordinatesArray.getJSONArray(i)
+                latLngList.add(LatLng(coordinate.getDouble(1), coordinate.getDouble(0)))
             }
-            return latLngList;
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new ArrayList<LatLng>();
+            latLngList
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ArrayList()
         }
     }
 
-
-
-    public static String makeURLForSelf(String url, double sourcelat, double sourcelog, double destlat,
-                                  double destlog) {
-        StringBuilder urlString = new StringBuilder();
-        urlString.append(url);
-        urlString.append("start=");// from
-        urlString.append(sourcelog);
-        urlString.append(",");
-        urlString.append(sourcelat);
-        urlString.append("&end=");// to
-        urlString.append(destlog);
-        urlString.append(",");
-        urlString.append(destlat);
-        return urlString.toString();
+    @JvmStatic
+    fun makeURLForSelf(url: String, sourcelat: double, sourcelog: double, destlat: double, destlog: double): String {
+        return "$url" + "start=$sourcelog,$sourcelat&end=$destlog,$destlat"
     }
 
-
-    public static String makeURL(String google_key,double sourcelat, double sourcelog, double destlat,
-                           double destlog) {
-
-
-        String key = "key="+google_key;
-
-        StringBuilder urlString = new StringBuilder();
-        urlString.append("//maps.googleapis.com/maps/api/directions/json");
-        urlString.append("?origin=");// from
-        urlString.append(Double.toString(sourcelat));
-        urlString.append(",");
-        urlString.append(Double.toString(sourcelog));
-        urlString.append("&destination=");// to
-        urlString.append(Double.toString(destlat));
-        urlString.append(",");
-        urlString.append(Double.toString(destlog));
-        urlString.append("&sensor=true&mode=driving&alternatives=true&"+key);
-        return urlString.toString();
+    @JvmStatic
+    fun makeURL(google_key: String, sourcelat: Double, sourcelog: Double, destlat: Double, destlog: Double): String {
+        return "//maps.googleapis.com/maps/api/directions/json?origin=$sourcelat,$sourcelog&destination=$destlat,$destlog&sensor=true&mode=driving&alternatives=true&key=$google_key"
     }
 
-
-
-    public static int dpToPx(Context context, int dp) {
-        DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
-        int px = Math.round(dp * (displayMetrics.xdpi / DisplayMetrics.DENSITY_DEFAULT));
-        return px;
+    @JvmStatic
+    fun dpToPx(context: Context, dp: Int): Int {
+        val displayMetrics = context.resources.displayMetrics
+        return Math.round(dp * (displayMetrics.xdpi / DisplayMetrics.DENSITY_DEFAULT))
     }
 
-    public static boolean hasPermissions(Context context, String... permissions) {
-        for (String permission : permissions) {
+    @JvmStatic
+    fun hasPermissions(context: Context, vararg permissions: String): Boolean {
+        for (permission in permissions) {
             if (ActivityCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
-                return false;
+                return false
             }
         }
-        return true;
+        return true
     }
 
-    public static String parseDateToyyyMMdd(String time) {
-        String inputPattern = "yyyy-MM-dd hh:mm:ss a";
-        String outputPattern = "yyyy-MM-dd HH:mm:ss";
-        Locale locale = Locale.ENGLISH;
+    @JvmStatic
+    fun parseDateToyyyMMdd(time: String): String? {
+        val inputPattern = "yyyy-MM-dd hh:mm:ss a"
+        val outputPattern = "yyyy-MM-dd HH:mm:ss"
+        val locale = Locale.ENGLISH
 
-        SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern, locale);
-        SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern, locale);
+        val inputFormat = SimpleDateFormat(inputPattern, locale)
+        val outputFormat = SimpleDateFormat(outputPattern, locale)
 
-        Date date = null;
-        String str = null;
-
-        try {
-            date = inputFormat.parse(time);
-            str = outputFormat.format(date);
-        } catch (ParseException e) {
-            e.printStackTrace();
+        return try {
+            val date = inputFormat.parse(time)
+            outputFormat.format(date!!)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            null
         }
-        return str;
     }
 
-    public static String getCurrentTime() {
-        long foo = System.currentTimeMillis();
-        Date date = new Date(foo);
-        DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        return formatter.format(date);
+    @JvmStatic
+    fun getCurrentTime(): String {
+        val date = Date(System.currentTimeMillis())
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        return formatter.format(date)
     }
 
-    public static long getTimeDifferenceInMillis(String time1, String time2) {
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        // Parse the time strings into Date objects
-        Date date1 = null;
-        Date date2 = null;
-        try {
-            if(time1 != null && time2 != null){
-                date1 = sdf.parse(time1);
-                date2 = sdf.parse(time2);
+    @JvmStatic
+    fun getTimeDifferenceInMillis(time1: String?, time2: String?): Long {
+        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        return try {
+            if (time1 != null && time2 != null) {
+                val date1 = sdf.parse(time1)
+                val date2 = sdf.parse(time2)
+                date2!!.time - date1!!.time
+            } else {
+                0
             }
-        } catch (ParseException e) {
-            return  0;
-        }
-        if(date2 != null && date1 != null) {
-            return date2.getTime() - date1.getTime();
-        }else{
-            return  0;
+        } catch (e: ParseException) {
+            0
         }
     }
-
-
 }
-
-
-

@@ -1,32 +1,15 @@
+package com.inride.client.ChangeLocation
 
-package com.inride.client.ChangeLocation;
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
 
-import com.google.gson.annotations.Expose;
-import com.google.gson.annotations.SerializedName;
-
-public class LocChangeModel {
+class LocChangeModel {
 
     @SerializedName("flag")
     @Expose
-    private Integer flag;
+    var flag: Int? = null
+
     @SerializedName("message")
     @Expose
-    private String message;
-
-    public Integer getFlag() {
-        return flag;
-    }
-
-    public void setFlag(Integer flag) {
-        this.flag = flag;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
+    var message: String? = null
 }

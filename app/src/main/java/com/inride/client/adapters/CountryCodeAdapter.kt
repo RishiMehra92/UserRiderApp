@@ -1,73 +1,42 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.content.Context;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.R
+import com.inride.client.picker.Country
 
-import androidx.recyclerview.widget.RecyclerView;
+class CountryCodeAdapter(
+    private val context: Context,
+    private val locales: Array<Country>
+) : RecyclerView.Adapter<CountryCodeAdapter.MyViewHolder>() {
 
-import com.inride.client.R;
-import com.inride.client.picker.Country;
-
-
-public class CountryCodeAdapter extends RecyclerView.Adapter<CountryCodeAdapter.MyViewHolder>{
-
-	private Context context;
-    private LayoutInflater layoutInflater;
-    private Country[]  locales;
-
-    public CountryCodeAdapter(Context context, Country[] locales ) {
-    	this.context = context;
-        layoutInflater = LayoutInflater.from(context);
-        this.locales = locales;
+    class MyViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val textView: TextView = view.findViewById(R.id.textView)
+        val tvCountryCode: TextView = view.findViewById(R.id.tvCountryCode)
+        val imgFlag: ImageView = view.findViewById(R.id.imgFlag)
+        val llCountryMaster: LinearLayout = view.findViewById(R.id.llCountryMaster)
     }
 
-    @Override
-    public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View convertView = layoutInflater.inflate(R.layout.adapter_country,parent,false);
-        return new MyViewHolder(convertView);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MyViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.adapter_country, parent, false)
+        return MyViewHolder(view)
     }
 
-    @Override
-    public void onBindViewHolder(MyViewHolder holder, int position) {
-        holder.textView.setText(locales[position].getName());
-        holder.tvCountryCode.setText(locales[position].getDialCode());
-        holder.imgFlag.setBackground(context.getDrawable(locales[position].getFlag()));
+    override fun onBindViewHolder(holder: MyViewHolder, position: Int) {
+        val country = locales[position]
+        holder.textView.text = country.name
+        holder.tvCountryCode.text = country.dialCode
+        holder.imgFlag.background = context.getDrawable(country.flag)
 
-
-        holder.llCountryMaster.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-            }
-        });
-
+        holder.llCountryMaster.setOnClickListener { }
     }
 
-    @Override
-    public int getItemCount() {
-        return locales ==null?0: locales.length;
-    }
-
-
-    public class MyViewHolder extends RecyclerView.ViewHolder {
-
-        private TextView textView;
-        private TextView tvCountryCode;
-        ImageView imgFlag;
-        LinearLayout llCountryMaster;
-
-        public MyViewHolder(final View itemView) {
-            super(itemView);
-			textView = (TextView) itemView.findViewById(R.id.textView);
-            tvCountryCode = (TextView) itemView.findViewById(R.id.tvCountryCode);
-            imgFlag = itemView.findViewById(R.id.imgFlag);
-            llCountryMaster = itemView.findViewById(R.id.llCountryMaster);
-        }
-    }
-
+    override fun getItemCount(): Int = locales.size
 }

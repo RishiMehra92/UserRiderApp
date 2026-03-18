@@ -88,7 +88,7 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
             }
 
             Log.e("editTextSearchDestInitial3 KeyboardFocus", "clear")
-            if (HomeActivityNew.behaviorInitial!!.getState() == BottomSheetBehavior.STATE_EXPANDED || activity.topBehaviour!!.state == TopSheetBehavior.STATE_EXPANDED) {
+            if (HomeActivityNew.behaviorInitial!!.getState() == BottomSheetBehavior.STATE_EXPANDED || activity.topBehaviour!!.getState() == TopSheetBehavior.STATE_EXPANDED) {
                 backFromSearchToInitial()
                 return false
             } else {

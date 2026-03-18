@@ -1,57 +1,40 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.content.Context;
+import android.content.Context
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentStatePagerAdapter
+import com.inride.client.Models.hometab.Datum
+import com.inride.client.fragment.FragmentHomeList
 
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentStatePagerAdapter;
+class ViewPagerAdapter(
+    context: Context,
+    fm: FragmentManager,
+    behavior: Int,
+    private val count: Int,
+    private var homeListTab: MutableList<Datum?>?,
+    private val listType: String
+) : FragmentStatePagerAdapter(fm, behavior) {
 
-import java.util.List;
+    private val mcontext: Context = context
 
-import com.inride.client.Models.hometab.Datum;
-import com.inride.client.fragment.FragmentHomeList;
-
-public class ViewPagerAdapter extends FragmentStatePagerAdapter {
-
-    Context mcontext;
-    int count;
-    String listType;
-    List<Datum> homeListTab;
-
-    public ViewPagerAdapter(Context mcontext, @NonNull FragmentManager fm, int behavior, int count,
-                            List<Datum> homeListTab,String listType) {
-        super(fm, behavior);
-        this.mcontext = mcontext;
-        this.count = count;
-        this.listType = listType;
-        this.homeListTab = homeListTab;
-    }
-
-    @Override
-    public Fragment getItem(int position) {
-        if(homeListTab.size()>0){
-            return new FragmentHomeList(homeListTab.get(position).getList(),
-                    homeListTab.get(position).getTypeName(),listType,homeListTab.get(position).getTypeId());
+    override fun getItem(position: Int): Fragment {
+        return if (!homeListTab.isNullOrEmpty()) {
+            val datum = homeListTab!![position]!!
+            FragmentHomeList(datum.list, datum.typeName, listType, datum.typeId)
+        } else {
+            Fragment()
         }
-        return  null;
-     }
-
-
-
-    @Override
-    public int getCount() {
-        return count;
     }
 
-    public void setList(List<Datum> updateHomeList){
-        homeListTab.clear();
-        homeListTab.addAll(updateHomeList);
-        notifyDataSetChanged();
-   }
+    override fun getCount(): Int = count
 
-    public void clear(List<Datum> updateHomeList){
-        homeListTab.clear();
+    fun setList(updateHomeList: List<Datum?>?) {
+        homeListTab = (updateHomeList ?: emptyList()).toMutableList()
+        notifyDataSetChanged()
     }
 
+    fun clear(updateHomeList: List<Datum?>?) {
+        homeListTab?.clear()
+    }
 }

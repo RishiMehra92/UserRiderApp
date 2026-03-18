@@ -1,50 +1,47 @@
-package com.inride.client.common;
+package com.inride.client.common
 
-import android.content.Context;
-import android.content.res.TypedArray;
-import android.os.Parcel;
-import android.os.Parcelable;
-import android.util.AttributeSet;
-import android.util.Log;
-import android.view.MotionEvent;
-import android.view.VelocityTracker;
-import android.view.View;
-import android.view.ViewConfiguration;
-import android.view.ViewGroup;
-
-import androidx.annotation.IntDef;
-import androidx.annotation.NonNull;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import androidx.core.view.NestedScrollingChild;
-import androidx.core.view.ViewCompat;
-import androidx.customview.view.AbsSavedState;
-import androidx.customview.widget.ViewDragHelper;
-
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.ref.WeakReference;
-
+import android.content.Context
+import android.content.res.TypedArray
+import android.os.Parcel
+import android.os.Parcelable
+import android.util.AttributeSet
+import android.util.Log
+import android.view.MotionEvent
+import android.view.VelocityTracker
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.ViewGroup
+import androidx.annotation.IntDef
+import androidx.annotation.NonNull
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.NestedScrollingChild
+import androidx.core.view.ViewCompat
+import androidx.customview.view.AbsSavedState
+import androidx.customview.widget.ViewDragHelper
+import java.lang.annotation.Retention
+import java.lang.annotation.RetentionPolicy
+import java.lang.ref.WeakReference
 
 /**
- * An interaction behavior plugin for a child view of {@link CoordinatorLayout} to make it work as
+ * An interaction behavior plugin for a child view of [CoordinatorLayout] to make it work as
  * a bottom sheet.
  */
-public class TopSheetBehavior<V extends View> extends CoordinatorLayout.Behavior<V> {
+class TopSheetBehavior<V : View> : CoordinatorLayout.Behavior<V> {
 
     /**
      * Callback for monitoring events about bottom sheets.
      */
-    public abstract static class TopSheetCallback {
+    abstract class TopSheetCallback {
 
         /**
          * Called when the bottom sheet changes its state.
          *
          * @param bottomSheet The bottom sheet view.
-         * @param newState    The new state. This will be one of {@link #STATE_DRAGGING},
-         *                    {@link #STATE_SETTLING}, {@link #STATE_EXPANDED},
-         *                    {@link #STATE_COLLAPSED}, or {@link #STATE_HIDDEN}.
+         * @param newState    The new state. This will be one of [STATE_DRAGGING],
+         *                    [STATE_SETTLING], [STATE_EXPANDED],
+         *                    [STATE_COLLAPSED], or [STATE_HIDDEN].
          */
-        public abstract void onStateChanged(@NonNull View bottomSheet, @State int newState);
+        abstract fun onStateChanged(bottomSheet: View, @State newState: Int)
 
         /**
          * Called when the bottom sheet is being dragged.
@@ -53,316 +50,379 @@ public class TopSheetBehavior<V extends View> extends CoordinatorLayout.Behavior
          * @param slideOffset The new offset of this bottom sheet within its range, from 0 to 1
          *                    when it is moving upward, and from 0 to -1 when it moving downward.
          */
-        public abstract void onSlide(@NonNull View bottomSheet, float slideOffset);
+        abstract fun onSlide(bottomSheet: View, slideOffset: Float)
     }
 
-    public static final int STATE_DRAGGING = 1;
-    public static final int STATE_SETTLING = 2;
-    public static final int STATE_EXPANDED = 3;
-    public static final int STATE_COLLAPSED = 4;
-    public static final int STATE_HIDDEN = 5;
+    companion object {
+        const val STATE_DRAGGING = 1
+        const val STATE_SETTLING = 2
+        const val STATE_EXPANDED = 3
+        const val STATE_COLLAPSED = 4
+        const val STATE_HIDDEN = 5
 
+        private const val HIDE_THRESHOLD = 0.5f
+        private const val HIDE_FRICTION = 0.1f
 
-    @IntDef({STATE_EXPANDED, STATE_COLLAPSED, STATE_DRAGGING, STATE_SETTLING, STATE_HIDDEN})
+        /**
+         * A utility function to get the [TopSheetBehavior] associated with the view.
+         *
+         * @param view The [View] with [TopSheetBehavior].
+         * @return The [TopSheetBehavior] associated with the view.
+         */
+        @NonNull
+        @Suppress("UNCHECKED_CAST")
+        fun <V : View> from(view: V): TopSheetBehavior<V> {
+            val params = view.layoutParams
+            if (params !is CoordinatorLayout.LayoutParams) {
+                throw IllegalArgumentException("The view is not a child of CoordinatorLayout")
+            }
+            val behavior = params.behavior
+            if (behavior !is TopSheetBehavior<*>) {
+                throw IllegalArgumentException("The view is not associated with TopSheetBehavior")
+            }
+            return behavior as TopSheetBehavior<V>
+        }
+
+        internal fun constrain(amount: Int, low: Int, high: Int): Int {
+            return if (amount < low) low else Math.min(amount, high)
+        }
+    }
+
+    @IntDef(STATE_EXPANDED, STATE_COLLAPSED, STATE_DRAGGING, STATE_SETTLING, STATE_HIDDEN)
     @Retention(RetentionPolicy.SOURCE)
-    public @interface State {
-    }
+    annotation class State
 
-    private static final float HIDE_THRESHOLD = 0.5f;
-    private static final float HIDE_FRICTION = 0.1f;
+    private val mMaximumVelocity: Float
 
-    private final float mMaximumVelocity;
+    private var mPeekHeight: Int = 0
 
-    private int mPeekHeight;
+    private var mMinOffset: Int = 0
 
-    private int mMinOffset;
+    private var mMaxOffset: Int = 0
 
-    private int mMaxOffset;
+    private var mHideable: Boolean = false
 
-    private boolean mHideable;
-
-    private boolean mSkipCollapsed;
+    private var mSkipCollapsed: Boolean = false
 
     @State
-    private int mState = STATE_COLLAPSED;
+    private var mState: Int = STATE_COLLAPSED
 
-    private ViewDragHelper mViewDragHelper;
+    private var mViewDragHelper: ViewDragHelper? = null
 
-    private boolean mIgnoreEvents;
+    private var mIgnoreEvents: Boolean = false
 
-    private int mLastNestedScrollDy;
+    private var mLastNestedScrollDy: Int = 0
 
-    private boolean mNestedScrolled;
+    private var mNestedScrolled: Boolean = false
 
-    private WeakReference<V> mViewRef;
+    private var mViewRef: WeakReference<V>? = null
 
-    private WeakReference<View> mNestedScrollingChildRef;
+    private var mNestedScrollingChildRef: WeakReference<View>? = null
 
-    private TopSheetCallback mCallback;
+    private var mCallback: TopSheetCallback? = null
 
-    private VelocityTracker mVelocityTracker;
+    private var mVelocityTracker: VelocityTracker? = null
 
-    private int mActivePointerId;
+    private var mActivePointerId: Int = 0
 
-    private int mInitialY;
+    private var mInitialY: Int = 0
 
-    private boolean mLocked = false;
+    private var mLocked: Boolean = false
 
-    private boolean mTouchingScrollingChild;
+    private var mTouchingScrollingChild: Boolean = false
 
-    public TopSheetBehavior(Context context, AttributeSet attrs) {
-        super(context, attrs);
-        TypedArray a = context.obtainStyledAttributes(attrs,
-                com.google.android.material.R.styleable.BottomSheetBehavior_Layout);
-        setPeekHeight(a.getDimensionPixelSize(
-                com.google.android.material.R.styleable.BottomSheetBehavior_Layout_behavior_peekHeight, 0));
-        setHideable(a.getBoolean(com.google.android.material.R.styleable.BottomSheetBehavior_Layout_behavior_hideable, false));
-        setSkipCollapsed(a.getBoolean(com.google.android.material.R.styleable.BottomSheetBehavior_Layout_behavior_skipCollapsed,
-                false));
-        a.recycle();
-        ViewConfiguration configuration = ViewConfiguration.get(context);
-        mMaximumVelocity = configuration.getScaledMaximumFlingVelocity();
+    constructor(context: Context, attrs: AttributeSet) : super(context, attrs) {
+        val a = context.obtainStyledAttributes(
+            attrs,
+            com.google.android.material.R.styleable.BottomSheetBehavior_Layout
+        )
+        setPeekHeight(
+            a.getDimensionPixelSize(
+                com.google.android.material.R.styleable.BottomSheetBehavior_Layout_behavior_peekHeight,
+                0
+            )
+        )
+        setHideable(
+            a.getBoolean(
+                com.google.android.material.R.styleable.BottomSheetBehavior_Layout_behavior_hideable,
+                false
+            )
+        )
+        setSkipCollapsed(
+            a.getBoolean(
+                com.google.android.material.R.styleable.BottomSheetBehavior_Layout_behavior_skipCollapsed,
+                false
+            )
+        )
+        a.recycle()
+        val configuration = ViewConfiguration.get(context)
+        mMaximumVelocity = configuration.scaledMaximumFlingVelocity.toFloat()
     }
 
-    public void setLocked(boolean locked) {
-        mLocked = locked;
+    fun setLocked(locked: Boolean) {
+        mLocked = locked
     }
 
-    @Override
-    public Parcelable onSaveInstanceState(@NonNull CoordinatorLayout parent, @NonNull V child) {
-        return new SavedState(super.onSaveInstanceState(parent, child), mState);
+    override fun onSaveInstanceState(
+        parent: CoordinatorLayout,
+        child: V
+    ): Parcelable {
+        return SavedState(super.onSaveInstanceState(parent, child)!!, mState)
     }
 
-    @Override
-    public void onRestoreInstanceState(@NonNull CoordinatorLayout parent, @NonNull V child, @NonNull Parcelable state) {
-        SavedState ss = (SavedState) state;
-        assert ss.getSuperState() != null;
-        super.onRestoreInstanceState(parent, child, ss.getSuperState());
+    override fun onRestoreInstanceState(
+        parent: CoordinatorLayout,
+        child: V,
+        state: Parcelable
+    ) {
+        val ss = state as SavedState
+        val superState = ss.superState!!
+        super.onRestoreInstanceState(parent, child, superState)
         // Intermediate states are restored as collapsed state
-        if (ss.state == STATE_DRAGGING || ss.state == STATE_SETTLING) {
-            mState = STATE_COLLAPSED;
-        } else {
-            mState = ss.state;
+        mState = when {
+            ss.state == STATE_DRAGGING || ss.state == STATE_SETTLING -> STATE_COLLAPSED
+            else -> ss.state
         }
     }
 
-    @Override
-    public boolean onLayoutChild(@NonNull CoordinatorLayout parent, @NonNull V child, int layoutDirection) {
+    override fun onLayoutChild(
+        parent: CoordinatorLayout,
+        child: V,
+        layoutDirection: Int
+    ): Boolean {
         if (ViewCompat.getFitsSystemWindows(parent) && !ViewCompat.getFitsSystemWindows(child)) {
-            child.setFitsSystemWindows(true);
+            child.fitsSystemWindows = true
         }
-        int savedTop = child.getTop();
+        val savedTop = child.top
         // First let the parent lay it out
-        parent.onLayoutChild(child, layoutDirection);
+        parent.onLayoutChild(child, layoutDirection)
         // Offset the bottom sheet
-        mMinOffset = Math.max(-child.getHeight(), -(child.getHeight() - mPeekHeight));
-        mMaxOffset = 0;
-        if (mState == STATE_EXPANDED) {
-            ViewCompat.offsetTopAndBottom(child, mMaxOffset);
-        } else if (mHideable && mState == STATE_HIDDEN) {
-            ViewCompat.offsetTopAndBottom(child, -child.getHeight());
-        } else if (mState == STATE_COLLAPSED) {
-            ViewCompat.offsetTopAndBottom(child, mMinOffset);
-        } else if (mState == STATE_DRAGGING || mState == STATE_SETTLING) {
-            ViewCompat.offsetTopAndBottom(child, savedTop - child.getTop());
+        mMinOffset = Math.max(-child.height, -(child.height - mPeekHeight))
+        mMaxOffset = 0
+        when (mState) {
+            STATE_EXPANDED -> ViewCompat.offsetTopAndBottom(child, mMaxOffset)
+            STATE_HIDDEN -> if (mHideable) ViewCompat.offsetTopAndBottom(child, -child.height)
+            STATE_COLLAPSED -> ViewCompat.offsetTopAndBottom(child, mMinOffset)
+            STATE_DRAGGING, STATE_SETTLING -> ViewCompat.offsetTopAndBottom(child, savedTop - child.top)
         }
         if (mViewDragHelper == null) {
-            mViewDragHelper = ViewDragHelper.create(parent, mDragCallback);
+            mViewDragHelper = ViewDragHelper.create(parent, mDragCallback)
         }
-        mViewRef = new WeakReference<>(child);
-        mNestedScrollingChildRef = new WeakReference<>(findScrollingChild(child));
-        return true;
+        mViewRef = WeakReference(child)
+        mNestedScrollingChildRef = WeakReference(findScrollingChild(child))
+        return true
     }
 
-    @Override
-    public boolean onInterceptTouchEvent(@NonNull CoordinatorLayout parent, @NonNull V child, @NonNull MotionEvent event) {
-        if(getState() == STATE_DRAGGING){
-            return false;
+    override fun onInterceptTouchEvent(
+        parent: CoordinatorLayout,
+        child: V,
+        event: MotionEvent
+    ): Boolean {
+        if (getState() == STATE_DRAGGING) {
+            return false
         }
-        if (!child.isShown()) {
-            return false;
+        if (!child.isShown) {
+            return false
         }
-        int action = event.getActionMasked();
+        val action = event.actionMasked
         // Record the velocity
         if (action == MotionEvent.ACTION_DOWN) {
-            reset();
+            reset()
         }
         if (mVelocityTracker == null) {
-            mVelocityTracker = VelocityTracker.obtain();
+            mVelocityTracker = VelocityTracker.obtain()
         }
-        mVelocityTracker.addMovement(event);
-        switch (action) {
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                mTouchingScrollingChild = false;
-                mActivePointerId = MotionEvent.INVALID_POINTER_ID;
+        mVelocityTracker?.addMovement(event)
+        when (action) {
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                mTouchingScrollingChild = false
+                mActivePointerId = MotionEvent.INVALID_POINTER_ID
                 // Reset the ignore flag
                 if (mIgnoreEvents) {
-                    mIgnoreEvents = false;
-                    return false;
+                    mIgnoreEvents = false
+                    return false
                 }
-                break;
-            case MotionEvent.ACTION_DOWN:
-                int initialX = (int) event.getX();
-                mInitialY = (int) event.getY();
-                View scroll = mNestedScrollingChildRef.get();
+            }
+            MotionEvent.ACTION_DOWN -> {
+                val initialX = event.x.toInt()
+                mInitialY = event.y.toInt()
+                val scroll = mNestedScrollingChildRef?.get()
                 if (scroll != null && parent.isPointInChildBounds(scroll, initialX, mInitialY)) {
-                    mActivePointerId = event.getPointerId(event.getActionIndex());
-                    mTouchingScrollingChild = true;
+                    mActivePointerId = event.getPointerId(event.actionIndex)
+                    mTouchingScrollingChild = true
                 }
                 mIgnoreEvents = mActivePointerId == MotionEvent.INVALID_POINTER_ID &&
-                        !parent.isPointInChildBounds(child, initialX, mInitialY);
-                break;
+                        !parent.isPointInChildBounds(child, initialX, mInitialY)
+            }
         }
-        if (!mIgnoreEvents && mViewDragHelper.shouldInterceptTouchEvent(event)) {
-            return true;
+        if (!mIgnoreEvents && mViewDragHelper?.shouldInterceptTouchEvent(event) == true) {
+            return true
         }
         // We have to handle cases that the ViewDragHelper does not capture the bottom sheet because
         // it is not the top most view of its parent. This is not necessary when the touch event is
         // happening over the scrolling content as nested scrolling logic handles that case.
-        View scroll = mNestedScrollingChildRef.get();
+        val scroll = mNestedScrollingChildRef?.get()
         return action == MotionEvent.ACTION_MOVE && scroll != null &&
                 !mIgnoreEvents && mState != STATE_DRAGGING &&
-                !parent.isPointInChildBounds(scroll, (int) event.getX(), (int) event.getY()) &&
-                Math.abs(mInitialY - event.getY()) > mViewDragHelper.getTouchSlop();
+                !parent.isPointInChildBounds(scroll, event.x.toInt(), event.y.toInt()) &&
+                Math.abs(mInitialY - event.y) > (mViewDragHelper?.touchSlop ?: 0)
     }
 
-    @Override
-    public boolean onTouchEvent(@NonNull CoordinatorLayout parent, @NonNull V child, @NonNull MotionEvent event) {
-        if(getState() == STATE_DRAGGING){
-            return false;
+    override fun onTouchEvent(
+        parent: CoordinatorLayout,
+        child: V,
+        event: MotionEvent
+    ): Boolean {
+        if (getState() == STATE_DRAGGING) {
+            return false
         }
-        if (!child.isShown()) {
-            return false;
+        if (!child.isShown) {
+            return false
         }
-        int action = event.getActionMasked();
+        val action = event.actionMasked
         if (mState == STATE_DRAGGING && action == MotionEvent.ACTION_DOWN) {
-            return true;
+            return true
         }
         if (mViewDragHelper != null) {
-            //no crash
-            mViewDragHelper.processTouchEvent(event);
+            // no crash
+            mViewDragHelper?.processTouchEvent(event)
             // Record the velocity
             if (action == MotionEvent.ACTION_DOWN) {
-                reset();
+                reset()
             }
             if (mVelocityTracker == null) {
-                mVelocityTracker = VelocityTracker.obtain();
+                mVelocityTracker = VelocityTracker.obtain()
             }
-            mVelocityTracker.addMovement(event);
+            mVelocityTracker?.addMovement(event)
             // The ViewDragHelper tries to capture only the top-most View. We have to explicitly tell it
             // to capture the bottom sheet in case it is not captured and the touch slop is passed.
             if (action == MotionEvent.ACTION_MOVE && !mIgnoreEvents) {
-                if (Math.abs(mInitialY - event.getY()) > mViewDragHelper.getTouchSlop()) {
-                    mViewDragHelper.captureChildView(child, event.getPointerId(event.getActionIndex()));
+                if (Math.abs(mInitialY - event.y) > (mViewDragHelper?.touchSlop ?: 0)) {
+                    mViewDragHelper?.captureChildView(child, event.getPointerId(event.actionIndex))
                 }
             }
         }
-        return !mIgnoreEvents;
+        return !mIgnoreEvents
     }
 
-    @Override
-    public boolean onStartNestedScroll(
-            @NonNull CoordinatorLayout coordinatorLayout, @NonNull V child, @NonNull View directTargetChild,
-            @NonNull View target, int nestedScrollAxes, @ViewCompat.NestedScrollType int type
-    ) {
-        if(getState() == STATE_DRAGGING){
-            return false;
+    override fun onStartNestedScroll(
+        coordinatorLayout: CoordinatorLayout,
+        child: V,
+        directTargetChild: View,
+        target: View,
+        nestedScrollAxes: Int,
+        @ViewCompat.NestedScrollType type: Int
+    ): Boolean {
+        if (getState() == STATE_DRAGGING) {
+            return false
         }
-        mLastNestedScrollDy = 0;
-        mNestedScrolled = false;
-        return (nestedScrollAxes & ViewCompat.SCROLL_AXIS_VERTICAL) != 0;
+        mLastNestedScrollDy = 0
+        mNestedScrolled = false
+        return (nestedScrollAxes and ViewCompat.SCROLL_AXIS_VERTICAL) != 0
     }
 
-    @Override
-    public void onNestedPreScroll(
-            @NonNull CoordinatorLayout coordinatorLayout, @NonNull V child, @NonNull View target,
-            int dx, int dy, @NonNull int[] consumed, @ViewCompat.NestedScrollType int type
+    override fun onNestedPreScroll(
+        coordinatorLayout: CoordinatorLayout,
+        child: V,
+        target: View,
+        dx: Int,
+        dy: Int,
+        consumed: IntArray,
+        @ViewCompat.NestedScrollType type: Int
     ) {
-        View scrollingChild = mNestedScrollingChildRef.get();
+        val scrollingChild = mNestedScrollingChildRef?.get()
         if (target != scrollingChild) {
-            return;
+            return
         }
-        int currentTop = child.getTop();
-        int newTop = currentTop - dy;
+        val currentTop = child.top
+        val newTop = currentTop - dy
         if (dy > 0) { // Upward
             if (!target.canScrollVertically(1)) {
                 if (newTop >= mMinOffset || mHideable) {
-                    consumed[1] = dy;
-                    ViewCompat.offsetTopAndBottom(child, -dy);
-                    setStateInternal(STATE_DRAGGING);
+                    consumed[1] = dy
+                    ViewCompat.offsetTopAndBottom(child, -dy)
+                    setStateInternal(STATE_DRAGGING)
                 } else {
-                    consumed[1] = currentTop - mMinOffset;
-                    ViewCompat.offsetTopAndBottom(child, -consumed[1]);
-                    setStateInternal(STATE_COLLAPSED);
+                    consumed[1] = currentTop - mMinOffset
+                    ViewCompat.offsetTopAndBottom(child, -consumed[1])
+                    setStateInternal(STATE_COLLAPSED)
                 }
             }
         } else if (dy < 0) { // Downward
             // Negative to check scrolling up, positive to check scrolling down
             if (newTop < mMaxOffset) {
-                consumed[1] = dy;
-                ViewCompat.offsetTopAndBottom(child, -dy);
-                setStateInternal(STATE_DRAGGING);
+                consumed[1] = dy
+                ViewCompat.offsetTopAndBottom(child, -dy)
+                setStateInternal(STATE_DRAGGING)
             } else {
-                consumed[1] = currentTop - mMaxOffset;
-                ViewCompat.offsetTopAndBottom(child, -consumed[1]);
-                setStateInternal(STATE_EXPANDED);
+                consumed[1] = currentTop - mMaxOffset
+                ViewCompat.offsetTopAndBottom(child, -consumed[1])
+                setStateInternal(STATE_EXPANDED)
             }
         }
-        dispatchOnSlide(child.getTop());
-        mLastNestedScrollDy = dy;
-        mNestedScrolled = true;
+        dispatchOnSlide(child.top)
+        mLastNestedScrollDy = dy
+        mNestedScrolled = true
     }
 
-    @Override
-    public void onStopNestedScroll(
-            @NonNull CoordinatorLayout coordinatorLayout, @NonNull V child, @NonNull View target,
-            @ViewCompat.NestedScrollType int type
+    override fun onStopNestedScroll(
+        coordinatorLayout: CoordinatorLayout,
+        child: V,
+        target: View,
+        @ViewCompat.NestedScrollType type: Int
     ) {
-        if (child.getTop() == mMaxOffset) {
-            setStateInternal(STATE_EXPANDED);
-            return;
+        if (child.top == mMaxOffset) {
+            setStateInternal(STATE_EXPANDED)
+            return
         }
-        if (target != mNestedScrollingChildRef.get() || !mNestedScrolled) {
-            return;
+        if (target != mNestedScrollingChildRef?.get() || !mNestedScrolled) {
+            return
         }
-        int top;
-        int targetState;
-        if (mLastNestedScrollDy < 0) {
-            top = mMaxOffset;
-            targetState = STATE_EXPANDED;
-        } else if (mHideable && shouldHide(child, getYVelocity())) {
-            top = -child.getHeight();
-            targetState = STATE_HIDDEN;
-        } else if (mLastNestedScrollDy == 0) {
-            int currentTop = child.getTop();
-            if (Math.abs(currentTop - mMinOffset) > Math.abs(currentTop - mMaxOffset)) {
-                top = mMaxOffset;
-                targetState = STATE_EXPANDED;
-            } else {
-                top = mMinOffset;
-                targetState = STATE_COLLAPSED;
+        val top: Int
+        val targetState: Int
+        when {
+            mLastNestedScrollDy < 0 -> {
+                top = mMaxOffset
+                targetState = STATE_EXPANDED
             }
-        } else {
-            top = mMinOffset;
-            targetState = STATE_COLLAPSED;
+            mHideable && shouldHide(child, getYVelocity()) -> {
+                top = -child.height
+                targetState = STATE_HIDDEN
+            }
+            mLastNestedScrollDy == 0 -> {
+                val currentTop = child.top
+                if (Math.abs(currentTop - mMinOffset) > Math.abs(currentTop - mMaxOffset)) {
+                    top = mMaxOffset
+                    targetState = STATE_EXPANDED
+                } else {
+                    top = mMinOffset
+                    targetState = STATE_COLLAPSED
+                }
+            }
+            else -> {
+                top = mMinOffset
+                targetState = STATE_COLLAPSED
+            }
         }
-        if (mViewDragHelper.smoothSlideViewTo(child, child.getLeft(), top)) {
-            setStateInternal(STATE_SETTLING);
-            ViewCompat.postOnAnimation(child, new SettleRunnable(child, targetState));
+        if (mViewDragHelper?.smoothSlideViewTo(child, child.left, top) == true) {
+            setStateInternal(STATE_SETTLING)
+            ViewCompat.postOnAnimation(child, SettleRunnable(child, targetState))
         } else {
-            setStateInternal(targetState);
+            setStateInternal(targetState)
         }
-        mNestedScrolled = false;
+        mNestedScrolled = false
     }
 
-    @Override
-    public boolean onNestedPreFling(@NonNull CoordinatorLayout coordinatorLayout, @NonNull V child, @NonNull View target,
-                                    float velocityX, float velocityY) {
-        return target == mNestedScrollingChildRef.get() &&
+    override fun onNestedPreFling(
+        coordinatorLayout: CoordinatorLayout,
+        child: V,
+        target: View,
+        velocityX: Float,
+        velocityY: Float
+    ): Boolean {
+        return target == mNestedScrollingChildRef?.get() &&
                 (mState != STATE_EXPANDED ||
-                        super.onNestedPreFling(coordinatorLayout, child, target,
-                                velocityX, velocityY));
+                        super.onNestedPreFling(coordinatorLayout, child, target, velocityX, velocityY))
     }
 
     /**
@@ -370,28 +430,28 @@ public class TopSheetBehavior<V extends View> extends CoordinatorLayout.Behavior
      *
      * @param peekHeight The height of the collapsed bottom sheet in pixels.
      */
-    public final void setPeekHeight(int peekHeight) {
-        mPeekHeight = Math.max(0, peekHeight);
-        if (mViewRef != null && mViewRef.get() != null) {
-            mMinOffset = Math.max(-mViewRef.get().getHeight(), -(mViewRef.get().getHeight() - mPeekHeight));
+    fun setPeekHeight(peekHeight: Int) {
+        mPeekHeight = Math.max(0, peekHeight)
+        val child = mViewRef?.get()
+        if (child != null) {
+            mMinOffset = Math.max(-child.height, -(child.height - mPeekHeight))
         }
     }
 
-    public final int getPeekHeight() {
-        return mPeekHeight;
-
+    fun getPeekHeight(): Int {
+        return mPeekHeight
     }
 
-    public void setHideable(boolean hideable) {
-        mHideable = hideable;
+    fun setHideable(hideable: Boolean) {
+        mHideable = hideable
     }
 
-    public void setSkipCollapsed(boolean skipCollapsed) {
-        mSkipCollapsed = skipCollapsed;
+    fun setSkipCollapsed(skipCollapsed: Boolean) {
+        mSkipCollapsed = skipCollapsed
     }
 
-    public boolean getSkipCollapsed() {
-        return mSkipCollapsed;
+    fun getSkipCollapsed(): Boolean {
+        return mSkipCollapsed
     }
 
     /**
@@ -399,289 +459,245 @@ public class TopSheetBehavior<V extends View> extends CoordinatorLayout.Behavior
      *
      * @param callback The callback to notify when bottom sheet events occur.
      */
-    public void setTopSheetCallback(TopSheetCallback callback) {
-        mCallback = callback;
+    fun setTopSheetCallback(callback: TopSheetCallback) {
+        mCallback = callback
     }
 
     /**
      * Sets the state of the bottom sheet. The bottom sheet will transition to that state with
      * animation.
      *
-     * @param state One of {@link #STATE_COLLAPSED}, {@link #STATE_EXPANDED}, or
-     *              {@link #STATE_HIDDEN}.
+     * @param state One of [STATE_COLLAPSED], [STATE_EXPANDED], or
+     *              [STATE_HIDDEN].
      */
-    public final void setState(@State int state) {
+    fun setState(@State state: Int) {
         if (state == mState) {
-            return;
+            return
         }
         if (mViewRef == null) {
             // The view is not laid out yet; modify mState and let onLayoutChild handle it later
             if (state == STATE_COLLAPSED || state == STATE_EXPANDED ||
-                    (mHideable && state == STATE_HIDDEN)) {
-                mState = state;
+                (mHideable && state == STATE_HIDDEN)
+            ) {
+                mState = state
             }
-            return;
+            return
         }
-        V child = mViewRef.get();
-        if (child == null) {
-            return;
+        val child = mViewRef?.get() ?: return
+        val top: Int = when (state) {
+            STATE_COLLAPSED -> mMinOffset
+            STATE_EXPANDED -> mMaxOffset
+            STATE_HIDDEN -> if (mHideable) -child.height else throw IllegalArgumentException("Illegal state argument: $state")
+            else -> throw IllegalArgumentException("Illegal state argument: $state")
         }
-        int top;
-        if (state == STATE_COLLAPSED) {
-            top = mMinOffset;
-        } else if (state == STATE_EXPANDED) {
-            top = mMaxOffset;
-        } else if (mHideable && state == STATE_HIDDEN) {
-            top = -child.getHeight();
-        } else {
-            throw new IllegalArgumentException("Illegal state argument: " + state);
-        }
-        setStateInternal(STATE_SETTLING);
-        if (mViewDragHelper.smoothSlideViewTo(child, child.getLeft(), top)) {
-            ViewCompat.postOnAnimation(child, new SettleRunnable(child, state));
+        setStateInternal(STATE_SETTLING)
+        if (mViewDragHelper?.smoothSlideViewTo(child, child.left, top) == true) {
+            ViewCompat.postOnAnimation(child, SettleRunnable(child, state))
         }
     }
 
     /**
      * Gets the current state of the bottom sheet.
      *
-     * @return One of {@link #STATE_EXPANDED}, {@link #STATE_COLLAPSED}, {@link #STATE_DRAGGING},
-     * and {@link #STATE_SETTLING}.
+     * @return One of [STATE_EXPANDED], [STATE_COLLAPSED], [STATE_DRAGGING],
+     * and [STATE_SETTLING].
      */
     @State
-    public final int getState() {
-        return mState;
+    fun getState(): Int {
+        return mState
     }
 
-    private void setStateInternal(@State int state) {
+    private fun setStateInternal(@State state: Int) {
         if (mState == state) {
-            return;
+            return
         }
-        mState = state;
-        Log.i("TopSheetBehaviour","setSt");
-        View bottomSheet = mViewRef.get();
+        mState = state
+        Log.i("TopSheetBehaviour", "setSt")
+        val bottomSheet = mViewRef?.get()
         if (bottomSheet != null && mCallback != null) {
-            mCallback.onStateChanged(bottomSheet, state);
+            mCallback?.onStateChanged(bottomSheet, state)
         }
     }
 
-    private void reset() {
-        mActivePointerId = ViewDragHelper.INVALID_POINTER;
+    private fun reset() {
+        mActivePointerId = ViewDragHelper.INVALID_POINTER
         if (mVelocityTracker != null) {
-            mVelocityTracker.recycle();
-            mVelocityTracker = null;
+            mVelocityTracker?.recycle()
+            mVelocityTracker = null
         }
     }
 
-    private boolean shouldHide(View child, float yvel) {
-        if (child.getTop() > mMinOffset) {
+    private fun shouldHide(child: View, yvel: Float): Boolean {
+        if (child.top > mMinOffset) {
             // It should not hide, but collapse.
-            return false;
+            return false
         }
-        final float newTop = child.getTop() + yvel * HIDE_FRICTION;
-        return Math.abs(newTop - mMinOffset) / (float) mPeekHeight > HIDE_THRESHOLD;
+        val newTop = child.top + yvel * HIDE_FRICTION
+        return Math.abs(newTop - mMinOffset) / mPeekHeight.toFloat() > HIDE_THRESHOLD
     }
 
-    private View findScrollingChild(View view) {
-        if (view instanceof NestedScrollingChild) {
-            return view;
+    private fun findScrollingChild(view: View): View? {
+        if (view is NestedScrollingChild) {
+            return view
         }
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0, count = group.getChildCount(); i < count; i++) {
-                View scrollingChild = findScrollingChild(group.getChildAt(i));
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                val scrollingChild = findScrollingChild(view.getChildAt(i))
                 if (scrollingChild != null) {
-                    return scrollingChild;
+                    return scrollingChild
                 }
             }
         }
-        return null;
+        return null
     }
 
-    private float getYVelocity() {
-        mVelocityTracker.computeCurrentVelocity(1000, mMaximumVelocity);
-        return mVelocityTracker.getYVelocity(mActivePointerId);
+    private fun getYVelocity(): Float {
+        mVelocityTracker?.computeCurrentVelocity(1000, mMaximumVelocity)
+        return mVelocityTracker?.getYVelocity(mActivePointerId) ?: 0f
     }
 
-    private final ViewDragHelper.Callback mDragCallback = new ViewDragHelper.Callback() {
+    private val mDragCallback = object : ViewDragHelper.Callback() {
 
-        @Override
-        public boolean tryCaptureView(@NonNull View child, int pointerId) {
+        override fun tryCaptureView(child: View, pointerId: Int): Boolean {
             if (mState == STATE_DRAGGING) {
-                return false;
+                return false
             }
             if (mTouchingScrollingChild) {
-                return false;
+                return false
             }
             if (mState == STATE_EXPANDED && mActivePointerId == pointerId) {
-                View scroll = mNestedScrollingChildRef.get();
+                val scroll = mNestedScrollingChildRef?.get()
                 if (scroll != null && scroll.canScrollVertically(-1)) {
                     // Let the content scroll up
-                    return false;
+                    return false
                 }
             }
-            return mViewRef != null && mViewRef.get() == child;
+            return mViewRef?.get() == child
         }
 
-        @Override
-        public void onViewPositionChanged(@NonNull View changedView, int left, int top, int dx, int dy) {
-            dispatchOnSlide(top);
+        override fun onViewPositionChanged(changedView: View, left: Int, top: Int, dx: Int, dy: Int) {
+            dispatchOnSlide(top)
         }
 
-        @Override
-        public void onViewDragStateChanged(int state) {
+        override fun onViewDragStateChanged(state: Int) {
             if (state == ViewDragHelper.STATE_DRAGGING) {
-                setStateInternal(STATE_DRAGGING);
+                setStateInternal(STATE_DRAGGING)
             }
         }
 
-        @Override
-        public void onViewReleased(@NonNull View releasedChild, float xvel, float yvel) {
-            int top;
-            @State int targetState;
-            if (yvel > 0) { // Moving up
-                top = mMaxOffset;
-                targetState = STATE_EXPANDED;
-            } else if (mHideable && shouldHide(releasedChild, yvel)) {
-                top = -mViewRef.get().getHeight();
-                targetState = STATE_HIDDEN;
-            } else if (yvel == 0.f) {
-                int currentTop = releasedChild.getTop();
-                targetState = STATE_EXPANDED;
-                if (Math.abs(currentTop - mMinOffset) > Math.abs(currentTop - mMaxOffset)) {
-                    top = mMaxOffset;
-                } else {
-                    top = mMinOffset;
-                    targetState = STATE_COLLAPSED;
+        override fun onViewReleased(releasedChild: View, xvel: Float, yvel: Float) {
+            val top: Int
+            val targetState: Int
+            when {
+                yvel > 0 -> { // Moving up
+                    top = mMaxOffset
+                    targetState = STATE_EXPANDED
                 }
-            } else {
-                top = mMinOffset;
-                targetState = STATE_COLLAPSED;
+                mHideable && shouldHide(releasedChild, yvel) -> {
+                    top = -(mViewRef?.get()?.height ?: 0)
+                    targetState = STATE_HIDDEN
+                }
+                yvel == 0f -> {
+                    val currentTop = releasedChild.top
+                    if (Math.abs(currentTop - mMinOffset) > Math.abs(currentTop - mMaxOffset)) {
+                        top = mMaxOffset
+                        targetState = STATE_EXPANDED
+                    } else {
+                        top = mMinOffset
+                        targetState = STATE_COLLAPSED
+                    }
+                }
+                else -> {
+                    top = mMinOffset
+                    targetState = STATE_COLLAPSED
+                }
             }
-            if (mViewDragHelper.settleCapturedViewAt(releasedChild.getLeft(), top)) {
-                setStateInternal(STATE_SETTLING);
-                ViewCompat.postOnAnimation(releasedChild,
-                        new SettleRunnable(releasedChild, targetState));
+            if (mViewDragHelper?.settleCapturedViewAt(releasedChild.left, top) == true) {
+                setStateInternal(STATE_SETTLING)
+                ViewCompat.postOnAnimation(releasedChild, SettleRunnable(releasedChild, targetState))
             } else {
-                setStateInternal(targetState);
-            }
-        }
-
-        @Override
-        public int clampViewPositionVertical(@NonNull View child, int top, int dy) {
-            return constrain(top, mHideable ? -child.getHeight() : mMinOffset, mMaxOffset);
-        }
-
-        @Override
-        public int clampViewPositionHorizontal(View child, int left, int dx) {
-            return child.getLeft();
-        }
-
-        @Override
-        public int getViewVerticalDragRange(@NonNull View child) {
-            if (mHideable) {
-                return child.getHeight();
-            } else {
-                return mMaxOffset - mMinOffset;
+                setStateInternal(targetState)
             }
         }
-    };
 
-    private void dispatchOnSlide(int top) {
-        View bottomSheet = mViewRef.get();
+        override fun clampViewPositionVertical(child: View, top: Int, dy: Int): Int {
+            return constrain(top, if (mHideable) -child.height else mMinOffset, mMaxOffset)
+        }
+
+        override fun clampViewPositionHorizontal(child: View, left: Int, dx: Int): Int {
+            return child.left
+        }
+
+        override fun getViewVerticalDragRange(child: View): Int {
+            return if (mHideable) {
+                child.height
+            } else {
+                mMaxOffset - mMinOffset
+            }
+        }
+    }
+
+    private fun dispatchOnSlide(top: Int) {
+        val bottomSheet = mViewRef?.get()
         if (bottomSheet != null && mCallback != null) {
             if (top < mMinOffset) {
-                mCallback.onSlide(bottomSheet, (float) (top - mMinOffset) / mPeekHeight);
+                mCallback?.onSlide(bottomSheet, (top - mMinOffset).toFloat() / mPeekHeight)
             } else {
-                mCallback.onSlide(bottomSheet,
-                        (float) (top - mMinOffset) / ((mMaxOffset - mMinOffset)));
+                mCallback?.onSlide(
+                    bottomSheet,
+                    (top - mMinOffset).toFloat() / (mMaxOffset - mMinOffset)
+                )
             }
         }
     }
 
-    private class SettleRunnable implements Runnable {
+    private inner class SettleRunnable(
+        private val mView: View,
+        @State private val mTargetState: Int
+    ) : Runnable {
 
-        private final View mView;
-
-        @State
-        private final int mTargetState;
-
-        SettleRunnable(View view, @State int targetState) {
-            mView = view;
-            mTargetState = targetState;
-        }
-
-        @Override
-        public void run() {
-            if (mViewDragHelper != null && mViewDragHelper.continueSettling(true)) {
-                ViewCompat.postOnAnimation(mView, this);
+        override fun run() {
+            if (mViewDragHelper != null && mViewDragHelper?.continueSettling(true) == true) {
+                ViewCompat.postOnAnimation(mView, this)
             } else {
-                setStateInternal(mTargetState);
+                setStateInternal(mTargetState)
             }
         }
     }
 
-    protected static class SavedState extends AbsSavedState {
+    protected class SavedState : AbsSavedState {
         @State
-        final int state;
+        val state: Int
 
-        public SavedState(Parcel source, ClassLoader loader) {
-            super(source, loader);
-            state = source.readInt();
+        constructor(source: Parcel, loader: ClassLoader?) : super(source, loader) {
+            state = source.readInt()
         }
 
-        public SavedState(Parcelable superState, @State int state) {
-            super(superState);
-            this.state = state;
+        constructor(superState: Parcelable, @State state: Int) : super(superState) {
+            this.state = state
         }
 
-        @Override
-        public void writeToParcel(Parcel out, int flags) {
-            super.writeToParcel(out, flags);
-            out.writeInt(state);
+        override fun writeToParcel(out: Parcel, flags: Int) {
+            super.writeToParcel(out, flags)
+            out.writeInt(state)
         }
 
-        public static final Creator<SavedState> CREATOR =
-                new ClassLoaderCreator<SavedState>() {
-                    @Override
-                    public SavedState createFromParcel(@NonNull Parcel in, ClassLoader loader) {
-                        return new SavedState(in, loader);
+        companion object {
+            @JvmField
+            val CREATOR: Parcelable.ClassLoaderCreator<SavedState> =
+                object : Parcelable.ClassLoaderCreator<SavedState> {
+                    override fun createFromParcel(p: Parcel, loader: ClassLoader?): SavedState {
+                        return SavedState(p, loader)
                     }
 
-                    @Override
-                    public SavedState createFromParcel(@NonNull Parcel in) {
-                        return new SavedState(in, null);
+                    override fun createFromParcel(p: Parcel): SavedState {
+                        return SavedState(p, null)
                     }
 
-                    @Override
-                    public SavedState[] newArray(int size) {
-                        return new SavedState[size];
+                    override fun newArray(size: Int): Array<SavedState?> {
+                        return arrayOfNulls(size)
                     }
-                };
-    }
-
-    /**
-     * A utility function to get the {@link TopSheetBehavior} associated with the {@code view}.
-     *
-     * @param view The {@link View} with {@link TopSheetBehavior}.
-     * @return The {@link TopSheetBehavior} associated with the {@code view}.
-     */
-    @NonNull
-    @SuppressWarnings("unchecked")
-    public static <V extends View> TopSheetBehavior<V> from(@NonNull V view) {
-        ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (!(params instanceof CoordinatorLayout.LayoutParams)) {
-            throw new IllegalArgumentException("The view is not a child of CoordinatorLayout");
+                }
         }
-        CoordinatorLayout.Behavior<?> behavior =
-                ((CoordinatorLayout.LayoutParams) params).getBehavior();
-        if (!(behavior instanceof TopSheetBehavior)) {
-            throw new IllegalArgumentException("The view is not associated with TopSheetBehavior");
-        }
-        return (TopSheetBehavior<V>) behavior;
-    }
-
-    static int constrain(int amount, int low, int high) {
-        return amount < low ? low : (Math.min(amount, high));
     }
 }

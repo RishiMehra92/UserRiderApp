@@ -1,217 +1,169 @@
-package com.inride.client.ChangeLocation;
+package com.inride.client.ChangeLocation
 
-import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.annotation.NonNull
+import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonObject
+import com.inride.client.R
+import com.inride.client.Utils.MyApplication
+import com.inride.client.Utils.Utils
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.addplace.AddPlaceActivityNew
+import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew
+import com.inride.client.responseModel.autocompleteResponse.Prediction
+import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.util.ArrayList
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+class GoogleMapEditLocationAutocompleteAdapter(
+    private var context: Context,
+    private var searchResults: ArrayList<Prediction>,
+    private var sourceType: String
+) : RecyclerView.Adapter<GoogleMapEditLocationAutocompleteAdapter.HomePlaceHolder>() {
 
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
-import com.inride.client.R;
-import com.inride.client.Utils.MyApplication;
-import com.inride.client.Utils.Utils;
- import com.inride.client.common.Preferences;
-import com.inride.client.presentation.addplace.AddPlaceActivityNew;
-import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
-import com.inride.client.responseModel.autocompleteResponse.Prediction;
-import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse;
-import com.inride.client.retrofit.ApiClient;
-import com.inride.client.retrofit.ApiInterface;
-
-import org.json.JSONObject;
-
-import java.util.ArrayList;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
-
-public class GoogleMapEditLocationAutocompleteAdapter extends RecyclerView.Adapter<GoogleMapEditLocationAutocompleteAdapter.HomePlaceHolder>{
-
-    private Context context;
-
-    private ArrayList<Prediction> searchResults;
-    String sourceType = "";
-
-    public GoogleMapEditLocationAutocompleteAdapter(Context context, ArrayList<Prediction> searchResults, String sourceType)
-            throws IllegalStateException{
-        if(context instanceof Activity) {
-            this.context = context;
-            this.searchResults = searchResults;
-            this.sourceType = sourceType;
-        }
-        else{
-            throw new IllegalStateException("context passed is not of Activity type");
+    init {
+        if (context !is Activity) {
+            throw IllegalStateException("context passed is not of Activity type")
         }
     }
 
-    public static class HomePlaceHolder extends RecyclerView.ViewHolder {
+    class HomePlaceHolder(v: View) : RecyclerView.ViewHolder(v) {
+        val textViewSearchName: TextView = v.findViewById(R.id.textViewSearchName)
+        val textViewSearchAddress: TextView = v.findViewById(R.id.textViewSearchAddress)
+        val imageViewType: ImageView = v.findViewById(R.id.imageViewType)
+        val imgSaved: ImageView = v.findViewById(R.id.imgSaved)
+        val imgSaveLocation: ImageView = v.findViewById(R.id.imgSaveLocation)
+        val relative: RelativeLayout = v.findViewById(R.id.relative)
+    }
 
-        TextView textViewSearchName, textViewSearchAddress;
-        ImageView imageViewType, imgSaveLocation,imgSaved;
-        RelativeLayout relative;
-        int id;
+    fun setList(searchResults: ArrayList<Prediction>) {
+        this.searchResults = searchResults
+        notifyDataSetChanged()
+    }
 
-        public HomePlaceHolder(View v) {
-            super(v);
-            textViewSearchName = v.findViewById(R.id.textViewSearchName);
-            textViewSearchAddress = v.findViewById(R.id.textViewSearchAddress);
-            imageViewType = v.findViewById(R.id.imageViewType);
-            imgSaved = v.findViewById(R.id.imgSaved);
-            imgSaveLocation = v.findViewById(R.id.imgSaveLocation);
-            relative = v.findViewById(R.id.relative);
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomePlaceHolder {
+        val v = LayoutInflater.from(parent.context).inflate(R.layout.adapter_item_saved_place, parent, false)
+        return HomePlaceHolder(v)
+    }
+
+    override fun onBindViewHolder(holder: HomePlaceHolder, position: Int) {
+        val prediction = searchResults[position]
+        val description = prediction.description ?: ""
+
+        if (description.contains(",")) {
+            val splitAddress = description.split(",")
+            holder.textViewSearchName.text = splitAddress[0]
+        } else {
+            holder.textViewSearchName.text = description
         }
 
-    }
+        holder.textViewSearchAddress.text = description
 
-    public void setList(ArrayList<Prediction> searchResults){
-        this.searchResults = searchResults;
-        notifyDataSetChanged();
-    }
-
-
-    @Override
-    public HomePlaceHolder onCreateViewHolder(ViewGroup parent,
-                                              int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_item_saved_place, parent, false);
-        HomePlaceHolder vh = new HomePlaceHolder(v);
-        return vh;
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
-
-        if(searchResults.get(position).getDescription().contains(",")){
-            String[] splitAddress = searchResults.get(position).getDescription().split(",");
-            holder.textViewSearchName.setText(splitAddress[0]);
-        }else{
-            holder.textViewSearchName.setText(searchResults.get(position).getDescription());
+        holder.imgSaveLocation.setOnClickListener {
+            val intent = Intent(context, AddPlaceActivityNew::class.java)
+            intent.putExtra("latitude", prediction.lat)
+            intent.putExtra("longitude", prediction.lng)
+            intent.putExtra("fulladdress", description)
+            context.startActivity(intent)
         }
 
-        holder.textViewSearchAddress.setText(searchResults.get(position).getDescription());
-
-        holder.imgSaveLocation.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i = new Intent(context, AddPlaceActivityNew.class);
-                i.putExtra("latitude",searchResults.get(position).getLat());
-                i.putExtra("longitude",searchResults.get(position).getLng());
-                i.putExtra("fulladdress",searchResults.get(position).getDescription());
-                context.startActivity(i);
+        holder.relative.setOnClickListener {
+            val textToSet = if (description.contains(",")) {
+                description.split(",")[0]
+            } else {
+                description
             }
-        });
 
-        holder.relative.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(sourceType.equals("source")){
-                    if(searchResults.get(position).getDescription().contains(",")){
-                        String[] splitAddress = searchResults.get(position).getDescription().split(",");
-                        ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
-                    }else{
-                        ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
-                    }
-                }else{
-                    if(searchResults.get(position).getDescription().contains(",")){
-                        String[] splitAddress = searchResults.get(position).getDescription().split(",");
-                        ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(splitAddress[0],sourceType);
-                    }else{
-                        ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getDescription(),sourceType);
-                    }
-                }
-                if(searchResults != null){
-                    callGoogleMapAutoCompleteApi(searchResults.get(position).getPlaceId(),searchResults.get(position));
-                }
+            (context as? ChangeDropLocationActivityNew)?.setSourceTextFromAdapter(textToSet ?: "", sourceType)
+
+            searchResults.takeIf { it.isNotEmpty() }?.let {
+                callGoogleMapAutoCompleteApi(prediction.placeId ?: "", prediction)
             }
-        });
-
+        }
     }
 
-    @Override
-    public int getItemCount() {
-        return searchResults.size();
-    }
+    override fun getItemCount(): Int = searchResults.size
 
-    private void callGoogleMapAutoCompleteApi(String placeApi,Prediction prediction) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                String googleMapKey =   Preferences.get(context, Preferences.KEY_GOOGLE_MAP_KEY);
-                ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
+    private fun callGoogleMapAutoCompleteApi(placeApi: String, prediction: Prediction) {
+        if (!MyApplication.getInstance().isOnline()) return
 
-                Call<JsonObject> resultCall = apiInterface.getGooglePlaceApi(placeApi,googleMapKey);
-                resultCall.enqueue(new Callback<JsonObject>() {
-                    @Override
-                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
-                            JSONObject mObj = new JSONObject(response.body().toString());
+        try {
+            val googleMapKey = Preferences.get(context, Preferences.KEY_GOOGLE_MAP_KEY) ?: return
+            val apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
 
-                            PlaceDetailsResponse placeDetailsResponse =
-                                    new GsonBuilder().create().fromJson(mObj.toString(), PlaceDetailsResponse.class);
+            apiInterface.getGooglePlaceApi(placeApi, googleMapKey).enqueue(object : Callback<JsonObject> {
+                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    try {
+                        val mObj = JSONObject(response.body().toString())
+                        val placeDetailsResponse = GsonBuilder().create()
+                            .fromJson(mObj.toString(), PlaceDetailsResponse::class.java)
 
-                            if(placeDetailsResponse.getStatus().equals("OK")){
-                                if(placeDetailsResponse.getResult() != null){
-                                    prediction.setLat(placeDetailsResponse.getResult().getGeometry().getLocation().getLat());
-                                    prediction.setLng(placeDetailsResponse.getResult().getGeometry().getLocation().getLng());
-                                    Utils.setRecentList(context,prediction);
+                        if (placeDetailsResponse.status == "OK") {
+                            placeDetailsResponse.result?.let { result ->
+                                val location = result.geometry.location
+                                prediction.lat = location.lat
+                                prediction.lng = location.lng
+                                Utils.setRecentList(context, prediction)
 
-                                    if(sourceType.equals("source")){
-                                        Preferences.save(context,Preferences.KEY_SOURCE_LAT,placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"");
-                                        Preferences.save(context,Preferences.KEY_SOURCE_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
-                                        Preferences.save(context,Preferences.KEY_SOURCE_NAME,prediction.getDescription());
+                                if (sourceType == "source") {
+                                    Preferences.save(context, Preferences.KEY_SOURCE_LAT, location.lat.toString())
+                                    Preferences.save(context, Preferences.KEY_SOURCE_LONG, location.lng.toString())
+                                    Preferences.save(context, Preferences.KEY_SOURCE_NAME, prediction.description ?: "")
 
-                                        String drop_lat =  placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"";
-                                        String drop_long =  placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"";
+                                    val dropLat = location.lat.toString()
+                                    val dropLong = location.lng.toString()
 
-                                        ((ChangeDropLocationActivityNew)context).estimateFire(drop_lat,drop_long,prediction.getDescription());
+                                    (context as? ChangeDropLocationActivityNew)?.estimateFire(
+                                        dropLat,
+                                        dropLong,
+                                        prediction.description ?: ""
+                                    )
+                                } else {
+                                    Preferences.save(context, Preferences.KEY_DESTINATION_LAT, location.lat.toString())
+                                    Preferences.save(context, Preferences.KEY_DESTINATION_LONG, location.lng.toString())
+                                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.description ?: "")
 
-                                    }else{
-                                        Preferences.save(context,Preferences.KEY_DESTINATION_LAT,placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"");
-                                        Preferences.save(context,Preferences.KEY_DESTINATION_LONG,placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"");
-                                        Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getDescription());
+                                    val dropLat = location.lat.toString()
+                                    val dropLong = location.lng.toString()
 
-                                        String drop_lat =  placeDetailsResponse.getResult().getGeometry().getLocation().getLat()+"";
-                                        String drop_long =  placeDetailsResponse.getResult().getGeometry().getLocation().getLng()+"";
-
-
-                                        ((ChangeDropLocationActivityNew)context).estimateFire(drop_lat,drop_long,prediction.getDescription());
-
-                                        //CnfSchedule
-                                        /*Intent i = new Intent(context, FindADriverActivity.class);
-                                        context.startActivity(i);*/
-                                    }
+                                    (context as? ChangeDropLocationActivityNew)?.estimateFire(
+                                        dropLat,
+                                        dropLong,
+                                        prediction.description ?: ""
+                                    )
                                 }
-                            }else{
-                              //  Toast.makeText(context,  context.getString(R.string.some_error_occured_tap_to_retry), Toast.LENGTH_SHORT).show();
                             }
-                        }catch (Exception e){
-                            e.printStackTrace();
-                           // Toast.makeText(context,  context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
                         }
-
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
-                    @Override
-                    public void onFailure(Call<JsonObject> call, Throwable t) {
-                        Toast.makeText(context,  context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
+                }
 
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
-
-
 }

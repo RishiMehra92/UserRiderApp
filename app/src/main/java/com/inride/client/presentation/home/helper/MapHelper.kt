@@ -682,7 +682,9 @@ class MapHelper(val activity: HomeActivityNew) {
 
         Handler().postDelayed({ activity.updateTabAddress() }, 500)
 
-        object : MapStateListener(activity.mMap, activity.mapTouchFragment, activity) {
+        val mapTouchFragment = activity.mapTouchFragment!!
+        val map = activity.mMap!!
+        object : MapStateListener(map, mapTouchFragment, activity) {
             override fun onMapTouched() {
             }
 
@@ -765,7 +767,7 @@ class MapHelper(val activity: HomeActivityNew) {
                                     "1",
                                     activity.mContext,
                                     zoomLevel,
-                                    activity.mDriverList!![i],
+                                    activity.mDriverList!![i]!!,
                                     activity.pastLatLngRide,
                                     activity.newLatLngRide
                                 )
@@ -783,7 +785,7 @@ class MapHelper(val activity: HomeActivityNew) {
                                 ZoomIcon.setIconAsPerZoomLevel(
                                     activity.mContext,
                                     zoomLevel,
-                                    activity.mDriverList!![i],
+                                    activity.mDriverList!![i]!!,
                                     activity.pastLatLngRide,
                                     activity.newLatLngRide
                                 )

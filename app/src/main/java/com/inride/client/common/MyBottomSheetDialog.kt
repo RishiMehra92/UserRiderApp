@@ -1,154 +1,135 @@
-package com.inride.client.common;
+package com.inride.client.common
 
-import android.app.Dialog;
-import android.content.res.Resources;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.app.Dialog
+import android.content.res.Resources
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.annotation.NonNull
+import androidx.annotation.Nullable
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.imageview.ShapeableImageView
+import com.inride.client.Models.regionfare.Region
+import com.inride.client.Models.regionfare.RegionDetail
+import com.inride.client.R
+import com.inride.client.adapters.RegionFareAdapter
+import com.squareup.picasso.Picasso
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+class MyBottomSheetDialog : BottomSheetDialogFragment() {
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-import com.google.android.material.imageview.ShapeableImageView;
-import com.inride.client.Models.regionfare.Region;
-import com.inride.client.Models.regionfare.RegionDetail;
-import com.inride.client.R;
-import com.inride.client.adapters.MenuListAdapter;
-import com.inride.client.adapters.RegionFareAdapter;
-import com.squareup.picasso.MemoryPolicy;
-import com.squareup.picasso.NetworkPolicy;
-import com.squareup.picasso.Picasso;
+    override fun onViewCreated(@NonNull view: View, @Nullable savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-import org.checkerframework.checker.units.qual.A;
+        val region = arguments?.getSerializable("region") as? Region
+        val isHourly = arguments?.getBoolean("isHourly", false) ?: false
 
-import java.util.ArrayList;
+        region?.let { region ->
+            val tvRegionName = view.findViewById<TextView>(R.id.tvRegionName)
+            val tvRegionDesc = view.findViewById<TextView>(R.id.tvRegionDesc)
+            val tvPopupTop = view.findViewById<TextView>(R.id.tvPopupTop)
+            val tvPopupBottom = view.findViewById<TextView>(R.id.tvPopupBottom)
+            val imgRegion = view.findViewById<ShapeableImageView>(R.id.imgRegion)
+            val recyclerRegion = view.findViewById<RecyclerView>(R.id.recyclerRegion)
 
-public class MyBottomSheetDialog extends BottomSheetDialogFragment {
+            tvRegionDesc.text = region.region_desc
+            tvRegionName.text = region.regionName
+            val mLayoutManager = LinearLayoutManager(activity)
+            recyclerRegion.layoutManager = mLayoutManager
 
+            val mRegionDetail = arrayListOf<RegionDetail>()
 
+            if (isHourly) {
+                tvPopupTop.text = region.popup_heading_top_houry
+                tvPopupBottom.text = region.popup_heading_buttom_houry
 
-    public static MyBottomSheetDialog newInstance(Region mRegion,Boolean isHourly) {
-        MyBottomSheetDialog fragment = new MyBottomSheetDialog();
-        Bundle args = new Bundle();
-        args.putSerializable("region", mRegion);
-        args.putBoolean("isHourly", isHourly);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
-    @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-
-        Region region = (Region) getArguments().getSerializable("region");
-        Boolean isHourly = getArguments().getBoolean("isHourly",false);
-
-        if (region != null) {
-            TextView tvRegionName = view.findViewById(R.id.tvRegionName);
-            TextView tvRegionDesc = view.findViewById(R.id.tvRegionDesc);
-            TextView tvPopupTop = view.findViewById(R.id.tvPopupTop);
-            TextView tvPopupBottom = view.findViewById(R.id.tvPopupBottom);
-            ShapeableImageView imgRegion = view.findViewById(R.id.imgRegion);
-            RecyclerView recyclerRegion = view.findViewById(R.id.recyclerRegion);
-            tvRegionDesc.setText(region.getRegion_desc());
-            tvRegionName.setText(region.getRegionName());
-            LinearLayoutManager mLayoutManager5 = new LinearLayoutManager(getActivity());
-            recyclerRegion.setLayoutManager(mLayoutManager5);
-
-            ArrayList<RegionDetail> mRegionDetail = new ArrayList<>();
-
-            if(isHourly){
-                tvPopupTop.setText(region.getPopup_heading_top_houry());
-                tvPopupBottom.setText(region.getPopup_heading_buttom_houry());
-
-                if(region.getRegion_detail() != null && region.getRegion_detail().size()>0){
-                    for (int i=0;i<region.getRegion_detail().size();i++){
-                        if(region.getRegion_detail().get(i).getType() == 2){
-                            mRegionDetail.add(region.getRegion_detail().get(i));
+                region.region_detail?.let { details ->
+                    for (detail in details) {
+                        if (detail.type == 2) {
+                            mRegionDetail.add(detail)
                         }
                     }
                 }
+            } else {
+                tvPopupTop.text = region.popup_heading_top
+                tvPopupBottom.text = region.popup_heading_buttom
 
-            }else{
-                tvPopupTop.setText(region.getPopup_heading_top());
-                tvPopupBottom.setText(region.getPopup_heading_buttom());
-
-                if(region.getRegion_detail() != null && region.getRegion_detail().size()>0){
-                    for (int i=0;i<region.getRegion_detail().size();i++){
-                        if(region.getRegion_detail().get(i).getType() == 1){
-                            mRegionDetail.add(region.getRegion_detail().get(i));
+                region.region_detail?.let { details ->
+                    for (detail in details) {
+                        if (detail.type == 1) {
+                            mRegionDetail.add(detail)
                         }
                     }
                 }
-
             }
 
-            RegionFareAdapter regionFareAdapter = new RegionFareAdapter(getContext(),mRegionDetail);
-            recyclerRegion.setAdapter(regionFareAdapter);
+            val regionFareAdapter = RegionFareAdapter(requireContext(), mRegionDetail)
+            recyclerRegion.adapter = regionFareAdapter
 
-            if(isHourly){
-                if(region.getImage_houry() != null){
+            if (isHourly) {
+                region.image_houry?.let {
                     Picasso.get()
-                            .load(region.getImage_detail_banner_hourly())
-                            .into(imgRegion);
+                        .load(region.image_detail_banner_hourly)
+                        .into(imgRegion)
                 }
-            }else{
-                if(region.getImage_detail_banner() != null){
+            } else {
+                region.image_detail_banner?.let {
                     Picasso.get()
-                            .load(region.getImage_detail_banner())
-                            .into(imgRegion);
+                        .load(region.image_detail_banner)
+                        .into(imgRegion)
                 }
             }
-
         }
     }
-
-
 
     @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        return inflater.inflate(R.layout.bottom_region_detail, container, false);
+    override fun onCreateView(
+        @NonNull inflater: LayoutInflater,
+        @Nullable container: ViewGroup?,
+        @Nullable savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.bottom_region_detail, container, false)
     }
 
+    override fun onStart() {
+        super.onStart()
 
-    @Override
-    public void onStart() {
-        super.onStart();
-
-        Dialog dialog = getDialog();
+        val dialog = dialog
         if (dialog != null) {
-            View bottomSheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             if (bottomSheet != null) {
-                int desiredHeight = (int) (getScreenHeight() * 0.9);
+                val desiredHeight = (screenHeight * 0.9).toInt()
 
-                // Set height of bottom sheet
-                bottomSheet.getLayoutParams().height = desiredHeight;
-                bottomSheet.requestLayout();
+                bottomSheet.layoutParams.height = desiredHeight
+                bottomSheet.requestLayout()
 
-                BottomSheetBehavior<View> behavior = BottomSheetBehavior.from(bottomSheet);
-                behavior.setPeekHeight(desiredHeight, true);
-                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                val behavior = BottomSheetBehavior.from(bottomSheet)
+                behavior.peekHeight = desiredHeight
+                behavior.state = BottomSheetBehavior.STATE_EXPANDED
             }
         }
     }
 
-    private int getScreenHeight() {
-        return Resources.getSystem().getDisplayMetrics().heightPixels;
+    private val screenHeight: Int
+        get() = Resources.getSystem().displayMetrics.heightPixels
+
+    override fun getTheme(): Int {
+        return R.style.MyBottomSheetDialogTheme
     }
 
-    @Override
-    public int getTheme() {
-        return R.style.MyBottomSheetDialogTheme;
+    companion object {
+        fun newInstance(mRegion: Region, isHourly: Boolean): MyBottomSheetDialog {
+            val fragment = MyBottomSheetDialog()
+            val args = Bundle()
+            args.putSerializable("region", mRegion)
+            args.putBoolean("isHourly", isHourly)
+            fragment.arguments = args
+            return fragment
+        }
     }
 }

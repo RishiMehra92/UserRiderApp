@@ -375,7 +375,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         val currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE).toDouble()
         val currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDouble()
 
-        object : MapStateListener(map, mapTouchFragment, this) {
+        object : MapStateListener(map, mapTouchFragment!!, this@PlacePickerActivityNew) {
             override fun onMapTouched() {}
             override fun onMapReleased() {}
             override fun onMapUnsettled() {}

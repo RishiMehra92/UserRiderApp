@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import android.app.Activity;
-import android.graphics.Rect;
-import android.os.Build;
-import android.view.View;
-import android.view.ViewTreeObserver;
-import android.view.inputmethod.InputMethodManager;
+import android.app.Activity
+import android.graphics.Rect
+import android.os.Build
+import android.view.View
+import android.view.ViewTreeObserver
+import android.view.inputmethod.InputMethodManager
 
 /**
  * Created by mikepenz on 14.03.15.
@@ -29,73 +29,67 @@ import android.view.inputmethod.InputMethodManager;
  * to allow long lists with editTextViews
  * Basic idea for this solution found here: http://stackoverflow.com/a/9108219/325479
  */
-public class KeyboardUtil {
-    private View decorView;
-    private View contentView;
-
-    public KeyboardUtil(Activity act, View contentView) {
-        this.decorView = act.getWindow().getDecorView();
-        this.contentView = contentView;
-
-        //only required on newer android versions. it was working on API level 19
-        if (Build.VERSION.SDK_INT >= 19) {
-            decorView.getViewTreeObserver().addOnGlobalLayoutListener(onGlobalLayoutListener);
-        }
-    }
-
-    public void enable() {
-        if (Build.VERSION.SDK_INT >= 19) {
-            decorView.getViewTreeObserver().addOnGlobalLayoutListener(onGlobalLayoutListener);
-        }
-    }
-
-    public void disable() {
-        if (Build.VERSION.SDK_INT >= 19) {
-            decorView.getViewTreeObserver().removeOnGlobalLayoutListener(onGlobalLayoutListener);
-        }
-    }
-
+class KeyboardUtil(act: Activity, private val contentView: View) {
+    private val decorView: View = act.window.decorView
 
     //a small helper to allow showing the editText focus
-    ViewTreeObserver.OnGlobalLayoutListener onGlobalLayoutListener = new ViewTreeObserver.OnGlobalLayoutListener() {
-        @Override
-        public void onGlobalLayout() {
-            Rect r = new Rect();
-            //r will be populated with the coordinates of your view that area still visible.
-            decorView.getWindowVisibleDisplayFrame(r);
+    private val onGlobalLayoutListener = ViewTreeObserver.OnGlobalLayoutListener {
+        val r = Rect()
+        //r will be populated with the coordinates of your view that area still visible.
+        decorView.getWindowVisibleDisplayFrame(r)
 
-            //get screen height and calculate the difference with the useable area from the r
-            int height = decorView.getContext().getResources().getDisplayMetrics().heightPixels;
-            int diff = height - r.bottom;
+        //get screen height and calculate the difference with the useable area from the r
+        val height = decorView.context.resources.displayMetrics.heightPixels
+        val diff = height - r.bottom
 
-            //if it could be a keyboard add the padding to the view
-            if (diff != 0) {
-                // if the use-able screen height differs from the total screen height we assume that it shows a keyboard now
-                //check if the padding is 0 (if yes set the padding for the keyboard)
-                if (contentView.getPaddingBottom() != diff) {
-                    //set the padding of the contentView for the keyboard
-                    contentView.setPadding(0, 0, 0, diff);
-                }
-            } else {
-                //check if the padding is != 0 (if yes reset the padding)
-                if (contentView.getPaddingBottom() != 0) {
-                    //reset the padding of the contentView
-                    contentView.setPadding(0, 0, 0, 0);
-                }
+        //if it could be a keyboard add the padding to the view
+        if (diff != 0) {
+            // if the use-able screen height differs from the total screen height we assume that it shows a keyboard now
+            //check if the padding is 0 (if yes set the padding for the keyboard)
+            if (contentView.paddingBottom != diff) {
+                //set the padding of the contentView for the keyboard
+                contentView.setPadding(0, 0, 0, diff)
+            }
+        } else {
+            //check if the padding is != 0 (if yes reset the padding)
+            if (contentView.paddingBottom != 0) {
+                //reset the padding of the contentView
+                contentView.setPadding(0, 0, 0, 0)
             }
         }
-    };
+    }
 
+    init {
+        //only required on newer android versions. it was working on API level 19
+        if (Build.VERSION.SDK_INT >= 19) {
+            decorView.viewTreeObserver.addOnGlobalLayoutListener(onGlobalLayoutListener)
+        }
+    }
 
-    /**
-     * Helper to hide the keyboard
-     *
-     * @param act
-     */
-    public static void hideKeyboard(Activity act) {
-        if (act != null && act.getCurrentFocus() != null) {
-            InputMethodManager inputMethodManager = (InputMethodManager) act.getSystemService(Activity.INPUT_METHOD_SERVICE);
-            inputMethodManager.hideSoftInputFromWindow(act.getCurrentFocus().getWindowToken(), 0);
+    fun enable() {
+        if (Build.VERSION.SDK_INT >= 19) {
+            decorView.viewTreeObserver.addOnGlobalLayoutListener(onGlobalLayoutListener)
+        }
+    }
+
+    fun disable() {
+        if (Build.VERSION.SDK_INT >= 19) {
+            decorView.viewTreeObserver.removeOnGlobalLayoutListener(onGlobalLayoutListener)
+        }
+    }
+
+    companion object {
+        /**
+         * Helper to hide the keyboard
+         *
+         * @param act
+         */
+        @JvmStatic
+        fun hideKeyboard(act: Activity?) {
+            if (act?.currentFocus != null) {
+                val inputMethodManager = act.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
+                inputMethodManager.hideSoftInputFromWindow(act.currentFocus?.windowToken, 0)
+            }
         }
     }
 }

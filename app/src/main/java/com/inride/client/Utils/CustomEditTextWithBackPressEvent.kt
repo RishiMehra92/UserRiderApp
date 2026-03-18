@@ -1,41 +1,37 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import android.content.Context;
-import android.util.AttributeSet;
-import android.view.KeyEvent;
+import android.content.Context
+import android.util.AttributeSet
+import android.view.KeyEvent
+import androidx.appcompat.widget.AppCompatEditText
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+class CustomEditTextWithBackPressEvent @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : AppCompatEditText(context, attrs) {
 
-import java.util.Objects;
+    private var onBackPressListener: MyEditTextListener? = null
 
-public class CustomEditTextWithBackPressEvent extends androidx.appcompat.widget.AppCompatEditText {
-
-    private MyEditTextListener onBackPressListener;
-
-    public CustomEditTextWithBackPressEvent(Context context, AttributeSet attrs) {
-        super(context, attrs);
+    fun setOnBackPressListener(onBackPressListener: MyEditTextListener?) {
+        this.onBackPressListener = onBackPressListener
     }
 
-    public void setOnBackPressListener(MyEditTextListener onBackPressListener) {
-        this.onBackPressListener = onBackPressListener;
-    }
-
-    @Override
-    public boolean onKeyPreIme(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK &&
-                event.getAction() == KeyEvent.ACTION_UP) {
-            //back button pressed
-            if (Objects.requireNonNull(ViewCompat.getRootWindowInsets(getRootView())).isVisible(WindowInsetsCompat.Type.ime())) {
-                //keyboard is open
-                onBackPressListener.callback();
+    override fun onKeyPreIme(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+            // back button pressed
+            val insets = ViewCompat.getRootWindowInsets(rootView)
+            if (insets != null && insets.isVisible(WindowInsetsCompat.Type.ime())) {
+                // keyboard is open
+                onBackPressListener?.callback()
             }
-            return false;
+            return false
         }
-        return super.dispatchKeyEvent(event);
+        return super.dispatchKeyEvent(event)
     }
 
-    public interface MyEditTextListener {
-        void callback();
+    interface MyEditTextListener {
+        fun callback()
     }
 }

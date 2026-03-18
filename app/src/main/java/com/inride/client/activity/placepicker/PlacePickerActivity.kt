@@ -410,7 +410,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
     var currentLatitude = Preferences.get(this, Preferences.KEY_LATITUDE).toDouble()
     var currentLongitude = Preferences.get(this, Preferences.KEY_LONGITUDE).toDouble()
 
-    object : MapStateListener(map, mapTouchFragment, this) {
+    object : MapStateListener(map, mapTouchFragment!!, this@PlacePickerActivity) {
       override fun onMapTouched() {
       }
 

@@ -1,182 +1,123 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.content.Context;
-import android.content.Intent;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.Models.Datum1
+import com.inride.client.R
+import com.inride.client.activity.SupportChatActivity
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+class TicketListAdapter(
+    private val userData: List<Datum1>,
+    private val context: Context
+) : RecyclerView.Adapter<TicketListAdapter.ViewHolder>() {
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-import java.util.TimeZone;
-
-import com.inride.client.Models.Datum1;
-import com.inride.client.R;
-import com.inride.client.activity.SupportChatActivity;
-
-public class TicketListAdapter extends RecyclerView.Adapter<TicketListAdapter.ViewHolder>{
-    List<Datum1> userData;
-    Context context;
-
-
-    public TicketListAdapter(List<Datum1> userData, Context activity) {
-        this.userData = userData;
-        this.context = activity;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.ticket_list_item, parent, false)
+        return ViewHolder(view)
     }
 
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
-        View view = layoutInflater.inflate(R.layout.ticket_list_item,parent,false);
-        ViewHolder viewHolder = new ViewHolder(view);
-        return viewHolder;
-    }
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val userDataItem = userData[position]
 
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        final Datum1 userDataDataList = userData.get(position);
+        holder.tvTitle.text = "${context.getString(R.string.team_inride)} #${userDataItem.engagementId}"
 
-        holder.tvTitle.setText(context.getString(R.string.team_inride)+" #"+userDataDataList.getEngagementId());
-
-        if(userDataDataList.getMessage() != null){
-            if(userDataDataList.getMessage_type().equalsIgnoreCase("1")){
-                holder.tvLastMessage.setText(userDataDataList.getMessage());
-                holder.imgMic.setVisibility(View.GONE);
-            }else{
-                holder.tvLastMessage.setText(R.string.voice_note);
-                holder.imgMic.setVisibility(View.VISIBLE);
+        userDataItem.message?.let {
+            if (userDataItem.message_type.equals("1", ignoreCase = true)) {
+                holder.tvLastMessage.text = it
+                holder.imgMic.visibility = View.GONE
+            } else {
+                holder.tvLastMessage.setText(R.string.voice_note)
+                holder.imgMic.visibility = View.VISIBLE
             }
-
-        }else{
-            holder.tvLastMessage.setText("--");
-        }
-        if(userDataDataList.getLast_message_on() != null){
-            holder.tvTime.setText(formatDate(userDataDataList.getLast_message_on()));
-        }else{
-            holder.tvTime.setText("--");
+        } ?: run {
+            holder.tvLastMessage.text = "--"
         }
 
-        if(userDataDataList.getTicket_status() != null &&  userDataDataList.getTicket_status() == 1){
-            holder.tvStatus.setText(context.getResources().getString(R.string.status_closed));
-        }else {
-            holder.tvStatus.setText(context.getResources().getString(R.string.status_pending));
+        userDataItem.last_message_on?.let {
+            holder.tvTime.text = formatDate(it)
+        } ?: run {
+            holder.tvTime.text = "--"
         }
 
-        if(userDataDataList.getUn_read_message() == 0){
-            holder.tvUnreadCount.setVisibility(View.GONE);
-        }else{
-            holder.tvUnreadCount.setText(userDataDataList.getUn_read_message()+"");
-            holder.tvUnreadCount.setVisibility(View.VISIBLE);
+        userDataItem.ticket_status?.let {
+            holder.tvStatus.setText(if (it == 1) R.string.status_closed else R.string.status_pending)
+        } ?: run {
+            holder.tvStatus.setText(R.string.status_pending)
         }
 
+        holder.tvUnreadCount.visibility = if (userDataItem.un_read_message == 0) View.GONE else View.VISIBLE
+        if (userDataItem.un_read_message > 0) {
+            holder.tvUnreadCount.text = "${userDataItem.un_read_message}"
+        }
 
-        holder.llRelativeMain.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-                /*Intent in = new Intent(context, TicketDetailsActivity.class);
-                in.putExtra("status",userDataDataList.getStatus());
-                in.putExtra("subject",userDataDataList.getSubject());
-                in.putExtra("description",userDataDataList.getDescription());
-                in.putExtra("Comment",userDataDataList.getComment());
-                context.startActivity(in);*/
-
-                Intent in = new Intent(context, SupportChatActivity.class);
-                in.putExtra("Issue",userDataDataList.getSubject());
-                in.putExtra("support_id",userDataDataList.getSupportId());
-                in.putExtra("engagementID",userDataDataList.getEngagementId()+"");
-                in.putExtra("ticket_status",userDataDataList.getTicket_status());
-                in.putExtra("supportID", String.valueOf(userDataDataList.getSupportId()));
-                in.putExtra("date", String.valueOf(userDataDataList.getUpdatedAt()));
-                context.startActivity(in);
-
-
+        holder.llRelativeMain.setOnClickListener {
+            Intent(context, SupportChatActivity::class.java).apply {
+                putExtra("Issue", userDataItem.subject)
+                putExtra("support_id", userDataItem.supportId)
+                putExtra("engagementID", "${userDataItem.engagementId}")
+                putExtra("ticket_status", userDataItem.ticket_status)
+                putExtra("supportID", "${userDataItem.supportId}")
+                putExtra("date", "${userDataItem.updatedAt}")
+                context.startActivity(this)
             }
-        });
-
-    }
-
-    @Override
-    public int getItemCount() {
-        return userData.size();
-    }
-
-    public class ViewHolder extends RecyclerView.ViewHolder{
-        TextView tvStatus;
-        TextView tvTime;
-        TextView tvLastMessage;
-        TextView tvTitle;
-        LinearLayout llRelativeMain;
-        TextView tvUnreadCount;
-        ImageView imgMic;
-
-        public ViewHolder(@NonNull View itemView) {
-            super(itemView);
-            tvTime = itemView.findViewById(R.id.tvTime);
-            tvLastMessage = itemView.findViewById(R.id.tvLastMessage);
-            tvStatus = itemView.findViewById(R.id.tvStatus);
-            llRelativeMain = itemView.findViewById(R.id.llRelativeMain);
-            tvUnreadCount = itemView.findViewById(R.id.tvUnreadCount);
-            tvTitle = itemView.findViewById(R.id.tvTitle);
-            imgMic = itemView.findViewById(R.id.imgMic);
         }
     }
 
+    override fun getItemCount(): Int = userData.size
 
-    public static String formatDate(String isoDate) {
-        try {
-            // Parse the input ISO date (UTC)
-            SimpleDateFormat isoFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault());
-            isoFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-            Date date = isoFormat.parse(isoDate);
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val tvStatus: TextView = itemView.findViewById(R.id.tvStatus)
+        val tvTime: TextView = itemView.findViewById(R.id.tvTime)
+        val tvLastMessage: TextView = itemView.findViewById(R.id.tvLastMessage)
+        val tvTitle: TextView = itemView.findViewById(R.id.tvTitle)
+        val llRelativeMain: LinearLayout = itemView.findViewById(R.id.llRelativeMain)
+        val tvUnreadCount: TextView = itemView.findViewById(R.id.tvUnreadCount)
+        val imgMic: ImageView = itemView.findViewById(R.id.imgMic)
+    }
 
-            // Get current date and calendar instances
-            Calendar now = Calendar.getInstance();
-            Calendar inputCal = Calendar.getInstance();
-            inputCal.setTime(date);
+    companion object {
+        fun formatDate(isoDate: String): String {
+            return try {
+                val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault())
+                isoFormat.timeZone = TimeZone.getTimeZone("UTC")
+                val date = isoFormat.parse(isoDate) ?: return isoDate
 
-            // Format for time (e.g., 08:00 am)
-            SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm a", Locale.getDefault());
+                val now = Calendar.getInstance()
+                val inputCal = Calendar.getInstance()
+                inputCal.time = date
 
-            // Check if the date is today
-            if (isSameDay(now, inputCal)) {
-                return "Today " + timeFormat.format(date);
+                val timeFormat = SimpleDateFormat("hh:mm a", Locale.getDefault())
+
+                when {
+                    isSameDay(now, inputCal) -> "Today ${timeFormat.format(date)}"
+                    isSameDay(now.apply { add(Calendar.DATE, -1) }, inputCal) -> "Yesterday ${timeFormat.format(date)}"
+                    else -> {
+                        val fullFormat = SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault())
+                        fullFormat.format(date)
+                    }
+                }
+            } catch (e: ParseException) {
+                e.printStackTrace()
+                isoDate
             }
+        }
 
-            // Check if the date is yesterday
-            Calendar yesterday = (Calendar) now.clone();
-            yesterday.add(Calendar.DATE, -1);
-            if (isSameDay(yesterday, inputCal)) {
-                return "Yesterday " + timeFormat.format(date);
-            }
-
-            // Else show full date and time
-            SimpleDateFormat fullFormat = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
-            return fullFormat.format(date);
-
-        } catch (ParseException e) {
-            e.printStackTrace();
-            return isoDate;
+        private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean {
+            return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
+                    cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR)
         }
     }
-
-    private static boolean isSameDay(Calendar cal1, Calendar cal2) {
-        return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR)
-                && cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR);
-    }
-
-
-
 }

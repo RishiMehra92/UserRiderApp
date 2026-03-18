@@ -1,36 +1,34 @@
-package com.inride.client.common;
+package com.inride.client.common
 
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import com.google.android.gms.maps.SupportMapFragment
 
-import com.google.android.gms.maps.SupportMapFragment;
+class TouchableMapFragment : SupportMapFragment() {
 
-public class TouchableMapFragment extends SupportMapFragment {
+    private var mOriginalContentView: View? = null
+    private lateinit var mTouchView: TouchableWrapper
 
-    private View mOriginalContentView;
-    private TouchableWrapper mTouchView;
-
-    public void setTouchListener(TouchableWrapper.OnTouchListener onTouchListener) {
-        mTouchView.setTouchListener(onTouchListener);
+    fun setTouchListener(onTouchListener: TouchableWrapper.OnTouchListener) {
+        mTouchView.setTouchListener(onTouchListener)
     }
 
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup parent,
-                             Bundle savedInstanceState) {
-        mOriginalContentView = super.onCreateView(inflater, parent,
-                savedInstanceState);
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        parent: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        mOriginalContentView = super.onCreateView(inflater, parent, savedInstanceState)
 
-        mTouchView = new TouchableWrapper(getActivity());
-        mTouchView.addView(mOriginalContentView);
+        mTouchView = TouchableWrapper(requireActivity())
+        mOriginalContentView?.let { mTouchView.addView(it) }
 
-        return mTouchView;
+        return mTouchView
     }
 
-    @Override
-    public View getView() {
-        return mOriginalContentView;
+    override fun getView(): View? {
+        return mOriginalContentView
     }
-
 }

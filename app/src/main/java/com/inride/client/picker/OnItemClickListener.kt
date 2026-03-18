@@ -1,5 +1,5 @@
-package com.inride.client.picker;
+package com.inride.client.picker
 
-public interface OnItemClickListener {
-  void onItemClicked(Country country);
+interface OnItemClickListener {
+    fun onItemClicked(country: Country)
 }

@@ -1,541 +1,198 @@
+package com.inride.client.Promotion.Pmodel
 
-package com.inride.client.Promotion.Pmodel;
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
 
-import java.util.List;
-import com.google.gson.annotations.Expose;
-import com.google.gson.annotations.SerializedName;
-
-public class Promotion {
-
+data class Promotion(
     @SerializedName("promo_id")
     @Expose
-    private Integer promoId;
+    var promoId: Int? = null,
+
     @SerializedName("title")
     @Expose
-    private String title;
+    var title: String? = null,
+
     @SerializedName("promo_type")
     @Expose
-    private Integer promoType;
+    var promoType: Int? = null,
+
     @SerializedName("multiple_locations_allowed")
     @Expose
-    private Integer multipleLocationsAllowed;
+    var multipleLocationsAllowed: Int? = null,
+
     @SerializedName("benefit_type")
     @Expose
-    private Integer benefitType;
+    var benefitType: Int? = null,
+
     @SerializedName("cashback_percentage")
     @Expose
-    private Integer cashbackPercentage;
+    var cashbackPercentage: Int? = null,
+
     @SerializedName("pickup_latitude")
     @Expose
-    private Integer pickupLatitude;
+    var pickupLatitude: Int? = null,
+
     @SerializedName("pickup_longitude")
     @Expose
-    private Integer pickupLongitude;
+    var pickupLongitude: Int? = null,
+
     @SerializedName("pickup_radius")
     @Expose
-    private Integer pickupRadius;
+    var pickupRadius: Int? = null,
+
     @SerializedName("drop_latitude")
     @Expose
-    private Integer dropLatitude;
+    var dropLatitude: Int? = null,
+
     @SerializedName("is_active")
     @Expose
-    private Integer isActive;
+    var isActive: Int? = null,
+
     @SerializedName("promo_provider")
     @Expose
-    private Integer promoProvider;
+    var promoProvider: Int? = null,
+
     @SerializedName("discount_maximum")
     @Expose
-    private Integer discountMaximum;
+    var discountMaximum: Int? = null,
+
     @SerializedName("city")
     @Expose
-    private Integer city;
+    var city: Int? = null,
+
     @SerializedName("start_time")
     @Expose
-    private String startTime;
+    var startTime: String? = null,
+
     @SerializedName("end_time")
     @Expose
-    private String endTime;
+    var endTime: String? = null,
+
     @SerializedName("start_from")
     @Expose
-    private String startFrom;
+    var startFrom: String? = null,
+
     @SerializedName("end_on")
     @Expose
-    private String endOn;
+    var endOn: String? = null,
+
     @SerializedName("drop_longitude")
     @Expose
-    private Integer dropLongitude;
+    var dropLongitude: Int? = null,
+
     @SerializedName("drop_radius")
     @Expose
-    private Integer dropRadius;
+    var dropRadius: Int? = null,
+
     @SerializedName("locations_coordinates")
     @Expose
-    private String locationsCoordinates;
+    var locationsCoordinates: String? = null,
+
     @SerializedName("max_allowed")
     @Expose
-    private Integer maxAllowed;
+    var maxAllowed: Int? = null,
+
     @SerializedName("terms_n_conds")
     @Expose
-    private String termsNConds;
+    var termsNConds: String? = null,
+
     @SerializedName("per_user_limit")
     @Expose
-    private Integer perUserLimit;
+    var perUserLimit: Int? = null,
+
     @SerializedName("is_selected")
     @Expose
-    private Integer isSelected;
+    var isSelected: Int? = null,
+
     @SerializedName("allowed_vehicles")
     @Expose
-    private List<Integer> allowedVehicles = null;
+    var allowedVehicles: List<Int>? = null,
+
     @SerializedName("per_day_limit")
     @Expose
-    private Integer perDayLimit;
+    var perDayLimit: Int? = null,
+
     @SerializedName("operator_id")
     @Expose
-    private Integer operatorId;
+    var operatorId: Int? = null,
+
     @SerializedName("is_pass")
     @Expose
-    private Object isPass;
+    var isPass: Any? = null,
+
     @SerializedName("amount")
     @Expose
-    private Object amount;
+    var amount: Any? = null,
+
     @SerializedName("validity")
     @Expose
-    private Object validity;
+    var validity: Any? = null,
+
     @SerializedName("is_first_registration")
     @Expose
-    private Integer isFirstRegistration;
+    var isFirstRegistration: Int? = null,
+
     @SerializedName("is_category")
     @Expose
-    private Integer isCategory;
+    var isCategory: Int? = null,
+
     @SerializedName("category_id")
     @Expose
-    private Integer categoryId;
+    var categoryId: Int? = null,
+
     @SerializedName("promo_image")
     @Expose
-    private String promoImage;
+    var promoImage: String? = null,
+
     @SerializedName("bg_color")
     @Expose
-    private String bgColor;
+    var bgColor: String? = null,
+
     @SerializedName("font_color")
     @Expose
-    private String fontColor;
+    var fontColor: String? = null,
+
     @SerializedName("sub_desc")
     @Expose
-    private String subDesc;
+    var subDesc: String? = null,
+
     @SerializedName("user_used_promo")
     @Expose
-    private String userUsedPromo;
+    var userUsedPromo: String? = null,
+
     @SerializedName("ride_area")
     @Expose
-    private String rideArea;
+    var rideArea: String? = null,
+
     @SerializedName("num_txns")
     @Expose
-    private Integer numTxns;
+    var numTxns: Int? = null,
+
     @SerializedName("toRides")
     @Expose
-    private Object toRides;
+    var toRides: Any? = null,
+
     @SerializedName("fromRides")
     @Expose
-    private Object fromRides;
+    var fromRides: Any? = null,
+
     @SerializedName("remove_coupons")
     @Expose
-    private Integer removeCoupons;
+    var removeCoupons: Int? = null,
+
     @SerializedName("todays_txns")
     @Expose
-    private Integer todaysTxns;
+    var todaysTxns: Int? = null,
+
     @SerializedName("validity_text")
     @Expose
-    private String validityText;
+    var validityText: String? = null,
+
     @SerializedName("promo_text")
     @Expose
-    private String promoText;
-
+    var promoText: String? = null,
 
     @SerializedName("cashbackeyList")
     @Expose
-    private List<Cashbackey> cashbackeyList;
-
-    public List<Cashbackey> getCashbackeyList() {
-        return cashbackeyList;
-    }
-
-    public void setCashbackeyList(List<Cashbackey> cashbackeyList) {
-        this.cashbackeyList = cashbackeyList;
-    }
-
-    public Integer getPromoId() {
-        return promoId;
-    }
-
-    public void setPromoId(Integer promoId) {
-        this.promoId = promoId;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public Integer getPromoType() {
-        return promoType;
-    }
-
-    public void setPromoType(Integer promoType) {
-        this.promoType = promoType;
-    }
-
-    public Integer getMultipleLocationsAllowed() {
-        return multipleLocationsAllowed;
-    }
-
-    public void setMultipleLocationsAllowed(Integer multipleLocationsAllowed) {
-        this.multipleLocationsAllowed = multipleLocationsAllowed;
-    }
-
-    public Integer getBenefitType() {
-        return benefitType;
-    }
-
-    public void setBenefitType(Integer benefitType) {
-        this.benefitType = benefitType;
-    }
-
-    public Integer getCashbackPercentage() {
-        return cashbackPercentage;
-    }
-
-    public void setCashbackPercentage(Integer cashbackPercentage) {
-        this.cashbackPercentage = cashbackPercentage;
-    }
-
-    public Integer getPickupLatitude() {
-        return pickupLatitude;
-    }
-
-    public void setPickupLatitude(Integer pickupLatitude) {
-        this.pickupLatitude = pickupLatitude;
-    }
-
-    public Integer getPickupLongitude() {
-        return pickupLongitude;
-    }
-
-    public void setPickupLongitude(Integer pickupLongitude) {
-        this.pickupLongitude = pickupLongitude;
-    }
-
-    public Integer getPickupRadius() {
-        return pickupRadius;
-    }
-
-    public void setPickupRadius(Integer pickupRadius) {
-        this.pickupRadius = pickupRadius;
-    }
-
-    public Integer getDropLatitude() {
-        return dropLatitude;
-    }
-
-    public void setDropLatitude(Integer dropLatitude) {
-        this.dropLatitude = dropLatitude;
-    }
-
-    public Integer getIsActive() {
-        return isActive;
-    }
-
-    public void setIsActive(Integer isActive) {
-        this.isActive = isActive;
-    }
-
-    public Integer getPromoProvider() {
-        return promoProvider;
-    }
-
-    public void setPromoProvider(Integer promoProvider) {
-        this.promoProvider = promoProvider;
-    }
-
-    public Integer getDiscountMaximum() {
-        return discountMaximum;
-    }
-
-    public void setDiscountMaximum(Integer discountMaximum) {
-        this.discountMaximum = discountMaximum;
-    }
-
-    public Integer getCity() {
-        return city;
-    }
-
-    public void setCity(Integer city) {
-        this.city = city;
-    }
-
-    public String getStartTime() {
-        return startTime;
-    }
-
-    public void setStartTime(String startTime) {
-        this.startTime = startTime;
-    }
-
-    public String getEndTime() {
-        return endTime;
-    }
-
-    public void setEndTime(String endTime) {
-        this.endTime = endTime;
-    }
-
-    public String getStartFrom() {
-        return startFrom;
-    }
-
-    public void setStartFrom(String startFrom) {
-        this.startFrom = startFrom;
-    }
-
-    public String getEndOn() {
-        return endOn;
-    }
-
-    public void setEndOn(String endOn) {
-        this.endOn = endOn;
-    }
-
-    public Integer getDropLongitude() {
-        return dropLongitude;
-    }
-
-    public void setDropLongitude(Integer dropLongitude) {
-        this.dropLongitude = dropLongitude;
-    }
-
-    public Integer getDropRadius() {
-        return dropRadius;
-    }
-
-    public void setDropRadius(Integer dropRadius) {
-        this.dropRadius = dropRadius;
-    }
-
-    public String getLocationsCoordinates() {
-        return locationsCoordinates;
-    }
-
-    public void setLocationsCoordinates(String locationsCoordinates) {
-        this.locationsCoordinates = locationsCoordinates;
-    }
-
-    public Integer getMaxAllowed() {
-        return maxAllowed;
-    }
-
-    public void setMaxAllowed(Integer maxAllowed) {
-        this.maxAllowed = maxAllowed;
-    }
-
-    public String getTermsNConds() {
-        return termsNConds;
-    }
-
-    public void setTermsNConds(String termsNConds) {
-        this.termsNConds = termsNConds;
-    }
-
-    public Integer getPerUserLimit() {
-        return perUserLimit;
-    }
-
-    public void setPerUserLimit(Integer perUserLimit) {
-        this.perUserLimit = perUserLimit;
-    }
-
-    public Integer getIsSelected() {
-        return isSelected;
-    }
-
-    public void setIsSelected(Integer isSelected) {
-        this.isSelected = isSelected;
-    }
-
-    public List<Integer> getAllowedVehicles() {
-        return allowedVehicles;
-    }
-
-    public void setAllowedVehicles(List<Integer> allowedVehicles) {
-        this.allowedVehicles = allowedVehicles;
-    }
-
-    public Integer getPerDayLimit() {
-        return perDayLimit;
-    }
-
-    public void setPerDayLimit(Integer perDayLimit) {
-        this.perDayLimit = perDayLimit;
-    }
-
-    public Integer getOperatorId() {
-        return operatorId;
-    }
-
-    public void setOperatorId(Integer operatorId) {
-        this.operatorId = operatorId;
-    }
-
-    public Object getIsPass() {
-        return isPass;
-    }
-
-    public void setIsPass(Object isPass) {
-        this.isPass = isPass;
-    }
-
-    public Object getAmount() {
-        return amount;
-    }
-
-    public void setAmount(Object amount) {
-        this.amount = amount;
-    }
-
-    public Object getValidity() {
-        return validity;
-    }
-
-    public void setValidity(Object validity) {
-        this.validity = validity;
-    }
-
-    public Integer getIsFirstRegistration() {
-        return isFirstRegistration;
-    }
-
-    public void setIsFirstRegistration(Integer isFirstRegistration) {
-        this.isFirstRegistration = isFirstRegistration;
-    }
-
-    public Integer getIsCategory() {
-        return isCategory;
-    }
-
-    public void setIsCategory(Integer isCategory) {
-        this.isCategory = isCategory;
-    }
-
-    public Integer getCategoryId() {
-        return categoryId;
-    }
-
-    public void setCategoryId(Integer categoryId) {
-        this.categoryId = categoryId;
-    }
-
-    public String getPromoImage() {
-        return promoImage;
-    }
-
-    public void setPromoImage(String promoImage) {
-        this.promoImage = promoImage;
-    }
-
-    public String getBgColor() {
-        return bgColor;
-    }
-
-    public void setBgColor(String bgColor) {
-        this.bgColor = bgColor;
-    }
-
-    public String getFontColor() {
-        return fontColor;
-    }
-
-    public void setFontColor(String fontColor) {
-        this.fontColor = fontColor;
-    }
-
-    public String getSubDesc() {
-        return subDesc;
-    }
-
-    public void setSubDesc(String subDesc) {
-        this.subDesc = subDesc;
-    }
-
-    public String getUserUsedPromo() {
-        return userUsedPromo;
-    }
-
-    public void setUserUsedPromo(String userUsedPromo) {
-        this.userUsedPromo = userUsedPromo;
-    }
-
-    public String getRideArea() {
-        return rideArea;
-    }
-
-    public void setRideArea(String rideArea) {
-        this.rideArea = rideArea;
-    }
-
-    public Integer getNumTxns() {
-        return numTxns;
-    }
-
-    public void setNumTxns(Integer numTxns) {
-        this.numTxns = numTxns;
-    }
-
-    public Object getToRides() {
-        return toRides;
-    }
-
-    public void setToRides(Object toRides) {
-        this.toRides = toRides;
-    }
-
-    public Object getFromRides() {
-        return fromRides;
-    }
-
-    public void setFromRides(Object fromRides) {
-        this.fromRides = fromRides;
-    }
-
-    public Integer getRemoveCoupons() {
-        return removeCoupons;
-    }
-
-    public void setRemoveCoupons(Integer removeCoupons) {
-        this.removeCoupons = removeCoupons;
-    }
-
-    public Integer getTodaysTxns() {
-        return todaysTxns;
-    }
-
-    public void setTodaysTxns(Integer todaysTxns) {
-        this.todaysTxns = todaysTxns;
-    }
-
-    public String getValidityText() {
-        return validityText;
-    }
-
-    public void setValidityText(String validityText) {
-        this.validityText = validityText;
-    }
-
-    public String getPromoText() {
-        return promoText;
-    }
-
-    public void setPromoText(String promoText) {
-        this.promoText = promoText;
-    }
-
-}
+    var cashbackeyList: List<Cashbackey>? = null
+)

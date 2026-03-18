@@ -1,145 +1,117 @@
-package com.inride.client.picker;
+package com.inride.client.picker
 
-import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.LinearLayout;
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.DialogFragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.fragment.app.DialogFragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+import java.util.Locale
 
-import com.inride.client.R;
-import com.inride.client.Utils.Utils;
+import com.inride.client.R
+import com.inride.client.Utils.Utils
 
-public class CountryPickerDialog extends DialogFragment implements OnItemClickListener {
+class CountryPickerDialog : DialogFragment(), OnItemClickListener {
 
-    // region Variables
-    private CountryPickerDialogInteractionListener dialogInteractionListener;
-    private EditText searchEditText;
-    private RecyclerView countriesRecyclerView;
-    private CountriesAdapter adapter;
-    private List<Country> searchResults;
-    private OnCountryPickerListener listener;
-    private LinearLayout llNoData;
-    // endregion
+    private var dialogInteractionListener: CountryPickerDialogInteractionListener? = null
+    private lateinit var searchEditText: EditText
+    private lateinit var countriesRecyclerView: RecyclerView
+    private lateinit var adapter: CountriesAdapter
+    private lateinit var searchResults: MutableList<Country>
+    private var listener: OnCountryPickerListener? = null
+    private lateinit var llNoData: LinearLayout
 
-    // region Constructors
-    public static CountryPickerDialog newInstance() {
-        return new CountryPickerDialog();
+    companion object {
+        fun newInstance(): CountryPickerDialog = CountryPickerDialog()
     }
-    // endregion
 
-    // region Lifecycle
-    @Nullable
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.country_picker, null);
-        getDialog().setTitle(R.string.country_picker_header);
-        searchEditText = (EditText) view.findViewById(R.id.country_code_picker_search);
-        countriesRecyclerView = (RecyclerView) view.findViewById(R.id.countries_recycler_view);
-        llNoData = (LinearLayout) view.findViewById(R.id.llNoData);
-        setupRecyclerView();
-        if (!dialogInteractionListener.canSearch()) {
-            searchEditText.setVisibility(View.GONE);
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val view = inflater.inflate(R.layout.country_picker, null)
+        dialog?.setTitle(R.string.country_picker_header)
+        searchEditText = view.findViewById(R.id.country_code_picker_search)
+        countriesRecyclerView = view.findViewById(R.id.countries_recycler_view)
+        llNoData = view.findViewById(R.id.llNoData)
+        setupRecyclerView()
+
+        if (dialogInteractionListener?.canSearch() == false) {
+            searchEditText.visibility = View.GONE
         }
-        searchEditText.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
 
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+        searchEditText.addTextChangedListener(object : TextWatcher {
+            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
+            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun afterTextChanged(searchQuery: Editable) {
+                search(searchQuery.toString())
             }
+        })
 
-            @Override
-            public void afterTextChanged(Editable searchQuery) {
-                search(searchQuery.toString());
+        searchEditText.postDelayed({
+            if (activity != null && view.isAttachedToWindow) {
+                searchEditText.requestFocus()
+                Utils.showKeyboard(requireActivity(), searchEditText)
             }
-        });
-        searchEditText.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                if(getActivity() != null && getView() != null) {
-                    searchEditText.requestFocus();
-                    Utils.showKeyboard(getActivity(), searchEditText);
-                }
-            }
-        }, 500);
-        return view;
+        }, 500)
+
+        return view
     }
 
-    @Override
-    public void onItemClicked(Country country) {
-        if (listener != null) {
-            listener.onSelectCountry(country);
-            dismiss();
+    override fun onItemClicked(country: Country) {
+        listener?.let {
+            it.onSelectCountry(country)
+            dismiss()
         }
     }
-    // endregion
 
-    // region Setter Methods
-    public void setCountryPickerListener(OnCountryPickerListener listener) {
-        this.listener = listener;
+    fun setCountryPickerListener(listener: OnCountryPickerListener?) {
+        this.listener = listener
     }
 
-    public void setDialogInteractionListener(
-            CountryPickerDialogInteractionListener dialogInteractionListener) {
-        this.dialogInteractionListener = dialogInteractionListener;
+    fun setDialogInteractionListener(dialogInteractionListener: CountryPickerDialogInteractionListener) {
+        this.dialogInteractionListener = dialogInteractionListener
     }
-    // endregion
 
-    // region Utility Methods
-    private void search(String searchQuery) {
-        searchResults.clear();
-        for (Country country : dialogInteractionListener.getAllCountries()) {
-            if (country.getName().toLowerCase(Locale.ENGLISH).contains(searchQuery.toLowerCase())) {
-                searchResults.add(country);
+    private fun search(searchQuery: String) {
+        searchResults.clear()
+        dialogInteractionListener?.getAllCountries()?.forEach { country ->
+            if (country.name.lowercase(Locale.ENGLISH).contains(searchQuery.lowercase())) {
+                searchResults.add(country)
             }
         }
-        dialogInteractionListener.sortCountries(searchResults);
-        if(searchResults.size()>0) {
-            llNoData.setVisibility(View.GONE);
-            countriesRecyclerView.setVisibility(View.VISIBLE);
+        dialogInteractionListener?.sortCountries(searchResults)
+        if (searchResults.isNotEmpty()) {
+            llNoData.visibility = View.GONE
+            countriesRecyclerView.visibility = View.VISIBLE
+        } else {
+            llNoData.visibility = View.VISIBLE
+            countriesRecyclerView.visibility = View.GONE
         }
-        else {
-            llNoData.setVisibility(View.VISIBLE);
-            countriesRecyclerView.setVisibility(View.GONE);
+        adapter.notifyDataSetChanged()
+    }
+
+    private fun setupRecyclerView() {
+        searchResults = (dialogInteractionListener?.getAllCountries()?.toMutableList() ?: mutableListOf())
+        adapter = CountriesAdapter(requireActivity(), searchResults, this)
+        countriesRecyclerView.setHasFixedSize(true)
+        countriesRecyclerView.layoutManager = LinearLayoutManager(requireContext()).apply {
+            orientation = LinearLayoutManager.VERTICAL
         }
-        adapter.notifyDataSetChanged();
+        countriesRecyclerView.adapter = adapter
     }
 
-    private void setupRecyclerView() {
-        searchResults = new ArrayList<>();
-        searchResults.addAll(dialogInteractionListener.getAllCountries());
-        adapter = new CountriesAdapter(getActivity(), searchResults, this);
-        countriesRecyclerView.setHasFixedSize(true);
-        LinearLayoutManager layoutManager = new LinearLayoutManager(getContext());
-        layoutManager.setOrientation(LinearLayoutManager.VERTICAL);
-        countriesRecyclerView.setLayoutManager(layoutManager);
-        countriesRecyclerView.setAdapter(adapter);
+    interface CountryPickerDialogInteractionListener {
+        fun getAllCountries(): List<Country>
+        fun sortCountries(searchResults: List<Country>)
+        fun canSearch(): Boolean
     }
-
-    // endregion
-
-    //region Interface
-    public interface CountryPickerDialogInteractionListener {
-        List<Country> getAllCountries();
-
-        void sortCountries(List<Country> searchResults);
-
-        boolean canSearch();
-    }
-    // endregion
 }

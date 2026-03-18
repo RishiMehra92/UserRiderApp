@@ -1,156 +1,117 @@
-package com.inride.client.mydialog;
+package com.inride.client.mydialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.os.Bundle;
-import android.util.DisplayMetrics;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.app.Activity
+import android.app.Dialog
+import android.content.Context
+import android.os.Bundle
+import android.util.DisplayMetrics
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.TextView
+import android.widget.Toast
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+import androidx.annotation.Nullable
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-import java.util.HashMap;
-
-import com.inride.client.HomeUtil;
-import com.inride.client.Models.PromocodeResponse;
-import com.inride.client.R;
-import com.inride.client.common.Preferences;
-import com.inride.client.retrofit.ApiClient;
-import com.inride.client.retrofit.ApiInterface;
-import com.inride.client.retrofit.Constants;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import com.inride.client.HomeUtil
+import com.inride.client.Models.PromocodeResponse
+import com.inride.client.R
+import com.inride.client.common.Preferences
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import com.inride.client.retrofit.Constants
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 
-public class BottomSheetPromoCodeDialog extends BottomSheetDialogFragment   {
+class BottomSheetPromoCodeDialog(
+    private val mContext: Context,
+    private val activity: Activity
+) : BottomSheetDialogFragment() {
 
-    ApiInterface apiInterface;
+    private lateinit var apiInterface: ApiInterface
 
-    Context mContext;
-    Activity activity;
-    public BottomSheetPromoCodeDialog(Context mContext, Activity activity) {
-        this.mContext = mContext;
-        this.activity = activity;
-    }
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val v = inflater.inflate(R.layout.bottomsheet_promocode, container, false)
+        apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
 
+        val etPromocode = v.findViewById<EditText>(R.id.etPromocode)
+        val imgBack = v.findViewById<ImageView>(R.id.imgBack)
+        val imgCross = v.findViewById<ImageView>(R.id.imgCross)
+        val btnSubmit = v.findViewById<TextView>(R.id.btnSubmit)
 
-
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable
-                                                      ViewGroup container, @Nullable Bundle savedInstanceState)
-    {
-        BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(mContext);
-        bottomSheetDialog.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
-
-        View v = inflater.inflate(R.layout.bottomsheet_promocode,
-                                  container, false);
-        apiInterface= ApiClient.getClient().create(ApiInterface.class);
-  
-        EditText etPromocode = v.findViewById(R.id.etPromocode);
-        ImageView imgBack = v.findViewById(R.id.imgBack);
-        ImageView imgCross = v.findViewById(R.id.imgCross);
-        TextView btnSubmit = v.findViewById(R.id.btnSubmit);
-
-        imgCross.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                etPromocode.setText("");
+        imgCross.setOnClickListener { etPromocode.setText("") }
+        imgBack.setOnClickListener { dismiss() }
+        btnSubmit.setOnClickListener {
+            if (etPromocode.text.toString().isEmpty()) {
+                etPromocode.error = "Please enter promo code"
+            } else {
+                callEnterPromoCode(etPromocode)
             }
-        });
-        imgBack.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dismiss();
-            }
-        });
-
-        btnSubmit.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(etPromocode.getText().toString().equals("")){
-                    etPromocode.setError("Please enter promo code");
-                }else{
-                    callEnterPromoCode(etPromocode);
-                }
-
-            }
-        });
-
-        return v;
-    }
-
-    public void callEnterPromoCode(EditText promoCodeEdtText){
-        HashMap hashMap=new HashMap();
-        hashMap.put(Constants.KEY_ACCESS_TOKEN, Preferences.get(mContext,Preferences.ACCESS_TOKEN));
-        hashMap.put("code", promoCodeEdtText.getText().toString());
-        new HomeUtil().putDefaultParams(hashMap);
-
-        Call<PromocodeResponse> call=apiInterface.enterCode(hashMap);
-        call.enqueue(new Callback<PromocodeResponse>() {
-            @Override
-            public void onResponse(Call<PromocodeResponse> call, Response<PromocodeResponse> response) {
-                Log.d("promoresponse",response.message());
-                Toast.makeText(mContext, ""+response.body().getMessage(), Toast.LENGTH_SHORT).show();
-            }
-
-            @Override
-            public void onFailure(Call<PromocodeResponse> call, Throwable t) {
-                Log.d("promoresponse",t.getMessage());
-                dismiss();
-            }
-        });
-    }
-
-    private void setupFullHeight(BottomSheetDialog bottomSheetDialog) {
-        FrameLayout bottomSheet = (FrameLayout) bottomSheetDialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-        BottomSheetBehavior behavior = BottomSheetBehavior.from(bottomSheet);
-        ViewGroup.LayoutParams layoutParams = bottomSheet.getLayoutParams();
-
-        int windowHeight = getWindowHeight();
-        if (layoutParams != null) {
-            layoutParams.height = windowHeight;
         }
-        bottomSheet.setLayoutParams(layoutParams);
-        behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+
+        return v
     }
 
-    private int getWindowHeight() {
-        // Calculate window height for fullscreen use
-        DisplayMetrics displayMetrics = new DisplayMetrics();
-        ((Activity) getContext()).getWindowManager().getDefaultDisplay().getMetrics(displayMetrics);
-        return displayMetrics.heightPixels;
-    }
+    private fun callEnterPromoCode(promoCodeEdtText: EditText) {
+        val hashMap = HashMap<String, String>()
+        hashMap[Constants.KEY_ACCESS_TOKEN] = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
+        hashMap["code"] = promoCodeEdtText.text.toString()
+        HomeUtil().putDefaultParams(hashMap)
 
-    @NonNull
-    @Override
-    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-        //return super.onCreateDialog(savedInstanceState);
-        Dialog dialog = super.onCreateDialog(savedInstanceState);
-        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
-            @Override public void onShow(DialogInterface dialogInterface) {
-                BottomSheetDialog bottomSheetDialog = (BottomSheetDialog) dialogInterface;
-
-
-                setupFullHeight(bottomSheetDialog);
+        val call = apiInterface.enterCode(hashMap)
+        call.enqueue(object : Callback<PromocodeResponse> {
+            override fun onResponse(call: Call<PromocodeResponse>, response: Response<PromocodeResponse>) {
+                Log.d("promoresponse", response.message())
+                Toast.makeText(mContext, "${response.body()?.message}", Toast.LENGTH_SHORT).show()
             }
-        });
-        return  dialog;
 
+            override fun onFailure(call: Call<PromocodeResponse>, t: Throwable) {
+                Log.d("promoresponse", t.message ?: "")
+                dismiss()
+            }
+        })
+    }
+
+    private fun setupFullHeight(bottomSheetDialog: BottomSheetDialog) {
+        val bottomSheet = bottomSheetDialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
+        val behavior = BottomSheetBehavior.from(bottomSheet!!)
+        val layoutParams = bottomSheet.layoutParams
+
+        val windowHeight = getWindowHeight()
+        if (layoutParams != null) {
+            layoutParams.height = windowHeight
+        }
+        bottomSheet.layoutParams = layoutParams
+        behavior.state = BottomSheetBehavior.STATE_EXPANDED
+    }
+
+    private fun getWindowHeight(): Int {
+        val displayMetrics = DisplayMetrics()
+        @Suppress("DEPRECATION")
+        (requireContext() as Activity).windowManager.defaultDisplay.getMetrics(displayMetrics)
+        return displayMetrics.heightPixels
+    }
+
+    override fun onCreateDialog(@Nullable savedInstanceState: Bundle?): Dialog {
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.setOnShowListener { dialogInterface ->
+            val bottomSheetDialog = dialogInterface as BottomSheetDialog
+            setupFullHeight(bottomSheetDialog)
+        }
+        return dialog
     }
 }

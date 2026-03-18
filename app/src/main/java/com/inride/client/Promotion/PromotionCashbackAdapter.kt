@@ -1,63 +1,47 @@
-package com.inride.client.Promotion;
+package com.inride.client.Promotion
 
-import android.content.Context;
-import android.graphics.Color;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import android.content.Context
+import android.graphics.Color
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.Promotion.Pmodel.Cashbackey
+import com.inride.client.R
 
-import androidx.recyclerview.widget.RecyclerView;
+class PromotionCashbackAdapter(
+    private val listArrayList: ArrayList<Cashbackey>,
+    private val mcContext: Context,
+    private val font_color: String
+) : RecyclerView.Adapter<PromotionCashbackAdapter.ViewHolder>() {
 
-import com.inride.client.Promotion.Pmodel.Cashbackey;
-import com.inride.client.R;
-
-import java.util.ArrayList;
-
-public class PromotionCashbackAdapter extends RecyclerView.Adapter<PromotionCashbackAdapter.ViewHolder> {
-
-    ArrayList<Cashbackey> listArrayList;
-    Context mcContext;
-    String font_color;
-
-    public PromotionCashbackAdapter(ArrayList <Cashbackey> listArrayList, Context mcContext, String font_color) {
-        this.listArrayList = listArrayList;
-        this.mcContext = mcContext;
-        this.font_color = font_color;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val v = LayoutInflater.from(parent.context)
+            .inflate(R.layout.cashback_item, parent, false)
+        return ViewHolder(v)
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.cashback_item, parent, false);
-        return new ViewHolder(v);
-    }
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val item = listArrayList[position]
+        holder.lblMaxPromo.text = item.key
+        holder.tvMaxPromo.text = item.values
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
-
-        holder.lblMaxPromo.setText(listArrayList.get(position).getKey());
-        holder.tvMaxPromo.setText(listArrayList.get(position).getValues());
-
-        if (!font_color.equalsIgnoreCase("")) {
-            holder.lblMaxPromo.setTextColor(Color.parseColor(font_color));
-            holder.tvMaxPromo.setTextColor(Color.parseColor(font_color));
+        if (font_color.isNotEmpty()) {
+            try {
+                val color = Color.parseColor(font_color)
+                holder.lblMaxPromo.setTextColor(color)
+                holder.tvMaxPromo.setTextColor(color)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
-
     }
 
-    @Override
-    public int getItemCount() {
-        return listArrayList.size();
-    }
+    override fun getItemCount(): Int = listArrayList.size
 
-    class ViewHolder extends RecyclerView.ViewHolder {
-        TextView lblMaxPromo;
-        TextView tvMaxPromo;
-        ViewHolder(View itemView) {
-            super(itemView);
-            lblMaxPromo = (TextView) itemView.findViewById(R.id.lblMaxPromo);
-            tvMaxPromo = (TextView) itemView.findViewById(R.id.tvMaxPromo);
-        }
+    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val lblMaxPromo: TextView = itemView.findViewById(R.id.lblMaxPromo)
+        val tvMaxPromo: TextView = itemView.findViewById(R.id.tvMaxPromo)
     }
 }

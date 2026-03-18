@@ -1,909 +1,711 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import android.annotation.SuppressLint;
-
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.Locale;
-import java.util.StringTokenizer;
-import java.util.TimeZone;
+import android.annotation.SuppressLint
+import java.text.DateFormat
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.*
 
 /**
  * date and time related operations functions
  * @author shankar
- *
  */
 @SuppressLint("SimpleDateFormat")
-public class DateOperations {
+object DateOperations {
 
-	private static Calendar indianTimeCalendar = Calendar.getInstance();
-	private static final DateFormat FORMAT_UTC = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.ENGLISH);
-	/*private static final DateFormat FORMAT_UTC_LOCAL = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.getDefault());
+    private val FORMAT_UTC = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ENGLISH)
 
-	static {
-		FORMAT_UTC_LOCAL.setTimeZone(TimeZone.getTimeZone("Asia/Calcutta"));
-	}
-	public static Calendar getIndianTimeCalendar(){
-		indianTimeCalendar = Calendar.getInstance();
-		indianTimeCalendar.setTimeZone(TimeZone.getTimeZone("Asia/Calcutta"));
-		indianTimeCalendar.setTimeInMillis(System.currentTimeMillis());
-		return indianTimeCalendar;
-
-	}*/
-
-
-
-	public static Date getDateFromString(String dfWithTimeZone)  {
-		try {
-			return FORMAT_UTC.parse(dfWithTimeZone);
-		} catch (ParseException e) {
-			e.printStackTrace();
-			return null;
-		}
-	}
-
-
-
-	public DateOperations(){
-		
-	}
-
-	/**
-	 * Converts UTC time to local time
-	 * @param utcTime UTC time String
-	 * @return Local time String
-	 */
-	@SuppressLint("SimpleDateFormat")
-	public static String utcToLocal(String utcTime) {
-
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-		try {
-			Date myDate = simpleDateFormat.parse(utcTime);
-			String localDate = sdf.format(myDate);
-			return localDate;
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return utcTime;
-		}
-	}
-
-	@SuppressLint("SimpleDateFormat")
-	public static String localToUTC(String localTime) {
-
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
-		try {
-			Date myDate = simpleDateFormat.parse(localTime);
-			String localDate = sdf.format(myDate);
-			return localDate;
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return localTime;
-		}
-	}
-
-	//2015-05-08T10:29:52.000Z
-	public static String utcToLocalTZ(String utcTime) {
-		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-		try {
-			utcTime = utcTime.replace("T", " ");
-			utcTime = utcTime.split("\\.")[0];
-			Date myDate = simpleDateFormat.parse(utcTime);
-			String localDate = sdf.format(myDate);
-			return localDate;
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return utcTime;
-		}
-	}
-
-	public static String convertTimeDateToAmPmDateTime(String utcTime) {
-		StringTokenizer tk = new StringTokenizer(utcTime);
-		String date = tk.nextToken();
-		String time = tk.nextToken();
-
-		SimpleDateFormat sdf = new SimpleDateFormat("hh:mm:ss");
-		SimpleDateFormat sdfs = new SimpleDateFormat("hh:mm a");
-		Date dt;
-		try {
-			dt = sdf.parse(time);
-			System.out.println("Time Display: " + sdfs.format(dt)); // <-- I got result here
-			return date+" "+sdfs.format(dt);
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-
-		return utcTime;
-	}
-
-
-	
-	public static Calendar getCalendarFromTimeStamp(String timeStamp){
-		try {
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-			Date date1 = format.parse(timeStamp);
-			Calendar calendar = Calendar.getInstance();
-			calendar.setTime(date1);
-			return calendar;
-		} catch (ParseException e) {
-			e.printStackTrace();
-			return null;
-		}
-	}
-
-	/**
-	 * Converts date string from 2014-01-12 00:00 to 12 Jan, 2014 12:00 AM
-	 * @param dateTime 
-	 * @return
-	 */
-	public static String convertDate(String dateTime){
-		try{
-		String date = dateTime.split(" ")[0];
-		
-		String year = date.split("-")[0];
-		String month = date.split("-")[1];
-		String day = date.split("-")[2];
-		
-		
-		if("01".equalsIgnoreCase(month)){
-			month = "Jan";
-		}
-		else if("02".equalsIgnoreCase(month)){
-			month = "Feb";
-		}
-		else if("03".equalsIgnoreCase(month)){
-			month = "Mar";
-		}
-		else if("04".equalsIgnoreCase(month)){
-			month = "Apr";
-		}
-		else if("05".equalsIgnoreCase(month)){
-			month = "May";
-		}
-		else if("06".equalsIgnoreCase(month)){
-			month = "Jun";
-		}
-		else if("07".equalsIgnoreCase(month)){
-			month = "Jul";
-		}
-		else if("08".equalsIgnoreCase(month)){
-			month = "Aug";
-		}
-		else if("09".equalsIgnoreCase(month)){
-			month = "Sept";
-		}
-		else if("10".equalsIgnoreCase(month)){
-			month = "Oct";
-		}
-		else if("11".equalsIgnoreCase(month)){
-			month = "Nov";
-		}
-		else if("12".equalsIgnoreCase(month)){
-			month = "Dec";
-		}
-		
-		
-		String time = dateTime.split(" ")[1];
-		
-		String hour = time.split(":")[0];
-		String min = time.split(":")[1];
-		
-		String amOrpm = Integer.parseInt(hour)>=12?"PM":"AM";
-		String newHour = "";
-		
-		if(Integer.parseInt(hour)==0){
-			newHour = "12";
-		}
-		else if(Integer.parseInt(hour)<=12){
-			newHour = hour;
-		}
-		else{
-			newHour = ""+(Integer.parseInt(hour) - 12);
-		}
-		
-		String finalTime = ""+ newHour + ":" + min + " " + amOrpm; 
-		
-		
-		String finalDate = ""+ day + " " + month + ", " + year + " " + finalTime; 
-		
-		return finalDate;
-		}
-		catch(Exception e){
-			e.printStackTrace();
-			return dateTime;
-		}
-	}
-
-	public static String getDate(String dateTime) {
-		try {
-
-			String finalDate = "";
-
-			if (!dateTime.isEmpty()) {
-				String date = dateTime.split("T")[0];
-
-				String year = date.split("-")[0];
-				String month = date.split("-")[1];
-				String day = date.split("-")[2];
-
-				SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-				Date tempDate = sdf.parse(dateTime);
-
-//				if (android.text.format.DateUtils.isToday(tempDate.getTime())) {
-//					return "Today";
-//				} else if (String.valueOf(android.text.format.DateUtils.getRelativeTimeSpanString(tempDate.getTime(),
-//						sdf.parse(getFormattedDate(new Date())).getTime(),
-//						android.text.format.DateUtils.FORMAT_NUMERIC_DATE
-//				)).equalsIgnoreCase("yesterday")) {
-//					return "Yesterday";
-//				}
-
-				if ("01".equalsIgnoreCase(month)) {
-					month = "Jan";
-				} else if ("02".equalsIgnoreCase(month)) {
-					month = "Feb";
-				} else if ("03".equalsIgnoreCase(month)) {
-					month = "Mar";
-				} else if ("04".equalsIgnoreCase(month)) {
-					month = "Apr";
-				} else if ("05".equalsIgnoreCase(month)) {
-					month = "May";
-				} else if ("06".equalsIgnoreCase(month)) {
-					month = "Jun";
-				} else if ("07".equalsIgnoreCase(month)) {
-					month = "Jul";
-				} else if ("08".equalsIgnoreCase(month)) {
-					month = "Aug";
-				} else if ("09".equalsIgnoreCase(month)) {
-					month = "Sept";
-				} else if ("10".equalsIgnoreCase(month)) {
-					month = "Oct";
-				} else if ("11".equalsIgnoreCase(month)) {
-					month = "Nov";
-				} else if ("12".equalsIgnoreCase(month)) {
-					month = "Dec";
-				}
-
-				finalDate = day + " " + month + " " + year;
-			}
-
-			return finalDate;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return dateTime;
-		}
-	}
-
-	/**
-	 * Converts date string from 2014-01-12 00:00 to 12 Jan, 2014 12:00 AM
-	 * @param dateTime
-	 * @return
-	 */
-	public static String convertDateViaFormat(String dateTime) {
-
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("dd MMM, yyyy h:mm a",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return convertDate(dateTime);
-		}
-	}
+    fun getDateFromString(dfWithTimeZone: String): Date? {
+        return try {
+            FORMAT_UTC.parse(dfWithTimeZone)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            null
+        }
+    }
 
     /**
-     * Converts date string from 2014-01-12 00:00 to 12 Jan, 2014 12:00 AM
-     * @param dateTime
-     * @return
+     * Converts UTC time to local time
+     * @param utcTime UTC time String
+     * @return Local time String
      */
-    public static String convertDateViaFormatToLocal(String dateTime) {
-
-        SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-        sdfFrom.setTimeZone(TimeZone.getTimeZone("UTC"));
-        SimpleDateFormat sdfTo = new SimpleDateFormat("dd MMM, yyyy h:mm a",Locale.ENGLISH);
-        sdfTo.setTimeZone(TimeZone.getDefault());
-        try {
-            Date myDate = sdfFrom.parse(dateTime);
-            return sdfTo.format(myDate);
-        } catch (Exception e1) {
-            e1.printStackTrace();
-            return convertDate(dateTime);
+    fun utcToLocal(utcTime: String): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        simpleDateFormat.timeZone = TimeZone.getTimeZone("UTC")
+        return try {
+            val myDate = simpleDateFormat.parse(utcTime)
+            sdf.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            utcTime
         }
     }
 
-	public static String convertDateViaFormatTZ(String dateTime) {
+    fun localToUTC(localTime: String): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        sdf.timeZone = TimeZone.getTimeZone("UTC")
+        return try {
+            val myDate = simpleDateFormat.parse(localTime)
+            sdf.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            localTime
+        }
+    }
 
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("dd MMM, yyyy h:mm a",Locale.ENGLISH);
-		try {
-			dateTime = dateTime.replace("T", " ").split("\\.")[0];
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return convertDate(dateTime);
-		}
-	}
+    fun utcToLocalTZ(utcTime: String): String {
+        val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        simpleDateFormat.timeZone = TimeZone.getTimeZone("UTC")
+        return try {
+            var time = utcTime.replace("T", " ")
+            time = time.split("\\.".toRegex()).toTypedArray()[0]
+            val myDate = simpleDateFormat.parse(time)
+            sdf.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            utcTime
+        }
+    }
 
-	public static String convertDateViaFormatOnlyTime(String dateTime) {
+    fun convertTimeDateToAmPmDateTime(utcTime: String): String {
+        val tk = StringTokenizer(utcTime)
+        if (!tk.hasMoreTokens()) return utcTime
+        val date = tk.nextToken()
+        if (!tk.hasMoreTokens()) return utcTime
+        val time = tk.nextToken()
 
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("hh:mm a",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return convertDate(dateTime);
-		}
-	}
+        val sdf = SimpleDateFormat("hh:mm:ss")
+        val sdfs = SimpleDateFormat("hh:mm a")
+        return try {
+            val dt = sdf.parse(time)
+            date + " " + sdfs.format(dt!!)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            utcTime
+        }
+    }
 
-	public static String convertDateOnlyViaFormat(String dateTime) {
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("dd MMM, yyyy",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return convertDate(dateTime);
-		}
-	}
-
-	public static String convertDateOnlyViaFormatMonthFull(String dateTime) {
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("dd MMMM, yyyy",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return convertDate(dateTime);
-		}
-	}
-
-	public static String convertDateOnlyViaFormatSlash(String dateTime) {
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("dd/MM/yyyy",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return convertDate(dateTime);
-		}
-	}
-	
-	public static String getTimeAMPM(String dateTime){
-		try{
-            String time = dateTime.split(" ")[1];
-
-            String hour = time.split(":")[0];
-            String min = time.split(":")[1];
-
-            String amOrpm = Integer.parseInt(hour)>=12?"PM":"AM";
-            String newHour = "";
-
-            if(Integer.parseInt(hour)==0){
-                newHour = "12";
+    fun getCalendarFromTimeStamp(timeStamp: String): Calendar? {
+        return try {
+            val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+            val date1 = format.parse(timeStamp)
+            Calendar.getInstance().apply {
+                time = date1!!
             }
-            else if(Integer.parseInt(hour)<=12){
-                newHour = hour;
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    fun convertDate(dateTime: String): String {
+        return try {
+            val parts = dateTime.split(" ")
+            val dateStr = parts[0]
+            val dateParts = dateStr.split("-")
+            val year = dateParts[0]
+            val monthInt = dateParts[1]
+            val day = dateParts[2]
+
+            val month = when (monthInt) {
+                "01" -> "Jan"
+                "02" -> "Feb"
+                "03" -> "Mar"
+                "04" -> "Apr"
+                "05" -> "May"
+                "06" -> "Jun"
+                "07" -> "Jul"
+                "08" -> "Aug"
+                "09" -> "Sept"
+                "10" -> "Oct"
+                "11" -> "Nov"
+                "12" -> "Dec"
+                else -> monthInt
             }
-            else{
-                newHour = ""+(Integer.parseInt(hour) - 12);
+
+            val timeStr = parts[1]
+            val timeParts = timeStr.split(":")
+            val hour = timeParts[0].toInt()
+            val min = timeParts[1]
+
+            val amOrpm = if (hour >= 12) "PM" else "AM"
+            val newHour = when {
+                hour == 0 -> "12"
+                hour <= 12 -> hour.toString()
+                else -> (hour - 12).toString()
             }
 
-            String finalTime = ""+ newHour + ":" + min + " " + amOrpm;
-
-            return finalTime;
-		}
-		catch(Exception e){
-			e.printStackTrace();
-		}
-		return "";
-	}
-	
-
-	
-	public static String getCurrentTime() {
-	    long foo = System.currentTimeMillis();
-	    Date date = new Date(foo);
-	    DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-	    return formatter.format(date);
-	}
-	public static String getCurrentDate() {
-	    long foo = System.currentTimeMillis();
-	    Date date = new Date(foo);
-	    DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-	    return formatter.format(date);
-	}
-
-	public static String getCurrentTimeInUTC() {
-	    long foo = System.currentTimeMillis();
-	    Date date = new Date(foo);
-	    DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-	    formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
-	    return formatter.format(date);
-	}
-	
-	
-	public static String getTimeStampfromCalendar(Calendar calendar) {
-	    long foo = calendar.getTimeInMillis();
-	    Date date = new Date(foo);
-	    DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-	    return formatter.format(date);
-	}
-	
-	
-	
-	
-	
-	
-	
-	public String getSixtySecAfterCurrentTime() {
-	    long foo = System.currentTimeMillis() + 60000;
-	    Date date = new Date(foo);
-	    DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-	    return formatter.format(date);
-	}
-	
-	
-	public static long getTimeDifference(String time1, String time2){
-		try {
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-			Date date1 = format.parse(time1);
-			Date date2 = format.parse(time2);
-			long millis = date1.getTime() - date2.getTime();
-			return millis;
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-		return 60000;
-	}
-
-	public static long getTimeDifferenceInHHMM(String time1, String time2){
-		try {
-			SimpleDateFormat format = new SimpleDateFormat("hh:mm a",Locale.ENGLISH);
-			Date date1 = format.parse(time1);
-			Date date2 = format.parse(time2);
-			long millis = date1.getTime() - date2.getTime();
-			return millis;
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-		return 60000;
-	}
-
-	/*public static long getTimeInMillis(String time){
-		long millis;
-		SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-		try {
-			Date date = format.parse(time);
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-
-		return millis;
-	}*/
-
-    public static long getTimeDifference(long time1, long time2){
-        try {
-            Date date1 = new Date(time1);
-            Date date2 = new Date(time2);
-            long millis = date1.getTime() - date2.getTime();
-            return millis;
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return 60000;
-    }
-	
-	public static long getMilliseconds(String time1){
-		try {
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-			Date date1 = format.parse(time1);
-			long millis = date1.getTime();
-			return millis;
-		} catch (Exception e) {
-			try {
-				time1 = time1.replace("T", " ");
-				time1 = time1.split("\\.")[0];
-				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-				Date date1 = format.parse(time1);
-				long millis = date1.getTime();
-				return millis;
-			} catch (ParseException e1) {
-				e1.printStackTrace();
-			}
-		}
-		return 60000;
-	}
-
-
-    public static String getUTCTimeInLocalTimeStamp(String utcTime){
-        try {
-            long foo = System.currentTimeMillis();
-            Date date = new Date(foo);
-            DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH);
-            formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
-            String utcDate = formatter.format(date);
-
-            String utcTimeStamp = utcDate + " " + utcTime;
-            String localTimeStamp = utcToLocal(utcTimeStamp);
-            return localTimeStamp;
-        } catch (Exception e) {
-            e.printStackTrace();
-            long foo = System.currentTimeMillis();
-            Date date = new Date(foo);
-            DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH);
-            formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
-            String utcDate = formatter.format(date);
-            String utcTimeStamp = utcDate + " " + utcTime;
-            return utcTimeStamp;
+            val finalTime = "$newHour:$min $amOrpm"
+            "$day $month, $year $finalTime"
+        } catch (e: Exception) {
+            e.printStackTrace()
+            dateTime
         }
     }
 
-    public static String getUTCTimeInLocalTime(String utcTime){
-        try {
-            long foo = System.currentTimeMillis();
-            Date date = new Date(foo);
-            DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH);
-            formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
-            String utcDate = formatter.format(date);
+    fun getDate(dateTime: String): String {
+        return try {
+            if (dateTime.isEmpty()) return ""
+            
+            val datePart = dateTime.split("T")[0]
+            val dateParts = datePart.split("-")
+            val year = dateParts[0]
+            val monthInt = dateParts[1]
+            val day = dateParts[2]
 
-            String utcTimeStamp = utcDate + " " + utcTime;
-            String localTimeStamp = utcToLocal(utcTimeStamp);
-            return getTimeAMPM(localTimeStamp);
-        } catch (Exception e) {
-            e.printStackTrace();
-            return utcTime;
+            val month = when (monthInt) {
+                "01" -> "Jan"
+                "02" -> "Feb"
+                "03" -> "Mar"
+                "04" -> "Apr"
+                "05" -> "May"
+                "06" -> "Jun"
+                "07" -> "Jul"
+                "08" -> "Aug"
+                "09" -> "Sept"
+                "10" -> "Oct"
+                "11" -> "Nov"
+                "12" -> "Dec"
+                else -> monthInt
+            }
+
+            "$day $month $year"
+        } catch (e: Exception) {
+            e.printStackTrace()
+            dateTime
         }
     }
 
+    fun convertDateViaFormat(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("dd MMM, yyyy h:mm a", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            convertDate(dateTime)
+        }
+    }
 
+    fun convertDateViaFormatToLocal(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        sdfFrom.timeZone = TimeZone.getTimeZone("UTC")
+        val sdfTo = SimpleDateFormat("dd MMM, yyyy h:mm a", Locale.ENGLISH)
+        sdfTo.timeZone = TimeZone.getDefault()
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            convertDate(dateTime)
+        }
+    }
 
+    fun convertDateViaFormatTZ(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("dd MMM, yyyy h:mm a", Locale.ENGLISH)
+        return try {
+            val formatted = dateTime.replace("T", " ").split("\\.".toRegex()).toTypedArray()[0]
+            val myDate = sdfFrom.parse(formatted)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            convertDate(dateTime)
+        }
+    }
 
-	@SuppressLint("SimpleDateFormat")
-	public static String utcToLocalWithTZFallback(String utcTime) {
-		if(utcTime.contains("T")){
-			return utcToLocalTZ(utcTime);
-		} else{
-			SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-			SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-			simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-			try {
-				Date myDate = simpleDateFormat.parse(utcTime);
-				String localDate = sdf.format(myDate);
-				return localDate;
-			} catch (Exception e1) {
-				e1.printStackTrace();
-				return utcToLocalTZ(utcTime);
-			}
-		}
-	}
+    fun convertDateViaFormatOnlyTime(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("hh:mm a", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            convertDate(dateTime)
+        }
+    }
 
+    fun convertDateOnlyViaFormat(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("dd MMM, yyyy", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            convertDate(dateTime)
+        }
+    }
 
-	public static String getTimeStampUTCFromMillis(long millis, boolean needUTC){
-		Date date = new Date(millis);
-		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-		if(needUTC) {
-			formatter.setTimeZone(TimeZone.getTimeZone("UTC"));
-		}
-		return formatter.format(date);
-	}
+    fun convertDateOnlyViaFormatMonthFull(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("dd MMMM, yyyy", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            convertDate(dateTime)
+        }
+    }
 
-	public static long getDayTimeSeconds(String hrTime) {
-		try{
-			String[] arr = hrTime.split(":");
-			if(arr.length >= 3){
-				long hrSec = Long.parseLong(arr[0]) * 60l * 60l;
-				long minSec = Long.parseLong(arr[1]) * 60;
-				long sec = Long.parseLong(arr[2]);
-				return hrSec + minSec + sec;
-			} else{
-				throw new Exception();
-			}
-		} catch(Exception e){
-			e.printStackTrace();
-			return 24l * 60l * 60l;
-		}
-	}
+    fun convertDateOnlyViaFormatSlash(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("dd/MM/yyyy", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            convertDate(dateTime)
+        }
+    }
 
-	public static String convertDayTimeAPViaFormat(String dateTime, boolean showFullHours) {
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("HH:mm:ss",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat((showFullHours?"h":"") + "h:mm a",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return dateTime;
-		}
-	}
+    fun getTimeAMPM(dateTime: String): String {
+        return try {
+            val parts = dateTime.split(" ")
+            if (parts.size < 2) return ""
+            val time = parts[1]
+            val timeParts = time.split(":")
+            val hour = timeParts[0].toInt()
+            val min = timeParts[1]
 
-public static String getAmPmFromServerDateFormat(String dateTime) {
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("h:mm a",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return dateTime;
-		}
-	}
+            val amOrpm = if (hour >= 12) "PM" else "AM"
+            val newHour = when {
+                hour == 0 -> "12"
+                hour <= 12 -> hour.toString()
+                else -> (hour - 12).toString()
+            }
 
+            "$newHour:$min $amOrpm"
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ""
+        }
+    }
 
+    fun getCurrentTime(): String {
+        val date = Date(System.currentTimeMillis())
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        return formatter.format(date)
+    }
 
+    fun getCurrentDate(): String {
+        val date = Date(System.currentTimeMillis())
+        val formatter = SimpleDateFormat("yyyy-MM-dd")
+        return formatter.format(date)
+    }
 
-	public static long getTimeDifferenceInHHmmss(String time1, String time2){
-		try {
-			SimpleDateFormat format = new SimpleDateFormat("HH:mm:ss",Locale.ENGLISH);
-			Date date1 = format.parse(time1);
-			Date date2 = format.parse(time2);
-			long millis = date1.getTime() - date2.getTime();
-			return millis;
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-		return 60000;
-	}
+    fun getCurrentTimeInUTC(): String {
+        val date = Date(System.currentTimeMillis())
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        formatter.timeZone = TimeZone.getTimeZone("UTC")
+        return formatter.format(date)
+    }
 
-	public static int getCurrentDayInt(){
-		Calendar calendar = Calendar.getInstance();
-		return calendar.get(Calendar.DAY_OF_WEEK)-1;
-	}
+    fun getTimeStampfromCalendar(calendar: Calendar): String {
+        val date = Date(calendar.timeInMillis)
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        return formatter.format(date)
+    }
 
-	public static long getCurrentDayTimeSeconds(){
-		Calendar calendar = Calendar.getInstance();
-		long hrSec = ((long)calendar.get(Calendar.HOUR_OF_DAY)) * 60l * 60l;
-		long minSec = ((long)calendar.get(Calendar.MINUTE)) * 60l;
-		return hrSec + minSec + ((long)calendar.get(Calendar.SECOND));
-	}
+    fun getSixtySecAfterCurrentTime(): String {
+        val date = Date(System.currentTimeMillis() + 60000)
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        return formatter.format(date)
+    }
 
-	public static String getDateFormatted(String dateYYYYMMDD) {
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("dd MMM, yyyy",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateYYYYMMDD);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return dateYYYYMMDD;
-		}
-	}
+    fun getTimeDifference(time1: String, time2: String): Long {
+        return try {
+            val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+            val date1 = format.parse(time1)
+            val date2 = format.parse(time2)
+            date1!!.time - date2!!.time
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            60000
+        }
+    }
 
-	public static String parseDateChange(String time) {
-		String outputPattern = "";
-		String inputPattern = "";
-		inputPattern = "yyyy-MM-dd HH:mm:ss a";
-		outputPattern = "MM-dd HH:mm:ss a";
+    fun getTimeDifferenceInHHMM(time1: String, time2: String): Long {
+        return try {
+            val format = SimpleDateFormat("hh:mm a", Locale.ENGLISH)
+            val date1 = format.parse(time1)
+            val date2 = format.parse(time2)
+            date1!!.time - date2!!.time
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            60000
+        }
+    }
 
-		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
-		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
+    fun getTimeDifference(time1: Long, time2: Long): Long {
+        return try {
+            val date1 = Date(time1)
+            val date2 = Date(time2)
+            date1.time - date2.time
+        } catch (e: Exception) {
+            e.printStackTrace()
+            60000
+        }
+    }
 
-		Date date = null;
-		String str = null;
+    fun getMilliseconds(time1: String): Long {
+        return try {
+            val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+            val date1 = format.parse(time1)
+            date1!!.time
+        } catch (e: Exception) {
+            try {
+                val formatted = time1.replace("T", " ").split("\\.".toRegex()).toTypedArray()[0]
+                val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+                val date1 = format.parse(formatted)
+                date1!!.time
+            } catch (e1: ParseException) {
+                e1.printStackTrace()
+                60000
+            }
+        }
+    }
 
-		try {
-			date = inputFormat.parse(time);
-			str = outputFormat.format(date);
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-		Calendar calendar = Calendar.getInstance();
-		int year = calendar.get(Calendar.YEAR);
-		return  year+"-"+str;
-	}
-	public static String CurrentDateChange(String time) {
-		String outputPattern = "";
-		String inputPattern = "";
-		inputPattern = "yyyy-MM-dd HH:mm a";
-		outputPattern = "MM-dd HH:mm:ss a";
+    fun getUTCTimeInLocalTimeStamp(utcTime: String): String {
+        return try {
+            val date = Date(System.currentTimeMillis())
+            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+            formatter.timeZone = TimeZone.getTimeZone("UTC")
+            val utcDate = formatter.format(date)
 
-		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
-		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
+            val utcTimeStamp = "$utcDate $utcTime"
+            utcToLocal(utcTimeStamp)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            val date = Date(System.currentTimeMillis())
+            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+            formatter.timeZone = TimeZone.getTimeZone("UTC")
+            val utcDate = formatter.format(date)
+            "$utcDate $utcTime"
+        }
+    }
 
-		Date date = null;
-		String str = null;
+    fun getUTCTimeInLocalTime(utcTime: String): String {
+        return try {
+            val date = Date(System.currentTimeMillis())
+            val formatter = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+            formatter.timeZone = TimeZone.getTimeZone("UTC")
+            val utcDate = formatter.format(date)
 
-		try {
-			date = inputFormat.parse(time);
-			str = outputFormat.format(date);
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-		Calendar calendar = Calendar.getInstance();
-		int year = calendar.get(Calendar.YEAR);
-		return  year+"-"+str;
-	}
-	public static String parseChatDateChange(String time) {
-		String outputPattern = "";
-		String inputPattern = "";
-		inputPattern = "dd MMM,yyyy hh:mm a";
-		outputPattern = "HH:mm a";
+            val utcTimeStamp = "$utcDate $utcTime"
+            val localTimeStamp = utcToLocal(utcTimeStamp)
+            getTimeAMPM(localTimeStamp)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            utcTime
+        }
+    }
 
-		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern,Locale.ENGLISH);
-		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern ,Locale.ENGLISH);
+    fun utcToLocalWithTZFallback(utcTime: String): String {
+        return if (utcTime.contains("T")) {
+            utcToLocalTZ(utcTime)
+        } else {
+            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+            val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+            simpleDateFormat.timeZone = TimeZone.getTimeZone("UTC")
+            try {
+                val myDate = simpleDateFormat.parse(utcTime)
+                sdf.format(myDate!!)
+            } catch (e1: Exception) {
+                e1.printStackTrace()
+                utcToLocalTZ(utcTime)
+            }
+        }
+    }
 
-		Date date = null;
-		String str = null;
+    fun getTimeStampUTCFromMillis(millis: Long, needUTC: Boolean): String {
+        val date = Date(millis)
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+        if (needUTC) {
+            formatter.timeZone = TimeZone.getTimeZone("UTC")
+        }
+        return formatter.format(date)
+    }
 
-		try {
-			date = inputFormat.parse(time);
-			str = outputFormat.format(date);
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-		Calendar calendar = Calendar.getInstance();
-		int year = calendar.get(Calendar.YEAR);
-		return  str;
-	}
+    fun getDayTimeSeconds(hrTime: String): Long {
+        return try {
+            val arr = hrTime.split(":")
+            if (arr.size >= 3) {
+                val hrSec = arr[0].toLong() * 60 * 60
+                val minSec = arr[1].toLong() * 60
+                val sec = arr[2].toLong()
+                hrSec + minSec + sec
+            } else {
+                throw Exception()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            24 * 60 * 60
+        }
+    }
 
-	public static String parseChatDateChangeSupport(String time) {
-		String outputPattern = "";
-		String inputPattern = "";
-		inputPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'";
-		outputPattern = "dd MMM YY HH:mm a";
+    fun convertDayTimeAPViaFormat(dateTime: String, showFullHours: Boolean): String {
+        val sdfFrom = SimpleDateFormat("HH:mm:ss", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat((if (showFullHours) "h" else "") + "h:mm a", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            dateTime
+        }
+    }
 
-		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern,Locale.ENGLISH);
-		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern ,Locale.ENGLISH);
+    fun getAmPmFromServerDateFormat(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("h:mm a", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            dateTime
+        }
+    }
 
-		Date date = null;
-		String str = null;
+    fun getTimeDifferenceInHHmmss(time1: String, time2: String): Long {
+        return try {
+            val format = SimpleDateFormat("HH:mm:ss", Locale.ENGLISH)
+            val date1 = format.parse(time1)
+            val date2 = format.parse(time2)
+            date1!!.time - date2!!.time
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            60000
+        }
+    }
 
-		try {
-			date = inputFormat.parse(time);
-			str = outputFormat.format(date);
-		} catch (ParseException e) {
-			e.printStackTrace();
-			str = "now";
-		}
-		return  str;
-	}
+    fun getCurrentDayInt(): Int {
+        val calendar = Calendar.getInstance()
+        return calendar[Calendar.DAY_OF_WEEK] - 1
+    }
 
-	public static String parseExpiryDateChange(String time) {
-		String outputPattern = "";
-		String inputPattern = "";
-		inputPattern = "yyyy-mm-dd'T'HH:mm:ss.000'Z'";
-		outputPattern = "MM/dd/yyyy";
+    fun getCurrentDayTimeSeconds(): Long {
+        val calendar = Calendar.getInstance()
+        val hrSec = calendar[Calendar.HOUR_OF_DAY].toLong() * 60 * 60
+        val minSec = calendar[Calendar.MINUTE].toLong() * 60
+        return hrSec + minSec + calendar[Calendar.SECOND].toLong()
+    }
 
-		SimpleDateFormat inputFormat = new SimpleDateFormat(inputPattern);
-		SimpleDateFormat outputFormat = new SimpleDateFormat(outputPattern);
+    fun getDateFormatted(dateYYYYMMDD: String): String {
+        val sdfFrom = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("dd MMM, yyyy", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateYYYYMMDD)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            dateYYYYMMDD
+        }
+    }
 
-		Date date = null;
-		String str = null;
+    fun parseDateChange(time: String): String {
+        val inputPattern = "yyyy-MM-dd HH:mm:ss a"
+        val outputPattern = "MM-dd HH:mm:ss a"
 
-		try {
-			date = inputFormat.parse(time);
-			str = outputFormat.format(date);
-		} catch (ParseException e) {
-			e.printStackTrace();
-		}
-		Calendar calendar = Calendar.getInstance();
-		int year = calendar.get(Calendar.YEAR);
-		return  year+"-"+str;
-	}
+        val inputFormat = SimpleDateFormat(inputPattern)
+        val outputFormat = SimpleDateFormat(outputPattern)
 
+        return try {
+            val date = inputFormat.parse(time)
+            val str = outputFormat.format(date!!)
+            val year = Calendar.getInstance()[Calendar.YEAR]
+            "$year-$str"
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            val year = Calendar.getInstance()[Calendar.YEAR]
+            "$year-$time"
+        }
+    }
 
-	public static String addCalendarFieldValueToDateTime(String dateTime, int addition, int calendarField){
-		try{
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-			Date date1 = format.parse(dateTime);
-			Calendar calendar = Calendar.getInstance();
-			calendar.setTime(date1);
-			calendar.add(calendarField, addition);
-			return format.format(calendar.getTime());
-		} catch (Exception e) {
-			e.printStackTrace();
-			return dateTime;
-		}
-	}
+    fun CurrentDateChange(time: String): String {
+        val inputPattern = "yyyy-MM-dd HH:mm a"
+        val outputPattern = "MM-dd HH:mm:ss a"
 
-	public static String addCalanderForDate(String dateTime, int addition, int calendarField){
-		try{
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd",Locale.ENGLISH);
-			Date date1 = format.parse(dateTime);
-			Calendar calendar = Calendar.getInstance();
-			calendar.setTime(date1);
-			calendar.add(calendarField, addition);
-			return format.format(calendar.getTime());
-		} catch (Exception e) {
-			e.printStackTrace();
-			return dateTime;
-		}
-	}public static String addCalanderForTime(String dateTime, int addition, int calendarField){
-		try{
-			SimpleDateFormat format = new SimpleDateFormat("HH:mm",Locale.ENGLISH);
-			Date date1 = format.parse(dateTime);
-			Calendar calendar = Calendar.getInstance();
-			calendar.setTime(date1);
-			calendar.add(calendarField, addition);
-			return format.format(calendar.getTime());
-		} catch (Exception e) {
-			e.printStackTrace();
-			return dateTime;
-		}
-	}
+        val inputFormat = SimpleDateFormat(inputPattern)
+        val outputFormat = SimpleDateFormat(outputPattern)
 
+        return try {
+            val date = inputFormat.parse(time)
+            val str = outputFormat.format(date!!)
+            val year = Calendar.getInstance()[Calendar.YEAR]
+            "$year-$str"
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            val year = Calendar.getInstance()[Calendar.YEAR]
+            "$year-$time"
+        }
+    }
 
-	public static int getTimezoneDiffWithUTC(){
-		TimeZone tz = TimeZone.getDefault();
-		Date now = new Date();
-		return tz.getOffset(now.getTime()) / 60000;
-	}
+    fun parseChatDateChange(time: String): String {
+        val inputPattern = "dd MMM,yyyy hh:mm a"
+        val outputPattern = "HH:mm a"
 
-	public static String convertDateTimeUSToInd(String dateTime) {
-		SimpleDateFormat sdfFrom = new SimpleDateFormat("MM/dd/yyyy hh:mm a",Locale.ENGLISH);
-		SimpleDateFormat sdfTo = new SimpleDateFormat("dd MMM, yyyy h:mm a",Locale.ENGLISH);
-		try {
-			Date myDate = sdfFrom.parse(dateTime);
-			return sdfTo.format(myDate);
-		} catch (Exception e1) {
-			e1.printStackTrace();
-			return dateTime;
-		}
-	}
+        val inputFormat = SimpleDateFormat(inputPattern, Locale.ENGLISH)
+        val outputFormat = SimpleDateFormat(outputPattern, Locale.ENGLISH)
 
-	public static String getDaysAheadTime(String dateTime, int additionOfDays){
-		try{
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss",Locale.ENGLISH);
-			Date date1 = format.parse(dateTime);
-			Calendar calendar = Calendar.getInstance();
-			calendar.setTime(date1);
-			calendar.add(Calendar.DAY_OF_MONTH, additionOfDays);
-			calendar.set(Calendar.HOUR_OF_DAY, 0);
-			calendar.set(Calendar.MINUTE, 0);
+        return try {
+            val date = inputFormat.parse(time)
+            outputFormat.format(date!!)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            time
+        }
+    }
 
-			return format.format(calendar.getTime());
-		} catch (Exception e) {
-			e.printStackTrace();
-			return dateTime;
-		}
-	}
-	public static String getDaysAheadTimeMinute(String dateTime, int additionOfDays){
-		try{
-			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-			Date date1 = format.parse(dateTime);
-			Calendar calendar = Calendar.getInstance();
-			calendar.setTime(date1);
-			calendar.set(Calendar.DAY_OF_MONTH, 0);
-			calendar.set(Calendar.HOUR_OF_DAY, 0);
-			calendar.add(Calendar.MINUTE, 30);
+    fun parseChatDateChangeSupport(time: String): String {
+        val inputPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+        val outputPattern = "dd MMM YY HH:mm a"
 
-			return format.format(calendar.getTime());
-		} catch (Exception e) {
-			e.printStackTrace();
-			return dateTime;
-		}
-	}
+        val inputFormat = SimpleDateFormat(inputPattern, Locale.ENGLISH)
+        val outputFormat = SimpleDateFormat(outputPattern, Locale.ENGLISH)
 
+        return try {
+            val date = inputFormat.parse(time)
+            outputFormat.format(date!!)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            "now"
+        }
+    }
 
-	public static String convertDateInDesiredFormat(String formatted_input,String desiredFormat,String date)
-	{
-		SimpleDateFormat spf=new SimpleDateFormat(formatted_input);
-		Date newDate= null;
-		try {
-			newDate = spf.parse(date);
-		} catch (ParseException e) {
-			e.printStackTrace();
-			return date;
-		}
-		spf= new SimpleDateFormat(desiredFormat);
-		date = spf.format(newDate);
-		System.out.println(date);
-		return  date;
-	}
+    fun parseExpiryDateChange(time: String): String {
+        val inputPattern = "yyyy-mm-dd'T'HH:mm:ss.000'Z'"
+        val outputPattern = "MM/dd/yyyy"
 
+        val inputFormat = SimpleDateFormat(inputPattern)
+        val outputFormat = SimpleDateFormat(outputPattern)
 
+        return try {
+            val date = inputFormat.parse(time)
+            val str = outputFormat.format(date!!)
+            val year = Calendar.getInstance()[Calendar.YEAR]
+            "$year-$str"
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            val year = Calendar.getInstance()[Calendar.YEAR]
+            "$year-$time"
+        }
+    }
+
+    fun addCalendarFieldValueToDateTime(dateTime: String, addition: Int, calendarField: Int): String {
+        return try {
+            val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+            val date1 = format.parse(dateTime)
+            val calendar = Calendar.getInstance().apply {
+                time = date1!!
+                add(calendarField, addition)
+            }
+            format.format(calendar.time)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            dateTime
+        }
+    }
+
+    fun addCalanderForDate(dateTime: String, addition: Int, calendarField: Int): String {
+        return try {
+            val format = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+            val date1 = format.parse(dateTime)
+            val calendar = Calendar.getInstance().apply {
+                time = date1!!
+                add(calendarField, addition)
+            }
+            format.format(calendar.time)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            dateTime
+        }
+    }
+
+    fun addCalanderForTime(dateTime: String, addition: Int, calendarField: Int): String {
+        return try {
+            val format = SimpleDateFormat("HH:mm", Locale.ENGLISH)
+            val date1 = format.parse(dateTime)
+            val calendar = Calendar.getInstance().apply {
+                time = date1!!
+                add(calendarField, addition)
+            }
+            format.format(calendar.time)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            dateTime
+        }
+    }
+
+    fun getTimezoneDiffWithUTC(): Int {
+        val tz = TimeZone.getDefault()
+        val now = Date()
+        return tz.getOffset(now.time) / 60000
+    }
+
+    fun convertDateTimeUSToInd(dateTime: String): String {
+        val sdfFrom = SimpleDateFormat("MM/dd/yyyy hh:mm a", Locale.ENGLISH)
+        val sdfTo = SimpleDateFormat("dd MMM, yyyy h:mm a", Locale.ENGLISH)
+        return try {
+            val myDate = sdfFrom.parse(dateTime)
+            sdfTo.format(myDate!!)
+        } catch (e1: Exception) {
+            e1.printStackTrace()
+            dateTime
+        }
+    }
+
+    fun getDaysAheadTime(dateTime: String, additionOfDays: Int): String {
+        return try {
+            val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ENGLISH)
+            val date1 = format.parse(dateTime)
+            val calendar = Calendar.getInstance().apply {
+                time = date1!!
+                add(Calendar.DAY_OF_MONTH, additionOfDays)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+            }
+            format.format(calendar.time)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            dateTime
+        }
+    }
+
+    fun getDaysAheadTimeMinute(dateTime: String, additionOfDays: Int): String {
+        return try {
+            val format = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
+            val date1 = format.parse(dateTime)
+            val calendar = Calendar.getInstance().apply {
+                time = date1!!
+                set(Calendar.DAY_OF_MONTH, 0)
+                set(Calendar.HOUR_OF_DAY, 0)
+                add(Calendar.MINUTE, 30)
+            }
+            format.format(calendar.time)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            dateTime
+        }
+    }
+
+    fun convertDateInDesiredFormat(formattedInput: String, desiredFormat: String, date: String): String {
+        var spf = SimpleDateFormat(formattedInput)
+        return try {
+            val newDate = spf.parse(date)
+            spf = SimpleDateFormat(desiredFormat)
+            spf.format(newDate!!)
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            date
+        }
+    }
 }

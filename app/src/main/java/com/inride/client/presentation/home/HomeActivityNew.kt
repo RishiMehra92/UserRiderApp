@@ -726,7 +726,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         topBarAnimation = binding!!.includeHomeInitial.topBarAnimation
         behaviorInitial =
             BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeHomeInitial.slidingLayoutInital!!)
-        topBehaviour = TopSheetBehavior.from<ConstraintLayout?>(topBarAnimation!!)
+        topBehaviour = TopSheetBehavior.from<View>(topBarAnimation!!)
 
         binding!!.includeHomeInitial.shimmerViewHome.setShimmer(
             AlphaHighlightBuilder().setDuration(
@@ -2936,7 +2936,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 if (body.data.last_message != null) lastMessage = body.data.last_message
                 if (body.data.un_read_message_count != null) unReadMessageCount = body.data.un_read_message_count
 
-                Preferences.save(mContext, Preferences.LAST_MESSAGE, lastMessage)
+                Preferences.save(mContext, Preferences.LAST_MESSAGE, lastMessage ?: "")
 
                 val sideMenus = body.data.sideMenus
                 if (sideMenus != null) {
@@ -3154,7 +3154,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }, 3000)
         } else if (resultCode != 0 && requestCode == 1011) {
             paymentPrereference = data!!.getStringExtra("paymentPreference")
-            Preferences.save(mContext, Preferences.KEY_PAYMENT_PREFERENCE, paymentPrereference)
+            Preferences.save(mContext, Preferences.KEY_PAYMENT_PREFERENCE, paymentPrereference ?: "")
             updatePaymentState()
             if (paymentPrereference == "1") {
                 binding!!.includeFindDriver.textViewPaymentModeValueConfirm.text = getString(R.string.cash_payment)
@@ -3191,9 +3191,6 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     override fun onProviderEnabled() {
-    }
-
-    override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {
     }
 
     override fun onGpsStatusChanged(event: Int) {

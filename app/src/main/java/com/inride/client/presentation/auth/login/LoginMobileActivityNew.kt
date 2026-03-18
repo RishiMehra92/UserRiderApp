@@ -501,16 +501,20 @@ class LoginMobileActivityNew : ComponentActivity() {
         if (fineGranted && coarseGranted) {
             when {
                 locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> {
-                    SingleShotLocationProvider.requestSingleUpdate(this) { location ->
-                        Log.d(TAG, "Location: $location")
-                        handleLocation(location)
-                    }
+                    SingleShotLocationProvider.requestSingleUpdate(this, object : SingleShotLocationProvider.LocationCallback {
+                        override fun onNewLocationAvailable(location: SingleShotLocationProvider.GPSCoordinates?) {
+                            Log.d(TAG, "Location: $location")
+                            handleLocation(location)
+                        }
+                    })
                 }
                 locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> {
-                    SingleShotLocationProvider.requestSingleUpdate(this) { location ->
-                        Log.d(TAG, "Location: $location")
-                        handleLocation(location)
-                    }
+                    SingleShotLocationProvider.requestSingleUpdate(this, object : SingleShotLocationProvider.LocationCallback {
+                        override fun onNewLocationAvailable(location: SingleShotLocationProvider.GPSCoordinates?) {
+                            Log.d(TAG, "Location: $location")
+                            handleLocation(location)
+                        }
+                    })
                 }
                 else -> {
                     Toast.makeText(this, "Please enable GPS for better result", Toast.LENGTH_SHORT).show()

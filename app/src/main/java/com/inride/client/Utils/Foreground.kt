@@ -1,199 +1,141 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import android.app.Activity;
-import android.app.Application;
-import android.content.Context;
-import android.os.Bundle;
-import android.os.Handler;
-import android.util.Log;
-
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
+import android.app.Activity
+import android.app.Application
+import android.content.Context
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Usage:
- * <p/>
+ *
  * A. Create Application class
  * B. Insert Foreground.init(this); to onCreate() of Application class
  * C. call Foreground.get().isForeground() where you want.
- * <p/>
- * 1. Get the Foreground Singleton, passing a Context or Application object unless you
- * are sure that the Singleton has definitely already been initialised elsewhere.
- * <p/>
- * 2.a) Perform a direct, synchronous check: Foreground.isForeground() / .isBackground()
- * <p/>
- * or
- * <p/>
- * 2.b) Register to be notified (useful in Service or other non-UI components):
- * <p/>
- * Foreground.Listener myListener = new Foreground.Listener(){
- * public void onBecameForeground(){
- * // ... whatever you want to do
- * }
- * public void onBecameBackground(){
- * // ... whatever you want to do
- * }
- * }
- * <p/>
- * public void onCreate(){
- * super.onCreate();
- * Foreground.get(this).addListener(listener);
- * }
- * <p/>
- * public void onDestroy(){
- * super.onCreate();
- * Foreground.get(this).removeListener(listener);
- * }
  */
-public class Foreground implements Application.ActivityLifecycleCallbacks {
+class Foreground private constructor() : Application.ActivityLifecycleCallbacks {
 
-    public static final long CHECK_DELAY = 500;
-    public static final String TAG = Foreground.class.getName();
-
-    public interface Listener {
-
-        public void onBecameForeground();
-
-        public void onBecameBackground();
-
+    interface Listener {
+        fun onBecameForeground()
+        fun onBecameBackground()
     }
 
-    private static Foreground instance;
+    private var foreground = false
+    private var paused = true
+    private val handler = Handler(Looper.getMainLooper())
+    private val listeners = CopyOnWriteArrayList<Listener>()
+    private var check: Runnable? = null
 
-    private boolean foreground = false, paused = true;
-    private Handler handler = new Handler();
-    private List<Listener> listeners = new CopyOnWriteArrayList<Listener>();
-    private Runnable check;
+    val isForeground: Boolean
+        get() = foreground
 
-    /**
-     * Its not strictly necessary to use this method - _usually_ invoking
-     * get with a Context gives us a path to retrieve the Application and
-     * initialise, but sometimes (e.g. in test harness) the ApplicationContext
-     * is != the Application, and the docs make no guarantees.
-     *
-     * @param application
-     * @return an initialised Foreground instance
-     */
-    public static Foreground init(Application application) {
-        if (instance == null) {
-            instance = new Foreground();
-            application.registerActivityLifecycleCallbacks(instance);
+    val isBackground: Boolean
+        get() = !foreground
+
+    fun addListener(listener: Listener) {
+        listeners.add(listener)
+    }
+
+    fun removeListener(listener: Listener) {
+        listeners.remove(listener)
+    }
+
+    override fun onActivityResumed(activity: Activity) {
+        paused = false
+        val wasBackground = !foreground
+        foreground = true
+
+        check?.let {
+            handler.removeCallbacks(it)
         }
-        return instance;
-    }
-
-    public static Foreground get(Application application) {
-        if (instance == null) {
-            init(application);
-        }
-        return instance;
-    }
-
-    public static Foreground get(Context ctx) {
-        if (instance == null) {
-            Context appCtx = ctx.getApplicationContext();
-            if (appCtx instanceof Application) {
-                return init((Application) appCtx);
-            }
-            throw new IllegalStateException(
-                    "Foreground is not initialised and " +
-                            "cannot obtain the Application object");
-        }
-        return instance;
-    }
-
-    public static Foreground get() {
-        if (instance == null) {
-            throw new IllegalStateException(
-                    "Foreground is not initialised - invoke " +
-                            "at least once with parameterised init/get");
-        }
-        return instance;
-    }
-
-    public boolean isForeground() {
-        return foreground;
-    }
-
-    public boolean isBackground() {
-        return !foreground;
-    }
-
-    public void addListener(Listener listener) {
-        listeners.add(listener);
-    }
-
-    public void removeListener(Listener listener) {
-        listeners.remove(listener);
-    }
-
-    @Override
-    public void onActivityResumed(Activity activity) {
-        paused = false;
-        boolean wasBackground = !foreground;
-        foreground = true;
-
-        if (check != null)
-            handler.removeCallbacks(check);
 
         if (wasBackground) {
-            Log.i(TAG, "went foreground");
-            for (Listener l : listeners) {
+            Log.i(TAG, "went foreground")
+            for (l in listeners) {
                 try {
-                    l.onBecameForeground();
-                } catch (Exception exc) {
-                    Log.e(TAG, "Listener threw exception!", exc);
+                    l.onBecameForeground()
+                } catch (exc: Exception) {
+                    Log.e(TAG, "Listener threw exception!", exc)
                 }
             }
         } else {
-            Log.i(TAG, "still foreground");
+            Log.i(TAG, "still foreground")
         }
     }
 
-    @Override
-    public void onActivityPaused(Activity activity) {
-        paused = true;
+    override fun onActivityPaused(activity: Activity) {
+        paused = true
 
-        if (check != null)
-            handler.removeCallbacks(check);
+        check?.let {
+            handler.removeCallbacks(it)
+        }
 
-        handler.postDelayed(check = new Runnable() {
-            @Override
-            public void run() {
-                if (foreground && paused) {
-                    foreground = false;
-                    Log.i(TAG, "went background");
-                    for (Listener l : listeners) {
-                        try {
-                            l.onBecameBackground();
-                        } catch (Exception exc) {
-                            Log.e(TAG, "Listener threw exception!", exc);
-                        }
+        val runnable = Runnable {
+            if (foreground && paused) {
+                foreground = false
+                Log.i(TAG, "went background")
+                for (l in listeners) {
+                    try {
+                        l.onBecameBackground()
+                    } catch (exc: Exception) {
+                        Log.e(TAG, "Listener threw exception!", exc)
                     }
-                } else {
-                    Log.i(TAG, "still foreground");
+                }
+            } else {
+                Log.i(TAG, "still foreground")
+            }
+        }
+        check = runnable
+        handler.`postDelayed`(runnable, CHECK_DELAY)
+    }
+
+    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+    override fun onActivityStarted(activity: Activity) {}
+    override fun onActivityStopped(activity: Activity) {}
+    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+    override fun onActivityDestroyed(activity: Activity) {}
+
+    companion object {
+        const val CHECK_DELAY: Long = 500
+        private val TAG = Foreground::class.java.name
+        
+        @Volatile
+        private var instance: Foreground? = null
+
+        @JvmStatic
+        fun init(application: Application): Foreground {
+            return instance ?: synchronized(this) {
+                instance ?: Foreground().also {
+                    instance = it
+                    application.registerActivityLifecycleCallbacks(it)
                 }
             }
-        }, CHECK_DELAY);
-    }
+        }
 
-    @Override
-    public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-    }
+        @JvmStatic
+        fun get(application: Application): Foreground {
+            return instance ?: init(application)
+        }
 
-    @Override
-    public void onActivityStarted(Activity activity) {
-    }
+        @JvmStatic
+        fun get(ctx: Context): Foreground {
+            val currentInstance = instance
+            if (currentInstance == null) {
+                val appCtx = ctx.applicationContext
+                if (appCtx is Application) {
+                    return init(appCtx)
+                }
+                throw IllegalStateException("Foreground is not initialised and cannot obtain the Application object")
+            }
+            return currentInstance
+        }
 
-    @Override
-    public void onActivityStopped(Activity activity) {
-    }
-
-    @Override
-    public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
-    }
-
-    @Override
-    public void onActivityDestroyed(Activity activity) {
+        @JvmStatic
+        fun get(): Foreground {
+            return instance ?: throw IllegalStateException("Foreground is not initialised - invoke at least once with parameterised init/get")
+        }
     }
 }

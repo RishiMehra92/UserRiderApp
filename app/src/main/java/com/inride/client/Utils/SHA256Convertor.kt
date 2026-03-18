@@ -1,22 +1,21 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import java.security.MessageDigest
+import java.security.NoSuchAlgorithmException
 
-public class SHA256Convertor {
+object SHA256Convertor {
+    @Throws(NoSuchAlgorithmException::class)
+    fun getSHA256String(token: String): String {
+        val md = MessageDigest.getInstance("SHA-256")
+        md.update(token.toByteArray())
 
-	public static String getSHA256String(String token) throws NoSuchAlgorithmException {
-		MessageDigest md = MessageDigest.getInstance("SHA-256");
-		md.update(token.getBytes());
+        val byteData = md.digest()
 
-		byte byteData[] = md.digest();
+        val sb = StringBuilder()
+        for (b in byteData) {
+            sb.append(((b.toInt() and 0xff) + 0x100).toString(16).substring(1))
+        }
 
-		StringBuffer sb = new StringBuffer();
-		for (int i = 0; i < byteData.length; i++) {
-		 sb.append(Integer.toString((byteData[i] & 0xff) + 0x100, 16).substring(1));
-		}
-
-		return sb.toString();
-	}
-	
+        return sb.toString()
+    }
 }

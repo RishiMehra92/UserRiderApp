@@ -135,7 +135,7 @@ public class SocketRequestManager {
 
     public Socket connectSocket(Context mContext) {
 
-        Log.w("SocketManager", "connectSocket");
+        Log.w("SocketManager", "connectSocket  ${SocketConstant.SERVER_URL_REQUEST}");
         if (mSocket != null && mSocket.connected())  return mSocket;
         try {
             Log.w("SocketManager", "NOOconnectSocket");

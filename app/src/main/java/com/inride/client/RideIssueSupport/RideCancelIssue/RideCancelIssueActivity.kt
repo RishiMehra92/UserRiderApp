@@ -1,102 +1,103 @@
-package com.inride.client.RideIssueSupport.RideCancelIssue;
+package com.inride.client.RideIssueSupport.RideCancelIssue
 
-import androidx.recyclerview.widget.DefaultItemAnimator;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.ConnectivityManager
+import android.os.Bundle
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.inride.client.R
+import com.inride.client.RideHistory.RideSummaryModel._4
+import com.inride.client.activity.BaseActivity
+import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew
+import com.inride.client.receiver.MyReceiver
 
-import android.content.BroadcastReceiver;
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.net.ConnectivityManager;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.TextView;
+class RideCancelIssueActivity : BaseActivity() {
+    private lateinit var textViewTitle: TextView
+    private lateinit var tvToolbarTitle: TextView
+    private lateinit var recyclerViewSupportFaq: RecyclerView
+    private lateinit var imageViewBack: ImageView
+    private var supportRideCancelFaqItemsAdapter: SupportRideCancelSubAdapter? = null
+    private var mReciever: BroadcastReceiver? = null
 
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-
-import java.util.ArrayList;
-
-import com.inride.client.R;
-import com.inride.client.RideHistory.RideSummaryModel._4;
- import com.inride.client.activity.BaseActivity;
-import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew;
-import com.inride.client.receiver.MyReceiver;
-
-public class RideCancelIssueActivity extends BaseActivity {
-    TextView textViewTitle,tvToolbarTitle;
-    RecyclerView recyclerViewSupportFaq;
-    ImageView imageViewBack;
-    private SupportRideCancelSubAdapter supportRideCancelFaqItemsAdapter;
-    private BroadcastReceiver mReciever = null;
-    public void broadcastIntent() {
-        registerReceiver(mReciever, new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION));
+    private fun broadcastIntent() {
+        @Suppress("DEPRECATION")
+        registerReceiver(mReciever, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
     }
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_ride_cancel_issue);
-        mReciever = new MyReceiver(this);
-        broadcastIntent();
-        imageViewBack = findViewById(R.id.imageViewBack);
-        textViewTitle = findViewById(R.id.textViewTitle);
-        tvToolbarTitle = findViewById(R.id.tvToolbarTitle);
-        recyclerViewSupportFaq = findViewById(R.id.recyclerViewSupportFaq);
-        tvToolbarTitle.setText(getResources().getString(R.string.support_main_title));
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_ride_cancel_issue)
+        
+        mReciever = MyReceiver(this)
+        broadcastIntent()
 
+        imageViewBack = findViewById(R.id.imageViewBack)
+        textViewTitle = findViewById(R.id.textViewTitle)
+        tvToolbarTitle = findViewById(R.id.tvToolbarTitle)
+        recyclerViewSupportFaq = findViewById(R.id.recyclerViewSupportFaq)
 
-        imageViewBack.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                finish();
-            }
-        });
+        tvToolbarTitle.text = resources.getString(R.string.support_main_title)
 
-        Intent in = getIntent();
-        String IssueHeading = in.getStringExtra("Issue");
-        String phone = in.getStringExtra("phone");
-        String engagementID = in.getStringExtra("engagementID");
-        String rideCancel = in.getStringExtra("rideCancel");
-        String supportID = in.getStringExtra("supportID");
-        String date = in.getStringExtra("date");
-        String successResponse = in.getStringExtra("successResponse");
+        imageViewBack.setOnClickListener {
+            finish()
+        }
 
+        val intent = intent
+        val issueHeading = intent.getStringExtra("Issue")
+        val engagementID = intent.getStringExtra("engagementID")
+        val date = intent.getStringExtra("date")
+        val successResponse = intent.getStringExtra("successResponse")
 
+        val gson = Gson()
+        val listFromGson: ArrayList<_4> = gson.fromJson(
+            successResponse,
+            object : TypeToken<ArrayList<_4>>() {}.type
+        ) ?: ArrayList()
 
+        textViewTitle.text = issueHeading
+        recyclerViewSupportFaq.layoutManager = LinearLayoutManager(this)
+        recyclerViewSupportFaq.itemAnimator = DefaultItemAnimator()
+        recyclerViewSupportFaq.setHasFixedSize(false)
 
-
-        Gson gson = new Gson();
-        ArrayList<_4> listFromGson = gson.fromJson(successResponse,
-                new TypeToken<ArrayList<_4>>() {}.getType());
-
-        textViewTitle.setText(IssueHeading);
-        recyclerViewSupportFaq.setLayoutManager(new LinearLayoutManager(this));
-        recyclerViewSupportFaq.setItemAnimator(new DefaultItemAnimator());
-        recyclerViewSupportFaq.setHasFixedSize(false);
-
-         supportRideCancelFaqItemsAdapter = new SupportRideCancelSubAdapter(listFromGson,
-                RideCancelIssueActivity.this, R.layout.list_item_support_faq,
-                new SupportRideCancelSubAdapter.Callback() {
-                    @Override
-                    public void onClick(int position, _4 item) {
-                        View container = null;
-
-                        Intent in = new Intent(RideCancelIssueActivity.this, RideSuccessIssueSupportActivityNew.class);
-                        in.putExtra("Issue",item.getItems().get(0).getText());
-                        in.putExtra("description",item.getItems().get(0).getItems().get(0).getText());
-                        in.putExtra("engagementID",engagementID);
-                        in.putExtra("date",date);
-                        in.putExtra("supportID", String.valueOf(item.getItems().get(0).getItems().get(0).getSupportId()));
-
-                        startActivity(in);
-
+        supportRideCancelFaqItemsAdapter = SupportRideCancelSubAdapter(
+            listFromGson,
+            this,
+            R.layout.list_item_support_faq,
+            object : SupportRideCancelSubAdapter.Callback {
+                override fun onClick(position: Int, item: _4) {
+                    val nextIntent = Intent(
+                        this@RideCancelIssueActivity,
+                        RideSuccessIssueSupportActivityNew::class.java
+                    ).apply {
+                        putExtra("Issue", item.items?.get(0)?.text)
+                        putExtra("description", item.items?.get(0)?.items?.get(0)?.text)
+                        putExtra("engagementID", engagementID)
+                        putExtra("date", date)
+                        putExtra("supportID", item.items?.get(0)?.items?.get(0)?.supportId.toString())
                     }
-                });
+                    startActivity(nextIntent)
+                }
+            }
+        )
 
-        recyclerViewSupportFaq.setAdapter(supportRideCancelFaqItemsAdapter);
+        recyclerViewSupportFaq.adapter = supportRideCancelFaqItemsAdapter
     }
 
-
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            if (mReciever != null) {
+                unregisterReceiver(mReciever)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 }

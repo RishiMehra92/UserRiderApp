@@ -171,13 +171,13 @@ class AddedPlaceAdapter(context: Context, searchResults: MutableList<List>) :
                 val apiInterface =
                     ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
                 val local = LocaleHelper.getLanguage(MyApplication.getInstance())
-                val currentLatitude = Preferences.get(context, Preferences.KEY_LATITUDE)
-                val currentLongitude = Preferences.get(context, Preferences.KEY_LONGITUDE)
+                val currentLatitude = Preferences.get(context!!, Preferences.KEY_LATITUDE)
+                val currentLongitude = Preferences.get(context!!, Preferences.KEY_LONGITUDE)
 
                 val requestDeleteAddress = RequestDeleteAddress()
                 requestDeleteAddress.setAccess_token(
                     Preferences.get(
-                        context,
+                        context!!,
                         Preferences.ACCESS_TOKEN
                     )
                 )

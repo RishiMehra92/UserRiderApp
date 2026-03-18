@@ -1,139 +1,71 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.content.Context;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.R
+import com.inride.client.mydialog.BottomSheetIssueDetailDialog
+import com.inride.client.responseModel.reasonModel.Iteam
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+class MoreReasonDetailAdapter(
+    private val context: Context,
+    private val feedbackReasons: ArrayList<Iteam>,
+    private val btnDone: TextView,
+    private val btn_nonSelect: TextView
+) : RecyclerView.Adapter<MoreReasonDetailAdapter.ViewHolder>() {
 
-import java.util.ArrayList;
-
-import com.inride.client.R;
-import com.inride.client.mydialog.BottomSheetIssueDetailDialog;
-import com.inride.client.responseModel.reasonModel.Iteam;
-
-
-public class MoreReasonDetailAdapter extends  RecyclerView.Adapter<MoreReasonDetailAdapter.ViewHolder> {
-
-    private Context context;
-    private ArrayList<Iteam> feedbackReasons;
-    TextView btnDone ;
-    TextView btn_nonSelect ;
-    boolean isCdheck = false;
-
-    public MoreReasonDetailAdapter(Context context, ArrayList<Iteam> feedbackReasons,TextView btnDone,TextView btn_nonSelect) {
-        this.context = context;
-        this.feedbackReasons = feedbackReasons;
-        this.btnDone = btnDone;
-        this.btn_nonSelect = btn_nonSelect;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val convertView = LayoutInflater.from(parent.context).inflate(R.layout.list_item_feedback_reason, parent, false)
+        return ViewHolder(convertView)
     }
 
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val feedbackReason = feedbackReasons[position]
+        holder.textViewFeedbackReason.text = feedbackReason.reasonText
 
-
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View convertView = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item_feedback_reason, parent, false);
-        return new ViewHolder(convertView);
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        final Iteam feedbackReason =  feedbackReasons.get(position);
-        holder.textViewFeedbackReason.setText(feedbackReason.getReasonText());
-
-        if (feedbackReason.isChecked()) {
-            holder.textViewFeedbackReason.setBackgroundResource(R.drawable.button_capsule);
-            holder.textViewFeedbackReason.setTextColor(context.getResources().getColor(R.color.white));
+        if (feedbackReason.isChecked) {
+            holder.textViewFeedbackReason.setBackgroundResource(R.drawable.button_capsule)
+            holder.textViewFeedbackReason.setTextColor(context.getResources().getColor(R.color.white))
         } else {
-            holder.textViewFeedbackReason.setBackgroundResource(R.drawable.capsule_white_stroke);
-            holder.textViewFeedbackReason.setTextColor(context.getResources().getColor(R.color.text_color));
+            holder.textViewFeedbackReason.setBackgroundResource(R.drawable.capsule_white_stroke)
+            holder.textViewFeedbackReason.setTextColor(context.getResources().getColor(R.color.text_color))
         }
 
-
-        holder.textViewFeedbackReason.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ArrayList<Iteam> currentList = feedbackReasons;
-                try {
-                    if (currentList.get(position).isChecked()) {
-                        currentList.get(position).setChecked(false);
-                    } else {
-                        currentList.get(position).setChecked(true);
-                    }
-                    notifyDataSetChanged();
-                    BottomSheetIssueDetailDialog addToQueueDialog = new BottomSheetIssueDetailDialog();
-                    addToQueueDialog.showButton(btnDone,btn_nonSelect, feedbackReasons);
-                    //feedbackReasonsListEventHandler.onLastItemSelected(isLastSelected(), currentList.get(position).getReasonText());
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        });
-    }
-
-
-    public class ViewHolder extends RecyclerView.ViewHolder {
-        public LinearLayout relative;
-        public TextView textViewFeedbackReason;
-
-        public ViewHolder(View convertView) {
-            super(convertView);
-            textViewFeedbackReason = convertView.findViewById(R.id.textViewFeedbackReason);
-            textViewFeedbackReason =  convertView.findViewById(R.id.textViewFeedbackReason);
-
-        }
-    }
-
-
-
-    @Override
-    public long getItemId(int position) {
-        return position;
-    }
-
-    @Override
-    public int getItemCount() {
-        return feedbackReasons.size();
-
-    }
-
-
-
-    public String getSelectedReasons() {
-        ArrayList<Iteam> currentList = feedbackReasons;
-        String reasons = "";
-        if (currentList != null && currentList.size() > 0) {
-            for (int i = 0; i < currentList.size(); i++) {
-                if (currentList.get(i).isChecked()) {
-                    reasons = reasons + currentList.get(i).getReasonText() + ",";
-                }
-            }
-            if (!reasons.equalsIgnoreCase("")) {
-                reasons = reasons.substring(0, reasons.length() - 1);
+        holder.textViewFeedbackReason.setOnClickListener {
+            try {
+                feedbackReason.isChecked = !feedbackReason.isChecked
+                notifyDataSetChanged()
+                BottomSheetIssueDetailDialog().showButton(btnDone, btn_nonSelect, feedbackReasons)
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
-        return reasons;
     }
 
-    public boolean isLastSelected() {
-        ArrayList<Iteam> currentList = feedbackReasons;
-        if (currentList != null && currentList.size() > 0) {
-            return currentList.get(currentList.size() - 1).isChecked();
-        } else {
-            return false;
-        }
+    fun getSelectedReasons(): String {
+        return feedbackReasons
+            .filter { it.isChecked }
+            .joinToString(",") { it.reasonText }
     }
 
-
-    public interface FeedbackReasonsListEventHandler {
-        void onLastItemSelected(boolean selected, String name);
+    fun isLastSelected(): Boolean {
+        return feedbackReasons.lastOrNull()?.isChecked ?: false
     }
 
+    override fun getItemId(position: Int): Long = position.toLong()
 
+    override fun getItemCount(): Int = feedbackReasons.size
+
+    inner class ViewHolder(convertView: View) : RecyclerView.ViewHolder(convertView) {
+        val relative: LinearLayout = convertView.findViewById(R.id.textViewFeedbackReason)
+        val textViewFeedbackReason: TextView = convertView.findViewById(R.id.textViewFeedbackReason)
+    }
+
+    interface FeedbackReasonsListEventHandler {
+        fun onLastItemSelected(selected: Boolean, name: String)
+    }
 }
-

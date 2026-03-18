@@ -1,163 +1,120 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.annotation.SuppressLint;
-import android.content.Context;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.ProgressBar;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ProgressBar
+import android.widget.RelativeLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.Models.startbid.RideRequestDriverList
+import com.inride.client.R
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.startbid.StartBidActivityNew
+import com.squareup.picasso.Picasso
+import de.hdodenhof.circleimageview.CircleImageView
 
-import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
-import androidx.recyclerview.widget.RecyclerView;
+class DriverListAdapter(
+    private val context: Context,
+    private var rideRequestDriverLists: ArrayList<RideRequestDriverList>
+) : RecyclerView.Adapter<DriverListAdapter.HomePlaceHolder>() {
 
-import com.inride.client.Models.startbid.RideRequestDriverList;
-import com.inride.client.R;
- import com.inride.client.common.Preferences;
-import com.inride.client.presentation.startbid.StartBidActivityNew;
-import com.squareup.picasso.Picasso;
-
-import java.util.ArrayList;
-
-import de.hdodenhof.circleimageview.CircleImageView;
-
-
-public class DriverListAdapter extends RecyclerView.Adapter<DriverListAdapter.HomePlaceHolder>{
-
-    private Context context;
-    private ArrayList<RideRequestDriverList> rideRequestDriverLists;
-
-    public void addAll(ArrayList<RideRequestDriverList> rideRequestDriverListsUpdate){
-        this.rideRequestDriverLists = rideRequestDriverListsUpdate;
-        notifyDataSetChanged();
+    fun addAll(rideRequestDriverListsUpdate: ArrayList<RideRequestDriverList>) {
+        rideRequestDriverLists = rideRequestDriverListsUpdate
+        notifyDataSetChanged()
     }
 
-    public DriverListAdapter(Context context,ArrayList<RideRequestDriverList> rideRequestDriverLists)  throws IllegalStateException{
-        this.context = context;
-        this.rideRequestDriverLists = rideRequestDriverLists;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomePlaceHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.list_driver_request, parent, false)
+        return HomePlaceHolder(view)
     }
 
-    public static class HomePlaceHolder extends RecyclerView.ViewHolder {
+    @SuppressLint("RecyclerView")
+    override fun onBindViewHolder(holder: HomePlaceHolder, position: Int) {
+        val driver = rideRequestDriverLists[position]
 
-        TextView tvBrandName, tvDriverName,tvRating,tvPriceName,tvTime,tvDistance,txt_profiver;
-        CircleImageView imageViewTab;
-        TextView btnDeclined,btnAccept,btnLoading;
-         ProgressBar btnAcceptProgress;
-         FrameLayout frameAccept;
+        holder.tvBrandName.text = "${driver.brand}-${driver.model}"
+        holder.tvDriverName.text = "${driver.driverName} (${driver.total_ride_taken} ${context.getString(R.string.rides)})"
+        holder.tvRating.text = "${driver.rating}"
+        holder.tvPriceName.text = "${driver.driverFare} ${Preferences.get(context, Preferences.CURRENCY)}"
+        holder.tvTime.text = driver.pickupTime
+        holder.tvDistance.text = driver.pickupDistance
+        holder.btnAcceptProgress.max = driver.driverActualTimer
+        holder.btnAcceptProgress.progress = driver.driverTimer
 
-
-        RelativeLayout rr_provider;
-        public HomePlaceHolder(View v) {
-            super(v);
-            tvBrandName = v.findViewById(R.id.tvBrandName);
-            tvDriverName = v.findViewById(R.id.tvDriverName);
-            imageViewTab = v.findViewById(R.id.imageViewTab);
-            tvRating = v.findViewById(R.id.tvRating);
-            tvPriceName = v.findViewById(R.id.tvPriceName);
-            tvTime = v.findViewById(R.id.tvTime);
-            tvDistance = v.findViewById(R.id.tvDistance);
-            btnDeclined = v.findViewById(R.id.btnDeclined);
-            btnAccept = v.findViewById(R.id.btnAccept);
-             btnLoading = v.findViewById(R.id.btnLoading);
-            rr_provider = v.findViewById(R.id.rr_provider);
-            txt_profiver = v.findViewById(R.id.txt_profiver);
-            btnAcceptProgress = v.findViewById(R.id.btnAcceptProgress);
-            frameAccept = v.findViewById(R.id.frameAccept);
-        }
-    }
-
-
-    @Override
-    public HomePlaceHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_driver_request, parent, false);
-        HomePlaceHolder vh = new HomePlaceHolder(v);
-        return vh;
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, @SuppressLint("RecyclerView") int position) {
-
-        holder.tvBrandName.setText(rideRequestDriverLists.get(position).getModel());
-        holder.tvDriverName.setText(rideRequestDriverLists.get(position).getDriverName()+" ("+rideRequestDriverLists.get(position).getTotal_ride_taken()+" "+context.getString(R.string.rides)+")");
-        holder.tvRating.setText(rideRequestDriverLists.get(position).getRating()+"");
-        holder.tvPriceName.setText(rideRequestDriverLists.get(position).getDriverFare()+" "+Preferences.get(context, Preferences.CURRENCY));
-        holder.tvTime.setText(rideRequestDriverLists.get(position).getPickupTime());
-        holder.tvDistance.setText(rideRequestDriverLists.get(position).getPickupDistance());
-        holder.btnAcceptProgress.setMax(rideRequestDriverLists.get(position).getDriverTimer());
-
-        if (rideRequestDriverLists.get(position).isSamePrice()){
-            holder.tvPriceName.setTextColor(ContextCompat.getColor(context, R.color.green));
+        if (driver.isSamePrice) {
+            holder.tvPriceName.setTextColor(ContextCompat.getColor(context, R.color.green))
         }
 
-        if(rideRequestDriverLists.get(position).getDriverImage() != null && !rideRequestDriverLists.get(position).getDriverImage().equals("")){
+        if (!driver.driverImage.isNullOrEmpty()) {
             Picasso.get()
-                    .load(rideRequestDriverLists.get(position).getDriverImage())
-                    .error(R.drawable.ic_driver)
-                    .placeholder(R.drawable.ic_driver)
-                    .into(holder.imageViewTab);
-        }else{
+                .load(driver.driverImage)
+                .error(R.drawable.ic_driver)
+                .placeholder(R.drawable.ic_driver)
+                .into(holder.imageViewTab)
+        } else {
             Picasso.get()
-                    .load(R.drawable.ic_driver)
-                    .error(R.drawable.ic_driver)
-                    .placeholder(R.drawable.ic_driver)
-                    .into(holder.imageViewTab);
+                .load(R.drawable.ic_driver)
+                .error(R.drawable.ic_driver)
+                .placeholder(R.drawable.ic_driver)
+                .into(holder.imageViewTab)
         }
 
-        if(rideRequestDriverLists.get(position).isAcceptclick()){
-            holder.frameAccept.setVisibility(View.GONE);
-            holder.btnLoading.setVisibility(View.VISIBLE);
-        }else{
-            holder.btnLoading.setVisibility(View.GONE);
-            holder.frameAccept.setVisibility(View.VISIBLE);
+        if (driver.isAcceptclick) {
+            holder.frameAccept.visibility = View.GONE
+            holder.btnLoading.visibility = View.VISIBLE
+        } else {
+            holder.btnLoading.visibility = View.GONE
+            holder.frameAccept.visibility = View.VISIBLE
         }
 
-        holder.tvBrandName.setText(rideRequestDriverLists.get(position).getBrand()+"-"+rideRequestDriverLists.get(position).getModel());
-
-        holder.btnAcceptProgress.setMax(rideRequestDriverLists.get(position).getDriverActualTimer());
-        holder.btnAcceptProgress.setProgress(rideRequestDriverLists.get(position).getDriverTimer());
-
-
-        if (rideRequestDriverLists.get(position).getProvider_name().equals("")){
-            holder.rr_provider.setVisibility(View.GONE);
-        }else{
-            holder.rr_provider.setVisibility(View.VISIBLE);
-            holder.txt_profiver.setText(context.getString(R.string.provided_by)+" "+rideRequestDriverLists.get(position).getProvider_name());
-
+        if (driver.provider_name.isEmpty()) {
+            holder.rrProvider.visibility = View.GONE
+        } else {
+            holder.rrProvider.visibility = View.VISIBLE
+            holder.txtProvider.text = "${context.getString(R.string.provided_by)} ${driver.provider_name}"
         }
 
-        holder.btnDeclined.setOnClickListener(view -> {
-            try{
-                rideRequestDriverLists.get(position).setDriverTimer(0);
-                ((StartBidActivityNew)context).callDeclinedApi(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
-            }catch (Exception e){
-                Toast.makeText(context, context.getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show();
-                e.printStackTrace();
+        holder.btnDeclined.setOnClickListener {
+            try {
+                driver.driverTimer = 0
+                (context as StartBidActivityNew).callDeclinedApi(driver.driverID, driver.driverFare)
+            } catch (e: Exception) {
+                Toast.makeText(context, context.getString(R.string.something_went_wrong), Toast.LENGTH_SHORT).show()
+                e.printStackTrace()
             }
-        });
-
-        holder.btnAccept.setOnClickListener(view -> {
-            ((StartBidActivityNew)context).callAcceptRide(rideRequestDriverLists.get(position).getDriverID(),rideRequestDriverLists.get(position).getDriverFare());
-            rideRequestDriverLists.get(position).setAcceptclick(true);
-            notifyDataSetChanged();
-        });
-    }
-
-    @Override
-    public int getItemCount() {
-        if(rideRequestDriverLists!= null){
-            return rideRequestDriverLists.size();
         }
-        return 0;
 
+        holder.btnAccept.setOnClickListener {
+            (context as StartBidActivityNew).callAcceptRide(driver.driverID, driver.driverFare)
+            driver.setAcceptclick(true)
+            notifyDataSetChanged()
+        }
     }
 
-    public ArrayList<RideRequestDriverList> getUpdatedDriverList(){
-        return rideRequestDriverLists;
+    override fun getItemCount(): Int = rideRequestDriverLists.size
+
+    fun getUpdatedDriverList(): ArrayList<RideRequestDriverList> = rideRequestDriverLists
+
+    class HomePlaceHolder(v: View) : RecyclerView.ViewHolder(v) {
+        val tvBrandName: TextView = v.findViewById(R.id.tvBrandName)
+        val tvDriverName: TextView = v.findViewById(R.id.tvDriverName)
+        val imageViewTab: CircleImageView = v.findViewById(R.id.imageViewTab)
+        val tvRating: TextView = v.findViewById(R.id.tvRating)
+        val tvPriceName: TextView = v.findViewById(R.id.tvPriceName)
+        val tvTime: TextView = v.findViewById(R.id.tvTime)
+        val tvDistance: TextView = v.findViewById(R.id.tvDistance)
+        val btnDeclined: TextView = v.findViewById(R.id.btnDeclined)
+        val btnAccept: TextView = v.findViewById(R.id.btnAccept)
+        val btnLoading: TextView = v.findViewById(R.id.btnLoading)
+        val rrProvider: RelativeLayout = v.findViewById(R.id.rr_provider)
+        val txtProvider: TextView = v.findViewById(R.id.txt_profiver)
+        val btnAcceptProgress: ProgressBar = v.findViewById(R.id.btnAcceptProgress)
+        val frameAccept: FrameLayout = v.findViewById(R.id.frameAccept)
     }
-
-
 }

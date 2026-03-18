@@ -1,216 +1,144 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.annotation.SuppressLint;
-import android.content.Context;
-import android.content.Intent;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.Gson
+import com.inride.client.Promotion.Pmodel.Promotion
+import com.inride.client.R
+import com.inride.client.common.Preferences
+import com.inride.client.presentation.promotion.PromotionDescriptionActivityNew
+import java.text.ParseException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+class PromotionListAdapter(
+    private val userData: List<Promotion>,
+    private val context: Context
+) : RecyclerView.Adapter<PromotionListAdapter.ViewHolder>() {
 
-import java.lang.reflect.Type;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
+    private var daysLeft = false
 
-import com.google.gson.Gson;
-  import com.inride.client.Promotion.Pmodel.Promotion;
-  import com.inride.client.R;
-import com.inride.client.common.Preferences;
-import com.inride.client.presentation.promotion.PromotionDescriptionActivityNew;
-
-public class PromotionListAdapter extends RecyclerView.Adapter<PromotionListAdapter.ViewHolder>{
-    List<Promotion> userData;
-    Context context;
-
-    boolean daysLedt = false;
-    public PromotionListAdapter(List<Promotion> userData, Context activity) {
-        this.userData = userData;
-        this.context = activity;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.list_item_promotion, parent, false)
+        return ViewHolder(view)
     }
 
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        LayoutInflater layoutInflater = LayoutInflater.from(parent.getContext());
-        View view = layoutInflater.inflate(R.layout.list_item_promotion,parent,false);
-        ViewHolder viewHolder = new ViewHolder(view);
-        return viewHolder;
-    }
+    @SuppressLint("RecyclerView")
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val promotion = userData[position]
 
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, @SuppressLint("RecyclerView") int position) {
-        final Promotion promotion = userData.get(position);
-
-
-        String mx = context.getString(R.string.maximum_cashback);
-        if (promotion.getCashbackeyList().size()>0){
-            mx = promotion.getCashbackeyList().get(0).getKey();
+        val cashbackeyList = promotion.cashbackeyList
+        val maxText = if (cashbackeyList != null && cashbackeyList.isNotEmpty()) {
+            cashbackeyList[0].key ?: ""
+        } else {
+            context.getString(R.string.maximum_cashback)
         }
 
-        holder.tvTitle.setText(promotion.getTitle());
-        holder.tvMaxPromo.setText(mx+" "+promotion.getDiscountMaximum()+" "+Preferences.get(context,Preferences.CURRENCY));
-        daysLedt = false;
-        long time =  getCurretDateAndTimeForRide(promotion.getEndOn());
-        Log.e("daysLedt",daysLedt+"");
-        if (daysLedt){
-            if (time==1){
-                holder.txt_time_left.setText(""+time+" "+context.getString(R.string.day_left));
-            } else if (time>1) {
-                holder.txt_time_left.setText(""+time+" "+context.getString(R.string.day_left));
-            }
-        }else{
-            holder.txt_time_left.setText(""+time+" "+context.getString(R.string.hours_left));
-        }
+        holder.tvTitle.text = promotion.title ?: ""
+        holder.tvMaxPromo.text = "$maxText ${promotion.discountMaximum ?: 0} ${Preferences.get(context, Preferences.CURRENCY)}"
 
+        daysLeft = false
+        val time = getCurretDateAndTimeForRide(promotion.endOn ?: "")
+        Log.e("daysLeft", "$daysLeft")
+
+        holder.txtTimeLeft.text = when {
+            daysLeft -> "$time ${context.getString(R.string.day_left)}"
+            else -> "$time ${context.getString(R.string.hours_left)}"
+        }
 
         try {
-            if(promotion.getIsSelected() == 1){
-                holder.llApplied.setVisibility(View.VISIBLE);
-            }else{
-                holder.llApplied.setVisibility(View.GONE);
-            }
-        }catch (Exception e){
-
+            holder.llApplied.visibility = if (promotion.isSelected == 1) View.VISIBLE else View.GONE
+        } catch (e: Exception) {
+            // Silent catch
         }
 
+        holder.llMaster.setOnClickListener {
+            Intent(context, PromotionDescriptionActivityNew::class.java).apply {
+                putExtra("title", promotion.title)
+                putExtra("description", promotion.subDesc)
+                putExtra("promoImage", promotion.promoImage)
+                putExtra("discountMax", promotion.discountMaximum)
+                putExtra("expiryDate", promotion.endOn)
+                putExtra("usedPromo", promotion.userUsedPromo)
+                putExtra("perUserLimit", promotion.perUserLimit)
+                putExtra("rideArea", promotion.rideArea)
+                putExtra("bg_color", promotion.bgColor)
+                putExtra("font_color", promotion.fontColor ?: "#2F313E")
+                putExtra("terms_n_conds", promotion.termsNConds)
 
-
-
-
-        holder.llMaster.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-
-
-                Intent i = new Intent(context, PromotionDescriptionActivityNew.class);
-                i.putExtra("title",promotion.getTitle());
-                i.putExtra("description",promotion.getSubDesc());
-                i.putExtra("promoImage",promotion.getPromoImage());
-                i.putExtra("discountMax",promotion.getDiscountMaximum());
-                i.putExtra("expiryDate",promotion.getEndOn());
-                i.putExtra("usedPromo",promotion.getUserUsedPromo());
-                i.putExtra("perUserLimit",promotion.getPerUserLimit());
-                i.putExtra("rideArea",promotion.getRideArea());
-                i.putExtra("bg_color",promotion.getBgColor());
-                if (promotion.getFontColor() != null) {
-                    i.putExtra("font_color",promotion.getFontColor());
-                }else{
-                    i.putExtra("font_color","#2F313E");
-
-                }
-                i.putExtra("terms_n_conds",promotion.getTermsNConds());
-
-                if (promotion.getCashbackeyList().size()>0){
-                    String json = new Gson().toJson(promotion.getCashbackeyList());
-                    i.putExtra("cashBackList",json);
-                }else{
-                    i.putExtra("cashBackList","");
+                val list = promotion.cashbackeyList
+                if (list != null && list.isNotEmpty()) {
+                    val json = Gson().toJson(list)
+                    putExtra("cashBackList", json)
+                } else {
+                    putExtra("cashBackList", "")
                 }
 
-                context.startActivity(i);
-
+                context.startActivity(this)
             }
-        });
-
-
-        if(position == 0){
-            holder.llMaster.setBackground(context.getResources().getDrawable(R.drawable.background_blue));
-            holder.tvTitle.setTextColor(context.getColor(R.color.white));
-            holder.tvMaxPromo.setTextColor(context.getColor(R.color.white));
-            holder.txt_time_left.setTextColor(context.getColor(R.color.white));
-            holder.llNextPromotion.setVisibility(View.GONE);
-        }else{
-            holder.llNextPromotion.setVisibility(View.VISIBLE);
-            holder.llMaster.setBackground(context.getResources().getDrawable(R.drawable.background_grey));
-            holder.tvTitle.setTextColor(context.getColor(R.color.icon_tint));
-            holder.tvMaxPromo.setTextColor(context.getColor(R.color.icon_tint));
-            holder.txt_time_left.setTextColor(context.getColor(R.color.icon_tint));
         }
 
+        if (position == 0) {
+            holder.llMaster.background = context.resources.getDrawable(R.drawable.background_blue)
+            holder.tvTitle.setTextColor(context.getColor(R.color.white))
+            holder.tvMaxPromo.setTextColor(context.getColor(R.color.white))
+            holder.txtTimeLeft.setTextColor(context.getColor(R.color.white))
+            holder.llNextPromotion.visibility = View.GONE
+        } else {
+            holder.llNextPromotion.visibility = View.VISIBLE
+            holder.llMaster.background = context.resources.getDrawable(R.drawable.background_grey)
+            holder.tvTitle.setTextColor(context.getColor(R.color.icon_tint))
+            holder.tvMaxPromo.setTextColor(context.getColor(R.color.icon_tint))
+            holder.txtTimeLeft.setTextColor(context.getColor(R.color.icon_tint))
+        }
     }
 
-    public long getCurretDateAndTimeForRide(String scheduleDate){
-        SimpleDateFormat currentdate = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.000'Z'", Locale.getDefault());
-        String cdate = currentdate.format(new Date());
-        String start_date = cdate;
-        String end_date =   scheduleDate;
+    private fun getCurretDateAndTimeForRide(scheduleDate: String): Long {
+        val currentDateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.000'Z'", Locale.getDefault())
+        val currentDate = currentDateFormat.format(Date())
+        val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.000'Z'", Locale.getDefault())
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.000'Z'");
-        try {
-            Date d1 = sdf.parse(start_date);
-            Date d2 = sdf.parse(end_date);
-            long difference_In_Time
-                    = d2.getTime() - d1.getTime();
-            // Calculate time difference in
-            // seconds, minutes, hours, years,
-            // and days
+        return try {
+            val d1 = sdf.parse(currentDate)!!
+            val d2 = sdf.parse(scheduleDate)!!
+            val differenceInTime = d2.time - d1.time
 
-            long difference_In_Minutes = (difference_In_Time / (1000 * 60)) % 60;
+            val differenceInHours = (differenceInTime / (1000 * 60 * 60)) % 24
+            val differenceInDays = (differenceInTime / (1000 * 60 * 60 * 24)) % 365
 
-            long difference_In_Hours = (difference_In_Time / (1000 * 60 * 60)) % 24;
-
-            long difference_In_Years = (difference_In_Time / (1000l * 60 * 60 * 24 * 365));
-
-            long difference_In_Days = (difference_In_Time / (1000 * 60 * 60 * 24)) % 365;
-
-            // Print the date difference in
-            // years, in days, in hours, in
-            // minutes, and in seconds
-
-            if (difference_In_Days==0){
-                daysLedt = false;
-                return difference_In_Hours;
-            }else{
-                daysLedt = true;
-                return difference_In_Days;
+            when {
+                differenceInDays == 0L -> {
+                    daysLeft = false
+                    differenceInHours
+                }
+                else -> {
+                    daysLeft = true
+                    differenceInDays
+                }
             }
-
-           /* else if (difference_In_Days==0 && difference_In_Hours==0){
-                return difference_In_Minutes;
-            } else if (difference_In_Hours==0) {
-                return difference_In_Minutes;
-            }else{
-
-            }*/
-
-
-        }
-        catch (ParseException e) {
-            e.printStackTrace();
-        }
-        return 0;
-    }
-    @Override
-    public int getItemCount() {
-        return userData.size();
-    }
-
-    public class ViewHolder extends RecyclerView.ViewHolder{
-        TextView tvTitle,tvMaxPromo,txt_time_left;
-        LinearLayout llMaster,llApplied,llNextPromotion;
-
-
-        public ViewHolder(@NonNull View itemView) {
-            super(itemView);
-            llMaster = itemView.findViewById(R.id.llMaster);
-            tvTitle = itemView.findViewById(R.id.tvTitle);
-            tvMaxPromo = itemView.findViewById(R.id.tvMaxPromo);
-            txt_time_left = itemView.findViewById(R.id.txt_time_left);
-            llApplied = itemView.findViewById(R.id.llApplied);
-            llNextPromotion = itemView.findViewById(R.id.llNextPromotion);
+        } catch (e: ParseException) {
+            e.printStackTrace()
+            0
         }
     }
 
+    override fun getItemCount(): Int = userData.size
 
-
+    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val tvTitle: TextView = itemView.findViewById(R.id.tvTitle)
+        val tvMaxPromo: TextView = itemView.findViewById(R.id.tvMaxPromo)
+        val txtTimeLeft: TextView = itemView.findViewById(R.id.txt_time_left)
+        val llMaster: LinearLayout = itemView.findViewById(R.id.llMaster)
+        val llApplied: LinearLayout = itemView.findViewById(R.id.llApplied)
+        val llNextPromotion: LinearLayout = itemView.findViewById(R.id.llNextPromotion)
+    }
 }

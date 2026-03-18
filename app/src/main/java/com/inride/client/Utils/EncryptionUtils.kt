@@ -1,56 +1,54 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import javax.crypto.Cipher;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
-import java.util.Base64;
+import javax.crypto.Cipher
+import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.SecretKeySpec
 
-public class EncryptionUtils {
-
-    private static final String ALGORITHM = "AES";
-    private static final String TRANSFORMATION = "AES/CBC/PKCS5Padding";
-    private static final String ENCRYPTION_KEY = "your-32-byte-long-encryption-key"; // Replace with your key
+object EncryptionUtils {
+    private const val ALGORITHM = "AES"
+    private const val TRANSFORMATION = "AES/CBC/PKCS5Padding"
+    private const val ENCRYPTION_KEY = "your-32-byte-long-encryption-key" // Replace with your key
 
     // Decrypt method
-    public static String decrypt(String encryptedData) {
-        try {
+    fun decrypt(encryptedData: String): String? {
+        return try {
             // Split the IV and the encrypted data
-            String[] parts = encryptedData.split(":");
-            if (parts.length != 2) {
-                throw new IllegalArgumentException("Invalid encrypted data format.");
+            val parts = encryptedData.split(":")
+            if (parts.size != 2) {
+                throw IllegalArgumentException("Invalid encrypted data format.")
             }
 
             // Convert IV and encrypted data from hex to bytes
-            byte[] iv = hexToBytes(parts[0]);
-            byte[] encryptedBytes = hexToBytes(parts[1]);
+            val iv = hexToBytes(parts[0])
+            val encryptedBytes = hexToBytes(parts[1])
 
             // Create AES key and initialize Cipher for decryption
-            SecretKeySpec secretKeySpec = new SecretKeySpec(ENCRYPTION_KEY.getBytes("UTF-8"), ALGORITHM);
-            IvParameterSpec ivParameterSpec = new IvParameterSpec(iv);
-            Cipher cipher = Cipher.getInstance(TRANSFORMATION);
-            cipher.init(Cipher.DECRYPT_MODE, secretKeySpec, ivParameterSpec);
+            val secretKeySpec = SecretKeySpec(ENCRYPTION_KEY.toByteArray(Charsets.UTF_8), ALGORITHM)
+            val ivParameterSpec = IvParameterSpec(iv)
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.DECRYPT_MODE, secretKeySpec, ivParameterSpec)
 
             // Perform decryption
-            byte[] decryptedBytes = cipher.doFinal(encryptedBytes);
-            return new String(decryptedBytes, "UTF-8");
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null; // Return null or handle the error as needed
+            val decryptedBytes = cipher.doFinal(encryptedBytes)
+            String(decryptedBytes, Charsets.UTF_8)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null // Return null or handle the error as needed
         }
     }
 
     // Utility method to convert hex string to byte array
-    private static byte[] hexToBytes(String hex) {
-        int len = hex.length();
-        byte[] bytes = new byte[len / 2];
-        for (int i = 0; i < len; i += 2) {
-            bytes[i / 2] = (byte) ((Character.digit(hex.charAt(i), 16) << 4)
-                    + Character.digit(hex.charAt(i + 1), 16));
+    private fun hexToBytes(hex: String): ByteArray {
+        val len = hex.length
+        val bytes = ByteArray(len / 2)
+        for (i in 0 until len step 2) {
+            bytes[i / 2] = ((Character.digit(hex[i], 16) shl 4) +
+                    Character.digit(hex[i + 1], 16)).toByte()
         }
-        return bytes;
+        return bytes
     }
 
-    public static String encrypt(String hex) {
-        return hex;
+    fun encrypt(hex: String): String {
+        return hex
     }
 }

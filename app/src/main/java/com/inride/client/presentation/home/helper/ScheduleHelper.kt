@@ -193,9 +193,10 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
         activity.ConfirmSchedulebottomSheetDialog = dialog
         dialog.setCancelable(false)
 
+        val data = response.body()?.data
         val confirmData = ScheduleConfirmData(
-            pickupAddress = response.body()!!.data.pickupLocationAddress ?: "",
-            dropAddress = response.body()!!.data.dropLocationAddress ?: "",
+            pickupAddress = data?.pickupLocationAddress ?: "",
+            dropAddress = data?.dropLocationAddress ?: "",
             scheduleDateTime = activity.scheduleDateTime
         )
 

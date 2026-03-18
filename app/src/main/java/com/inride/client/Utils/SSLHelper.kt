@@ -1,43 +1,37 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import android.content.Context;
-import java.io.InputStream;
-import java.security.KeyStore;
-import java.security.cert.Certificate;
-import java.security.cert.CertificateFactory;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManagerFactory;
+import android.content.Context
+import java.io.InputStream
+import java.security.KeyStore
+import java.security.cert.CertificateFactory
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
 
-public class SSLHelper {
-    public static SSLContext getSSLContext(Context context, int certRawResource) {
-        try {
+object SSLHelper {
+    fun getSSLContext(context: Context, certRawResource: Int): SSLContext? {
+        return try {
             // Load the certificate
-            CertificateFactory cf = CertificateFactory.getInstance("X.509");
-            InputStream caInput = context.getResources().openRawResource(certRawResource);
-            Certificate ca;
-            try {
-                ca = cf.generateCertificate(caInput);
-            } finally {
-                caInput.close();
-            }
+            val cf = CertificateFactory.getInstance("X.509")
+            val caInput: InputStream = context.resources.openRawResource(certRawResource)
+            val ca = caInput.use { cf.generateCertificate(it) }
 
             // Create a KeyStore containing the trusted certificate
-            KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
-            keyStore.load(null, null);
-            keyStore.setCertificateEntry("ca", ca);
+            val keyStore = KeyStore.getInstance(KeyStore.getDefaultType())
+            keyStore.load(null, null)
+            keyStore.setCertificateEntry("ca", ca)
 
             // Create a TrustManager that trusts the KeyStore
-            TrustManagerFactory tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-            tmf.init(keyStore);
+            val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+            tmf.init(keyStore)
 
             // Create an SSLContext that uses the custom TrustManager
-            SSLContext sslContext = SSLContext.getInstance("TLS");
-            sslContext.init(null, tmf.getTrustManagers(), null);
+            val sslContext = SSLContext.getInstance("TLS")
+            sslContext.init(null, tmf.trustManagers, null)
 
-            return sslContext;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
+            sslContext
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
     }
 }

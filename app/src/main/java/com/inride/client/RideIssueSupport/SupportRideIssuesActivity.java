@@ -28,16 +28,12 @@ import com.inride.client.Models.ridedetails.Data;
  import com.inride.client.Models.ridedetails.RideHistoryDetails;
   import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.activity.SupportChatActivity;
-import com.inride.client.help.GetHelpActivity;
 import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew;
 import com.inride.client.responseModel.rideissue.RideIssueListModel;
 import com.inride.client.retrofit.ApiResponseFlags;
 import com.inride.client.retrofit.Constants;
-import com.inride.client.socketcode.SocketManager;
-import com.inride.client.socketcode.SocketRequestManager;
 import com.makeramen.roundedimageview.RoundedImageView;
 
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -48,9 +44,7 @@ import com.inride.client.common.Preferences;
 import com.inride.client.receiver.MyReceiver;
 import com.inride.client.retrofit.ApiClient;
 import com.inride.client.retrofit.ApiInterface;
-import com.squareup.picasso.Picasso;
 
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import retrofit2.Call;
@@ -222,7 +216,7 @@ public class SupportRideIssuesActivity extends BaseActivity  {
 
                                             }
                                             /*View container = null;
-                                            Intent in = new Intent(SupportRideIssuesActivity.this, GetHelpActivity.class);
+                                            Intent in = new Intent(SupportRideIssuesActivity.this, GetHelpActivityNew.class);
                                             in.putExtra("Issue",item.getText());
                                             in.putExtra("description",item.getItems().getText());
                                             in.putExtra("phone",Preferences.get(mContext,Preferences.USER_PHONE));

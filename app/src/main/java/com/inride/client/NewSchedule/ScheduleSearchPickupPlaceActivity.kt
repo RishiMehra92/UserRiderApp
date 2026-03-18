@@ -1,886 +1,548 @@
-package com.inride.client.NewSchedule;
+package com.inride.client.NewSchedule
 
-import android.content.Context;
-import android.content.Intent;
-import android.graphics.Typeface;
-import android.location.Address;
-import android.location.Geocoder;
-import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.util.Log;
-import android.view.View;
-import android.view.View.OnClickListener;
-import android.widget.EditText;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.content.Context
+import android.content.Intent
+import android.graphics.Typeface
+import android.location.Address
+import android.location.Geocoder
+import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.util.Log
+import android.view.View
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.RelativeLayout
+import android.widget.TextView
+import android.widget.Toast
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.reflect.TypeToken;
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.google.gson.reflect.TypeToken
 
-import org.json.JSONArray;
-import org.json.JSONObject;
+import org.json.JSONArray
+import org.json.JSONObject
 
-import java.io.IOException;
-import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.UUID;
-import com.inride.client.HomeUtil;
-import com.inride.client.LocaleHelper;
-import com.inride.client.Models.FetchAddressModel;
-import com.inride.client.Models.searchSelf.SelfServerSearchModel;
-import com.inride.client.Models.verifyOTP.ReverseApiPriority;
-import com.inride.client.R;
-import com.inride.client.Utils.MyApplication;
-import com.inride.client.activity.BaseActivity;
-import com.inride.client.activity.SessionExpiredActivity;
-import com.inride.client.adapters.GoogleMapAutocompleteAdapter;
-import com.inride.client.adapters.SavedPlaceAdapter;
-import com.inride.client.adapters.SelfSearchAutocompleteAdapter;
-import com.inride.client.common.Preferences;
-import com.inride.client.common.Utils;
-import com.inride.client.home.placepicker.MapType;
-import com.inride.client.responseModel.RecentSearchModel;
-import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse;
-import com.inride.client.responseModel.autocompleteResponse.Prediction;
-import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse;
-import com.inride.client.retrofit.ApiClient;
-import com.inride.client.retrofit.ApiInterface;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import java.io.IOException
+import java.util.HashMap
+import java.util.Locale
+import java.util.UUID
+
+import com.inride.client.HomeUtil
+import com.inride.client.LocaleHelper
+import com.inride.client.Models.FetchAddressModel
+import com.inride.client.Models.searchSelf.SelfServerSearchModel
+import com.inride.client.Models.verifyOTP.ReverseApiPriority
+import com.inride.client.R
+import com.inride.client.Utils.MyApplication
+import com.inride.client.activity.BaseActivity
+import com.inride.client.activity.SessionExpiredActivity
+import com.inride.client.adapters.GoogleMapAutocompleteAdapter
+import com.inride.client.adapters.SavedPlaceAdapter
+import com.inride.client.adapters.SelfSearchAutocompleteAdapter
+import com.inride.client.common.Preferences
+import com.inride.client.common.Utils
+import com.inride.client.home.placepicker.MapType
+import com.inride.client.responseModel.RecentSearchModel
+import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse
+import com.inride.client.responseModel.autocompleteResponse.Prediction
+import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 
-public class ScheduleSearchPickupPlaceActivity extends BaseActivity {
+class ScheduleSearchPickupPlaceActivity : BaseActivity() {
 
+    private val mContext: Context = this
+    private var refreshingAutoComplete = false
+    private lateinit var appCompatActivity: AppCompatActivity
 
-    RecyclerView  recyclerRecentPlace,recyclerSavedPlace,recyclerAutoCompleteSearch;
+    private lateinit var recyclerRecentPlace: RecyclerView
+    private lateinit var recyclerSavedPlace: RecyclerView
+    private lateinit var recyclerAutoCompleteSearch: RecyclerView
+    private lateinit var tvConfirmSavedPlace: TextView
+    private lateinit var tvConfirmRecentAddresses: TextView
+    private lateinit var textScheduleTimeDate: TextView
+    private lateinit var imgBack: RelativeLayout
+    private lateinit var editTextSearchDestConfirm: EditText
+    private lateinit var editTextSearchConfirm: EditText
+    private lateinit var llConfirmCurrentLocation: LinearLayout
+    private lateinit var relDestinationConfirm: RelativeLayout
+    private lateinit var relSourceConfirm: RelativeLayout
+    private lateinit var llConfirmSetOnMapSource: LinearLayout
+    private lateinit var llConfirmSearchView: LinearLayout
+    private lateinit var imgConfirmLine2: ImageView
+    private lateinit var imgConfirmLine: ImageView
+    private lateinit var llConfirmRecent: LinearLayout
+    private lateinit var imgSetOnMapSourceConfirm: LinearLayout
+    private lateinit var imgSetOnMapDestinationConfirm: LinearLayout
+    private lateinit var ll_recentAdd: LinearLayout
+    private lateinit var ll_saveAdd: LinearLayout
 
-    Context mContext = this;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_schedule_search_pickup)
 
-    TextView tvConfirmSavedPlace,tvConfirmRecentAddresses,textScheduleTimeDate;
-    RelativeLayout imgBack;
-    EditText editTextSearchDestConfirm,editTextSearchConfirm;
-    LinearLayout llConfirmCurrentLocation;
-    RelativeLayout relDestinationConfirm;
-    RelativeLayout relSourceConfirm;
-    LinearLayout llConfirmSetOnMapSource;
-    LinearLayout llConfirmSearchView;
-    ImageView imgConfirmLine2;
-    ImageView imgConfirmLine;
-    LinearLayout llConfirmRecent,imgSetOnMapSourceConfirm,imgSetOnMapDestinationConfirm;
-    LinearLayout ll_recentAdd,ll_saveAdd;
-    private boolean refreshingAutoComplete = false;
-    AppCompatActivity appCompatActivity ;
+        imgSetOnMapSourceConfirm = findViewById(R.id.imgSetOnMapSourceConfirm)
+        imgSetOnMapDestinationConfirm = findViewById(R.id.imgSetOnMapDestinationConfirm)
+        ll_recentAdd = findViewById(R.id.ll_recentAdd)
+        ll_saveAdd = findViewById(R.id.ll_saveAdd)
+        tvConfirmSavedPlace = findViewById(R.id.textViewSavedPlaces)
+        textScheduleTimeDate = findViewById(R.id.textScheduleTimeDate)
+        tvConfirmRecentAddresses = findViewById(R.id.textViewRecentAddresses)
+        imgBack = findViewById(R.id.imgBack)
+        appCompatActivity = this
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_schedule_search_pickup);
-        imgSetOnMapSourceConfirm =  findViewById(R.id.imgSetOnMapSourceConfirm);
-        imgSetOnMapDestinationConfirm =  findViewById(R.id.imgSetOnMapDestinationConfirm);
-        ll_recentAdd =  findViewById(R.id.ll_recentAdd);
-        ll_saveAdd =  findViewById(R.id.ll_saveAdd);
+        val scheduleTime = intent.getStringExtra("ScheduleTime")
+        textScheduleTimeDate.text = scheduleTime
 
-        tvConfirmSavedPlace =  findViewById(R.id.textViewSavedPlaces);
-        textScheduleTimeDate =  findViewById(R.id.textScheduleTimeDate);
-        tvConfirmRecentAddresses =  findViewById(R.id.textViewRecentAddresses);
-        imgBack =  findViewById(R.id.imgBack);
+        imgBack.setOnClickListener { finish() }
+        imgSetOnMapDestinationConfirm.setOnClickListener { setOnMapDestinationClick() }
+        imgSetOnMapSourceConfirm.setOnClickListener { setOnMapSourceClick() }
 
-        appCompatActivity = this;
-        Intent intent = getIntent();
-        String ScheduleTime = intent.getStringExtra("ScheduleTime");
-        textScheduleTimeDate.setText(ScheduleTime);
+        relSourceConfirm = findViewById(R.id.relSourceConfirm)
+        llConfirmRecent = findViewById(R.id.llConfirmRecent)
+        imgConfirmLine = findViewById(R.id.imgConfirmLine)
+        imgConfirmLine2 = findViewById(R.id.imgConfirmLine2)
+        llConfirmSearchView = findViewById(R.id.llConfirmSearchView)
+        llConfirmSetOnMapSource = findViewById(R.id.llConfirmSetOnMapSource)
+        relDestinationConfirm = findViewById(R.id.relDestinationConfirm)
+        llConfirmCurrentLocation = findViewById(R.id.llConfirmCurrentLocation)
+        editTextSearchConfirm = findViewById(R.id.editTextSearchConfirm)
+        editTextSearchDestConfirm = findViewById(R.id.editTextSearchDestConfirm)
+        editTextSearchDestConfirm.requestFocus()
+        Utils.showKeyboard(this, editTextSearchDestConfirm)
 
-        imgBack.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                finish();
-            }
-        });
+        recyclerAutoCompleteSearch = findViewById(R.id.recyclerAutoCompleteSearch)
+        recyclerAutoCompleteSearch.layoutManager = LinearLayoutManager(applicationContext)
 
-        imgSetOnMapDestinationConfirm.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                setOnMapDestinationClick();
+        recyclerSavedPlace = findViewById(R.id.recyclerSavedPlace)
+        recyclerSavedPlace.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
 
+        recyclerRecentPlace = findViewById(R.id.recyclerRecentPlace)
+        recyclerRecentPlace.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
 
-            }
-        });
-
-        imgSetOnMapSourceConfirm.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                setOnMapSourceClick();
-            }
-        });
-
-        relSourceConfirm = findViewById(R.id.relSourceConfirm);
-        llConfirmRecent = findViewById(R.id.llConfirmRecent);
-        imgConfirmLine = findViewById(R.id.imgConfirmLine);
-        imgConfirmLine2 = findViewById(R.id.imgConfirmLine2);
-        llConfirmSearchView = findViewById(R.id.llConfirmSearchView);
-        llConfirmSetOnMapSource = findViewById(R.id.llConfirmSetOnMapSource);
-        relDestinationConfirm = findViewById(R.id.relDestinationConfirm);
-        llConfirmCurrentLocation = findViewById(R.id.llConfirmCurrentLocation);
-        editTextSearchConfirm = findViewById(R.id.editTextSearchConfirm);
-        editTextSearchDestConfirm = findViewById(R.id.editTextSearchDestConfirm);
-        editTextSearchDestConfirm.requestFocus();
-
-         Utils.showKeyboard(this, editTextSearchDestConfirm);
-
-        recyclerAutoCompleteSearch = findViewById(R.id.recyclerAutoCompleteSearch);
-
-        LinearLayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
-        recyclerAutoCompleteSearch.setLayoutManager(mLayoutManager);
-
-        recyclerSavedPlace = findViewById(R.id.recyclerSavedPlace);
-        recyclerSavedPlace.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
-
-        recyclerRecentPlace = findViewById(R.id.recyclerRecentPlace);
-        recyclerRecentPlace.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
-
-        List<Address> addresses;
-        Geocoder geocoder;
-        geocoder = new Geocoder(this, Locale.getDefault());
-        double latitude = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_SOURCE_LAT));
-        double longitude = Double.parseDouble(Preferences.get(mContext,Preferences.KEY_SOURCE_LONG));
+        val geocoder = Geocoder(this, Locale.getDefault())
+        val latitude = Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
+        val longitude = Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
         try {
-            addresses = geocoder.getFromLocation(latitude, longitude, 1); // Here 1 represent max location result to returned, by documents it recommended 1 to 5
-            String add = addresses.get(0).getAddressLine(0);
-            editTextSearchConfirm.setText(add);
-            Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,String.valueOf(latitude)+"");
-            Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,String.valueOf(longitude)+"");
-            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,add);
-
-        } catch (IOException e) {
-            e.printStackTrace();
+            val addresses = geocoder.getFromLocation(latitude, longitude, 1)
+            val add = addresses?.get(0)?.getAddressLine(0) ?: ""
+            editTextSearchConfirm.setText(add)
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "$latitude")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "$longitude")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, add)
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
 
-        //aman
-        ll_recentAdd.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                setUpRecentListOnSearch();
+        ll_recentAdd.setOnClickListener {
+            setUpRecentListOnSearch()
+            val faceBold = Typeface.createFromAsset(assets, "fonts/poppins_bold.ttf")
+            val faceMedium = Typeface.createFromAsset(assets, "fonts/poppins_medium.ttf")
+            tvConfirmRecentAddresses.typeface = faceBold
+            tvConfirmSavedPlace.typeface = faceMedium
+            recyclerSavedPlace.visibility = View.GONE
+            recyclerRecentPlace.visibility = View.VISIBLE
+            ll_recentAdd.setBackgroundResource(R.drawable.bg_white_corner)
+            ll_saveAdd.setBackgroundResource(R.drawable.bg_grey_corner)
+            Utils.hideKeyboard(this@ScheduleSearchPickupPlaceActivity)
+        }
 
-                Typeface faceBold = Typeface.createFromAsset(getAssets(),
-                        "fonts/poppins_bold.ttf");
+        ll_saveAdd.setOnClickListener {
+            val faceBold = Typeface.createFromAsset(assets, "fonts/poppins_bold.ttf")
+            val faceMedium = Typeface.createFromAsset(assets, "fonts/poppins_medium.ttf")
+            tvConfirmRecentAddresses.typeface = faceMedium
+            tvConfirmSavedPlace.typeface = faceBold
+            recyclerSavedPlace.visibility = View.VISIBLE
+            recyclerRecentPlace.visibility = View.GONE
+            Utils.hideKeyboard(this@ScheduleSearchPickupPlaceActivity)
+            ll_recentAdd.setBackgroundResource(R.drawable.bg_grey_corner)
+            ll_saveAdd.setBackgroundResource(R.drawable.bg_white_corner)
+        }
 
-                Typeface faceMedium = Typeface.createFromAsset(getAssets(),
-                        "fonts/poppins_medium.ttf");
+        editTextSearchDestConfirm.setOnFocusChangeListener { _, _ ->
+            relSourceConfirm.background = getDrawable(R.drawable.bg_white_corner)
+            relDestinationConfirm.background = getDrawable(R.drawable.bg_menu_item_color_black)
+            llConfirmCurrentLocation.visibility = View.GONE
+            llConfirmSetOnMapSource.visibility = View.VISIBLE
+            imgConfirmLine2.visibility = View.VISIBLE
+            imgConfirmLine.visibility = View.GONE
+            llConfirmSearchView.visibility = View.GONE
+            llConfirmRecent.visibility = View.VISIBLE
+        }
 
-                tvConfirmRecentAddresses.setTypeface(faceBold);
-                tvConfirmSavedPlace.setTypeface(faceMedium);
-                recyclerSavedPlace.setVisibility(View.GONE);
-                recyclerRecentPlace.setVisibility(View.VISIBLE);
-
-                ll_recentAdd.setBackgroundResource(R.drawable.bg_white_corner);
-                ll_saveAdd.setBackgroundResource(R.drawable.bg_grey_corner);
-
-
-                Utils.hideKeyboard(ScheduleSearchPickupPlaceActivity.this);
-            }
-        });
-
-
-        ll_saveAdd.setOnClickListener(new OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Typeface faceBold = Typeface.createFromAsset(getAssets(),
-                        "fonts/poppins_bold.ttf");
-
-                Typeface faceMedium = Typeface.createFromAsset(getAssets(),
-                        "fonts/poppins_medium.ttf");
-
-                tvConfirmRecentAddresses.setTypeface(faceMedium);
-                tvConfirmSavedPlace.setTypeface(faceBold);
-
-                recyclerSavedPlace.setVisibility(View.VISIBLE);
-                recyclerRecentPlace.setVisibility(View.GONE);
-                Utils.hideKeyboard(ScheduleSearchPickupPlaceActivity.this);
-
-                ll_recentAdd.setBackgroundResource(R.drawable.bg_grey_corner);
-                ll_saveAdd.setBackgroundResource(R.drawable.bg_white_corner);
-
-            }
-        });
-
-
-        editTextSearchDestConfirm.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-            @Override
-            public void onFocusChange(View view, boolean b) {
-                Log.e("SHUBh--AfterTex","onFocusChange editTextSearchDestConfirm");
-                relSourceConfirm.setBackground(getDrawable(R.drawable.bg_white_corner));
-                relDestinationConfirm.setBackground(getDrawable(R.drawable.bg_menu_item_color_black));
-                llConfirmCurrentLocation.setVisibility(View.GONE);
-                llConfirmSetOnMapSource.setVisibility(View.VISIBLE);
-                imgConfirmLine2.setVisibility(View.VISIBLE);
-                imgConfirmLine.setVisibility(View.GONE);
-                llConfirmSearchView.setVisibility(View.GONE);
-                llConfirmRecent.setVisibility(View.VISIBLE);
-            }
-        });
-
-        editTextSearchDestConfirm.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-
-                // Log.e("SHUBh--AfterTex","sdf"+isSetOnMapCall+"--"+isLocationSelectClick);
-                recyclerAutoCompleteSearch.setVisibility(View.VISIBLE);
-                //       if(!isSetOnMapCall && !isLocationSelectClick && !s.toString().equals("")){
-                if(s.toString().length()>3){
-                    llConfirmSearchView.setVisibility(View.VISIBLE);
-                    llConfirmRecent.setVisibility(View.GONE);
-                    if(s.toString().length() %2 ==0) {
-                        //callGoogleMapAutoCompleteApi(s.toString(),"destination");
-                        filterSearchAutocompleteApi(s.toString(),"destination");
-                    }
-                }else{
-                    Log.e("SHUBh--AfterTex","sdf");
-                    llConfirmSearchView.setVisibility(View.GONE);
-                    llConfirmRecent.setVisibility(View.VISIBLE);
-                    //  setvisibilityRecentList();
+        editTextSearchDestConfirm.addTextChangedListener(object : TextWatcher {
+            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
+            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun afterTextChanged(s: Editable) {
+                recyclerAutoCompleteSearch.visibility = View.VISIBLE
+                if (s.length > 3) {
+                    llConfirmSearchView.visibility = View.VISIBLE
+                    llConfirmRecent.visibility = View.GONE
+                    if (s.length % 2 == 0) filterSearchAutocompleteApi(s.toString(), "destination")
+                } else {
+                    llConfirmSearchView.visibility = View.GONE
+                    llConfirmRecent.visibility = View.VISIBLE
                 }
-                //   }
             }
-        });
+        })
 
+        editTextSearchConfirm.setOnFocusChangeListener { _, _ ->
+            relDestinationConfirm.background = getDrawable(R.drawable.bg_white_corner)
+            relSourceConfirm.background = getDrawable(R.drawable.bg_menu_item_color_black)
+            llConfirmCurrentLocation.visibility = View.VISIBLE
+            llConfirmSetOnMapSource.visibility = View.VISIBLE
+            imgConfirmLine.visibility = View.VISIBLE
+            imgConfirmLine2.visibility = View.VISIBLE
+            llConfirmSearchView.visibility = View.GONE
+            llConfirmRecent.visibility = View.VISIBLE
+        }
 
-        editTextSearchConfirm.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-            @Override
-            public void onFocusChange(View view, boolean b) {
-                Log.e("SHUBh--AfterTex","onFocusChange editTextSearchConfirm");
-
-                relDestinationConfirm.setBackground(getDrawable(R.drawable.bg_white_corner));
-                relSourceConfirm.setBackground(getDrawable(R.drawable.bg_menu_item_color_black));
-                llConfirmCurrentLocation.setVisibility(View.VISIBLE);
-                llConfirmSetOnMapSource.setVisibility(View.VISIBLE);
-                imgConfirmLine.setVisibility(View.VISIBLE);
-                imgConfirmLine2.setVisibility(View.VISIBLE);
-                llConfirmSearchView.setVisibility(View.GONE);
-                llConfirmRecent.setVisibility(View.VISIBLE);
-            }
-        });
-
-
-        editTextSearchConfirm.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                //   Log.e("editTextSearchInitial--",isSetOnMapCall+"--"+isLocationSelectClick+"--"+isPickUp);
-                //   if(!isSetOnMapCall && !isLocationSelectClick && !s.toString().equals("")){
-                recyclerAutoCompleteSearch.setVisibility(View.VISIBLE);
-                if(!s.toString().equals("") && s.toString().length()>3){
-                    llConfirmSearchView.setVisibility(View.VISIBLE);
-                    llConfirmSearchView.setVisibility(View.VISIBLE);
-
-                    llConfirmRecent.setVisibility(View.GONE);
-                    if(s.toString().length()%2==0){
-                        //callGoogleMapAutoCompleteApi(s.toString(),"source");
-                        filterSearchAutocompleteApi(s.toString(),"source");
-
-                    }
-                }else{
-                    llConfirmSearchView.setVisibility(View.GONE);
-                    llConfirmRecent.setVisibility(View.VISIBLE);
+        editTextSearchConfirm.addTextChangedListener(object : TextWatcher {
+            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
+            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun afterTextChanged(s: Editable) {
+                recyclerAutoCompleteSearch.visibility = View.VISIBLE
+                if (s.isNotEmpty() && s.length > 3) {
+                    llConfirmSearchView.visibility = View.VISIBLE
+                    llConfirmRecent.visibility = View.GONE
+                    if (s.length % 2 == 0) filterSearchAutocompleteApi(s.toString(), "source")
+                } else {
+                    llConfirmSearchView.visibility = View.GONE
+                    llConfirmRecent.visibility = View.VISIBLE
                 }
-                // }
             }
-        });
+        })
 
-        setUpRecentListOnSearch();
-/*
-        setupRecentListOnPlace();
-        showSavedDataList();*/
-
-    }
-    /*public void setvisibilityRecentList(){
-        linearRecentView.setAlpha(1);
-        llSearchView.setAlpha(1);
-        cl_pickup_drop.setAlpha(1);
-        CoordinatorLayout.LayoutParams layoutParams = (CoordinatorLayout.LayoutParams) linearRecentView.getLayoutParams();
-        layoutParams.topMargin = (int) cl_pickup_drop.getHeight();
-        linearRecentView.setLayoutParams(layoutParams);
-        llSearchView.setLayoutParams(layoutParams);
-
-    }*/
-
-    private String getUUID(){
-        return UUID.randomUUID().toString();
+        setUpRecentListOnSearch()
     }
 
-    public void setUpRecentListOnSearch(){
-        Gson gson = new GsonBuilder().create();
-        ArrayList<RecentSearchModel> mRecentArray = gson.fromJson(Preferences.get(mContext, Preferences.KEY_RECENT_SEARCH), new TypeToken<List<RecentSearchModel>>() {
-        }.getType());
-        if(mRecentArray != null && mRecentArray.size()>0){
-           // RecentPlaceAdapter recentPlaceAdapter = new RecentPlaceAdapter(mContext,mRecentArray,new ArrayList<>());
-          //  recyclerRecentPlace.setAdapter(recentPlaceAdapter);
-        }
+    private fun getUUID(): String = UUID.randomUUID().toString()
+
+    fun setUpRecentListOnSearch() {
+        val gson = GsonBuilder().create()
+        val mRecentArray: ArrayList<RecentSearchModel>? = gson.fromJson(
+            Preferences.get(mContext, Preferences.KEY_RECENT_SEARCH),
+            object : TypeToken<List<RecentSearchModel>>() {}.type
+        )
+        // adapter setup commented-out in original code, preserved
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        callFetchAddress();
-
-    }
-    private void callFetchAddress( ) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-
-                HashMap<String, String> params = new HashMap<>();
-                params.put("client_id", "EEBUOvQq7RRJBxJm");
-                params.put("access_token", Preferences.get(mContext,Preferences.ACCESS_TOKEN));
-
-                new HomeUtil().putDefaultParams(params);
-                Log.i("FindADriver-Prams", "" + new JSONObject(params));
-
-                Call<FetchAddressModel> resultCall = apiInterface.fetchUserAddress(params);
-                resultCall.enqueue(new Callback<FetchAddressModel>() {
-                    @Override
-                    public void onResponse(Call<FetchAddressModel> call, Response<FetchAddressModel> response) {
-                        try{
-                            if(response.body().getFlag() == 143){
-                                setupRecentLocationOnHome((ArrayList<com.inride.client.Models.Address>) response.body().getAddresses());
-                            }/*else if(response.body().getFlag()==101){
-                                logoutUser();
-                            }*/
-                        }catch (Exception e){
-                            e.printStackTrace();
-                        }
-                    }
-                    @Override
-                    public void onFailure(Call<FetchAddressModel> call, Throwable t) {
-                        t.printStackTrace();
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-    }
-    public void setupRecentLocationOnHome(ArrayList<com.inride.client.Models.Address> mSavedAddress){
-        //recyclerSavedPlace.setAdapter();
-        if(mSavedAddress.size()>0){
-            //SavedPlaceAdapter savedPlaceAdapter = new SavedPlaceAdapter(mContext,mSavedAddress);
-            //recyclerSavedPlace.setAdapter(savedPlaceAdapter);
-        }else{
-            SavedPlaceAdapter savedPlaceAdapter = new SavedPlaceAdapter(mContext,new ArrayList<>());
-            recyclerSavedPlace.setAdapter(savedPlaceAdapter);
-        }
+    override fun onResume() {
+        super.onResume()
+        callFetchAddress()
     }
 
-    private void callGoogleMapAutoCompleteApi(String searchKey,String sourceType) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
-                String langugage =   Preferences.get(this, Preferences.KEY_LANGUAGE);
-                String googleMapKey =   Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
-                ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
-
-                String location = lat+","+longt;
-                String local = LocaleHelper.getLanguage(MyApplication.getInstance());
-                Call<JsonObject> resultCall = apiInterface.getAutoCompleteApi(searchKey,location,"100",langugage,googleMapKey,local);
-                resultCall.enqueue(new Callback<JsonObject>() {
-                    @Override
-                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
-                            JSONObject mObj = new JSONObject(response.body().toString());
-
-                            PlacesAutocompleteResponse placesAutocompleteResponse =
-                                    new GsonBuilder().create().fromJson(mObj.toString(), PlacesAutocompleteResponse.class);
-
-                            GoogleMapScheduleAutocompleteAdapter googleMapAutocompleteAdapter = new GoogleMapScheduleAutocompleteAdapter(mContext,
-                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(),sourceType);
-                            recyclerAutoCompleteSearch.setAdapter(googleMapAutocompleteAdapter);
-
-                        }catch (Exception e){
-                            e.printStackTrace();
-                        }
-
-                    }
-                    @Override
-                    public void onFailure(Call<JsonObject> call, Throwable t) {
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
-
-    public void setSourceTextFromAdapter(String source,String sourceType){
-        if(sourceType.equals("source")){
-            editTextSearchConfirm.setText(source);
-            editTextSearchDestConfirm.requestFocus();
-        }else{
-            editTextSearchDestConfirm.setText(source);
-            Utils.hideKeyboard(ScheduleSearchPickupPlaceActivity.this);
-        }
-    }
-
-
-
-    public void setOnMapSourceClick(){
-        Utils.hideKeyboard(ScheduleSearchPickupPlaceActivity.this);
-        Intent intent = new SchedulePlacePicker.IntentBuilder()
-                .setLatLong(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)), Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)))
-                .showLatLong(true)
-                .setIsSoruce(true)
-                .setScheduleTime(textScheduleTimeDate.getText().toString())
-                .setIsScheduleSoruce(true)
-                .setMapType(MapType.NORMAL)
-                .build(ScheduleSearchPickupPlaceActivity.this);
-        startActivityForResult(intent,2022);
-
-    }
-
-    public void setOnMapDestinationClick(){
-        Utils.hideKeyboard(ScheduleSearchPickupPlaceActivity.this);
-        Intent intent = new SchedulePlacePicker.IntentBuilder()
-                .setLatLong(Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LATITUDE)), Double.parseDouble(Preferences.get(mContext,Preferences.KEY_LONGITUDE)))
-                .showLatLong(true)
-                .setIsSoruce(false)
-                .setScheduleTime(textScheduleTimeDate.getText().toString())
-                .setIsScheduleSoruce(true)
-                .setMapType(MapType.NORMAL)
-                .build(ScheduleSearchPickupPlaceActivity.this);
-        startActivityForResult(intent,2022);
-        //finish();
-    }
-
-
-    public void estimateFire(PlaceDetailsResponse placeDetailsResponse){
-      /*  Data.autoData.getPickupAddress(Data.autoData.getPickupLatLng());
-        Data.autoData.getDropAddress();
-        estimateFare(appCompatActivity,Data.autoData.getPickupLatLng(), Data.autoData.getPickupAddress(Data.autoData.getPickupLatLng()),
-                autoCompleteSearchResult.getLatLng(), autoCompleteSearchResult.getAddress(), autoCompleteSearchResult.getName(),
-                Data.autoData.getAssignedDriverInfo().getCurrency());*/
-
-        if (editTextSearchConfirm.isFocused()){
-
-            //editTextSearchConfirm.setText(autoCompleteSearchResult.getNameForText(this));
-            //  Data.autoData.setPickupSearchResult(autoCompleteSearchResult);
-            // recyclerAutoCompleteSearch.setVisibility(View.GONE);
-
-          /*  Prefs.with(ScheduleSearchPickupPlaceActivity.this).save(Constants.S_Pickup_Lat, String.valueOf(autoCompleteSearchResult.getLatitude()));
-            Prefs.with(ScheduleSearchPickupPlaceActivity.this).save(Constants.S_Pickup_Long,String.valueOf(autoCompleteSearchResult.getLongitude()));
-            Prefs.with(ScheduleSearchPickupPlaceActivity.this).save(Constants.S_Pickup_Add, autoCompleteSearchResult.getAddress());
-*/
-            if (!editTextSearchDestConfirm.getText().toString().equalsIgnoreCase("")){
-                Intent intent = new Intent(this, ScheduleConfirmRequestActivity.class);
-                intent.putExtra("mScheduleTime",textScheduleTimeDate.getText().toString());
-                startActivity(intent);
-                finish();
-            }
-
-        } else if (editTextSearchDestConfirm.isFocused()) {
-
-            //  editTextSearchDestConfirm.setText(autoCompleteSearchResult.getNameForText(this));
-            //  Data.autoData.setdrop(autoCompleteSearchResult);
-            //recyclerAutoCompleteSearch.setVisibility(View.GONE);
-
-          /*  Prefs.with(ScheduleSearchPickupPlaceActivity.this).save(Constants.S_Drop_Lat, String.valueOf(autoCompleteSearchResult.getLatitude()));
-            Prefs.with(ScheduleSearchPickupPlaceActivity.this).save(Constants.S_Drop_Long,String.valueOf(autoCompleteSearchResult.getLongitude()));
-            Prefs.with(ScheduleSearchPickupPlaceActivity.this).save(Constants.S_Drop_Add, autoCompleteSearchResult.getAddress());
-*/
-            if (!editTextSearchConfirm.getText().toString().equalsIgnoreCase("")){
-                Intent intent = new Intent(this, ScheduleConfirmRequestActivity.class);
-                intent.putExtra("mScheduleTime",textScheduleTimeDate.getText().toString());
-                startActivity(intent);
-                finish();
-            }
-        }
-
-        // setOnSeearchMapSourceClick(autoCompleteSearchResult);
-    }
-
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    private fun callFetchAddress() {
+        if (!MyApplication.getInstance().isOnline()) return
         try {
-            if (resultCode == RESULT_OK) {
-                if (requestCode == 2022 ) {
+            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            val params = HashMap<String, String>().apply {
+                put("client_id", "EEBUOvQq7RRJBxJm")
+                put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN))
+            }
+            HomeUtil().putDefaultParams(params)
+
+            val resultCall = apiInterface.fetchUserAddress(params)
+            resultCall.enqueue(object : Callback<FetchAddressModel> {
+                override fun onResponse(call: Call<FetchAddressModel>, response: Response<FetchAddressModel>) {
                     try {
-                        String isSource = data.getStringExtra("isSource");
-                        if(isSource.equalsIgnoreCase("true")){
-                            double latitude_ = 0, longitude_ = 0;
-                            Double latitude = data.getDoubleExtra("latitude",latitude_);
-                            Double longitude = data.getDoubleExtra("longitude",longitude_);
-                            String fullAddress = data.getStringExtra("fullAddress");
-                            String shortAddress = data.getStringExtra("shortAddress");
-                            editTextSearchConfirm.setText(shortAddress);
-                            Preferences.save(mContext,Preferences.KEY_SOURCE_LAT,latitude+"");
-                            Preferences.save(mContext,Preferences.KEY_SOURCE_LONG,longitude+"");
-                            Preferences.save(mContext,Preferences.KEY_SOURCE_NAME,shortAddress);
-
-                            if (!editTextSearchDestConfirm.getText().toString().equals("")){
-                                Intent intent = new Intent(this, ScheduleConfirmRequestActivity.class);
-                                intent.putExtra("mScheduleTime",textScheduleTimeDate.getText().toString());
-                                startActivity(intent);
-                                finish();
-                            }
+                        if (response.body()?.flag == 143) {
+                            setupRecentLocationOnHome(response.body()!!.addresses as ArrayList<com.inride.client.Models.Address>)
                         }
-                        else{
-
-                            double latitude_ = 0, longitude_ = 0;
-                            Double latitude = data.getDoubleExtra("latitude",latitude_);
-                            Double longitude = data.getDoubleExtra("longitude",longitude_);
-                            String fullAddress = data.getStringExtra("fullAddress");
-                            String shortAddress = data.getStringExtra("shortAddress");
-                            editTextSearchDestConfirm.setText(shortAddress);
-                            Preferences.save(mContext,Preferences.KEY_DESTINATION_LAT,latitude+"");
-                            Preferences.save(mContext,Preferences.KEY_DESTINATION_LONG,longitude+"");
-                            Preferences.save(mContext,Preferences.KEY_DESTINATION_NAME,shortAddress);
-
-
-                            if (!editTextSearchConfirm.getText().toString().equals("")){
-                                Intent intent = new Intent(this, ScheduleConfirmRequestActivity.class);
-                                intent.putExtra("mScheduleTime",textScheduleTimeDate.getText().toString());
-                                startActivity(intent);
-                                finish();
-
-                            }
-
-                        }
-
-
-                        // if(isEditClickOnConfirm){
-                        //    if(isPickUpCOnfirm){
-
-                          /*  }else{
-                                editTextSearchDestConfirm.setText(shortAddress);
-                            }*/
-
-                        //  clickConfirmMapLocation();
-                        // }
-                         /*else{
-                            if(isPickUp){
-                                SearchResult mSearchResult = new SearchResult(shortAddress,shortAddress,null,latitude,longitude);
-                                Data.autoData.setPickupSearchResult(mSearchResult);
-                                Log.d("editTextSearchInitial---","6");
-                                editTextSearchInitial.setText(shortAddress);
-                            }else{
-                                editTextSearchDestInitial.setText(shortAddress);
-                            }
-                            Data.autoData.setDropAddress(fullAddress);
-                            Data.autoData.setDropLatLng(new LatLng(latitude,longitude));
-                            clickConfirmMapLocation();
-                        }*/
-
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        android.util.Log.e("MainActivity", e.getMessage());
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
-
-                }/*else if (requestCode == 2023 ) {
-                    try {
-                        Double latitude = data.getDoubleExtra("latitude",Data.latitude);
-                        Double longitude = data.getDoubleExtra("longitude",Data.longitude);
-                        String fullAddress = data.getStringExtra("fullAddress");
-                        String shortAddress = data.getStringExtra("shortAddress");
-                        SearchResult mSearchResult = new SearchResult(shortAddress,shortAddress,null,latitude,longitude);
-                        Data.autoData.setPickupSearchResult(mSearchResult);
-                        // confirmButtonPickupClick();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        android.util.Log.e("MainActivity", e.getMessage());
-                    }
-
-                }*/
-
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public  void logoutUser() {
-        try {
-            Preferences.clearPreference(mContext);
-
-            runOnUiThread(new Runnable() {
-
-                @Override
-                public void run() {
-                    Intent intent = new Intent(mContext, SessionExpiredActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    mContext.startActivity(intent);
-                    finish();
-                    overridePendingTransition(
-                            R.anim.left_in,
-                            R.anim.left_out);
-
-                    /*AlertDialog.Builder builder = new AlertDialog.Builder(mContext,AlertDialog.THEME_DEVICE_DEFAULT_LIGHT);
-                    builder.setMessage(mContext.getResources().getString(R.string.your_login_session_expired)).setTitle(mContext.getResources().getString(R.string.alert));
-                    builder.setCancelable(false);
-                    builder.setPositiveButton(getResources().getString(R.string.ok), new DialogInterface.OnClickListener() {
-                        @Override
-                        public void onClick(DialogInterface dialog, int which) {
-                            try {
-                                dialog.dismiss();
-                                Intent intent = new Intent(mContext, SplashScreenActivity.class);
-                                intent.putExtra("no_anim", "yes");
-                                mContext.startActivity(intent);
-                                finish();
-                                overridePendingTransition(
-                                        R.anim.left_in,
-                                        R.anim.left_out);
-                            } catch (Exception e) {
-                                Log.i("excption logout",
-                                        e.toString());
-                            }
-                        }
-                    });
-
-                    AlertDialog alertDialog = builder.create();
-                    alertDialog.show();*/
                 }
-            });
 
-            //TODO commented branch.io
-//            Branch.getInstance(cont).logout();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-
-    // Search Autocomplete
-    private void filterSearchAutocompleteApi(String searchKey,String sourceType){
-        Gson gson = new Gson();
-        String geoCodeSequenceData =  Preferences.get(mContext, Preferences.KEY_SEARCH_SEQUANCE);
-        if (!geoCodeSequenceData.equalsIgnoreCase("")){
-            Type reversePriorityListType = new TypeToken<ArrayList<ReverseApiPriority>>(){}.getType();
-            // ArrayList<ReverseApiPriority> mapPolylineList = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
-            ArrayList<ReverseApiPriority> modify = gson.fromJson(geoCodeSequenceData, reversePriorityListType);
-
-            int linePosition = 0;
-            if (modify.size()>0){
-                String mapName = modify.get(0).getMapName();
-                String urlToCall = modify.get(0).getInfo().getUrl();
-                if(mapName.equalsIgnoreCase("ONPREMISES")){
-                    Log.e("filterSearch","GOOGLE");
-                    urlToCall = urlToCall+""+searchKey;
-                    callSearchOpenPremises(linePosition,modify,urlToCall,sourceType);
-                }else if(mapName.equalsIgnoreCase("GOOGLE")){
-                    Log.e("filterSearch","GoogleAPI");
-                    String lat =  Preferences.get(this, Preferences.KEY_LATITUDE);
-                    String longt =   Preferences.get(this, Preferences.KEY_LONGITUDE);
-                    String langugage =   Preferences.get(this, Preferences.KEY_LANGUAGE);
-                    String googleMapKey =   Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY);
-                    String location = lat+","+longt;
-
-                    urlToCall = urlToCall+"input="+searchKey+"&location="+location+"&radius=100&language="+langugage+"&key="+googleMapKey;
-                    callGoogleMapAutoComplete(linePosition,modify,urlToCall,sourceType);
-                } else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                    urlToCall = urlToCall+""+searchKey;
-                    callSearchSelfServer(linePosition,modify,urlToCall,sourceType);
-                    Log.e("filterSearch","SELFAPI");
+                override fun onFailure(call: Call<FetchAddressModel>, t: Throwable) {
+                    t.printStackTrace()
+                    Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
                 }
-            }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
-    private void callSearchOpenPremises(int position ,ArrayList<ReverseApiPriority> modify,
-                                        String urlToCall,String sourceType) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-                Call<JsonArray> resultCall = apiInterface.searchAutoCompleteOpenPremises(urlToCall);
-
-                resultCall.enqueue(new Callback<JsonArray>() {
-                    @Override
-                    public void onResponse(Call<JsonArray> call, Response<JsonArray> response) {
-                        try{
-                            JSONArray jsonArray = new JSONArray(response.body().toString());
-                            ArrayList<SelfServerSearchModel> selfServerSearchList = new ArrayList<>();
-                            if(jsonArray.length()==0){
-
-                            }else{
-                                for (int i=0;i<jsonArray.length();i++){
-                                    JSONObject jsonObject = jsonArray.getJSONObject(i);
-                                    SelfServerSearchModel selfServerSearchModel = new SelfServerSearchModel();
-                                    selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"));
-                                    selfServerSearchModel.setLat(jsonObject.getString("lat"));
-                                    selfServerSearchModel.setLon(jsonObject.getString("lon"));
-                                    selfServerSearchList.add(selfServerSearchModel);
-                                }
-                            }
-                            SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext,selfServerSearchList,sourceType);
-                            recyclerAutoCompleteSearch.setAdapter(selfSearchAutocompleteAdapter);
-
-
-                        }catch (Exception e){
-                            e.printStackTrace();
-                            callSearchAfterFail(position,modify,urlToCall,sourceType);
-                        }
-
-                    }
-                    @Override
-                    public void onFailure(Call<JsonArray> call, Throwable t) {
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                        callSearchAfterFail(position,modify,urlToCall,sourceType);
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-                callSearchAfterFail(position,modify,urlToCall,sourceType);
-            }
+    fun setupRecentLocationOnHome(mSavedAddress: ArrayList<com.inride.client.Models.Address>) {
+        if (mSavedAddress.isEmpty()) {
+            recyclerSavedPlace.adapter = SavedPlaceAdapter(mContext, arrayListOf())
         }
     }
 
-    private void callSearchSelfServer(int position ,ArrayList<ReverseApiPriority> modify,
-                                      String urlToCall,String sourceType) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-                Call<JsonObject> resultCall = apiInterface.searchAutoComplete(urlToCall);
-
-                resultCall.enqueue(new Callback<JsonObject>() {
-                    @Override
-                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
-
-
-                            ArrayList<SelfServerSearchModel> selfServerSearchList = new ArrayList<>();
-                            JSONObject mObj = new JSONObject(response.body().toString());
-                            JSONArray jsonArray = mObj.getJSONArray("data");
-                            if(jsonArray.length()==0){
-
-                            }else{
-                                for (int i=0;i<jsonArray.length();i++){
-                                    JSONObject jsonObject = jsonArray.getJSONObject(i);
-                                    SelfServerSearchModel selfServerSearchModel = new SelfServerSearchModel();
-                                    selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"));
-                                    selfServerSearchModel.setLat(jsonObject.getString("lat"));
-                                    selfServerSearchModel.setLon(jsonObject.getString("lon"));
-                                    selfServerSearchList.add(selfServerSearchModel);
-                                }
-                            }
-                            SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext,selfServerSearchList,sourceType);
-                            recyclerAutoCompleteSearch.setAdapter(selfSearchAutocompleteAdapter);
-
-
-
-                        }catch (Exception e){
-                            e.printStackTrace();
-                            callSearchAfterFail(position,modify,urlToCall,sourceType);
-                        }
-
-                    }
-                    @Override
-                    public void onFailure(Call<JsonObject> call, Throwable t) {
-                        t.printStackTrace();
-                        Toast.makeText(mContext,   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                        callSearchAfterFail(position,modify,urlToCall,sourceType);
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-                callSearchAfterFail(position,modify,urlToCall,sourceType);
-            }
-        }
-    }
-
-    private void callSearchAfterFail(int linePosition,ArrayList<ReverseApiPriority> modify,String urlToCall,String sourceType ){
-        int updatePosition = linePosition+1;
-        if (updatePosition >=  modify.size()) {
-            System.out.println("Position is greater than the list size.");
+    fun setSourceTextFromAdapter(source: String, sourceType: String) {
+        if (sourceType == "source") {
+            editTextSearchConfirm.setText(source)
+            editTextSearchDestConfirm.requestFocus()
         } else {
-            String mapName = modify.get(updatePosition).getMapName();
-            if(mapName.equalsIgnoreCase("ONPREMISES")){
-                Log.e("filterSearch","ONPREMISES");
-                callSearchOpenPremises(updatePosition,modify,urlToCall,sourceType);
-            } else if(mapName.equalsIgnoreCase("GOOGLE")){
-                Log.e("filterSearch","GoogleAPI");
-                callGoogleMapAutoComplete(linePosition,modify,urlToCall,sourceType);
-            }else if (mapName.equalsIgnoreCase("SELFSERVER")) {
-                callSearchSelfServer(updatePosition,modify,urlToCall,sourceType);
-                Log.e("filterSearch","SELFAPI");
+            editTextSearchDestConfirm.setText(source)
+            Utils.hideKeyboard(this@ScheduleSearchPickupPlaceActivity)
+        }
+    }
+
+    fun setOnMapSourceClick() {
+        Utils.hideKeyboard(this@ScheduleSearchPickupPlaceActivity)
+        val intent = SchedulePlacePicker.IntentBuilder()
+            .setLatLong(
+                Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble(),
+                Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+            )
+            .showLatLong(true)
+            .setIsSoruce(true)
+            .setScheduleTime(textScheduleTimeDate.text.toString())
+            .setIsScheduleSoruce(true)
+            .setMapType(MapType.NORMAL)
+            .build(this@ScheduleSearchPickupPlaceActivity)
+        startActivityForResult(intent, 2022)
+    }
+
+    fun setOnMapDestinationClick() {
+        Utils.hideKeyboard(this@ScheduleSearchPickupPlaceActivity)
+        val intent = SchedulePlacePicker.IntentBuilder()
+            .setLatLong(
+                Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble(),
+                Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+            )
+            .showLatLong(true)
+            .setIsSoruce(false)
+            .setScheduleTime(textScheduleTimeDate.text.toString())
+            .setIsScheduleSoruce(true)
+            .setMapType(MapType.NORMAL)
+            .build(this@ScheduleSearchPickupPlaceActivity)
+        startActivityForResult(intent, 2022)
+    }
+
+    fun estimateFire(placeDetailsResponse: PlaceDetailsResponse) {
+        if (editTextSearchConfirm.isFocused) {
+            if (editTextSearchDestConfirm.text.toString().isNotBlank()) {
+                val intent = Intent(this, ScheduleConfirmRequestActivity::class.java)
+                intent.putExtra("mScheduleTime", textScheduleTimeDate.text.toString())
+                startActivity(intent)
+                finish()
+            }
+        } else if (editTextSearchDestConfirm.isFocused) {
+            if (editTextSearchConfirm.text.toString().isNotBlank()) {
+                val intent = Intent(this, ScheduleConfirmRequestActivity::class.java)
+                intent.putExtra("mScheduleTime", textScheduleTimeDate.text.toString())
+                startActivity(intent)
+                finish()
             }
         }
     }
 
-    private void callGoogleMapAutoComplete(int linePosition,ArrayList<ReverseApiPriority> modify,String urlToCall,String sourceType) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                ApiInterface apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface.class);
-                Call<JsonObject> resultCall = apiInterface.searchAutoComplete(urlToCall);
-                resultCall.enqueue(new Callback<JsonObject>() {
-                    @Override
-                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
-                            JSONObject mObj = new JSONObject(response.body().toString());
-                            Gson g_son = new GsonBuilder().create();
-                            String myJson = g_son.toJson(mObj.toString());
-                            Log.i("SearchResponse", ""+myJson);
-                            PlacesAutocompleteResponse placesAutocompleteResponse =
-                                    new GsonBuilder().create().fromJson(mObj.toString(), PlacesAutocompleteResponse.class);
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        try {
+            if (resultCode == RESULT_OK && requestCode == 2022 && data != null) {
+                val isSource = data.getStringExtra("isSource")
+                val latitude = data.getDoubleExtra("latitude", 0.0)
+                val longitude = data.getDoubleExtra("longitude", 0.0)
+                val shortAddress = data.getStringExtra("shortAddress") ?: ""
 
-                            GoogleMapAutocompleteAdapter googleMapAutocompleteAdapter = new GoogleMapAutocompleteAdapter(mContext,
-                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(),sourceType);
-                            recyclerAutoCompleteSearch.setAdapter(googleMapAutocompleteAdapter);
+                if (isSource.equals("true", ignoreCase = true)) {
+                    editTextSearchConfirm.setText(shortAddress)
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, "$latitude")
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, "$longitude")
+                    Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, shortAddress)
+                    if (editTextSearchDestConfirm.text.isNotEmpty()) {
+                        startActivity(Intent(this, ScheduleConfirmRequestActivity::class.java).apply {
+                            putExtra("mScheduleTime", textScheduleTimeDate.text.toString())
+                        })
+                        finish()
+                    }
+                } else {
+                    editTextSearchDestConfirm.setText(shortAddress)
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, "$latitude")
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, "$longitude")
+                    Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, shortAddress)
+                    if (editTextSearchConfirm.text.isNotEmpty()) {
+                        startActivity(Intent(this, ScheduleConfirmRequestActivity::class.java).apply {
+                            putExtra("mScheduleTime", textScheduleTimeDate.text.toString())
+                        })
+                        finish()
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Log.e("MainActivity", e.message ?: "")
+        }
+    }
 
-                        }catch (Exception e){
-                            callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
-                            e.printStackTrace();
+    fun logoutUser() {
+        try {
+            Preferences.clearPreference(mContext)
+            runOnUiThread {
+                val intent = Intent(mContext, SessionExpiredActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+                mContext.startActivity(intent)
+                finish()
+                overridePendingTransition(R.anim.left_in, R.anim.left_out)
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    private fun filterSearchAutocompleteApi(searchKey: String, sourceType: String) {
+        val gson = Gson()
+        val geoCodeSequenceData = Preferences.get(mContext, Preferences.KEY_SEARCH_SEQUANCE)
+        if (geoCodeSequenceData.isBlank()) return
+
+        val modify: ArrayList<ReverseApiPriority> = gson.fromJson(
+            geoCodeSequenceData,
+            object : TypeToken<ArrayList<ReverseApiPriority>>() {}.type
+        )
+
+        if (modify.isEmpty()) return
+        val mapName = modify[0].mapName
+        var urlToCall = modify[0].info.url
+
+        when {
+            mapName.equals("ONPREMISES", ignoreCase = true) -> {
+                urlToCall += searchKey
+                callSearchOpenPremises(0, modify, urlToCall, sourceType)
+            }
+            mapName.equals("GOOGLE", ignoreCase = true) -> {
+                val lat = Preferences.get(this, Preferences.KEY_LATITUDE)
+                val longt = Preferences.get(this, Preferences.KEY_LONGITUDE)
+                val language = Preferences.get(this, Preferences.KEY_LANGUAGE)
+                val googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY)
+                urlToCall += "input=$searchKey&location=$lat,$longt&radius=100&language=$language&key=$googleMapKey"
+                callGoogleMapAutoComplete(0, modify, urlToCall, sourceType)
+            }
+            mapName.equals("SELFSERVER", ignoreCase = true) -> {
+                urlToCall += searchKey
+                callSearchSelfServer(0, modify, urlToCall, sourceType)
+            }
+        }
+    }
+
+    private fun callSearchOpenPremises(position: Int, modify: ArrayList<ReverseApiPriority>, urlToCall: String, sourceType: String) {
+        if (!MyApplication.getInstance().isOnline()) return
+        try {
+            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            apiInterface.searchAutoCompleteOpenPremises(urlToCall).enqueue(object : Callback<JsonArray> {
+                override fun onResponse(call: Call<JsonArray>, response: Response<JsonArray>) {
+                    try {
+                        val jsonArray = JSONArray(response.body().toString())
+                        val selfServerSearchList = arrayListOf<SelfServerSearchModel>()
+                        for (i in 0 until jsonArray.length()) {
+                            val obj = jsonArray.getJSONObject(i)
+                            selfServerSearchList.add(SelfServerSearchModel().apply {
+                                address_name = obj.getString("display_name")
+                                lat = obj.getString("lat")
+                                lon = obj.getString("lon")
+                            })
                         }
+                        recyclerAutoCompleteSearch.adapter = SelfSearchAutocompleteAdapter(mContext, ArrayList(selfServerSearchList.filterIsInstance<SelfServerSearchModel>()), sourceType)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        callSearchAfterFail(position, modify, urlToCall, sourceType)
                     }
-                    @Override
-                    public void onFailure(Call<JsonObject> call, Throwable t) {
-                        t.printStackTrace();
-                        callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
+                }
 
-                    }
-                });
-            }
-            catch (Exception e) {
-                callSearchAfterFail(linePosition,modify,urlToCall,sourceType);
-                e.printStackTrace();
-            }
+                override fun onFailure(call: Call<JsonArray>, t: Throwable) {
+                    Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                    callSearchAfterFail(position, modify, urlToCall, sourceType)
+                }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
+            callSearchAfterFail(position, modify, urlToCall, sourceType)
         }
     }
 
+    private fun callSearchSelfServer(position: Int, modify: ArrayList<ReverseApiPriority>, urlToCall: String, sourceType: String) {
+        if (!MyApplication.getInstance().isOnline()) return
+        try {
+            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            apiInterface.searchAutoComplete(urlToCall).enqueue(object : Callback<JsonObject> {
+                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    try {
+                        val selfServerSearchList = arrayListOf<SelfServerSearchModel>()
+                        val mObj = JSONObject(response.body().toString())
+                        val jsonArray = mObj.getJSONArray("data")
+                        for (i in 0 until jsonArray.length()) {
+                            val obj = jsonArray.getJSONObject(i)
+                            selfServerSearchList.add(SelfServerSearchModel().apply {
+                                address_name = obj.getString("display_name")
+                                lat = obj.getString("lat")
+                                lon = obj.getString("lon")
+                            })
+                        }
+                        recyclerAutoCompleteSearch.adapter = SelfSearchAutocompleteAdapter(mContext, ArrayList(selfServerSearchList.filterIsInstance<SelfServerSearchModel>()), sourceType)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        callSearchAfterFail(position, modify, urlToCall, sourceType)
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                    t.printStackTrace()
+                    Toast.makeText(mContext, getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show()
+                    callSearchAfterFail(position, modify, urlToCall, sourceType)
+                }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
+            callSearchAfterFail(position, modify, urlToCall, sourceType)
+        }
+    }
+
+    private fun callSearchAfterFail(linePosition: Int, modify: ArrayList<ReverseApiPriority>, urlToCall: String, sourceType: String) {
+        val updatePosition = linePosition + 1
+        if (updatePosition >= modify.size) return
+        val mapName = modify[updatePosition].mapName
+        when {
+            mapName.equals("ONPREMISES", ignoreCase = true) -> callSearchOpenPremises(updatePosition, modify, urlToCall, sourceType)
+            mapName.equals("GOOGLE", ignoreCase = true) -> callGoogleMapAutoComplete(linePosition, modify, urlToCall, sourceType)
+            mapName.equals("SELFSERVER", ignoreCase = true) -> callSearchSelfServer(updatePosition, modify, urlToCall, sourceType)
+        }
+    }
+
+    private fun callGoogleMapAutoComplete(linePosition: Int, modify: ArrayList<ReverseApiPriority>, urlToCall: String, sourceType: String) {
+        if (!MyApplication.getInstance().isOnline()) return
+        try {
+            val apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
+            apiInterface.searchAutoComplete(urlToCall).enqueue(object : Callback<JsonObject> {
+                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    try {
+                        val mObj = JSONObject(response.body().toString())
+                        val placesAutocompleteResponse = GsonBuilder().create()
+                            .fromJson(mObj.toString(), PlacesAutocompleteResponse::class.java)
+                        recyclerAutoCompleteSearch.adapter = GoogleMapAutocompleteAdapter(
+                            mContext,
+                            ArrayList(placesAutocompleteResponse.predictions?.filterIsInstance<Prediction>() ?: emptyList()),
+                            sourceType
+                        )
+                    } catch (e: Exception) {
+                        callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
+                        e.printStackTrace()
+                    }
+                }
+
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                    t.printStackTrace()
+                    callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
+                }
+            })
+        } catch (e: Exception) {
+            callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
+            e.printStackTrace()
+        }
+    }
 }

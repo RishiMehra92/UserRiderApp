@@ -1,109 +1,55 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.content.Context;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.R
+import com.inride.client.mydialog.BottomSheetMoreIssueDialog
+import com.inride.client.responseModel.reasonModel.MoreReason
+import com.squareup.picasso.Picasso
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+class MoreIssueReasonsAdapter(
+    private val context: Context,
+    private val feedbackReasons: ArrayList<MoreReason>,
+    private val bottomSheetMoreIssueDialog: BottomSheetMoreIssueDialog
+) : RecyclerView.Adapter<MoreIssueReasonsAdapter.ViewHolder>() {
 
-import com.squareup.picasso.Picasso;
-
-import java.util.ArrayList;
-
-import com.inride.client.R;
-import com.inride.client.mydialog.BottomSheetMoreIssueDialog;
-import com.inride.client.responseModel.reasonModel.MoreReason;
-
-
-public class MoreIssueReasonsAdapter extends  RecyclerView.Adapter<MoreIssueReasonsAdapter.ViewHolder> {
-
-    private LayoutInflater mInflater;
-    private Context context;
-    private ArrayList<MoreReason> feedbackReasons;
-    private ArrayList<MoreReason> positiveReasons;
-    private FeedbackReasonsListEventHandler feedbackReasonsListEventHandler;
-    BottomSheetMoreIssueDialog bottomSheetMoreIssueDialog;
-
-    public MoreIssueReasonsAdapter(Context context, ArrayList<MoreReason> feedbackReasons, BottomSheetMoreIssueDialog bottomSheetMoreIssueDialog) {
-        this.context = context;
-        this.mInflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-        this.feedbackReasons = feedbackReasons;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val convertView = LayoutInflater.from(parent.context).inflate(R.layout.list_item_more_issue, parent, false)
+        return ViewHolder(convertView)
     }
 
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val feedbackReason = feedbackReasons[position]
+        holder.tvMoreIssueReason.text = feedbackReason.reasonText
 
+        Picasso.get()
+            .load(feedbackReason.icon)
+            .placeholder(R.drawable.ic_fresh_item_placeholder)
+            .into(holder.imgIcon)
 
-
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View convertView = LayoutInflater.from(parent.getContext()).inflate(R.layout.list_item_more_issue, parent, false);
-        return new ViewHolder(convertView);
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        final MoreReason feedbackReason = feedbackReasons.get(position);
-        holder.tvMoreIssueReason.setText(feedbackReason.getReasonText());
-
-        Picasso.get().load(feedbackReason.getIcon())
-                .placeholder(R.drawable.ic_fresh_item_placeholder)
-                .into(holder.imgIcon);
-
-
-
-        holder.llMoreIssueMaster.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if(feedbackReasons.get(position).getIteam() != null && feedbackReasons.get(position).getIteam().size() > 0){
-                    for (int i=0;i<feedbackReasons.get(position).getIteam().size();i++){
-                        feedbackReasons.get(position).getIteam().get(i).setChecked(false);
-                    }
-                }
-                bottomSheetMoreIssueDialog.dismiss();
-
-            }
-        });
-    }
-
-
-    public class ViewHolder extends RecyclerView.ViewHolder {
-        public LinearLayout llMoreIssueMaster;
-        public TextView tvMoreIssueReason;
-        ImageView imgIcon;
-
-        public ViewHolder(View convertView) {
-            super(convertView);
-            tvMoreIssueReason = convertView.findViewById(R.id.tvMoreIssueReason);
-            llMoreIssueMaster =  convertView.findViewById(R.id.llMoreIssueMaster);
-            imgIcon =  convertView.findViewById(R.id.imgIcon);
+        holder.llMoreIssueMaster.setOnClickListener {
+            feedbackReason.iteam?.forEach { it.isChecked = false }
+            bottomSheetMoreIssueDialog.dismiss()
         }
     }
 
+    override fun getItemId(position: Int): Long = position.toLong()
 
+    override fun getItemCount(): Int = feedbackReasons.size
 
-    @Override
-    public long getItemId(int position) {
-        return position;
+    inner class ViewHolder(convertView: View) : RecyclerView.ViewHolder(convertView) {
+        val llMoreIssueMaster: LinearLayout = convertView.findViewById(R.id.llMoreIssueMaster)
+        val tvMoreIssueReason: TextView = convertView.findViewById(R.id.tvMoreIssueReason)
+        val imgIcon: ImageView = convertView.findViewById(R.id.imgIcon)
     }
 
-    @Override
-    public int getItemCount() {
-        return feedbackReasons.size();
-
+    interface FeedbackReasonsListEventHandler {
+        fun onLastItemSelected(selected: Boolean, name: String)
     }
-
-
-
-
-    public interface FeedbackReasonsListEventHandler {
-        void onLastItemSelected(boolean selected, String name);
-    }
-
-
 }
-

@@ -1,38 +1,27 @@
-package com.inride.client.common;
+package com.inride.client.common
 
-import android.content.Context;
-import android.view.MotionEvent;
-import android.widget.FrameLayout;
+import android.content.Context
+import android.view.MotionEvent
+import android.widget.FrameLayout
 
-public class TouchableWrapper extends FrameLayout {
+class TouchableWrapper(context: Context) : FrameLayout(context) {
 
-    public TouchableWrapper(Context context) {
-        super(context);
+    private var onTouchListener: OnTouchListener? = null
+
+    fun setTouchListener(onTouchListener: OnTouchListener?) {
+        this.onTouchListener = onTouchListener
     }
 
-    public void setTouchListener(OnTouchListener onTouchListener) {
-        this.onTouchListener = onTouchListener;
-    }
-
-    private OnTouchListener onTouchListener;
-
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent event) {
-
-        switch (event.getAction()) {
-            case MotionEvent.ACTION_DOWN:
-                onTouchListener.onTouch();
-                break;
-            case MotionEvent.ACTION_UP:
-                onTouchListener.onRelease();
-                break;
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        when (event.action) {
+            MotionEvent.ACTION_DOWN -> onTouchListener?.onTouch()
+            MotionEvent.ACTION_UP -> onTouchListener?.onRelease()
         }
-
-        return super.dispatchTouchEvent(event);
+        return super.dispatchTouchEvent(event)
     }
 
-    public interface OnTouchListener {
-        public void onTouch();
-        public void onRelease();
+    interface OnTouchListener {
+        fun onTouch()
+        fun onRelease()
     }
 }

@@ -1,53 +1,35 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.activity.ChatActivity
+import com.inride.client.R
 
-import androidx.constraintlayout.widget.ConstraintLayout;
-import androidx.recyclerview.widget.RecyclerView;
+class ShortMessageAdapter(
+    private val names: ArrayList<String>,
+    private val chatActivity: ChatActivity
+) : RecyclerView.Adapter<ShortMessageAdapter.ViewHolder>() {
 
-import com.inride.client.R;
-import com.inride.client.activity.ChatActivity;
+    inner class ViewHolder(itemView: android.view.View) : RecyclerView.ViewHolder(itemView) {
+        private val txtShotMessage: TextView = itemView.findViewById(R.id.txt_shotMessage)
+        private val constraintMessage: ConstraintLayout = itemView.findViewById(R.id.constraintMessage)
 
-import java.util.ArrayList;
-
-public class ShortMessageAdapter extends RecyclerView.Adapter<ShortMessageAdapter.ViewHolder> {
-    private ArrayList<String> names;
-    ChatActivity chatActivity;
-    public ShortMessageAdapter(ArrayList<String> names, ChatActivity chatActivity) {
-        this.names = names;
-        this.chatActivity = chatActivity;
-    }
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.layout_chat_short_messages, parent, false);
-        return new ViewHolder(v);
-    }
-    @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
-        holder.txt_shotMessage.setText(names.get(position));
-        holder.constraintMessage.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                ((ChatActivity)chatActivity).sendDirectMessage(names.get(position));
-            }
-        });
-    }
-    @Override
-    public int getItemCount() {
-        return names.size();
-    }
-    class ViewHolder extends RecyclerView.ViewHolder {
-        TextView txt_shotMessage;
-        ConstraintLayout constraintMessage;
-        ViewHolder(View itemView) {
-            super(itemView);
-            txt_shotMessage = (TextView) itemView.findViewById(R.id.txt_shotMessage);
-            constraintMessage =  itemView.findViewById(R.id.constraintMessage);
+        fun bind(message: String) {
+            txtShotMessage.text = message
         }
     }
 
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_chat_short_messages, parent, false)
+        return ViewHolder(view)
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        holder.bind(names[position])
+    }
+
+    override fun getItemCount(): Int = names.size
 }

@@ -1,43 +1,53 @@
-package com.inride.client.incomingcall;
+package com.inride.client.incomingcall
 
-import android.app.PendingIntent;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import com.inride.client.R
 
-import androidx.core.app.NotificationCompat;
-import androidx.core.app.NotificationManagerCompat;
+class VoIPCallReceiver : BroadcastReceiver() {
 
-import com.inride.client.R;
-
-public class VoIPCallReceiver extends BroadcastReceiver {
-
-    @Override
-    public void onReceive(Context context, Intent intent) {
+    override fun onReceive(context: Context?, intent: Intent?) {
         // Define intents for answer and decline actions
-        Intent answerIntent = new Intent(context, CallActionReceiver.class);
-        answerIntent.setAction("ACTION_ANSWER");
+        val answerIntent = Intent(context, CallActionReceiver::class.java).apply {
+            action = "ACTION_ANSWER"
+        }
 
-        Intent declineIntent = new Intent(context, CallActionReceiver.class);
-        declineIntent.setAction("ACTION_DECLINE");
+        val declineIntent = Intent(context, CallActionReceiver::class.java).apply {
+            action = "ACTION_DECLINE"
+        }
 
         // PendingIntents for Answer and Decline actions
-        PendingIntent answerPendingIntent = PendingIntent.getBroadcast(context, 0, answerIntent, PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent declinePendingIntent = PendingIntent.getBroadcast(context, 1, declineIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+        val answerPendingIntent = PendingIntent.getBroadcast(
+            context,
+            0,
+            answerIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val declinePendingIntent = PendingIntent.getBroadcast(
+            context,
+            1,
+            declineIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         // Build the notification
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, "CALL_NOTIFICATION_CHANNEL")
-                .setContentTitle("Incoming Call")
-                .setContentText("Someone is calling you...")
-                .setSmallIcon(R.drawable.call_icon_ic) // Replace with your own icon
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_CALL)
-                .addAction(R.drawable.cash_new, "Answer", answerPendingIntent)
-                .addAction(R.drawable.chat_icon, "Decline", declinePendingIntent)
-                .setAutoCancel(true);
+        val builder = NotificationCompat.Builder(context!!, "CALL_NOTIFICATION_CHANNEL")
+            .setContentTitle("Incoming Call")
+            .setContentText("Someone is calling you...")
+            .setSmallIcon(R.drawable.call_icon_ic)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_CALL)
+            .addAction(R.drawable.cash_new, "Answer", answerPendingIntent)
+            .addAction(R.drawable.chat_icon, "Decline", declinePendingIntent)
+            .setAutoCancel(true)
 
         // Show the notification
-        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
-        notificationManager.notify(1083, builder.build());
+        val notificationManager = NotificationManagerCompat.from(context!!)
+        notificationManager.notify(1083, builder.build())
     }
 }

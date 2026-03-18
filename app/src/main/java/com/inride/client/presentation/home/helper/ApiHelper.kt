@@ -298,7 +298,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     un_read_message_count = response.body()!!.data.un_read_message_count
                                 }
 
-                                Preferences.save(activity.mContext, Preferences.LAST_MESSAGE, last_message)
+                                Preferences.save(activity.mContext, Preferences.LAST_MESSAGE, last_message ?: "")
 
                                 // Delegate menu list setup to SideDrawerHelper
                                 val sideMenus = response.body()!!.data.sideMenus
@@ -396,7 +396,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                             val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
                                 activity.mContext,
-                                placesAutocompleteResponse.predictions as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>?,
+                                (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>,
                                 sourceType
                             )
                             activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(googleMapAutocompleteAdapter)
@@ -437,7 +437,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             val mObj = JSONObject(response.body().toString())
                             val splitName: Array<String?> = mObj.getString("display_name").split(",".toRegex())
                                 .dropLastWhile { it.isEmpty() }.toTypedArray()
-                            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName!![0])
+                            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName[0] ?: "")
                             activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(activity.getString(R.string.current_location))
                             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
                         } catch (e: Exception) {
@@ -473,7 +473,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             val mObj = JSONObject(response.body().toString())
                             val splitName: Array<String?> = mObj.getString("display_name").split(",".toRegex())
                                 .dropLastWhile { it.isEmpty() }.toTypedArray()
-                            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName!![0])
+                            Preferences.save(activity.mContext, Preferences.KEY_CURRENT_LOCATION, splitName[0] ?: "")
                             activity.binding!!.includeHomeInitial.editTextSearchInitial.setText(activity.getString(R.string.current_location))
                             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.requestFocus()
                         } catch (e: Exception) {
@@ -923,7 +923,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 "3",
                                                 activity.mContext,
                                                 zoomLevel,
-                                                activity.mDriverList!![i],
+                                                activity.mDriverList!![i]!!,
                                                 null,
                                                 null
                                             )
@@ -2239,7 +2239,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 PlacesAutocompleteResponse::class.java
                             )
 
-                            val predictions = placesAutocompleteResponse.predictions as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>?
+                            val predictions = (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>
                             val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
                                 activity.mContext,
                                 predictions,

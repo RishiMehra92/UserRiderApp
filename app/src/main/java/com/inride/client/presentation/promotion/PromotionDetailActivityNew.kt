@@ -130,7 +130,7 @@ class PromotionDetailActivityNew : ComponentActivity() {
 
                         when (flag) {
                             140 -> {
-                                val freeRides = body.getGetFreeRides()
+                                val freeRides = body.getFreeRides
                                 if (freeRides != null) {
                                     // Parse colors
                                     val bgColor = try {
@@ -154,8 +154,7 @@ class PromotionDetailActivityNew : ComponentActivity() {
                                     }
 
                                     // Show image if available
-                                    val bgImageUrl =
-                                        if (!freeRides.bgImage.isNullOrEmpty()) freeRides.bgImage else ""
+                                     val bgImageUrl = freeRides.bgImage ?: ""
 
                                     uiState = uiState.copy(
                                         couponCode = freeRides.referralCode ?: "",

@@ -1,20 +1,16 @@
-package com.inride.client.location;
+package com.inride.client.location
 
-import android.location.GpsStatus;
-import android.location.LocationListener;
-import android.os.Bundle;
+import android.location.GpsStatus
+import android.location.Location
+import android.location.LocationListener
+import android.os.Bundle
 
-public interface IBaseLocationListener extends LocationListener, GpsStatus.Listener {
+interface IBaseLocationListener : LocationListener, GpsStatus.Listener {
+    override fun onLocationChanged(location: Location)
 
-    public void onLocationChanged(android.location.Location location);
+    fun onProviderDisabled()
 
-    public void onProviderDisabled();
+    fun onProviderEnabled()
 
-    public void onProviderEnabled();
-
-    public void onStatusChanged(String provider, int status , Bundle extras);
-
-    public void onGpsStatusChanged(int event);
-
-
+    override fun onGpsStatusChanged(event: Int)
 }

@@ -1,97 +1,59 @@
-package com.inride.client.mydialog;
+package com.inride.client.mydialog
 
-import android.app.Activity;
-import android.app.Dialog;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import android.app.Activity
+import android.app.Dialog
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.FrameLayout
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
-
-import com.inride.client.R;
-import com.inride.client.presentation.home.HomeActivityNew;
+import com.inride.client.R
+import com.inride.client.presentation.home.HomeActivityNew
 
 
-public class BottomSheetNoRegionDialog extends BottomSheetDialogFragment   {
+class BottomSheetNoRegionDialog(
+    private val mContext: Context,
+    private val activity: Activity
+) : BottomSheetDialogFragment() {
 
-    Context mContext;
-    Activity activity;
-    public BottomSheetNoRegionDialog(Context mContext, Activity activity) {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        val v = inflater.inflate(R.layout.bottomsheet_no_region, container, false)
 
-        this.mContext = mContext;
-        this.activity = activity;
+        val imgBack = v.findViewById<android.widget.ImageView>(R.id.imgBack)
+        val btnConfirm = v.findViewById<Button>(R.id.btnConfirm)
 
+        btnConfirm.setOnClickListener { dismiss() }
+
+        imgBack.setOnClickListener {
+            dismiss()
+            val i = Intent(mContext, HomeActivityNew::class.java)
+            startActivity(i)
+            activity.finishAffinity()
+        }
+
+        return v
     }
 
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, @Nullable
-                                                      ViewGroup container, @Nullable Bundle savedInstanceState)
-    {
-
-        View v = inflater.inflate(R.layout.bottomsheet_no_region,
-                                  container, false);
-  
-        ImageView imgBack = v.findViewById(R.id.imgBack);
-        LinearLayout ll_mainDiag = v.findViewById(R.id.ll_mainDiag);
-        Button btnConfirm = v.findViewById(R.id.btnConfirm);
-        TextView tvUnformately = v.findViewById(R.id.tvUnformately);
-        TextView tvRequest = v.findViewById(R.id.tvRequest);
-
-        btnConfirm.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dismiss();
-            }
-        });
-
-        imgBack.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                dismiss();
-                Intent i = new Intent(mContext, HomeActivityNew.class);
-                startActivity(i);
-                activity.finishAffinity();
-            }
-        });
-        return v;
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = BottomSheetDialog(requireActivity())
+        dialog.setContentView(R.layout.bottomsheet_no_region)
+        dialog.setOnShowListener { dialogInterface ->
+            val d = dialogInterface as BottomSheetDialog
+            val bottomSheet = d.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
+            bottomSheet?.let { BottomSheetBehavior.from(it).state = BottomSheetBehavior.STATE_EXPANDED }
+        }
+        return dialog
     }
-
-
-    @NonNull @Override
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-
-        BottomSheetDialog dialog =
-                new BottomSheetDialog(getActivity());
-
-        dialog.setContentView(R.layout.bottomsheet_no_region);
-        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
-            @Override
-            public void onShow(DialogInterface dialog) {
-                BottomSheetDialog d = (BottomSheetDialog) dialog;
-
-                FrameLayout bottomSheet = (FrameLayout) d.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-                BottomSheetBehavior.from(bottomSheet).setState(BottomSheetBehavior.STATE_EXPANDED);
-            }
-        });
-        return dialog;
-    }
-
-
-
-
 }

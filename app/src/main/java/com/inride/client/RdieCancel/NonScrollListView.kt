@@ -1,41 +1,25 @@
-package com.inride.client.RdieCancel;
+package com.inride.client.RdieCancel
 
-import android.content.Context;
-import android.util.AttributeSet;
-import android.view.ViewGroup;
-import android.widget.ListView;
+import android.content.Context
+import android.util.AttributeSet
+import android.view.ViewGroup
+import android.widget.ListView
 
 /**
  * Created by Aman.
  */
-public class NonScrollListView extends ListView {
+class NonScrollListView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : ListView(context, attrs, defStyleAttr) {
 
-    public NonScrollListView(Context context) {
-        super(context);
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val heightMeasureSpecCustom = MeasureSpec.makeMeasureSpec(
+            Int.MAX_VALUE shr 2, MeasureSpec.AT_MOST
+        )
+        super.onMeasure(widthMeasureSpec, heightMeasureSpecCustom)
+        val params = layoutParams
+        params.height = measuredHeight
     }
-    public NonScrollListView(Context context, AttributeSet attrs) {
-        super(context, attrs);
-    }
-    public NonScrollListView(Context context, AttributeSet attrs, int defStyle) {
-        super(context, attrs, defStyle);
-    }
-    private int width ;
-    private int height ;
-    @Override
-    public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-
-        this.width = widthMeasureSpec;
-        this.height = heightMeasureSpec;
-        int heightMeasureSpec_custom = MeasureSpec.makeMeasureSpec(
-            Integer.MAX_VALUE >> 2, MeasureSpec.AT_MOST);
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec_custom);
-        ViewGroup.LayoutParams params = getLayoutParams();
-        params.height = getMeasuredHeight();
-    }
-
-
-    /*public void callOnMeasure(){
-        super.measure(width,height);
-
-    }*/
 }

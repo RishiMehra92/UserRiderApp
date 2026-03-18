@@ -2122,11 +2122,9 @@ class ArrvingDriverActivityNew :
         Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
     }
 
-    override fun onProviderDisabled(provider: String) {}
+    override fun onProviderDisabled() {}
 
-    override fun onProviderEnabled(provider: String) {}
-
-    override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {}
+    override fun onProviderEnabled() {}
 
     override fun onGpsStatusChanged(event: Int) {}
 }

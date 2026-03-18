@@ -1,242 +1,192 @@
-package com.inride.client.ChangeLocation;
+package com.inride.client.ChangeLocation
 
-import android.app.Activity;
-import android.content.Context;
-import android.content.Intent;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
-import android.widget.Toast;
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.annotation.NonNull
+import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.JsonObject
+import com.inride.client.HomeUtil
+import com.inride.client.Models.hometab.List
+import com.inride.client.Models.searchSelf.SelfServerSearchModel
+import com.inride.client.R
+import com.inride.client.Utils.MyApplication
+import com.inride.client.Utils.Utils
+import com.inride.client.activity.AddSavedPlaceActivity
+import com.inride.client.presentation.addplace.AddPlaceActivityNew
+import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew
+import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.common.Preferences
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.util.ArrayList
+import java.util.HashMap
 
-import androidx.annotation.NonNull;
-import androidx.recyclerview.widget.RecyclerView;
+class SelfSearchEditLocationAdapter(
+    private var context: Context,
+    private var searchResults: ArrayList<SelfServerSearchModel>,
+    private var sourceType: String
+) : RecyclerView.Adapter<SelfSearchEditLocationAdapter.GoggleAutoHolder>() {
 
-import com.google.gson.JsonObject;
-import com.inride.client.HomeUtil;
-import com.inride.client.Models.hometab.List;
-import com.inride.client.Models.searchSelf.SelfServerSearchModel;
-import com.inride.client.R;
-import com.inride.client.Utils.MyApplication;
-import com.inride.client.Utils.Utils;
- import com.inride.client.activity.AddSavedPlaceActivity;
-import com.inride.client.presentation.addplace.AddPlaceActivityNew;
-import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
-import com.inride.client.presentation.home.HomeActivityNew;
-import com.inride.client.common.Preferences;
-import com.inride.client.retrofit.ApiClient;
-import com.inride.client.retrofit.ApiInterface;
-
-import org.json.JSONObject;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
-
-public class SelfSearchEditLocationAdapter extends RecyclerView.Adapter<SelfSearchEditLocationAdapter.GoggleAutoHolder>{
-
-    private Context context;
-
-    private ArrayList<SelfServerSearchModel> searchResults;
-    String sourceType = "";
-
-    public SelfSearchEditLocationAdapter(Context context, ArrayList<SelfServerSearchModel> searchResults, String sourceType)
-            throws IllegalStateException{
-        if(context instanceof Activity) {
-            this.context = context;
-            this.searchResults = searchResults;
-            this.sourceType = sourceType;
-        }
-        else{
-            throw new IllegalStateException("context passed is not of Activity type");
+    init {
+        if (context !is Activity) {
+            throw IllegalStateException("context passed is not of Activity type")
         }
     }
 
-    public static class GoggleAutoHolder extends RecyclerView.ViewHolder {
+    class GoggleAutoHolder(v: View) : RecyclerView.ViewHolder(v) {
+        val textViewSearchName: TextView = v.findViewById(R.id.textViewSearchName)
+        val textViewSearchAddress: TextView = v.findViewById(R.id.textViewSearchAddress)
+        val imageViewType: ImageView = v.findViewById(R.id.imageViewType)
+        val imgSaved: ImageView = v.findViewById(R.id.imgSaved)
+        val imgSaveLocation: ImageView = v.findViewById(R.id.imgSaveLocation)
+        val relative: RelativeLayout = v.findViewById(R.id.relative)
+        val llDeleteAdd: RelativeLayout = v.findViewById(R.id.llDeleteAdd)
+    }
 
-        TextView textViewSearchName, textViewSearchAddress;
-        ImageView imageViewType, imgSaveLocation,imgSaved;
-        RelativeLayout relative,llDeleteAdd;
+    fun setList(searchResults: ArrayList<SelfServerSearchModel>) {
+        this.searchResults = searchResults
+        notifyDataSetChanged()
+    }
 
-        int id;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GoggleAutoHolder {
+        val v = LayoutInflater.from(parent.context).inflate(R.layout.adapter_item_google_search, parent, false)
+        return GoggleAutoHolder(v)
+    }
 
-        public GoggleAutoHolder(View v) {
-            super(v);
-            textViewSearchName = v.findViewById(R.id.textViewSearchName);
-            textViewSearchAddress = v.findViewById(R.id.textViewSearchAddress);
-            imageViewType = v.findViewById(R.id.imageViewType);
-            imgSaved = v.findViewById(R.id.imgSaved);
-            imgSaveLocation = v.findViewById(R.id.imgSaveLocation);
-            relative = v.findViewById(R.id.relative);
-            llDeleteAdd = v.findViewById(R.id.llDeleteAdd);
+    override fun onBindViewHolder(holder: GoggleAutoHolder, position: Int) {
+        val searchModel = searchResults[position]
+        val addressName = searchModel.address_name
+
+        if (addressName.contains(",")) {
+            val splitAddress = addressName.split(",")
+            holder.textViewSearchName.text = splitAddress[0]
+        } else {
+            holder.textViewSearchName.text = addressName
         }
 
-    }
+        holder.textViewSearchAddress.text = addressName
 
-    public void setList(ArrayList<SelfServerSearchModel> searchResults){
-        this.searchResults = searchResults;
-        notifyDataSetChanged();
-    }
-
-
-    @Override
-    public GoggleAutoHolder onCreateViewHolder(ViewGroup parent,
-                                              int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_item_google_search, parent, false);
-        GoggleAutoHolder vh = new GoggleAutoHolder(v);
-        return vh;
-    }
-
-    @Override
-    public void onBindViewHolder(@NonNull GoggleAutoHolder holder, int position) {
-
-        if(searchResults.get(position).getAddress_name().contains(",")){
-            String[] splitAddress = searchResults.get(position).getAddress_name().split(",");
-            holder.textViewSearchName.setText(splitAddress[0]);
-        }else{
-            holder.textViewSearchName.setText(searchResults.get(position).getAddress_name());
+        holder.llDeleteAdd.setOnClickListener {
+            val intent = Intent(context, AddPlaceActivityNew::class.java)
+            intent.putExtra("latitude", searchModel.lat)
+            intent.putExtra("longitude", searchModel.lat)
+            intent.putExtra("fulladdress", addressName)
+            intent.putExtra("googlePlaceId", "")
+            context.startActivity(intent)
         }
 
-        holder.textViewSearchAddress.setText(searchResults.get(position).getAddress_name());
+        holder.relative.setOnClickListener {
+            (context as? ChangeDropLocationActivityNew)?.setSourceTextFromAdapter(addressName, sourceType)
 
-        holder.llDeleteAdd.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                Intent i = new Intent(context, AddPlaceActivityNew.class);
-                i.putExtra("latitude",searchResults.get(position).getLat());
-                i.putExtra("longitude",searchResults.get(position).getLat());
-                i.putExtra("fulladdress",searchResults.get(position).getAddress_name());
-                i.putExtra("googlePlaceId","");
-                context.startActivity(i);
+            searchResults.takeIf { it.isNotEmpty() }?.let {
+                (context as? ChangeDropLocationActivityNew)?.estimateFire(
+                    searchModel.lat,
+                    searchModel.lon,
+                    addressName
+                )
             }
-        });
-
-        holder.relative.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(sourceType.equals("source")){
-                    ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
-                }else{
-                    ((ChangeDropLocationActivityNew)context).setSourceTextFromAdapter(searchResults.get(position).getAddress_name(),sourceType);
-
-                }
-                if(searchResults != null){
-                    ((ChangeDropLocationActivityNew)context).estimateFire(searchResults.get(position).getLat(),searchResults.get(position).getLon(),searchResults.get(position).getAddress_name());
-                }
-            }
-        });
-
-
-        if(sourceType.equals("savedLocation")){
-            holder.llDeleteAdd.setVisibility(View.GONE);
-        }else{
-            holder.llDeleteAdd.setVisibility(View.VISIBLE);
         }
 
+        holder.llDeleteAdd.visibility = if (sourceType == "savedLocation") View.GONE else View.VISIBLE
     }
 
-    @Override
-    public int getItemCount() {
-        return searchResults.size();
+    override fun getItemCount(): Int = searchResults.size
+
+    private fun callGoogleMapAutoCompleteApi(prediction: SelfServerSearchModel) {
+        try {
+            when (sourceType) {
+                "savedLocation" -> {
+                    val intent = Intent(context, AddPlaceActivityNew::class.java)
+                    intent.putExtra("isSavedLocation", true)
+                    intent.putExtra("latitude", prediction.lat)
+                    intent.putExtra("longitude", prediction.lon)
+                    intent.putExtra("fulladdress", prediction.address_name)
+                    intent.putExtra("address_id", (context as? AddSavedPlaceActivity)?.getAddressID())
+                    intent.putExtra("address_type", (context as? AddSavedPlaceActivity)?.getAddressType())
+                    (context as? AddSavedPlaceActivity)?.startActivityForResult(intent, 102)
+                }
+                "source" -> {
+                    Preferences.save(context, Preferences.KEY_SOURCE_LAT, prediction.lat.toString())
+                    Preferences.save(context, Preferences.KEY_SOURCE_LONG, prediction.lon.toString())
+                    Preferences.save(context, Preferences.KEY_SOURCE_NAME, prediction.address_name)
+                }
+                else -> {
+                    Log.e("sourceTypeShubham--", sourceType)
+                    Preferences.save(context, Preferences.KEY_DESTINATION_LAT, prediction.lat.toString())
+                    Preferences.save(context, Preferences.KEY_DESTINATION_LONG, prediction.lon.toString())
+                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.address_name)
+
+                    (context as? HomeActivityNew)?.openFindADriverScreen("SELFSEARCHEDIT")
+
+                    val params = HashMap<String, String>().apply {
+                        put("instructions", prediction.address_name)
+                        put("address", prediction.address_name)
+                        put("latitude", prediction.lat.toString())
+                        put("longitude", prediction.lon.toString())
+                        put("type", "RECENT")
+                        put("access_token", Preferences.get(context, Preferences.ACCESS_TOKEN) ?: "")
+                        put("operator_token", "249469694e7e17f335cf23e203dd64ba")
+                        put("google_place_id", "")
+                    }
+
+                    HomeUtil().putDefaultParams(params)
+                    Log.i("callAddAddress-Prams", JSONObject(params as Map<Any?, Any?>).toString())
+
+                    callAddAddress(params)
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
-    private void callGoogleMapAutoCompleteApi(SelfServerSearchModel prediction) {
+    private fun callAddAddress(params: HashMap<String, String>) {
+        if (!MyApplication.getInstance().isOnline()) return
 
-                        try{
-
-
-                                    if(sourceType.equals("savedLocation")){
-                                        Intent i = new Intent(context,AddPlaceActivityNew.class);
-                                        i.putExtra("isSavedLocation", true);
-                                        i.putExtra("latitude",prediction.getLat());
-                                        i.putExtra("longitude",prediction.getLon());
-                                        i.putExtra("fulladdress",prediction.getAddress_name());
-                                        i.putExtra("address_id",((AddSavedPlaceActivity)context).getAddressID());
-                                        i.putExtra("address_type",((AddSavedPlaceActivity)context).getAddressType());
-                                        ((AddSavedPlaceActivity) context).startActivityForResult(i,102);
-
-                                    }else if(sourceType.equals("source")){
-                                        Preferences.save(context,Preferences.KEY_SOURCE_LAT,prediction.getLat()+"");
-                                        Preferences.save(context,Preferences.KEY_SOURCE_LONG,prediction.getLon()+"");
-                                        Preferences.save(context,Preferences.KEY_SOURCE_NAME,prediction.getAddress_name());
-                                    }else{
-                                        Log.e("sourceTypeShubham--",sourceType);
-                                        Preferences.save(context,Preferences.KEY_DESTINATION_LAT,prediction.getLat()+"");
-                                        Preferences.save(context,Preferences.KEY_DESTINATION_LONG,prediction.getLon()+"");
-                                        Preferences.save(context,Preferences.KEY_DESTINATION_NAME,prediction.getAddress_name());
-                                        /*Intent i = new Intent(context, FindADriverActivity.class);
-                                        context.startActivity(i);*/
-                                        ((HomeActivityNew)context).openFindADriverScreen("SELFSEARCHEDIT");
-
-
-                                        HashMap<String, String> params = new HashMap<>();
-                                        params.put("instructions", prediction.getAddress_name());
-                                        params.put("address", prediction.getAddress_name());
-                                        params.put("latitude", prediction.getLat()+"");
-                                        params.put("longitude", prediction.getLon()+"");
-                                        params.put("type", "RECENT");
-                                        params.put("access_token", Preferences.get(context,Preferences.ACCESS_TOKEN));
-                                        params.put("operator_token", "249469694e7e17f335cf23e203dd64ba");
-                                        params.put("google_place_id", "");
-
-                                        new HomeUtil().putDefaultParams(params);
-                                        Log.i("callAddAddress-Prams", "" + new JSONObject(params));
-
-                                        callAddAddress(params);
-                                    }
-
-
-                        }catch (Exception e) {
-                            e.printStackTrace();
-                            //  Toast.makeText(context,  context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                        }
-    }
-
-    private void callAddAddress(HashMap<String, String> params) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-                Call<JsonObject> resultCall = apiInterface.addSavedLocation(params);
-                resultCall.enqueue(new Callback<JsonObject>() {
-                    @Override
-                    public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-                        try{
-                            if(response.code() == 200){
-
-                                List mList = new List();
-                                mList.setFavorite(false);
-                                mList.setLatitude(Double.parseDouble(params.get("latitude")));
-                                mList.setLongitude(Double.parseDouble(params.get("longitude")));
-                                mList.setAddressName( params.get("address"));
-                                mList.setAddressDes( params.get("instructions"));
-                                Utils.setSavedAddressOnLocalHomeTab(context,mList,"Recent");
-
-
+        try {
+            val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+            apiInterface.addSavedLocation(params).enqueue(object : Callback<JsonObject> {
+                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
+                    try {
+                        if (response.code() == 200) {
+                            val mList = List().apply {
+                                setFavorite(false)
+                                setLatitude(params["latitude"]?.toDoubleOrNull() ?: 0.0)
+                                setLongitude(params["longitude"]?.toDoubleOrNull() ?: 0.0)
+                                setAddressName(params["address"] ?: "")
+                                setAddressDes(params["instructions"] ?: "")
                             }
-                        }catch (Exception e){
-                            e.printStackTrace();
+                            Utils.setSavedAddressOnLocalHomeTab(context, mList, "Recent")
                         }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
                     }
-                    @Override
-                    public void onFailure(Call<JsonObject> call, Throwable t) {
-                        t.printStackTrace();
-                        Toast.makeText(context,   context.getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                    }
-                });
-            }
-            catch (Exception e) {
-                e.printStackTrace();
-            }
+                }
+
+                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                    t.printStackTrace()
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            })
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
-
 }
-
-

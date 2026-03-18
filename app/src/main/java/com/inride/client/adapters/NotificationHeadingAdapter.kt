@@ -1,112 +1,73 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.TextView;
-
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
-
-import com.inride.client.R;
-import com.inride.client.responseModel.notification.Datum;
-import com.inride.client.responseModel.notification.Push;
-
-import java.util.ArrayList;
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.R
+import com.inride.client.responseModel.notification.Datum
+import com.inride.client.responseModel.notification.Push
 
 /**
  * Created by shubham on 20/3/25.
  */
-public class NotificationHeadingAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+class NotificationHeadingAdapter(
+    private val activity: Context,
+    private val rideHistoryItems: ArrayList<Push>,
+    private var totalRides: Int
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-	private ArrayList<Push> rideHistoryItems;
-	Context activity;
- 	private static final int TYPE_FOOTER = 2;
-	private int totalRides;
-	private static final int TYPE_ITEM = 1;
-	NotifyAdapter	myNotificationAdapter;
-	public NotificationHeadingAdapter(Context activity, ArrayList<Push> items, int totalRides) {
-		this.activity = activity;
-		this.rideHistoryItems = items;
- 		this.totalRides = totalRides;
-	}
+    private var myNotificationAdapter: NotifyAdapter? = null
 
-	public void setList(ArrayList<Push> slots, int totalRides){
-		this.totalRides = totalRides;
-		if (rideHistoryItems.size()>0) {
-			int position = rideHistoryItems.size()-1;
-			String key = rideHistoryItems.get(position).getKey();
-			for (int i = 0; i < slots.size(); i++) {
-				String Newkey = slots.get(i).getKey();
-				if (Newkey.equalsIgnoreCase(key)){
-					rideHistoryItems.get(position).getData().add((Datum) slots.get(i).getData());
-				}else {
-					rideHistoryItems.add(slots.get(i));
-				}
-			}
-		}else {
-			rideHistoryItems.addAll(slots);
+    fun setList(slots: ArrayList<Push>, totalRides: Int) {
+        this.totalRides = totalRides
 
-		}
+        if (rideHistoryItems.isNotEmpty()) {
+            val lastKey = rideHistoryItems.last().key
+            slots.forEach { newPush ->
+                if (newPush.key == lastKey) {
+                    rideHistoryItems.last().data?.add(newPush.data as Datum)
+                } else {
+                    rideHistoryItems.add(newPush)
+                }
+            }
+        } else {
+            rideHistoryItems.addAll(slots)
+        }
 
-		final Handler handler = new Handler(Looper.getMainLooper());
-		handler.postDelayed(new Runnable() {
-			@Override
-			public void run() {
-				notifyDataSetChanged();
-				myNotificationAdapter.notifyDataSetChanged();
-			}
-		}, 600);
+        Handler(Looper.getMainLooper()).postDelayed({
+            notifyDataSetChanged()
+            myNotificationAdapter?.notifyDataSetChanged()
+        }, 600)
+    }
 
+    override fun getItemCount(): Int = rideHistoryItems.size
 
-	}
+    override fun onBindViewHolder(viewHolder: RecyclerView.ViewHolder, i: Int) {
+        (viewHolder as? RideInfoViewHolder)?.let { holder ->
+            val item = rideHistoryItems[i]
+            holder.textDate_Time.text = item.key
+            myNotificationAdapter = NotifyAdapter(activity, item.data as? ArrayList<Datum> ?: ArrayList(), totalRides)
+            holder.recyclerInsideTrans.adapter = myNotificationAdapter
+            holder.recyclerInsideTrans.isNestedScrollingEnabled = false
+        }
+    }
 
-	@Override
-	public int getItemCount() {
-		return rideHistoryItems.size();
-	}
+    override fun onCreateViewHolder(viewGroup: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val itemView = LayoutInflater.from(viewGroup.context)
+            .inflate(R.layout.list_item_ride_history_heading_new, viewGroup, false)
+        return RideInfoViewHolder(itemView)
+    }
 
-	@Override
-	public void onBindViewHolder(RecyclerView.ViewHolder viewHolder, int i) {
-		if (viewHolder instanceof RideInfoViewHolder) {
-			RideInfoViewHolder holder = (RideInfoViewHolder) viewHolder;
-			final Push itr = rideHistoryItems.get(i);
-			holder.textDate_Time.setText(itr.getKey());
-
-			myNotificationAdapter = new NotifyAdapter(activity, (ArrayList<Datum>) itr.getData(),totalRides);
-			holder.recyclerInsideTrans.setAdapter(myNotificationAdapter);
-			holder.recyclerInsideTrans.setNestedScrollingEnabled(false);
-
-		}
-
-	}
-
-	@Override
-	public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewType) {
-
-		View itemView = LayoutInflater.
-				from(viewGroup.getContext()).
-				inflate(R.layout.list_item_ride_history_heading_new, viewGroup, false);
-
-		return new RideInfoViewHolder(itemView);
-
-	}
-
-	public class RideInfoViewHolder extends RecyclerView.ViewHolder {
-
-		protected TextView textDate_Time;
-		RecyclerView recyclerInsideTrans;
-		public RideInfoViewHolder(View v) {
-			super(v);
-			recyclerInsideTrans =  itemView.findViewById(R.id.recyclerInsideTrans);
-			recyclerInsideTrans.setLayoutManager(new LinearLayoutManager(activity));
-			textDate_Time = (TextView) itemView.findViewById(R.id.textDate_Time);
-		}
-	}
-
-
+    inner class RideInfoViewHolder(v: View) : RecyclerView.ViewHolder(v) {
+        val textDate_Time: TextView = v.findViewById(R.id.textDate_Time)
+        val recyclerInsideTrans: RecyclerView = v.findViewById<RecyclerView>(R.id.recyclerInsideTrans).apply {
+            layoutManager = LinearLayoutManager(activity)
+        }
+    }
 }

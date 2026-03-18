@@ -1,99 +1,62 @@
-package com.inride.client.RideIssueSupport.RideCancelIssue;
+package com.inride.client.RideIssueSupport.RideCancelIssue
 
-import android.app.Activity;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
+import android.app.Activity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.R
+import com.inride.client.RideHistory.RideSummaryModel._4
 
-import androidx.recyclerview.widget.RecyclerView;
+class SupportRideCancelSubAdapter(
+    private var items: ArrayList<_4>?,
+    private val activity: Activity,
+    private val rowLayout: Int,
+    private val callback: Callback
+) : RecyclerView.Adapter<SupportRideCancelSubAdapter.ViewHolder>() {
 
-import java.util.ArrayList;
-
-import com.inride.client.R;
-import com.inride.client.RideHistory.RideSummaryModel._4;
-
-
-/**
- * Created by Ankit on 7/17/15.
- */
-public class SupportRideCancelSubAdapter extends RecyclerView.Adapter<SupportRideCancelSubAdapter.ViewHolder> {
-
-    private Activity activity;
-    private int rowLayout;
-    private ArrayList<_4> items = new ArrayList<>();
-    private Callback callback;
-
-    public SupportRideCancelSubAdapter(ArrayList<_4> items, Activity activity, int rowLayout, Callback callback) {
-        if(items != null){
-            this.items = items;
-        }
-        this.activity = activity;
-        this.rowLayout = rowLayout;
-        this.callback = callback;
+    fun setResults(items: ArrayList<_4>?) {
+        this.items = items
+        notifyDataSetChanged()
     }
 
-    public void setResults(ArrayList<_4> items){
-        this.items = items;
-        notifyDataSetChanged();
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+        val v = LayoutInflater.from(parent.context).inflate(rowLayout, parent, false)
+        val layoutParams = RecyclerView.LayoutParams(
+            RecyclerView.LayoutParams.MATCH_PARENT,
+            RecyclerView.LayoutParams.WRAP_CONTENT
+        )
+        v.layoutParams = layoutParams
+        return ViewHolder(v)
     }
 
-    @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(rowLayout, parent, false);
-
-        RecyclerView.LayoutParams layoutParams = new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT,
-                RecyclerView.LayoutParams.WRAP_CONTENT);
-        v.setLayoutParams(layoutParams);
-
-        //ASSL.DoMagic(v);
-        return new ViewHolder(v, activity);
-    }
-
-    @Override
-    public void onBindViewHolder(ViewHolder holder, int position) {
-        _4 supportFAq = items.get(position);
-        holder.textViewFaqItemName.setText(supportFAq.getItems().get(0).getText());
-        holder.root.setTag(position);
-        holder.root.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                int clickedPosition = (int) v.getTag();
-                callback.onClick(clickedPosition, items.get(clickedPosition));
-            }
-        });
-
-        if(position == getItemCount()-1){
-            holder.imageViewSep.setVisibility(View.GONE);
-        }
-        else{
-            holder.imageViewSep.setVisibility(View.VISIBLE);
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val item = items?.get(position) ?: return
+        
+        holder.textViewFaqItemName.text = item.items?.get(0)?.text ?: ""
+        holder.root.setOnClickListener {
+            callback.onClick(position, item)
         }
 
-	}
-
-    @Override
-    public int getItemCount() {
-        return items == null ? 0 : items.size();
-    }
-
-    static class ViewHolder extends RecyclerView.ViewHolder {
-        public RelativeLayout root;
-        public TextView textViewFaqItemName;
-        public ImageView imageViewSep;
-        public ViewHolder(View itemView, Activity activity) {
-            super(itemView);
-            root =  itemView.findViewById(R.id.root);
-            textViewFaqItemName = (TextView)itemView.findViewById(R.id.textViewFaqItemName);
-
-            imageViewSep = (ImageView) itemView.findViewById(R.id.imageViewSep);
+        if (position == itemCount - 1) {
+            holder.imageViewSep.visibility = View.GONE
+        } else {
+            holder.imageViewSep.visibility = View.VISIBLE
         }
     }
 
-    public interface Callback{
-        void onClick(int position, _4 supportFAq);
+    override fun getItemCount(): Int = items?.size ?: 0
+
+    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val root: RelativeLayout = itemView.findViewById(R.id.root)
+        val textViewFaqItemName: TextView = itemView.findViewById(R.id.textViewFaqItemName)
+        val imageViewSep: ImageView = itemView.findViewById(R.id.imageViewSep)
     }
 
+    interface Callback {
+        fun onClick(position: Int, supportFAq: _4)
+    }
 }

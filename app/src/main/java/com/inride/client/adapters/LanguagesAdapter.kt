@@ -1,93 +1,55 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.content.Context;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.Account.ChangeLanguageActivity
+import com.inride.client.R
+import com.inride.client.common.Preferences
+import com.inride.client.responseModel.changelangugage.LocaleSet
 
-import androidx.recyclerview.widget.RecyclerView;
+class LanguagesAdapter(
+    private val context: Context,
+    private val locales: ArrayList<LocaleSet>
+) : RecyclerView.Adapter<LanguagesAdapter.MyViewHolder>() {
 
-import java.util.ArrayList;
-
-import com.inride.client.Account.ChangeLanguageActivity;
-import com.inride.client.R;
-import com.inride.client.common.Preferences;
-import com.inride.client.responseModel.changelangugage.LocaleSet;
-
-
-public class LanguagesAdapter extends RecyclerView.Adapter<LanguagesAdapter.MyViewHolder>{
-
-	private Context context;
-    private LayoutInflater layoutInflater;
-    private ArrayList<LocaleSet> locales;
-
-    public LanguagesAdapter(Context context,ArrayList<LocaleSet> locales ) {
-    	this.context = context;
-        layoutInflater = LayoutInflater.from(context);
-        this.locales = locales;
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MyViewHolder {
+        val convertView = LayoutInflater.from(parent.context).inflate(R.layout.adapter_language, parent, false)
+        return MyViewHolder(convertView)
     }
 
+    override fun onBindViewHolder(holder: MyViewHolder, position: Int) {
+        val locale = locales[position]
+        holder.textView.text = locale.name
 
-
-    @Override
-    public MyViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
-        View convertView = layoutInflater.inflate(R.layout.adapter_language,parent,false);
-        return new MyViewHolder(convertView);
-    }
-
-    @Override
-    public void onBindViewHolder(MyViewHolder holder, int position) {
-        holder.textView.setText(locales.get(position).getName());
-        if(Preferences.get(context,Preferences.KEY_LANGUAGE).equals(locales.get(position).getLocale())){
-            holder.imgTick.setVisibility(View.VISIBLE);
-        }else{
-            holder.imgTick.setVisibility(View.GONE);
+        holder.imgTick.visibility = if (Preferences.get(context, Preferences.KEY_LANGUAGE) == locale.locale) {
+            View.VISIBLE
+        } else {
+            View.GONE
         }
 
-        if(locales.get(position).getLocale().equals("en")){
-            holder.imgFlag.setBackground(context.getResources().getDrawable(R.drawable.flag_english));
-        }else{
-            holder.imgFlag.setBackground(context.getResources().getDrawable(R.drawable.saudi_arabia));
+        val flagDrawable = when (locale.locale) {
+            "en" -> context.getResources().getDrawable(R.drawable.flag_english)
+            else -> context.getResources().getDrawable(R.drawable.saudi_arabia)
         }
+        holder.imgFlag.background = flagDrawable
 
-
-        holder.llLanguageMaster.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                ((ChangeLanguageActivity)context).callChangeLanguage(locales.get(position).getLocale());
-
-            }
-        });
-
-    }
-
-    @Override
-    public int getItemCount() {
-        return locales ==null?0: locales.size();
-    }
-
-
-    public class MyViewHolder extends RecyclerView.ViewHolder {
-
-        private TextView textView;
-        ImageView imgTick,imgFlag;
-        RelativeLayout llLanguageMaster;
-
-        public MyViewHolder(final View itemView) {
-            super(itemView);
-			textView = (TextView) itemView.findViewById(R.id.textView);
-            imgTick = itemView.findViewById(R.id.imgTick);
-            imgFlag = itemView.findViewById(R.id.imgFlag);
-            llLanguageMaster = itemView.findViewById(R.id.llLanguageMaster);
+        holder.llLanguageMaster.setOnClickListener {
+            (context as? ChangeLanguageActivity)?.callChangeLanguage(locale.locale)
         }
     }
 
+    override fun getItemCount(): Int = locales.size
 
-
-
-
-
+    inner class MyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val textView: TextView = itemView.findViewById(R.id.textView)
+        val imgTick: ImageView = itemView.findViewById(R.id.imgTick)
+        val imgFlag: ImageView = itemView.findViewById(R.id.imgFlag)
+        val llLanguageMaster: RelativeLayout = itemView.findViewById(R.id.llLanguageMaster)
+    }
 }

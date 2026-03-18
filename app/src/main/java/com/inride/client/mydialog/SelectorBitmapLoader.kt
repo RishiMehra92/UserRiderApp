@@ -1,100 +1,85 @@
-package com.inride.client.mydialog;
+package com.inride.client.mydialog
 
-import android.content.Context;
-import android.graphics.Bitmap;
-import android.graphics.drawable.BitmapDrawable;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.StateListDrawable;
-import android.widget.ImageView;
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.StateListDrawable
+import android.widget.ImageView
 
-import com.squareup.picasso.Picasso;
-import com.squareup.picasso.Target;
-
-public class SelectorBitmapLoader {
-
-    private Context context;
-    private ImageView imageView;
-    private Bitmap bitmapNormal, bitmapPressed;
-    private Callback callback;
-    private Target targetNormal, targetPressed;
-    private boolean setDrawable;
-
-    public SelectorBitmapLoader(Context context) {
-        this.context = context;
-        this.bitmapNormal = null;
-        this.bitmapPressed = null;
-        this.targetNormal = new Target() {
-            @Override
-            public void onBitmapLoaded(Bitmap bitmap, Picasso.LoadedFrom loadedFrom) {
-                bitmapNormal = bitmap;
-                checkAndSetSelector();
-            }
-
-            @Override
-            public void onBitmapFailed(Exception e, Drawable errorDrawable) {
-
-            }
+import com.squareup.picasso.Picasso
+import com.squareup.picasso.Target
 
 
-            @Override
-            public void onPrepareLoad(Drawable drawable) {
+class SelectorBitmapLoader(private val context: Context) {
 
-            }
-        };
-        this.targetPressed = new Target() {
-            @Override
-            public void onBitmapLoaded(Bitmap bitmap, Picasso.LoadedFrom loadedFrom) {
-                bitmapPressed = bitmap;
-                checkAndSetSelector();
-            }
+    private var imageView: ImageView? = null
+    private var bitmapNormal: Bitmap? = null
+    private var bitmapPressed: Bitmap? = null
+    private var callback: Callback? = null
+    private var setDrawable: Boolean = false
 
-            @Override
-            public void onBitmapFailed(Exception e, Drawable errorDrawable) {
+    private val targetNormal: Target = object : Target {
+        override fun onBitmapLoaded(bitmap: Bitmap, loadedFrom: Picasso.LoadedFrom) {
+            bitmapNormal = bitmap
+            checkAndSetSelector()
+        }
 
-            }
+        override fun onBitmapFailed(e: Exception, errorDrawable: Drawable?) {}
 
-            @Override
-            public void onPrepareLoad(Drawable drawable) {
-
-            }
-        };
+        override fun onPrepareLoad(drawable: Drawable?) {}
     }
 
-    public void loadSelector(ImageView imageView, String urlNormal, String urlPressed, Callback callback, boolean setDrawable) {
-        this.setDrawable = setDrawable;
-        this.imageView = imageView;
-        this.bitmapNormal = null;
-        this.bitmapPressed = null;
-        this.callback = callback;
+    private val targetPressed: Target = object : Target {
+        override fun onBitmapLoaded(bitmap: Bitmap, loadedFrom: Picasso.LoadedFrom) {
+            bitmapPressed = bitmap
+            checkAndSetSelector()
+        }
 
-        Picasso.get().cancelRequest(targetNormal);
-        Picasso.get().cancelRequest(targetPressed);
+        override fun onBitmapFailed(e: Exception, errorDrawable: Drawable?) {}
 
-        Picasso.get().load(urlNormal)
-                .into(targetNormal);
-
-        Picasso.get().load(urlPressed)
-                .into(targetPressed);
+        override fun onPrepareLoad(drawable: Drawable?) {}
     }
 
-    private void checkAndSetSelector() {
+    fun loadSelector(
+        imageView: ImageView,
+        urlNormal: String,
+        urlPressed: String,
+        callback: Callback,
+        setDrawable: Boolean
+    ) {
+        this.setDrawable = setDrawable
+        this.imageView = imageView
+        this.bitmapNormal = null
+        this.bitmapPressed = null
+        this.callback = callback
+
+        Picasso.get().cancelRequest(targetNormal)
+        Picasso.get().cancelRequest(targetPressed)
+
+        Picasso.get().load(urlNormal).into(targetNormal)
+        Picasso.get().load(urlPressed).into(targetPressed)
+    }
+
+    private fun checkAndSetSelector() {
         if (bitmapNormal != null && bitmapPressed != null) {
-            StateListDrawable states = new StateListDrawable();
-            states.addState(new int[]{android.R.attr.state_pressed},
-                    new BitmapDrawable(context.getResources(), bitmapPressed));
-            states.addState(new int[]{},
-                    new BitmapDrawable(context.getResources(), bitmapNormal));
+            val states = StateListDrawable()
+            states.addState(
+                intArrayOf(android.R.attr.state_pressed),
+                BitmapDrawable(context.resources, bitmapPressed)
+            )
+            states.addState(
+                intArrayOf(),
+                BitmapDrawable(context.resources, bitmapNormal)
+            )
             if (imageView != null && setDrawable) {
-                imageView.setImageDrawable(states);
+                imageView!!.setImageDrawable(states)
             }
-            if (callback != null) {
-                callback.onSuccess(states);
-            }
+            callback?.onSuccess(states)
         }
     }
 
-    public interface Callback {
-        void onSuccess(Drawable drawable);
+    interface Callback {
+        fun onSuccess(drawable: Drawable)
     }
-
 }

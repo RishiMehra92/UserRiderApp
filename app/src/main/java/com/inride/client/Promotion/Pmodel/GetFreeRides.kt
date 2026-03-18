@@ -1,76 +1,30 @@
+package com.inride.client.Promotion.Pmodel
 
-package com.inride.client.Promotion.Pmodel;
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
 
-import com.google.gson.annotations.Expose;
-import com.google.gson.annotations.SerializedName;
-
-public class GetFreeRides {
-
+data class GetFreeRides(
     @SerializedName("title")
     @Expose
-    private String title;
+    var title: String? = null,
+
     @SerializedName("description")
     @Expose
-    private String description;
+    var description: String? = null,
+
     @SerializedName("bg_image")
     @Expose
-    private String bgImage;
+    var bgImage: String? = null,
+
     @SerializedName("bg_color")
     @Expose
-    private String bgColor;
+    var bgColor: String? = null,
+
     @SerializedName("font_color")
     @Expose
-    private String fontColor;
+    var fontColor: String? = null,
+
     @SerializedName("referral_code")
     @Expose
-    private String referralCode;
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String getBgImage() {
-        return bgImage;
-    }
-
-    public void setBgImage(String bgImage) {
-        this.bgImage = bgImage;
-    }
-
-    public String getBgColor() {
-        return bgColor;
-    }
-
-    public void setBgColor(String bgColor) {
-        this.bgColor = bgColor;
-    }
-
-    public String getFontColor() {
-        return fontColor;
-    }
-
-    public void setFontColor(String fontColor) {
-        this.fontColor = fontColor;
-    }
-
-    public String getReferralCode() {
-        return referralCode;
-    }
-
-    public void setReferralCode(String referralCode) {
-        this.referralCode = referralCode;
-    }
-
-}
+    var referralCode: String? = null
+)

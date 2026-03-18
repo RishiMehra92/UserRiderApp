@@ -1,89 +1,78 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import android.app.Activity;
-import android.app.ProgressDialog;
-import android.content.Context;
-import android.graphics.drawable.AnimationDrawable;
-import android.util.Log;
-import android.view.View;
-import android.view.WindowManager;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
+import android.app.Activity
+import android.app.ProgressDialog
+import android.content.Context
+import android.graphics.drawable.AnimationDrawable
+import android.util.Log
+import android.view.View
+import android.view.WindowManager
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import com.inride.client.R
 
-import com.inride.client.R;
+object DialogPopup {
+    var progressDialog: ProgressDialog? = null
 
-
-
-public class DialogPopup {
-    public static ProgressDialog progressDialog;
-
-
-    public static void showLoadingDialog(Context context, String message) {
+    fun showLoadingDialog(context: Context, message: String?) {
         try {
             if (isDialogShowing()) {
-                dismissLoadingDialog();
+                dismissLoadingDialog()
             }
 
-
-            if (context instanceof Activity) {
-                Activity activity = (Activity) context;
-                if (activity.isFinishing()) {
-                    return;
+            if (context is Activity) {
+                if (context.isFinishing) {
+                    return
                 }
             }
 
-            progressDialog = new ProgressDialog(context, android.R.style.Theme_Translucent_NoTitleBar);
-            progressDialog.show();
-            WindowManager.LayoutParams layoutParams = progressDialog.getWindow().getAttributes();
-            layoutParams.dimAmount = 0.6f;
-            progressDialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-            progressDialog.setCancelable(false);
-            progressDialog.setContentView(R.layout.dialog_loading_box);
-            RelativeLayout frameLayout = (RelativeLayout) progressDialog.findViewById(R.id.dlgProgress);
-            new ASSL((Activity) context, frameLayout, 1134, 720, false);
-            final View loader = progressDialog.findViewById(R.id.ivAnimation);
-            if(loader instanceof ImageView){
-                loader.setBackgroundResource(R.drawable.loader_new_frame_anim);
-                loader.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        AnimationDrawable frameAnimation =
-                                (AnimationDrawable) loader.getBackground();
-                        frameAnimation.start();
+            progressDialog = ProgressDialog(context, android.R.style.Theme_Translucent_NoTitleBar).apply {
+                show()
+                window?.let { win ->
+                    val layoutParams = win.attributes
+                    layoutParams.dimAmount = 0.6f
+                    win.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+                }
+                setCancelable(false)
+                setContentView(R.layout.dialog_loading_box)
+                
+                val frameLayout = findViewById<RelativeLayout>(R.id.dlgProgress)
+                if (context is Activity) {
+                    ASSL(context, frameLayout, 1134, 720, false)
+                }
+                
+                val loader = findViewById<View>(R.id.ivAnimation)
+                if (loader is ImageView) {
+                    loader.setBackgroundResource(R.drawable.loader_new_frame_anim)
+                    loader.post {
+                        (loader.background as? AnimationDrawable)?.start()
                     }
-                });
+                }
             }
-			/*GlideDrawableImageViewTarget imageViewTarget = new GlideDrawableImageViewTarget(animImageView);
-			Glide.with(context)
-					.load(R.drawable.jugnoo_logo)
-					.placeholder(R.drawable.jugnoo_logo)
-					.into(imageViewTarget);*/
-        } catch(Exception e){
-            e.printStackTrace();
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
+
     /**
      * Dismisses above loading dialog
      */
-    public static void dismissLoadingDialog() {
+    fun dismissLoadingDialog() {
         try {
-            if (progressDialog != null) {
-                progressDialog.dismiss();
-                progressDialog = null;
+            progressDialog?.let {
+                it.dismiss()
+                progressDialog = null
             }
-        } catch (Exception e) {
-            Log.e("e", "=" + e);
+        } catch (e: Exception) {
+            Log.e("e", "=$e")
         }
     }
-    public static boolean isDialogShowing() {
-        try {
-            if (progressDialog == null) {
-                return false;
-            } else {
-                return progressDialog.isShowing();
-            }
-        } catch (Exception e) {
-            return false;
+
+    fun isDialogShowing(): Boolean {
+        return try {
+            progressDialog?.isShowing == true
+        } catch (e: Exception) {
+            false
         }
     }
 }

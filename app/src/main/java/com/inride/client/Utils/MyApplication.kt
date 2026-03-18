@@ -1,475 +1,311 @@
-package com.inride.client.Utils;
+package com.inride.client.Utils
 
-import android.app.Activity;
-import android.app.Application;
-import android.content.BroadcastReceiver;
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.net.ConnectivityManager;
-import android.net.NetworkCapabilities;
-import android.net.NetworkInfo;
-import android.os.Build;
-import android.os.Bundle;
-import android.util.Log;
-import android.widget.Toast;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.multidex.MultiDex;
-import androidx.multidex.MultiDexApplication;
-
-import com.facebook.FacebookSdk;
-import com.facebook.appevents.AppEventsConstants;
-import com.facebook.appevents.AppEventsLogger;
-import com.google.android.gms.common.GooglePlayServicesNotAvailableException;
-import com.google.android.gms.common.GooglePlayServicesRepairableException;
-import com.google.android.gms.security.ProviderInstaller;
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
-import com.google.firebase.messaging.FirebaseMessaging;
-import com.google.gson.JsonObject;
-
-import org.greenrobot.eventbus.EventBus;
-import org.json.JSONObject;
-
-import java.net.InetAddress;
-import java.net.NetworkInterface;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-
-import com.inride.client.HomeUtil;
-import com.inride.client.R;
-import com.inride.client.activity.CallActivity;
-import com.inride.client.common.Preferences;
-import com.inride.client.common.PushFlags;
-import com.inride.client.retrofit.ApiClient;
-import com.inride.client.retrofit.ApiInterface;
-import com.inride.client.socketcode.SocketManager;
-import com.inride.client.socketcode.SocketRequestManager;
-import com.sip.app.EventManager;
-
-import io.socket.client.Socket;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import android.app.Activity
+import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
+import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
+import androidx.multidex.MultiDex
+import androidx.multidex.MultiDexApplication
+import com.facebook.FacebookSdk
+import com.facebook.appevents.AppEventsConstants
+import com.facebook.appevents.AppEventsLogger
+import com.google.android.gms.common.GooglePlayServicesNotAvailableException
+import com.google.android.gms.common.GooglePlayServicesRepairableException
+import com.google.android.gms.security.ProviderInstaller
+import com.google.firebase.messaging.FirebaseMessaging
+import com.google.gson.JsonObject
+import com.inride.client.HomeUtil
+import com.inride.client.common.Preferences
+import com.inride.client.common.PushFlags
+import com.inride.client.retrofit.ApiClient
+import com.inride.client.retrofit.ApiInterface
+import com.inride.client.socketcode.SocketManager
+import com.inride.client.socketcode.SocketRequestManager
+import com.sip.app.EventManager
+import io.socket.client.Socket
+import org.json.JSONObject
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.net.Inet4Address
+import java.net.NetworkInterface
+import java.util.*
 
 /**
  * Created by socomo20 on 8/22/15.
  */
-public class MyApplication extends MultiDexApplication  implements Application.ActivityLifecycleCallbacks {
+class MyApplication : MultiDexApplication(), Application.ActivityLifecycleCallbacks {
 
-    public static final String TAG = MyApplication.class
-            .getSimpleName();
+    var mActivity: Activity? = null
+    var currentActivity: Activity? = null
 
-    private static MyApplication mInstance;
-    public Activity mActivity;
+    override fun onCreate() {
+        super.onCreate()
+        Foreground.init(this)
 
-    private Activity mCurrentActivity;
-
-    public static SocketManager mSocketManager5009;
-    public static Socket mSocket5009;
-    public static MyApplication REF_SMART_APPLICATION;
-
-    public static boolean appMinimized = false;
-    public static String appActivity = "";
-
-    public static SocketRequestManager mSocketManager5012;
-    public static Socket mSocketRequest5012;
-
-    public static EventManager eventManager;
-
-
-    public Activity getmCurrentActivity() {
-        return this.mCurrentActivity;
-    }
-
-    public void setmCurrentActivity(final Activity mCurrentActivity) {
-        this.mCurrentActivity = mCurrentActivity;
-    }
-
-    @Override
-    public void onCreate() {
-        /**
-         Edited by Parminder Singh on 1/30/17 at 3:47 PM
-         **/
-        //  Mint.initAndStartSession(this, "14115934");
-        super.onCreate();
-        Foreground.init(this);
-
-        fbEvent();
-//        if (getApplicationContext() != null) {
-//            getTokenFromFCM(getApplicationContext());
-//        }
+        fbEvent()
+        
         try {
-            mInstance = this;
-            registerActivityLifecycleCallbacks(this);
-        } catch (Exception e) {
-            e.printStackTrace();
+            mInstance = this
+            registerActivityLifecycleCallbacks(this)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
-
-
 
         // init socket
-        REF_SMART_APPLICATION = this;
+        REF_SMART_APPLICATION = this
         if (mSocketManager5009 == null) {
-            mSocketManager5009 = new SocketManager();
+            mSocketManager5009 = SocketManager()
         }
-        /*if (!mSocketManager5009.isSocketConnected()) {
-            mSocket5009 = mSocketManager5009.connectSocket(this);
-        }*/
-
 
         if (mSocketManager5012 == null) {
-            mSocketManager5012 = new SocketRequestManager();
+            mSocketManager5012 = SocketRequestManager()
         }
-        /*if (!mSocketManager5012.isSocketConnected()) {
-            mSocketRequest5012 = mSocketManager5012.connectSocket(this);
-        }*/
-
 
         try {
-            ProviderInstaller.installIfNeeded (getApplicationContext());
-        } catch (GooglePlayServicesRepairableException e) {
-            e.printStackTrace();
-        } catch (GooglePlayServicesNotAvailableException e) {
-            e.printStackTrace();
+            ProviderInstaller.installIfNeeded(applicationContext)
+        } catch (e: GooglePlayServicesRepairableException) {
+            e.printStackTrace()
+        } catch (e: GooglePlayServicesNotAvailableException) {
+            e.printStackTrace()
         }
 
-
-        if(MyApplication.getInstance().isOnline()){
-            final String[] token = {""};
-            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(new OnCompleteListener<String>() {
-                @Override
-                public void onComplete(@NonNull Task<String> task) {
-                    if (task.isSuccessful()){
-                        if (task.isComplete()) {
-                            token[0] = task.getResult();
-                            Log.e("AppConstants", "onComplete: new Token got: " + token[0]);
-                            Preferences.save(mInstance, Preferences.KEY_DEVICE_TOKEN, token[0]);
-                            if(!Preferences.get(mInstance,Preferences.ACCESS_TOKEN).equals("")){
-                               // refreshDeviceToken();
-                            }
-                        }
-                    }
+        if (isOnline) {
+            FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val token = task.result
+                    Log.e("AppConstants", "onComplete: new Token got: $token")
+                    Preferences.save(this, Preferences.KEY_DEVICE_TOKEN, token)
                 }
-            });
+            }
         }
     }
 
-    private void fbEvent() {
-        FacebookSdk.setAutoInitEnabled(true);
-        FacebookSdk.fullyInitialize();
-        AppEventsLogger logger = AppEventsLogger.newLogger(this);
-        logger.logEvent(AppEventsConstants.EVENT_NAME_AD_CLICK);
+    private fun fbEvent() {
+        FacebookSdk.setAutoInitEnabled(true)
+        FacebookSdk.fullyInitialize()
+        val logger = AppEventsLogger.newLogger(this)
+        logger.logEvent(AppEventsConstants.EVENT_NAME_AD_CLICK)
 
+        val params = Bundle().apply {
+            putString(AppEventsConstants.EVENT_PARAM_CURRENCY, "USD")
+            putString(AppEventsConstants.EVENT_PARAM_CONTENT_TYPE, "product")
+            putString(AppEventsConstants.EVENT_PARAM_CONTENT_ID, "HDFU-8452")
+        }
 
-//        Bundle params = new Bundle();
-//        params.putString(AppEventsConstants.EVENT_PARAM_CURRENCY, "USD");
-//        params.putString(AppEventsConstants.EVENT_PARAM_CONTENT_TYPE, "product");
-//        params.putString(AppEventsConstants.EVENT_PARAM_CONTENT, "[{\"id\": \"1234\", \"quantity\": 2}, {\"id\": \"5678\", \"quantity\": 1}]");
-//
-//        logger.logEvent(AppEventsConstants.EVENT_NAME_PURCHASE,
-//                54.23,
-//                params);
-        Bundle params = new Bundle();
-        params.putString(AppEventsConstants.EVENT_PARAM_CURRENCY, "USD");
-        params.putString(AppEventsConstants.EVENT_PARAM_CONTENT_TYPE, "product");
-        params.putString(AppEventsConstants.EVENT_PARAM_CONTENT_ID, "HDFU-8452");
-
-        logger.logEvent(AppEventsConstants.EVENT_NAME_ADDED_TO_CART,
-                54.23,
-                params);
+        logger.logEvent(
+            AppEventsConstants.EVENT_NAME_ADDED_TO_CART,
+            54.23,
+            params
+        )
     }
 
-    public void refreshDeviceToken() {
+    fun refreshDeviceToken() {
         try {
-            if (MyApplication.getInstance().isOnline()) {
+            if (isOnline) {
                 try {
-                    ApiInterface apiInterface = ApiClient.getClient().create(ApiInterface.class);
-                    final HashMap<String, String> params = new HashMap<>();
-                    params.put("access_token", Preferences.get(this,Preferences.ACCESS_TOKEN));
-                    params.put("device_token", Preferences.get(this,Preferences.KEY_DEVICE_TOKEN));
-                    new HomeUtil().putDefaultParams(params);
-                    Log.i("callAddAddress-Prams", "" + new JSONObject(params));
+                    val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+                    val params = HashMap<String, String>()
+                    params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN)
+                    params["device_token"] = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN)
+                    HomeUtil().putDefaultParams(params)
+                    Log.i("callAddAddress-Prams", "" + JSONObject(params as Map<*, *>))
 
-                    Call<JsonObject> resultCall = apiInterface.refreshDeviceToken(params);
-                    resultCall.enqueue(new Callback<JsonObject>() {
-                        @Override
-                        public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
-
+                    val resultCall = apiInterface.refreshDeviceToken(params)
+                    resultCall.enqueue(object : Callback<JsonObject> {
+                        override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {}
+                        override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                            t.printStackTrace()
                         }
-                        @Override
-                        public void onFailure(Call<JsonObject> call, Throwable t) {
-                            t.printStackTrace();
-                            //  Toast.makeText(MyApplication.getInstance(),   getString(R.string.we_are_unable_to_process_your_request), Toast.LENGTH_SHORT).show();
-                        }
-                    });
+                    })
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
-                catch (Exception e) {
-                    e.printStackTrace();
-                }
-
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
-
-
-    @Override
-    protected void attachBaseContext(Context base) {
-        super.attachBaseContext(base);
-//        super.attachBaseContext(LocaleHelper.onAttach(base, "ar"));
-        MultiDex.install(this);
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        MultiDex.install(this)
     }
 
-
-
-    public static synchronized MyApplication getInstance() {
-        return mInstance;
+    fun getSocketManager(): SocketManager? {
+        Log.i(TAG, "getSocketManager5009_CONNECT: ${mSocketManager5009?.isSocketConnected}")
+        return mSocketManager5009
     }
 
-
-
-    public Activity getmActivity() {
-        return mActivity;
+    fun getSocketRequestManager(): SocketRequestManager? {
+        Log.i(TAG, "getSocketManager5012_CONNECT: ${mSocketManager5012?.isSocketConnected}")
+        return mSocketManager5012
     }
 
-    public void setmActivity(Activity mActivity) {
-        this.mActivity = mActivity;
-    }
-
-    public SocketManager getSocketManager() {
-        Log.i(TAG, "getSocketManager5009_CONNECT: "+ mSocketManager5009.isSocketConnected());
-        return mSocketManager5009;
-    }
-
-
-    public SocketRequestManager getSocketRequestManager() {
-        Log.i(TAG, "getSocketManager5012_CONNECT: "+ mSocketManager5012.isSocketConnected());
-        return mSocketManager5012;
-    }
-
-    public int appVersion() {
-        try {
-            PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-            return pInfo.versionCode;
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-            return 0;
+    fun appVersion(): Int {
+        return try {
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
+            pInfo.versionCode
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+            0
         }
     }
 
-    public String osVersion() {
-        return Build.VERSION.RELEASE;
+    fun osVersion(): String {
+        return Build.VERSION.RELEASE
     }
 
-    public String country() {
-        return getResources().getConfiguration().locale.getDisplayCountry(Locale.getDefault());
+    fun country(): String {
+        return resources.configuration.locale.getDisplayCountry(Locale.getDefault())
     }
 
-
-    public String deviceName() {
-        return Build.MANUFACTURER + Build.MODEL;
+    fun deviceName(): String {
+        return "${Build.MANUFACTURER}${Build.MODEL}"
     }
 
-
-    public String getIPAddress() {
-        try {
-            Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+    fun getIPAddress(): String? {
+        return try {
+            val interfaces = NetworkInterface.getNetworkInterfaces()
             while (interfaces.hasMoreElements()) {
-                NetworkInterface networkInterface = interfaces.nextElement();
-                Enumeration<InetAddress> addresses = networkInterface.getInetAddresses();
+                val networkInterface = interfaces.nextElement()
+                val addresses = networkInterface.inetAddresses
                 while (addresses.hasMoreElements()) {
-                    InetAddress inetAddress = addresses.nextElement();
-                    if (!inetAddress.isLoopbackAddress() && inetAddress instanceof java.net.Inet4Address) {
-                        return inetAddress.getHostAddress();
+                    val inetAddress = addresses.nextElement()
+                    if (!inetAddress.isLoopbackAddress && inetAddress is Inet4Address) {
+                        return inetAddress.hostAddress
                     }
                 }
             }
-        } catch (Exception e) {
-            e.printStackTrace();
+            null
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
-        return null;
     }
 
-
-    public String getNetworkType(Context context) {
-        ConnectivityManager connectivityManager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+    fun getNetworkType(context: Context): String {
+        val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            android.net.Network network = connectivityManager.getActiveNetwork();
-            if (network == null) {
-                return "No Connection";
-            }
-            NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(network);
-            if (capabilities == null) {
-                return "No Connection";
-            }
-            if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
-                return "Wi-Fi";
-            } else if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) {
-                return "Mobile Data";
-            } else {
-                return "No Connection";
+            val network = connectivityManager.activeNetwork ?: return "No Connection"
+            val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return "No Connection"
+            return when {
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile Data"
+                else -> "No Connection"
             }
         } else {
-            NetworkInfo activeNetwork = connectivityManager.getActiveNetworkInfo();
-            if (activeNetwork != null) {
-                if (activeNetwork.getType() == ConnectivityManager.TYPE_WIFI) {
-                    return "Wi-Fi";
-                } else if (activeNetwork.getType() == ConnectivityManager.TYPE_MOBILE) {
-                    return "Mobile Data";
-                }
-            }
-            return "No Connection";
-        }
-    }
-
-
-
-    private Toast toast;
-
-    public Toast getToast() {
-        return toast;
-    }
-
-    public void setToast(Toast toast) {
-        this.toast = toast;
-    }
-
-
-    public boolean isOnline() {
-        try {
-            ConnectivityManager connectManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
-            NetworkInfo activeNetwork = connectManager.getActiveNetworkInfo();
-            if (activeNetwork != null) { // connected to the internet
-                if (activeNetwork.getType() == ConnectivityManager.TYPE_WIFI) {
-                    return true;
-                } else if (activeNetwork.getType() == ConnectivityManager.TYPE_MOBILE) {
-                    return true;
+            @Suppress("DEPRECATION")
+            val activeNetwork = connectivityManager.activeNetworkInfo
+            return if (activeNetwork != null) {
+                when (activeNetwork.type) {
+                    ConnectivityManager.TYPE_WIFI -> "Wi-Fi"
+                    ConnectivityManager.TYPE_MOBILE -> "Mobile Data"
+                    else -> "No Connection"
                 }
             } else {
-                return false;
+                "No Connection"
             }
-            return false;
-        } catch (Exception e) {
-            System.out.println("CheckConnectivity Exception: " + e.getMessage());
         }
-        return false;
     }
 
-    // private AppEventsLogger appEventsLogger;
+    var toast: Toast? = null
 
-   /* public AppEventsLogger getAppEventsLogger() {
-        if (appEventsLogger == null) {
-            appEventsLogger = AppEventsLogger.newLogger(this);
+    fun isOnline(): Boolean {
+        return try {
+            val connectManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            @Suppress("DEPRECATION")
+            val activeNetwork = connectManager.activeNetworkInfo
+            activeNetwork != null && (activeNetwork.type == ConnectivityManager.TYPE_WIFI || activeNetwork.type == ConnectivityManager.TYPE_MOBILE)
+        } catch (e: Exception) {
+            println("CheckConnectivity Exception: ${e.message}")
+            false
         }
-        return appEventsLogger;
-    }*/
-
-
-
-
-    public Locale getCurrentLocale() {
-        return getResources().getConfiguration().locale;
     }
 
+    val currentLocale: Locale
+        get() = resources.configuration.locale
 
-    @Override
-    public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle bundle) {
+    override fun onActivityCreated(activity: Activity, bundle: Bundle?) {}
+    override fun onActivityStarted(activity: Activity) {}
 
+    override fun onActivityResumed(activity: Activity) {
+        Log.e("MyCurretnActvit onActivityResumed", "${activity.componentName.className}++$appMinimized")
+        appMinimized = false
+        appActivity = activity.componentName.className
     }
 
-    @Override
-    public void onActivityStarted(@NonNull Activity activity) {
-
+    override fun onActivityPaused(activity: Activity) {
+        Log.e("MyCurretnActvit", "$appMinimized")
+        Log.e("MyCurretnActvit onActivityPaused", "${activity.componentName.className}++$appMinimized")
+        appMinimized = true
+        appActivity = activity.componentName.className
     }
 
-    @Override
-    public void onActivityResumed(@NonNull Activity activity) {
-        Log.e("MyCurretnActvit onActivityResumed",activity.getComponentName().getClassName()+"++"+appMinimized);
-        appMinimized= false;
-        appActivity = activity.getComponentName().getClassName();
-        //MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().connectSocket(this);
-        //MyApplication.REF_SMART_APPLICATION.getSocketManager().connectSocket(this);
+    override fun onActivityStopped(activity: Activity) {}
+    override fun onActivitySaveInstanceState(activity: Activity, bundle: Bundle) {}
+    override fun onActivityDestroyed(activity: Activity) {}
 
-    }
-
-    @Override
-    public void onActivityPaused(@NonNull Activity activity) {
-        Log.e("MyCurretnActvit",""+appMinimized);
-        Log.e("MyCurretnActvit onActivityPaused",activity.getComponentName().getClassName()+"++"+appMinimized);
-        appMinimized = true;
-        appActivity = activity.getComponentName().getClassName();
-
-        //MyApplication.REF_SMART_APPLICATION.getSocketRequestManager().disconnectSocket();
-        //MyApplication.REF_SMART_APPLICATION.getSocketManager().disconnectSocket();
-
-    }
-
-    @Override
-    public void onActivityStopped(@NonNull Activity activity) {
-    }
-
-    @Override
-    public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle bundle) {
-
-    }
-
-    @Override
-    public void onActivityDestroyed(@NonNull Activity activity) {
-    }
-
-    public BroadcastReceiver mMessageReceiver = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            mActivity.runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    int event = intent.getIntExtra(EventManager.BROADCAST_VALUE,-1);
-                    if(event == EventManager.REG_FAILED)
-                    {
+    val mMessageReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            mActivity?.runOnUiThread {
+                val event = intent.getIntExtra(EventManager.BROADCAST_VALUE, -1)
+                when (event) {
+                    EventManager.REG_FAILED -> {
                         // Toast.makeText(mActivity , "Unable to connect with sip",Toast.LENGTH_SHORT).show();
                     }
-                    else if(event == EventManager.REGISTERED)
-                    {
-                        /* now inform the server to send push to receiver */
+                    EventManager.REGISTERED -> {
                         // Toast.makeText(mActivity , "Registered",Toast.LENGTH_SHORT).show();
                     }
-                    else if(event == PushFlags.START_OUTGOING.getOrdinal()) {
-                       // Toast.makeText(mActivity , "Outgoing",Toast.LENGTH_SHORT).show();
+                    PushFlags.START_OUTGOING.ordinal() -> {
+                        // Toast.makeText(mActivity , "Outgoing",Toast.LENGTH_SHORT).show();
                     }
-                    else if(event == EventManager.INCOMINGCALL) {
-                        /*Toast.makeText(mActivity , "Incoming1",Toast.LENGTH_SHORT).show();
-                        Intent i = new Intent(MyApplication.this, CallActivity.class);
-                        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                        i.putExtra("callStatus","Incoming");
-                        startActivity(i);*/
+                    EventManager.INCOMINGCALL -> {
+                        // Toast.makeText(mActivity , "Incoming1",Toast.LENGTH_SHORT).show();
                     }
-                    else if(event == EventManager.RINGING) {
-                        //Toast.makeText(mActivity , "Ringing",Toast.LENGTH_SHORT).show();
+                    EventManager.RINGING -> {
+                        // Toast.makeText(mActivity , "Ringing",Toast.LENGTH_SHORT).show();
                     }
-                    else if(event == EventManager.CALL_PICKEDUP) {
-                        //Toast.makeText(mActivity , "Call Picked",Toast.LENGTH_SHORT).show();
+                    EventManager.CALL_PICKEDUP -> {
+                        // Toast.makeText(mActivity , "Call Picked",Toast.LENGTH_SHORT).show();
                     }
-                    else if(event == EventManager.REMOTE_HANGUP) {
+                    EventManager.REMOTE_HANGUP -> {
                         // Toast.makeText(mActivity , "End",Toast.LENGTH_SHORT).show();
                     }
                 }
-            });
-
+            }
         }
-    };
+    }
 
+    companion object {
+        val TAG: String = MyApplication::class.java.simpleName
+        
+        private var mInstance: MyApplication? = null
+        
+        var mSocketManager5009: SocketManager? = null
+        var mSocket5009: Socket? = null
+        var REF_SMART_APPLICATION: MyApplication? = null
+        
+        var appMinimized = false
+        var appActivity = ""
+        
+        var mSocketManager5012: SocketRequestManager? = null
+        var mSocketRequest5012: Socket? = null
+        
+        var eventManager: com.sip.app.EventManager? = null
 
-
-
+        @JvmStatic
+        fun getInstance(): MyApplication {
+            return mInstance!!
+        }
+    }
 }

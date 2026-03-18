@@ -211,7 +211,7 @@ class PickupDropAddSelectActivityNew :
     private fun setupMapStateListener() {
         if (mapTouchFragment == null) return
 
-        object : MapStateListener(mMap, mapTouchFragment, this) {
+        object : MapStateListener(mMap, mapTouchFragment!!, this@PickupDropAddSelectActivityNew) {
             override fun onMapTouched() {
                 // Map touched - can be used for future enhancements
             }

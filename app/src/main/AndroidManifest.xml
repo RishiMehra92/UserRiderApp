@@ -770,6 +770,16 @@
             android:exported="true"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".presentation.help.GetHelpActivityNew"
+            android:exported="true"
+            android:theme="@style/Theme.Bee"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".presentation.help.ReportIssueVoiceActivityNew"
+            android:exported="true"
+            android:theme="@style/Theme.Bee"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".database.AndroidDatabaseManager"
             android:exported="true"
             android:screenOrientation="landscape" />

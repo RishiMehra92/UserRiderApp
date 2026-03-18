@@ -1,146 +1,98 @@
-package com.inride.client.adapters;
+package com.inride.client.adapters
 
-import android.app.Activity;
-import android.content.Context;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
+import android.app.Activity
+import android.content.Context
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.recyclerview.widget.RecyclerView
+import com.inride.client.R
+import com.inride.client.mydialog.BottomSheetIssueDetailDialog
+import com.inride.client.presentation.rating.RatingScreenActivityNew
+import com.inride.client.responseModel.reasonModel.Iteam
+import com.inride.client.responseModel.reasonModel.MoreReason
+import com.squareup.picasso.Picasso
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.Lifecycle;
-import androidx.lifecycle.LifecycleEventObserver;
-import androidx.recyclerview.widget.RecyclerView;
+class RatingReasonAdapter(
+    private val context: Context,
+    private var searchResults: ArrayList<MoreReason>
+) : RecyclerView.Adapter<RatingReasonAdapter.RatingReasonViewHolder>() {
 
-import java.util.ArrayList;
-
-import com.inride.client.R;
- import com.inride.client.mydialog.BottomSheetIssueDetailDialog;
-import com.inride.client.mydialog.BottomSheetMoreIssueDialog;
-import com.inride.client.presentation.rating.RatingScreenActivityNew;
-import com.inride.client.responseModel.reasonModel.Iteam;
-import com.inride.client.responseModel.reasonModel.MoreReason;
-import com.squareup.picasso.Picasso;
-
-
-public class RatingReasonAdapter extends RecyclerView.Adapter<RatingReasonAdapter.HomePlaceHolder>{
-
-    private Context context;
-
-    private ArrayList<MoreReason> searchResults;
-    BottomSheetMoreIssueDialog bottomSheetMoreIssueDialog;
-
-
-    public RatingReasonAdapter(Context context, ArrayList<MoreReason> searchResults)
-            throws IllegalStateException{
-        if(context instanceof Activity) {
-            this.context = context;
-            this.searchResults = searchResults;
-            this.bottomSheetMoreIssueDialog = bottomSheetMoreIssueDialog;
-
-        }
-        else{
-            throw new IllegalStateException("context passed is not of Activity type");
-        }
+    init {
+        require(context is Activity) { "context passed is not of Activity type" }
     }
 
-    public static class HomePlaceHolder extends RecyclerView.ViewHolder {
-
-        TextView textViewFeedbackReason,tvSelectedCount;
-        RelativeLayout frameClick;
-        ImageView imgIcon;
-
-        public HomePlaceHolder(View v) {
-            super(v);
-            textViewFeedbackReason = v.findViewById(R.id.textViewFeedbackReason);
-            frameClick = v.findViewById(R.id.frameClick);
-            imgIcon = v.findViewById(R.id.imgIcon);
-            tvSelectedCount = v.findViewById(R.id.tvSelectedCount);
-        }
-
+    fun setList(searchResults: ArrayList<MoreReason>) {
+        this.searchResults = searchResults
+        notifyDataSetChanged()
     }
 
-    public void setList(ArrayList<MoreReason> searchResults){
-        this.searchResults = searchResults;
-        notifyDataSetChanged();
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RatingReasonViewHolder {
+        val v = LayoutInflater.from(parent.context).inflate(R.layout.adapter_feedback_reason, parent, false)
+        return RatingReasonViewHolder(v)
     }
 
+    override fun onBindViewHolder(holder: RatingReasonViewHolder, position: Int) {
+        val feedbackReason = searchResults[position]
+        holder.textViewFeedbackReason.text = feedbackReason.reasonText
 
-    @Override
-    public HomePlaceHolder onCreateViewHolder(ViewGroup parent,
-                                                                     int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.adapter_feedback_reason, parent, false);
-        HomePlaceHolder vh = new HomePlaceHolder(v);
-        return vh;
-    }
+        val selectedCount = countSelectedReason(feedbackReason)
+        holder.tvSelectedCount.visibility = if (selectedCount == "0") View.GONE else View.VISIBLE
+        holder.tvSelectedCount.text = selectedCount
 
-    @Override
-    public void onBindViewHolder(@NonNull HomePlaceHolder holder, int position) {
-
-        MoreReason feedbackReason = searchResults.get(position);
-        holder.textViewFeedbackReason.setText(feedbackReason.getReasonText());
-
-        if(countSelectedReason(feedbackReason).equals("0")){
-            holder.tvSelectedCount.setVisibility(View.GONE);
-        }else{
-            holder.tvSelectedCount.setVisibility(View.VISIBLE);
-        }
-
-        holder.tvSelectedCount.setText(countSelectedReason(feedbackReason));
-
-        if(feedbackReason.getIcon() != null && !feedbackReason.getIcon().equals("")){
+        feedbackReason.icon?.takeIf { it.isNotEmpty() }?.let {
             Picasso.get()
-                    .load(feedbackReason.getIcon())
-                    .placeholder(R.drawable.ic_rating_vehicle_icon)
-                    .into(holder.imgIcon);
-        }else{
+                .load(it)
+                .placeholder(R.drawable.ic_rating_vehicle_icon)
+                .into(holder.imgIcon)
+        } ?: run {
             Picasso.get()
-                    .load(R.drawable.ic_rating_vehicle_icon)
-                    .placeholder(R.drawable.ic_rating_vehicle_icon)
-                    .into(holder.imgIcon);
+                .load(R.drawable.ic_rating_vehicle_icon)
+                .placeholder(R.drawable.ic_rating_vehicle_icon)
+                .into(holder.imgIcon)
         }
 
-        holder.frameClick.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(searchResults != null && searchResults.size()>0){
+        holder.frameClick.setOnClickListener {
+            if (searchResults.isNotEmpty() && position < searchResults.size) {
+                val bottomSheet = BottomSheetIssueDetailDialog.newInstance(
+                    searchResults[position].iteam as? ArrayList<Iteam> ?: ArrayList(),
+                    searchResults[position].reasonText
+                )
+                bottomSheet.isCancelable = true
+                bottomSheet.show((context as RatingScreenActivityNew).mFragmentManager(), "ModalBottomSheet")
 
-                    BottomSheetIssueDetailDialog bottomSheet = new BottomSheetIssueDetailDialog(context,
-                            (ArrayList<Iteam>) searchResults.get(position).getIteam(),searchResults.get(position).getReasonText());
-                    bottomSheet.setCancelable(true);
-                    bottomSheet.show( ((RatingScreenActivityNew) context).mFragmentManager(), "ModalBottomSheet");
-
-                    bottomSheet.getLifecycle().addObserver((LifecycleEventObserver) (source, event) -> {
-                        if(event == Lifecycle.Event.ON_DESTROY)
-                        {
-                            Log.e("dheeeeeeeee","Dismiss");
-                            notifyDataSetChanged();
-                        }
-                    });
-                }
-            }
-        });
-
-    }
-
-    public String  countSelectedReason(MoreReason moreReason ){
-        int cnt = 0;
-        if(moreReason.getIteam() != null && moreReason.getIteam().size()>0){
-            for (int i=0;i<moreReason.getIteam().size();i++){
-                if(moreReason.getIteam().get(i).isChecked()){
-                    cnt = cnt + 1;
-                }
+                bottomSheet.lifecycle.addObserver(LifecycleEventObserver { _, event ->
+                    if (event == Lifecycle.Event.ON_DESTROY) {
+                        Log.e("dheeeeeeeee", "Dismiss")
+                        notifyDataSetChanged()
+                    }
+                })
             }
         }
-        return cnt+"";
     }
 
-    @Override
-    public int getItemCount() {
-        return searchResults.size();
+    private fun countSelectedReason(moreReason: MoreReason): String {
+        var cnt = 0
+        moreReason.iteam?.let { items ->
+            if (items.isNotEmpty()) {
+                cnt = items.count { it.isChecked }
+            }
+        }
+        return cnt.toString()
     }
 
+    override fun getItemCount(): Int = searchResults.size
+
+    inner class RatingReasonViewHolder(v: View) : RecyclerView.ViewHolder(v) {
+        val textViewFeedbackReason: TextView = v.findViewById(R.id.textViewFeedbackReason)
+        val frameClick: RelativeLayout = v.findViewById(R.id.frameClick)
+        val imgIcon: ImageView = v.findViewById(R.id.imgIcon)
+        val tvSelectedCount: TextView = v.findViewById(R.id.tvSelectedCount)
+    }
 }

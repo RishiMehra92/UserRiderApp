@@ -1,150 +1,135 @@
-package com.inride.client.database;
+package com.inride.client.database
 
-import android.content.Context;
-import android.database.Cursor;
-import android.database.MatrixCursor;
-import android.database.SQLException;
-import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
-import android.util.Log;
+import android.content.Context
+import android.database.Cursor
+import android.database.MatrixCursor
+import android.database.SQLException
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import android.util.Log
 
-import java.util.ArrayList;
+class DatabaseAdapter(context: Context?) {
+    var context: Context? = null
+    private var dbh: DatabaseHelper? = null
+    private var db: SQLiteDatabase? = null
 
-public class DatabaseAdapter {
-
-    public static final String DB_NAME = "InRide.db";
-    public static final int DB_VERSION = (int) 1.0;
-
-    public static final String KEY_ID = "pkId";
-    public static final String KEY_LATITUDE = "latitude";
-    public static final String KEY_LONGITUDE = "longitude";
-    public static final String KEY_PHONE = "phone";
-    public static final String KEY_EXTRA1 = "extra1";
-    public static final String KEY_EXTRA2 = "extra2";
-    public static final String KEY_DATE = "created_date";
-    public static final String KEY_EXTRA3 = "extra3";
-    public static final String KEY_EXTRA4 = "extra4";
-
-
-    public static final String DB_TABLE_LOCATION = "CREATE TABLE IF NOT EXISTS `tbl_location` (\n" +
-            KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n" +
-            KEY_LATITUDE + " text,\n" +
-            KEY_LONGITUDE + " text,\n" +
-            KEY_DATE + " text,\n" +
-            KEY_PHONE + " text,\n" +
-            KEY_EXTRA1 + " text,\n" +
-            KEY_EXTRA2 + " text,\n" +
-            KEY_EXTRA3 + " text)";
-
-
-
-    Context context;
-    private DatabaseHelper dbh;
-    private SQLiteDatabase db;
-
-    public DatabaseAdapter(Context context) {
+    init {
         try {
-            this.context = context;
-            dbh = new DatabaseHelper(context);
+            this.context = context
+            dbh = DatabaseHelper(context)
             // sp = context.getSharedPreferences(MY_PREF, 0);
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
-    public DatabaseAdapter open() throws SQLException {
-        db = dbh.getWritableDatabase();
-        return this;
+    @Throws(SQLException::class)
+    fun open(): DatabaseAdapter {
+        db = dbh!!.getWritableDatabase()
+        return this
     }
 
-    public SQLiteDatabase openDatabase() throws SQLException {
-        db = dbh.getWritableDatabase();
-        return db;
+    @Throws(SQLException::class)
+    fun openDatabase(): SQLiteDatabase {
+        db = dbh!!.getWritableDatabase()
+        return db!!
     }
 
-    public void close() {
-        dbh.close();
+    fun close() {
+        dbh!!.close()
     }
 
-    public void drop() {
-        db.delete("tbl_notification", null, null);
+    fun drop() {
+        db!!.delete("tbl_notification", null, null)
     }
 
-    public ArrayList<Cursor> getData(String Query) {
+    fun getData(Query: String): ArrayList<Cursor?> {
         //get writable database
-        SQLiteDatabase sqlDB = dbh.getWritableDatabase();
-        String[] columns = new String[]{"mesage"};
+        val sqlDB = dbh!!.getWritableDatabase()
+        val columns: Array<String?> = arrayOf<String?>("mesage")
         //an array list of cursor to save two cursors one has results from the query
         //other cursor stores error message if any errors are triggered
-        ArrayList<Cursor> alc = new ArrayList<>(2);
-        MatrixCursor Cursor2 = new MatrixCursor(columns);
-        alc.add(null);
-        alc.add(null);
+        val alc = ArrayList<Cursor?>(2)
+        val Cursor2 = MatrixCursor(columns)
+        alc.add(null)
+        alc.add(null)
 
 
         try {
-            String maxQuery = Query;
+            val maxQuery = Query
             //execute the query results will be save in Cursor c
-            Cursor c = sqlDB.rawQuery(maxQuery, null);
+            val c = sqlDB.rawQuery(maxQuery, null)
 
 
             //add value to cursor2
-            Cursor2.addRow(new Object[]{"Success"});
+            Cursor2.addRow(arrayOf<Any>("Success"))
 
-            alc.set(1, Cursor2);
+            alc.set(1, Cursor2)
             if (null != c && c.getCount() > 0) {
+                alc.set(0, c)
+                c.moveToFirst()
 
-
-                alc.set(0, c);
-                c.moveToFirst();
-
-                return alc;
+                return alc
             }
-            return alc;
-        } catch (SQLException sqlEx) {
-            Log.d("printing exception", sqlEx.getMessage());
+            return alc
+        } catch (sqlEx: SQLException) {
+            Log.d("printing exception", sqlEx.message!!)
             //if any exceptions are triggered save the error message to cursor an return the arraylist
-            Cursor2.addRow(new Object[]{"" + sqlEx.getMessage()});
-            alc.set(1, Cursor2);
-            return alc;
-        } catch (Exception ex) {
-
-            Log.d("printing exception", ex.getMessage());
+            Cursor2.addRow(arrayOf<Any>("" + sqlEx.message))
+            alc.set(1, Cursor2)
+            return alc
+        } catch (ex: Exception) {
+            Log.d("printing exception", ex.message!!)
 
             //if any exceptions are triggered save the error message to cursor an return the arraylist
-            Cursor2.addRow(new Object[]{"" + ex.getMessage()});
-            alc.set(1, Cursor2);
+            Cursor2.addRow(arrayOf<Any>("" + ex.message))
+            alc.set(1, Cursor2)
 
-            return alc;
+            return alc
         }
     }
 
-    private static class DatabaseHelper extends SQLiteOpenHelper {
-        public DatabaseHelper(Context context) {
-            super(context, DB_NAME, null, DB_VERSION);
+    private class DatabaseHelper(context: Context?) :
+        SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
+        override fun onCreate(db: SQLiteDatabase) {
+            db.execSQL(DB_TABLE_LOCATION)
         }
 
-        @Override
-        public void onCreate(SQLiteDatabase db) {
-            db.execSQL(DB_TABLE_LOCATION);
-        }
-
-        @Override
-        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-            switch (oldVersion) {
-                case 1:
-//                    if (newVersion > oldVersion) {
-//                        db.execSQL("ALTER TABLE tbl_sensor ADD COLUMN mac_value Text ");
-//                    }
-                    break;
+        override fun onUpgrade(db: SQLiteDatabase?, oldVersion: Int, newVersion: Int) {
+            when (oldVersion) {
+                1 -> {}
             }
         }
 
 
-
-        @Override
-        public void onOpen(SQLiteDatabase db) {
-            super.onOpen(db);
+        override fun onOpen(db: SQLiteDatabase?) {
+            super.onOpen(db)
         }
+    }
+
+    companion object {
+        const val DB_NAME: String = "InRide.db"
+        val DB_VERSION: Int = 1.0.toInt()
+
+        const val KEY_ID: String = "pkId"
+        const val KEY_LATITUDE: String = "latitude"
+        const val KEY_LONGITUDE: String = "longitude"
+        const val KEY_PHONE: String = "phone"
+        const val KEY_EXTRA1: String = "extra1"
+        const val KEY_EXTRA2: String = "extra2"
+        const val KEY_DATE: String = "created_date"
+        const val KEY_EXTRA3: String = "extra3"
+        const val KEY_EXTRA4: String = "extra4"
+
+
+        val DB_TABLE_LOCATION: String = "CREATE TABLE IF NOT EXISTS `tbl_location` (\n" +
+                KEY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,\n" +
+                KEY_LATITUDE + " text,\n" +
+                KEY_LONGITUDE + " text,\n" +
+                KEY_DATE + " text,\n" +
+                KEY_PHONE + " text,\n" +
+                KEY_EXTRA1 + " text,\n" +
+                KEY_EXTRA2 + " text,\n" +
+                KEY_EXTRA3 + " text)"
     }
 }

@@ -1,10 +1,9 @@
-package com.inride.client.incomingcall;
+package com.inride.client.incomingcall
 
-public class IncomingConstants {
-    public static final String CALL_RESPONSE_ACTION_KEY = "call_response_action_key";
-    public static final boolean CALL_CANCEL_ACTION = true;
-    public static final boolean CALL_RECEIVE_ACTION = true;
-    public static final String MY_SIP_LOGIN = "my_sip_login";
-    public static final String MY_SIP_FLAG = "my_sip_flag";
-
+object IncomingConstants {
+    const val CALL_RESPONSE_ACTION_KEY = "call_response_action_key"
+    const val CALL_CANCEL_ACTION = true
+    const val CALL_RECEIVE_ACTION = true
+    const val MY_SIP_LOGIN = "my_sip_login"
+    const val MY_SIP_FLAG = "my_sip_flag"
 }
