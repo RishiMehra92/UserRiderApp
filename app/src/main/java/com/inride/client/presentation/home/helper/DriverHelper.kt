@@ -125,13 +125,14 @@ class DriverHelper(private val activity: HomeActivityNew) {
             )
         } else {
             activity.sourceLatitude =
-                Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDouble()
+                Preferences.get(activity, Preferences.KEY_SOURCE_LAT).toDoubleOrNull() ?: 0.0
             activity.sourceLongitude =
-                Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDouble()
+                Preferences.get(activity, Preferences.KEY_SOURCE_LONG).toDoubleOrNull() ?: 0.0
             activity.destinationLatitude =
-                Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDouble()
+                Preferences.get(activity, Preferences.KEY_DESTINATION_LAT).toDoubleOrNull() ?: 0.0
             activity.destinationLongitude =
-                Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDouble()
+                Preferences.get(activity, Preferences.KEY_DESTINATION_LONG).toDoubleOrNull() ?: 0.0
+            Log.d("DriverHelper", "openFindADriverScreen: srcLat=${activity.sourceLatitude}, srcLng=${activity.sourceLongitude}, destLat=${activity.destinationLatitude}, destLng=${activity.destinationLongitude}")
         }
 
         val destinationName = Preferences.get(activity, Preferences.KEY_DESTINATION_NAME)

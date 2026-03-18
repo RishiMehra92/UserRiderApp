@@ -92,8 +92,10 @@ class SplashScreenActivityNew : ComponentActivity() {
         3          // max retries (overwritten by urlCount from remote config)
     private val baseUrls = mutableListOf<String>()
     private var isLoginObserverAttached = false
+    private var isLoginSuccess = false  // true once login SUCCESS received
     private var isRemoteConfigDone = false // guards against double-proceed (timeout vs Firebase)
     private var isLocationPrefetched = false // location fetched in parallel
+    private var fastPathUrl: String? = null  // URL used by fast path login
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -237,10 +239,7 @@ class SplashScreenActivityNew : ComponentActivity() {
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
 
         if (!cachedUrl.isNullOrEmpty() && !accessToken.isNullOrEmpty()) {
-//            Log.d(
-//                TAG,
-//                "⏱ Fast path: starting login at ${System.currentTimeMillis() - splashStartTime}ms"
-//            )
+            fastPathUrl = cachedUrl  // remember which URL fast path used
             Constants.BASE_URL = cachedUrl
             observeLoginState()
             val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
@@ -268,10 +267,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                 }
 
                 is BaseResult.Success -> {
-//                    Log.d(
-//                        TAG,
-//                        "⏱ Login SUCCESS at ${System.currentTimeMillis() - splashStartTime}ms"
-//                    )
+                    isLoginSuccess = true
                     resetRetryState()
                     handleLoginSuccess(result.data)
                 }
@@ -345,8 +341,8 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun applyConfig() {
         try {
-            val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+              val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
@@ -398,9 +394,19 @@ class SplashScreenActivityNew : ComponentActivity() {
             if (checkRemoteConfigForceUpdate()) return
 
             // If login is already in progress (fast path for returning users),
-            // don't trigger proceedAfterConfig() again — just let login complete.
+            // check if Remote Config returned a DIFFERENT URL. If so, and login
+            // hasn't succeeded yet, re-trigger login with the correct URL.
             if (isLoginObserverAttached) {
-              //  Log.d(TAG, "Login already in progress (fast path) — skipping proceedAfterConfig")
+                val newUrl = baseUrls.firstOrNull()
+                if (!isLoginSuccess && fastPathUrl != null && newUrl != null && fastPathUrl != newUrl) {
+                    Log.d(TAG, "URL changed: fast=$fastPathUrl → new=$newUrl — re-triggering login")
+                    Constants.BASE_URL = newUrl
+                    val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
+                    val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
+                    val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
+                    val deviceToken = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN) ?: ""
+                    viewModel.loginWithAccessToken(accessToken, lat, lng, deviceToken)
+                }
             } else {
                 proceedAfterConfig()
             }

@@ -83,6 +83,47 @@ public class ApiClient extends Application {
     //  Main API client (30 s timeouts)
     // ═══════════════════════════════════════════════════════════════
 
+    /**
+     * Path-rewriting interceptor: reads Constants.BASE_URL at each request
+     * and prepends its path to the endpoint path.
+     * e.g. BASE_URL = ".../engagement/" + endpoint "/v8/..." → ".../engagement/v8/..."
+     */
+    private static okhttp3.Interceptor createBasePathInterceptor() {
+        return chain -> {
+            okhttp3.Request original = chain.request();
+            String currentBaseUrl = Constants.BASE_URL;
+            if (currentBaseUrl != null && !currentBaseUrl.isEmpty()) {
+                try {
+                    okhttp3.HttpUrl newBaseUrl = okhttp3.HttpUrl.parse(currentBaseUrl);
+                    if (newBaseUrl != null) {
+                        String basePath = newBaseUrl.encodedPath();
+                        if (basePath.endsWith("/")) {
+                            basePath = basePath.substring(0, basePath.length() - 1);
+                        }
+                        String originalPath = original.url().encodedPath();
+                        String finalPath;
+                        if (basePath.length() > 0 && !basePath.equals("/")) {
+                            finalPath = basePath + originalPath;
+                        } else {
+                            finalPath = originalPath;
+                        }
+                        okhttp3.HttpUrl newUrl = original.url().newBuilder()
+                                .scheme(newBaseUrl.scheme())
+                                .host(newBaseUrl.host())
+                                .port(newBaseUrl.port())
+                                .encodedPath(finalPath)
+                                .build();
+                        okhttp3.Request newRequest = original.newBuilder().url(newUrl).build();
+                        return chain.proceed(newRequest);
+                    }
+                } catch (Exception e) {
+                    android.util.Log.e("ApiClient", "Invalid BASE_URL: " + currentBaseUrl, e);
+                }
+            }
+            return chain.proceed(original);
+        };
+    }
+
     private static OkHttpClient getMainOkHttpClient() {
         if (sMainClient == null) {
             synchronized (ApiClient.class) {
@@ -91,9 +132,10 @@ public class ApiClient extends Application {
                             .connectionPool(sConnectionPool)
                             .addInterceptor(createLoggingInterceptor())
                             .addInterceptor(new AuthInterceptor(MyApplication.getInstance()))
-                            .readTimeout(30, TimeUnit.SECONDS)
-                            .connectTimeout(15, TimeUnit.SECONDS)
-                            .writeTimeout(15, TimeUnit.SECONDS);
+                            .addInterceptor(createBasePathInterceptor())
+                            .readTimeout(15, TimeUnit.SECONDS)
+                            .connectTimeout(10, TimeUnit.SECONDS)
+                            .writeTimeout(10, TimeUnit.SECONDS);
 
                     // Debug-only interceptors
                     if (BuildConfig.DEBUG) {
@@ -141,6 +183,7 @@ public class ApiClient extends Application {
                             .connectionPool(sConnectionPool)
                             .addInterceptor(createLoggingInterceptor())
                             .addInterceptor(new AuthInterceptor(MyApplication.getInstance()))
+                            .addInterceptor(createBasePathInterceptor())
                             .readTimeout(8, TimeUnit.SECONDS)
                             .connectTimeout(8, TimeUnit.SECONDS)
                             .writeTimeout(8, TimeUnit.SECONDS);
@@ -180,6 +223,7 @@ public class ApiClient extends Application {
                             .connectionPool(sConnectionPool)
                             .addInterceptor(createLoggingInterceptor())
                             .addInterceptor(new AuthInterceptor(MyApplication.getInstance()))
+                            .addInterceptor(createBasePathInterceptor())
                             .readTimeout(20, TimeUnit.SECONDS)
                             .connectTimeout(15, TimeUnit.SECONDS)
                             .writeTimeout(15, TimeUnit.SECONDS);

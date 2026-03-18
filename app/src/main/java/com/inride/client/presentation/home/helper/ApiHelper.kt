@@ -982,6 +982,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME)
                 params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
                 params["longitude"] = activity.sourceLongitude.toString() + ""
+                Log.d("RegionFareAPI", "op_drop_lat=${activity.destinationLatitude}, op_drop_lng=${activity.destinationLongitude}")
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
 
