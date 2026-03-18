@@ -129,12 +129,12 @@ data class CountryState(
                 }
 
                 is BannerState.Fallback -> {
-                  //  ShimmerBox()
-                    Image(
-                        painter = painterResource(R.drawable.cursor_black),
-                        contentDescription = "Welcome",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                    // cursor_black.xml is a <shape> drawable — not supported by painterResource().
+                    // Use a Box with the same solid color (#1E2046 dark_blue) instead.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFF1E2046))
                     )
                 }
             }

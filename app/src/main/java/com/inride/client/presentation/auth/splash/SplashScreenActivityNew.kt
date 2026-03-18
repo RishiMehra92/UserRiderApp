@@ -19,7 +19,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+// installSplashScreen removed — using custom Lottie splash directly
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -42,7 +42,7 @@ import com.inride.client.Utils.MyApplication
 import com.inride.client.activity.ArrvingDriverActivity
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.activity.NoInternetActivity
- import com.inride.client.activity.SessionExpiredActivity
+import com.inride.client.activity.SessionExpiredActivity
 import com.inride.client.common.Preferences
 import com.inride.client.data.cache.ApiCacheManager
 import com.inride.client.core.base.BaseResult
@@ -60,7 +60,13 @@ import java.util.Locale
 // ─── Dialog State ───────────────────────────────────────────────
 sealed class SplashDialogState {
     object None : SplashDialogState()
-    data class Update(val title: String, val message: String, val isForce: Boolean, val url: String) : SplashDialogState()
+    data class Update(
+        val title: String,
+        val message: String,
+        val isForce: Boolean,
+        val url: String
+    ) : SplashDialogState()
+
     object TryAgain : SplashDialogState()
     object LocationPermission : SplashDialogState()
 }
@@ -82,15 +88,19 @@ class SplashScreenActivityNew : ComponentActivity() {
     private var letsAttemptAgain = 0
     private var urlRetryIndex = 0          // current index in baseUrls being tried
     private var urlRetryCount = 0          // how many URLs we've tried so far
-    private var maxUrlRetries = 3          // max retries (overwritten by urlCount from remote config)
+    private var maxUrlRetries =
+        3          // max retries (overwritten by urlCount from remote config)
     private val baseUrls = mutableListOf<String>()
     private var isLoginObserverAttached = false
+    private var isRemoteConfigDone = false // guards against double-proceed (timeout vs Firebase)
+    private var isLocationPrefetched = false // location fetched in parallel
 
     private val handler = Handler(Looper.getMainLooper())
 
     // Navigation coordination: wait for BOTH animation + business logic
     private var isAnimationComplete = false
     private var pendingNavigation: (() -> Unit)? = null
+    private var splashStartTime = 0L  // timing
 
     // Remote Config — app_update > customer_android
     private var rcLatestVersion = 0
@@ -109,9 +119,11 @@ class SplashScreenActivityNew : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Dismiss the Android 12+ system splash screen immediately
-        installSplashScreen()
+        // No installSplashScreen() — Lottie animation plays directly.
+        // Theme.Bee.Splash sets windowBackground=dark_blue to avoid white flash.
         super.onCreate(savedInstanceState)
+        splashStartTime = System.currentTimeMillis()
+       // Log.d(TAG, "⏱ onCreate START")
         setupStatusBar()
 
         // ── Compose UI ──────────────────────────────────────────
@@ -134,7 +146,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                             },
                             onCancel = {
                                 dialogState = SplashDialogState.None
-                                requestLocationAndProceed()
+                                proceedAfterConfig()
                             }
                         )
                     }
@@ -161,14 +173,20 @@ class SplashScreenActivityNew : ComponentActivity() {
                             },
                             onCancel = {
                                 dialogState = SplashDialogState.None
-                                startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
+                                startActivity(
+                                    Intent(
+                                        this@SplashScreenActivityNew,
+                                        ChooseLoginActivityNew::class.java
+                                    )
+                                )
                                 finish()
                                 overridePendingTransition(R.anim.left_in, R.anim.left_out)
                             }
                         )
                     }
 
-                    SplashDialogState.None -> { /* No dialog */ }
+                    SplashDialogState.None -> { /* No dialog */
+                    }
                 }
             }
         }
@@ -201,10 +219,37 @@ class SplashScreenActivityNew : ComponentActivity() {
             return
         }
 
-        // NOTE: observeLoginState() is deferred until base URL is set
-        // from Remote Config (inside applyConfig). Accessing viewModel
-        // before the URL is available triggers Hilt Retrofit creation
-        // which crashes on empty BASE_URL.
+        // Safety fallback: if Lottie callback is missed for any reason,
+        // force-mark animation as complete after 2.5 seconds max.
+        handler.postDelayed({
+            if (!isAnimationComplete) {
+                onLottieAnimationComplete()
+            }
+        }, 2500)
+
+        // Start location fetch in PARALLEL (don't wait)
+        prefetchLocation()
+
+        // ── FAST PATH for returning users ──
+        // If we have cached BASE_URL + access_token, start login API
+        // IMMEDIATELY in parallel with Remote Config. Don't wait.
+        val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+
+        if (!cachedUrl.isNullOrEmpty() && !accessToken.isNullOrEmpty()) {
+//            Log.d(
+//                TAG,
+//                "⏱ Fast path: starting login at ${System.currentTimeMillis() - splashStartTime}ms"
+//            )
+            Constants.BASE_URL = cachedUrl
+            observeLoginState()
+            val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
+            val lng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
+            val deviceToken = Preferences.get(this, Preferences.KEY_DEVICE_TOKEN) ?: ""
+            viewModel.loginWithAccessToken(accessToken, lat, lng, deviceToken)
+        }
+
+        // Remote Config fetches in parallel — updates URL/socket/config silently
         fetchRemoteConfig()
     }
 
@@ -219,16 +264,23 @@ class SplashScreenActivityNew : ComponentActivity() {
         viewModel.loginState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    Log.d(TAG, "Login loading...")
+                   // Log.d(TAG, "Login loading...")
                 }
 
                 is BaseResult.Success -> {
+//                    Log.d(
+//                        TAG,
+//                        "⏱ Login SUCCESS at ${System.currentTimeMillis() - splashStartTime}ms"
+//                    )
                     resetRetryState()
                     handleLoginSuccess(result.data)
                 }
 
                 is BaseResult.Error -> {
-                    Log.e(TAG, "Login error: code=${result.code} ${result.message}")
+//                    Log.e(
+//                        TAG,
+//                        "⏱ Login ERROR at ${System.currentTimeMillis() - splashStartTime}ms: code=${result.code} ${result.message}"
+//                    )
                     if (result.code == 401) {
                         // HTTP 401 — token is invalid/expired, redirect to login
                         logoutUser()
@@ -245,20 +297,56 @@ class SplashScreenActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun fetchRemoteConfig() {
+        // For returning users, login was already started (fast path).
+        // Remote Config timeout only matters for NEW users (no cached URL).
+        val cachedUrl = Preferences.get(this, Preferences.REMOTE_BASE_URL)
+        val hasToken = !Preferences.get(this, Preferences.ACCESS_TOKEN).isNullOrEmpty()
+
+        if (!cachedUrl.isNullOrEmpty() && !hasToken) {
+            // New user with cached URL but no token — proceed after timeout
+            handler.postDelayed({
+                if (!isRemoteConfigDone) {
+                    //Log.w(TAG, "Remote Config timeout (2s) — proceeding with cached URL")
+                    isRemoteConfigDone = true
+                    Constants.BASE_URL = cachedUrl
+                    proceedAfterConfig()
+                }
+            }, 2000)
+        }
+
         mFirebaseRemoteConfig?.fetchAndActivate()
             ?.addOnCompleteListener(this) { task ->
-                if (task.isSuccessful) {
-                    applyConfig()
+                if (!isRemoteConfigDone) {
+                    isRemoteConfigDone = true
+                    if (task.isSuccessful) {
+                        applyConfig()
+                    } else {
+                        tryAgainDialog()
+                    }
                 } else {
-                    tryAgainDialog()
+                    // Timeout already fired and proceeded — silently apply fresh config values
+                    // for socket/encryption settings but do NOT navigate again
+                    if (task.isSuccessful) {
+                        try {
+                            val jsonString = mFirebaseRemoteConfig?.getString("url_config")
+                                ?: return@addOnCompleteListener
+                            val json = org.json.JSONObject(jsonString)
+                            SocketConstant.SERVER_URL =
+                                json.optString("socket_url", SocketConstant.SERVER_URL)
+                            SocketConstant.SERVER_URL_REQUEST =
+                                json.optString("socket_5013", SocketConstant.SERVER_URL_REQUEST)
+                      //      Log.d(TAG, "Remote Config arrived late — silent update applied")
+                        } catch (_: Exception) {
+                        }
+                    }
                 }
             }
     }
 
     private fun applyConfig() {
         try {
-             val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-           //val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+            val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)
@@ -281,7 +369,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                 Preferences.save(this, Preferences.BASE_URL_LIST, Gson().toJson(baseUrls))
             } else {
                 // No URLs found in config — show error dialog
-                Log.e(TAG, "No base URLs found in remote config")
+              //  Log.e(TAG, "No base URLs found in remote config")
                 tryAgainDialog()
                 return
             }
@@ -295,21 +383,27 @@ class SplashScreenActivityNew : ComponentActivity() {
             Preferences.save(this, Preferences.WEBSOCKET_URL, wssPUD)
 
             val encryptArray = jsonConfig.getJSONArray("encryptURLCustomer")
-            Log.e("ENCRYPTION_URLS", encryptArray.toString())
+          //  Log.e("ENCRYPTION_URLS", encryptArray.toString())
             Preferences.save(this, Preferences.ENCRYPTION_URLS, encryptArray.toString())
 
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url")
             SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013")
             Preferences.save(this, Preferences.PAYOUT_BASE_URL, jsonConfig.getString("payout_url"))
 
-            MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
-            // getIpAddress(false) // Commented out — ip-api.com is not needed
+            // Connect socket in background — don't block splash navigation
+            Thread { MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this) }.start()
 
             parseAppUpdateConfig(jsonConfig)
 
             if (checkRemoteConfigForceUpdate()) return
 
-            requestLocationAndProceed()
+            // If login is already in progress (fast path for returning users),
+            // don't trigger proceedAfterConfig() again — just let login complete.
+            if (isLoginObserverAttached) {
+              //  Log.d(TAG, "Login already in progress (fast path) — skipping proceedAfterConfig")
+            } else {
+                proceedAfterConfig()
+            }
         } catch (e: Exception) {
             if (letsAttemptAgain == 0) {
                 letsAttemptAgain = 1
@@ -327,7 +421,7 @@ class SplashScreenActivityNew : ComponentActivity() {
 
             if (appUpdateObj == null) {
                 val raw = mFirebaseRemoteConfig?.getString("app_update") ?: ""
-                Log.d(TAG, "app_update separate key raw: $raw")
+                //  Log.d(TAG, "app_update separate key raw: $raw")
                 if (raw.isNotEmpty()) {
                     appUpdateObj = JSONObject(raw)
                 }
@@ -335,24 +429,22 @@ class SplashScreenActivityNew : ComponentActivity() {
 
             if (appUpdateObj == null) {
                 val rcValue = mFirebaseRemoteConfig?.getValue("app_update")?.asString() ?: ""
-                Log.d(TAG, "app_update getValue raw: $rcValue")
+                // Log.d(TAG, "app_update getValue raw: $rcValue")
                 if (rcValue.isNotEmpty()) {
                     appUpdateObj = JSONObject(rcValue)
                 }
             }
 
             if (appUpdateObj == null) {
-                Log.w(TAG, "app_update not found in url_config or as separate key")
+                // Log.w(TAG, "app_update not found in url_config or as separate key")
                 return
             }
 
-            Log.d(TAG, "app_update JSON: $appUpdateObj")
+            //  Log.d(TAG, "app_update JSON: $appUpdateObj")
 
             val customerAndroid = appUpdateObj.optJSONObject("customer_android")
-            if (customerAndroid == null) {
-                Log.w(TAG, "customer_android not found inside app_update")
+                ?: // Log.w(TAG, "customer_android not found inside app_update")
                 return
-            }
 
             rcLatestVersion = customerAndroid.optInt("latest_version", 0)
             rcMinVersion = customerAndroid.optInt("min_version", 0)
@@ -366,14 +458,15 @@ class SplashScreenActivityNew : ComponentActivity() {
                     if (customerAndroid.optBoolean("force_update", false)) {
                         rcForceUpdate = 1
                     }
-                } catch (_: Exception) { }
+                } catch (_: Exception) {
+                }
             }
             rcPlayStoreUrl = customerAndroid.optString("play_store_url", "")
             rcUpdateTitle = customerAndroid.optString("title", "")
             rcUpdateText = customerAndroid.optString("text", "")
 
-            Log.d(TAG, "app_update parsed: latest=$rcLatestVersion, min=$rcMinVersion, force=$rcForceUpdate, url=$rcPlayStoreUrl")
-            Log.d("APP_VERSION_CODE", BuildConfig.VERSION_CODE.toString())
+//            Log.d(TAG, "app_update parsed: latest=$rcLatestVersion, min=$rcMinVersion, force=$rcForceUpdate, url=$rcPlayStoreUrl")
+//            Log.d("APP_VERSION_CODE", BuildConfig.VERSION_CODE.toString())
         } catch (e: Exception) {
             Log.e(TAG, "Error parsing app_update config", e)
         }
@@ -381,11 +474,11 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun checkRemoteConfigForceUpdate(): Boolean {
         val currentVersion = MyApplication.getInstance().appVersion()
-        Log.d(TAG, "checkRemoteConfigForceUpdate: currentVersion=$currentVersion, rcLatest=$rcLatestVersion, rcMin=$rcMinVersion, rcForce=$rcForceUpdate")
+        //  Log.d(TAG, "checkRemoteConfigForceUpdate: currentVersion=$currentVersion, rcLatest=$rcLatestVersion, rcMin=$rcMinVersion, rcForce=$rcForceUpdate")
 
         if (rcLatestVersion > 0 && currentVersion < rcLatestVersion) {
             val isForce = rcForceUpdate == 1 || currentVersion < rcMinVersion
-            Log.d(TAG, "checkRemoteConfigForceUpdate: update needed, isForce=$isForce")
+            // Log.d(TAG, "checkRemoteConfigForceUpdate: update needed, isForce=$isForce")
             showRemoteConfigUpdateDialog(isForce)
             return true
         }
@@ -402,15 +495,15 @@ class SplashScreenActivityNew : ComponentActivity() {
     }
 
     // ─────────────────────────────────────────────────────────────
-    // LOCATION & PERMISSIONS
+    // FAST PATH: after Remote Config is done, go straight to login
+    // Location was already fetched in parallel during startup.
     // ─────────────────────────────────────────────────────────────
 
-    private fun requestLocationAndProceed() {
+    private fun proceedAfterConfig() {
         val permissions = arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION,
             Manifest.permission.ACCESS_COARSE_LOCATION
         )
-
         val ungranted = permissions.filter {
             ActivityCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }
@@ -419,30 +512,95 @@ class SplashScreenActivityNew : ComponentActivity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 requestPermissions(ungranted.toTypedArray(), ALL_PERMISSIONS_RESULT)
             } else {
-                showLocation()
+                proceedToLoginOrChoose()
             }
         } else {
-            showLocation()
+            proceedToLoginOrChoose()
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    /**
+     * Skip location wait — use whatever was prefetched. Go straight to
+     * login if token exists, or to ChooseLogin otherwise.
+     */
+    private fun proceedToLoginOrChoose() {
+        val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
+        if (accessToken.isNullOrEmpty()) {
+            navigateWhenReady {
+                startActivity(Intent(this, ChooseLoginActivityNew::class.java))
+                finish()
+                overridePendingTransition(R.anim.left_in, R.anim.left_out)
+            }
+        } else {
+            callLoginViaViewModel()
+        }
+    }
+
+    /**
+     * Prefetch location in parallel with Remote Config. Saves to prefs
+     * so it's available when login is called.
+     */
+    private fun prefetchLocation() {
+        if (ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return // no permission yet — will be requested later
+        }
+        fusedLocationClient.lastLocation
+            .addOnSuccessListener { location ->
+                if (location != null) {
+                    Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
+                    Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
+                }
+                isLocationPrefetched = true
+            }
+            .addOnFailureListener {
+               // Log.w(TAG, "Prefetch location failed: ${it.message}")
+                isLocationPrefetched = true
+            }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == ALL_PERMISSIONS_RESULT) {
-            val fineGranted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            val coarseGranted = ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val fineGranted = ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+            val coarseGranted = ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
 
             if (!fineGranted && !coarseGranted) {
                 requiredPermissionDialog()
             } else {
-                showLocation()
+                // Permission just granted — quickly fetch location then proceed
+                prefetchLocation()
+                proceedToLoginOrChoose()
             }
         }
     }
 
     private fun showLocation() {
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
-            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
+        if (ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
         ) {
             navigateWhenReady {
                 startActivity(Intent(this, ChooseLoginActivityNew::class.java))
@@ -461,7 +619,7 @@ class SplashScreenActivityNew : ComponentActivity() {
 
                 // Proceed regardless of location (null location is OK)
                 if (location == null) {
-                    Log.w(TAG, "lastLocation is null, proceeding without location")
+                    //   Log.w(TAG, "lastLocation is null, proceeding without location")
                 }
 
                 val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
@@ -476,7 +634,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                 }
             }
             .addOnFailureListener { e ->
-                Log.e(TAG, "FusedLocation failed: ${e.message}")
+                // Log.e(TAG, "FusedLocation failed: ${e.message}")
                 val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
                 if (accessToken.isNullOrEmpty()) {
                     navigateWhenReady {
@@ -499,7 +657,7 @@ class SplashScreenActivityNew : ComponentActivity() {
 
         // Ensure BASE_URL is set before triggering ViewModel/Retrofit
         if (Constants.BASE_URL.isNullOrEmpty()) {
-            Log.e(TAG, "BASE_URL is still empty, cannot call login")
+            //Log.e(TAG, "BASE_URL is still empty, cannot call login")
             tryAgainDialog()
             return
         }
@@ -521,7 +679,7 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun handleLoginSuccess(response: VerifyOTPResponse) {
         val flag = response.flag ?: run {
-            Log.w(TAG, "Login response flag is null, trying next URL")
+            //Log.w(TAG, "Login response flag is null, trying next URL")
             fetchCurrentUrl()
             return
         }
@@ -530,9 +688,10 @@ class SplashScreenActivityNew : ComponentActivity() {
             flag == 401 -> logoutUser()
             flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal() -> processSuccessResponse(response)
             flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
-                Log.w(TAG, "Auth login failure, trying next URL")
+                //   Log.w(TAG, "Auth login failure, trying next URL")
                 fetchCurrentUrl()
             }
+
             else -> handleNonSuccessFlag(response)
         }
     }
@@ -540,7 +699,9 @@ class SplashScreenActivityNew : ComponentActivity() {
     private fun processSuccessResponse(response: VerifyOTPResponse) {
         val gson = Gson()
 
-        if (Preferences.get(this, Preferences.ENCRYPTION_URLS)?.contains("login_using_access_token") == true) {
+        if (Preferences.get(this, Preferences.ENCRYPTION_URLS)
+                ?.contains("login_using_access_token") == true
+        ) {
             val decryptedData = EncryptionUtils.decrypt(response.encryptedData)
             val datum = gson.fromJson(decryptedData, Datum::class.java)
             response.data = datum
@@ -548,51 +709,35 @@ class SplashScreenActivityNew : ComponentActivity() {
 
         val data = response.data ?: return
 
-        if (!data.locale.isNullOrEmpty()) {
-            Preferences.save(this, Preferences.KEY_LANGUAGE, data.locale)
-        } else {
-            val currentLang = Preferences.get(this, Preferences.KEY_LANGUAGE).let {
-                if (it.isNullOrEmpty()) LocaleHelper.getLanguage(MyApplication.getInstance()) else it
-            }
-            Preferences.save(this, Preferences.KEY_LANGUAGE, currentLang)
+        // Batch all pre-navigation prefs into single write
+        val preBatch = HashMap<String, Any>()
+
+        val lang = if (!data.locale.isNullOrEmpty()) data.locale
+        else Preferences.get(this, Preferences.KEY_LANGUAGE).let {
+            if (it.isNullOrEmpty()) LocaleHelper.getLanguage(MyApplication.getInstance()) else it
         }
+        preBatch[Preferences.KEY_LANGUAGE] = lang
         changeLang()
 
-        if (data.mapPriority != null) {
-            val mapJson = gson.toJson(data.mapPriority)
-            Preferences.save(this, Preferences.KEY_MAP_SEQUANCE, mapJson)
-        } else {
-            Preferences.save(this, Preferences.KEY_MAP_SEQUANCE, "")
-        }
+        preBatch[Preferences.KEY_MAP_SEQUANCE] =
+            if (data.mapPriority != null) gson.toJson(data.mapPriority) else ""
 
         if (data.apP_TEXT != null) {
-            val sessionText = data.apP_TEXT.session_text
-            Preferences.save(this, Preferences.KEY_SESSION_TEXT, gson.toJson(sessionText))
-            val moreOffer = data.apP_TEXT.more_offer
-            Preferences.save(this, Preferences.KEY_MORE_OFFER, gson.toJson(moreOffer))
+            preBatch[Preferences.KEY_SESSION_TEXT] = gson.toJson(data.apP_TEXT.session_text)
+            preBatch[Preferences.KEY_MORE_OFFER] = gson.toJson(data.apP_TEXT.more_offer)
         } else {
-            Preferences.save(this, Preferences.KEY_MORE_OFFER, "")
+            preBatch[Preferences.KEY_MORE_OFFER] = ""
         }
 
-        if (data.promo_code_setting != null) {
-            Preferences.save(this, Preferences.KEY_PROMO_SETTING, gson.toJson(data.promo_code_setting))
-        } else {
-            Preferences.save(this, Preferences.KEY_PROMO_SETTING, "")
-        }
+        preBatch[Preferences.KEY_PROMO_SETTING] =
+            if (data.promo_code_setting != null) gson.toJson(data.promo_code_setting) else ""
+        preBatch[Preferences.KEY_Reverse_SEQUANCE] =
+            if (data.reverseApiPriority != null) gson.toJson(data.reverseApiPriority) else ""
+        preBatch[Preferences.KEY_SEARCH_SEQUANCE] =
+            if (data.searchPriority != null) gson.toJson(data.searchPriority) else ""
+        preBatch[Preferences.MIN_RECHARGE] = data.min_recharge_amount
 
-        if (data.reverseApiPriority != null) {
-            Preferences.save(this, Preferences.KEY_Reverse_SEQUANCE, gson.toJson(data.reverseApiPriority))
-        } else {
-            Preferences.save(this, Preferences.KEY_Reverse_SEQUANCE, "")
-        }
-
-        if (data.searchPriority != null) {
-            Preferences.save(this, Preferences.KEY_SEARCH_SEQUANCE, gson.toJson(data.searchPriority))
-        } else {
-            Preferences.save(this, Preferences.KEY_SEARCH_SEQUANCE, "")
-        }
-
-        Preferences.saveInt(this, Preferences.MIN_RECHARGE, data.min_recharge_amount)
+        Preferences.saveBatch(this, preBatch)
 
         if (data.is_new_user != null && data.is_new_user) {
             navigateWhenReady {
@@ -608,69 +753,70 @@ class SplashScreenActivityNew : ComponentActivity() {
 
         // Phase 2B: Mark login data as fresh so HomeActivityNew can skip
         // redundant get_settings call (google_key, feature flags already saved)
-        Preferences.save(this, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP,
-            System.currentTimeMillis().toString())
+        Preferences.save(
+            this, ApiCacheManager.KEY_LOGIN_DATA_TIMESTAMP,
+            System.currentTimeMillis().toString()
+        )
 
         handleEngagementStatus(data, response, gson)
     }
 
     private fun saveUserDataToPreferences(data: Datum, response: VerifyOTPResponse, gson: Gson) {
-        val userImage = data.userImage ?: ""
-        Preferences.saveBool(this, Preferences.KEY_IS_SOCKET, data.is_socket)
-        Preferences.save(this, Preferences.KEY_INVITE_MESSAGE, data.invite_message)
-        Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, data.googleKey)
-        Preferences.saveInt(this, Preferences.KEY_IS_HOURLY_RIDE, data.is_houry_ride_enabled)
-        Preferences.saveInt(this, Preferences.KEY_IS_WALLET_ENABLE, data.is_wallet_enabled)
-
+        // Single batch write instead of 30+ individual writes
+        val batch = HashMap<String, Any>()
+        batch[Preferences.KEY_IS_SOCKET] = data.is_socket
+        batch[Preferences.KEY_INVITE_MESSAGE] = data.invite_message ?: ""
+        batch[Preferences.KEY_GOOGLE_MAP_KEY] = data.googleKey ?: ""
+        batch[Preferences.KEY_IS_HOURLY_RIDE] = data.is_houry_ride_enabled
+        batch[Preferences.KEY_IS_WALLET_ENABLE] = data.is_wallet_enabled
         if (data.is_wallet_enabled == 0) {
-            Preferences.save(this, Preferences.KEY_PAYMENT_PREFERENCE, "1")
+            batch[Preferences.KEY_PAYMENT_PREFERENCE] = "1"
         }
+        batch[Preferences.KEY_PAY_TAB] = data.pay_tab ?: ""
+        batch[Preferences.KEY_PAYOUT_NOTE] = data.payout_note ?: ""
+        batch[Preferences.KEY_PAYOUT_ERROR] = data.payout_error_message ?: ""
+        batch[Preferences.KEY_PAYOUT_MIN_AMT] = data.min_payout_amount
+        batch[Preferences.KEY_PAYOUT_ERROR_LOW_WALLET] = data.payout_error_message_low_wallet ?: ""
+        batch[Preferences.KEY_CUSTOMER_LOCATION_TIMER] =
+            data.update_customer_ride_location_timer ?: ""
+        batch[Preferences.KEY_SIP_SERVER] = data.sip_server ?: ""
+        batch[Preferences.KEY_USER_ID] = data.userId ?: ""
+        batch[Preferences.IS_NEW_PROMO] = data.is_new_promo
 
-        Preferences.save(this, Preferences.KEY_PAY_TAB, data.pay_tab)
-        Preferences.save(this, Preferences.KEY_PAYOUT_NOTE, data.payout_note)
-        Preferences.save(this, Preferences.KEY_PAYOUT_ERROR, data.payout_error_message)
-        Preferences.saveInt(this, Preferences.KEY_PAYOUT_MIN_AMT, data.min_payout_amount)
-        Preferences.save(this, Preferences.KEY_PAYOUT_ERROR_LOW_WALLET, data.payout_error_message_low_wallet)
-        Preferences.save(this, Preferences.KEY_CUSTOMER_LOCATION_TIMER, data.update_customer_ride_location_timer)
-        Preferences.save(this, Preferences.KEY_SIP_SERVER, data.sip_server)
-        Preferences.save(this, Preferences.KEY_USER_ID, data.userId)
-        Preferences.saveInt(this, Preferences.IS_NEW_PROMO, data.is_new_promo)
-
-        Preferences.save(this, Constants.Is_login, "1")
-        Preferences.save(this, Preferences.USER_IMAGE, userImage)
-        Preferences.save(this, Preferences.USER_NAME, data.userName)
-        Preferences.save(this, Preferences.USER_EMAIL, data.userEmail)
-        Preferences.save(this, Preferences.ACCESS_TOKEN, data.accessToken)
-        Preferences.save(this, Preferences.USER_PHONE, data.phoneNo)
-        Preferences.save(this, Preferences.USER_RATING, (data.userRatings ?: 0.0).toString())
-        Preferences.save(this, Preferences.EmailVerify, data.emailVerificationStatus.toString())
-
-        Preferences.save(this, Preferences.LOGIN_RESPONSE, gson.toJson(response))
+        batch[Constants.Is_login] = "1"
+        batch[Preferences.USER_IMAGE] = data.userImage ?: ""
+        batch[Preferences.USER_NAME] = data.userName ?: ""
+        batch[Preferences.USER_EMAIL] = data.userEmail ?: ""
+        batch[Preferences.ACCESS_TOKEN] = data.accessToken ?: ""
+        batch[Preferences.USER_PHONE] = data.phoneNo ?: ""
+        batch[Preferences.USER_RATING] = (data.userRatings ?: 0.0).toString()
+        batch[Preferences.EmailVerify] = data.emailVerificationStatus.toString()
+        batch[Preferences.LOGIN_RESPONSE] = gson.toJson(response)
 
         if (data.session_timer != null) {
-            Preferences.save(this, Preferences.SESSION_TIMER, data.session_timer.toString())
+            batch[Preferences.SESSION_TIMER] = data.session_timer.toString()
         }
 
         if (data.popupData != null) {
-            Preferences.save(this, Preferences.POPUP_URL, data.popupData.popupUrl)
-            Preferences.save(this, Preferences.GOTO_URL, data.popupData.gotoUrl ?: "")
+            batch[Preferences.POPUP_URL] = data.popupData.popupUrl ?: ""
+            batch[Preferences.GOTO_URL] = data.popupData.gotoUrl ?: ""
         } else {
-            Preferences.save(this, Preferences.GOTO_URL, "")
-            Preferences.save(this, Preferences.POPUP_URL, "")
+            batch[Preferences.GOTO_URL] = ""
+            batch[Preferences.POPUP_URL] = ""
         }
 
-        // Save inApp_popup_data for story-type popups on home screen
         if (data.inAppPopupData != null) {
-            Preferences.save(this, Preferences.KEY_INAPP_POPUP_DATA, gson.toJson(data.inAppPopupData))
+            batch[Preferences.KEY_INAPP_POPUP_DATA] = gson.toJson(data.inAppPopupData)
         } else {
-            Preferences.save(this, Preferences.KEY_INAPP_POPUP_DATA, "")
+            batch[Preferences.KEY_INAPP_POPUP_DATA] = ""
         }
 
-        Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
-        Preferences.save(this, Preferences.LAST_SESSION_DATA, "")
+        batch[Preferences.LAST_RIDE_DATA] = ""
+        batch[Preferences.LAST_SESSION_DATA] = ""
+        batch[Preferences.KEY_BLACKLIST_API] = data.blackListAPI?.joinToString(",") ?: ""
 
-        val blackListString = data.blackListAPI?.joinToString(",") ?: ""
-        Preferences.save(this, Preferences.KEY_BLACKLIST_API, blackListString)
+        // Single atomic write — replaces 30+ individual writes
+        Preferences.saveBatch(this, batch)
     }
 
     private fun handleEngagementStatus(data: Datum, response: VerifyOTPResponse, gson: Gson) {
@@ -735,14 +881,7 @@ class SplashScreenActivityNew : ComponentActivity() {
         redirectToHome("2")
     }
 
-    // ─────────────────────────────────────────────────────────────
-    // URL FALLBACK
-    // ─────────────────────────────────────────────────────────────
 
-    /**
-     * Cycles through [baseUrls] one-by-one. Each URL gets one login attempt.
-     * After trying all URLs (up to [maxUrlRetries]), shows "Something went wrong" dialog.
-     */
     private fun fetchCurrentUrl() {
         urlRetryCount++
 
@@ -751,12 +890,12 @@ class SplashScreenActivityNew : ComponentActivity() {
 
         if (urlRetryIndex < baseUrls.size && urlRetryCount < maxUrlRetries) {
             val nextUrl = baseUrls[urlRetryIndex]
-            Log.d(TAG, "Retry $urlRetryCount/$maxUrlRetries — switching to URL[$urlRetryIndex]: $nextUrl")
+            //  Log.d(TAG, "Retry $urlRetryCount/$maxUrlRetries — switching to URL[$urlRetryIndex]: $nextUrl")
             switchBaseUrl(nextUrl)
             callLoginViaViewModel()
         } else {
             // All retries exhausted — show "Something went wrong" dialog
-            Log.w(TAG, "All $urlRetryCount URL retries exhausted (max=$maxUrlRetries, urls=${baseUrls.size})")
+            ///  Log.w(TAG, "All $urlRetryCount URL retries exhausted (max=$maxUrlRetries, urls=${baseUrls.size})")
             resetRetryState()
             tryAgainDialog()
         }
@@ -782,11 +921,12 @@ class SplashScreenActivityNew : ComponentActivity() {
      * execute it immediately. Otherwise, mark animation as done.
      */
     private fun onLottieAnimationComplete() {
-        // Ensure we run on main thread (Compose callback may come from recomposition)
         handler.post {
             isAnimationComplete = true
             pendingNavigation?.let { nav ->
                 pendingNavigation = null
+                val total = System.currentTimeMillis() - splashStartTime
+                Log.d(TAG, "⏱ TOTAL SPLASH TIME: ${total}ms (animation waited)")
                 nav()
             }
         }
@@ -798,6 +938,8 @@ class SplashScreenActivityNew : ComponentActivity() {
      */
     private fun navigateWhenReady(action: () -> Unit) {
         if (isAnimationComplete) {
+            val total = System.currentTimeMillis() - splashStartTime
+            Log.d(TAG, "⏱ TOTAL SPLASH TIME: ${total}ms (navigating now)")
             action()
         } else {
             pendingNavigation = action
@@ -816,7 +958,7 @@ class SplashScreenActivityNew : ComponentActivity() {
 
                 startActivity(Intent(this, HomeActivityNew::class.java))
                 finishAffinity()
-                overridePendingTransition(R.anim.left_in, R.anim.left_out)
+                overridePendingTransition(0, 0) // No animation — instant transition
             } else {
                 val intent = Intent(this, ChooseLoginActivityNew::class.java)
                 intent.putExtra("no_anim", "yes")
@@ -859,7 +1001,7 @@ class SplashScreenActivityNew : ComponentActivity() {
     private fun fetchDeviceToken() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             if (task.isSuccessful && task.isComplete) {
-                Log.e("DeviceToken==", "onComplete: new Token got: ${task.result}")
+                //  Log.e("DeviceToken==", "onComplete: new Token got: ${task.result}")
                 Preferences.save(this, Preferences.KEY_DEVICE_TOKEN, task.result)
             }
         }
@@ -890,47 +1032,5 @@ class SplashScreenActivityNew : ComponentActivity() {
         }
     }
 
-    // Commented out — ip-api.com is not needed and can cause issues
-    // private fun getIpAddress(isMoveToNextScreen: Boolean) {
-    //     if (!MyApplication.getInstance().isOnline) return
-    //     try {
-    //         val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
-    //             .create(com.inride.client.retrofit.ApiInterface::class.java)
-    //         val resultCall = apiInterface.getCountry("http://ip-api.com/json")
-    //         resultCall.enqueue(object : retrofit2.Callback<com.inride.client.Models.IPCountryCheckModel> {
-    //             override fun onResponse(
-    //                 call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
-    //                 response: retrofit2.Response<com.inride.client.Models.IPCountryCheckModel>
-    //             ) {
-    //                 if (response.body()?.status == "success") {
-    //                     Preferences.save(this@SplashScreenActivityNew, Preferences.KEY_IP_ADDRESS, response.body()!!.query)
-    //                     if (isMoveToNextScreen) {
-    //                         startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-    //                         finish()
-    //                         overridePendingTransition(R.anim.left_in, R.anim.left_out)
-    //                     }
-    //                 }
-    //             }
-    //
-    //             override fun onFailure(
-    //                 call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
-    //                 t: Throwable
-    //             ) {
-    //                 if (isMoveToNextScreen) {
-    //                     startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-    //                     finish()
-    //                     overridePendingTransition(R.anim.left_in, R.anim.left_out)
-    //                 }
-    //                 t.printStackTrace()
-    //             }
-    //         })
-    //     } catch (e: Exception) {
-    //         if (isMoveToNextScreen) {
-    //             startActivity(Intent(this@SplashScreenActivityNew, ChooseLoginActivityNew::class.java))
-    //             finish()
-    //             overridePendingTransition(R.anim.left_in, R.anim.left_out)
-    //         }
-    //         e.printStackTrace()
-    //     }
-    // }
+
 }

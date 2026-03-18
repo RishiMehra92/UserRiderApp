@@ -486,7 +486,9 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var firework_new: LottieAnimationView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val homeStart = System.currentTimeMillis()
         super.onCreate(savedInstanceState)
+        Log.d("HomeTime", "⏱ super.onCreate: ${System.currentTimeMillis() - homeStart}ms")
         // Start the service
         startService(Intent(this, AppKillService::class.java))
         if (Preferences.get(mContext, Preferences.LAST_SESSION_DATA) != "") {
@@ -508,6 +510,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding!!.getRoot())
+        Log.d("HomeTime", "⏱ setContentView: ${System.currentTimeMillis() - homeStart}ms")
 
         // Phase 1: Observe ViewModel coroutine results
         observeHomeViewModelStates()
@@ -691,9 +694,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             )
         }
 
+        Log.d("HomeTime", "⏱ before map: ${System.currentTimeMillis() - homeStart}ms")
         mapFragment = supportFragmentManager
             .findFragmentById(R.id.googleMap) as SupportMapFragment?
         mapFragment!!.getMapAsync(this)
+        Log.d("HomeTime", "⏱ after getMapAsync: ${System.currentTimeMillis() - homeStart}ms")
 
         val defaultParamsCurrent =
             binding!!.includeMapIcon.imgCurrentLocation.layoutParams as RelativeLayout.LayoutParams
@@ -795,6 +800,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         vvCouponCodeConfirm = binding!!.getRoot().findViewById<View?>(R.id.vvCouponCodeConfirm)
         tvCouponCode = binding!!.getRoot().findViewById<TextView?>(R.id.tvCouponCode)
 
+        Log.d("HomeTime", "⏱ before fetcurrentLocation: ${System.currentTimeMillis() - homeStart}ms")
         fetcurrentLocation()
 
         if (paymentPrereference == "1") {
@@ -1803,8 +1809,10 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             binding!!.includeHomeInitial.whereToLayout.visibility = View.VISIBLE
         }
 
+        Log.d("HomeTime", "⏱ before Compose setup: ${System.currentTimeMillis() - homeStart}ms")
         setupComposeHomeContent()
         setupInAppPopup()
+        Log.d("HomeTime", "⏱ onCreate DONE: ${System.currentTimeMillis() - homeStart}ms")
     }
 
 
@@ -3419,6 +3427,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         }
 
     override fun onMapReady(p0: GoogleMap) {
+        Log.d("HomeTime", "⏱ onMapReady called")
         mapHelper.onMapReady(p0)
     }
 

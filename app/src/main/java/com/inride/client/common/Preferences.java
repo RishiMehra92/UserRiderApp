@@ -132,7 +132,7 @@ public class Preferences {
         sp = context.getSharedPreferences(APP_PREF, 0);
         SharedPreferences.Editor edit = sp.edit();
         edit.putString(key, value);
-        edit.commit();
+        edit.apply();
     }
 
     public static String get(Context context, String key) {
@@ -144,7 +144,7 @@ public class Preferences {
         sp = context.getSharedPreferences(APP_PREF, 0);
         SharedPreferences.Editor edit = sp.edit();
         edit.putInt(key, value);
-        edit.commit();
+        edit.apply();
     }
 
     public static int getInt(Context context, String key) {
@@ -156,7 +156,7 @@ public class Preferences {
         sp = context.getSharedPreferences(APP_PREF, 0);
         SharedPreferences.Editor edit = sp.edit();
         edit.putFloat(key, value);
-        edit.commit();
+        edit.apply();
     }
 
     public static float getDouble(Context context, String key) {
@@ -169,12 +169,34 @@ public class Preferences {
         sp = context.getSharedPreferences(APP_PREF, 0);
         SharedPreferences.Editor edit = sp.edit();
         edit.putBoolean(key, value);
-        edit.commit();
+        edit.apply();
     }
 
     public static Boolean getBool(Context context, String key) {
         sp = context.getSharedPreferences(APP_PREF, 0);
         return sp.getBoolean(key, false);
+    }
+
+    /**
+     * Batch write multiple key-value pairs in a single SharedPreferences edit.
+     * Much faster than individual save() calls for bulk writes (e.g. splash login).
+     */
+    public static void saveBatch(Context context, java.util.Map<String, Object> values) {
+        sp = context.getSharedPreferences(APP_PREF, 0);
+        SharedPreferences.Editor edit = sp.edit();
+        for (java.util.Map.Entry<String, Object> entry : values.entrySet()) {
+            Object val_ = entry.getValue();
+            if (val_ instanceof String) {
+                edit.putString(entry.getKey(), (String) val_);
+            } else if (val_ instanceof Integer) {
+                edit.putInt(entry.getKey(), (Integer) val_);
+            } else if (val_ instanceof Boolean) {
+                edit.putBoolean(entry.getKey(), (Boolean) val_);
+            } else if (val_ instanceof Float) {
+                edit.putFloat(entry.getKey(), (Float) val_);
+            }
+        }
+        edit.apply();
     }
 
     public static void clearPreference(Context mContext) {

@@ -26,10 +26,6 @@ import javax.inject.Singleton
 
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
-annotation class NewRetrofit
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
 annotation class OpenStreetRetrofit
 
 @Qualifier
@@ -43,49 +39,67 @@ annotation class PolylineRetrofit
 /**
  * Hilt module providing network dependencies.
  *
- * Performance optimisations over the legacy ApiClient:
- * - Shared [ConnectionPool] (10 idle, 5 min keep-alive) across all clients
- * - Singleton OkHttpClient / Retrofit — TCP + TLS sessions reused
- * - Reduced connect/write timeouts (15 s) to fail faster on bad networks
- * - Debug-only interceptors stripped in release builds
+ * BASE_URL comes from Firebase Remote Config (set in Splash).
+ * ApiServiceNew is NOT a Singleton — Retrofit rebuilds automatically
+ * when Constants.BASE_URL changes, same as legacy ApiClient.getClient().
+ * No static/placeholder URLs.
  */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    /** Shared pool so all Retrofit clients reuse TCP connections. */
     private val connectionPool = ConnectionPool(10, 5, TimeUnit.MINUTES)
+    private val gson = GsonBuilder().setLenient().create()
 
-    // ─────────────────────────────────────────────────────────────
-    // Main API
-    // ─────────────────────────────────────────────────────────────
+    // Cache: rebuild Retrofit only when BASE_URL actually changes
+    @Volatile private var cachedBaseUrl: String = ""
+    @Volatile private var cachedApiService: ApiServiceNew? = null
+
+    // -----------------------------------------------------------------
+    // OkHttpClient (Singleton — reuses TCP/TLS connections)
+    // -----------------------------------------------------------------
 
     @Provides
     @Singleton
     fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) {
+            level = if (BuildConfig.DEBUG)
                 HttpLoggingInterceptor.Level.BODY
-            } else {
+            else
                 HttpLoggingInterceptor.Level.NONE
-            }
         }
 
-        return OkHttpClient.Builder()
+        val builder = OkHttpClient.Builder()
             .connectionPool(connectionPool)
             .addInterceptor(loggingInterceptor)
             .addInterceptor(AuthInterceptor(context))
-            // Dynamic base URL interceptor
+            // Dynamic base URL interceptor — rewrites scheme, host, port AND path prefix.
+            // Needed because ApiServiceNew endpoints use absolute paths ("/v8/general/...")
+            // and Retrofit drops the base URL path for absolute endpoints.
+            // e.g. BASE_URL = "https://api.inride-admin.com/engagement/"
+            //      endpoint = "/v8/general/operater-settings"
+            //      Without interceptor: https://api.inride-admin.com/v8/general/operater-settings (WRONG)
+            //      With interceptor:    https://api.inride-admin.com/engagement/v8/general/operater-settings (CORRECT)
             .addInterceptor { chain ->
                 val original = chain.request()
                 val currentBaseUrl = Constants.BASE_URL
                 if (!currentBaseUrl.isNullOrEmpty()) {
                     try {
                         val newBaseUrl = currentBaseUrl.toHttpUrl()
+                        val basePath = newBaseUrl.encodedPath.trimEnd('/')
+                        val originalPath = original.url.encodedPath
+
+                        val finalPath = if (basePath.isNotEmpty() && basePath != "/") {
+                            basePath + originalPath
+                        } else {
+                            originalPath
+                        }
+
                         val newUrl = original.url.newBuilder()
                             .scheme(newBaseUrl.scheme)
                             .host(newBaseUrl.host)
                             .port(newBaseUrl.port)
+                            .encodedPath(finalPath)
                             .build()
                         val newRequest = original.newBuilder().url(newUrl).build()
                         if (BuildConfig.DEBUG) {
@@ -100,38 +114,51 @@ object NetworkModule {
                     chain.proceed(original)
                 }
             }
-            .readTimeout(30, TimeUnit.SECONDS)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .writeTimeout(15, TimeUnit.SECONDS)
-            .build()
+            .readTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+
+        return builder.build()
     }
 
-    @Provides
-    @Singleton
-    @NewRetrofit
-    fun provideRetrofit(okHttpClient: OkHttpClient): Retrofit {
-        val gson = GsonBuilder().setLenient().create()
+    // -----------------------------------------------------------------
+    // ApiServiceNew — NOT Singleton.
+    // Rebuilds Retrofit from Constants.BASE_URL (set by Splash via
+    // Remote Config). Caches to avoid unnecessary rebuilds.
+    // Same pattern as legacy ApiClient.getClient().
+    // -----------------------------------------------------------------
 
-        val baseUrl = Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
+    @Provides
+    fun provideApiServiceNew(okHttpClient: OkHttpClient): ApiServiceNew {
+        // Use BASE_URL from Remote Config; fallback to LIVE_BASE_URL if not yet set
+        val currentUrl = Constants.BASE_URL.takeUnless { it.isNullOrEmpty() }
             ?: Constants.LIVE_BASE_URL
 
-        return Retrofit.Builder()
-            .baseUrl(baseUrl)
-            .addConverterFactory(GsonConverterFactory.create(gson))
-            .client(okHttpClient)
-            .build()
+        // Return cached if BASE_URL hasn't changed
+        if (currentUrl.isNotEmpty() && currentUrl == cachedBaseUrl) {
+            cachedApiService?.let { return it }
+        }
+
+        // BASE_URL changed or first call — rebuild Retrofit
+        synchronized(NetworkModule) {
+            if (currentUrl == cachedBaseUrl && cachedApiService != null) {
+                return cachedApiService!!
+            }
+            val retrofit = Retrofit.Builder()
+                .baseUrl(currentUrl)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .client(okHttpClient)
+                .build()
+            val service = retrofit.create(ApiServiceNew::class.java)
+            cachedApiService = service
+            cachedBaseUrl = currentUrl
+            return service
+        }
     }
 
-    @Provides
-    @Singleton
-    fun provideApiServiceNew(@NewRetrofit retrofit: Retrofit): ApiServiceNew {
-        return retrofit.create(ApiServiceNew::class.java)
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // Lightweight client shared by OpenStreet / Google / Polyline
-    // (no AuthInterceptor, no dynamic base URL rewrite)
-    // ─────────────────────────────────────────────────────────────
+    // -----------------------------------------------------------------
+    // Lightweight client for OpenStreet / Google / Polyline
+    // -----------------------------------------------------------------
 
     private fun buildLightClient(): OkHttpClient {
         val builder = OkHttpClient.Builder()
@@ -149,7 +176,7 @@ object NetworkModule {
         return builder.build()
     }
 
-    // ── OpenStreetMap Nominatim ──
+    // -- OpenStreetMap Nominatim --
 
     @Provides
     @Singleton
@@ -168,7 +195,7 @@ object NetworkModule {
         return retrofit.create(OpenStreetApiService::class.java)
     }
 
-    // ── Google Maps Platform ──
+    // -- Google Maps Platform --
 
     @Provides
     @Singleton
@@ -187,7 +214,7 @@ object NetworkModule {
         return retrofit.create(GoogleMapsApiService::class.java)
     }
 
-    // ── OpenStreetMap Polyline/Routing ──
+    // -- OpenStreetMap Polyline/Routing --
 
     @Provides
     @Singleton

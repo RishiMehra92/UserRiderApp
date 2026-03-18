@@ -158,7 +158,7 @@ class ChooseLoginActivityNew : ComponentActivity() {
 
         // Fallback: Saudi Arabia
         countryState = CountryState(
-            flagResId = com.mukesh.countrypicker.R.drawable.flag_sa,
+            flagResId = R.drawable.flag_arabic,
             dialCode = "+966"
         )
 
