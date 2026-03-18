@@ -57,7 +57,8 @@ class GoogleMapChangeLocationAutocompleteAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomePlaceHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.adapter_item_saved_place, parent, false)
+        val v = LayoutInflater.from(parent.context)
+            .inflate(R.layout.adapter_item_saved_place, parent, false)
         return HomePlaceHolder(v)
     }
 
@@ -89,7 +90,10 @@ class GoogleMapChangeLocationAutocompleteAdapter(
                 description
             }
 
-            (context as? EditLocationSearchPickupPlaceActivityNew)?.setSourceTextFromAdapter(textToSet ?: "", sourceType)
+            (context as? EditLocationSearchPickupPlaceActivityNew)?.setSourceTextFromAdapter(
+                textToSet ?: "",
+                sourceType
+            )
 
             searchResults.takeIf { it.isNotEmpty() }?.let {
                 callGoogleMapAutoCompleteApi(prediction.placeId ?: "", prediction)
@@ -106,55 +110,81 @@ class GoogleMapChangeLocationAutocompleteAdapter(
             val googleMapKey = Preferences.get(context, Preferences.KEY_GOOGLE_MAP_KEY) ?: return
             val apiInterface = ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
 
-            apiInterface.getGooglePlaceApi(placeApi, googleMapKey).enqueue(object : Callback<JsonObject> {
-                override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
-                    try {
-                        val mObj = JSONObject(response.body().toString())
-                        val placeDetailsResponse = GsonBuilder().create()
-                            .fromJson(mObj.toString(), PlaceDetailsResponse::class.java)
+            apiInterface.getGooglePlaceApi(placeApi, googleMapKey)
+                .enqueue(object : Callback<JsonObject> {
+                    override fun onResponse(
+                        call: Call<JsonObject>,
+                        response: Response<JsonObject>
+                    ) {
+                        try {
+                            val mObj = JSONObject(response.body().toString())
+                            val placeDetailsResponse = GsonBuilder().create()
+                                .fromJson(mObj.toString(), PlaceDetailsResponse::class.java)
+                            if (placeDetailsResponse.status == "OK") {
+                                placeDetailsResponse.result?.let { result ->
+                                    val location = result.geometry.location
+                                    prediction.lat = location.lat
+                                    prediction.lng = location.lng
+                                    Utils.setRecentList(context, prediction)
 
+                                    if (sourceType == "source") {
+                                        Preferences.save(
+                                            context,
+                                            Preferences.KEY_SOURCE_LAT,
+                                            location.lat.toString()
+                                        )
+                                        Preferences.save(
+                                            context,
+                                            Preferences.KEY_SOURCE_LONG,
+                                            location.lng.toString()
+                                        )
+                                        Preferences.save(
+                                            context,
+                                            Preferences.KEY_SOURCE_NAME,
+                                            prediction.description ?: ""
+                                        )
 
-                        if (placeDetailsResponse.status == "OK") {
-                            placeDetailsResponse.result?.let { result ->
-                                val location = result.geometry.location
-                                prediction.lat = location.lat
-                                prediction.lng = location.lng
-                                Utils.setRecentList(context, prediction)
+                                        (context as? EditLocationSearchPickupPlaceActivityNew)?.estimateFire(
+                                            placeDetailsResponse,
+                                            prediction.description ?: ""
+                                        )
+                                    } else {
+                                        Preferences.save(
+                                            context,
+                                            Preferences.KEY_DESTINATION_LAT,
+                                            location.lat.toString()
+                                        )
+                                        Preferences.save(
+                                            context,
+                                            Preferences.KEY_DESTINATION_LONG,
+                                            location.lng.toString()
+                                        )
+                                        Preferences.save(
+                                            context,
+                                            Preferences.KEY_DESTINATION_NAME,
+                                            prediction.description ?: ""
+                                        )
 
-                                if (sourceType == "source") {
-                                    Preferences.save(context, Preferences.KEY_SOURCE_LAT, location.lat.toString())
-                                    Preferences.save(context, Preferences.KEY_SOURCE_LONG, location.lng.toString())
-                                    Preferences.save(context, Preferences.KEY_SOURCE_NAME, prediction.description ?: "")
-
-                                    (context as? EditLocationSearchPickupPlaceActivityNew)?.estimateFire(
-                                        placeDetailsResponse,
-                                        prediction.description ?: ""
-                                    )
-                                } else {
-                                    Preferences.save(context, Preferences.KEY_DESTINATION_LAT, location.lat.toString())
-                                    Preferences.save(context, Preferences.KEY_DESTINATION_LONG, location.lng.toString())
-                                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.description ?: "")
-
-                                    (context as? EditLocationSearchPickupPlaceActivityNew)?.estimateFire(
-                                        placeDetailsResponse,
-                                        prediction.description ?: ""
-                                    )
+                                        (context as? EditLocationSearchPickupPlaceActivityNew)?.estimateFire(
+                                            placeDetailsResponse,
+                                            prediction.description ?: ""
+                                        )
+                                    }
                                 }
                             }
+                        } catch (e: Exception) {
+                            e.printStackTrace()
                         }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
                     }
-                }
 
-                override fun onFailure(call: Call<JsonObject>, t: Throwable) {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.we_are_unable_to_process_your_request),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            })
+                    override fun onFailure(call: Call<JsonObject>, t: Throwable) {
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.we_are_unable_to_process_your_request),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                })
         } catch (e: Exception) {
             e.printStackTrace()
         }
