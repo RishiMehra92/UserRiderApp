@@ -3,10 +3,10 @@ package com.inride.client.presentation.ridehistory
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.inride.client.Models.rideHistory.RideHistoryModel
-import com.inride.client.Models.ridedetails.RideHistoryDetails
-import com.inride.client.RideHistory.UpcomingRideResponse
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.domain.models.rideHistory.RideHistoryModel
+import com.inride.client.domain.models.ridedetails.RideHistoryDetails
+import com.inride.client.presentation.ridehistory.UpcomingRideResponse
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.base.BaseViewModel
 import com.inride.client.data.repository.RideHistoryRepository

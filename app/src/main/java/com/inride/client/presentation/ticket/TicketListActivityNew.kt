@@ -11,18 +11,18 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.client.Models.Datum1
-import com.inride.client.Models.TicketResponse
+import com.inride.client.domain.models.Datum1
+import com.inride.client.domain.models.TicketResponse
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.supportchat.SupportChatActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
 import dagger.hilt.android.AndroidEntryPoint
 import retrofit2.Call
 import retrofit2.Callback
@@ -96,7 +96,7 @@ class TicketListActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun fetchTickets() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true, isEmpty = false)
 

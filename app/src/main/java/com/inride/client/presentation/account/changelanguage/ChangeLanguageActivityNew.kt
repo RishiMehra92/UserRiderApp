@@ -14,16 +14,15 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.client.HomeUtil
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.SplashScreenActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -136,7 +135,7 @@ class ChangeLanguageActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun fetchActiveLanguages() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         val params = HashMap<String, String>().apply {
             put("operator_token", "249469694e7e17f335cf23e203dd64ba")
@@ -146,7 +145,7 @@ class ChangeLanguageActivityNew : ComponentActivity() {
         viewModel.fetchActiveLanguages(params)
     }
 
-    private fun handleFetchLanguagesResponse(data: com.inride.client.responseModel.changelangugage.ChangeLanguageModel?) {
+    private fun handleFetchLanguagesResponse(data: com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel?) {
         try {
             if (data == null) return
 
@@ -167,7 +166,7 @@ class ChangeLanguageActivityNew : ComponentActivity() {
                 }
                 data.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                 data.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                    com.inride.client.Utils.Utils.logoutUser(this, this)
+                    com.inride.client.core.util.Utils.logoutUser(this, this)
                 }
             }
         } catch (e: Exception) {
@@ -180,7 +179,7 @@ class ChangeLanguageActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     fun callChangeLanguage(selectLanguage: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         selectedLanguage = selectLanguage
         val params = HashMap<String, String>().apply {
@@ -196,21 +195,21 @@ class ChangeLanguageActivityNew : ComponentActivity() {
         viewModel.changeLanguage(params)
     }
 
-    private fun handleChangeLanguageResponse(data: com.inride.client.Models.verifyOTP.VerifyOTPResponse?) {
+    private fun handleChangeLanguageResponse(data: com.inride.client.domain.models.verifyOTP.VerifyOTPResponse?) {
         if (data == null) return
 
         when {
             data.flag == 200 -> {
                 Preferences.save(this, Preferences.KEY_LANGUAGE, selectedLanguage)
                 changeLang()
-                val intent = Intent(this, SplashScreenActivity::class.java).apply {
+                val intent = Intent(this, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 }
                 startActivity(intent)
             }
             data.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
             data.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                com.inride.client.Utils.Utils.logoutUser(this, this)
+                com.inride.client.core.util.Utils.logoutUser(this, this)
             }
             data.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                 somethingWentWrongDialog()

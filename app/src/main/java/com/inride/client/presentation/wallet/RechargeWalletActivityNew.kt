@@ -11,14 +11,14 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.client.HomeUtil
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
-import com.inride.client.common.Utils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.Utils
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
@@ -136,13 +136,13 @@ class RechargeWalletActivityNew : ComponentActivity() {
                     return
                 }
                 else -> {
-                    val onlyDigits = com.inride.client.Utils.Utils.checkIfOnlyDigits(phoneDigits)
+                    val onlyDigits = com.inride.client.core.util.Utils.checkIfOnlyDigits(phoneDigits)
                     if (onlyDigits) {
-                        val formatted = com.inride.client.Utils.Utils.retrievePhoneNumberTenChars(
+                        val formatted = com.inride.client.core.util.Utils.retrievePhoneNumberTenChars(
                             phoneDigits,
                             Preferences.get(this, Preferences.COUNTRY_CODE)
                         )
-                        if (!com.inride.client.Utils.Utils.validPhoneNumber(formatted)) {
+                        if (!com.inride.client.core.util.Utils.validPhoneNumber(formatted)) {
                             uiState = uiState.copy(phoneError = getString(R.string.incorrect_number))
                             return
                         }
@@ -158,7 +158,7 @@ class RechargeWalletActivityNew : ComponentActivity() {
     }
 
     private fun callApiGetTransactionID(amt: String, mob: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         val params = HashMap<String, String>()
         params["client_id"] = "EEBUOvQq7RRJBxJm"
@@ -202,7 +202,7 @@ class RechargeWalletActivityNew : ComponentActivity() {
                         } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                         ) {
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         } else {
                             Toast.makeText(
                                 this,

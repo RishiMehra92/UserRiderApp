@@ -2,7 +2,7 @@ package com.inride.client.presentation.home.helper
 
 import android.content.Intent
 import com.inride.client.R
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 

@@ -29,19 +29,19 @@ import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener
-import com.inride.client.LocaleHelper
+import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
-import com.inride.client.activity.placepicker.Constants
-import com.inride.client.common.MapStateListener
-import com.inride.client.common.Preferences
-import com.inride.client.common.TouchableMapFragment
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.presentation.placepicker.legacy.Constants
+import com.inride.client.core.common.MapStateListener
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.TouchableMapFragment
 import com.inride.client.core.base.BaseResult
 import com.inride.client.databinding.ActivityPlacePickerBinding
-import com.inride.client.home.placepicker.MapType
-import com.inride.client.receiver.MyReceiver
+import com.inride.client.presentation.placepicker.legacy.MapType
+import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Arrays
@@ -263,7 +263,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                 2 -> {
                     // TODO: Replace with FindADriverActivityNew once migrated
                     try {
-                        val findDriverClass = Class.forName("com.inride.client.activity.FindADriverActivity")
+                        val findDriverClass = Class.forName("com.inride.client.presentation.activity.FindADriverActivity")
                         val navIntent = Intent(this, findDriverClass).apply {
                             putExtra("sourceLatitude", latitude)
                             putExtra("sourceLongitude", longitude)
@@ -380,7 +380,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
             override fun onMapReleased() {}
             override fun onMapUnsettled() {}
             override fun onMapSettled() {
-                val dis = com.inride.client.common.Utils.distanceFrom_in_Km(
+                val dis = com.inride.client.core.common.Utils.distanceFrom_in_Km(
                     currentLatitude, currentLongitude,
                     map.cameraPosition.target.latitude,
                     map.cameraPosition.target.longitude
@@ -491,7 +491,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         binding.textViewPlaceAddress.text = ""
         binding.textViewPlaceAddress.setHint(R.string.getting_address)
 
-        if (MyApplication.getInstance().isOnline) {
+        if (MyApplication.getInstance().isOnline()) {
             val locale = LocaleHelper.getLanguage(MyApplication.getInstance())
             viewModel.geoCode(lat.toString(), lng.toString(), locale)
         } else {
@@ -500,7 +500,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun callGetCurrentCity(lat: Double, lng: Double) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         destinationLatitude = 0.0
         destinationLongitude = 0.0
@@ -575,7 +575,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
         }
     }
 
-    private fun handleCityResponse(data: com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel?) {
+    private fun handleCityResponse(data: com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel?) {
         shimmerViewLayout?.visibility = View.GONE
         binding.infoLayoutView.visibility = View.VISIBLE
         binding.progressBarPlace.visibility = View.GONE
@@ -594,10 +594,10 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
 
                     if (isSource == 2) {
                         val fromAddress = data.fromAddressName
-                        newFullAddress = fromAddress
-                        newShortAddress = fromAddress
+                        newFullAddress = fromAddress ?: ""
+                        newShortAddress = fromAddress ?: ""
                         try {
-                            fullAddress = fromAddress
+                            fullAddress = fromAddress ?: ""
                             binding.textViewPlaceName.text = fromAddress
                         } catch (e: Exception) {
                             e.printStackTrace()
@@ -608,7 +608,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                         try {
                             val address = data.toAddressName
                             binding.textViewPlaceName.text = address
-                            fullAddress = address
+                            fullAddress = address ?: ""
                         } catch (e: Exception) {
                             e.printStackTrace()
                         }
@@ -616,7 +616,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
                         try {
                             val address = data.toAddressName
                             binding.textViewPlaceName.text = address
-                            fullAddress = address
+                            fullAddress = address ?: ""
                         } catch (e: Exception) {
                             e.printStackTrace()
                         }

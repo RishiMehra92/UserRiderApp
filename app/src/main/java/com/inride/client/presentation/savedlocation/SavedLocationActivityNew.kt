@@ -16,20 +16,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.google.gson.JsonObject
-import com.inride.client.HomeUtil
-import com.inride.client.LocaleHelper
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.Models.fetchaddress.SavedAddress
+import com.inride.client.domain.models.fetchaddress.SavedAddress
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.requestModel.RequestDeleteAddress
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.data.remote.request.RequestDeleteAddress
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import retrofit2.Call
 import retrofit2.Callback
@@ -132,7 +132,7 @@ class SavedLocationActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun fetchAddress() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isShimmerLoading = true)
 
@@ -157,7 +157,7 @@ class SavedLocationActivityNew : ComponentActivity() {
         fetchAddress()
     }
 
-    private fun handleFetchAddressResponse(data: com.inride.client.Models.fetchaddress.FetchAddress?) {
+    private fun handleFetchAddressResponse(data: com.inride.client.domain.models.fetchaddress.FetchAddress?) {
         try {
             if (data == null) return
 
@@ -198,7 +198,7 @@ class SavedLocationActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun callDeleteAddress(address: SavedAddress) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         try {
             val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)

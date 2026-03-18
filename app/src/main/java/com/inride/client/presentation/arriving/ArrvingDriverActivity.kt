@@ -51,26 +51,27 @@ import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.inride.client.*
 import com.inride.client.R
-import com.inride.client.Models.*
-import com.inride.client.Models.LoginOtp.LastEngagementInfo
-import com.inride.client.Models.verifyOTP.*
-import com.inride.client.Utils.DateOperations
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.*
-import com.inride.client.common.*
-import com.inride.client.fcm.*
+import com.inride.client.domain.models.*
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.domain.models.verifyOTP.*
+import com.inride.client.core.util.DateOperations
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.presentation.activity.*
+import com.inride.client.core.common.*
+import com.inride.client.core.fcm.*
 import com.inride.client.home.movecar.AnimationCarUtils
-import com.inride.client.location.IBaseLocationListener
+import com.inride.client.core.location.IBaseLocationListener
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.home.helper.CancelRideHelper
 import com.inride.client.presentation.rating.RatingScreenActivityNew
-import com.inride.client.retrofit.*
-import com.inride.client.socketcode.CustomerArrivedSocket
+import com.inride.client.core.network.retrofit.*
+import com.inride.client.core.network.socket.CustomerArrivedSocket
 import com.squareup.picasso.Picasso
+import com.inride.client.core.base.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import de.hdodenhof.circleimageview.CircleImageView
 import kotlinx.coroutines.launch
@@ -465,11 +466,11 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
 
         buttonCallDriver.setOnClickListener {
-            com.inride.client.common.Utils.openCallIntent(this, driverNumber)
+            com.inride.client.core.common.Utils.openCallIntent(this, driverNumber)
         }
 
         btnPhoneEmergency.setOnClickListener {
-            com.inride.client.common.Utils.openCallIntent(this, driverNumber)
+            com.inride.client.core.common.Utils.openCallIntent(this, driverNumber)
         }
 
         llCancelRide.setOnClickListener {
@@ -514,7 +515,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         }
 
         rr_emergencyAssist.setOnClickListener {
-            com.inride.client.common.Utils.openCallIntent(this, "911")
+            com.inride.client.core.common.Utils.openCallIntent(this, "911")
         }
 
         rr_shareDetailsRide.setOnClickListener {
@@ -1293,7 +1294,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     private fun callApiOpenStreetPolyline(linePosition: Int, modify: ArrayList<MapPriority>, type: String, driverLatLng: LatLng, source: LatLng, destination: LatLng, isZoomPerform: Boolean) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             clearCustomerMarkers()
             // Add markers based on status
@@ -1389,7 +1390,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     private fun callGoogleDirection1(linePosition: Int, modify: ArrayList<MapPriority>, type: String, driverLatLng: LatLng, source: LatLng, destination: LatLng, isZoomPerform: Boolean) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             clearCustomerMarkers()
             when (currentStatus) {
@@ -1458,7 +1459,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     private fun callSelfDirection1(linePosition: Int, modify: ArrayList<MapPriority>, type: String, driverLatLng: LatLng, source: LatLng, destination: LatLng, isZoomPerform: Boolean) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             clearCustomerMarkers()
             driverLocationMarker = getAssignedDriverCarMarkerOptions("S1", driverLatLng)
@@ -1527,7 +1528,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
 
     // ========== API Methods ==========
     private fun callApiLoginAccessToken(mContext: Context, type: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             Utils.hideKeyboard(this)
             val params = HashMap<String, String>()
@@ -1944,7 +1945,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     private fun getArrivingETA() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val mRequestETAModel = RequestETAModel().apply {
                 engagementId = engagementID
@@ -2268,7 +2269,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     fun callAcceptUpdatedFareRide(rideId: Long, fare: String, mDialog: Dialog) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
             val params = HashMap<String, String>().apply {
@@ -2314,7 +2315,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     fun callDeclinedUpdatedFareRide(rideId: Long, fare: String, mDialog: Dialog) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
             val params = HashMap<String, String>().apply {
@@ -2386,7 +2387,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
         bottomSheetDialog?.behavior?.maxHeight = 600 * 3
 
         llOfferPrice?.setOnClickListener {
-            com.inride.client.Utils.Utils.showSoftKeyboard(this, etOfferPrice)
+            com.inride.client.core.util.Utils.showSoftKeyboard(this, etOfferPrice)
             val enteredFare = etOfferPrice?.text.toString().toDoubleOrNull() ?: 0.0
             if (enteredFare != 0.0) {
                 etOfferPrice?.requestFocus()
@@ -2447,7 +2448,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             val notificationManager = GCMIntentService.getNotificationManager(this, NotificationConstant.NOTIF_CHANNEL_DEFAULT)
 
             val notificationIntent = if (Preferences.get(context, Preferences.ACCESS_TOKEN).isNotEmpty()) {
-                Intent(context, SplashScreenActivity::class.java)
+                Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
             } else {
                 Intent(context, ChooseLoginActivityNew::class.java)
             }
@@ -2474,7 +2475,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             if (MyApplication.appMinimized) {
                 notificationManager?.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.activity.ArrvingDriverActivity") {
+                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
                     notificationManager?.notify(1, notification)
                 }
             }
@@ -2550,7 +2551,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     fun EmergencyAlertAPI() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             pdLoadingSafety.visibility = View.VISIBLE
             tvCallSafety.visibility = View.GONE
@@ -2611,7 +2612,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     fun EmergencyAlertDisableAPI() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             pdLoadingSafety.visibility = View.VISIBLE
             tvDisableSafety.visibility = View.GONE
@@ -2675,7 +2676,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     fun callCancelRequest(mType: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val lat = Preferences.get(this, Preferences.KEY_LATITUDE)
             val longt = Preferences.get(this, Preferences.KEY_LONGITUDE)
@@ -2730,7 +2731,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     }
 
     fun updateOfferFareByCustomer(fare: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
             val params = HashMap<String, String>().apply {
@@ -2798,8 +2799,8 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     // ========== Lifecycle: onResume ==========
     override fun onResume() {
         super.onResume()
-        MyApplication.REF_SMART_APPLICATION.socketManager.connectSocket(this)
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.connectSocket(this)
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         changeScreenAsPerRideStatus()
         callApiLoginAccessToken(this, "")
     }
@@ -2807,7 +2808,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
     // ========== Lifecycle: onPause ==========
     override fun onPause() {
         super.onPause()
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager.disconnectSocket()
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
     }
 
     // ========== Lifecycle: onDestroy ==========
@@ -2817,7 +2818,7 @@ class ArrvingDriverActivity : BaseActivity(), OnMapReadyCallback, IBaseLocationL
             EventBus.getDefault().unregister(this)
         }
         cancelETATime()
-        MyApplication.REF_SMART_APPLICATION.socketManager.disconnectSocket()
+        MyApplication.REF_SMART_APPLICATION?.getSocketManager()?.disconnectSocket()
     }
 
     // ========== onActivityResult ==========

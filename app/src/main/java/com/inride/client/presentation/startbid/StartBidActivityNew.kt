@@ -82,26 +82,27 @@ import com.google.android.gms.maps.model.PolylineOptions
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.inride.client.HomeUtil
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.RideResponse.LastEngagementInfo
-import com.inride.client.Models.RideResponse.RideStatusResponse
-import com.inride.client.Models.startbid.RideRequestDriverList
-import com.inride.client.Models.verifyOTP.ActiveBid
-import com.inride.client.Models.verifyOTP.MORE_OFFER
-import com.inride.client.Models.verifyOTP.MapPriority
-import com.inride.client.Models.verifyOTP.UserCurrentStatus
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.RideResponse.LastEngagementInfo
+import com.inride.client.domain.models.RideResponse.RideStatusResponse
+import com.inride.client.domain.models.startbid.RideRequestDriverList
+import com.inride.client.domain.models.verifyOTP.ActiveBid
+import com.inride.client.domain.models.verifyOTP.MORE_OFFER
+import com.inride.client.domain.models.verifyOTP.MapPriority
+import com.inride.client.domain.models.verifyOTP.UserCurrentStatus
 import com.inride.client.R
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.fcm.GCMIntentService
-import com.inride.client.fcm.NotificationConstant.KEY_FLAG
-import com.inride.client.fcm.NotificationConstant.KEY_MESSAGE
+import com.inride.client.core.fcm.GCMIntentService
+import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_FLAG
+import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_MESSAGE
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
@@ -109,10 +110,10 @@ import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.receiver.MyInternetReceiver
-import com.inride.client.interfacee.Internetchange
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.socketcode.CustomerRequestSocket
+import com.inride.client.core.receiver.MyInternetReceiver
+import com.inride.client.core.interfaces.Internetchange
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.socket.CustomerRequestSocket
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.core.app.ActivityCompat
@@ -251,13 +252,13 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     override fun onResume() {
         super.onResume()
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         callApiLoginAccessToken()
     }
 
     override fun onPause() {
         super.onPause()
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager.disconnectSocket()
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.disconnectSocket()
     }
 
     override fun onStop() {
@@ -770,7 +771,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
             // Flag 5 — ride accepted by system
             if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
-                GCMIntentService.notificationForAcceptedRide(this, jObj.optString("title"), jObj.optString("message"))
+                // GCMIntentService.notificationForAcceptedRide(this, jObj.optString("title"), jObj.optString("message"))
                 val gson = Gson()
                 val lastEngagementInfo = gson.fromJson(data.message, LastEngagementInfo::class.java)
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
@@ -1082,7 +1083,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     // API Calls — delegate to ViewModel
     // ════════════════════════════════════════════════════════════════
     private fun callApiStartBid() {
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             Toast.makeText(this, getString(R.string.no_internet_connection), Toast.LENGTH_SHORT).show()
             return
         }
@@ -1126,7 +1127,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     fun callAcceptRide(driverId: Long, fare: Double) {
         clearAllNotifications()
         showMoreOffersDialog = false
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = buildCommonBidParams()
         params["fare"] = "$fare"
         params["driver_id"] = "$driverId"
@@ -1136,7 +1137,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     fun callDeclinedApi(driverId: Long, fare: Double) {
         clearNotification(driverId)
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = buildCommonBidParams()
         params["fare"] = "$enteredAmount"
         params["customer_base_fare"] = mainFare
@@ -1148,7 +1149,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     private fun callCancelRequest() {
         clearAllNotifications()
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = HashMap<String, String>()
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         params["os_version"] = MyApplication.getInstance().osVersion()
@@ -1164,7 +1165,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
     private fun callCancelRequestMissed() {
         clearAllNotifications()
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = HashMap<String, String>()
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         params["os_version"] = MyApplication.getInstance().osVersion()
@@ -1180,7 +1181,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     private fun callApiLoginAccessToken() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = HashMap<String, String>()
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         params["device_name"] = MyApplication.getInstance().deviceName()
@@ -1194,7 +1195,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     private fun callCheckStatus() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = HashMap<String, String>()
         params["client_id"] = "EEBUOvQq7RRJBxJm"
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
@@ -1658,7 +1659,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 ),
                 callbacks = MoreOffersCallbacks(
                     onGetMoreOffers = {
-                        if (MyApplication.getInstance().isOnline) {
+                        if (MyApplication.getInstance().isOnline()) {
                             cancelDriverETATime()
                             showMoreOffersDialog = false
                             resetMapToInitialZoom()
@@ -1672,7 +1673,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         }
                     },
                     onChangeFare = {
-                        if (MyApplication.getInstance().isOnline) {
+                        if (MyApplication.getInstance().isOnline()) {
                             cancelDriverETATime()
                             showMoreOffersDialog = false
                             showFarePanel = true
@@ -1686,7 +1687,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                         }
                     },
                     onCancelRequest = {
-                        if (MyApplication.getInstance().isOnline) {
+                        if (MyApplication.getInstance().isOnline()) {
                             cancelDriverETATime()
                             callCancelRequest()
                         } else {

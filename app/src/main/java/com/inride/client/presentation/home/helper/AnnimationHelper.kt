@@ -6,8 +6,8 @@ import android.util.Log
 import android.widget.TextView
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
-import com.inride.client.Models.driveNearby.AnimationCarUtils.carAnimator
-import com.inride.client.common.ZoomIcon
+import com.inride.client.domain.models.driveNearby.AnimationCarUtils.carAnimator
+import com.inride.client.core.common.ZoomIcon
 
 class AnnimationHelper {
     fun updateBusLocation(

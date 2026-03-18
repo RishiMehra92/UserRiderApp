@@ -19,24 +19,25 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
-import com.inride.client.LocaleHelper
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.verifyOTP.Datum
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
+import com.inride.client.core.util.LocaleHelper
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.verifyOTP.Datum
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.R
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.UniqueIMEIID
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.ArrvingDriverActivity
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.UniqueIMEIID
+import com.inride.client.core.util.Utils
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.core.base.BaseActivity
 import com.inride.client.presentation.home.HomeActivityNew
- import com.inride.client.common.Preferences
+ import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.signup.SignupNameActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import com.sip.app.EventManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -92,7 +93,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MyApplication.getInstance().setmActivity(this)
+        MyApplication.getInstance().mActivity =(this)
         analytics = FirebaseAnalytics.getInstance(this)
 
         // Extract intent extras
@@ -106,7 +107,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
         // Pre-cache values
         cachedLat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
         cachedLng = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
-        cachedUniqueDeviceId = UniqueIMEIID.getUniqueIMEIId(this)
+        cachedUniqueDeviceId = UniqueIMEIID.getUniqueIMEIId(this) ?: ""
 
         // Initialize UI state with formatted phone: (512) 346-789
         uiState = uiState.copy(
@@ -254,7 +255,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
     }
 
     private fun callVerifyOtp(otp: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
 
@@ -289,7 +290,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────
 
     private fun resendOtp() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
         val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
@@ -502,7 +503,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
                     // Keep progress bar visible until navigation completes.
                     // The activity finishes after startActivity, so no need to hide it.
 
-                    MyApplication.getInstance().setmActivity(this@OTPConfirmScreenNew)
+                    MyApplication.getInstance().mActivity =(this@OTPConfirmScreenNew)
                     LocalBroadcastManager.getInstance(this@OTPConfirmScreenNew).registerReceiver(
                         MyApplication.getInstance().mMessageReceiver,
                         IntentFilter(EventManager.BROADCAST_EVENT)

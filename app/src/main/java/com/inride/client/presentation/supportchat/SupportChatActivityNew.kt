@@ -32,18 +32,18 @@ import com.canhub.cropper.CropImageContractOptions
 import com.canhub.cropper.CropImageOptions
 import com.google.gson.JsonObject
 import com.inride.client.BuildConfig
-import com.inride.client.HomeUtil
-import com.inride.client.Models.chatscreen.SupportChatListModel
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.chatscreen.SupportChatListModel
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.supportchat.ui.SupportChatScreen
 import com.inride.client.presentation.supportchat.ui.SupportChatUiState
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.socketcode.CustomerSupportArrivedSocket
-import com.inride.client.socketcode.SocketConstant
-import com.inride.client.socketcode.SocketRequestManager
+import com.inride.client.core.network.socket.CustomerSupportArrivedSocket
+import com.inride.client.core.network.socket.SocketConstant
+import com.inride.client.core.network.socket.SocketRequestManager
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -191,8 +191,8 @@ class SupportChatActivityNew : ComponentActivity(),
 
         Log.i(TAG, "InitialMessage param=${JSONObject(params as Map<*, *>)}")
 
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager
-            .emitSocketEvent_SendSupportMessage(
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
+            ?.emitSocketEvent_SendSupportMessage(
                 SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT, JSONObject(params as Map<*, *>), 11
             )
 
@@ -235,8 +235,8 @@ class SupportChatActivityNew : ComponentActivity(),
 
                 Log.i(TAG, "SendMessage param=${JSONObject(params as Map<*, *>)}")
 
-                MyApplication.REF_SMART_APPLICATION.socketRequestManager
-                    .emitSocketEvent_SendSupportMessage(
+                MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
+                    ?.emitSocketEvent_SendSupportMessage(
                         SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT, JSONObject(params as Map<*, *>), 11
                     )
 
@@ -298,7 +298,7 @@ class SupportChatActivityNew : ComponentActivity(),
             LEGACY_PERMISSIONS
         }
 
-        if (com.inride.client.Utils.Utils.hasPermissions(this, *perms)) {
+        if (com.inride.client.core.util.Utils.hasPermissions(this, *perms)) {
             callCropCamera()
         } else {
             Toast.makeText(this, getString(R.string.grant_permission), Toast.LENGTH_SHORT).show()
@@ -370,7 +370,7 @@ class SupportChatActivityNew : ComponentActivity(),
     // ─────────────────── API Calls ───────────────────
 
     private fun submitFeedback() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = hashMapOf(
             "access_token" to Preferences.get(this, Preferences.ACCESS_TOKEN),
             "support_feedback_text" to issueHeading,
@@ -396,7 +396,7 @@ class SupportChatActivityNew : ComponentActivity(),
      * Each call increments chatRequestId to ignore stale responses from previous calls.
      */
     private fun getChatHistory() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         // Increment request ID to invalidate any in-flight stale responses
         chatRequestId++
@@ -412,8 +412,8 @@ class SupportChatActivityNew : ComponentActivity(),
             }
             Log.d(TAG, "Socket getRideChat params=$params")
 
-            MyApplication.REF_SMART_APPLICATION.socketRequestManager
-                .emitSocketEvent_ReceiveSupportMessage(
+            MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
+                ?.emitSocketEvent_ReceiveSupportMessage(
                     SocketConstant.CHANNEL_GET_SUPPORT_LIST, params
                 )
 
@@ -430,7 +430,7 @@ class SupportChatActivityNew : ComponentActivity(),
      * Uses relative path — NetworkModule's dynamic interceptor rewrites to Constants.BASE_URL.
      */
     private fun getChatHistoryFromApi() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = hashMapOf(
             "access_token" to Preferences.get(this, Preferences.ACCESS_TOKEN),
             "engagement_id" to engagementID,
@@ -491,8 +491,8 @@ class SupportChatActivityNew : ComponentActivity(),
                     "locale" to Preferences.get(this, Preferences.KEY_LANGUAGE)
                 )
 
-                MyApplication.REF_SMART_APPLICATION.socketRequestManager
-                    .emitSocketEvent_SendSupportMessage(
+                MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
+                    ?.emitSocketEvent_SendSupportMessage(
                         SocketConstant.CHANNEL_CHAT_ON_ENGAGEMENT, JSONObject(params as Map<*, *>), 11
                     )
             } else {
@@ -514,49 +514,53 @@ class SupportChatActivityNew : ComponentActivity(),
     private var chatRequestId = 0
 
     private fun setupSocketCallbacks() {
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager
-            .setEmitSuccessCallback_SendSupportMessage { jsonObject ->
-                Log.w(TAG, "SendSupportMessage callback: $jsonObject")
-            }
-
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager
-            .setEmitSuccessCallback_ReceiveSupportMessage { jsonArray ->
-                Log.w(TAG, "ReceiveSupportMessage callback: $jsonArray")
-                val requestId = chatRequestId
-                try {
-                    if (jsonArray != null && jsonArray.length() > 0) {
-                        val chatList = mutableListOf<SupportChatListModel>()
-                        for (i in 0 until jsonArray.length()) {
-                            val obj = jsonArray.getJSONObject(i)
-                            val chatMsg = SupportChatListModel().apply {
-                                message = obj.optString("message", "")
-                                senderId = obj.optInt("sender_id", 0)
-                                createdAt = obj.optString("created_at", "")
-                                messageType = obj.optInt("message_type", 1)
-                                senderType = obj.optInt("sender_type", 1)
-                                id = obj.optInt("id", 0)
-                                chat_details = obj.optString("chat_details", "")
-                            }
-                            chatList.add(chatMsg)
-                        }
-
-                        // Only apply if this response belongs to the current request
-                        if (requestId == chatRequestId && chatHistoryResolved.compareAndSet(false, true)) {
-                            socketTimeoutHandler.removeCallbacks(socketTimeoutRunnable)
-                            mMessageList = chatList.toMutableList()
-                            runOnUiThread {
-                                uiState = uiState.copy(isLoading = false)
-                                updateMessagesState()
-                            }
-                            Log.d(TAG, "Socket chat history loaded: ${chatList.size} messages")
-                        }
-                    } else {
-                        Log.w(TAG, "Socket returned empty chat, API already running in parallel")
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "ReceiveSupportMessage parse error", e)
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
+            ?.setEmitSuccessCallback_SendSupportMessage(object : SocketRequestManager.EmitSuccessCallback_SendSupportMessage {
+                override fun onEmitSuccessCallback_SendSupportMessage(jsonObject: JSONObject) {
+                    Log.w(TAG, "SendSupportMessage callback: $jsonObject")
                 }
-            }
+            })
+
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()
+            ?.setEmitSuccessCallback_ReceiveSupportMessage(object : SocketRequestManager.EmitSuccessCallback_ReceiveSupportMessage {
+                override fun onEmitSuccessCallback_ReceiveSupportMessage(jsonArray: org.json.JSONArray) {
+                    Log.w(TAG, "ReceiveSupportMessage callback: $jsonArray")
+                    val requestId = chatRequestId
+                    try {
+                        if (jsonArray != null && jsonArray.length() > 0) {
+                            val chatList = mutableListOf<SupportChatListModel>()
+                            for (i in 0 until jsonArray.length()) {
+                                val obj = jsonArray.getJSONObject(i)
+                                val chatMsg = SupportChatListModel().apply {
+                                    message = obj.optString("message", "")
+                                    senderId = obj.optInt("sender_id", 0)
+                                    createdAt = obj.optString("created_at", "")
+                                    messageType = obj.optInt("message_type", 1)
+                                    senderType = obj.optInt("sender_type", 1)
+                                    id = obj.optInt("id", 0)
+                                    chat_details = obj.optString("chat_details", "")
+                                }
+                                chatList.add(chatMsg)
+                            }
+
+                            // Only apply if this response belongs to the current request
+                            if (requestId == chatRequestId && chatHistoryResolved.compareAndSet(false, true)) {
+                                socketTimeoutHandler.removeCallbacks(socketTimeoutRunnable)
+                                mMessageList = chatList.toMutableList()
+                                runOnUiThread {
+                                    uiState = uiState.copy(isLoading = false)
+                                    updateMessagesState()
+                                }
+                                Log.d(TAG, "Socket chat history loaded: ${chatList.size} messages")
+                            }
+                        } else {
+                            Log.w(TAG, "Socket returned empty chat, API already running in parallel")
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "ReceiveSupportMessage parse error", e)
+                    }
+                }
+            })
     }
 
     // ─────────────────── EventBus ───────────────────
@@ -564,7 +568,7 @@ class SupportChatActivityNew : ComponentActivity(),
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(event: CustomerSupportArrivedSocket) {
         Log.e(TAG, "CustomerSupportArrivedSocket: $event")
-        if (engagementID.equals(event.data?.engagement_id, ignoreCase = true)) {
+        if (engagementID.equals(event.data?.engagementId, ignoreCase = true)) {
             if (event.data?.senderType?.equals("3", ignoreCase = true) == true) {
                 ticketStatus = 0
                 uiState = uiState.copy(ticketStatus = 0)
@@ -572,7 +576,7 @@ class SupportChatActivityNew : ComponentActivity(),
             val chatMsg = SupportChatListModel().apply {
                 message = event.data?.message.orEmpty()
                 senderId = 1
-                createdAt = event.data?.created_at.orEmpty()
+                createdAt = event.data?.createdAt.orEmpty()
                 messageType = event.data?.messageType ?: 1
                 senderType = 1
             }
@@ -604,7 +608,7 @@ class SupportChatActivityNew : ComponentActivity(),
         }
     }
 
-    override fun onEmitSuccessCallback_ReceiveSupportMessage(jsonArray: org.json.JSONArray?) {
+    override fun onEmitSuccessCallback_ReceiveSupportMessage(jsonArray: org.json.JSONArray) {
         // No-op — handled via socket callback in setupSocketCallbacks
     }
 
@@ -760,7 +764,7 @@ class SupportChatActivityNew : ComponentActivity(),
 
     override fun onResume() {
         super.onResume()
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
     }
 
     override fun onStart() {

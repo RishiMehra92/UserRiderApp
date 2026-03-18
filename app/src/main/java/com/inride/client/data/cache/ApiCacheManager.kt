@@ -2,7 +2,7 @@ package com.inride.client.data.cache
 
 import android.content.Context
 import android.util.Log
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 
 /**
  * Lightweight cache manager for API responses using SharedPreferences.

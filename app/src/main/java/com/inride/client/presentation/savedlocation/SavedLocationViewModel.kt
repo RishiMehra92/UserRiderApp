@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.inride.client.Models.fetchaddress.FetchAddress
+import com.inride.client.domain.models.fetchaddress.FetchAddress
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.SavedLocationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

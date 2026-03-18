@@ -4,10 +4,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.ChangeLanguageRepository
-import com.inride.client.responseModel.changelangugage.ChangeLanguageModel
+import com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

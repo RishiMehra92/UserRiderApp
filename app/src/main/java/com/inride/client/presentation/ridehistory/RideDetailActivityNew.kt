@@ -26,15 +26,15 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.gson.Gson
-import com.inride.client.Models.ridedetails.RideHistoryDetails
+import com.inride.client.domain.models.ridedetails.RideHistoryDetails
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.activity.BaseActivity
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.core.base.BaseActivity
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.activity.SupportChatActivity
-import com.inride.client.activity.WebViewInvoiceActivity
-import com.inride.client.common.Preferences
+import com.inride.client.presentation.activity.SupportChatActivity
+import com.inride.client.presentation.activity.WebViewInvoiceActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.support.SupportRideIssuesActivityNew
 import com.inride.client.presentation.theme.InRideTheme
@@ -173,12 +173,12 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun fetchRideSummary() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         viewModel.getRideDetails(buildBaseParams())
     }
 
     private fun refreshRideDetails() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         viewModel.refreshRideDetails(buildBaseParams())
     }
 

@@ -13,18 +13,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.google.gson.Gson
-import com.inride.client.HomeUtil
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.startbid.StartBidActivityNew
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import com.payment.paymentsdk.PaymentSdkActivity
 import com.payment.paymentsdk.PaymentSdkConfigBuilder
 import com.payment.paymentsdk.integrationmodels.PaymentSdkApms
@@ -255,7 +255,7 @@ class PayActivityNew : ComponentActivity(), CallbackPaymentInterface {
     private fun callUpdateTransaction(
         amt: String, txnId: String, response: String, status: String, token: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         try {
             uiState = uiState.copy(screenState = PaymentScreenState.PROCESSING)
@@ -314,7 +314,7 @@ class PayActivityNew : ComponentActivity(), CallbackPaymentInterface {
                         } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                         ) {
-                            com.inride.client.Utils.Utils.logoutUser(
+                            com.inride.client.core.util.Utils.logoutUser(
                                 this@PayActivityNew, this@PayActivityNew
                             )
                         } else {
@@ -348,7 +348,7 @@ class PayActivityNew : ComponentActivity(), CallbackPaymentInterface {
     // ── API Call: Start Bid (for difference flow) ──
 
     private fun callApiStartBid() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         try {
             val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
@@ -448,7 +448,7 @@ class PayActivityNew : ComponentActivity(), CallbackPaymentInterface {
                         } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                         ) {
-                            com.inride.client.Utils.Utils.logoutUser(
+                            com.inride.client.core.util.Utils.logoutUser(
                                 this@PayActivityNew, this@PayActivityNew
                             )
                         } else {

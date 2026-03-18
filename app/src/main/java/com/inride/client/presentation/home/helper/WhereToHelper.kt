@@ -10,7 +10,7 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.Polyline
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.databinding.ActivityHomeBinding
 import kotlin.text.toDouble
 

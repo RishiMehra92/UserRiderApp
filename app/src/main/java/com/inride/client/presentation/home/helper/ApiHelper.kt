@@ -16,39 +16,40 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.inride.client.HomeUtil
-import com.inride.client.LocaleHelper
-import com.inride.client.Models.RideResponse.RideStatusResponse
-import com.inride.client.Models.fetchaddress.FetchAddress
-import com.inride.client.Models.hometab.HomeTabListModel
-import com.inride.client.Models.isInRide.IsInRideModel
-import com.inride.client.Models.regionfare.Driver
-import com.inride.client.Models.regionfare.Region
-import com.inride.client.Models.regionfare.RegionFareModel
-import com.inride.client.Models.searchSelf.SelfServerSearchModel
-import com.inride.client.Models.settingModel.SettingResponse
-import com.inride.client.Models.verifyOTP.MapPriority
-import com.inride.client.Models.verifyOTP.ReverseApiPriority
-import com.inride.client.NewSchedule.ScheduleNewModel
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.LocaleHelper
+import com.inride.client.domain.models.RideResponse.RideStatusResponse
+import com.inride.client.domain.models.fetchaddress.FetchAddress
+import com.inride.client.domain.models.hometab.HomeTabListModel
+import com.inride.client.domain.models.isInRide.IsInRideModel
+import com.inride.client.domain.models.regionfare.Driver
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.domain.models.regionfare.RegionFareModel
+import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
+import com.inride.client.domain.models.settingModel.SettingResponse
+import com.inride.client.domain.models.verifyOTP.MapPriority
+import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
+import com.inride.client.presentation.schedule.ScheduleNewModel
 import com.inride.client.R
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.adapters.GoogleMapAutocompleteAdapter
-import com.inride.client.adapters.SelfSearchAutocompleteAdapter
-import com.inride.client.adapters.ViewPager2Adapter
-import com.inride.client.common.Preferences
-import com.inride.client.common.ZoomIcon
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter
+import com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter
+import com.inride.client.presentation.adapters.ViewPager2Adapter
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.ZoomIcon
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.startbid.StartBidActivityNew
-import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
-import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.activity.SessionExpiredActivity
+import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.presentation.activity.SessionExpiredActivity
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.json.JSONArray
@@ -167,12 +168,12 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     if (activity.homeTabListModel != null && activity.homeTabListModel!!.size > 0) {
                                         for (i in activity.homeTabListModel!!.indices) {
                                             val mHomeTabInside = activity.homeTabListModel!!.get(i)!!.list
-                                            val mTabList = com.inride.client.Models.hometab.List()
+                                            val mTabList = com.inride.client.domain.models.hometab.List()
                                             mTabList.addressName = activity.getString(R.string.current_location)
                                             mTabList.addressDes = "Set your current location"
                                             mHomeTabInside.add(0, mTabList)
 
-                                            val mTabList1 = com.inride.client.Models.hometab.List()
+                                            val mTabList1 = com.inride.client.domain.models.hometab.List()
                                             mTabList1.addressName = "Set On Map"
                                             mTabList1.addressDes = "Set location on map"
                                             mHomeTabInside.add(1, mTabList1)
@@ -270,9 +271,9 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 val gson2 = Gson()
                                 if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
                                     val decryptedData = EncryptionUtils.decrypt(response.body()!!.encryptData)
-                                    val settingResponse = gson2.fromJson<com.inride.client.Models.settingModel.Data?>(
+                                    val settingResponse = gson2.fromJson<com.inride.client.domain.models.settingModel.Data?>(
                                         decryptedData,
-                                        com.inride.client.Models.settingModel.Data::class.java
+                                        com.inride.client.domain.models.settingModel.Data::class.java
                                     )
                                     Log.e("EVIPP===", decryptedData + "")
                                     response.body()!!.data = settingResponse
@@ -322,7 +323,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 val cancellationReason = gson.toJson(response.body()!!.data.cancellation)
                                 Preferences.save(activity.mContext, Preferences.CANCELATION_REASON, cancellationReason)
 
-                                activity.regionHourlyRate = response.body()!!.data.cityHourlyRateList as ArrayList<com.inride.client.Models.settingModel.CityHourlyRate?>?
+                                activity.regionHourlyRate = response.body()!!.data.cityHourlyRateList as ArrayList<com.inride.client.domain.models.settingModel.CityHourlyRate?>?
                                 val gsonList = GsonBuilder().create()
                                 val hourlyRateList = gsonList.toJson(response.body()!!.data.cityHourlyRateList)
                                 Preferences.save(activity.mContext, Preferences.HOURLY_LIST, hourlyRateList)
@@ -396,7 +397,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                             val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
                                 activity.mContext,
-                                (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>,
+                                (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.data.remote.response.autocompleteResponse.Prediction?>,
                                 sourceType
                             )
                             activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(googleMapAutocompleteAdapter)
@@ -755,10 +756,10 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 Log.i("FindADriver-callApiWhereToNearMeLoop", "" + JSONObject(params as Map<Any, Any>))
 
                 val resultCall = apiInterface.getDriverLookUp(params)
-                resultCall.enqueue(object : Callback<com.inride.client.responseModel.driverLook.DriverLookUpModel?> {
+                resultCall.enqueue(object : Callback<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?> {
                     override fun onResponse(
-                        call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
-                        response: Response<com.inride.client.responseModel.driverLook.DriverLookUpModel?>
+                        call: Call<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?>,
+                        response: Response<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?>
                     ) {
                         try {
                             if (response.body()?.flag != 200) return
@@ -937,7 +938,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                     }
 
                     override fun onFailure(
-                        call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
+                        call: Call<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?>,
                         t: Throwable
                     ) {
                         t.printStackTrace()
@@ -1303,7 +1304,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body()!!.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                                 ) {
-                                    com.inride.client.Utils.Utils.logoutUser(activity.mContext, activity)
+                                    com.inride.client.core.util.Utils.logoutUser(activity.mContext, activity)
                                     activity.cancelFindDriverETATime()
                                 } else if (response.body()!!.flag == 204 || response.body()!!.flag == 205 || response.body()!!.flag == 206) {
                                     activity.isToLong = true
@@ -1651,10 +1652,10 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 Log.i("FindADriver-Prams-Aman", "" + JSONObject(params as Map<Any, Any>))
 
                 val resultCall = apiInterface.getDriverLookUp(params)
-                resultCall.enqueue(object : Callback<com.inride.client.responseModel.driverLook.DriverLookUpModel?> {
+                resultCall.enqueue(object : Callback<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?> {
                     override fun onResponse(
-                        call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
-                        response: Response<com.inride.client.responseModel.driverLook.DriverLookUpModel?>
+                        call: Call<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?>,
+                        response: Response<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?>
                     ) {
                         val gson = Gson()
                         val selectedRegionData = gson.toJson(response.body())
@@ -1837,7 +1838,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                     }
 
                     override fun onFailure(
-                        call: Call<com.inride.client.responseModel.driverLook.DriverLookUpModel?>,
+                        call: Call<com.inride.client.data.remote.response.driverLook.DriverLookUpModel?>,
                         t: Throwable
                     ) {
                         t.printStackTrace()
@@ -1939,10 +1940,10 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 val lastEngagementInfo = response.body()!!.lastEngagementInfo.get(0)
                                 val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
-                                if (com.inride.client.Models.EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
-                                    com.inride.client.Models.EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
-                                    com.inride.client.Models.EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
-                                    com.inride.client.Models.EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
+                                if (com.inride.client.domain.models.EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
+                                    com.inride.client.domain.models.EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
+                                    com.inride.client.domain.models.EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
+                                    com.inride.client.domain.models.EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
                                 ) {
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
@@ -2185,7 +2186,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             val mObj = JSONObject(response.body().toString())
                             val placeDetailsResponse = GsonBuilder().create().fromJson(
                                 mObj.toString(),
-                                com.inride.client.responseModel.placeDetail.PlaceDetailsResponse::class.java
+                                com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse::class.java
                             )
                             if (placeDetailsResponse.status == "OK" && placeDetailsResponse.result != null) {
                                 val lat = placeDetailsResponse.result.geometry.location.lat
@@ -2239,7 +2240,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 PlacesAutocompleteResponse::class.java
                             )
 
-                            val predictions = (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>
+                            val predictions = (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.data.remote.response.autocompleteResponse.Prediction?>
                             val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
                                 activity.mContext,
                                 predictions,

@@ -66,7 +66,7 @@ data class RideDetailUi(
 data class FaqItemUi(
     val supportId: Int = 0,
     val text: String = "",
-    val originalDatum: com.inride.client.responseModel.rideissue.Datum? = null
+    val originalDatum: com.inride.client.data.remote.response.rideissue.Datum? = null
 )
 
 data class SupportRideIssuesUiState(

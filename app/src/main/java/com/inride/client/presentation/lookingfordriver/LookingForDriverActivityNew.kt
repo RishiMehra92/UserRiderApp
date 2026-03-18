@@ -23,15 +23,15 @@ import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.google.gson.JsonObject
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -41,7 +41,7 @@ import retrofit2.Callback
 import retrofit2.Response
 
 /**
- * Kotlin + Compose migration of [com.inride.client.activity.LookingForDriverActivity].
+ * Kotlin + Compose migration of [com.inride.client.presentation.activity.LookingForDriverActivity].
  *
  * Architecture:
  * - Extends [BaseActivity] to reuse location, dialog helpers

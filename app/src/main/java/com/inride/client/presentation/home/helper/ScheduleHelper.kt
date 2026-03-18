@@ -9,10 +9,10 @@ import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.gson.Gson
-import com.inride.client.Models.regionfare.Region
-import com.inride.client.NewSchedule.ScheduleNewModel
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.presentation.schedule.ScheduleNewModel
 import com.inride.client.R
-import com.inride.client.Utils.DateOperations
+import com.inride.client.core.util.DateOperations
 import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.home.ui.ConfirmScheduleSheet
@@ -294,12 +294,12 @@ class ScheduleHelper(private val activity: HomeActivityNew) {
 
     companion object {
         fun getFormattedDateTime(scheduleDateTime: String?): String {
-            val date = DateOperations.parseDateChange(scheduleDateTime)
+            val date = DateOperations.parseDateChange(scheduleDateTime ?: "")
             return DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR)
         }
 
         fun getFormattedCurrentDateTime(scheduleDateTime: String?): String {
-            val date = DateOperations.CurrentDateChange(scheduleDateTime)
+            val date = DateOperations.CurrentDateChange(scheduleDateTime ?: "")
             return DateOperations.addCalendarFieldValueToDateTime(date, 0, Calendar.HOUR)
         }
     }

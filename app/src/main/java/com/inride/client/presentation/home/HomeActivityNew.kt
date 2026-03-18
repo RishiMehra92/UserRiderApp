@@ -72,38 +72,38 @@ import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.RideResponse.RideStatusResponse
-import com.inride.client.Models.fetchaddress.Recent
-import com.inride.client.Models.fetchaddress.SavedAddress
-import com.inride.client.Models.hometab.Datum
-import com.inride.client.Models.hometab.List
-import com.inride.client.Models.hometab.MessageEvent
-import com.inride.client.Models.regionfare.Driver
-import com.inride.client.Models.regionfare.Region
-import com.inride.client.Models.settingModel.CityHourlyRate
-import com.inride.client.Models.settingModel.RegionImage
-import com.inride.client.Models.settingModel.SideMenu
-import com.inride.client.Models.verifyOTP.MapPriority
-import com.inride.client.Models.verifyOTP.ReverseApiPriority
-import com.inride.client.NewSchedule.ScheduleNewModel
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.RideResponse.RideStatusResponse
+import com.inride.client.domain.models.fetchaddress.Recent
+import com.inride.client.domain.models.fetchaddress.SavedAddress
+import com.inride.client.domain.models.hometab.Datum
+import com.inride.client.domain.models.hometab.List
+import com.inride.client.domain.models.hometab.MessageEvent
+import com.inride.client.domain.models.regionfare.Driver
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.domain.models.settingModel.CityHourlyRate
+import com.inride.client.domain.models.settingModel.RegionImage
+import com.inride.client.domain.models.settingModel.SideMenu
+import com.inride.client.domain.models.verifyOTP.MapPriority
+import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
+import com.inride.client.presentation.schedule.ScheduleNewModel
 import com.inride.client.R
-import com.inride.client.Utils.AppKillService
-import com.inride.client.adapters.VehiclesRegionAdapter
-import com.inride.client.adapters.VehiclesSecondRegionAdapter
-import com.inride.client.adapters.ViewPager2Adapter
-import com.inride.client.common.Preferences
-import com.inride.client.common.TopSheetBehavior
-import com.inride.client.common.TouchableMapFragment
-import com.inride.client.common.Utils
-import com.inride.client.common.WhereToKeyboardMode
+import com.inride.client.core.util.AppKillService
+import com.inride.client.presentation.adapters.VehiclesRegionAdapter
+import com.inride.client.presentation.adapters.VehiclesSecondRegionAdapter
+import com.inride.client.presentation.adapters.ViewPager2Adapter
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.TopSheetBehavior
+import com.inride.client.core.common.TouchableMapFragment
+import com.inride.client.core.common.Utils
+import com.inride.client.core.common.WhereToKeyboardMode
 import com.inride.client.databinding.ActivityHomeBinding
-import com.inride.client.location.IBaseLocationListener
+import com.inride.client.core.location.IBaseLocationListener
 import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.socketcode.CustomerRequestSocket
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.socket.CustomerRequestSocket
 import com.makeramen.roundedimageview.RoundedImageView
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -124,12 +124,12 @@ import kotlin.arrayOf
 import kotlin.math.ceil
 import kotlin.plus
 import com.google.android.libraries.places.api.model.Place.Field
-import com.inride.client.activity.BaseActivity
+import com.inride.client.core.base.BaseActivity
 import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.startbid.StartBidActivityNew
 import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.activity.ArrvingDriverActivity
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.home.helper.ApiHelper
 import com.inride.client.presentation.home.helper.MapHelper
@@ -176,7 +176,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.inride.client.HomeUtil
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.presentation.home.helper.RefrralHelper
 import com.inride.client.presentation.home.helper.VehicleSelectionHelper
 import com.inride.client.presentation.home.helper.RideStatusHelper
@@ -1904,7 +1904,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         try {
             val gson = GsonBuilder().create()
-            val popupData = gson.fromJson(popupJson, com.inride.client.Models.verifyOTP.InAppPopupData::class.java)
+            val popupData = gson.fromJson(popupJson, com.inride.client.domain.models.verifyOTP.InAppPopupData::class.java)
                 ?: return
 
             // Parse background color
@@ -2242,7 +2242,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         )
     }
 
-    private fun handleWhereToItemClick(item: com.inride.client.Models.hometab.List, tabName: String) {
+    private fun handleWhereToItemClick(item: com.inride.client.domain.models.hometab.List, tabName: String) {
         // Hide keyboard first before processing the item click
         Utils.hideKeyboard(this@HomeActivityNew)
 
@@ -2317,22 +2317,22 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     private fun callDeleteSavedAddress(item: List) {
         try {
-            val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
-                .create(com.inride.client.retrofit.ApiInterface::class.java)
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.getClient()
+                .create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
 
             val currentLat = Preferences.get(mContext, Preferences.KEY_LATITUDE)
             val currentLng = Preferences.get(mContext, Preferences.KEY_LONGITUDE)
-            val localeLang = com.inride.client.LocaleHelper.getLanguage(
-                com.inride.client.Utils.MyApplication.getInstance()
+            val localeLang = com.inride.client.core.util.LocaleHelper.getLanguage(
+                com.inride.client.core.util.MyApplication.getInstance()
             )
 
-            val request = com.inride.client.requestModel.RequestDeleteAddress().apply {
+            val request = com.inride.client.data.remote.request.RequestDeleteAddress().apply {
                 access_token = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
                 address_id = item.addressID.toString()
                 operator_token = getString(R.string.operator_token)
                 client_id = "EEBUOvQq7RRJBxJm"
                 locale = localeLang
-                app_version = com.inride.client.Utils.MyApplication.getInstance().appVersion().toString()
+                app_version = com.inride.client.core.util.MyApplication.getInstance().appVersion().toString()
                 login_type = "0"
                 device_type = "0"
                 latitude = currentLat
@@ -2347,7 +2347,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     try {
                         if (response.code() == 200) {
                             item.setFavorite(false)
-                            com.inride.client.Utils.Utils.deleteSavedAddres(
+                            com.inride.client.core.util.Utils.deleteSavedAddres(
                                 mContext, item.addressID, "Saved"
                             )
                             refreshWhereToTabs()
@@ -2440,7 +2440,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      * Converts predictions to SearchResultItem list for inline Compose display.
      */
     fun updateComposeSearchResults(
-        predictions: ArrayList<com.inride.client.responseModel.autocompleteResponse.Prediction?>?,
+        predictions: ArrayList<com.inride.client.data.remote.response.autocompleteResponse.Prediction?>?,
         sourceType: String
     ) {
         val results = predictions?.filterNotNull()?.map { prediction ->
@@ -2460,7 +2460,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      * Called from ApiHelper when SelfServer/OpenPremises search returns results.
      */
     fun updateComposeSearchResultsFromSelf(
-        selfResults: ArrayList<com.inride.client.Models.searchSelf.SelfServerSearchModel?>?,
+        selfResults: ArrayList<com.inride.client.domain.models.searchSelf.SelfServerSearchModel?>?,
         sourceType: String
     ) {
         val results = selfResults?.filterNotNull()?.map { model ->
@@ -2693,7 +2693,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         )
         if (cachedAddress != null) {
             try {
-                val cached = Gson().fromJson(cachedAddress, com.inride.client.Models.fetchaddress.FetchAddress::class.java)
+                val cached = Gson().fromJson(cachedAddress, com.inride.client.domain.models.fetchaddress.FetchAddress::class.java)
                 if (cached.flag == 200) {
                     Log.d("HomeActivityNew", "Phase 2B: Using prefetched address data")
                     homeTabListModel!!.clear()
@@ -2723,7 +2723,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 // Both cached — parse tab list and skip network entirely
                 val cachedTabs = Gson().fromJson(
                     cachedTabList,
-                    com.inride.client.Models.hometab.HomeTabListModel::class.java
+                    com.inride.client.domain.models.hometab.HomeTabListModel::class.java
                 )
                 if (cachedTabs != null && cachedTabs.flag == 200) {
                     Log.d("HomeActivityNew", "Phase 2B: Using cached city_address + prefetched address, skipping network")
@@ -2845,7 +2845,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      * Process city_address (HomeTabListModel) response.
      * Extracted from legacy ApiHelper.callHomeTabList() callback.
      */
-    private fun processHomeTabListResponse(body: com.inride.client.Models.hometab.HomeTabListModel) {
+    private fun processHomeTabListResponse(body: com.inride.client.domain.models.hometab.HomeTabListModel) {
         homeTabListModel!!.addAll(body.data)
 
         if (homeTabListModel != null && homeTabListModel!!.size > 0) {
@@ -2870,7 +2870,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         // Note: city_address cache is managed by HomePrefetchManager (raw response format).
         // Don't overwrite here since homeTabListModel is already processed (has "Current Location" items).
 
-        viewPagerAdapter = com.inride.client.adapters.ViewPager2Adapter(
+        viewPagerAdapter = com.inride.client.presentation.adapters.ViewPager2Adapter(
             mContext,
             supportFragmentManager,
             androidx.fragment.app.FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
@@ -2889,7 +2889,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         binding!!.includeHomeInitial.tabs.tabGravity = com.google.android.material.tabs.TabLayout.GRAVITY_FILL
         binding!!.includeHomeInitial.viewPager.adapter = viewPagerAdapter
 
-        viewPagerAdapterInside = com.inride.client.adapters.ViewPager2Adapter(
+        viewPagerAdapterInside = com.inride.client.presentation.adapters.ViewPager2Adapter(
             mContext,
             supportFragmentManager,
             androidx.fragment.app.FragmentStatePagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT,
@@ -2915,15 +2915,15 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      * Process get_settings response. Extracted from legacy ApiHelper.callGetSetting().
      * Phase 1B: runs in background, non-blocking.
      */
-    private fun processSettingsResponse(body: com.inride.client.Models.settingModel.SettingResponse) {
+    private fun processSettingsResponse(body: com.inride.client.domain.models.settingModel.SettingResponse) {
         try {
             if (body.flag == 200) {
                 val gson2 = Gson()
                 if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
-                    val decryptedData = com.inride.client.Utils.EncryptionUtils.decrypt(body.encryptData)
+                    val decryptedData = com.inride.client.core.util.EncryptionUtils.decrypt(body.encryptData)
                     val settingData = gson2.fromJson(
                         decryptedData,
-                        com.inride.client.Models.settingModel.Data::class.java
+                        com.inride.client.domain.models.settingModel.Data::class.java
                     )
                     body.data = settingData
                 }
@@ -2949,7 +2949,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 Preferences.save(mContext, Preferences.BID_MESAGE, gson.toJson(body.data.biddingText))
                 Preferences.save(mContext, Preferences.CANCELATION_REASON, gson.toJson(body.data.cancellation))
 
-                regionHourlyRate = body.data.cityHourlyRateList as? ArrayList<com.inride.client.Models.settingModel.CityHourlyRate?>?
+                regionHourlyRate = body.data.cityHourlyRateList as? ArrayList<com.inride.client.domain.models.settingModel.CityHourlyRate?>?
                 Preferences.save(mContext, Preferences.HOURLY_LIST, GsonBuilder().create().toJson(body.data.cityHourlyRateList))
 
                 if (body.data.cityData != null) {
@@ -2978,7 +2978,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         try {
             val jObj = org.json.JSONObject(Gson().toJson(body))
             val flag = jObj.getInt("flag")
-            if (flag == com.inride.client.retrofit.ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
+            if (flag == com.inride.client.core.network.retrofit.ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
                 val data = jObj.getJSONObject("data")
                 val walletBalance = data.getString("wallet_balance")
                 Preferences.save(mContext, Preferences.WALLET_BALANCE, walletBalance)
@@ -2998,7 +2998,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         params["access_token"] = Preferences.get(mContext, Preferences.ACCESS_TOKEN)
         params["latitude"] = Preferences.get(mContext, Preferences.KEY_LATITUDE)
         params["longitude"] = Preferences.get(mContext, Preferences.KEY_LONGITUDE)
-        com.inride.client.HomeUtil().putDefaultParams(params)
+        com.inride.client.core.util.HomeUtil().putDefaultParams(params)
         return params
     }
 
@@ -3069,7 +3069,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             put("access_token", Preferences.get(mContext, Preferences.ACCESS_TOKEN))
             put("latitude", Preferences.get(mContext, Preferences.KEY_LATITUDE))
             put("longitude", Preferences.get(mContext, Preferences.KEY_LONGITUDE))
-            com.inride.client.HomeUtil().putDefaultParams(this)
+            com.inride.client.core.util.HomeUtil().putDefaultParams(this)
         }
 
         // Phase 2B: If settings are cached (from HomePrefetchManager or previous call),
@@ -3084,7 +3084,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             try {
                 val cached = Gson().fromJson(
                     cachedSettings,
-                    com.inride.client.Models.settingModel.SettingResponse::class.java
+                    com.inride.client.domain.models.settingModel.SettingResponse::class.java
                 )
                 processSettingsResponse(cached)
                 Log.d("HomeActivityNew", "Phase 2B: Using cached settings, fetching wallet+region only")

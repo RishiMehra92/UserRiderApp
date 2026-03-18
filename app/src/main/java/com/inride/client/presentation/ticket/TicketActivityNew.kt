@@ -12,23 +12,23 @@ import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.client.HomeUtil
-import com.inride.client.Models.rideHistory.Datum
-import com.inride.client.Models.rideHistory.RideHistoryModel
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.rideHistory.Datum
+import com.inride.client.domain.models.rideHistory.RideHistoryModel
 import com.inride.client.R
- import com.inride.client.SendEmailActivity
-import com.inride.client.Utils.MyApplication
+ import com.inride.client.presentation.activity.SendEmailActivity
+import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.common.Preferences
-import com.inride.client.common.Utils
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.Utils
 import com.inride.client.presentation.ridehistory.RideDetailActivityNew
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
 import dagger.hilt.android.AndroidEntryPoint
 import retrofit2.Call
 import retrofit2.Callback
@@ -111,7 +111,7 @@ import java.util.Locale
     // ─────────────────────────────────────────────────────────────
 
     private fun getRecentRidesAPI() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         try {
             val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)

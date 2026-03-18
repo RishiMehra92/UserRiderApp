@@ -3,8 +3,8 @@ package com.inride.client.data.cache
 import android.content.Context
 import android.util.Log
 import com.google.gson.GsonBuilder
-import com.inride.client.HomeUtil
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.HomeRepository
 import kotlinx.coroutines.CoroutineScope

@@ -1,8 +1,8 @@
 package com.inride.client.data.repository
 
 import com.google.gson.JsonObject
-import com.inride.client.Models.RideResponse.RideStatusResponse
-import com.inride.client.Models.isInRide.IsInRideModel
+import com.inride.client.domain.models.RideResponse.RideStatusResponse
+import com.inride.client.domain.models.isInRide.IsInRideModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew

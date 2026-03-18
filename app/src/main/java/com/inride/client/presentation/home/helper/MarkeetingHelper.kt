@@ -10,7 +10,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import com.inride.client.R
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.squareup.picasso.Picasso
 import java.text.ParseException
 import java.text.SimpleDateFormat

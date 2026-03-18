@@ -11,7 +11,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
  import com.inride.client.presentation.addplace.AddPlaceActivityNew
-import com.inride.client.responseModel.autocompleteResponse.Prediction
+import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 
 /**
  * NEW Kotlin version of GoogleMapScheduleAutocompleteAdapter.

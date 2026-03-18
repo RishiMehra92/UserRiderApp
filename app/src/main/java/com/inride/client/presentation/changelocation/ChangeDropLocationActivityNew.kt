@@ -21,20 +21,20 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.inride.client.HomeUtil
-import com.inride.client.Models.LoginOtp.LastEngagementInfo
-import com.inride.client.Models.verifyOTP.ReverseApiPriority
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.BaseActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.databinding.ActivityChangeDropLocationBinding
-import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse
-import com.inride.client.responseModel.autocompleteResponse.Prediction
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
+import com.inride.client.data.remote.response.autocompleteResponse.Prediction
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONArray
 import org.json.JSONObject
@@ -120,7 +120,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private fun setupListeners() {
         binding.apply {
             toolBar.rrBackView.setOnClickListener {
-                com.inride.client.common.Utils.hideKeyboard(this@ChangeDropLocationActivityNew)
+                com.inride.client.core.common.Utils.hideKeyboard(this@ChangeDropLocationActivityNew)
                 finish()
             }
 
@@ -210,7 +210,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                 }
                 flag == ApiResponseFlags.SESSIONEXPIRED401.ordinal ||
                 flag == ApiResponseFlags.SESSION_EXPIRED101.ordinal -> {
-                    com.inride.client.Utils.Utils.logoutUser(this, this)
+                    com.inride.client.core.util.Utils.logoutUser(this, this)
                 }
                 flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.ordinal -> {
                     somethingWentWrongDialog()
@@ -228,7 +228,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
         dropLat: String, dropLong: String, description: String,
         isConfirm: Boolean, newFare: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         val params = hashMapOf(
             "access_token" to Preferences.get(this, Preferences.ACCESS_TOKEN),
@@ -268,7 +268,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private fun onSearchItemSelected(item: ChangeLocationSearchAdapter.SearchResultItem) {
         val shortName = item.fullAddress.split(",").firstOrNull() ?: item.fullAddress
         binding.editTextSearchDestConfirm.setText(shortName)
-        com.inride.client.common.Utils.hideKeyboard(this)
+        com.inride.client.core.common.Utils.hideKeyboard(this)
 
         if (item.placeId.isNotEmpty()) {
             resolveGooglePlaceAndUpdate(item)
@@ -286,7 +286,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                     try {
                         val placeDetails = GsonBuilder().create().fromJson(
                             response.body().toString(),
-                            com.inride.client.responseModel.placeDetail.PlaceDetailsResponse::class.java
+                            com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse::class.java
                         )
                         if (placeDetails.status == "OK" && placeDetails.result != null) {
                             val lat = placeDetails.result.geometry.location.lat.toString()
@@ -300,7 +300,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                                 this.lng = placeDetails.result.geometry.location.lng
                                 this.description = item.fullAddress
                             }
-                            com.inride.client.Utils.Utils.setRecentList(this@ChangeDropLocationActivityNew, pred)
+                            com.inride.client.core.util.Utils.setRecentList(this@ChangeDropLocationActivityNew, pred)
                             updateLocAPI(lat, lng, item.fullAddress, false, "")
                         }
                     } catch (e: Exception) {
@@ -386,7 +386,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private fun callSearchOpenPremises(
         pos: Int, priorities: ArrayList<ReverseApiPriority>, url: String, sourceType: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             ApiClient.getClient().create(ApiInterface::class.java)
                 .searchAutoCompleteOpenPremises(url)
@@ -423,7 +423,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private fun callSearchSelfServer(
         pos: Int, priorities: ArrayList<ReverseApiPriority>, url: String, sourceType: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             ApiClient.getClient().create(ApiInterface::class.java)
                 .searchAutoComplete(url)
@@ -461,7 +461,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private fun callGoogleMapAutoComplete(
         pos: Int, priorities: ArrayList<ReverseApiPriority>, url: String, sourceType: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             ApiClient.getGoogleMapClient().create(ApiInterface::class.java)
                 .searchAutoComplete(url)
@@ -513,7 +513,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         super.onBackPressed()
-        com.inride.client.common.Utils.hideKeyboard(this)
+        com.inride.client.core.common.Utils.hideKeyboard(this)
     }
 
     override fun somethingWentWrongDialog() {

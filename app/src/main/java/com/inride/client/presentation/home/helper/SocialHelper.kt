@@ -9,7 +9,7 @@ import android.net.Uri
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat.getSystemService
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.network.retrofit.Constants
 
 class SocialHelper {
 

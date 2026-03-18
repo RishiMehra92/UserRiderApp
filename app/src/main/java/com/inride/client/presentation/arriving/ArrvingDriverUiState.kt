@@ -18,7 +18,7 @@ package com.inride.client.presentation.arriving
  * - Loading states for async operations
  * - Hourly booking slot information
  *
- * The status field correlates with [com.inride.client.Models.EngagementStatus]:
+ * The status field correlates with [com.inride.client.domain.models.EngagementStatus]:
  * - ACCEPTED (ordinal 1) - driver accepted, on the way
  * - ARRIVED (ordinal 3) - driver arrived at pickup
  * - STARTED (ordinal 2) - ride started

@@ -1,9 +1,9 @@
 package com.inride.client.data.repository
 
-import com.inride.client.Models.rideHistory.RideHistoryModel
-import com.inride.client.Models.ridedetails.RideHistoryDetails
-import com.inride.client.RideHistory.UpcomingRideResponse
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.domain.models.rideHistory.RideHistoryModel
+import com.inride.client.domain.models.ridedetails.RideHistoryDetails
+import com.inride.client.presentation.ridehistory.UpcomingRideResponse
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew

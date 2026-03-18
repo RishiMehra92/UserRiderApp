@@ -6,11 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.inride.client.Models.searchSelf.SelfServerSearchModel
-import com.inride.client.Models.verifyOTP.ReverseApiPriority
+import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
+import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.ChangeLocationRepository
-import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse
+import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

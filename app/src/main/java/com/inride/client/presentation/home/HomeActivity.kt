@@ -18,7 +18,7 @@
 //import android.widget.*
 //import com.google.android.gms.tasks.OnSuccessListener
 //import com.google.gson.Gson
-//import com.inride.client.Models.regionfare.Region
+//import com.inride.client.domain.models.regionfare.Region
 //import androidx.activity.viewModels
 //import androidx.core.app.ActivityCompat
 //import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
@@ -36,17 +36,17 @@
 //import com.google.android.material.bottomsheet.BottomSheetBehavior
 //import com.google.android.material.tabs.TabLayout
 //import com.google.gson.JsonObject
-//import com.inride.client.Models.regionfare.RegionFareModel
+//import com.inride.client.domain.models.regionfare.RegionFareModel
 //import com.inride.client.R
-//import com.inride.client.Utils.MyApplication
-//import com.inride.client.activity.BaseActivity
-//import com.inride.client.adapters.VehiclesRegionAdapter
-//import com.inride.client.adapters.VehiclesSecondRegionAdapter
-//import com.inride.client.adapters.ViewPager2Adapter
-//import com.inride.client.common.Preferences
-//import com.inride.client.common.TopSheetBehavior
-//import com.inride.client.common.TouchableMapFragment
-//import com.inride.client.common.Utils
+//import com.inride.client.core.util.MyApplication
+//import com.inride.client.core.base.BaseActivity
+//import com.inride.client.presentation.adapters.VehiclesRegionAdapter
+//import com.inride.client.presentation.adapters.VehiclesSecondRegionAdapter
+//import com.inride.client.presentation.adapters.ViewPager2Adapter
+//import com.inride.client.core.common.Preferences
+//import com.inride.client.core.common.TopSheetBehavior
+//import com.inride.client.core.common.TouchableMapFragment
+//import com.inride.client.core.common.Utils
 //import com.inride.client.databinding.ActivityHomeBinding
 //import com.inride.client.presentation.home.helper.*
 //import com.inride.client.presentation.home.repository.HomeRepository
@@ -57,8 +57,8 @@
 //import com.inride.client.presentation.home.viewmodel.MapLocationViewModel
 //import com.inride.client.presentation.home.viewmodel.RideViewModel
 //import com.inride.client.presentation.home.viewmodel.SearchViewModel
-//import com.inride.client.responseModel.driverLook.DriverLookUpModel
-//import com.inride.client.retrofit.ApiResponseFlags
+//import com.inride.client.data.remote.response.driverLook.DriverLookUpModel
+//import com.inride.client.core.network.retrofit.ApiResponseFlags
 //import dagger.hilt.android.AndroidEntryPoint
 //import org.greenrobot.eventbus.EventBus
 //import org.greenrobot.eventbus.Subscribe
@@ -440,7 +440,7 @@
 //
 //        override fun onSessionExpired() {
 //            runOnUiThread {
-//                com.inride.client.Utils.Utils.logoutUser(this@HomeActivity, this@HomeActivity)
+//                com.inride.client.core.util.Utils.logoutUser(this@HomeActivity, this@HomeActivity)
 //                driverTrackingManager.cancelFindDriverETATime()
 //            }
 //        }
@@ -451,7 +451,7 @@
 //    // ──────────────────────────────────────────────
 //
 //    private val scheduleCallback = object : ScheduleManager.ScheduleCallback {
-//        override fun onScheduleSuccess(response: retrofit2.Response<com.inride.client.NewSchedule.ScheduleNewModel?>) {
+//        override fun onScheduleSuccess(response: retrofit2.Response<com.inride.client.presentation.schedule.ScheduleNewModel?>) {
 //            runOnUiThread {
 //                rideViewModel.isScheduleON = false
 //                // Show confirm schedule dialog
@@ -472,7 +472,7 @@
 //
 //        override fun onSessionExpired() {
 //            runOnUiThread {
-//                com.inride.client.Utils.Utils.logoutUser(this@HomeActivity, this@HomeActivity)
+//                com.inride.client.core.util.Utils.logoutUser(this@HomeActivity, this@HomeActivity)
 //                driverTrackingManager.cancelFindDriverETATime()
 //            }
 //        }
@@ -502,7 +502,7 @@
 //
 //        override fun onSessionExpired() {
 //            runOnUiThread {
-//                com.inride.client.Utils.Utils.logoutUser(this@HomeActivity, this@HomeActivity)
+//                com.inride.client.core.util.Utils.logoutUser(this@HomeActivity, this@HomeActivity)
 //                driverTrackingManager.cancelFindDriverETATime()
 //            }
 //        }
@@ -528,7 +528,7 @@
 //
 //        override fun onSessionExpired() {
 //            runOnUiThread {
-//                com.inride.client.Utils.Utils.logoutUser(this@HomeActivity, this@HomeActivity)
+//                com.inride.client.core.util.Utils.logoutUser(this@HomeActivity, this@HomeActivity)
 //            }
 //        }
 //    }
@@ -538,7 +538,7 @@
 //    // ──────────────────────────────────────────────
 //
 //    @Subscribe(threadMode = ThreadMode.MAIN)
-//    fun onMessageEvent(event: com.inride.client.Models.hometab.MessageEvent) {
+//    fun onMessageEvent(event: com.inride.client.domain.models.hometab.MessageEvent) {
 //        // Handle EventBus messages (socket events, etc.)
 //    }
 //
@@ -613,15 +613,15 @@
 //        Log.i("HomeActivity", "Start bid response: $response")
 //    }
 //
-//    private fun setupHomeTabList(model: com.inride.client.Models.hometab.HomeTabListModel) {
+//    private fun setupHomeTabList(model: com.inride.client.domain.models.hometab.HomeTabListModel) {
 //        // Setup ViewPager with home tab data
 //    }
 //
-//    private fun applySettings(response: com.inride.client.Models.settingModel.SettingResponse) {
+//    private fun applySettings(response: com.inride.client.domain.models.settingModel.SettingResponse) {
 //        // Apply settings: menu, region images, promo settings, etc.
 //    }
 //
-//    private fun handleFetchAddress(response: com.inride.client.Models.fetchaddress.FetchAddress) {
+//    private fun handleFetchAddress(response: com.inride.client.domain.models.fetchaddress.FetchAddress) {
 //        // Update recent addresses and saved addresses UI
 //    }
 //
@@ -748,7 +748,7 @@
 //            val gson = Gson()
 //            val selectedRegionData = gson.toJson(mRegionFromFare)
 //
-//            val i = Intent(this, com.inride.client.activity.OfferYourFareActivity::class.java)
+//            val i = Intent(this, com.inride.client.presentation.activity.OfferYourFareActivity::class.java)
 //            i.putExtra("latitude", rideViewModel.sourceLatitude)
 //            i.putExtra("longitude", rideViewModel.sourceLongitude)
 //            i.putExtra("op_drop_latitude", rideViewModel.destinationLatitude)
@@ -838,9 +838,9 @@
 //            val tabListJson = Preferences.get(this, Preferences.KEY_HOME_TAB_LIST)
 //            if (tabListJson != "") {
 //                val gson = com.google.gson.GsonBuilder().create()
-//                val homeTabListModel = gson.fromJson<MutableList<com.inride.client.Models.hometab.Datum?>?>(
+//                val homeTabListModel = gson.fromJson<MutableList<com.inride.client.domain.models.hometab.Datum?>?>(
 //                    tabListJson,
-//                    object : com.google.gson.reflect.TypeToken<MutableList<com.inride.client.Models.hometab.Datum?>?>() {
+//                    object : com.google.gson.reflect.TypeToken<MutableList<com.inride.client.domain.models.hometab.Datum?>?>() {
 //                    }.type
 //                )
 //
@@ -883,7 +883,7 @@
 //            Preferences.clearPreference(this)
 //
 //            runOnUiThread {
-//                val intent = Intent(this, com.inride.client.activity.SessionExpiredActivity::class.java)
+//                val intent = Intent(this, com.inride.client.presentation.activity.SessionExpiredActivity::class.java)
 //                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
 //                startActivity(intent)
 //                finish()

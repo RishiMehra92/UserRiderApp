@@ -19,13 +19,13 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.facebook.shimmer.Shimmer
 import com.facebook.shimmer.ShimmerFrameLayout
-import com.inride.client.Models.rideHistory.Datum
-import com.inride.client.Models.rideHistory.Datum__1
+import com.inride.client.domain.models.rideHistory.Datum
+import com.inride.client.domain.models.rideHistory.Datum__1
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
@@ -143,7 +143,7 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
     }
 
     private fun fetchRecentRides(refresh: Boolean) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val params = RequestTransactionHistoryModel().apply {
                 accessToken = Preferences.get(requireContext(), Preferences.ACCESS_TOKEN)

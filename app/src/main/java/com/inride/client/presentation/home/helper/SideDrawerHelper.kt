@@ -9,11 +9,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.inride.client.Models.settingModel.SideMenu
+import com.inride.client.domain.models.settingModel.SideMenu
 import com.inride.client.R
-import com.inride.client.adapters.MenuListAdapter
-import com.inride.client.common.Preferences
-import com.inride.client.common.Utils
+import com.inride.client.presentation.adapters.MenuListAdapter
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.Utils
 import com.inride.client.presentation.account.AccountActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.notification.NotificationCenterActivityNew

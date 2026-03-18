@@ -15,13 +15,13 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
-import com.inride.client.fcm.GCMIntentService
-import com.inride.client.fcm.NotificationConstant
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.fcm.GCMIntentService
+import com.inride.client.core.fcm.NotificationConstant
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.socketcode.CustomerRequestSocket
+import com.inride.client.core.network.socket.CustomerRequestSocket
 import org.json.JSONObject
 
 class NotificationHelper(private val activity: HomeActivityNew) {
@@ -95,7 +95,7 @@ class NotificationHelper(private val activity: HomeActivityNew) {
             } else {
                 Log.v("SHUBHAMmessage1110", "Inn" + MyApplication.appActivity)
 
-                if (MyApplication.appActivity == "com.inride.client.activity.ArrvingDriverActivity") {
+                if (MyApplication.appActivity == "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
                 } else {
                     Log.v("SHUBHAMmessage2222", "Inn")
                     if (notificationManager != null) {
@@ -109,9 +109,9 @@ class NotificationHelper(private val activity: HomeActivityNew) {
     }
 
     fun handleSocketEvent(data: CustomerRequestSocket) {
-        Log.e("DheerajJi-HomeSocket", "" + data.getMessage())
+        Log.e("DheerajJi-HomeSocket", "" + data.message)
         try {
-            val jObj = JSONObject(data.getMessage())
+            val jObj = JSONObject(data.message)
             if (jObj.has(NotificationConstant.KEY_FLAG) && jObj.getInt(NotificationConstant.KEY_FLAG) == 21) {
                 val title = jObj.optString("title", activity.getResources().getString(R.string.app_name))
                 val message1 = jObj.optString("message", "")

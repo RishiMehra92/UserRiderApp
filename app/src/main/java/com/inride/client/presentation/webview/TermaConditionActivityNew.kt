@@ -9,9 +9,9 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebViewClient
 import com.inride.client.R
-import com.inride.client.activity.BaseActivity
+import com.inride.client.core.base.BaseActivity
 import com.inride.client.databinding.ActivityTermaConditionBinding
-import com.inride.client.receiver.MyReceiver
+import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 
 /**

@@ -20,12 +20,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.facebook.shimmer.Shimmer
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.inride.client.R
-import com.inride.client.RideHistory.UpcomingRide
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.common.Preferences
+import com.inride.client.presentation.ridehistory.UpcomingRide
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -73,7 +73,7 @@ class MyScheduleRideFragmentNew : Fragment() {
     }
 
     private fun fetchUpcomingRides() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val params = RequestTransactionHistoryModel().apply {
                 accessToken = Preferences.get(requireContext(), Preferences.ACCESS_TOKEN)
@@ -113,7 +113,7 @@ class MyScheduleRideFragmentNew : Fragment() {
                         when {
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                                com.inride.client.Utils.Utils.logoutUser(requireContext(), requireActivity())
+                                com.inride.client.core.util.Utils.logoutUser(requireContext(), requireActivity())
                             }
                             else -> {
                                 // Show data if list is available, regardless of flag value

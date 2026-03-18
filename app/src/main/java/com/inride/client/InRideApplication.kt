@@ -1,6 +1,6 @@
 package com.inride.client
 
-import com.inride.client.Utils.MyApplication
+import com.inride.client.core.util.MyApplication
 import dagger.hilt.android.HiltAndroidApp
 
 /**

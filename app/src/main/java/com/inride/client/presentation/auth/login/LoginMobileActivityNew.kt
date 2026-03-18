@@ -28,17 +28,17 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.LocationSettingsStatusCodes
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.SelectCountryActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.presentation.activity.SelectCountryActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.util.CountryPickerHelper
-import com.inride.client.location.SingleShotLocationProvider
+import com.inride.client.core.location.SingleShotLocationProvider
 import com.inride.client.presentation.auth.otp.OTPConfirmScreenNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -107,7 +107,7 @@ class LoginMobileActivityNew : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MyApplication.getInstance().setmActivity(this)
+        MyApplication.getInstance().mActivity =(this)
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
         initState()
@@ -251,15 +251,15 @@ class LoginMobileActivityNew : ComponentActivity() {
     }
 
     private fun checkCountryViaIp() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
-            val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
-                .create(com.inride.client.retrofit.ApiInterface::class.java)
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.getClient()
+                .create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
             val resultCall = apiInterface.getCountry("http://ip-api.com/json")
-            resultCall.enqueue(object : retrofit2.Callback<com.inride.client.Models.IPCountryCheckModel> {
+            resultCall.enqueue(object : retrofit2.Callback<com.inride.client.domain.models.IPCountryCheckModel> {
                 override fun onResponse(
-                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
-                    response: retrofit2.Response<com.inride.client.Models.IPCountryCheckModel>
+                    call: retrofit2.Call<com.inride.client.domain.models.IPCountryCheckModel>,
+                    response: retrofit2.Response<com.inride.client.domain.models.IPCountryCheckModel>
                 ) {
                     if (response.body()?.status == "success") {
                         val countries = com.mukesh.countrypicker.Country.getAllCountries()
@@ -278,7 +278,7 @@ class LoginMobileActivityNew : ComponentActivity() {
                 }
 
                 override fun onFailure(
-                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
+                    call: retrofit2.Call<com.inride.client.domain.models.IPCountryCheckModel>,
                     t: Throwable
                 ) {
                     Log.d(TAG, "IP country detection failed: ${t.message}")
@@ -398,7 +398,7 @@ class LoginMobileActivityNew : ComponentActivity() {
         phoneNumberOnly: String,
         mobNumber: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
 
@@ -433,7 +433,7 @@ class LoginMobileActivityNew : ComponentActivity() {
         }
     }
 
-    private fun handleOtpSuccess(response: com.inride.client.Models.LoginResponse) {
+    private fun handleOtpSuccess(response: com.inride.client.domain.models.LoginResponse) {
         when {
             response.flag == ApiResponseFlags.ACTION_COMPLETE.getOrdinal() -> {
                 val intent = Intent(this, OTPConfirmScreenNew::class.java).apply {

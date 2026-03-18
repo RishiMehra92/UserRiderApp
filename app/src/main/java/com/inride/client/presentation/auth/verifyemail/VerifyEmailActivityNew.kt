@@ -13,11 +13,11 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.client.LocaleHelper
+import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -205,7 +205,7 @@ class VerifyEmailActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun sendVerifyEmail(email: String, type: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         pendingSendType = type
         uiState = uiState.copy(isLoading = true)

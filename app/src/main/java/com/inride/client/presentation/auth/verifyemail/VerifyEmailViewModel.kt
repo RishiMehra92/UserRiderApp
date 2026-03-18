@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.inride.client.Models.LogouResponse
+import com.inride.client.domain.models.LogouResponse
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.VerifyEmailRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

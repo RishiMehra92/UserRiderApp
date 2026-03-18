@@ -1,10 +1,10 @@
 package com.inride.client.data.repository
 
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew
-import com.inride.client.responseModel.changelangugage.ChangeLanguageModel
+import com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel
 import javax.inject.Inject
 
 /**

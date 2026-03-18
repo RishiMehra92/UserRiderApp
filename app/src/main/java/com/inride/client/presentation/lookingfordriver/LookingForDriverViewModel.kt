@@ -4,13 +4,13 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonObject
-import com.inride.client.HomeUtil
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseViewModel
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
@@ -25,7 +25,7 @@ import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import com.inride.client.Models.FeedCommonResponse
+import com.inride.client.domain.models.FeedCommonResponse
 import javax.inject.Inject
 
 @HiltViewModel

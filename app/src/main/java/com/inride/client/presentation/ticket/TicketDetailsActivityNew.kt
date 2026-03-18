@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
+import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 
 

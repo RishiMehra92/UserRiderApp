@@ -3,12 +3,12 @@ package com.inride.client.data.repository
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.inride.client.Models.searchSelf.SelfServerSearchModel
-import com.inride.client.Models.verifyOTP.ReverseApiPriority
+import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
+import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.data.remote.ApiServiceNew
 import com.inride.client.data.remote.GoogleMapsApiService
-import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse
-import com.inride.client.responseModel.autocompleteResponse.Prediction
+import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
+import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import org.json.JSONArray
 import org.json.JSONObject
 import javax.inject.Inject

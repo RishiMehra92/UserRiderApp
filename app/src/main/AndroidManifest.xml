@@ -836,7 +836,7 @@
             android:enabled="true"
             android:exported="true"
             android:foregroundServiceType="location" />
-        <service android:name=".Utils.AppKillService" />
+        <service android:name=".core.util.AppKillService" />
 
         <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/fb_ApplicationID"/>
         <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@string/fb_ClientToken"/>

@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.inride.client.R
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.auth.login.LoginMobileActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import androidx.activity.result.contract.ActivityResultContracts

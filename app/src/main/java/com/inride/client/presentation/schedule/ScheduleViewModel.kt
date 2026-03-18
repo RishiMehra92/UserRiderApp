@@ -5,12 +5,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.inride.client.Models.FetchAddressModel
-import com.inride.client.NewSchedule.ScheduleNewModel
+import com.inride.client.domain.models.FetchAddressModel
+import com.inride.client.presentation.schedule.ScheduleNewModel
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.base.BaseViewModel
 import com.inride.client.data.repository.ScheduleRepository
-import com.inride.client.responseModel.finddriver.FindADriverResponse
+import com.inride.client.data.remote.response.finddriver.FindADriverResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

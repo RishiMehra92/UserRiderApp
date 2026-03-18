@@ -30,24 +30,24 @@ import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.gson.JsonObject
-import com.inride.client.HomeUtil
-import com.inride.client.LocaleHelper
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.LocaleHelper
 // Using VehiclesScheduleRegionAdapterNew (Kotlin) instead of old Java adapter
 import com.inride.client.R
- import com.inride.client.Utils.DateOperations
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
+ import com.inride.client.core.util.DateOperations
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.base.BaseActivity
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.databinding.ActivityScheduleConfirmRequestBinding
-import com.inride.client.mydialog.BottomSheetNoRegionDialog
+import com.inride.client.presentation.dialog.BottomSheetNoRegionDialog
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
-import com.inride.client.responseModel.finddriver.FareStructure
-import com.inride.client.responseModel.finddriver.FindADriverResponse
-import com.inride.client.responseModel.finddriver.Region
-import com.inride.client.retrofit.Constants
+import com.inride.client.data.remote.response.finddriver.FareStructure
+import com.inride.client.data.remote.response.finddriver.FindADriverResponse
+import com.inride.client.data.remote.response.finddriver.Region
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Calendar
@@ -221,7 +221,7 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
     // ─────────────────────────────────────────────────────────────
 
     private fun callPolyline() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         viewModel.createPolyLine(
             srcLng = sourceLongitude.toString(),
             srcLat = sourceLatitude.toString(),
@@ -231,7 +231,7 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun callFindDriver() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         val params = hashMapOf(
             "client_id" to "EEBUOvQq7RRJBxJm",
@@ -254,7 +254,7 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
     }
 
     private fun callScheduleRide() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val selectedRegion = homePlaceAdapter?.selectedRegion ?: return
 
         binding.pdLoading.visibility = View.VISIBLE
@@ -368,7 +368,7 @@ class ScheduleConfirmRequestActivityNew : BaseActivity(), OnMapReadyCallback {
         }
     }
 
-    private fun handleScheduleRideResponse(response: com.inride.client.NewSchedule.ScheduleNewModel?) {
+    private fun handleScheduleRideResponse(response: com.inride.client.presentation.schedule.ScheduleNewModel?) {
         if (response == null) return
         try {
             binding.pdLoading.visibility = View.GONE

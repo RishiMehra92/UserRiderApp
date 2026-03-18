@@ -45,18 +45,18 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.google.maps.android.SphericalUtil
-import com.inride.client.Models.regionfare.Region
-import com.inride.client.Models.verifyOTP.MapPriority
-import com.inride.client.Utils.MyApplication
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.domain.models.verifyOTP.MapPriority
+import com.inride.client.core.util.MyApplication
 import com.inride.client.R
-import com.inride.client.common.Utils
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.Utils.ASSL
-import com.inride.client.common.MapStateListener
-import com.inride.client.common.Preferences
-import com.inride.client.common.ZoomIcon
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.common.Utils
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.ASSL
+import com.inride.client.core.common.MapStateListener
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.ZoomIcon
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.presentation.home.HomeActivityNew
 import org.json.JSONObject
 import retrofit2.Call
@@ -160,7 +160,7 @@ class MapHelper(val activity: HomeActivityNew) {
                 val mapName = mapPolylineList[0]!!.mapName
                 if (mapName.equals("GOOGLE", ignoreCase = true)) {
                     val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
-                    val urlTopass = com.inride.client.Utils.Utils.makeURL(
+                    val urlTopass = com.inride.client.core.util.Utils.makeURL(
                         google_key,
                         activity.sourceLatitude,
                         activity.sourceLongitude,
@@ -173,7 +173,7 @@ class MapHelper(val activity: HomeActivityNew) {
                     callApiOpenStreetPolyline(linePosition, modify)
                 } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
                     val selfServerUrl = mapPolylineList[0]!!.info.url
-                    val urlTopass = com.inride.client.Utils.Utils.makeURLForSelf(
+                    val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
                         selfServerUrl,
                         activity.sourceLatitude,
                         activity.sourceLongitude,
@@ -195,7 +195,7 @@ class MapHelper(val activity: HomeActivityNew) {
             val mapName = modify[updatePosition]!!.mapName
             if (mapName.equals("GOOGLE", ignoreCase = true)) {
                 val google_key = Preferences.get(activity.mContext, Preferences.KEY_GOOGLE_MAP_KEY)
-                val urlTopass = com.inride.client.Utils.Utils.makeURL(
+                val urlTopass = com.inride.client.core.util.Utils.makeURL(
                     google_key,
                     activity.sourceLatitude,
                     activity.sourceLongitude,
@@ -208,7 +208,7 @@ class MapHelper(val activity: HomeActivityNew) {
                 callApiOpenStreetPolyline(updatePosition, modify)
             } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
                 val selfServerUrl = modify[updatePosition]!!.info.url
-                val urlTopass = com.inride.client.Utils.Utils.makeURLForSelf(
+                val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
                     selfServerUrl,
                     activity.sourceLatitude,
                     activity.sourceLongitude,
@@ -1007,7 +1007,7 @@ class MapHelper(val activity: HomeActivityNew) {
                                                 val encodedString =
                                                     overviewPolylines.getString("points")
                                                 val mLatLongListForPolyline =
-                                                    com.inride.client.Utils.Utils.decodePoly(
+                                                    com.inride.client.core.util.Utils.decodePoly(
                                                         encodedString
                                                     )
                                                 if (mLatLongListForPolyline.isNotEmpty()) {
@@ -1131,7 +1131,7 @@ class MapHelper(val activity: HomeActivityNew) {
                                                     jsonObject.getJSONArray("features")
                                                 if (featuresArray.length() > 0) {
                                                     val mLatLongListForPolyline =
-                                                        com.inride.client.Utils.Utils.extractLatLngFromSelfServer(
+                                                        com.inride.client.core.util.Utils.extractLatLngFromSelfServer(
                                                             response.body().toString()
                                                         )
 

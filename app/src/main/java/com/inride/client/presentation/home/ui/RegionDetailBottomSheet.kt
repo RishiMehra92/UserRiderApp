@@ -29,8 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.inride.client.Models.regionfare.Region
-import com.inride.client.Models.regionfare.RegionDetail
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.domain.models.regionfare.RegionDetail
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsText

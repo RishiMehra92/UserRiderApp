@@ -6,18 +6,18 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.inride.client.HomeUtil
-import com.inride.client.Models.LoginOtp.LastEngagementInfo
-import com.inride.client.Models.RequestETAModel
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.domain.models.RequestETAModel
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -57,14 +57,14 @@ class ArrivingDriverRepository @Inject constructor(
 
     suspend fun emergencyAlert(engagementId: String): ApiResult<JSONObject> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val params = buildEmergencyParams(engagementId)
             wrapJsonCall { apiInterface.emergencyAlert(params) }
         }
 
     suspend fun emergencyAlertDisable(engagementId: String): ApiResult<JSONObject> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val params = buildEmergencyParams(engagementId)
             wrapJsonCall { apiInterface.emergencyAlertDisable(params) }
         }
@@ -73,7 +73,7 @@ class ArrivingDriverRepository @Inject constructor(
 
     suspend fun getDriverETA(engagementId: String): ApiResult<JSONObject> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val model = RequestETAModel().apply {
                 setEngagementId(engagementId)
                 locale = Preferences.get(context, Preferences.KEY_LANGUAGE)
@@ -87,7 +87,7 @@ class ArrivingDriverRepository @Inject constructor(
 
     suspend fun updatePolyLine(engagementId: String, encodedPath: String): ApiResult<JSONObject> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val params = HashMap<String, String>().apply {
                 put("client_id", CLIENT_ID)
                 put("access_token", getAccessToken())
@@ -108,7 +108,7 @@ class ArrivingDriverRepository @Inject constructor(
         destLat: Double
     ): ApiResult<List<LatLng>> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val openStreetApi = ApiClient.getOpenStreetPolylineClient().create(ApiInterface::class.java)
             try {
                 suspendCancellableCoroutine<ApiResult<List<LatLng>>> { cont ->
@@ -144,7 +144,7 @@ class ArrivingDriverRepository @Inject constructor(
         destLat: Double, destLng: Double
     ): ApiResult<String> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val url = Utils.makeURL(googleKey, sourceLat, sourceLng, destLat, destLng)
             try {
                 suspendCancellableCoroutine<ApiResult<String>> { cont ->
@@ -175,7 +175,7 @@ class ArrivingDriverRepository @Inject constructor(
         destLat: Double, destLng: Double
     ): ApiResult<String> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val url = Utils.makeURLForSelf(serverUrl, sourceLat, sourceLng, destLat, destLng)
             try {
                 suspendCancellableCoroutine<ApiResult<String>> { cont ->
@@ -204,21 +204,21 @@ class ArrivingDriverRepository @Inject constructor(
 
     suspend fun acceptUpdatedFare(rideId: Long, fare: String): ApiResult<JSONObject> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val params = buildFareParams(fare, rideId.toString())
             wrapJsonCall { apiInterface.acceptUpdatedFare(params) }
         }
 
     suspend fun declinedUpdatedFare(rideId: Long, fare: String): ApiResult<JSONObject> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val params = buildFareParams(fare, rideId.toString())
             wrapJsonCall { apiInterface.declinedUpdatedFare(params) }
         }
 
     suspend fun updatedMyFare(engagementId: String, fare: String): ApiResult<JSONObject> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val params = buildFareParams(fare, engagementId)
             wrapJsonCall { apiInterface.updatedMyFare(params) }
         }
@@ -227,7 +227,7 @@ class ArrivingDriverRepository @Inject constructor(
 
     suspend fun cancelRequest(sessionId: String): ApiResult<JSONObject> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val params = HashMap<String, String>().apply {
                 put("access_token", getAccessToken())
                 put("os_version", MyApplication.getInstance().osVersion())
@@ -246,7 +246,7 @@ class ArrivingDriverRepository @Inject constructor(
 
     suspend fun loginUsingAccessToken(params: HashMap<String, String>): ApiResult<VerifyOTPResponse> =
         withContext(Dispatchers.IO) {
-            if (!MyApplication.getInstance().isOnline) return@withContext ApiResult.NetworkError
+            if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             try {
                 suspendCancellableCoroutine<ApiResult<VerifyOTPResponse>> { cont ->
                     val call = apiInterface.loginUsingAccessToken(params)

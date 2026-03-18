@@ -5,8 +5,8 @@ import android.content.Intent
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.RawRes
-import com.inride.client.activity.placepicker.Constants
-import com.inride.client.home.placepicker.MapType
+import com.inride.client.presentation.placepicker.legacy.Constants
+import com.inride.client.presentation.placepicker.legacy.MapType
 
 /**
  * Builder for launching the new MVVM PlacePicker activities.
@@ -111,7 +111,7 @@ class PlacePickerNew {
                 putExtra(Constants.SECONDARY_TEXT_COLOR_RES_INTENT, secondaryTextColorRes)
                 putExtra(Constants.BOTTOM_VIEW_COLOR_RES_INTENT, bottomViewColorRes)
                 putExtra(Constants.MAP_RAW_STYLE_RES_INTENT, mapRawResourceStyleRes)
-                putExtra(Constants.MAP_TYPE_INTENT, mapType)
+                putExtra(Constants.MAP_TYPE_INTENT, mapType as java.io.Serializable)
                 putExtra(Constants.ONLY_COORDINATES_INTENT, onlyCoordinates)
                 putExtra(Constants.GOOGLE_API_KEY, googleApiKey)
                 putExtra(Constants.SEARCH_BAR_ENABLE, searchBarEnable)
@@ -143,7 +143,7 @@ class PlacePickerNew {
                 putExtra(Constants.SECONDARY_TEXT_COLOR_RES_INTENT, secondaryTextColorRes)
                 putExtra(Constants.BOTTOM_VIEW_COLOR_RES_INTENT, bottomViewColorRes)
                 putExtra(Constants.MAP_RAW_STYLE_RES_INTENT, mapRawResourceStyleRes)
-                putExtra(Constants.MAP_TYPE_INTENT, mapType)
+                putExtra(Constants.MAP_TYPE_INTENT, mapType as java.io.Serializable)
                 putExtra(Constants.ONLY_COORDINATES_INTENT, onlyCoordinates)
                 putExtra(Constants.GOOGLE_API_KEY, googleApiKey)
                 putExtra(Constants.SEARCH_BAR_ENABLE, searchBarEnable)

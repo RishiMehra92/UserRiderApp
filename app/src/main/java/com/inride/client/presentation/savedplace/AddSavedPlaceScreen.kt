@@ -63,8 +63,8 @@ fun AddSavedPlaceScreen(
     onBackClick: () -> Unit,
     onSearchQueryChanged: (String) -> Unit,
     onClearSearch: () -> Unit,
-    onGoogleResultClick: (com.inride.client.responseModel.autocompleteResponse.Prediction) -> Unit,
-    onSelfServerResultClick: (com.inride.client.Models.searchSelf.SelfServerSearchModel) -> Unit
+    onGoogleResultClick: (com.inride.client.data.remote.response.autocompleteResponse.Prediction) -> Unit,
+    onSelfServerResultClick: (com.inride.client.domain.models.searchSelf.SelfServerSearchModel) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -277,7 +277,7 @@ private fun SearchInputField(
 // ─── Google Result Item ──────────────────────────────────────────
 @Composable
 private fun GoogleResultItem(
-    prediction: com.inride.client.responseModel.autocompleteResponse.Prediction,
+    prediction: com.inride.client.data.remote.response.autocompleteResponse.Prediction,
     onClick: () -> Unit
 ) {
     Row(
@@ -311,7 +311,7 @@ private fun GoogleResultItem(
 // ─── Self Server Result Item ─────────────────────────────────────
 @Composable
 private fun SelfServerResultItem(
-    model: com.inride.client.Models.searchSelf.SelfServerSearchModel,
+    model: com.inride.client.domain.models.searchSelf.SelfServerSearchModel,
     onClick: () -> Unit
 ) {
     Row(

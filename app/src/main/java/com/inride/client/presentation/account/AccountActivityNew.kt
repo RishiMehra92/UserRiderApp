@@ -12,22 +12,21 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.client.HomeUtil
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.AddSavedPlaceActivity
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.activity.SplashScreenActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.account.changelanguage.ChangeLanguageActivityNew
 import com.inride.client.presentation.account.editaccount.EditAccountActivityNew
 import com.inride.client.presentation.auth.verifyemail.VerifyEmailActivityNew
 import com.inride.client.presentation.savedlocation.SavedLocationActivityNew
+import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -163,7 +162,7 @@ class AccountActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun callLogout() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
         Utils.hideKeyboard(this)
@@ -197,7 +196,7 @@ class AccountActivityNew : ComponentActivity() {
                         response.flag == ApiResponseFlags.AUTH_LOGOUT_FAILURE.getOrdinal() -> {
                             Toast.makeText(this, "error", Toast.LENGTH_SHORT).show()
                             Preferences.clearPreference(this)
-                            startActivity(Intent(this, SplashScreenActivity::class.java))
+                            startActivity(Intent(this, SplashScreenActivityNew::class.java))
                             finishAffinity()
                         }
 
@@ -208,7 +207,7 @@ class AccountActivityNew : ComponentActivity() {
 
                         response.flag == ApiResponseFlags.AUTH_LOGOUT_SUCCESSFUL.getOrdinal() -> {
                             Preferences.clearPreference(this)
-                            startActivity(Intent(this, SplashScreenActivity::class.java))
+                            startActivity(Intent(this, SplashScreenActivityNew::class.java))
                             finishAffinity()
                         }
 
@@ -231,7 +230,7 @@ class AccountActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun callDeleteAccount() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
 
@@ -266,7 +265,7 @@ class AccountActivityNew : ComponentActivity() {
 
                         response.flag == ApiResponseFlags.SUCCESS_FLAG.getOrdinal() -> {
                             Preferences.clearPreference(this)
-                            startActivity(Intent(this, SplashScreenActivity::class.java))
+                            startActivity(Intent(this, SplashScreenActivityNew::class.java))
                             finishAffinity()
                         }
 
@@ -297,7 +296,7 @@ class AccountActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun reloadProfile() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
         val params = HashMap<String, String>().apply {
@@ -326,7 +325,7 @@ class AccountActivityNew : ComponentActivity() {
         }
     }
 
-    private fun handleProfileResponse(profile: com.inride.client.Account.ProfileModel) {
+    private fun handleProfileResponse(profile: com.inride.client.presentation.account.ProfileModel) {
         try {
             when {
                 profile.flag == ApiResponseFlags.PROFILE_INFORMATION.getOrdinal() -> {

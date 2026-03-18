@@ -5,14 +5,14 @@ import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.LoginOtp.LastEngagementInfo
-import com.inride.client.common.PushFlags
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.core.common.PushFlags
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseViewModel
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -293,7 +293,7 @@ class ArrvingDriverViewModel @Inject constructor(
                             is ApiResult.Success -> {
                                 val jObj = result.data
                                 val flag = jObj.optInt("flag", -1)
-                                if (flag == com.inride.client.retrofit.ApiResponseFlags.ACTION_RIDE.ordinal) {
+                                if (flag == com.inride.client.core.network.retrofit.ApiResponseFlags.ACTION_RIDE.ordinal) {
                                     val dataObj = jObj.optJSONObject("data")
                                     if (dataObj != null) {
                                         val rideTime = kotlin.math.ceil(dataObj.optDouble("ride_time", 0.0)).toInt()

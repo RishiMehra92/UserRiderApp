@@ -7,7 +7,7 @@ import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.inride.client.Models.searchSelf.SelfServerSearchModel
+import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
 import com.inride.client.R
 
 /**

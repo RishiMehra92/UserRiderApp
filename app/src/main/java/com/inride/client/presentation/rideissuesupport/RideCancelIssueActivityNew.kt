@@ -14,8 +14,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.inride.client.R
-import com.inride.client.RideHistory.RideSummaryModel._4
-import com.inride.client.activity.BaseActivity
+import com.inride.client.presentation.ridehistory.RideSummaryModel._4
+import com.inride.client.core.base.BaseActivity
 import com.inride.client.databinding.ActivityRideCancelIssueBinding
 import dagger.hilt.android.AndroidEntryPoint
 

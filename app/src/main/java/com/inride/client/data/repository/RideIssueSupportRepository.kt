@@ -1,12 +1,12 @@
 package com.inride.client.data.repository
 
-import com.inride.client.Models.SettleUserDebt
-import com.inride.client.Models.ridedetails.RideHistoryDetails
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.domain.models.SettleUserDebt
+import com.inride.client.domain.models.ridedetails.RideHistoryDetails
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew
-import com.inride.client.responseModel.rideissue.RideIssueListModel
+import com.inride.client.data.remote.response.rideissue.RideIssueListModel
 import javax.inject.Inject
 
 

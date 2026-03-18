@@ -15,17 +15,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.google.gson.JsonObject
-import com.inride.client.HomeUtil
-import com.inride.client.LocaleHelper
-import com.inride.client.Models.hometab.List
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.LocaleHelper
+import com.inride.client.domain.models.hometab.List
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
+import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
@@ -151,7 +151,7 @@ class AddPlaceActivityNew : ComponentActivity() {
 
         Utils.hideKeyboard(this)
 
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             showSomethingWentWrongDialog()
             return
         }

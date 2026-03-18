@@ -13,13 +13,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Wallet.Transaction.Tmodel.Datum
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.wallet.Transaction.Tmodel.Datum
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -57,7 +57,7 @@ class WalletTransactionActivityNew : ComponentActivity() {
     }
 
     private fun loadTransactionHistory() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         loading = true
 
         val model = RequestTransactionHistoryModel().apply {
@@ -119,7 +119,7 @@ class WalletTransactionActivityNew : ComponentActivity() {
                         } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                         ) {
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()

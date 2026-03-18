@@ -18,24 +18,25 @@ import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.inride.client.Models.searchSelf.SelfServerSearchModel
-import com.inride.client.Models.verifyOTP.ReverseApiPriority
+import com.inride.client.domain.models.searchSelf.SelfServerSearchModel
+import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 // Using GoogleMapScheduleAutocompleteAdapterNew (Kotlin) instead of old Java adapter
-import com.inride.client.NewSchedule.SchedulePlacePicker
+import com.inride.client.presentation.schedule.SchedulePlacePicker
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.BaseActivity
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.adapters.SavedPlaceAdapter
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.presentation.adapters.SavedPlaceAdapter
 // Using SelfSearchScheduleAdapterNew instead of old SelfSearchAutocompleteAdapter (casts to HomeActivity)
-import com.inride.client.common.Preferences
-import com.inride.client.common.Utils
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.Utils
 import com.inride.client.core.base.BaseResult
 import com.inride.client.databinding.ActivityScheduleSearchPickupBinding
-import com.inride.client.home.placepicker.MapType
-import com.inride.client.responseModel.autocompleteResponse.PlacesAutocompleteResponse
-import com.inride.client.responseModel.autocompleteResponse.Prediction
-import com.inride.client.responseModel.placeDetail.PlaceDetailsResponse
+import com.inride.client.presentation.placepicker.legacy.MapType
+import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
+import com.inride.client.data.remote.response.autocompleteResponse.Prediction
+import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
+import com.inride.client.presentation.placepicker.legacy.MapType
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONArray
 import org.json.JSONObject
@@ -242,7 +243,7 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
                 is BaseResult.Success -> {
                     val body = result.data
                     if (body?.flag == 143) {
-                        setupSavedAddresses(body.addresses as? ArrayList<com.inride.client.Models.Address>
+                        setupSavedAddresses(body.addresses as? ArrayList<com.inride.client.domain.models.Address>
                             ?: arrayListOf())
                     }
                 }
@@ -267,16 +268,16 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun callFetchAddress() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = hashMapOf(
             "client_id" to "EEBUOvQq7RRJBxJm",
             "access_token" to Preferences.get(this, Preferences.ACCESS_TOKEN)
         )
-        com.inride.client.HomeUtil().putDefaultParams(params)
+        com.inride.client.core.util.HomeUtil().putDefaultParams(params)
         viewModel.fetchUserAddress(params)
     }
 
-    private fun setupSavedAddresses(addresses: ArrayList<com.inride.client.Models.Address>) {
+    private fun setupSavedAddresses(addresses: ArrayList<com.inride.client.domain.models.Address>) {
         if (addresses.isEmpty()) {
             binding.recyclerSavedPlace.adapter = SavedPlaceAdapter(this, arrayListOf())
         }
@@ -286,8 +287,8 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
         try {
             val gson = GsonBuilder().create()
             val recentJson = Preferences.get(this, Preferences.KEY_RECENT_SEARCH)
-            val recentList: ArrayList<com.inride.client.responseModel.RecentSearchModel>? =
-                gson.fromJson(recentJson, object : TypeToken<List<com.inride.client.responseModel.RecentSearchModel>>() {}.type)
+            val recentList: ArrayList<com.inride.client.data.remote.response.RecentSearchModel>? =
+                gson.fromJson(recentJson, object : TypeToken<List<com.inride.client.data.remote.response.RecentSearchModel>>() {}.type)
             // RecentPlaceAdapter setup if list is non-empty (matches old behavior — currently no-op)
         } catch (e: Exception) {
             Log.e(TAG, "Recent list error: ${e.message}")
@@ -337,7 +338,7 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
         urlToCall: String,
         sourceType: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         viewModel.searchOpenPremises(urlToCall)
         // Observe once for this call
         viewModel.openPremisesSearchState.observe(this) { result ->
@@ -393,7 +394,7 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
         urlToCall: String,
         sourceType: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         viewModel.searchSelfServer(urlToCall)
         viewModel.selfServerSearchState.observe(this) { result ->
             viewModel.selfServerSearchState.removeObservers(this)
@@ -449,7 +450,7 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
         urlToCall: String,
         sourceType: String
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         viewModel.autoCompleteState.observe(this) { result ->
             viewModel.autoCompleteState.removeObservers(this)
             when (result) {

@@ -22,8 +22,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.inride.client.R
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
+import com.inride.client.core.util.Utils
+import com.inride.client.core.base.BaseActivity
 import com.inride.client.databinding.ActivityPdfWebviewBinding
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File

@@ -54,7 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.inride.client.Models.hometab.Datum
+import com.inride.client.domain.models.hometab.Datum
 import com.inride.client.R
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.PoppinsFamily
@@ -109,8 +109,8 @@ data class HomeInitialCallbacks(
     val onDestinationClearClick: () -> Unit = {},
     val onSwapClick: () -> Unit = {},
     val onTabSelected: (Int) -> Unit = {},
-    val onItemClick: (com.inride.client.Models.hometab.List, String) -> Unit = { _, _ -> },
-    val onItemFavoriteClick: (com.inride.client.Models.hometab.List) -> Unit = {},
+    val onItemClick: (com.inride.client.domain.models.hometab.List, String) -> Unit = { _, _ -> },
+    val onItemFavoriteClick: (com.inride.client.domain.models.hometab.List) -> Unit = {},
     val onSetOnMapClick: () -> Unit = {},
     val onCurrentLocationClick: () -> Unit = {},
     val onSearchResultClick: (SearchResultItem) -> Unit = {},
@@ -791,14 +791,14 @@ fun HomeTabSection(
 
 @Composable
 fun HomeTabListContent(
-    items: List<com.inride.client.Models.hometab.List>,
+    items: List<com.inride.client.domain.models.hometab.List>,
     tabName: String,
     typeId: Int,
     listType: String,
     currentEditFocus: Boolean,
     slideOffset: Float = 0f,
-    onItemClick: (com.inride.client.Models.hometab.List, String) -> Unit,
-    onFavoriteClick: (com.inride.client.Models.hometab.List) -> Unit,
+    onItemClick: (com.inride.client.domain.models.hometab.List, String) -> Unit,
+    onFavoriteClick: (com.inride.client.domain.models.hometab.List) -> Unit,
     onSetOnMapClick: () -> Unit,
     onCurrentLocationClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -880,7 +880,7 @@ fun HomeTabListContent(
 
 @Composable
 private fun HomeTabListItem(
-    item: com.inride.client.Models.hometab.List,
+    item: com.inride.client.domain.models.hometab.List,
     tabName: String,
     typeId: Int,
     isCurrentLocation: Boolean,

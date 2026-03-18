@@ -32,27 +32,28 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
 import com.inride.client.BuildConfig
-import com.inride.client.LocaleHelper
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.verifyOTP.Datum
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
+import com.inride.client.core.util.LocaleHelper
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.verifyOTP.Datum
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.R
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.ArrvingDriverActivity
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.core.base.BaseActivity
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.activity.NoInternetActivity
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.common.Preferences
+import com.inride.client.presentation.activity.NoInternetActivity
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.data.cache.ApiCacheManager
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.auth.signup.SignupNameActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
-import com.inride.client.socketcode.SocketConstant
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.core.network.socket.SocketConstant
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
@@ -209,12 +210,12 @@ class SplashScreenActivityNew : ComponentActivity() {
             .build()
         mFirebaseRemoteConfig?.setConfigSettingsAsync(configSettings)
 
-        MyApplication.getInstance().setmActivity(this)
+        MyApplication.getInstance().mActivity = this
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             handler.postDelayed({
                 startActivity(Intent(this, NoInternetActivity::class.java))
             }, 500)
@@ -388,7 +389,7 @@ class SplashScreenActivityNew : ComponentActivity() {
             Preferences.save(this, Preferences.PAYOUT_BASE_URL, jsonConfig.getString("payout_url"))
 
             // Connect socket in background — don't block splash navigation
-            Thread { MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this) }.start()
+            Thread { MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this) }.start()
 
             parseAppUpdateConfig(jsonConfig)
 
@@ -660,7 +661,7 @@ class SplashScreenActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun callLoginViaViewModel() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         // Ensure BASE_URL is set before triggering ViewModel/Retrofit
         if (Constants.BASE_URL.isNullOrEmpty()) {

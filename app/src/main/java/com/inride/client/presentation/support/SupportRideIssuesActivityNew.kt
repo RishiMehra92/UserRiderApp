@@ -12,12 +12,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.inride.client.Models.ridedetails.Data
+import com.inride.client.domain.models.ridedetails.Data
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.activity.SupportChatActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+import com.inride.client.presentation.activity.SupportChatActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.rideissuesupport.RideIssueSupportViewModel
 import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew
@@ -27,7 +27,7 @@ import com.inride.client.presentation.support.ui.SupportRideIssuesScreen
 import com.inride.client.presentation.support.ui.SupportRideIssuesUiState
 import com.inride.client.presentation.supportchat.SupportChatActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -129,12 +129,12 @@ class SupportRideIssuesActivityNew : ComponentActivity() {
     }
 
     private fun fetchRideIssues() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         viewModel.getRideIssue(buildRequestParams())
     }
 
     private fun fetchRideDetails() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val params = RequestTransactionHistoryModel().apply {
             accessToken = Preferences.get(this@SupportRideIssuesActivityNew, Preferences.ACCESS_TOKEN)
             appVersion = MyApplication.getInstance().appVersion().toString()
@@ -178,7 +178,7 @@ class SupportRideIssuesActivityNew : ComponentActivity() {
                         flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                             uiState = uiState.copy(isLoading = false)
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                         flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                             uiState = uiState.copy(isLoading = false)
@@ -250,7 +250,7 @@ class SupportRideIssuesActivityNew : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        MyApplication.REF_SMART_APPLICATION.socketRequestManager.connectSocket(this)
+        MyApplication.REF_SMART_APPLICATION?.getSocketRequestManager()?.connectSocket(this)
         fetchRideDetails()
     }
 }

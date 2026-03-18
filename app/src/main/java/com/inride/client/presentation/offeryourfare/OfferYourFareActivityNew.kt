@@ -46,19 +46,20 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.inride.client.HomeUtil
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.RideResponse.RideStatusResponse
-import com.inride.client.Models.isInRide.IsInRideModel
-import com.inride.client.Models.regionfare.Region
-import com.inride.client.Models.settingModel.BiddingText
-import com.inride.client.Models.verifyOTP.SESSION_TEXT
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.RideResponse.RideStatusResponse
+import com.inride.client.domain.models.isInRide.IsInRideModel
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.domain.models.settingModel.BiddingText
+import com.inride.client.domain.models.verifyOTP.SESSION_TEXT
 import com.inride.client.R
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.common.Preferences
-import com.inride.client.interfacee.Internetchange
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.interfaces.Internetchange
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
@@ -68,10 +69,10 @@ import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsButton
 import com.inride.client.presentation.theme.PoppinsText
 import com.inride.client.presentation.wallet.AddDifferenceWalletActivityNew
-import com.inride.client.receiver.MyInternetReceiver
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.receiver.MyInternetReceiver
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import retrofit2.Call
@@ -230,7 +231,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         val region = regionObj ?: return
         val bidText = biddingText ?: return
 
-        com.inride.client.Utils.Utils.hideKeyboard(this)
+        com.inride.client.core.util.Utils.hideKeyboard(this)
         isLoading = true
 
         val regionMinFare = region.minFare ?: 0.0
@@ -316,7 +317,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
     // API: Start Bid
     // ════════════════════════════════════════════════════════════════
     private fun callApiStartBid(region: Region, enteredAmount: Double) {
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             isLoading = false
             Toast.makeText(this, "No Internet Connection", Toast.LENGTH_SHORT).show()
             return
@@ -383,7 +384,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                             }
                             ApiResponseFlags.SESSIONEXPIRED401.ordinal,
                             ApiResponseFlags.SESSION_EXPIRED101.ordinal -> {
-                                com.inride.client.Utils.Utils.logoutUser(
+                                com.inride.client.core.util.Utils.logoutUser(
                                     this@OfferYourFareActivityNew,
                                     this@OfferYourFareActivityNew
                                 )
@@ -505,7 +506,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
     }
 
     private fun callCheckStatus() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
             val params = HashMap<String, String>().apply {
@@ -525,7 +526,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                             body.flag == 200 && body.data?.isInRide == true -> callApiLoginAccessToken()
                             body.flag == ApiResponseFlags.SESSIONEXPIRED401.ordinal ||
                             body.flag == ApiResponseFlags.SESSION_EXPIRED101.ordinal -> {
-                                com.inride.client.Utils.Utils.logoutUser(
+                                com.inride.client.core.util.Utils.logoutUser(
                                     this@OfferYourFareActivityNew,
                                     this@OfferYourFareActivityNew
                                 )
@@ -539,7 +540,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
     }
 
     private fun callApiLoginAccessToken() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val params = HashMap<String, String>().apply {
                 put("access_token", Preferences.get(this@OfferYourFareActivityNew, Preferences.ACCESS_TOKEN))
@@ -637,7 +638,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
     }
 
     private fun getWalletBalance() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
         val params = HashMap<String, String>().apply {
             put("access_token", Preferences.get(this@OfferYourFareActivityNew, Preferences.ACCESS_TOKEN))

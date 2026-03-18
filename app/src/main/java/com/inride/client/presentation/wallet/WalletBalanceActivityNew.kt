@@ -13,15 +13,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.google.gson.JsonObject
-import com.inride.client.HomeUtil
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import retrofit2.Call
@@ -147,7 +147,7 @@ class WalletBalanceActivityNew : ComponentActivity() {
     }
 
     private fun updatePaymentPreferenceAPI() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: return
         val params = HashMap<String, String>()
@@ -171,7 +171,7 @@ class WalletBalanceActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────
 
     private fun fetchBalance() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
 
@@ -226,7 +226,7 @@ class WalletBalanceActivityNew : ComponentActivity() {
                     } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                         flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                     ) {
-                        com.inride.client.Utils.Utils.logoutUser(
+                        com.inride.client.core.util.Utils.logoutUser(
                             this@WalletBalanceActivityNew,
                             this@WalletBalanceActivityNew
                         )

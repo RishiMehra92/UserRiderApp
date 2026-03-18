@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonObject
-import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
+import com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.PlacePickerRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

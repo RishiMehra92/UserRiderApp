@@ -9,12 +9,12 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
-import com.inride.client.Utils.DiscountedFareTextView
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
-import com.inride.client.mydialog.DialogPopup
-import com.inride.client.responseModel.finddriver.FareStructure
-import com.inride.client.responseModel.finddriver.Region
+import com.inride.client.core.util.DiscountedFareTextView
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
+import com.inride.client.presentation.dialog.DialogPopup
+import com.inride.client.data.remote.response.finddriver.FareStructure
+import com.inride.client.data.remote.response.finddriver.Region
 import com.squareup.picasso.Picasso
 
 /**
@@ -91,7 +91,7 @@ class VehiclesScheduleRegionAdapterNew(
         holder.tvETA.visibility = View.VISIBLE
 
         holder.relative.setOnClickListener {
-            if (MyApplication.getInstance().isOnline) {
+            if (MyApplication.getInstance().isOnline()) {
                 if (!region.isSelected) {
                     regions.forEach { it.isSelected = false }
                     region.isSelected = true

@@ -5,10 +5,10 @@ import android.text.TextUtils
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.inride.client.HomeUtil
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.base.BaseViewModel
 import com.inride.client.data.repository.SignupRepository

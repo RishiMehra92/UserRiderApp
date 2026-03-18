@@ -11,16 +11,16 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
-import com.inride.client.HomeUtil
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.Utils
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.databinding.ActivityEnterCodeBinding
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -153,14 +153,14 @@ class EnterPromocodeActivityNew : BaseActivity() {
         viewModel.enterCode(params)
     }
 
-    private fun handlePromoCodeResponse(data: com.inride.client.Models.PromocodeResponse?) {
+    private fun handlePromoCodeResponse(data: com.inride.client.domain.models.PromocodeResponse?) {
         if (data == null) return
 
         val flag = data.flag
         when {
             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                com.inride.client.Utils.Utils.logoutUser(this, this)
+                com.inride.client.core.util.Utils.logoutUser(this, this)
             }
             else -> {
                 if (data.message == "referrals.code_unvalid") {

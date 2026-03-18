@@ -11,19 +11,19 @@ import androidx.compose.ui.platform.ComposeView
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.inride.client.HomeUtil
-import com.inride.client.Models.LoginOtp.LastEngagementInfo
-import com.inride.client.Models.SettleUserDebt
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.domain.models.SettleUserDebt
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.home.ui.CancelRideBottomSheet
 import com.inride.client.presentation.home.ui.CancelRideSheetState
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -197,7 +197,7 @@ class CancelRideHelper(private val activity: Activity) {
                             response.body()?.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             response.body()?.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 dismiss()
-                                com.inride.client.Utils.Utils.logoutUser(activity, activity)
+                                com.inride.client.core.util.Utils.logoutUser(activity, activity)
                             }
                             response.body()?.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                                 sheetState = sheetState.copy(

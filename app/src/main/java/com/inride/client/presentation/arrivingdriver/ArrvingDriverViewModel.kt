@@ -7,9 +7,9 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.LoginOtp.LastEngagementInfo
-import com.inride.client.Models.verifyOTP.MapPriority
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.domain.models.verifyOTP.MapPriority
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

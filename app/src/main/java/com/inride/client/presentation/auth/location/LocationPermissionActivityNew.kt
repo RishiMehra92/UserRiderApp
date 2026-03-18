@@ -17,8 +17,8 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 // installSplashScreen removed — not needed, using Lottie splash directly
-import com.inride.client.Utils.AppKillService
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.AppKillService
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint

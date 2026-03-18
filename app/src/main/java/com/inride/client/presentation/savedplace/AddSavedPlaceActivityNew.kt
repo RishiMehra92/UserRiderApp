@@ -14,15 +14,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
-import com.inride.client.LocaleHelper
+import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
 import com.inride.client.data.repository.SavedPlaceSearchRepository
 import com.inride.client.presentation.addplace.AddPlaceActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
+import com.inride.client.core.receiver.MyReceiver
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -144,7 +144,7 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
      * Google result: if lat/lng present, navigate directly.
      * Otherwise resolve placeId via Google Place Details API.
      */
-    private fun handleGoogleResultClick(prediction: com.inride.client.responseModel.autocompleteResponse.Prediction) {
+    private fun handleGoogleResultClick(prediction: com.inride.client.data.remote.response.autocompleteResponse.Prediction) {
         val lat = prediction.lat
         val lng = prediction.lng
 
@@ -174,7 +174,7 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
                 // Save to recent places
                 prediction.lat = coords.first
                 prediction.lng = coords.second
-                com.inride.client.Utils.Utils.setRecentList(this@AddSavedPlaceActivityNew, prediction)
+                com.inride.client.core.util.Utils.setRecentList(this@AddSavedPlaceActivityNew, prediction)
 
                 navigateToAddPlace(coords.first, coords.second, prediction.description ?: "")
             } else {
@@ -190,7 +190,7 @@ class AddSavedPlaceActivityNew : ComponentActivity() {
     /**
      * Self-server result: lat/lon already available, navigate directly.
      */
-    private fun handleSelfServerResultClick(model: com.inride.client.Models.searchSelf.SelfServerSearchModel) {
+    private fun handleSelfServerResultClick(model: com.inride.client.domain.models.searchSelf.SelfServerSearchModel) {
         val lat = model.lat?.toDoubleOrNull() ?: 0.0
         val lng = model.lon?.toDoubleOrNull() ?: 0.0
         val address = model.address_name ?: ""

@@ -1,0 +1,220 @@
+package com.inride.client.core.base
+
+import android.Manifest
+import android.app.Dialog
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.location.Criteria
+import android.location.Location
+import android.location.LocationManager
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.util.Log
+import android.view.View
+import android.view.Window
+import android.view.WindowManager
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.inride.client.R
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.location.IBaseLocationListener
+import com.inride.client.core.network.retrofit.Constants
+import java.util.Locale
+
+abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
+    @JvmField
+    protected var context: Context = this
+    
+    @JvmField
+    protected var fusedLocationClient: FusedLocationProviderClient? = null
+    
+    @JvmField
+    protected var locationManager: LocationManager? = null
+    
+    private var isShow = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        ChangeLang()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        
+        // White status bar with dark (black) icons across the entire app
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        window.statusBarColor = Color.WHITE
+        window.navigationBarColor = Color.WHITE
+        
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+        locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager?
+
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager?
+        if (pm != null) {
+            val wl = pm.newWakeLock(
+                PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF or 
+                PowerManager.FULL_WAKE_LOCK or 
+                PowerManager.ACQUIRE_CAUSES_WAKEUP, 
+                "TAG"
+            )
+            wl.acquire(20000)
+        }
+    }
+
+    fun ChangeLang() {
+        val languageToLoad = Preferences.get(context, Preferences.KEY_LANGUAGE)
+        val locale = Locale(languageToLoad)
+        Locale.setDefault(locale)
+        val config = Configuration()
+        config.locale = locale
+        @Suppress("DEPRECATION")
+        baseContext.resources.updateConfiguration(
+            config,
+            baseContext.resources.displayMetrics
+        )
+    }
+
+    fun somethingWentWrongDialog() {
+        isShow = true
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(false)
+        dialog.setContentView(R.layout.dialog_user_account_delete)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        
+        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
+        val lblCancelRequest = dialog.findViewById<TextView>(R.id.lblCancelRequest)
+        val tvCancelRequestMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
+        
+        btnBack.text = "Close"
+        lblCancelRequest.setText(R.string.something_went_wrong)
+        tvCancelRequestMessage.setText(R.string.please_check_your_internet_connection_and_try_again)
+        
+        btnBack.setOnClickListener {
+            Constants.BASE_URL = Preferences.get(this@BaseActivity, Preferences.REMOTE_BASE_URL)
+            dialog.dismiss()
+            isShow = false
+        }
+
+        val brnCancel = dialog.findViewById<TextView>(R.id.brnCancel)
+        brnCancel.visibility = View.GONE
+        brnCancel.setOnClickListener {
+            dialog.dismiss()
+            isShow = false
+            isDialodShow()
+        }
+        dialog.show()
+    }
+
+    fun lowWalletDialog(msg: String?) {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(false)
+        dialog.setContentView(R.layout.dialog_low_wallet)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        
+        val tvMsg = dialog.findViewById<TextView>(R.id.tvMsg)
+        val btnOk = dialog.findViewById<TextView>(R.id.btnOk)
+        tvMsg.text = msg
+        btnOk.setOnClickListener { dialog.dismiss() }
+        dialog.show()
+    }
+
+    fun errorDialog(title: String?, desc: String?) {
+        isShow = true
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCancelable(false)
+        dialog.setContentView(R.layout.dialog_user_account_delete)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        
+        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
+        val lblCancelRequest = dialog.findViewById<TextView>(R.id.lblCancelRequest)
+        val tvCancelRequestMessage = dialog.findViewById<TextView>(R.id.tvCancelRequestMessage)
+        
+        btnBack.text = "Close"
+        lblCancelRequest.text = title
+        tvCancelRequestMessage.text = desc
+        
+        btnBack.setOnClickListener {
+            dialog.dismiss()
+            isShow = false
+        }
+
+        val brnCancel = dialog.findViewById<TextView>(R.id.brnCancel)
+        brnCancel.visibility = View.GONE
+        brnCancel.setOnClickListener {
+            dialog.dismiss()
+            isShow = false
+            isDialodShow()
+        }
+        dialog.show()
+    }
+
+    fun isDialodShow(): Boolean {
+        return isShow
+    }
+
+    fun fetcurrentLocation() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && 
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return
+        }
+        
+        fusedLocationClient?.lastLocation?.addOnSuccessListener(this) { location: Location? ->
+            if (location != null) {
+                if (location.longitude != 0.0) {
+                    Log.e("CurrentLocationFromBase1", location.latitude.toString() + "")
+                    Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
+                    Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
+                } else {
+                    Toast.makeText(context, "Unable to fetch your location", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager?
+                if (locationManager?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true) {
+                    val criteria = Criteria()
+                    criteria.accuracy = Criteria.ACCURACY_COARSE
+                    if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && 
+                        ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                        return@addOnSuccessListener
+                    }
+                    locationManager?.requestSingleUpdate(criteria, this, null)
+                } else if (locationManager?.isProviderEnabled(LocationManager.NETWORK_PROVIDER) == true) {
+                    val criteria = Criteria()
+                    criteria.accuracy = Criteria.ACCURACY_COARSE
+                    locationManager?.requestSingleUpdate(criteria, this, null)
+                } else {
+                    Toast.makeText(this, "Please enable GPS", Toast.LENGTH_SHORT).show()
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS), 155)
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Constants.BASE_URL = Preferences.get(context, Preferences.REMOTE_BASE_URL)
+        println("Base URL" + Constants.BASE_URL)
+    }
+
+    override fun onLocationChanged(location: Location) {
+        Log.e("--", "CurrentLocationFromBase2" + location.latitude)
+        Preferences.save(this, Preferences.KEY_LATITUDE, location.latitude.toString())
+        Preferences.save(this, Preferences.KEY_LONGITUDE, location.longitude.toString())
+    }
+
+    override fun onProviderDisabled() {}
+    override fun onProviderEnabled() {}
+    override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {}
+    override fun onGpsStatusChanged(event: Int) {}
+}

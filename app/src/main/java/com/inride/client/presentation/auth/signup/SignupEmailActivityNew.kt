@@ -17,20 +17,20 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
-import com.inride.client.LocaleHelper
-import com.inride.client.Models.verifyOTP.Datum
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
+import com.inride.client.core.util.LocaleHelper
+import com.inride.client.domain.models.verifyOTP.Datum
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.R
-import com.inride.client.Utils.EncryptionUtils
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
+import com.inride.client.core.util.EncryptionUtils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import com.sip.app.EventManager
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
@@ -187,7 +187,7 @@ class SignupEmailActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────
 
     private fun callSignUp(updatedName: String, updatedEmail: String, referralCode: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isLoading = true)
         viewModel.signUp(this, updatedName, updatedEmail, referralCode, gender, phoneNumber, countryCode)
@@ -480,7 +480,7 @@ class SignupEmailActivityNew : ComponentActivity() {
         // SIP/EventManager initialization
         val userid = Preferences.get(this, Preferences.KEY_USER_ID)
         val domain = Preferences.get(this, Preferences.KEY_SIP_SERVER)
-        MyApplication.getInstance().setmActivity(this)
+        MyApplication.getInstance().mActivity = this
 
         LocalBroadcastManager.getInstance(this).registerReceiver(
             MyApplication.getInstance().mMessageReceiver,

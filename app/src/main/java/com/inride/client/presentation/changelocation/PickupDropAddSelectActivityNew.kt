@@ -27,18 +27,18 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
-import com.inride.client.Models.LoginOtp.LastEngagementInfo
-import com.inride.client.Models.verifyOTP.ReverseApiPriority
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.BaseActivity
-import com.inride.client.common.MapStateListener
-import com.inride.client.common.Preferences
-import com.inride.client.common.TouchableMapFragment
-import com.inride.client.common.Utils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.MapStateListener
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.TouchableMapFragment
+import com.inride.client.core.common.Utils
 import com.inride.client.databinding.LayoutPlacePickerSecondBinding
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -345,7 +345,7 @@ class PickupDropAddSelectActivityNew :
         modify: ArrayList<ReverseApiPriority>,
         isFromSetOnMap: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
             return
         }
@@ -437,7 +437,7 @@ class PickupDropAddSelectActivityNew :
         modify: ArrayList<ReverseApiPriority>,
         isFromSetOnMap: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
             return
         }
@@ -530,7 +530,7 @@ class PickupDropAddSelectActivityNew :
         modify: ArrayList<ReverseApiPriority>,
         isFromSetOnMap: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             callGeoCodeAterFail(position, isFromResume, modify, isFromSetOnMap)
             return
         }

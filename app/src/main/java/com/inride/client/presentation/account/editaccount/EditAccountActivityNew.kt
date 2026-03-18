@@ -28,17 +28,17 @@ import com.canhub.cropper.CropImageContract
 import com.canhub.cropper.CropImageContractOptions
 import com.canhub.cropper.CropImageOptions
 import com.inride.client.BuildConfig
-import com.inride.client.HomeUtil
-import com.inride.client.LocaleHelper
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -253,7 +253,7 @@ class EditAccountActivityNew : ComponentActivity() {
 
     private fun callApiUpdateUserInfo() {
         Utils.hideKeyboard(this)
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         try {
             val params = HashMap<String, String>().apply {
@@ -270,7 +270,7 @@ class EditAccountActivityNew : ComponentActivity() {
         }
     }
 
-    private fun handleUpdateInfoResponse(data: com.inride.client.Models.verifyOTP.VerifyOTPResponse?) {
+    private fun handleUpdateInfoResponse(data: com.inride.client.domain.models.verifyOTP.VerifyOTPResponse?) {
         try {
             if (data == null) return
 
@@ -298,7 +298,7 @@ class EditAccountActivityNew : ComponentActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun uploadUserProfileImage(file: File) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         try {
             Utils.hideKeyboard(this)
@@ -324,7 +324,7 @@ class EditAccountActivityNew : ComponentActivity() {
         }
     }
 
-    private fun handleUploadImageResponse(data: com.inride.client.Models.LogouResponse?) {
+    private fun handleUploadImageResponse(data: com.inride.client.domain.models.LogouResponse?) {
         if (data == null) {
             showSomethingWentWrongDialog()
             return

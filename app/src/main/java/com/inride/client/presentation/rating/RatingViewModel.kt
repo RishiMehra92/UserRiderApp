@@ -3,13 +3,13 @@ package com.inride.client.presentation.rating
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.inride.client.Models.FeedCommonResponse
+import com.inride.client.domain.models.FeedCommonResponse
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.base.BaseViewModel
 import com.inride.client.data.repository.RatingRepository
-import com.inride.client.requestModel.RequestRideReasoneModel
-import com.inride.client.responseModel.reasonModel.MoreReason
-import com.inride.client.responseModel.reasonModel.ReasonListModel
+import com.inride.client.data.remote.request.RequestRideReasoneModel
+import com.inride.client.data.remote.response.reasonModel.MoreReason
+import com.inride.client.data.remote.response.reasonModel.ReasonListModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject

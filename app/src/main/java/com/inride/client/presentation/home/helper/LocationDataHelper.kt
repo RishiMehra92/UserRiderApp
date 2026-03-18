@@ -3,7 +3,7 @@ package com.inride.client.presentation.home.helper
 import android.location.Location
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.home.HomeActivityNew
 
 class LocationDataHelper(private val activity: HomeActivityNew) {

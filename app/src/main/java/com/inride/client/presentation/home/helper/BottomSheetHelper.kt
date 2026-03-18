@@ -14,10 +14,10 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
 import com.inride.client.R
-import com.inride.client.common.Preferences
-import com.inride.client.common.TopSheetBehavior
-import com.inride.client.common.TopSheetBehavior.TopSheetCallback
-import com.inride.client.common.Utils
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.TopSheetBehavior
+import com.inride.client.core.common.TopSheetBehavior.TopSheetCallback
+import com.inride.client.core.common.Utils
 import com.inride.client.presentation.home.HomeActivityNew
 
 class BottomSheetHelper(private val activity: HomeActivityNew) {

@@ -2,15 +2,15 @@ package com.inride.client.data.repository
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.inride.client.Models.RideResponse.RideStatusResponse
-import com.inride.client.Models.fetchaddress.FetchAddress
-import com.inride.client.Models.hometab.HomeTabListModel
-import com.inride.client.Models.isInRide.IsInRideModel
-import com.inride.client.Models.regionfare.RegionFareModel
-import com.inride.client.Models.settingModel.SettingResponse
-import com.inride.client.NewSchedule.ScheduleNewModel
-import com.inride.client.responseModel.driverLook.DriverLookUpModel
-import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
+import com.inride.client.domain.models.RideResponse.RideStatusResponse
+import com.inride.client.domain.models.fetchaddress.FetchAddress
+import com.inride.client.domain.models.hometab.HomeTabListModel
+import com.inride.client.domain.models.isInRide.IsInRideModel
+import com.inride.client.domain.models.regionfare.RegionFareModel
+import com.inride.client.domain.models.settingModel.SettingResponse
+import com.inride.client.presentation.schedule.ScheduleNewModel
+import com.inride.client.data.remote.response.driverLook.DriverLookUpModel
+import com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew

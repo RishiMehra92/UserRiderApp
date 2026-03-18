@@ -12,15 +12,16 @@ import androidx.annotation.RequiresPermission
 import androidx.core.app.ActivityCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.gson.Gson
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.RideResponse.RideStatusResponse
-import com.inride.client.Models.regionfare.Region
-import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.common.Preferences
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.RideResponse.RideStatusResponse
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import java.util.Timer
 import java.util.TimerTask
 

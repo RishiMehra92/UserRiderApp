@@ -13,12 +13,12 @@ import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import com.inride.client.Models.IPCountryCheckModel
-import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.SelectCountryActivity
-import com.inride.client.common.Preferences
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
+import com.inride.client.domain.models.IPCountryCheckModel
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.activity.SelectCountryActivity
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
 import java.io.ByteArrayOutputStream
 
 /**
@@ -201,7 +201,7 @@ object CountryPickerHelper {
         ivFlag: ImageView,
         tvCountryCode: TextView
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         try {
             val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)

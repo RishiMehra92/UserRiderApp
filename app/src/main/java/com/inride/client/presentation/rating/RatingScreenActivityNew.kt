@@ -54,18 +54,18 @@ import coil.compose.AsyncImage
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.google.maps.android.PolyUtil
-import com.inride.client.HomeUtil
-import com.inride.client.Models.LoginOtp.LastRide
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.LoginOtp.LastRide
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.database.LocationModel
-import com.inride.client.fcm.GCMIntentService
+import com.inride.client.core.database.LocationModel
+import com.inride.client.core.fcm.GCMIntentService
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.responseModel.reasonModel.Iteam
-import com.inride.client.responseModel.reasonModel.MoreReason
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.data.remote.response.reasonModel.Iteam
+import com.inride.client.data.remote.response.reasonModel.MoreReason
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.presentation.theme.InRideColors
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.presentation.theme.PoppinsButton
@@ -130,7 +130,7 @@ class RatingScreenActivityNew : AppCompatActivity() {
                         }
                         ApiResponseFlags.SESSIONEXPIRED401.getOrdinal(),
                         ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                         ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                             _isSubmitting.value = false
@@ -652,7 +652,7 @@ class RatingScreenActivityNew : AppCompatActivity() {
     // ── Business logic ──────────────────────────────────────────
 
     private fun submitRating(givenRating: Int) {
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             Toast.makeText(this, getString(R.string.no_internet_connection), Toast.LENGTH_SHORT).show()
             return
         }

@@ -16,15 +16,16 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import com.inride.client.presentation.arriving.ArrvingDriverActivity
-import com.inride.client.LocaleHelper
-import com.inride.client.Models.EngagementStatus
-import com.inride.client.Models.verifyOTP.MapPriority
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.util.LocaleHelper
+import com.inride.client.domain.models.EngagementStatus
+import com.inride.client.domain.models.verifyOTP.MapPriority
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
 import org.json.JSONObject
 import retrofit2.Call
 import retrofit2.Callback
@@ -174,7 +175,7 @@ class ArrvingDriverPolylineHelper(
         destination: LatLng,
         isZoomPerform: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             val coords = setupMarkersAndGetPolyCoords(driverLatLng, source, destination, isZoomPerform) ?: return
             val vm = activity
@@ -226,7 +227,7 @@ class ArrvingDriverPolylineHelper(
         destination: LatLng,
         isZoomPerform: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             setupMarkersAndGetPolyCoords(driverLatLng, source, destination, isZoomPerform) ?: return
             val vm = activity
@@ -285,7 +286,7 @@ class ArrvingDriverPolylineHelper(
         destination: LatLng,
         isZoomPerform: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             setupMarkersAndGetPolyCoords(driverLatLng, source, destination, isZoomPerform) ?: return
             val vm = activity
@@ -410,7 +411,7 @@ class ArrvingDriverPolylineHelper(
         pastLatLong: LatLng, currentLatLong: LatLng, driverLatLng: LatLng,
         source: LatLng, destination: LatLng, isZoomPerform: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             setupAnimateMarkers(source, destination)
             val vm = activity
@@ -458,7 +459,7 @@ class ArrvingDriverPolylineHelper(
         pastLatLong: LatLng, currentLatLong: LatLng, driverLatLng: LatLng,
         source: LatLng, destination: LatLng, isZoomPerform: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             setupAnimateMarkers(source, destination)
             val vm = activity
@@ -510,7 +511,7 @@ class ArrvingDriverPolylineHelper(
         pastLatLong: LatLng, currentLatLong: LatLng, driverLatLng: LatLng,
         source: LatLng, destination: LatLng, isZoomPerform: Boolean
     ) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
             setupAnimateMarkers(source, destination)
             val vm = activity

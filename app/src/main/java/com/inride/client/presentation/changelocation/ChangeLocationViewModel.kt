@@ -6,10 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.inride.client.ChangeLocation.EstimateFairModel
-import com.inride.client.ChangeLocation.LocChangeModel
-import com.inride.client.Models.fetchaddress.FetchAddress
-import com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel
+import com.inride.client.presentation.changelocation.EstimateFairModel
+import com.inride.client.presentation.changelocation.LocChangeModel
+import com.inride.client.domain.models.fetchaddress.FetchAddress
+import com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.repository.ChangeLocationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel

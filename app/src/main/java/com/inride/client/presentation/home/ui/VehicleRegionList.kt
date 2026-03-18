@@ -11,10 +11,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.rememberNestedScrollInteropConnection
 import com.google.common.reflect.TypeToken
 import com.google.gson.GsonBuilder
-import com.inride.client.Models.regionfare.Region
-import com.inride.client.Models.settingModel.CityHourlyRate
+import com.inride.client.domain.models.regionfare.Region
+import com.inride.client.domain.models.settingModel.CityHourlyRate
 import com.inride.client.R
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 
 
 data class VehicleRegionListCallbacks(

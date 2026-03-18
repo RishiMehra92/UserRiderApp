@@ -12,17 +12,17 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.client.HomeUtil
+import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Wallet.TransactionModel.Tnx
-import com.inride.client.Wallet.UpdateP.UpdatePay
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.wallet.TransactionModel.Tnx
+import com.inride.client.presentation.wallet.UpdateP.UpdatePay
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiClient
-import com.inride.client.retrofit.ApiInterface
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiClient
+import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import retrofit2.Call
 import retrofit2.Callback
@@ -76,7 +76,7 @@ class TransferHistoryActivityNew : ComponentActivity() {
     }
 
     private fun loadTransferHistory() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         val params = mutableMapOf<String, String>()
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
@@ -116,7 +116,7 @@ class TransferHistoryActivityNew : ComponentActivity() {
                         } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                         ) {
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()
@@ -201,7 +201,7 @@ class TransferHistoryActivityNew : ComponentActivity() {
     }
 
     private fun updateTransaction(paymentId: Int, tnxStatus: String) {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         // Show loading on the specific item
         val updatedItems = uiState.items.map { item ->
@@ -234,7 +234,7 @@ class TransferHistoryActivityNew : ComponentActivity() {
                         flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                     ) {
                         resetItemLoading(paymentId)
-                        com.inride.client.Utils.Utils.logoutUser(
+                        com.inride.client.core.util.Utils.logoutUser(
                             this@TransferHistoryActivityNew,
                             this@TransferHistoryActivityNew
                         )

@@ -4,9 +4,9 @@ import android.os.Handler
 import android.util.Log
 import android.view.View
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.inride.client.Utils.Utils
-import com.inride.client.common.Preferences
-import com.inride.client.common.TopSheetBehavior
+import com.inride.client.core.util.Utils
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.presentation.home.HomeActivityNew
 
 class BackButtonHelper(private val activity: HomeActivityNew) {

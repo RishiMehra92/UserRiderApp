@@ -34,13 +34,13 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MarkerOptions
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.common.Preferences
-import com.inride.client.common.Utils
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.Utils
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.receiver.MyReceiver
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -222,7 +222,7 @@ class ScheduleRideDetailsActivityNew : AppCompatActivity() {
     // ─────────────────────────────────────────────────────────────
 
     private fun deleteScheduleRide() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         uiState = uiState.copy(isCancelling = true)
 
@@ -248,7 +248,7 @@ class ScheduleRideDetailsActivityNew : AppCompatActivity() {
                             }
                             flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                                com.inride.client.Utils.Utils.logoutUser(this, this)
+                                com.inride.client.core.util.Utils.logoutUser(this, this)
                             }
                             else -> {
                                 uiState = uiState.copy(isCancelling = false)

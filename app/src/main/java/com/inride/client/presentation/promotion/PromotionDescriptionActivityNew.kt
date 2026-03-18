@@ -10,9 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import com.inride.client.Promotion.Pmodel.Cashbackey
+import com.inride.client.presentation.promotion.Pmodel.Cashbackey
 import com.inride.client.R
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.theme.InRideTheme
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale

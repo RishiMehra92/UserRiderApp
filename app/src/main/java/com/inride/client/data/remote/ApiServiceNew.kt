@@ -1,7 +1,7 @@
 package com.inride.client.data.remote
 
 import com.google.gson.JsonObject
-import com.inride.client.Models.verifyOTP.VerifyOTPResponse
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -33,7 +33,7 @@ interface ApiServiceNew {
     @POST("/v8/customer/generate_login_otp")
     suspend fun generateLoginOtp(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.LoginResponse>
+    ): Response<com.inride.client.domain.models.LoginResponse>
 
     @FormUrlEncoded
     @POST("/v8/customer/verify_otp")
@@ -58,62 +58,62 @@ interface ApiServiceNew {
     @POST("/v8/customer/send_verify_email")
     suspend fun sendVerifyEmail(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.LogouResponse>
+    ): Response<com.inride.client.domain.models.LogouResponse>
 
     @FormUrlEncoded
     @POST("/v8/customer/logout_user")
     suspend fun logoutUser(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.LogouResponse>
+    ): Response<com.inride.client.domain.models.LogouResponse>
 
     @FormUrlEncoded
     @POST("/v8/customer/delete_account")
     suspend fun deleteAccount(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.LogouResponse>
+    ): Response<com.inride.client.domain.models.LogouResponse>
 
     @FormUrlEncoded
     @POST("/reload_my_profile")
     suspend fun reloadMyProfile(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Account.ProfileModel>
+    ): Response<com.inride.client.presentation.account.ProfileModel>
 
     @FormUrlEncoded
     @POST("/fetch_active_locales")
     suspend fun getLanguageList(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.responseModel.changelangugage.ChangeLanguageModel>
+    ): Response<com.inride.client.data.remote.response.changelangugage.ChangeLanguageModel>
 
     @Multipart
     @POST("/v8/customer/upload_image")
     suspend fun uploadUserProfileImage(
         @PartMap params: HashMap<String, RequestBody>,
         @Part image: MultipartBody.Part
-    ): Response<com.inride.client.Models.LogouResponse>
+    ): Response<com.inride.client.domain.models.LogouResponse>
 
     @FormUrlEncoded
     @POST("/enter_code")
     suspend fun enterCode(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.PromocodeResponse>
+    ): Response<com.inride.client.domain.models.PromocodeResponse>
 
     @FormUrlEncoded
     @POST("/v8/customer/fetch_user_address")
     suspend fun fetchUserAddress(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.fetchaddress.FetchAddress>
+    ): Response<com.inride.client.domain.models.fetchaddress.FetchAddress>
 
     @FormUrlEncoded
     @POST("/get_current_city")
     suspend fun getCurrentCity(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.activity.placepicker.CurrentModel.GetCurrenCityModel>
+    ): Response<com.inride.client.presentation.placepicker.legacy.CurrentModel.GetCurrenCityModel>
 
     @FormUrlEncoded
     @POST("/request_ride")
     suspend fun requestARide(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.RequestRideModel>
+    ): Response<com.inride.client.domain.models.RequestRideModel>
 
     // ─────────────────────────────────────────────────────────────
     // HomeActivity endpoints
@@ -123,43 +123,43 @@ interface ApiServiceNew {
     @POST("/v8/city/city_address")
     suspend fun callHomeTabList(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.hometab.HomeTabListModel>
+    ): Response<com.inride.client.domain.models.hometab.HomeTabListModel>
 
     @FormUrlEncoded
     @POST("/v8/city/get_settings")
     suspend fun getSetting(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.settingModel.SettingResponse>
+    ): Response<com.inride.client.domain.models.settingModel.SettingResponse>
 
     @FormUrlEncoded
     @POST("/insert_pickup_schedule")
     suspend fun scheduleNewRide(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.NewSchedule.ScheduleNewModel>
+    ): Response<com.inride.client.presentation.schedule.ScheduleNewModel>
 
     @FormUrlEncoded
     @POST("/v8/customer/rides/get_region_fare")
     suspend fun getRegionFare(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.regionfare.RegionFareModel>
+    ): Response<com.inride.client.domain.models.regionfare.RegionFareModel>
 
     @FormUrlEncoded
     @POST("/v8/customer/rides/driver_lookup")
     suspend fun getDriverLookUp(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.responseModel.driverLook.DriverLookUpModel>
+    ): Response<com.inride.client.data.remote.response.driverLook.DriverLookUpModel>
 
     @FormUrlEncoded
     @POST("/v8/customer/rides/isIn_ride")
     suspend fun isInRide(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.isInRide.IsInRideModel>
+    ): Response<com.inride.client.domain.models.isInRide.IsInRideModel>
 
     @FormUrlEncoded
     @POST("/get_current_user_status")
     suspend fun getUserCurrentStatus(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.RideResponse.RideStatusResponse>
+    ): Response<com.inride.client.domain.models.RideResponse.RideStatusResponse>
 
     @FormUrlEncoded
     @POST("/v8/customer/rides/enter_code")
@@ -187,13 +187,13 @@ interface ApiServiceNew {
     @POST("/v2/customer/find_a_driver")
     suspend fun getFindADriver(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.responseModel.finddriver.FindADriverResponse>
+    ): Response<com.inride.client.data.remote.response.finddriver.FindADriverResponse>
 
     @FormUrlEncoded
     @POST("/v8/customer/fetch_user_address")
     suspend fun fetchUserAddressSchedule(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.FetchAddressModel>
+    ): Response<com.inride.client.domain.models.FetchAddressModel>
 
     // ─────────────────────────────────────────────────────────────
     // StartBidActivity endpoints
@@ -225,13 +225,13 @@ interface ApiServiceNew {
     @POST("/generate_support_ticket")
     suspend fun generateSupportTicket(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.SettleUserDebt>
+    ): Response<com.inride.client.domain.models.SettleUserDebt>
 
     @FormUrlEncoded
     @POST("v8/customer/rides/get-ride-chat")
     suspend fun getRideChat(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.supportchat.SupportHistoryModel>
+    ): Response<com.inride.client.domain.models.supportchat.SupportHistoryModel>
 
     @Multipart
     @POST
@@ -255,13 +255,13 @@ interface ApiServiceNew {
     @POST("/get_fare_estimate_with_new_drop_location")
     suspend fun fareEstimateWithNewDrop(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.ChangeLocation.EstimateFairModel>
+    ): Response<com.inride.client.presentation.changelocation.EstimateFairModel>
 
     @FormUrlEncoded
     @POST("/add_drop_location")
     suspend fun addDropLocation(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.ChangeLocation.LocChangeModel>
+    ): Response<com.inride.client.presentation.changelocation.LocChangeModel>
 
     @FormUrlEncoded
     @POST("/v8/customer/save_address")
@@ -277,29 +277,29 @@ interface ApiServiceNew {
 
     @POST("/v8/customer/rides/get_ride_history")
     suspend fun getRecentRides(
-        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-    ): Response<com.inride.client.Models.rideHistory.RideHistoryModel>
+        @Body params: com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.domain.models.rideHistory.RideHistoryModel>
 
     @POST("/v8/customer/rides/get_schedules_ride")
     suspend fun upcomingRides(
-        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-    ): Response<com.inride.client.RideHistory.UpcomingRideResponse>
+        @Body params: com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.presentation.ridehistory.UpcomingRideResponse>
 
     @FormUrlEncoded
     @POST("/remove_pickup_schedule")
     suspend fun deleteScheduleRide(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.RideHistory.UpcomingRideResponse>
+    ): Response<com.inride.client.presentation.ridehistory.UpcomingRideResponse>
 
     @POST("/v8/customer/support/getRideIssue")
     suspend fun getRideIssue(
-        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-    ): Response<com.inride.client.responseModel.rideissue.RideIssueListModel>
+        @Body params: com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.data.remote.response.rideissue.RideIssueListModel>
 
     @POST("/v8/customer/rides/get_ride_history")
     suspend fun getRideDetails(
-        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-    ): Response<com.inride.client.Models.ridedetails.RideHistoryDetails>
+        @Body params: com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.domain.models.ridedetails.RideHistoryDetails>
 
     // ─────────────────────────────────────────────────────────────
     // Wallet endpoints
@@ -309,17 +309,17 @@ interface ApiServiceNew {
     @POST("/get-card-list")
     suspend fun getCardList(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Wallet.CardList>
+    ): Response<com.inride.client.presentation.wallet.CardList>
 
     @POST("/hyperpay/card/add")
     suspend fun addCards(
-        @Body params: com.inride.client.Wallet.CardItem
-    ): Response<com.inride.client.Wallet.AddCardModel>
+        @Body params: com.inride.client.presentation.wallet.CardItem
+    ): Response<com.inride.client.presentation.wallet.AddCardModel>
 
     @POST("/hyperpay/card/update")
     suspend fun deleteCardHyperpay(
-        @Body params: com.inride.client.Wallet.CardItemDelete
-    ): Response<com.inride.client.Wallet.model.StripeCardResponse>
+        @Body params: com.inride.client.presentation.wallet.CardItemDelete
+    ): Response<com.inride.client.presentation.wallet.model.StripeCardResponse>
 
     @FormUrlEncoded
     @POST("/v8/customer/rides/update_payment_preference")
@@ -341,49 +341,49 @@ interface ApiServiceNew {
 
     @POST("/v8/customer/payment/get_transaction_history")
     suspend fun getTransactionHistory(
-        @Body params: com.inride.client.Wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-    ): Response<com.inride.client.Wallet.Transaction.Tmodel.TransactionModel>
+        @Body params: com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
+    ): Response<com.inride.client.presentation.wallet.Transaction.Tmodel.TransactionModel>
 
     @FormUrlEncoded
     @POST("/get-amountList ")
     suspend fun getAmountList(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Wallet.AmountModel.AmountListModel>
+    ): Response<com.inride.client.presentation.wallet.AmountModel.AmountListModel>
 
     @POST("/hyperpay/payUsingCard")
     suspend fun payCards(
-        @Body params: com.inride.client.Wallet.Fund.CardItemForPay
-    ): Response<com.inride.client.Wallet.AddCardModel>
+        @Body params: com.inride.client.presentation.wallet.Fund.CardItemForPay
+    ): Response<com.inride.client.presentation.wallet.AddCardModel>
 
     @FormUrlEncoded
     @POST("/v8/payment/wallet/check_user")
     suspend fun checkUser(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Wallet.CheckUserM.UserCheckResponse>
+    ): Response<com.inride.client.presentation.wallet.CheckUserM.UserCheckResponse>
 
     @FormUrlEncoded
     @POST("/v8/payment/wallet/send_money")
     suspend fun sendMoney(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Wallet.CheckUserM.UserCheckResponse>
+    ): Response<com.inride.client.presentation.wallet.CheckUserM.UserCheckResponse>
 
     @FormUrlEncoded
     @POST("/v8/payment/wallet/request_money")
     suspend fun requestMoney(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Wallet.CheckUserM.UserCheckResponse>
+    ): Response<com.inride.client.presentation.wallet.CheckUserM.UserCheckResponse>
 
     @FormUrlEncoded
     @POST("/v8/payment/wallet/tnx_list")
     suspend fun getTransactionList(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Wallet.TransactionModel.TranModel>
+    ): Response<com.inride.client.presentation.wallet.TransactionModel.TranModel>
 
     @FormUrlEncoded
     @POST("/v8/payout/list")
     suspend fun payoutListing(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Wallet.payoutlist.PayloutListResponse>
+    ): Response<com.inride.client.presentation.wallet.payoutlist.PayloutListResponse>
 
     @FormUrlEncoded
     @POST("/v8/payout/init")
@@ -397,14 +397,14 @@ interface ApiServiceNew {
 
     @POST("/get-ride-reason")
     suspend fun getRideReason(
-        @Body params: com.inride.client.requestModel.RequestRideReasoneModel
-    ): Response<com.inride.client.responseModel.reasonModel.ReasonListModel>
+        @Body params: com.inride.client.data.remote.request.RequestRideReasoneModel
+    ): Response<com.inride.client.data.remote.response.reasonModel.ReasonListModel>
 
     @FormUrlEncoded
     @POST("/rate_the_driver")
     suspend fun rateTheDriver(
         @FieldMap params: Map<String, String>
-    ): Response<com.inride.client.Models.FeedCommonResponse>
+    ): Response<com.inride.client.domain.models.FeedCommonResponse>
 
     @FormUrlEncoded
     @POST("/polyline/add_update")

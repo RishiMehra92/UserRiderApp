@@ -1,7 +1,7 @@
 package com.inride.client.data.repository
 
-import com.inride.client.Account.ProfileModel
-import com.inride.client.Models.LogouResponse
+import com.inride.client.presentation.account.ProfileModel
+import com.inride.client.domain.models.LogouResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew

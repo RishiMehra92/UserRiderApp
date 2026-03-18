@@ -12,12 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.inride.client.R
-import com.inride.client.HomeUtil
-import com.inride.client.Wallet.AmountModel.AmountListWallet
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.presentation.wallet.AmountModel.AmountListWallet
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -131,7 +131,7 @@ class AddFundsActivityNew : ComponentActivity() {
     private fun loadAmountList() {
         val params = mutableMapOf<String, String>()
         params["access_token"] = Preferences.get(this, Preferences.ACCESS_TOKEN) ?: ""
-        params["city_id"] = Preferences.get(this, com.inride.client.retrofit.Constants.cityID) ?: ""
+        params["city_id"] = Preferences.get(this, com.inride.client.core.network.retrofit.Constants.cityID) ?: ""
         HomeUtil().putDefaultParams(params)
         viewModel.getAmountList(params)
     }
@@ -166,7 +166,7 @@ class AddFundsActivityNew : ComponentActivity() {
                         } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                             flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                         ) {
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()

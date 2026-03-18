@@ -3,9 +3,9 @@ package com.inride.client.presentation.home.helper
 import android.view.View
 import com.google.common.reflect.TypeToken
 import com.google.gson.GsonBuilder
-import com.inride.client.Models.hometab.Datum
-import com.inride.client.adapters.ViewPager2Adapter
-import com.inride.client.common.Preferences
+import com.inride.client.domain.models.hometab.Datum
+import com.inride.client.presentation.adapters.ViewPager2Adapter
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.home.HomeActivityNew
 import androidx.fragment.app.FragmentStatePagerAdapter
 import com.google.android.material.tabs.TabLayout

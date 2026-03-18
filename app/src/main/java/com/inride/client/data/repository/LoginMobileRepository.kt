@@ -1,6 +1,6 @@
 package com.inride.client.data.repository
 
-import com.inride.client.Models.LoginResponse
+import com.inride.client.domain.models.LoginResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew

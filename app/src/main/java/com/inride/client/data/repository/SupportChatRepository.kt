@@ -1,8 +1,8 @@
 package com.inride.client.data.repository
 
 import com.google.gson.JsonObject
-import com.inride.client.Models.SettleUserDebt
-import com.inride.client.Models.supportchat.SupportHistoryModel
+import com.inride.client.domain.models.SettleUserDebt
+import com.inride.client.domain.models.supportchat.SupportHistoryModel
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew

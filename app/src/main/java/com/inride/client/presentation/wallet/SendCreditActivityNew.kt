@@ -13,12 +13,12 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.inride.client.HomeUtil
-import com.inride.client.common.Preferences
-import com.inride.client.common.Utils
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.common.Utils
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.ApiResponseFlags
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -209,7 +209,7 @@ class SendCreditActivityNew : ComponentActivity() {
                         flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                             uiState = uiState.copy(isLoading = false)
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                         else -> {
                             uiState = uiState.copy(isLoading = false)
@@ -244,7 +244,7 @@ class SendCreditActivityNew : ComponentActivity() {
                         }
                         flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                         else -> {
                             Toast.makeText(this, "Send failed", Toast.LENGTH_SHORT).show()
@@ -278,7 +278,7 @@ class SendCreditActivityNew : ComponentActivity() {
                         }
                         flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                            com.inride.client.Utils.Utils.logoutUser(this, this)
+                            com.inride.client.core.util.Utils.logoutUser(this, this)
                         }
                         else -> {
                             Toast.makeText(this, "Request failed", Toast.LENGTH_SHORT).show()

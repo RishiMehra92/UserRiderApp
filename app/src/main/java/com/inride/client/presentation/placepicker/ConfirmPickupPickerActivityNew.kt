@@ -21,21 +21,21 @@ import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.model.Place
 import com.google.android.libraries.places.widget.AutocompleteSupportFragment
 import com.google.android.libraries.places.widget.listener.PlaceSelectionListener
-import com.inride.client.HomeUtil
-import com.inride.client.LocaleHelper
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.LocaleHelper
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.BaseActivity
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.core.base.BaseActivity
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.activity.LookingForDriverActivity
+import com.inride.client.presentation.activity.LookingForDriverActivity
 import com.inride.client.presentation.lookingfordriver.LookingForDriverActivityNew
-import com.inride.client.activity.SessionExpiredActivity
-import com.inride.client.activity.placepicker.Constants
-import com.inride.client.common.Preferences
+import com.inride.client.presentation.activity.SessionExpiredActivity
+import com.inride.client.presentation.placepicker.legacy.Constants
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.databinding.ActivityConfirmPickupPickerBinding
-import com.inride.client.home.placepicker.MapType
+import com.inride.client.presentation.placepicker.legacy.MapType
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Arrays
@@ -355,14 +355,14 @@ class ConfirmPickupPickerActivityNew : BaseActivity(), OnMapReadyCallback {
         binding.tvPickupLocation.text = ""
         binding.tvPickupLocation.setHint(R.string.getting_address)
 
-        if (MyApplication.getInstance().isOnline) {
+        if (MyApplication.getInstance().isOnline()) {
             val locale = LocaleHelper.getLanguage(MyApplication.getInstance())
             viewModel.geoCode(lat.toString(), lng.toString(), locale)
         }
     }
 
     private fun callRideRequest() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
 
         val params = HashMap<String, String>().apply {
             put("client_id", "EEBUOvQq7RRJBxJm")
@@ -442,7 +442,7 @@ class ConfirmPickupPickerActivityNew : BaseActivity(), OnMapReadyCallback {
         }
     }
 
-    private fun handleRideResponse(data: com.inride.client.Models.RequestRideModel?) {
+    private fun handleRideResponse(data: com.inride.client.domain.models.RequestRideModel?) {
         if (data == null) return
         try {
             when (data.flag) {

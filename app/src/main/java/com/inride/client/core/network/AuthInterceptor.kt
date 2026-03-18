@@ -3,7 +3,7 @@ package com.inride.client.core.network
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.inride.client.common.Preferences
+import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import okhttp3.Interceptor
 import okhttp3.Response

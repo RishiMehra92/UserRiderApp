@@ -1,12 +1,12 @@
 package com.inride.client.data.repository
 
 import com.google.gson.JsonObject
-import com.inride.client.Models.FeedCommonResponse
+import com.inride.client.domain.models.FeedCommonResponse
 import com.inride.client.core.base.BaseRepository
 import com.inride.client.core.base.BaseResult
 import com.inride.client.data.remote.ApiServiceNew
-import com.inride.client.requestModel.RequestRideReasoneModel
-import com.inride.client.responseModel.reasonModel.ReasonListModel
+import com.inride.client.data.remote.request.RequestRideReasoneModel
+import com.inride.client.data.remote.response.reasonModel.ReasonListModel
 import javax.inject.Inject
 
 /**

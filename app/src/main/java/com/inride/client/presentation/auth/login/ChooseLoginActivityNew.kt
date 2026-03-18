@@ -24,14 +24,14 @@ import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.reflect.TypeToken
 import com.inride.client.R
-import com.inride.client.Utils.MyApplication
-import com.inride.client.activity.TermaConditionActivity
-import com.inride.client.common.Preferences
+import com.inride.client.core.util.MyApplication
+import com.inride.client.presentation.activity.TermaConditionActivity
+import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.retrofit.ApiResponseFlags
-import com.inride.client.retrofit.Constants
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -63,7 +63,7 @@ class ChooseLoginActivityNew : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        MyApplication.getInstance().setmActivity(this)
+        MyApplication.getInstance().mActivity =(this)
         setupGoogleSignIn()
         setupCountryFlag()
 
@@ -182,15 +182,15 @@ class ChooseLoginActivityNew : ComponentActivity() {
     }
 
     private fun checkCountryViaIp() {
-        if (!MyApplication.getInstance().isOnline) return
+        if (!MyApplication.getInstance().isOnline()) return
         try {
-            val apiInterface = com.inride.client.retrofit.ApiClient.getClient()
-                .create(com.inride.client.retrofit.ApiInterface::class.java)
+            val apiInterface = com.inride.client.core.network.retrofit.ApiClient.getClient()
+                .create(com.inride.client.core.network.retrofit.ApiInterface::class.java)
             val resultCall = apiInterface.getCountry("http://ip-api.com/json")
-            resultCall.enqueue(object : retrofit2.Callback<com.inride.client.Models.IPCountryCheckModel> {
+            resultCall.enqueue(object : retrofit2.Callback<com.inride.client.domain.models.IPCountryCheckModel> {
                 override fun onResponse(
-                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
-                    response: retrofit2.Response<com.inride.client.Models.IPCountryCheckModel>
+                    call: retrofit2.Call<com.inride.client.domain.models.IPCountryCheckModel>,
+                    response: retrofit2.Response<com.inride.client.domain.models.IPCountryCheckModel>
                 ) {
                     if (response.body()?.status == "success") {
                         val countries = com.mukesh.countrypicker.Country.getAllCountries()
@@ -207,7 +207,7 @@ class ChooseLoginActivityNew : ComponentActivity() {
                 }
 
                 override fun onFailure(
-                    call: retrofit2.Call<com.inride.client.Models.IPCountryCheckModel>,
+                    call: retrofit2.Call<com.inride.client.domain.models.IPCountryCheckModel>,
                     t: Throwable
                 ) {
                     Log.d(TAG, "IP country detection failed: ${t.message}")
@@ -306,7 +306,7 @@ class ChooseLoginActivityNew : ComponentActivity() {
         // ── Load cached banners instantly ──────────────────────────
         loadCachedBanners()
 
-        if (!MyApplication.getInstance().isOnline) {
+        if (!MyApplication.getInstance().isOnline()) {
             if (bannerState is BannerState.Loading) {
                 bannerState = BannerState.Fallback
             }
@@ -431,7 +431,7 @@ class ChooseLoginActivityNew : ComponentActivity() {
 
                 flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                         flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
-                    com.inride.client.Utils.Utils.logoutUser(this, this)
+                    com.inride.client.core.util.Utils.logoutUser(this, this)
                 }
 
                 flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {

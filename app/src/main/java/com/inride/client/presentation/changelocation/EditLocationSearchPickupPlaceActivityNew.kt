@@ -14,19 +14,20 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
-import com.inride.client.HomeUtil
-import com.inride.client.Models.LoginOtp.LastEngagementInfo
-import com.inride.client.NewSchedule.ScheduleConfirmRequestActivity
-import com.inride.client.NewSchedule.SchedulePlacePicker
+import com.inride.client.core.util.HomeUtil
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
+import com.inride.client.presentation.schedule.ScheduleConfirmRequestActivity
+import com.inride.client.presentation.schedule.SchedulePlacePicker
 import com.inride.client.R
-import com.inride.client.Utils.Utils
-import com.inride.client.activity.ArrvingDriverActivity
-import com.inride.client.common.Preferences
-import com.inride.client.home.placepicker.MapType
+import com.inride.client.core.util.Utils
+import com.inride.client.presentation.arriving.ArrvingDriverActivity
+import com.inride.client.core.base.BaseActivity
+import com.inride.client.core.common.Preferences
+import com.inride.client.presentation.placepicker.legacy.MapType
 import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.responseModel.RecentSearchModel
-import com.inride.client.responseModel.autocompleteResponse.Prediction
-import com.inride.client.retrofit.Constants
+import com.inride.client.data.remote.response.RecentSearchModel
+import com.inride.client.data.remote.response.autocompleteResponse.Prediction
+import com.inride.client.core.network.retrofit.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -528,7 +529,7 @@ class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
     }
 
     fun logoutUser() {
-        com.inride.client.Utils.Utils.logoutUser(this, this)
+        com.inride.client.core.util.Utils.logoutUser(this, this)
     }
 
     // ─────────────────── Legacy Adapter Callbacks ───────────────────
@@ -544,7 +545,7 @@ class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
         }
     }
 
-    fun estimateFire(placeDetailsResponse: com.inride.client.responseModel.placeDetail.PlaceDetailsResponse, description: String) {
+    fun estimateFire(placeDetailsResponse: com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse, description: String) {
         // Legacy adapter callback - trigger fare estimate with place details
         try {
             if (placeDetailsResponse.status == "OK" && placeDetailsResponse.result != null) {
