@@ -382,6 +382,7 @@ class SplashScreenActivityNew : ComponentActivity() {
           //  Log.e("ENCRYPTION_URLS", encryptArray.toString())
             Preferences.save(this, Preferences.ENCRYPTION_URLS, encryptArray.toString())
 
+
             SocketConstant.SERVER_URL = jsonConfig.getString("socket_url")
             SocketConstant.SERVER_URL_REQUEST = jsonConfig.getString("socket_5013")
             Preferences.save(this, Preferences.PAYOUT_BASE_URL, jsonConfig.getString("payout_url"))
