@@ -113,6 +113,7 @@ class GoogleMapChangeLocationAutocompleteAdapter(
                         val placeDetailsResponse = GsonBuilder().create()
                             .fromJson(mObj.toString(), PlaceDetailsResponse::class.java)
 
+
                         if (placeDetailsResponse.status == "OK") {
                             placeDetailsResponse.result?.let { result ->
                                 val location = result.geometry.location
