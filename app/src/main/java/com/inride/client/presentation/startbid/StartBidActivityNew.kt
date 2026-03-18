@@ -924,8 +924,8 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     companion object {
-        /** Initial camera zoom (close-up on pickup). */
-        private const val ZOOM_START = 16f
+        /** Initial camera zoom (very close-up on pickup). */
+        private const val ZOOM_START = 21f
         /** Target camera zoom (zoomed-out). */
         private const val ZOOM_END = 12f
         /** Duration (ms) for one zoom-out cycle. */
@@ -1000,13 +1000,13 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
     }
 
     private fun startOneZoomCycle(location: LatLng) {
-        // ── Step-1: Ripple for zoom 16 → ~14.5 (first 7 seconds) ──
-        createRipple(400.0)
+        // ── Step-1: Ripple for zoom 21 → ~18 (first 7 seconds) ──
+        createRipple(100.0)
 
-        // ── Step-2: Ripple for zoom ~14.5 → ~13 (seconds 7-14) ──
-        zoomOutHandler.postDelayed({ createRipple(1_500.0) }, 7_000L)
+        // ── Step-2: Ripple for zoom ~18 → ~15 (seconds 7-14) ──
+        zoomOutHandler.postDelayed({ createRipple(800.0) }, 7_000L)
 
-        // ── Step-3: Ripple for zoom ~13 → 12 (seconds 14-20) ──
+        // ── Step-3: Ripple for zoom ~15 → 12 (seconds 14-20) ──
         zoomOutHandler.postDelayed({ createRipple(5_000.0) }, 14_000L)
 
         // Smooth camera animation: zoom 16 → 12 over 20 seconds
