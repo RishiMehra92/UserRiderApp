@@ -39,6 +39,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
+import com.inride.client.core.base.BaseActivity;
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo;
 import com.inride.client.R;
 import com.inride.client.core.util.MyApplication;

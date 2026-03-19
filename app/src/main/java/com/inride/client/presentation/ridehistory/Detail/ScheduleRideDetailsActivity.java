@@ -51,7 +51,7 @@ import com.inride.client.core.util.ASSL;
 import com.inride.client.core.util.MyApplication;
 import com.inride.client.core.base.BaseActivity;
 import com.inride.client.core.common.Preferences;
-import com.inride.client.core.common.Utils;
+import com.inride.client.core.util.Utils;
 import com.inride.client.core.receiver.MyReceiver;
 import com.inride.client.core.network.retrofit.ApiClient;
 import com.inride.client.core.network.retrofit.ApiInterface;

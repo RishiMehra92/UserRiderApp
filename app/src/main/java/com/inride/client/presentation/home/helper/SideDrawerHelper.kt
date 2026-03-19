@@ -13,7 +13,7 @@ import com.inride.client.domain.models.settingModel.SideMenu
 import com.inride.client.R
 import com.inride.client.presentation.adapters.MenuListAdapter
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.common.Utils
+import com.inride.client.core.util.Utils
 import com.inride.client.presentation.account.AccountActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.notification.NotificationCenterActivityNew

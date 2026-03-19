@@ -32,12 +32,12 @@ import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.activity.SupportChatActivity
-import com.inride.client.presentation.activity.WebViewInvoiceActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.support.SupportRideIssuesActivityNew
+import com.inride.client.presentation.supportchat.SupportChatActivityNew
 import com.inride.client.presentation.theme.InRideTheme
+import com.inride.client.presentation.webview.WebViewInvoiceActivityNew
 import dagger.hilt.android.AndroidEntryPoint
 
 
@@ -351,7 +351,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
 
     private fun handleNeedHelp() {
         if (ticketStatus != -1 && ticketStatus != 1) {
-            val intent = Intent(this, SupportChatActivity::class.java).apply {
+            val intent = Intent(this, SupportChatActivityNew::class.java).apply {
                 putExtra("engagementID", engagementID)
                 putExtra("ticket_status", ticketStatus)
             }
@@ -377,7 +377,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
 
     private fun handleInvoice() {
         invoiceURL?.let { url ->
-            val intent = Intent(this, WebViewInvoiceActivity::class.java).apply {
+            val intent = Intent(this, WebViewInvoiceActivityNew::class.java).apply {
                 putExtra("invoiceURL", url)
             }
             startActivity(intent)

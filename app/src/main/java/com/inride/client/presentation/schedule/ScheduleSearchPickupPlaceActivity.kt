@@ -48,13 +48,13 @@ import com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter
 import com.inride.client.presentation.adapters.SavedPlaceAdapter
 import com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.common.Utils
- import com.inride.client.data.remote.response.RecentSearchModel
+import com.inride.client.data.remote.response.RecentSearchModel
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.Utils
 import com.inride.client.presentation.placepicker.legacy.MapType
 import retrofit2.Call
 import retrofit2.Callback

@@ -7,9 +7,9 @@ import com.google.gson.Gson
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.domain.models.EngagementStatus
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
-import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
+import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
+
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.rating.RatingScreenActivityNew
@@ -29,7 +29,7 @@ class RideStatusHelper(private val activity: HomeActivityNew) {
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {
                     activity.cancelFindDriverETATime()
                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                    val i = Intent(activity.mContext, ArrvingDriverActivity::class.java)
+                    val i = Intent(activity.mContext, ArrvingDriverActivityNew::class.java)
                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     activity.startActivity(i)
@@ -52,7 +52,7 @@ class RideStatusHelper(private val activity: HomeActivityNew) {
                 val mLastRideData = gson.toJson(lastRide)
                 Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                ArrvingDriverActivity.cancelETATime()
+                ArrvingDriverActivityNew.cancelETATime()
                 val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -74,7 +74,7 @@ class RideStatusHelper(private val activity: HomeActivityNew) {
             val lastRide = mDataResponse.lastRide
             val mLastRideData = gson.toJson(lastRide)
             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-            ArrvingDriverActivity.cancelETATime()
+            ArrvingDriverActivityNew.cancelETATime()
             val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

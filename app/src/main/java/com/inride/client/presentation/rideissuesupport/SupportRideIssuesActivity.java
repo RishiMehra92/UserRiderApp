@@ -26,9 +26,8 @@ import com.google.gson.reflect.TypeToken;
 import com.inride.client.core.util.HomeUtil;
 import com.inride.client.domain.models.ridedetails.Data;
  import com.inride.client.domain.models.ridedetails.RideHistoryDetails;
-  import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
-import com.inride.client.presentation.activity.SupportChatActivity;
-import com.inride.client.presentation.rideissuesupport.RideSuccessIssueSupportActivityNew;
+import com.inride.client.presentation.supportchat.SupportChatActivityNew;
+import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.data.remote.response.rideissue.RideIssueListModel;
 import com.inride.client.core.network.retrofit.ApiResponseFlags;
 import com.inride.client.core.network.retrofit.Constants;
@@ -206,7 +205,7 @@ public class SupportRideIssuesActivity extends BaseActivity  {
                                                 startActivity(in);
                                                 overridePendingTransition(R.anim.right_in, R.anim.right_out);
                                             }else{
-                                                Intent in = new Intent(SupportRideIssuesActivity.this, SupportChatActivity.class);
+                                                Intent in = new Intent(SupportRideIssuesActivity.this, SupportChatActivityNew.class);
                                                 in.putExtra("Issue",item.getText());
                                                 in.putExtra("support_id",item.getSupportId());
                                                 in.putExtra("engagementID",engagementID+"");

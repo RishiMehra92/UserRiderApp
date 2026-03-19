@@ -1,7 +1,7 @@
 package com.inride.client.presentation.arriving
 
 /**
- * UI State for the ArrvingDriverActivity
+ * UI State for the ArrvingDriverActivityNew
  *
  * This data class represents the complete state of the driver arriving/in-ride screen.
  * It manages:

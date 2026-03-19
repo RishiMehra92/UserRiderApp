@@ -10,9 +10,10 @@ import android.widget.TextView;
 import androidx.appcompat.app.ActionBar;
 
 import com.inride.client.R;
+import com.inride.client.core.base.BaseActivity;
 import com.squareup.picasso.Picasso;
 
-public class NotificationImageActivity extends BaseActivity   {
+public class NotificationImageActivity extends BaseActivity {
 
     Context mContext = this;
      ImageView imgImage;

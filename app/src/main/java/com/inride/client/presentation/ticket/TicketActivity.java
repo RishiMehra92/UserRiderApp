@@ -24,9 +24,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import com.facebook.shimmer.ShimmerFrameLayout;
-import com.inride.TicketListActivity;
+import com.inride.client.R;
+import com.inride.client.core.util.HomeUtil;
 import com.inride.client.domain.models.rideHistory.Datum;
 import com.inride.client.domain.models.rideHistory.RideHistoryModel;
+import com.inride.client.presentation.activity.SendEmailActivity;
 import com.inride.client.presentation.ridehistory.RideDetail.RideDetailActivity;
  import com.inride.client.presentation.ridehistory.RideTransactionsAdapter;
 import com.inride.client.core.util.MyApplication;
@@ -35,7 +37,7 @@ import com.inride.client.core.base.BaseActivity;
 import com.inride.client.presentation.activity.SessionExpiredActivity;
 import com.inride.client.presentation.adapters.TicketListAdapter;
 import com.inride.client.core.common.Preferences;
-import com.inride.client.core.common.Utils;
+import com.inride.client.core.util.Utils;
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
 import com.inride.client.core.receiver.MyReceiver;
 import com.inride.client.core.network.retrofit.ApiClient;
@@ -151,7 +153,7 @@ public class TicketActivity extends BaseActivity {
         relative.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mContext.startActivity(new Intent(mContext, TicketListActivity.class));
+                mContext.startActivity(new Intent(mContext, TicketListActivityNew.class));
             }
         });
 

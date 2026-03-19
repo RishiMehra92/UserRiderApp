@@ -28,9 +28,7 @@ import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.UniqueIMEIID
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
-import com.inride.client.core.base.BaseActivity
-import com.inride.client.presentation.home.HomeActivityNew
+ import com.inride.client.presentation.home.HomeActivityNew
  import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.signup.SignupNameActivityNew
@@ -38,6 +36,8 @@ import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
+
 import com.sip.app.EventManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -616,14 +616,14 @@ class OTPConfirmScreenNew : ComponentActivity() {
         when (navInfo) {
             is NavigationInfo.ActiveRide -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, navInfo.engagementJson)
-                startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                startActivity(Intent(this, ArrvingDriverActivityNew::class.java))
                 finishAffinity()
             }
 
             is NavigationInfo.Rating -> {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, navInfo.lastRideJson)
-                ArrvingDriverActivity.cancelETATime()
+                ArrvingDriverActivityNew.cancelETATime()
                 startActivity(Intent(this, RatingScreenActivityNew::class.java))
                 finishAffinity()
             }

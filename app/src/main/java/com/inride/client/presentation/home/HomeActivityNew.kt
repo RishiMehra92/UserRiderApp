@@ -95,7 +95,6 @@ import com.inride.client.presentation.adapters.ViewPager2Adapter
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.core.common.TouchableMapFragment
-import com.inride.client.core.common.Utils
 import com.inride.client.core.common.WhereToKeyboardMode
 import com.inride.client.databinding.ActivityHomeBinding
 import com.inride.client.core.location.IBaseLocationListener
@@ -129,7 +128,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import com.inride.client.presentation.startbid.StartBidActivityNew
 import com.inride.client.presentation.offeryourfare.OfferYourFareActivityNew
 import com.inride.client.presentation.activity.SessionExpiredActivity
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.inride.client.presentation.home.helper.ApiHelper
 import com.inride.client.presentation.home.helper.MapHelper
@@ -190,6 +188,7 @@ import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import com.inride.client.core.base.BaseResult
+import com.inride.client.core.util.Utils
 import com.inride.client.data.cache.ApiCacheManager
 
 @AndroidEntryPoint
@@ -217,7 +216,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     val locationDataHelper = LocationDataHelper(this)
     val userDataHelper = UserDataHelper(this)
     var binding: ActivityHomeBinding? = null
-    var locationManager: LocationManager? = null
+    // locationManager inherited from BaseActivity
     private var permissionsToRequest: ArrayList<String>? = null
     private val permissions: ArrayList<String> = ArrayList<String>()
     var mContext: Context = this
@@ -292,7 +291,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var viewPagerAdapter: ViewPager2Adapter? = null
     var viewPagerAdapterInside: ViewPager2Adapter? = null
     var homeTabListModel: MutableList<Datum?>? = ArrayList<Datum?>()
-    var fusedLocationClient: FusedLocationProviderClient? = null
+    // fusedLocationClient inherited from BaseActivity
 
     var mapFragment: SupportMapFragment? = null
     var mReciever: BroadcastReceiver? = null
@@ -2768,7 +2767,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     }
                     is BaseResult.Error -> {
                         Log.e("HomeVM", "fetchAddress error: ${result.message}")
-                        if (!isDialodShow) somethingWentWrongDialog()
+                        if (!isDialodShow()) somethingWentWrongDialog()
                     }
                 }
             }
@@ -2798,7 +2797,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     }
                     is BaseResult.Error -> {
                         Log.e("HomeVM", "homeTabList error: ${result.message}")
-                        if (!isDialodShow) somethingWentWrongDialog()
+                        if (!isDialodShow()) somethingWentWrongDialog()
                     }
                 }
             }

@@ -11,11 +11,10 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.domain.models.Datum1
 import com.inride.client.R
-import com.inride.client.presentation.activity.SupportChatActivity
+import com.inride.client.presentation.supportchat.SupportChatActivityNew
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -58,13 +57,14 @@ class TicketListAdapter(
             holder.tvStatus.setText(R.string.status_pending)
         }
 
-        holder.tvUnreadCount.visibility = if (userDataItem.un_read_message == 0) View.GONE else View.VISIBLE
-        if (userDataItem.un_read_message > 0) {
-            holder.tvUnreadCount.text = "${userDataItem.un_read_message}"
+        val unreadCount = userDataItem.un_read_message ?: 0
+        holder.tvUnreadCount.visibility = if (unreadCount == 0) View.GONE else View.VISIBLE
+        if (unreadCount > 0) {
+            holder.tvUnreadCount.text = "$unreadCount"
         }
 
         holder.llRelativeMain.setOnClickListener {
-            Intent(context, SupportChatActivity::class.java).apply {
+            Intent(context, SupportChatActivityNew::class.java).apply {
                 putExtra("Issue", userDataItem.subject)
                 putExtra("support_id", userDataItem.supportId)
                 putExtra("engagementID", "${userDataItem.engagementId}")

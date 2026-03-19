@@ -13,6 +13,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.inride.client.R;
 import com.inride.client.core.base.BaseActivity;
 import com.inride.client.core.receiver.MyReceiver;
 

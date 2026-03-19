@@ -424,7 +424,7 @@ class PlacePickerActivity : BaseActivity(), OnMapReadyCallback{
 
       override fun onMapSettled() {
         // Map settled
-        val dis = com.inride.client.core.common.Utils.distanceFrom_in_Km(
+        val dis =  Utils.distanceFrom_in_Km(
           currentLatitude,
           currentLongitude,
           map.cameraPosition.target.latitude,

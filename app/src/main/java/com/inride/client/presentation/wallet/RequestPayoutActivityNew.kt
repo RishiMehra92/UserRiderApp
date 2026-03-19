@@ -16,9 +16,9 @@ import androidx.compose.runtime.setValue
 import com.inride.client.R
 import com.inride.client.presentation.wallet.RequestPayout.BottomSheetSTCPayDialog
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.common.Utils
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
+import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 

@@ -170,7 +170,7 @@
 //import com.inride.client.core.common.Preferences;
 //import com.inride.client.core.common.TopSheetBehavior;
 //import com.inride.client.core.common.TouchableMapFragment;
-//import com.inride.client.core.common.Utils;
+//import com.inride.client.core.util.Utils;
 //import com.inride.client.core.common.WhereToKeyboardMode;
 //import com.inride.client.core.common.ZoomIcon;
 //import com.inride.client.databinding.ActivityHomeBinding;
@@ -4804,7 +4804,7 @@
 //            } else {
 //                Log.v("SHUBHAMmessage1110", "Inn" + MyApplication.appActivity);
 //
-//                if (MyApplication.appActivity.equals("com.inride.client.presentation.arriving.ArrvingDriverActivity")) {
+//                if (MyApplication.appActivity.equals("com.inride.client.presentation.arriving.ArrvingDriverActivityNew")) {
 //
 //                } else {
 //                    Log.v("SHUBHAMmessage2222", "Inn");
@@ -7863,7 +7863,7 @@
 //                                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
 //                                    cancelFindDriverETATime();
 //                                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData);
-//                                    Intent i = new Intent(mContext, ArrvingDriverActivity.class);
+//                                    Intent i = new Intent(mContext, ArrvingDriverActivityNew.class);
 //                                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                                    startActivity(i);
@@ -7887,7 +7887,7 @@
 //                                String mLastRideData = gson.toJson(lastRide);
 //                                Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
 //
-//                                ArrvingDriverActivity.cancelETATime();
+//                                ArrvingDriverActivityNew.cancelETATime();
 //                                Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //                                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -7921,7 +7921,7 @@
 //                            LastRide lastRide = response.body().getLastRide();
 //                            String mLastRideData = gson.toJson(lastRide);
 //                            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
-//                            ArrvingDriverActivity.cancelETATime();
+//                            ArrvingDriverActivityNew.cancelETATime();
 //                            Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //                            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8589,7 +8589,7 @@
 //                        EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.getStatus()) {
 //                    cancelFindDriverETATime();
 //                    Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData);
-//                    Intent i = new Intent(mContext, ArrvingDriverActivity.class);
+//                    Intent i = new Intent(mContext, ArrvingDriverActivityNew.class);
 //                    i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 //                    startActivity(i);
@@ -8613,7 +8613,7 @@
 //                String mLastRideData = gson.toJson(lastRide);
 //                Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
 //
-//                ArrvingDriverActivity.cancelETATime();
+//                ArrvingDriverActivityNew.cancelETATime();
 //                Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -8637,7 +8637,7 @@
 //            LastRide lastRide = mDataResponse.getLastRide();
 //            String mLastRideData = gson.toJson(lastRide);
 //            Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
-//            ArrvingDriverActivity.cancelETATime();
+//            ArrvingDriverActivityNew.cancelETATime();
 //            Intent intent = new Intent(mContext, RatingScreenActivity.class);
 //            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
 //            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

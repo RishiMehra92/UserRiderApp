@@ -1,17 +1,19 @@
-package com.inride.client.presentation.activity;
+package com.inride.client.presentation.arriving;
 
+ 
+
+import static com.inride.client.core.fcm.NotificationConstant.KEY_FLAG;
+import static com.inride.client.core.fcm.NotificationConstant.KEY_MESSAGE;
+import static com.inride.client.core.fcm.NotificationConstant.KEY_TITLE;
 import static com.inride.client.core.util.Utils.decodePoly;
 import static com.inride.client.core.util.Utils.extractLatLngFromSelfServer;
 import static com.inride.client.core.util.Utils.makeURL;
 import static com.inride.client.core.util.Utils.makeURLForSelf;
-import static com.inride.client.core.fcm.NotificationConstant.KEY_FLAG;
-import static com.inride.client.core.fcm.NotificationConstant.KEY_MESSAGE;
-import static com.inride.client.core.fcm.NotificationConstant.KEY_TITLE;
-
 import static java.lang.Math.abs;
 import static java.lang.Math.atan;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.Dialog;
 import android.app.Notification;
@@ -114,40 +116,47 @@ import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
 
 import com.google.maps.android.PolyUtil;
-import com.inride.client.core.util.HomeUtil;
-import com.inride.client.core.util.LocaleHelper;
-import com.inride.client.domain.models.EngagementStatus;
-import com.inride.client.domain.models.EventCurrentLocation;
-import com.inride.client.domain.models.LoginOtp.LastEngagementInfo;
-import com.inride.client.domain.models.RequestETAModel;
-import com.inride.client.domain.models.verifyOTP.Datum;
-import com.inride.client.domain.models.verifyOTP.MapPriority;
-import com.inride.client.domain.models.verifyOTP.UserCurrentStatus;
-import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse;
 import com.inride.client.R;
-import com.inride.client.presentation.auth.splash.SplashScreenActivityNew;
-import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
-import com.inride.client.presentation.home.helper.CancelRideHelper;
-import com.inride.client.core.util.ASSL;
-import com.inride.client.core.util.DateOperations;
-import com.inride.client.core.util.EncryptionUtils;
-import com.inride.client.core.util.MyApplication;
-import com.inride.client.core.util.Utils;
+import com.inride.client.core.base.BaseActivity;
 import com.inride.client.core.common.Preferences;
 import com.inride.client.core.common.PushFlags;
 import com.inride.client.core.database.LocationModel;
 import com.inride.client.core.fcm.GCMIntentService;
 import com.inride.client.core.fcm.NotificationConstant;
-import com.inride.client.home.movecar.AnimationCarUtils;
 import com.inride.client.core.location.IBaseLocationListener;
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
-import com.inride.client.presentation.home.HomeActivityNew;
-import com.inride.client.presentation.rating.RatingScreenActivityNew;
 import com.inride.client.core.network.retrofit.ApiClient;
 import com.inride.client.core.network.retrofit.ApiInterface;
 import com.inride.client.core.network.retrofit.ApiResponseFlags;
 import com.inride.client.core.network.retrofit.Constants;
 import com.inride.client.core.network.socket.CustomerArrivedSocket;
+import com.inride.client.core.util.ASSL;
+import com.inride.client.core.util.DateOperations;
+import com.inride.client.core.util.EncryptionUtils;
+import com.inride.client.core.util.HomeUtil;
+import com.inride.client.core.util.LocaleHelper;
+import com.inride.client.core.util.MyApplication;
+import com.inride.client.core.util.Utils;
+import com.inride.client.domain.models.EngagementStatus;
+import com.inride.client.domain.models.EventCurrentLocation;
+import com.inride.client.domain.models.LoginOtp.LastEngagementInfo;
+import com.inride.client.domain.models.RequestETAModel;
+import com.inride.client.domain.models.verifyOTP.Datum;
+import com.inride.client.domain.models.verifyOTP.LastRide;
+import com.inride.client.domain.models.verifyOTP.MapPriority;
+import com.inride.client.domain.models.verifyOTP.UserCurrentStatus;
+import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse;
+import com.inride.client.presentation.activity.CallActivity;
+import com.inride.client.presentation.activity.ChatActivity;
+import com.inride.client.presentation.activity.SessionExpiredActivity;
+import com.inride.client.presentation.auth.splash.SplashScreenActivityNew;
+import com.inride.client.presentation.changelocation.ChangeDropLocationActivityNew;
+import com.inride.client.presentation.home.helper.CancelRideHelper;
+
+import com.inride.client.home.movecar.AnimationCarUtils;
+ import com.inride.client.presentation.auth.login.ChooseLoginActivityNew;
+import com.inride.client.presentation.home.HomeActivityNew;
+import com.inride.client.presentation.rating.RatingScreenActivityNew;
+
 import com.squareup.picasso.Picasso;
 
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent;
@@ -158,7 +167,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCallback, IBaseLocationListener {
+public class ArrvingDriverActivityNew extends BaseActivity implements OnMapReadyCallback, IBaseLocationListener {
 
     Context mContext = this;
     private GoogleMap mMap;
@@ -444,13 +453,13 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         buttonCallDriver.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                com.inride.client.core.common.Utils.openCallIntent(ArrvingDriverActivity.this,driverNumber);
+                 Utils.openCallIntent(ArrvingDriverActivityNew.this,driverNumber);
             }
         });
         btnPhoneEmergency.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                com.inride.client.core.common.Utils.openCallIntent(ArrvingDriverActivity.this,driverNumber);
+                 Utils.openCallIntent(ArrvingDriverActivityNew.this,driverNumber);
             }
         });
 
@@ -553,7 +562,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         rr_emergencyAssist.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                com.inride.client.core.common.Utils.openCallIntent(ArrvingDriverActivity.this,"911");
+                 Utils.openCallIntent(ArrvingDriverActivityNew.this,"911");
                /* double lat = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LATITUDE));
                 double longt = Double.parseDouble(Preferences.get(mContext, Preferences.KEY_LONGITUDE));
                 Geocoder geocoder;
@@ -652,7 +661,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             Log.e("NIKHIL224", ": " + jObj.getString("receiverId"));
                             Log.e("NIKHIL225", ": " + jObj.getString("senderId"));
 
-                            Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
+                            Intent in = new Intent(ArrvingDriverActivityNew.this, ChatActivity.class);
                             in.putExtra("engagementId", jObj.getString("rideId") + "");
                             in.putExtra("customerID", jObj.getString("receiverId") + "");
                             in.putExtra("DriverID", jObj.getString("senderId") + "");
@@ -679,7 +688,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         ll_Chat.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Intent in = new Intent(ArrvingDriverActivity.this, ChatActivity.class);
+                Intent in = new Intent(ArrvingDriverActivityNew.this, ChatActivity.class);
                 in.putExtra("engagementId",engagementID+"");
                 in.putExtra("customerID",lastEngagementInfo.getUserId()+"");
                 in.putExtra("DriverID",lastEngagementInfo.getDriverId()+"");
@@ -733,8 +742,8 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         buttonInrideAudio.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if (ContextCompat.checkSelfPermission(ArrvingDriverActivity.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                    ActivityCompat.requestPermissions(ArrvingDriverActivity.this, new String[]{Manifest.permission.RECORD_AUDIO}, 2);
+                if (ContextCompat.checkSelfPermission(ArrvingDriverActivityNew.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(ArrvingDriverActivityNew.this, new String[]{Manifest.permission.RECORD_AUDIO}, 2);
                 }else{
                     Intent i = new Intent(mContext,CallActivity.class);
                     driverName = lastEngagementInfo.getUserName();
@@ -1215,7 +1224,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             new Handler().postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    mapFragment.getMapAsync(ArrvingDriverActivity.this);
+                    mapFragment.getMapAsync(ArrvingDriverActivityNew.this);
                 }
             },900);
 
@@ -1601,7 +1610,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                         public void onClick(DialogInterface dialog, int which) {
                             try {
                                 dialog.dismiss();
-                                Intent intent = new Intent(mContext, SplashScreenActivityNew.class);
+                                Intent intent = new Intent(mContext, SplashScreenActivity.class);
                                 intent.putExtra("no_anim", "yes");
                                 mContext.startActivity(intent);
                                 finish();
@@ -1687,7 +1696,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             return;
         }
-        fusedLocationClient.getLastLocation().addOnSuccessListener(ArrvingDriverActivity.this, location -> {
+        fusedLocationClient.getLastLocation().addOnSuccessListener(ArrvingDriverActivityNew.this, location -> {
             if (location != null) {
                 Preferences.save(this, Preferences.KEY_LATITUDE, String.valueOf(location.getLatitude()));
                 Preferences.save(this, Preferences.KEY_LONGITUDE, String.valueOf(location.getLongitude()));
@@ -1791,7 +1800,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                                    Utils.logoutUser(mContext,ArrvingDriverActivity.this);
+                                    Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                                 }
                             }
                         }catch (Exception e){
@@ -1863,7 +1872,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                 }
                                 else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-                                    Utils.logoutUser(mContext,ArrvingDriverActivity.this);
+                                    Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                                 }
                                 else{
                                     pdLoading.setVisibility(View.GONE);
@@ -2018,7 +2027,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             else  if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                                com.inride.client.core.util.Utils.logoutUser(mContext, ArrvingDriverActivity.this);
+                               Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                             }
                             else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
                                 if (!isDialodShow()){
@@ -2077,7 +2086,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             if(jObj.getInt("flag")== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     jObj.getInt("flag")==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                                com.inride.client.core.util.Utils.logoutUser(mContext, ArrvingDriverActivity.this);
+                              Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
@@ -2304,7 +2313,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                 else if(flag== ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                         flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                    com.inride.client.core.util.Utils.logoutUser(mContext, ArrvingDriverActivity.this);
+                     Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                 }
                 else if(flag== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
                     if (!isDialodShow()){
@@ -2463,7 +2472,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                                Utils.logoutUser(mContext,ArrvingDriverActivity.this);
+                                Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                             }
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -2521,7 +2530,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                                Utils.logoutUser(mContext,ArrvingDriverActivity.this);
+                                Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
                                 if (!isDialodShow()){
@@ -2581,7 +2590,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
         llOfferPrice.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                com.inride.client.core.util.Utils.showSoftKeyboard(ArrvingDriverActivity.this,etOfferPrice);
+            Utils.showSoftKeyboard(ArrvingDriverActivityNew.this,etOfferPrice);
                 double enteredFare = Double.parseDouble(etOfferPrice.getText().toString());
                 if(enteredFare != 0.0) {
                     etOfferPrice.requestFocus();
@@ -2602,6 +2611,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
             }
         });
         cancel_button.setOnClickListener(new View.OnClickListener() {
+            @SuppressLint("WrongConstant")
             @Override
             public void onClick(View view) {
                 // try {
@@ -2680,7 +2690,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                             else if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
 
-                                Utils.logoutUser(mContext,ArrvingDriverActivity.this);
+                                Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                             }
                             else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
                                 if (!isDialodShow()){
@@ -2919,6 +2929,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
     }
     @Override
     public void onBackPressed() {
+        super.onBackPressed();
         Intent startMain = new Intent(Intent.ACTION_MAIN);
         startMain.addCategory(Intent.CATEGORY_HOME);
         startMain.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -4488,7 +4499,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                                 if(flag==ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                         flag==ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()	){
-                                    Utils.logoutUser(mContext, ArrvingDriverActivity.this);
+                                    Utils.logoutUser(mContext, ArrvingDriverActivityNew.this);
                                 }
                                 else if(jObj.getInt("flag")== ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()){
 
@@ -4612,7 +4623,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
 
                                         if (response.body().getData().getUserCurrentStatus() != null &&
                                                 response.body().getData().getUserCurrentStatus().getFlag() == 132) {
-                                            com.inride.client.domain.models.verifyOTP.LastEngagementInfo lastEngagementInfo = response.body().getData().getUserCurrentStatus().getLastEngagementInfo().get(0);
+                                           com.inride.client.domain.models.verifyOTP.LastEngagementInfo lastEngagementInfo = response.body().getData().getUserCurrentStatus().getLastEngagementInfo().get(0);
                                             String mLastEngagmentData = gson.toJson(lastEngagementInfo);
 
                                             if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.getStatus() ||
@@ -4670,10 +4681,10 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                                                 response.body().getData().getUserCurrentStatus().getFlag() == 134) {
 
                                             Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, "");
-                                            com.inride.client.domain.models.verifyOTP.LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
+                                           LastRide lastRide = response.body().getData().getUserCurrentStatus().getLastRide();
                                             String mLastRideData = gson.toJson(lastRide);
                                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData);
-                                            ArrvingDriverActivity.cancelETATime();
+                                            ArrvingDriverActivityNew.cancelETATime();
                                             Intent intent = new Intent(mContext, RatingScreenActivityNew.class);
                                             startActivity(intent);
                                             finishAffinity();
@@ -4797,7 +4808,7 @@ public class ArrvingDriverActivity extends BaseActivity  implements OnMapReadyCa
                     notificationManager.notify(2090, notification);
                 }
             }else{
-                if(MyApplication.appActivity.equals("com.inride.client.presentation.arriving.ArrvingDriverActivity")){
+                if(MyApplication.appActivity.equals("com.inride.client.activity.ArrvingDriverActivity")){
 
                 }else{
                     Log.v("SHUBHAMmessage2222","Inn");

@@ -17,7 +17,7 @@ import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TopSheetBehavior
 import com.inride.client.core.common.TopSheetBehavior.TopSheetCallback
-import com.inride.client.core.common.Utils
+import com.inride.client.core.util.Utils
 import com.inride.client.presentation.home.HomeActivityNew
 
 class BottomSheetHelper(private val activity: HomeActivityNew) {

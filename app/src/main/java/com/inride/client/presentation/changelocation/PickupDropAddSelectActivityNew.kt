@@ -35,10 +35,10 @@ import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.MapStateListener
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TouchableMapFragment
-import com.inride.client.core.common.Utils
 import com.inride.client.databinding.LayoutPlacePickerSecondBinding
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.json.JSONObject

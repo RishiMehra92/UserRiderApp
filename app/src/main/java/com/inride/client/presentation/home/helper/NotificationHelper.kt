@@ -95,7 +95,7 @@ class NotificationHelper(private val activity: HomeActivityNew) {
             } else {
                 Log.v("SHUBHAMmessage1110", "Inn" + MyApplication.appActivity)
 
-                if (MyApplication.appActivity == "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
+                if (MyApplication.appActivity == "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
                 } else {
                     Log.v("SHUBHAMmessage2222", "Inn")
                     if (notificationManager != null) {

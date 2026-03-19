@@ -49,7 +49,6 @@ import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.domain.models.verifyOTP.MapPriority
 import com.inride.client.core.util.MyApplication
 import com.inride.client.R
-import com.inride.client.core.common.Utils
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.util.ASSL
@@ -57,6 +56,7 @@ import com.inride.client.core.common.MapStateListener
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.ZoomIcon
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.util.Utils
 import com.inride.client.presentation.home.HomeActivityNew
 import org.json.JSONObject
 import retrofit2.Call

@@ -35,10 +35,10 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
     protected var context: Context = this
     
     @JvmField
-    protected var fusedLocationClient: FusedLocationProviderClient? = null
-    
+    var fusedLocationClient: FusedLocationProviderClient? = null
+
     @JvmField
-    protected var locationManager: LocationManager? = null
+    var locationManager: LocationManager? = null
     
     private var isShow = false
 
@@ -82,7 +82,7 @@ abstract class BaseActivity : AppCompatActivity(), IBaseLocationListener {
         )
     }
 
-    fun somethingWentWrongDialog() {
+    open fun somethingWentWrongDialog() {
         isShow = true
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)

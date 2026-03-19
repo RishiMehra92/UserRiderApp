@@ -31,20 +31,17 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
-import com.inride.client.BuildConfig
-import com.inride.client.core.util.LocaleHelper
+ import com.inride.client.core.util.LocaleHelper
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.verifyOTP.Datum
 import com.inride.client.domain.models.verifyOTP.VerifyOTPResponse
 import com.inride.client.R
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
-import com.inride.client.core.base.BaseActivity
+
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.activity.NoInternetActivity
-import com.inride.client.presentation.activity.SessionExpiredActivity
-import com.inride.client.core.common.Preferences
+ import com.inride.client.core.common.Preferences
 import com.inride.client.data.cache.ApiCacheManager
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
@@ -54,6 +51,8 @@ import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
 import com.inride.client.core.network.socket.SocketConstant
+import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
+
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import java.util.Locale
@@ -844,7 +843,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                     ) {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engagementJson)
                         navigateWhenReady {
-                            startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                            startActivity(Intent(this, ArrvingDriverActivityNew::class.java))
                             finishAffinity()
                         }
                     } else {
@@ -859,7 +858,7 @@ class SplashScreenActivityNew : ComponentActivity() {
 
                 if (userStatus.rebooked_after_cancel == 1) {
                     navigateWhenReady {
-                        startActivity(Intent(this, ArrvingDriverActivity::class.java))
+                        startActivity(Intent(this, ArrvingDriverActivityNew::class.java))
                         finishAffinity()
                     }
                 } else {
@@ -871,7 +870,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 val lastRide = userStatus.lastRide
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
-                ArrvingDriverActivity.cancelETATime()
+                ArrvingDriverActivityNew.cancelETATime()
                 navigateWhenReady {
                     startActivity(Intent(this, RatingScreenActivityNew::class.java))
                     finishAffinity()

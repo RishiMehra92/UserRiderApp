@@ -17,12 +17,12 @@ import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.common.Utils
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.rideissuesupport.ui.RideSuccessIssueSupportScreen
 import com.inride.client.presentation.rideissuesupport.ui.RideSuccessIssueUiState
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 

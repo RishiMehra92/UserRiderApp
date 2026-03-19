@@ -1369,7 +1369,7 @@
     <string name="another_location">Please select another location.</string>
 
 
-    <string name="top_sheet_behavior" translatable="false">com.inride.client.common.TopSheetBehavior</string>
+    <string name="top_sheet_behavior" translatable="false">com.inride.client.core.common.TopSheetBehavior</string>
     <string name="no_address">Not a valid Address</string>
 
 

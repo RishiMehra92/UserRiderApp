@@ -5,11 +5,11 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.R
-import com.inride.client.presentation.activity.SupportChatActivity
+import com.inride.client.presentation.supportchat.SupportChatActivityNew
 
 class SupportMessageAdapter(
     private val names: ArrayList<String>,
-    private val supportChatActivity: SupportChatActivity
+    private val supportChatActivity: SupportChatActivityNew
 ) : RecyclerView.Adapter<SupportMessageAdapter.ViewHolder>() {
 
     inner class ViewHolder(itemView: android.view.View) : RecyclerView.ViewHolder(itemView) {

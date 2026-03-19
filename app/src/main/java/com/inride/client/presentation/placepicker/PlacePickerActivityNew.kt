@@ -1,5 +1,6 @@
 package com.inride.client.presentation.placepicker
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
@@ -16,6 +17,7 @@ import android.view.WindowManager
 import android.view.animation.OvershootInterpolator
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.annotation.RequiresPermission
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import com.google.android.gms.common.api.Status
@@ -356,6 +358,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
     // MAP READY
     // ─────────────────────────────────────────────────────────────
 
+    @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     override fun onMapReady(googleMap: GoogleMap) {
         map = googleMap
         map.isMyLocationEnabled = false
@@ -380,7 +383,7 @@ class PlacePickerActivityNew : BaseActivity(), OnMapReadyCallback {
             override fun onMapReleased() {}
             override fun onMapUnsettled() {}
             override fun onMapSettled() {
-                val dis = com.inride.client.core.common.Utils.distanceFrom_in_Km(
+                val dis =  Utils.distanceFrom_in_Km(
                     currentLatitude, currentLongitude,
                     map.cameraPosition.target.latitude,
                     map.cameraPosition.target.longitude

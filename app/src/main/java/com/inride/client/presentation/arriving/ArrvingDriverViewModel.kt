@@ -163,16 +163,16 @@ class ArrvingDriverViewModel @Inject constructor(
             val flagValue = response.flag ?: return
 
             when (flagValue) {
-                ApiResponseFlags.SUCCESS_FLAG.ordinal -> {
+                ApiResponseFlags.SUCCESS_FLAG.getOrdinal() -> {
                     handleLoginSuccess(response)
                 }
-                ApiResponseFlags.SESSIONEXPIRED401.ordinal -> {
+                ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() -> {
                     handleSessionExpired()
                 }
-                ApiResponseFlags.SESSION_EXPIRED101.ordinal -> {
+                ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                     handleSessionExpired()
                 }
-                ApiResponseFlags.AUTH_LOGIN_FAILURE.ordinal -> {
+                ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                     handleAuthFailure()
                 }
                 132 -> {
@@ -293,7 +293,7 @@ class ArrvingDriverViewModel @Inject constructor(
                             is ApiResult.Success -> {
                                 val jObj = result.data
                                 val flag = jObj.optInt("flag", -1)
-                                if (flag == com.inride.client.core.network.retrofit.ApiResponseFlags.ACTION_RIDE.ordinal) {
+                                if (flag == com.inride.client.core.network.retrofit.ApiResponseFlags.ACTION_RIDE.getOrdinal()) {
                                     val dataObj = jObj.optJSONObject("data")
                                     if (dataObj != null) {
                                         val rideTime = kotlin.math.ceil(dataObj.optDouble("ride_time", 0.0)).toInt()

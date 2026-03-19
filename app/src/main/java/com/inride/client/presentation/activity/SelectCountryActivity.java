@@ -1,4 +1,6 @@
 package com.inride.client.presentation.activity;
+import com.inride.client.core.base.BaseActivity;
+
 
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;

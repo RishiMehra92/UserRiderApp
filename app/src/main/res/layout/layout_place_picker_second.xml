@@ -19,7 +19,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:name="com.inride.client.common.TouchableMapFragment"
+        android:name="com.inride.client.core.common.TouchableMapFragment"
         app:defaultNavHost="true"/>
 
     <androidx.cardview.widget.CardView

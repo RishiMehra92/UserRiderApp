@@ -35,6 +35,7 @@ import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONArray
 import org.json.JSONObject
@@ -120,7 +121,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private fun setupListeners() {
         binding.apply {
             toolBar.rrBackView.setOnClickListener {
-                com.inride.client.core.common.Utils.hideKeyboard(this@ChangeDropLocationActivityNew)
+           Utils.hideKeyboard(this@ChangeDropLocationActivityNew)
                 finish()
             }
 
@@ -208,11 +209,11 @@ class ChangeDropLocationActivityNew : BaseActivity() {
                 flag == 408 -> {
                     Toast.makeText(this, jObj.getString("message"), Toast.LENGTH_SHORT).show()
                 }
-                flag == ApiResponseFlags.SESSIONEXPIRED401.ordinal ||
-                flag == ApiResponseFlags.SESSION_EXPIRED101.ordinal -> {
+                flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                     com.inride.client.core.util.Utils.logoutUser(this, this)
                 }
-                flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.ordinal -> {
+                flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() -> {
                     somethingWentWrongDialog()
                 }
             }
@@ -268,7 +269,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     private fun onSearchItemSelected(item: ChangeLocationSearchAdapter.SearchResultItem) {
         val shortName = item.fullAddress.split(",").firstOrNull() ?: item.fullAddress
         binding.editTextSearchDestConfirm.setText(shortName)
-        com.inride.client.core.common.Utils.hideKeyboard(this)
+        Utils.hideKeyboard(this)
 
         if (item.placeId.isNotEmpty()) {
             resolveGooglePlaceAndUpdate(item)
@@ -513,7 +514,7 @@ class ChangeDropLocationActivityNew : BaseActivity() {
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
         super.onBackPressed()
-        com.inride.client.core.common.Utils.hideKeyboard(this)
+        Utils.hideKeyboard(this)
     }
 
     override fun somethingWentWrongDialog() {

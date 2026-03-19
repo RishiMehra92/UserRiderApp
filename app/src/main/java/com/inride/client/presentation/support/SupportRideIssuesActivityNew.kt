@@ -2,7 +2,6 @@ package com.inride.client.presentation.support
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,7 +15,6 @@ import com.inride.client.domain.models.ridedetails.Data
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
-import com.inride.client.presentation.activity.SupportChatActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.rideissuesupport.RideIssueSupportViewModel

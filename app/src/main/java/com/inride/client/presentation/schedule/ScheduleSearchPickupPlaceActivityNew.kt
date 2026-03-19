@@ -29,14 +29,13 @@ import com.inride.client.presentation.activity.SessionExpiredActivity
 import com.inride.client.presentation.adapters.SavedPlaceAdapter
 // Using SelfSearchScheduleAdapterNew instead of old SelfSearchAutocompleteAdapter (casts to HomeActivity)
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.common.Utils
 import com.inride.client.core.base.BaseResult
+import com.inride.client.core.util.Utils
 import com.inride.client.databinding.ActivityScheduleSearchPickupBinding
 import com.inride.client.presentation.placepicker.legacy.MapType
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
-import com.inride.client.presentation.placepicker.legacy.MapType
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONArray
 import org.json.JSONObject

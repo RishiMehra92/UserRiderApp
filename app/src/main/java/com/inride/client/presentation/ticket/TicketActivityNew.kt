@@ -22,13 +22,13 @@ import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel
 import com.inride.client.presentation.activity.SessionExpiredActivity
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.common.Utils
 import com.inride.client.presentation.ridehistory.RideDetailActivityNew
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.Utils
 import dagger.hilt.android.AndroidEntryPoint
 import retrofit2.Call
 import retrofit2.Callback

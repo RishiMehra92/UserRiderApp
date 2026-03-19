@@ -107,7 +107,7 @@ class LookingForDriverViewModel @Inject constructor(
                             when (body.flag) {
                                 112 -> emitEvent(LookingForDriverEvent.NavigateToHome)
                                 101, 401 -> emitEvent(LookingForDriverEvent.SessionExpired)
-                                ApiResponseFlags.AUTH_LOGIN_FAILURE.ordinal ->
+                                ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal() ->
                                     emitEvent(LookingForDriverEvent.ShowSomethingWentWrong)
                                 else -> emitEvent(LookingForDriverEvent.ShowSomethingWentWrong)
                             }

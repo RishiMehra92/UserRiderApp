@@ -20,14 +20,15 @@ import com.inride.client.presentation.schedule.ScheduleConfirmRequestActivity
 import com.inride.client.presentation.schedule.SchedulePlacePicker
 import com.inride.client.R
 import com.inride.client.core.util.Utils
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
-import com.inride.client.core.base.BaseActivity
+
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.placepicker.legacy.MapType
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.data.remote.response.RecentSearchModel
 import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
+
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -217,7 +218,7 @@ class EditLocationSearchPickupPlaceActivityNew : ComponentActivity() {
                         uiState = uiState.copy(showFareDialog = false, fareDialogData = null)
                         val intent = Intent(
                             this@EditLocationSearchPickupPlaceActivityNew,
-                            ArrvingDriverActivity::class.java
+                            ArrvingDriverActivityNew::class.java
                         )
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                         startActivity(intent)

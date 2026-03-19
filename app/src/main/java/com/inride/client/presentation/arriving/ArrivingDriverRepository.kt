@@ -296,8 +296,8 @@ class ArrivingDriverRepository @Inject constructor(
                             if (response.isSuccessful && response.body() != null) {
                                 val jObj = JSONObject(response.body().toString())
                                 val flag = jObj.optInt("flag", -1)
-                                if (flag == ApiResponseFlags.SESSIONEXPIRED401.ordinal ||
-                                    flag == ApiResponseFlags.SESSION_EXPIRED101.ordinal
+                                if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                                    flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                                 ) {
                                     cont.resume(ApiResult.SessionExpired(flag))
                                 } else {

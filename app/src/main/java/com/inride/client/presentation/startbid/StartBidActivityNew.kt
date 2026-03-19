@@ -82,7 +82,33 @@ import com.google.android.gms.maps.model.PolylineOptions
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
+
+import com.inride.client.R
+
+import com.inride.client.core.base.BaseResult
+
+import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
+import com.inride.client.presentation.home.HomeActivityNew
+import com.inride.client.presentation.rating.RatingScreenActivityNew
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.InRideTheme
+import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsText
+
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.inride.client.core.common.Preferences
+import com.inride.client.core.fcm.GCMIntentService
+import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_FLAG
+import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_MESSAGE
+import com.inride.client.core.interfaces.Internetchange
+import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.core.network.socket.CustomerRequestSocket
+import com.inride.client.core.receiver.MyInternetReceiver
+import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.HomeUtil
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
 import com.inride.client.domain.models.EngagementStatus
 import com.inride.client.domain.models.RideResponse.LastEngagementInfo
 import com.inride.client.domain.models.RideResponse.RideStatusResponse
@@ -91,34 +117,8 @@ import com.inride.client.domain.models.verifyOTP.ActiveBid
 import com.inride.client.domain.models.verifyOTP.MORE_OFFER
 import com.inride.client.domain.models.verifyOTP.MapPriority
 import com.inride.client.domain.models.verifyOTP.UserCurrentStatus
-import com.inride.client.R
-import com.inride.client.core.util.EncryptionUtils
-import com.inride.client.core.util.MyApplication
-import com.inride.client.core.util.Utils
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.presentation.activity.SessionExpiredActivity
-import com.inride.client.core.base.BaseActivity
-import com.inride.client.core.common.Preferences
-import com.inride.client.core.base.BaseResult
-import com.inride.client.core.fcm.GCMIntentService
-import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_FLAG
-import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_MESSAGE
-import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
-import com.inride.client.presentation.home.HomeActivityNew
-import com.inride.client.presentation.rating.RatingScreenActivityNew
-import com.inride.client.presentation.theme.InRideColors
-import com.inride.client.presentation.theme.InRideTheme
-import com.inride.client.presentation.theme.PoppinsButton
-import com.inride.client.presentation.theme.PoppinsText
-import com.inride.client.core.receiver.MyInternetReceiver
-import com.inride.client.core.interfaces.Internetchange
-import com.inride.client.core.network.retrofit.ApiResponseFlags
-import com.inride.client.core.network.socket.CustomerRequestSocket
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.core.app.ActivityCompat
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationServices
+import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
 import dagger.hilt.android.AndroidEntryPoint
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -769,19 +769,22 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 }
             }
 
-            // Flag 5 — ride accepted by system
-            if (jObj.has(KEY_FLAG) && jObj.getInt(KEY_FLAG) == 5) {
-                // GCMIntentService.notificationForAcceptedRide(this, jObj.optString("title"), jObj.optString("message"))
+            // Flag 5 — ride accepted, or Flag 72 — driver arrived
+            if (jObj.has(KEY_FLAG) && (jObj.getInt(KEY_FLAG) == 5 || jObj.getInt(KEY_FLAG) == 72)) {
+                if (jObj.getInt(KEY_FLAG) == 5) {
+                    GCMIntentService.notificationForAcceptedRide(this, jObj.optString("title"), jObj.optString("message"))
+                }
                 val gson = Gson()
                 val lastEngagementInfo = gson.fromJson(data.message, LastEngagementInfo::class.java)
-                if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
+                if (lastEngagementInfo != null && (
+                    EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
                     EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status ||
                     EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status ||
-                    EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
+                    EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status)
                 ) {
                     cancelDriverETATime()
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, data.message ?: "")
-                    val i = Intent(this, ArrvingDriverActivity::class.java)
+                    val i = Intent(this, ArrvingDriverActivityNew::class.java)
                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(i)
                 }
@@ -1247,11 +1250,13 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
 
         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == response.flag ||
-            response.flag == 132 || response.flag == 105
+            response.flag == 132 || response.flag == 105 ||
+            response.flag == 5 || response.flag == 107 || response.flag == 178
         ) {
             Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
             if (response.lastEngagementInfo != null &&
-                (response.flag == 132 || response.flag == 105)
+                (response.flag == 132 || response.flag == 105 ||
+                 response.flag == 5 || response.flag == 107 || response.flag == 178)
             ) {
                 val lastEngagement = response.lastEngagementInfo[0]
                 val engData = gson.toJson(lastEngagement)
@@ -1262,7 +1267,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 ) {
                     cancelDriverETATime()
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, engData)
-                    val i = Intent(this, ArrvingDriverActivity::class.java)
+                    val i = Intent(this, ArrvingDriverActivityNew::class.java)
                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(i)
                     activeBid.clear()
@@ -1280,7 +1285,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
             Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
             val lastRide = response.lastRide
             Preferences.save(this, Preferences.LAST_RIDE_DATA, gson.toJson(lastRide))
-            ArrvingDriverActivity.cancelETATime()
+            ArrvingDriverActivityNew.cancelETATime()
             val intent = Intent(this, RatingScreenActivityNew::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
@@ -1298,7 +1303,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         }
 
         // Default: navigate home
-        if (response.flag != null && response.flag != 105 && response.flag != 132) {
+        if (response.flag != null &&
+            response.flag != 105 && response.flag != 132 &&
+            response.flag != 5 && response.flag != 107 && response.flag != 178
+        ) {
             navigateToHome()
         }
     }

@@ -41,13 +41,13 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.inride.client.domain.models.ridedetails.Payment;
+import com.inride.client.presentation.supportchat.SupportChatActivityNew;
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.presentation.home.HomeActivityNew;
 import com.inride.client.presentation.activity.SessionExpiredActivity;
-import com.inride.client.presentation.activity.SupportChatActivity;
-import com.inride.client.presentation.activity.WebViewInvoiceActivity;
 import com.inride.client.presentation.support.SupportRideIssuesActivityNew;
 import com.inride.client.core.network.retrofit.ApiResponseFlags;
+import com.inride.client.presentation.webview.WebViewInvoiceActivityNew;
 import com.makeramen.roundedimageview.RoundedImageView;
 import com.squareup.picasso.Picasso;
 
@@ -137,7 +137,7 @@ public class RideDetailActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 if (invoiceURL != null) {
-                    Intent i = new Intent(mContext, WebViewInvoiceActivity.class);
+                    Intent i = new Intent(mContext, WebViewInvoiceActivityNew.class);
                     i.putExtra("invoiceURL", invoiceURL);
                     startActivity(i);
                     // Intent browserIntent = new Intent(Intent.ACTION_VIEW);
@@ -197,7 +197,7 @@ public class RideDetailActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 if (ticket_status != -1) {
-                    Intent in = new Intent(mContext, SupportChatActivity.class);
+                    Intent in = new Intent(mContext, SupportChatActivityNew.class);
                     in.putExtra("engagementID", engagementID + "");
                     in.putExtra("ticket_status", ticket_status);
                     startActivity(in);
@@ -227,44 +227,12 @@ public class RideDetailActivity extends BaseActivity {
             @Override
             public void onClick(View view) {
                 if (invoiceURL != null) {
-                    Intent i = new Intent(mContext, WebViewInvoiceActivity.class);
+                    Intent i = new Intent(mContext, WebViewInvoiceActivityNew.class);
                     i.putExtra("invoiceURL", invoiceURL);
                     startActivity(i);
                 }
 
-                /*
-                 * // create an instance of the snackbar
-                 * final Snackbar snackbar = Snackbar.make(view, "", Snackbar.LENGTH_LONG);
-                 * // inflate the custom_snackbar_view created previously
-                 * View customSnackView =
-                 * getLayoutInflater().inflate(R.layout.snackbar_layout_send_recet, null);
-                 * // set the background of the default snackbar as transparent
-                 * snackbar.getView().setBackgroundColor(Color.TRANSPARENT);
-                 * // now change the layout of the snackbar
-                 * Snackbar.SnackbarLayout snackbarLayout = (Snackbar.SnackbarLayout)
-                 * snackbar.getView();
-                 * // set padding of the all corners as 0
-                 * snackbarLayout.setPadding(0, 0, 0, 0);
-                 * // register the button from the custom_snackbar_view layout file
-                 * RelativeLayout sendRecet = customSnackView.findViewById(R.id.buttonSnackBar);
-                 * 
-                 * // now handle the same button with onClickListener
-                 * sendRecet.setOnClickListener(new View.OnClickListener() {
-                 * 
-                 * @Override
-                 * public void onClick(View v) {
-                 * 
-                 * snackbar.dismiss();
-                 * 
-                 * secontSnackbar(v);
-                 * }
-                 * });
-                 * 
-                 * // add the custom snack bar layout to snackbar layout
-                 * snackbarLayout.addView(customSnackView, 0);
-                 * 
-                 * snackbar.show();
-                 */
+
             }
         });
     }

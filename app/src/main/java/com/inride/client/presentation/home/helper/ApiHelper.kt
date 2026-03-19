@@ -47,11 +47,12 @@ import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.presentation.activity.SessionExpiredActivity
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
+
 import org.json.JSONArray
 import org.json.JSONObject
 import retrofit2.Call
@@ -110,7 +111,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 } else if (response.body()!!.flag == 401) {
                                     activity.logoutUser()
                                 } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                    if (!activity.isDialodShow) {
+                                    if (!activity.isDialodShow()) {
                                         activity.somethingWentWrongDialog()
                                     }
                                 } else {
@@ -124,7 +125,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                     override fun onFailure(call: Call<FetchAddress?>, t: Throwable) {
                         t.printStackTrace()
-                        if (!activity.isDialodShow) {
+                        if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
@@ -225,7 +226,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 } else if (response.body()!!.flag == 401) {
                                     activity.logoutUser()
                                 } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                    if (!activity.isDialodShow) {
+                                    if (!activity.isDialodShow()) {
                                         activity.somethingWentWrongDialog()
                                     }
                                 }
@@ -237,7 +238,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                     override fun onFailure(call: Call<HomeTabListModel?>, t: Throwable) {
                         t.printStackTrace()
-                        if (!activity.isDialodShow) {
+                        if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
@@ -408,7 +409,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                     override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
                         t.printStackTrace()
-                        if (!activity.isDialodShow) {
+                        if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
@@ -649,14 +650,14 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             activity.binding!!.includeFindDriver.RRLoader.visibility = View.GONE
                             activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
                             activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
-                            if (!activity.isDialodShow) {
+                            if (!activity.isDialodShow()) {
                                 activity.somethingWentWrongDialog()
                             }
                         } else {
                             activity.binding!!.includeFindDriver.RRLoader.visibility = View.GONE
                             activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
                             activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
-                            if (!activity.isDialodShow) {
+                            if (!activity.isDialodShow()) {
                                 activity.somethingWentWrongDialog()
                             }
                         }
@@ -667,7 +668,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.isClickable = true
                         activity.binding!!.includeFindDriver.buttonConfirmSchedule.isEnabled = true
                         t.printStackTrace()
-                        if (!activity.isDialodShow) {
+                        if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
@@ -1316,7 +1317,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     val sydney2 = LatLng(activity.destinationLatitude, activity.destinationLongitude)
                                     activity.showCurvedPolyline(sydney1, sydney2, 5.0)
                                 } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                    if (!activity.isDialodShow) {
+                                    if (!activity.isDialodShow()) {
                                         activity.somethingWentWrongDialog()
                                     }
                                 }
@@ -1335,7 +1336,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         activity.shimmer_view_dialogFindDriverConfirm?.visibility = View.GONE
                         activity.isRegionFareLoading = false
                         t.printStackTrace()
-                        if (!activity.isDialodShow) {
+                        if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
@@ -1884,7 +1885,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 Utils.logoutUser(activity.mContext, activity)
                                 activity.cancelFindDriverETATime()
                             } else if (response.body()!!.flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                if (!activity.isDialodShow) {
+                                if (!activity.isDialodShow()) {
                                     activity.somethingWentWrongDialog()
                                 }
                             }
@@ -1895,7 +1896,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                     override fun onFailure(call: Call<IsInRideModel?>, t: Throwable) {
                         t.printStackTrace()
-                        if (!activity.isDialodShow) {
+                        if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
@@ -1947,7 +1948,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 ) {
                                     activity.cancelFindDriverETATime()
                                     Preferences.save(activity.mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                                    val i = Intent(activity.mContext, ArrvingDriverActivity::class.java)
+                                    val i = Intent(activity.mContext, ArrvingDriverActivityNew::class.java)
                                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     activity.startActivity(i)
@@ -1968,7 +1969,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 val mLastRideData = gson.toJson(lastRide)
                                 Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                                ArrvingDriverActivity.cancelETATime()
+                                ArrvingDriverActivityNew.cancelETATime()
                                 val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1998,7 +1999,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             val lastRide = response.body()!!.lastRide
                             val mLastRideData = gson.toJson(lastRide)
                             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-                            ArrvingDriverActivity.cancelETATime()
+                            ArrvingDriverActivityNew.cancelETATime()
                             val intent = Intent(activity.mContext, RatingScreenActivityNew::class.java)
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -2449,7 +2450,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 Utils.logoutUser(activity.mContext, activity)
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 buttonConfirmRequest.visibility = View.VISIBLE
-                                if (!activity.isDialodShow) {
+                                if (!activity.isDialodShow()) {
                                     activity.somethingWentWrongDialog()
                                 }
                             }
@@ -2462,7 +2463,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         buttonConfirmRequest.visibility = View.VISIBLE
                         Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
                         t.printStackTrace()
-                        if (!activity.isDialodShow) {
+                        if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
@@ -2470,7 +2471,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
             } catch (e: Exception) {
                 buttonConfirmRequest.visibility = View.VISIBLE
                 e.printStackTrace()
-                if (!activity.isDialodShow) {
+                if (!activity.isDialodShow()) {
                     activity.somethingWentWrongDialog()
                 }
             }
@@ -2579,7 +2580,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 Utils.logoutUser(activity.mContext, activity)
                             } else if (jObj.getInt("flag") == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
                                 buttonConfirmRequest.visibility = View.VISIBLE
-                                if (!activity.isDialodShow) {
+                                if (!activity.isDialodShow()) {
                                     activity.somethingWentWrongDialog()
                                 }
                             }
@@ -2592,7 +2593,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         buttonConfirmRequest.visibility = View.VISIBLE
                         Constants.BASE_URL = Preferences.get(activity.mContext, Preferences.REMOTE_BASE_URL)
                         t.printStackTrace()
-                        if (!activity.isDialodShow) {
+                        if (!activity.isDialodShow()) {
                             activity.somethingWentWrongDialog()
                         }
                     }
@@ -2600,7 +2601,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
             } catch (e: Exception) {
                 buttonConfirmRequest.visibility = View.VISIBLE
                 e.printStackTrace()
-                if (!activity.isDialodShow) {
+                if (!activity.isDialodShow()) {
                     activity.somethingWentWrongDialog()
                 }
             }

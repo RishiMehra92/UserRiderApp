@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.widget.ImageView;
 
+import com.inride.client.R;
 import com.inride.client.core.common.Preferences;
 import com.squareup.picasso.Callback;
 import com.squareup.picasso.Picasso;

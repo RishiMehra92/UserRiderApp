@@ -13,13 +13,14 @@ import android.widget.ImageView;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import com.inride.client.core.base.BaseActivity;
 import com.inride.client.domain.models.chatscreen.ChatListModel;
 import com.inride.client.R;
 import com.inride.client.core.util.MyApplication;
 import com.inride.client.presentation.adapters.ChatAdapter;
 import com.inride.client.presentation.adapters.ShortMessageAdapter;
 import com.inride.client.core.common.Preferences;
-import com.inride.client.core.common.Utils;
+import com.inride.client.core.util.Utils;
 import com.inride.client.core.network.socket.SocketConstant;
 import com.inride.client.core.network.socket.SocketManager;
 import com.squareup.picasso.Picasso;

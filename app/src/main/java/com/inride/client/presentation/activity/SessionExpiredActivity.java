@@ -9,7 +9,8 @@ import android.widget.TextView;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.inride.client.R;
- import com.inride.client.core.common.Preferences;
+import com.inride.client.core.base.BaseActivity;
+import com.inride.client.core.common.Preferences;
 import com.inride.client.presentation.auth.login.LoginMobileActivityNew;
 import com.inride.client.core.network.retrofit.Constants;
 

@@ -1,4 +1,6 @@
 package com.inride.client.presentation.activity;
+import com.inride.client.core.base.BaseActivity;
+
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -41,7 +43,7 @@ import com.inride.client.core.util.MyApplication;
 import com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter;
 import com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter;
 import com.inride.client.core.common.Preferences;
-import com.inride.client.core.common.Utils;
+import com.inride.client.core.util.Utils;
 import com.inride.client.presentation.addplace.AddPlaceActivityNew;
 import com.inride.client.core.receiver.MyReceiver;
 import com.inride.client.data.remote.response.autocompleteResponse.PlacesAutocompleteResponse;

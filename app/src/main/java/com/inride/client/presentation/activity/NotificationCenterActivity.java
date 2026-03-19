@@ -22,6 +22,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.gson.Gson;
+import com.inride.client.core.base.BaseActivity;
 import com.inride.client.core.util.HomeUtil;
 import com.inride.client.R;
 import com.inride.client.core.util.MyApplication;

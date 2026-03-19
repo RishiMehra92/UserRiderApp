@@ -56,7 +56,6 @@ import com.inride.client.domain.models.verifyOTP.SESSION_TEXT
 import com.inride.client.R
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.interfaces.Internetchange
@@ -73,6 +72,7 @@ import com.inride.client.core.receiver.MyInternetReceiver
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
 import dagger.hilt.android.AndroidEntryPoint
 import org.json.JSONObject
 import retrofit2.Call
@@ -382,8 +382,8 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                                 setResult(1001, resultIntent)
                                 finish()
                             }
-                            ApiResponseFlags.SESSIONEXPIRED401.ordinal,
-                            ApiResponseFlags.SESSION_EXPIRED101.ordinal -> {
+                            ApiResponseFlags.SESSIONEXPIRED401.getOrdinal(),
+                            ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 com.inride.client.core.util.Utils.logoutUser(
                                     this@OfferYourFareActivityNew,
                                     this@OfferYourFareActivityNew
@@ -524,8 +524,8 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                         val body = response.body() ?: return
                         when {
                             body.flag == 200 && body.data?.isInRide == true -> callApiLoginAccessToken()
-                            body.flag == ApiResponseFlags.SESSIONEXPIRED401.ordinal ||
-                            body.flag == ApiResponseFlags.SESSION_EXPIRED101.ordinal -> {
+                            body.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
+                            body.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal() -> {
                                 com.inride.client.core.util.Utils.logoutUser(
                                     this@OfferYourFareActivityNew,
                                     this@OfferYourFareActivityNew
@@ -568,14 +568,14 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         val gson = Gson()
 
         when {
-            body.flag == ApiResponseFlags.ACTION_RIDE.ordinal -> {
+            body.flag == ApiResponseFlags.ACTION_RIDE.getOrdinal() -> {
                 if (Preferences.get(this, Preferences.ENCRYPTION_URLS)?.contains("get_current_user_status") == true) {
                     val decrypted = EncryptionUtils.decrypt(body.encryptData)
                     val decryptedResponse = gson.fromJson(decrypted, RideStatusResponse::class.java)
                     handleRideStatusResponse(decryptedResponse)
                 }
             }
-            body.flag == ApiResponseFlags.ENGAGEMENT_DATA.ordinal -> {
+            body.flag == ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() -> {
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
 
                 if (body.lastEngagementInfo != null && (body.flag == 132 || body.flag == 105)) {
@@ -590,7 +590,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                         )
                     ) {
                         Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, infoJson)
-                        startActivity(Intent(this, ArrvingDriverActivity::class.java).apply {
+                        startActivity(Intent(this, ArrvingDriverActivityNew::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                         })
                     } else {
@@ -601,7 +601,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                     Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                     val lastRideJson = gson.toJson(body.lastRide)
                     Preferences.save(this, Preferences.LAST_RIDE_DATA, lastRideJson)
-                    ArrvingDriverActivity.cancelETATime()
+                    ArrvingDriverActivityNew.cancelETATime()
                     startActivity(Intent(this, RatingScreenActivityNew::class.java).apply {
                         addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                     })
@@ -614,7 +614,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
                 Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                 val lastRideJson = gson.toJson(body.lastRide)
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, lastRideJson)
-                ArrvingDriverActivity.cancelETATime()
+                ArrvingDriverActivityNew.cancelETATime()
                 startActivity(Intent(this, RatingScreenActivityNew::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK)
                 })
@@ -651,7 +651,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
             override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                 try {
                     val jObj = JSONObject(response.body().toString())
-                    if (jObj.optInt("flag") == ApiResponseFlags.SUCCESS_FLAG.ordinal) {
+                    if (jObj.optInt("flag") == ApiResponseFlags.SUCCESS_FLAG.getOrdinal()) {
                         val data = jObj.getJSONObject("data")
                         val balance = data.getDouble("wallet_balace").toFloat()
                         Preferences.saveFloat(this@OfferYourFareActivityNew, Preferences.WALLET_BALANCE, balance)

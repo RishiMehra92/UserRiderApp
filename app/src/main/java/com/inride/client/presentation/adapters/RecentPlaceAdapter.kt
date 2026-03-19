@@ -31,10 +31,10 @@ import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.core.common.Preferences
-import com.inride.client.core.common.Utils
 import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.Utils
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

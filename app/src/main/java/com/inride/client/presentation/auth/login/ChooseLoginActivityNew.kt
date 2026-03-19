@@ -25,13 +25,13 @@ import com.google.gson.JsonArray
 import com.google.gson.reflect.TypeToken
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
-import com.inride.client.presentation.activity.TermaConditionActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew
 import com.inride.client.presentation.theme.InRideTheme
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
+import com.inride.client.presentation.webview.TermaConditionActivityNew
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -90,12 +90,12 @@ class ChooseLoginActivityNew : ComponentActivity() {
                         }
                     },
                     onTermsClick = {
-                        val intent = Intent(this, TermaConditionActivity::class.java)
+                        val intent = Intent(this, TermaConditionActivityNew::class.java)
                         intent.putExtra("Heading", "Terms")
                         startActivity(intent)
                     },
                     onPolicyClick = {
-                        val intent = Intent(this, TermaConditionActivity::class.java)
+                        val intent = Intent(this, TermaConditionActivityNew::class.java)
                         intent.putExtra("Heading", "Policy")
                         startActivity(intent)
                     }

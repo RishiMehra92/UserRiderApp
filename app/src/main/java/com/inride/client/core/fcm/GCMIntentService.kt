@@ -32,8 +32,7 @@ import com.inride.client.R
 import com.inride.client.core.util.EncryptionUtils
 import com.inride.client.core.util.MyApplication
 import com.inride.client.presentation.wallet.PayoutHistory.PayoutHistoryActivity
-import com.inride.client.presentation.arriving.ArrvingDriverActivity
-import com.inride.client.presentation.activity.CallActivity
+ import com.inride.client.presentation.activity.CallActivity
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.PushFlags
@@ -48,7 +47,6 @@ import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_PHONE_NO
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_PLAY_SOUND
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_TAB_INDEX
 import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_TITLE
-import com.inride.client.core.fcm.NotificationConstant.Companion.KEY_URL
 import com.inride.client.core.fcm.NotificationConstant.Companion.NOTIF_CHANNEL_DEFAULT
 import com.inride.client.presentation.auth.login.ChooseLoginActivityNew
 import com.inride.client.presentation.home.HomeActivityNew
@@ -59,6 +57,8 @@ import com.inride.client.presentation.wallet.WalletBalanceActivityNew
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.presentation.arriving.ArrvingDriverActivityNew
+import com.inride.client.presentation.supportchat.SupportChatActivityNew
 import com.sip.app.EventManager
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.NoSubscriberEvent
@@ -90,7 +90,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :1")
-                Intent(context, ArrvingDriverActivity::class.java)
+                Intent(context, ArrvingDriverActivityNew::class.java)
             } else {
                 Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
                 Intent(context, ChooseLoginActivityNew::class.java)
@@ -209,7 +209,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
 
             val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
-                Intent(context, com.inride.client.presentation.activity.SupportChatActivity::class.java)
+                Intent(context, SupportChatActivityNew::class.java)
             } else {
                 Intent(context, ChooseLoginActivityNew::class.java)
             }
@@ -241,7 +241,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
+                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -286,7 +286,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
+                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -342,7 +342,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             if (MyApplication.appMinimized) {
                 notificationManager.notify(2090, notification)
             } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivity") {
+                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
                     notificationManager.notify(NOTIFICATION_ID, notification)
                 }
             }
@@ -389,6 +389,8 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
 
                     when (flag) {
                         PushFlags.OFFER_RECEVIED_BY_DRIVER.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "RIDE_ACCEPTED :")
+                            Log.i("GCMIntentServices", "DRIVER_ARRIVED :")
                             startRing(this, 1)
                             notificationOfferByDriver(this, messageStr)
                         }
@@ -396,30 +398,37 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             if (jObj.optInt("request_from_cron") == 1) {
                                 startRing(this, 1)
                             }
+                            Log.i("GCMIntentServices", "RIDE_ACCEPTED :")
                             callApiLoginAccessToken(this)
                             notificationManager(this, title, message1, playSound, flag)
                         }
                         PushFlags.FLAG_REQUEST_DIRECTLY.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "FLAG_REQUEST_DIRECTLY :")
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                             startRing(this, 1)
                         }
                         PushFlags.ACCEPTED_RIDE_OF_RIDE.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "ACCEPTED_RIDE_OF_RIDE :")
                             callApiLoginAccessToken(this)
                             notificationManager(this, title, message1, playSound, flag)
                         }
                         PushFlags.UPDATE_FARE_REQUEST.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "DRIVER_ARRIVED :")
                             notificationForUpdateFare(this, messageStr)
                         }
                         PushFlags.DRIVER_ARRIVED.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "DRIVER_ARRIVED :")
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                         }
                         PushFlags.RIDE_STARTED.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "RIDE_STARTED :")
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
                         }
                         PushFlags.RIDE_ENDED.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "RIDE_ENDED :" + jObj.opt("total_fare"))
                             Preferences.save(this, Preferences.LAST_ENGAGEMENT_DATA, "")
                             notificationManager(this, title, message1, playSound, flag)
                             callApiLoginAccessToken(this)
@@ -442,18 +451,22 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             supportChatNotification(this, title, msg, playSound, engagementId, engagementId)
                         }
                         PushFlags.PAYMENT_RECEIVED.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "PAYMENT_RECEIVED :")
                             notificationManager(this, title, message1, playSound, flag)
                         }
                         PushFlags.EMERGENCY_CONTACT_VERIFIED.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "EMERGENCY_CONTACT_VERIFIED :")
                             notificationManager(this, title, message1, playSound, flag)
                         }
                         PushFlags.OTP_VERIFIED_BY_CALL.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "OTP_VERIFIED_BY_CALL :")
                             notificationManagerCustomID(
                                 this, title, getString(R.string.your_account_has_been_verified),
                                 NOTIFICATION_ID, -1, null, "", playSound, 0, 1, 0, flag
                             )
                         }
                         PushFlags.CHAT_MSG.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "PAYMENT_RECEIVED :")
                             notificationManagerResumeAction(this, messageStr, false)
                         }
                         PushFlags.INCOMING_CALL.getOrdinal() -> {
@@ -466,6 +479,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             }
                         }
                         PushFlags.START_OUTGOING.getOrdinal() -> {
+                            Log.i("GCMIntentServices", "Start outgoing :")
                             val intent1 = Intent(EventManager.BROADCAST_EVENT)
                             intent1.putExtra("value", PushFlags.START_OUTGOING.getOrdinal())
                             LocalBroadcastManager.getInstance(applicationContext).sendBroadcast(intent1)
@@ -541,7 +555,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                     EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
                                 ) {
                                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                                    val i = Intent(mContext, ArrvingDriverActivity::class.java)
+                                    val i = Intent(mContext, ArrvingDriverActivityNew::class.java)
                                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                     startActivity(i)
@@ -560,7 +574,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                                 val mLastRideData = gson.toJson(lastRide)
                                 Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                                ArrvingDriverActivity.cancelETATime()
+                                ArrvingDriverActivityNew.cancelETATime()
                                 val intent = Intent(mContext, RatingScreenActivityNew::class.java)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -586,7 +600,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             val lastRide = body.lastRide
                             val mLastRideData = gson.toJson(lastRide)
                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-                            ArrvingDriverActivity.cancelETATime()
+                            ArrvingDriverActivityNew.cancelETATime()
                             val intent = Intent(mContext, RatingScreenActivityNew::class.java)
                             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -670,7 +684,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                     EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status
                 ) {
                     Preferences.save(mContext, Preferences.LAST_ENGAGEMENT_DATA, mLastEngagmentData)
-                    val i = Intent(mContext, ArrvingDriverActivity::class.java)
+                    val i = Intent(mContext, ArrvingDriverActivityNew::class.java)
                     i.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     startActivity(i)
@@ -689,7 +703,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                 val mLastRideData = gson.toJson(lastRide)
                 Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
 
-                ArrvingDriverActivity.cancelETATime()
+                ArrvingDriverActivityNew.cancelETATime()
                 val intent = Intent(mContext, RatingScreenActivityNew::class.java)
                 intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -709,7 +723,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val lastRide = mDataResponse.lastRide
             val mLastRideData = gson.toJson(lastRide)
             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, mLastRideData)
-            ArrvingDriverActivity.cancelETATime()
+            ArrvingDriverActivityNew.cancelETATime()
             val intent = Intent(mContext, RatingScreenActivityNew::class.java)
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -721,6 +735,54 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             mContext.startActivity(intent)
+        }
+    }
+
+    private fun notificatioSoundRideAccepte(context: Context, title: String, message: String, playSound: Int, flag: Int) {
+        clearNotifications(context)
+        try {
+            val whenTime = System.currentTimeMillis()
+            val notificationManager = getNotificationManager(this, NOTIF_CHANNEL_DEFAULT)
+
+            val notificationIntent: Intent = if (Preferences.get(context, Preferences.ACCESS_TOKEN) != "") {
+                Log.i("NTS_NEW", "GCMIntentService : notificationManager :1")
+                Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
+            } else {
+                Log.i("NTS_NEW", "GCMIntentService : notificationManager :2")
+                Intent(context, ChooseLoginActivityNew::class.java)
+            }
+            notificationIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            val intent = PendingIntent.getActivity(
+                context, 0, notificationIntent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
+            builder.setAutoCancel(true)
+            builder.setContentTitle(title)
+            builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            builder.setContentText(message)
+            builder.setTicker(message)
+            builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
+            setPlaySound(builder, playSound)
+            builder.setWhen(whenTime)
+            builder.setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            builder.setSmallIcon(R.mipmap.new_notification_ic)
+            builder.setContentIntent(intent)
+            if (Build.VERSION.SDK_INT >= 16) {
+                builder.priority = Notification.PRIORITY_DEFAULT
+            }
+            Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+            val notification = builder.build()
+
+            if (MyApplication.appMinimized) {
+                notificationManager.notify(2090, notification)
+            } else {
+                if (MyApplication.appActivity != "com.inride.client.presentation.arriving.ArrvingDriverActivityNew") {
+                    notificationManager.notify(NOTIFICATION_ID, notification)
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 
@@ -793,62 +855,7 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
     }
 
-    private fun notificationManagerResumeAction(context: Context, message: String, ring: Boolean) {
-        try {
-            val whenTime = System.currentTimeMillis()
-            val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
 
-            val jObj = JSONObject(message)
-            val title = jObj.optString(KEY_TITLE, "InRide")
-            val titleMessage = jObj.optString(KEY_MESSAGE, "InRide")
-
-            val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
-            notificationIntent.putExtra("messageJson", message)
-            val intent = PendingIntent.getActivity(
-                context, 0, notificationIntent,
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            )
-
-            val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
-            builder.setAutoCancel(true)
-            builder.setContentTitle(title)
-            builder.setStyle(NotificationCompat.BigTextStyle().bigText(titleMessage))
-            builder.setContentText(titleMessage)
-            builder.priority = NotificationCompat.PRIORITY_LOW
-            builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
-
-            if (ring) {
-                builder.setLights(Color.GREEN, 500, 500)
-            }
-
-            builder.setWhen(whenTime)
-            builder.setLargeIcon(BitmapFactory.decodeResource(context.resources, NOTIFICATION_BIG_ICON))
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                builder.setSmallIcon(NOTIFICATON_SMALL_ICON)
-                builder.color = context.resources.getColor(R.color.dark_blue)
-            } else {
-                builder.setSmallIcon(NOTIFICATON_SMALL_ICON)
-            }
-            builder.setContentIntent(intent)
-
-            val notification = builder.build()
-
-            if (MyApplication.appMinimized) {
-                notificationManager.notify(2090, notification)
-            } else {
-                if (MyApplication.appActivity != "com.inride.client.presentation.activity.ChatActivity") {
-                    notificationManager.notify(2090, notification)
-                }
-            }
-
-            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-            val wl = pm.newWakeLock(PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "TAG")
-            wl.acquire(WAKELOCK_TIMEOUT)
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-    }
 
     companion object {
         private val TAG = GCMIntentService::class.java.simpleName
@@ -902,6 +909,111 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         }
 
         @JvmStatic
+        @SuppressLint("InvalidWakeLockTag")
+        fun notificationManagerResumeAction(context: Context, message: String, ring: Boolean) {
+            try {
+                val whenTime = System.currentTimeMillis()
+                val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
+
+                val jObj = JSONObject(message)
+                val title = jObj.optString(KEY_TITLE, "InRide")
+                val titleMessage = jObj.optString(KEY_MESSAGE, "InRide")
+
+                val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
+                notificationIntent.putExtra("messageJson", message)
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                } else {
+                    PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+                }
+
+                val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
+                builder.setAutoCancel(true)
+                builder.setContentTitle(title)
+                builder.setStyle(NotificationCompat.BigTextStyle().bigText(titleMessage))
+                builder.setContentText(titleMessage)
+                builder.priority = NotificationCompat.PRIORITY_LOW
+                builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
+
+                if (ring) {
+                    builder.setLights(Color.GREEN, 500, 500)
+                }
+
+                builder.setWhen(whenTime)
+                builder.setLargeIcon(BitmapFactory.decodeResource(context.resources, NOTIFICATION_BIG_ICON))
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    builder.setSmallIcon(NOTIFICATON_SMALL_ICON)
+                    builder.color = context.resources.getColor(R.color.dark_blue)
+                } else {
+                    builder.setSmallIcon(NOTIFICATON_SMALL_ICON)
+                }
+                builder.setContentIntent(intent)
+
+                val notification = builder.build()
+
+                if (MyApplication.appMinimized) {
+                    notificationManager.notify(2090, notification)
+                } else {
+                    if (MyApplication.appActivity != "com.inride.client.presentation.activity.ChatActivity") {
+                        notificationManager.notify(2090, notification)
+                    }
+                }
+
+                val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+                val wl = pm.newWakeLock(PowerManager.FULL_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "TAG")
+                wl.acquire(WAKELOCK_TIMEOUT)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+
+        @JvmStatic
+        fun notificationForAcceptedRide(context: Context, title: String?, message: String?) {
+            try {
+                val whenTime = System.currentTimeMillis()
+                val notificationManager = getNotificationManager(context, NOTIF_CHANNEL_DEFAULT)
+                val builder = NotificationCompat.Builder(context, NOTIF_CHANNEL_DEFAULT)
+                builder.setAutoCancel(true)
+                builder.setContentTitle(title)
+
+                try {
+                    builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                    builder.setContentText(message)
+                    builder.setTicker(message)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    builder.setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                    builder.setContentText(message)
+                    builder.setTicker(message)
+                }
+
+                val notificationIntent = Intent(context, com.inride.client.presentation.auth.splash.SplashScreenActivityNew::class.java)
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                } else {
+                    PendingIntent.getActivity(context, 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+                }
+
+                builder.setChannelId(NOTIF_CHANNEL_DEFAULT)
+                builder.setWhen(whenTime)
+                builder.setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+                builder.setSmallIcon(R.mipmap.new_notification_ic)
+                if (Build.VERSION.SDK_INT >= 16) {
+                    builder.priority = Notification.PRIORITY_HIGH
+                }
+                builder.setContentIntent(intent)
+                Log.i("NTS_NEW", "GCMIntentService : notificationManager :3")
+                val notification = builder.build()
+                notificationManager.notify(202, notification)
+
+            } catch (e: Exception) {
+                Log.e("cachyyy", "fdsf")
+                e.printStackTrace()
+            }
+        }
+
+        @JvmStatic
         fun getNotificationManager(context: Context, channel: String): NotificationManager {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -920,5 +1032,13 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.cancel(NOTIFICATION_ID)
         }
+
+        @JvmStatic
+        fun clearNotification(context: Context, notifId: Int) {
+            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.cancel(notifId)
+        }
     }
+
+
 }

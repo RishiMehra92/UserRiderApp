@@ -45,7 +45,7 @@
 
 
 
-                    <com.inride.client.Utils.CustomWaveSeekBar
+                    <com.inride.client.core.util.CustomWaveSeekBar
                         android:id="@+id/waveformSeekBar"
                         android:layout_width="match_parent"
                         android:layout_height="50dp"

@@ -32,6 +32,7 @@ import org.json.JSONObject;
 import java.util.HashMap;
 import java.util.List;
 
+import com.inride.client.core.base.BaseActivity;
 import com.inride.client.core.util.HomeUtil;
 import com.inride.client.core.util.LocaleHelper;
 import com.inride.client.domain.models.FeedCommonResponse;
@@ -48,7 +49,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class  LookingForDriverActivity extends BaseActivity  implements OnMapReadyCallback {
+public class  LookingForDriverActivity extends BaseActivity implements OnMapReadyCallback {
 
     Context mContext = this;
     private GoogleMap mMap;
