@@ -75,6 +75,11 @@ class TransferHistoryActivityNew : ComponentActivity() {
         loadTransferHistory()
     }
 
+    fun getTransferHistory(type: String) {
+        isSentTab = type == "1"
+        loadTransferHistory()
+    }
+
     private fun loadTransferHistory() {
         if (!MyApplication.getInstance().isOnline()) return
 

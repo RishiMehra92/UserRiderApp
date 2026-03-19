@@ -6,34 +6,59 @@ import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.ImageSpan
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
-import androidx.appcompat.content.res.AppCompatResources
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.fragment.app.FragmentManager
-import androidx.recyclerview.widget.RecyclerView
+import coil.compose.AsyncImage
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.common.reflect.TypeToken
 import com.google.gson.GsonBuilder
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.domain.models.settingModel.CityHourlyRate
 import com.inride.client.R
-import com.inride.client.core.util.DiscountedFareTextView
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.common.MyBottomSheetDialog
 import com.inride.client.core.common.Preferences
 import com.inride.client.presentation.dialog.DialogPopup
 import com.inride.client.presentation.home.HomeActivityNew
-import com.squareup.picasso.Picasso
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class VehiclesSecondRegionAdapter(
+/**
+ * Jetpack Compose version of VehiclesSecondRegionAdapter
+ * Secondary vehicle region adapter - variant of VehiclesRegionAdapter for different UI state
+ */
+@Composable
+fun VehiclesSecondRegionAdapterCompose(
     mContext: Context,
     fragmentManager: FragmentManager,
     regions: ArrayList<Region?>?,
@@ -41,72 +66,522 @@ class VehiclesSecondRegionAdapter(
     behaviorConfirm: BottomSheetBehavior<*>,
     Oldregions: ArrayList<Region?>?,
     newregions: ArrayList<Region?>,
-    isScheduleON: Boolean
-) : RecyclerView.Adapter<VehiclesSecondRegionAdapter.ViewHolder?>() {
-    private var regions: ArrayList<Region?>? = ArrayList<Region?>()
-    private var Oldregions: ArrayList<Region?>? = ArrayList<Region?>()
-    private var newregions = ArrayList<Region?>()
-    private val showRegionFares = false
-    var mContext: Context
-    private val fragmentManager: FragmentManager
-    private val buttonClick = 0
+    isScheduleON: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val helper = remember {
+        VehiclesSecondRegionAdapterHelper(
+            mContext = mContext,
+            fragmentManager = fragmentManager,
+            regions = regions,
+            currency = currency,
+            behaviorConfirm = behaviorConfirm,
+            Oldregions = Oldregions,
+            newregions = newregions,
+            isScheduleON = isScheduleON
+        )
+    }
 
-    var currency: String
-    var behaviorConfirm: BottomSheetBehavior<*>
-    var isScheduleON: Boolean
+    if (regions != null) {
+        LazyColumn(modifier = modifier) {
+            itemsIndexed(regions) { position, region ->
+                if (region != null) {
+                    VehicleSecondRegionItem(
+                        region = region,
+                        position = position,
+                        regions = regions,
+                        Oldregions = Oldregions,
+                        currency = currency,
+                        mContext = mContext,
+                        fragmentManager = fragmentManager,
+                        behaviorConfirm = behaviorConfirm,
+                        isScheduleON = isScheduleON,
+                        helper = helper
+                    )
+                }
+            }
+        }
+    }
+}
 
+@Composable
+private fun VehicleSecondRegionItem(
+    region: Region,
+    position: Int,
+    regions: ArrayList<Region?>?,
+    Oldregions: ArrayList<Region?>?,
+    currency: String,
+    mContext: Context,
+    fragmentManager: FragmentManager,
+    behaviorConfirm: BottomSheetBehavior<*>,
+    isScheduleON: Boolean,
+    helper: VehiclesSecondRegionAdapterHelper,
+    modifier: Modifier = Modifier
+) {
+    if (region.isHourly) {
+        SecondHourlyVehicleItem(
+            region = region,
+            position = position,
+            regions = regions,
+            Oldregions = Oldregions,
+            currency = currency,
+            mContext = mContext,
+            fragmentManager = fragmentManager,
+            behaviorConfirm = behaviorConfirm,
+            isScheduleON = isScheduleON,
+            helper = helper,
+            modifier = modifier
+        )
+    } else {
+        SecondRegularVehicleItem(
+            region = region,
+            position = position,
+            regions = regions,
+            Oldregions = Oldregions,
+            currency = currency,
+            mContext = mContext,
+            fragmentManager = fragmentManager,
+            behaviorConfirm = behaviorConfirm,
+            isScheduleON = isScheduleON,
+            helper = helper,
+            modifier = modifier
+        )
+    }
+}
+
+@Composable
+private fun SecondRegularVehicleItem(
+    region: Region,
+    position: Int,
+    regions: ArrayList<Region?>?,
+    Oldregions: ArrayList<Region?>?,
+    currency: String,
+    mContext: Context,
+    fragmentManager: FragmentManager,
+    behaviorConfirm: BottomSheetBehavior<*>,
+    isScheduleON: Boolean,
+    helper: VehiclesSecondRegionAdapterHelper,
+    modifier: Modifier = Modifier
+) {
+    val isBusy = region.busy
+    val fare = Math.round((region.fare ?: 0).toFloat()).toInt()
+    val hasPromo = region.promo_applied != 0
+
+    val backgroundColor = when {
+        region.isSelected && !isBusy -> InRideColors.DarkBlue.copy(alpha = 0.1f)
+        region.isSelected && isBusy -> InRideColors.White.copy(alpha = 0.5f)
+        else -> InRideColors.White
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(backgroundColor, RoundedCornerShape(8.dp))
+            .clickable {
+                if (MyApplication.getInstance().isOnline()) {
+                    behaviorConfirm.state = BottomSheetBehavior.STATE_COLLAPSED
+                    if (region.isSelected) {
+                        val bottomSheet = MyBottomSheetDialog.newInstance(region, false)
+                        bottomSheet.show(fragmentManager, "BottomSheet")
+                    } else {
+                        for (i in regions!!.indices) {
+                            regions!![i]?.isSelected = false
+                        }
+                        region.isSelected = true
+
+                        (mContext as HomeActivityNew).changeConfirmButtonName(regions!![position]?.regionName)
+                        (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
+                    }
+                    Log.e("clicked second button", "----------")
+                } else {
+                    DialogPopup.alertPopup(
+                        mContext,
+                        "",
+                        mContext.getString(R.string.connection_lost_desc)
+                    )
+                }
+            }
+            .padding(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Vehicle Image
+            AsyncImage(
+                model = region.images?.historyIcon,
+                contentDescription = region.regionName,
+                modifier = Modifier
+                    .size(60.dp)
+                    .background(InRideColors.GreyLight, RoundedCornerShape(8.dp)),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+            )
+
+            Column(modifier = Modifier.weight(1f)) {
+                // Vehicle Name
+                PoppinsText(
+                    text = region.regionName ?: "",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Fare Display
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (hasPromo) {
+                        val promofare = Math.round(region.after_promo_fare ?: 0.0).toInt()
+                        PoppinsText(
+                            text = "$currency $fare",
+                            fontSize = 12.sp,
+                            textDecoration = TextDecoration.LineThrough,
+                            color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        PoppinsText(
+                            text = "$currency $promofare",
+                            fontSize = 12.sp,
+                            color = InRideColors.DarkBlue
+                        )
+                    } else {
+                        PoppinsText(
+                            text = "$currency $fare",
+                            fontSize = 12.sp,
+                            color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Seats and ETA (if not schedule mode)
+                if (!isScheduleON) {
+                    if (isBusy) {
+                        PoppinsText(
+                            text = stringResource(id = R.string.busy),
+                            fontSize = 11.sp,
+                            color = InRideColors.Red
+                        )
+                    } else {
+                        val eta = (region.nearestDriverEta ?: 0).toString()
+                        val timeStr = "$eta ${mContext.getString(R.string.min)} ${mContext.getString(R.string.away)}"
+
+                        val currentTimeNow = Calendar.getInstance()
+                        val timeToReachCustomer = region.nearestDriverEta ?: 0
+                        val timeToReachDestination = region.rideTime ?: 0
+                        currentTimeNow.add(Calendar.MINUTE, (timeToReachCustomer + timeToReachDestination))
+                        val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
+                        val arrivedByTime = sdf.format(currentTimeNow.time)
+
+                        PoppinsText(
+                            text = "${region.maxPeople} • ${mContext.getString(R.string.arrived_by)} $arrivedByTime",
+                            fontSize = 11.sp,
+                            color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
+                        )
+                    }
+                }
+            }
+
+            // Info icon and Adjust Fare Button
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_info_icon),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .alpha(if (isBusy) 0.5f else 1f),
+                    tint = if (region.isSelected) InRideColors.DarkBlue else InRideColors.GreyIcon
+                )
+
+                Box(
+                    modifier = Modifier
+                        .background(
+                            if (isBusy) InRideColors.GreyLight else InRideColors.DarkBlue,
+                            RoundedCornerShape(16.dp)
+                        )
+                        .clickable {
+                            if (region.isSelected) {
+                                (mContext as HomeActivityNew).gotoOfferFareActivity(region)
+                            }
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    PoppinsText(
+                        text = stringResource(id = R.string.adjust_your_fare),
+                        fontSize = 11.sp,
+                        color = if (isBusy) InRideColors.GreyIcon else InRideColors.White
+                    )
+                }
+            }
+        }
+    }
+
+    Spacer(modifier = Modifier.height(8.dp))
+}
+
+@Composable
+private fun SecondHourlyVehicleItem(
+    region: Region,
+    position: Int,
+    regions: ArrayList<Region?>?,
+    Oldregions: ArrayList<Region?>?,
+    currency: String,
+    mContext: Context,
+    fragmentManager: FragmentManager,
+    behaviorConfirm: BottomSheetBehavior<*>,
+    isScheduleON: Boolean,
+    helper: VehiclesSecondRegionAdapterHelper,
+    modifier: Modifier = Modifier
+) {
+    val isBusy = region.busy
+    val fareColor = when (region.isIncreaseDec) {
+        1 -> InRideColors.Red
+        2 -> InRideColors.Red
+        else -> InRideColors.Black
+    }
+
+    val hourlyTimeStr = helper.convertHoursToMinutesIfBelowOne(helper.checkTime(region))
+    val fareDisplay = helper.checkHoursTimeDistance(region)
+
+    val backgroundColor = when {
+        region.isSelected && !isBusy -> InRideColors.DarkBlue.copy(alpha = 0.1f)
+        region.isSelected && isBusy -> InRideColors.White.copy(alpha = 0.5f)
+        else -> InRideColors.White
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(backgroundColor, RoundedCornerShape(8.dp))
+            .clickable {
+                if (MyApplication.getInstance().isOnline()) {
+                    behaviorConfirm.state = BottomSheetBehavior.STATE_COLLAPSED
+                    if (region.isSelected) {
+                        val bottomSheet = MyBottomSheetDialog.newInstance(region, true)
+                        bottomSheet.show(fragmentManager, "BottomSheet")
+                    } else {
+                        for (i in regions!!.indices) {
+                            regions!![i]?.isSelected = false
+                        }
+                        region.isSelected = true
+
+                        (mContext as HomeActivityNew).changeConfirmButtonName(regions!![position]?.regionName)
+                        (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
+                    }
+                } else {
+                    DialogPopup.alertPopup(
+                        mContext,
+                        "",
+                        mContext.getString(R.string.connection_lost_desc)
+                    )
+                }
+            }
+            .padding(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Vehicle Image
+            AsyncImage(
+                model = region.image_houry,
+                contentDescription = region.regionName,
+                modifier = Modifier
+                    .size(60.dp)
+                    .background(InRideColors.GreyLight, RoundedCornerShape(8.dp)),
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+            )
+
+            Column(modifier = Modifier.weight(1f)) {
+                // Vehicle Name
+                PoppinsText(
+                    text = region.regionName ?: "",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Hourly Fare Display
+                PoppinsText(
+                    text = fareDisplay,
+                    fontSize = 12.sp,
+                    color = if (isBusy) InRideColors.GreyIcon else fareColor
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Hourly description
+                PoppinsText(
+                    text = region.houry_fare_desc ?: "",
+                    fontSize = 11.sp,
+                    color = fareColor
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // Time and Seats (if not schedule mode)
+                if (!isScheduleON) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_time_pink_new),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (region.isSelected) InRideColors.DarkBlue else InRideColors.GreyIcon
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        PoppinsText(
+                            text = hourlyTimeStr,
+                            fontSize = 11.sp,
+                            color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
+                        )
+
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_seat_new),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (region.isSelected) InRideColors.DarkBlue else InRideColors.GreyIcon
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        PoppinsText(
+                            text = " ${region.maxPeople}",
+                            fontSize = 11.sp,
+                            color = if (isBusy) InRideColors.GreyIcon else InRideColors.Black
+                        )
+                    }
+
+                    if (!isBusy) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        PoppinsText(
+                            text = "${region.nearestDriverEta ?: 0} ${mContext.getString(R.string.min)} ${mContext.getString(R.string.away)}",
+                            fontSize = 11.sp,
+                            color = if (isBusy) InRideColors.Red else InRideColors.Black
+                        )
+                    }
+                } else {
+                    if (region.isSelected) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_seat_new),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = InRideColors.DarkBlue
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            PoppinsText(
+                                text = " ${region.maxPeople}",
+                                fontSize = 11.sp,
+                                color = InRideColors.Black
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Increase/Decrease buttons for hourly
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                IconButton(
+                    onClick = {
+                        if (!isBusy) {
+                            if (helper.getHourlyRateSize(region) == (region.hourlyPos + 1)) {
+                                region.isIncreaseDec = 2
+                            } else {
+                                region.isIncreaseDec = 0
+                                region.hourlyPos = region.hourlyPos + 1
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .size(32.dp)
+                        .alpha(if (isBusy) 0.5f else 1f)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_arrow_up),
+                        contentDescription = "Increase",
+                        tint = InRideColors.DarkBlue
+                    )
+                }
+
+                IconButton(
+                    onClick = {
+                        if (!isBusy) {
+                            if (region.hourlyPos == helper.setSelectedHour(region)) {
+                                region.isIncreaseDec = 1
+                            } else {
+                                region.isIncreaseDec = 0
+                                region.hourlyPos = region.hourlyPos - 1
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .size(32.dp)
+                        .alpha(if (isBusy) 0.5f else 1f)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_arrow_down),
+                        contentDescription = "Decrease",
+                        tint = InRideColors.DarkBlue
+                    )
+                }
+            }
+        }
+    }
+
+    Spacer(modifier = Modifier.height(8.dp))
+}
+
+/**
+ * Helper class for VehiclesSecondRegionAdapter containing all business logic
+ */
+class VehiclesSecondRegionAdapterHelper(
+    val mContext: Context,
+    val fragmentManager: FragmentManager,
+    val regions: ArrayList<Region?>?,
+    val currency: String,
+    val behaviorConfirm: BottomSheetBehavior<*>,
+    val Oldregions: ArrayList<Region?>?,
+    val newregions: ArrayList<Region?>,
+    val isScheduleON: Boolean
+) {
     init {
-        this.regions = regions
-        this.mContext = mContext
-        this.fragmentManager = fragmentManager
-        this.Oldregions = regions
-        this.newregions = newregions
-        this.isScheduleON = isScheduleON
-        if (regions != null && regions.size > 0) {
-            for (i in regions!!.indices) {
-                val region = regions!!.get(i)
-                if (region != null) {
-                    if (i == 0) {
-                        region.isSelected = true
-                    } else {
-                        region.isSelected = false
-                    }
-                    if ((region.nearestDriverEta ?: 0) == 0) {
-                        region.busy = true
-                    } else {
-                        region.busy = false
-                    }
+        initializeRegions()
+    }
 
-                    val se = setSelectedHour(region)
-                    region.hourlyPos = se
-                }
+    private fun initializeRegions() {
+        regions?.forEachIndexed { i, region ->
+            if (region != null) {
+                region.isSelected = (i == 0)
+                region.busy = (region.nearestDriverEta == 0)
+                region.hourlyPos = setSelectedHour(region)
             }
-            (mContext as HomeActivityNew).changeConfirmButtonName(regions!!.get(0)?.regionName ?: "")
-
-            // ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
+        }
+        regions?.get(0)?.regionName?.let {
+            (mContext as HomeActivityNew).changeConfirmButtonName(it)
         }
 
-        if (Oldregions != null && Oldregions!!.size > 0) {
-            for (i in Oldregions!!.indices) {
-                val region = Oldregions!!.get(i)
-                if (region != null) {
-                    if (i == 0) {
-                        region.isSelected = true
-                    } else {
-                        region.isSelected = false
-                    }
-                    if ((region.nearestDriverEta ?: 0) == 0) {
-                        region.busy = true
-                    } else {
-                        region.busy = false
-                    }
-                }
+        Oldregions?.forEachIndexed { i, region ->
+            if (region != null) {
+                region.isSelected = (i == 0)
+                region.busy = (region.nearestDriverEta == 0)
+                region.hourlyPos = setSelectedHour(region)
             }
-            (mContext as HomeActivityNew).changeConfirmButtonName(regions!!.get(0)?.regionName ?: "")
-            //  ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
-        this.currency = currency
-        this.behaviorConfirm = behaviorConfirm
+        Oldregions?.get(0)?.regionName?.let {
+            (mContext as HomeActivityNew).changeConfirmButtonName(it)
+        }
     }
 
     fun setSelectedHour(regionObj: Region?): Int {
@@ -114,27 +589,16 @@ class VehiclesSecondRegionAdapter(
         var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
         val gsonList = GsonBuilder().create()
         cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
-            Preferences.get(
-                mContext,
-                Preferences.HOURLY_LIST
-            ), object : TypeToken<MutableList<CityHourlyRate?>?>() {}.getType()
+            Preferences.get(mContext, Preferences.HOURLY_LIST),
+            object : TypeToken<MutableList<CityHourlyRate?>?>() {}.type
         )
 
-        val finalFare = ""
-        if (cityHourlyRates != null && cityHourlyRates.isNotEmpty()) {
+        if (cityHourlyRates != null && cityHourlyRates.size > 0) {
             for (i in cityHourlyRates.indices) {
                 if (cityHourlyRates[i]!!.regionId == regionObj.regionId) {
-                    if (cityHourlyRates[i]!!.hourlyRate != null && cityHourlyRates[i]!!
-                            .hourlyRate!!.isNotEmpty()
-                    ) {
+                    if (cityHourlyRates[i]!!.hourlyRate != null && cityHourlyRates[i]!!.hourlyRate!!.isNotEmpty()) {
                         for (j in cityHourlyRates[i]!!.hourlyRate!!.indices) {
-                            if (regionObj.slot_matched == cityHourlyRates[i]!!
-                                    .hourlyRate!![j]!!.id
-                            ) {
-                                Log.e(
-                                    "SlotMatchID",
-                                    (regionObj.slot_matched ?: 0).toString() + "," + cityHourlyRates[i]!!.hourlyRate?.get(j)!!.id + "," + j
-                                )
+                            if (regionObj.slot_matched == cityHourlyRates[i]!!.hourlyRate!![j]!!.id) {
                                 return j
                             }
                         }
@@ -145,727 +609,24 @@ class VehiclesSecondRegionAdapter(
         return 0
     }
 
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        var v: View? = null
-        v = LayoutInflater.from(parent.getContext())
-            .inflate(R.layout.list_item_vehicle_region, parent, false)
-        return ViewHolder(v)
-    }
-
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        Log.w("IMRAN", "QWQWWQWQWQW2121")
-
-        val region: Region?
-
-        region = regions!!.get(position)
-        if (region == null) return
-
-        if (region.isHourly) {
-            holder.relative.setVisibility(View.GONE)
-            holder.relativeHourly.setVisibility(View.VISIBLE)
-
-            Picasso.get()
-                .load(region.image_houry ?: "")
-                .placeholder(R.drawable.ic_car_white)
-                .into(holder.imageViewTabHourly)
-
-            Picasso.get()
-                .load(region.image_houry ?: "")
-                .placeholder(R.drawable.ic_car_white)
-                .into(holder.imageViewTab_newHourly)
-
-            holder.textViewVehicleNameHourly.setText(region?.regionName ?: "")
-
-            holder.tvSeatsValueHourly.setText(" " + (region.maxPeople ?: 0))
-            holder.tvVehicleFareHourly.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG)
-
-
-            if (currency.equals("SAR", ignoreCase = true)) {
-                val drawable = AppCompatResources.getDrawable(
-                    mContext,
-                    R.drawable.saudi_riyal_symbol
-                ) // SVG supported
-                if (drawable != null) {
-                    val width = 37 // your desired width in pixels
-                    val height = 40 // your desired height in pixels
-                    drawable.setBounds(0, 0, width, height) // set custom size
-                    val finalFareString = priceWithImage(region, drawable)
-                    holder.tvVehicleFareHourly.setText(
-                        finalFareString,
-                        TextView.BufferType.SPANNABLE
-                    )
-                }
-            } else {
-                val finalFareString = checkHoursTimeDistance(region)
-                holder.tvVehicleFareHourly.setText(finalFareString)
-            }
-
-
-            /*SpannableStringBuilder ssb = new SpannableStringBuilder(" Hello world!");
-            ssb.setSpan(new ImageSpan(mContext, R.drawable.saudi_riyal), 0, 1, Spannable.SPAN_INCLUSIVE_INCLUSIVE);
-            holder.tvVehicleFareHourly.setText(ssb, TextView.BufferType.SPANNABLE);*/
-            val hourLyTime = checkTime(region)
-            holder.tvTimeHourly.setText(convertHoursToMinutesIfBelowOne(hourLyTime))
-
-            if (region.isIncreaseDec == 1) {
-                holder.tvHourlyText.setText(region.houry_fare_desc ?: "")
-                holder.tvHourlyText.setTextColor(mContext.getColor(R.color.red))
-            } else if (region.isIncreaseDec == 2) {
-                holder.tvHourlyText.setText(region.max_houry_error_message ?: "")
-                holder.tvHourlyText.setTextColor(mContext.getColor(R.color.red))
-            } else {
-                holder.tvHourlyText.setText(region.houry_fare_desc ?: "")
-                holder.tvHourlyText.setTextColor(mContext.getColor(R.color.black))
-            }
-
-            if (!isScheduleON) {
-                if (region.isSelected) {
-                    holder.tvSeatsValueHourly.setVisibility(View.VISIBLE)
-                    holder.imgSeatHourly.setVisibility(View.VISIBLE)
-                    if (region.busy) {
-                        holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected))
-                        holder.relative_Shedow.setVisibility(View.VISIBLE)
-                    } else {
-                        holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected))
-                    }
-
-                    (mContext as HomeActivityNew).changeTimeInMarkerRegion("6", regions, position)
-                } else {
-                    // holder.tvSeatsValue.setVisibility(View.GONE);
-                    //  holder.imgSeat.setVisibility(View.GONE);
-                    holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg))
-                    holder.relative_Shedow.setVisibility(View.GONE)
-
-                    //   holder.relOfferFare.setVisibility(View.GONE);
-                }
-                holder.imgTimeHourly.setVisibility(View.VISIBLE)
-                holder.tvETAHourly.setVisibility(View.VISIBLE)
-                if (region.busy) {
-                    holder.relDecrease.setAlpha(0.5f)
-                    holder.relIncrease.setAlpha(0.5f)
-                    holder.tvTimeHourly.setTextColor(
-                        mContext.getResources().getColor(R.color.text_color_light)
-                    )
-                    holder.tvSeatsValueHourly.setTextColor(
-                        mContext.getResources().getColor(R.color.text_color_light)
-                    )
-                    holder.tvVehicleFareHourly.setTextColor(
-                        mContext.getResources().getColor(R.color.text_color_light)
-                    )
-                    holder.textViewVehicleNameHourly.setTextColor(
-                        mContext.getResources().getColor(R.color.text_color_light)
-                    )
-                    //  holder.imgTime.setVisibility(View.GONE);
-                    holder.tvETAHourly.setText(mContext.getString(R.string.busy))
-                    if (region.isSelected) {
-                        // ((HomeActivity) mContext).changeTimeInMarkerRegion("5",regions, position);
-                    }
-                    holder.imgTimeHourly.setImageResource(R.drawable.ic_grey_time_new)
-                    //  holder.relative_Shedow.setVisibility(View.VISIBLE);
-                    holder.imgSeatHourly.setImageResource(R.drawable.ic_seat_new)
-                    //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
-                } else {
-                    holder.relDecrease.setAlpha(1f)
-                    holder.relIncrease.setAlpha(1f)
-                    holder.tvTimeHourly.setTextColor(
-                        mContext.getResources().getColor(R.color.black)
-                    )
-                    holder.tvSeatsValueHourly.setTextColor(
-                        mContext.getResources().getColor(R.color.black)
-                    )
-                    holder.tvVehicleFareHourly.setTextColor(
-                        mContext.getResources().getColor(R.color.black)
-                    )
-                    holder.textViewVehicleNameHourly.setTextColor(
-                        mContext.getResources().getColor(R.color.black)
-                    )
-                    holder.imgTimeHourly.setVisibility(View.VISIBLE)
-                    holder.tvETAHourly.setText(
-                        (region.nearestDriverEta ?: 0).toString() + " " + mContext.getResources()
-                            .getString(R.string.min) + " " + mContext.getResources()
-                            .getString(R.string.away)
-                    )
-                    holder.relative_Shedow.setVisibility(View.GONE)
-                    // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
-                    if (region.isSelected) {
-                        holder.relativeHourly.setBackground(
-                            mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected)
-                        )
-                        holder.imgTimeHourly.setImageResource(R.drawable.ic_time_pink_new)
-                        holder.imgSeatHourly.setImageResource(R.drawable.ic_people_new)
-                    } else {
-                        holder.imgTimeHourly.setImageResource(R.drawable.ic_grey_time_new)
-                        holder.imgSeatHourly.setImageResource(R.drawable.ic_seat_new)
-                        holder.imageViewTabHourly.setVisibility(View.VISIBLE)
-                        holder.imageViewTab_newHourly.setVisibility(View.GONE)
-                        holder.relativeHourly.setBackground(
-                            mContext.getResources().getDrawable(R.drawable.vehicle_list_bg)
-                        )
-                    }
-                }
-            } else {
-                holder.imgTimeHourly.setVisibility(View.GONE)
-                holder.tvETAHourly.setVisibility(View.GONE)
-                if (region.isSelected) {
-                    holder.tvSeatsValueHourly.setVisibility(View.VISIBLE)
-                    holder.imgSeatHourly.setVisibility(View.VISIBLE)
-                    holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected))
-                    holder.imgTimeHourly.setImageResource(R.drawable.ic_time_pink_new)
-                    holder.imgSeatHourly.setImageResource(R.drawable.ic_people_new)
-                } else {
-                    holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg))
-                    holder.relative_Shedow.setVisibility(View.GONE)
-                    holder.imgTimeHourly.setImageResource(R.drawable.ic_grey_time_new)
-                    holder.imgSeatHourly.setImageResource(R.drawable.ic_seat_new)
-                    holder.imageViewTabHourly.setVisibility(View.VISIBLE)
-                    holder.imageViewTab_newHourly.setVisibility(View.GONE)
-                }
-            }
-        } else {
-            holder.relative.setVisibility(View.VISIBLE)
-            holder.relativeHourly.setVisibility(View.GONE)
-
-            Picasso.get()
-                .load(region.images?.historyIcon)
-                .placeholder(R.drawable.ic_car_white)
-                .into(holder.imageViewTab)
-
-            Picasso.get()
-                .load(region.images?.historyIcon)
-                .placeholder(R.drawable.ic_car_white)
-                .into(holder.imageViewTab_new)
-
-            holder.textViewVehicleName.setText(region?.regionName ?: "")
-
-            if (region.fare ?: 0 != null) {
-                val fare = Math.round((region.fare ?: 0).toFloat()).toDouble()
-                if (region.promo_applied != 0) {
-                    val promofare = Math.round(region.after_promo_fare ?: 0.0).toInt()
-                    holder.tvVehicleFareStrike.setVisibility(View.VISIBLE)
-                    holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
-
-                    if (currency.equals("SAR", ignoreCase = true)) {
-                        val drawable = AppCompatResources.getDrawable(
-                            mContext,
-                            R.drawable.saudi_riyal_symbol
-                        ) // SVG supported
-                        if (drawable != null) {
-                            val width = 37 // your desired width in pixels
-                            val height = 40 // your desired height in pixels
-                            drawable.setBounds(0, 0, width, height) // set custom size
-
-                            val ssb = SpannableStringBuilder()
-                            val start = ssb.length
-                            ssb.append(" ") // Important: add space first
-                            val end = ssb.length
-
-                            val imageSpan = ImageSpan(drawable, ImageSpan.ALIGN_CENTER)
-                            ssb.setSpan(imageSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                            ssb.append("  ") // This space will be replaced with the image
-                            ssb.append(fare.toString() + " ")
-
-                            holder.tvVehicleFareStrike.setText(ssb, TextView.BufferType.SPANNABLE)
-
-
-                            val ssbPromo = SpannableStringBuilder()
-                            val startPromo = ssbPromo.length
-                            ssbPromo.append(" ") // Important: add space first
-                            val endPromo = ssbPromo.length
-
-                            ssbPromo.setSpan(
-                                imageSpan,
-                                startPromo,
-                                endPromo,
-                                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                            )
-                            ssbPromo.append("  ") // This space will be replaced with the image
-                            ssbPromo.append(promofare.toString() + " ")
-
-                            holder.tvVehicleFare.setText(ssbPromo, TextView.BufferType.SPANNABLE)
-                        }
-                    } else {
-                        holder.tvVehicleFareStrike.setText(currency + " " + fare)
-                        holder.tvVehicleFare.setText(currency + " " + promofare + "")
-                    }
-                } else {
-                    holder.tvVehicleFareStrike.setVisibility(View.GONE)
-                    holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
-                    if (currency.equals("SAR", ignoreCase = true)) {
-                        val drawable = AppCompatResources.getDrawable(
-                            mContext,
-                            R.drawable.saudi_riyal_symbol
-                        ) // SVG supported
-                        if (drawable != null) {
-                            val width = 37 // your desired width in pixels
-                            val height = 40 // your desired height in pixels
-                            drawable.setBounds(0, 0, width, height) // set custom size
-
-                            val ssb = SpannableStringBuilder()
-                            val start = ssb.length
-                            ssb.append(" ") // Important: add space first
-                            val end = ssb.length
-
-                            val imageSpan = ImageSpan(drawable, ImageSpan.ALIGN_CENTER)
-                            ssb.setSpan(imageSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                            ssb.append(" ")
-                            ssb.append(fare.toString() + " ")
-
-                            holder.tvVehicleFare.setText(ssb, TextView.BufferType.SPANNABLE)
-                        }
-                    } else {
-                        holder.tvVehicleFare.setText(currency + " " + fare + "")
-                    }
-                }
-            }
-
-            if (!isScheduleON) {
-                if (region.isSelected) {
-                    holder.tvSeatsValue.setVisibility(View.VISIBLE)
-                    holder.imgSeat.setVisibility(View.VISIBLE)
-                    if (region.busy) {
-                        holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected))
-                        holder.relative_Shedow.setVisibility(View.VISIBLE)
-                    } else {
-                        holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected))
-                    }
-
-                    (mContext as HomeActivityNew).changeTimeInMarkerRegion("6", regions, position)
-
-                    //  holder.relOfferFare.setVisibility(View.VISIBLE);
-                } else {
-                    // holder.tvSeatsValue.setVisibility(View.GONE);
-                    //  holder.imgSeat.setVisibility(View.GONE);
-                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg))
-                    holder.relative_Shedow.setVisibility(View.GONE)
-
-                    //   holder.relOfferFare.setVisibility(View.GONE);
-                }
-                holder.imgTime.setVisibility(View.VISIBLE)
-                holder.tvETA.setVisibility(View.VISIBLE)
-                if (region.busy) {
-                    holder.tvSeatsValue.setText((region.maxPeople ?: 0).toString() + "")
-                    holder.tvSeatsValue.setTextColor(
-                        mContext.getResources().getColor(R.color.text_color_light)
-                    )
-                    holder.tvVehicleFare.setTextColor(
-                        mContext.getResources().getColor(R.color.text_color_light)
-                    )
-                    holder.textViewVehicleName.setTextColor(
-                        mContext.getResources().getColor(R.color.text_color_light)
-                    )
-                    holder.tvETA.setTextColor(
-                        mContext.getResources().getColor(R.color.text_color_light)
-                    )
-                    holder.imgInfo.setAlpha(0.5f)
-
-                    holder.txt_fareAdjustable.setTextColor(mContext.getColor(R.color.greyText))
-                    holder.txt_fareAdjustable.setBackground(mContext.getDrawable(R.drawable.button_capsule_gray))
-
-
-                    //  holder.imgTime.setVisibility(View.GONE);
-                    holder.tvETA.setText(mContext.getString(R.string.busy))
-                    if (region.isSelected) {
-                        // ((HomeActivity) mContext).changeTimeInMarkerRegion("5",regions, position);
-                    }
-                    holder.imgTime.setImageResource(R.drawable.ic_grey_time_new)
-                    //  holder.relative_Shedow.setVisibility(View.VISIBLE);
-                    holder.imgSeat.setImageResource(R.drawable.ic_seat_new)
-                    //  holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_grey_filled));
-                } else {
-                    var timeToReachCustomer = 0
-                    var timeToReachDestination = 0
-
-                    timeToReachCustomer = region.nearestDriverEta ?: 0
-                    timeToReachDestination = region.rideTime ?: 0
-
-                    val currentTimeNow = Calendar.getInstance()
-                    println("Current time now : " + currentTimeNow.getTime())
-                    currentTimeNow.add(
-                        Calendar.MINUTE,
-                        (timeToReachCustomer + timeToReachDestination)
-                    )
-                    val tenMinsFromNow = currentTimeNow.getTime()
-                    val sdf = SimpleDateFormat("hh:mm", Locale.getDefault())
-                    val currentDateandTime = sdf.format(tenMinsFromNow)
-
-                    holder.tvSeatsValue.setText(
-                        (region.maxPeople ?: 0).toString() + " • " + mContext.getString(R.string.arrived_by) + " " + currentDateandTime
-                    )
-
-                    holder.imgInfo.setAlpha(1.0f)
-                    holder.txt_fareAdjustable.setTextColor(mContext.getColor(R.color.white))
-                    holder.txt_fareAdjustable.setBackground(mContext.getDrawable(R.drawable.button_capsule))
-
-                    holder.tvSeatsValue.setTextColor(
-                        mContext.getResources().getColor(R.color.black)
-                    )
-                    holder.tvVehicleFare.setTextColor(
-                        mContext.getResources().getColor(R.color.black)
-                    )
-                    holder.textViewVehicleName.setTextColor(
-                        mContext.getResources().getColor(R.color.black)
-                    )
-                    holder.tvETA.setTextColor(mContext.getResources().getColor(R.color.black))
-                    holder.imgTime.setVisibility(View.VISIBLE)
-                    holder.tvETA.setText(
-                        (region.nearestDriverEta ?: 0).toString() + " " + mContext.getResources()
-                            .getString(R.string.min) + " " + mContext.getResources()
-                            .getString(R.string.away)
-                    )
-                    holder.relative_Shedow.setVisibility(View.GONE)
-                    // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
-                    if (region.isSelected) {
-                        holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
-
-                        holder.relative.setBackground(
-                            mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected)
-                        )
-                        holder.imgTime.setImageResource(R.drawable.ic_time_pink_new)
-                        holder.imgSeat.setImageResource(R.drawable.ic_people_new)
-
-                        //((HomeActivity) mContext).changeTimeInMarkerRegion(regions, position);
-                    } else {
-                        holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
-                        // ((HomeActivity) mContext).changeTimeInMarkerRegion("6",regions, position);
-                        holder.imgTime.setImageResource(R.drawable.ic_grey_time_new)
-                        holder.imgSeat.setImageResource(R.drawable.ic_seat_new)
-                        holder.imageViewTab.setVisibility(View.VISIBLE)
-                        holder.imageViewTab_new.setVisibility(View.GONE)
-                        holder.relative.setBackground(
-                            mContext.getResources().getDrawable(R.drawable.vehicle_list_bg)
-                        )
-                    }
-                }
-            } else {
-                holder.imgTime.setVisibility(View.GONE)
-                holder.tvETA.setVisibility(View.GONE)
-                if (region.isSelected) {
-                    holder.tvSeatsValue.setVisibility(View.VISIBLE)
-                    holder.imgSeat.setVisibility(View.VISIBLE)
-                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected))
-                    holder.imgTime.setImageResource(R.drawable.ic_time_pink_new)
-                    holder.imgSeat.setImageResource(R.drawable.ic_people_new)
-                } else {
-                    holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg))
-                    holder.relative_Shedow.setVisibility(View.GONE)
-                    holder.imgTime.setImageResource(R.drawable.ic_grey_time_new)
-                    holder.imgSeat.setImageResource(R.drawable.ic_seat_new)
-                    holder.imageViewTab.setVisibility(View.VISIBLE)
-                    holder.imageViewTab_new.setVisibility(View.GONE)
-                }
-            }
-        }
-
-        holder.relIncrease.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (!region.busy) {
-                    if (getHourlyRateSize(region) == (region.hourlyPos + 1)) {
-                        region.isIncreaseDec = 2
-                    } else {
-                        region.isIncreaseDec = 0
-                        val updatePos = region.hourlyPos + 1
-                        region.hourlyPos = updatePos
-                    }
-                    notifyDataSetChanged()
-                }
-            }
-        })
-
-        holder.relDecrease.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (!region.busy) {
-                    if (region.hourlyPos == setSelectedHour(region)) {
-                        region.isIncreaseDec = 1
-                    } else {
-                        region.isIncreaseDec = 0
-                        val updatePos = region.hourlyPos - 1
-                        region.hourlyPos = updatePos
-                    }
-                    notifyDataSetChanged()
-                }
-            }
-        })
-
-
-        holder.relative.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View?) {
-                if (position == 2) {
-                    behaviorConfirm.setState(BottomSheetBehavior.STATE_EXPANDED)
-                } else {
-                    if (MyApplication.getInstance().isOnline()) {
-                        if (region.isSelected) {
-                            val bottomSheet = MyBottomSheetDialog.newInstance(region, false)
-                            bottomSheet.show(fragmentManager, "BottomSheet")
-                        } else {
-                            for (i in regions!!.indices) {
-                            regions!!.get(i)?.isSelected = false
-                            }
-                            for (i in newregions.indices) {
-                                newregions.get(i)?.isSelected = false
-                            }
-
-                            region.isSelected = true
-
-
-                            /*for (int i = 0; i <newregions.size() ; i++) {
-                                boolean selected = newregions.get(i).isSelected;
-                                int  id = newregions.get(i).regionId ?: 0;
-                                for (int j = 0; j <regions.size() ; j++) {
-                                    boolean Oldselected = regions.get(j).isSelected;
-                                    int  Oldid = regions.get(j).regionId ?: 0;
-
-                                    if (id == Oldid){
-                                        newregions.get(i).setSelected(Oldselected);
-                                    }
-                                }
-
-                            }*/
-                            (mContext as HomeActivityNew).changeConfirmButtonName(
-                                regions!!.get(
-                                    position
-                                )?.regionName ?: ""
-                            )
-                            (mContext as HomeActivityNew).changeTimeInMarkerRegion(
-                                "8",
-                                regions,
-                                position
-                            )
-                            notifyDataSetChanged()
-                        }
-                        Log.e("clicked main button", "----------")
-                    } else {
-                        DialogPopup.alertPopup(
-                            mContext,
-                            "",
-                            mContext.getString(R.string.connection_lost_desc)
-                        )
-                    }
-                }
-            }
-        })
-
-        holder.relativeHourly.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(v: View?) {
-                if (position == 2) {
-                    behaviorConfirm.setState(BottomSheetBehavior.STATE_EXPANDED)
-                } else {
-                    if (MyApplication.getInstance().isOnline()) {
-                        if (region.isSelected) {
-                            val bottomSheet = MyBottomSheetDialog.newInstance(region, true)
-                            bottomSheet.show(fragmentManager, "BottomSheet")
-                        } else {
-                            for (i in regions!!.indices) {
-                            regions!!.get(i)?.isSelected = false
-                            }
-                            for (i in newregions.indices) {
-                                newregions.get(i)?.isSelected = false
-                            }
-
-                            region.isSelected = true
-
-                            (mContext as HomeActivityNew).changeConfirmButtonName(
-                                regions!!.get(
-                                    position
-                                )?.regionName ?: ""
-                            )
-                            (mContext as HomeActivityNew).changeTimeInMarkerRegion(
-                                "8",
-                                regions,
-                                position
-                            )
-                            notifyDataSetChanged()
-                        }
-                        Log.e("clicked main button", "----------")
-                    } else {
-                        DialogPopup.alertPopup(
-                            mContext,
-                            "",
-                            mContext.getString(R.string.connection_lost_desc)
-                        )
-                    }
-                }
-            }
-        })
-
-        holder.frameForClickHourly.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                Log.e("Selected====", region.isSelected.toString() + "")
-                if (region.isSelected) {
-                    val bottomSheet = MyBottomSheetDialog.newInstance(region, true)
-                    bottomSheet.show(fragmentManager, "BottomSheet")
-                } else {
-                    for (i in regions!!.indices) {
-                        regions!!.get(i)?.isSelected = false
-                    }
-
-                    region.isSelected = true
-
-                    (mContext as HomeActivityNew).changeConfirmButtonName(
-                        regions!!.get(position)?.regionName ?: ""
-                    )
-                    (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
-                    notifyDataSetChanged()
-                }
-            }
-        })
-
-        holder.frameForClick.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                Log.e("Selected====", region.isSelected.toString() + "")
-                if (region.isSelected) {
-                    val bottomSheet = MyBottomSheetDialog.newInstance(region, false)
-                    bottomSheet.show(fragmentManager, "BottomSheet")
-                } else {
-                    for (i in regions!!.indices) {
-                        regions!!.get(i)?.isSelected = false
-                    }
-
-                    region.isSelected = true
-
-                    (mContext as HomeActivityNew).changeConfirmButtonName(
-                        regions!!.get(position)?.regionName ?: ""
-                    )
-                    (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
-                    notifyDataSetChanged()
-                }
-            }
-        })
-
-        holder.txt_fareAdjustable.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                if (region.isSelected) {
-                    (mContext as HomeActivityNew).gotoOfferFareActivity(region)
-                }
-            }
-        })
-    }
-
-
-    override fun getItemCount(): Int {
-        if (regions != null && regions!!.size > 2) {
-            return 3
-        } else {
-            return regions!!.size
-        }
-    }
-
-    val selectedRegion: Region?
-        get() {
-            if (regions != null && regions!!.size > 0) {
-                for (i in regions!!.indices) {
-                    if (regions!!.get(i)?.isSelected == true) return regions!!.get(i)
-                }
-                return regions!!.get(0)
-            } else {
-                return regions!!.get(0)
-            }
-        }
-
-
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        var relative: RelativeLayout
-        var imageViewTab: ImageView
-        var relative_Shedow: RelativeLayout
-        var imageViewTab_new: ImageView
-        var imageViewSelected: ImageView?
-        var tvETA: TextView
-        var textViewVehicleName: TextView
-        var tvVehicleFare: TextView
-        var tvOfferTag: TextView
-        var tvVehicleFareStrike: DiscountedFareTextView
-        var imgSeat: ImageView
-        var imgTime: ImageView
-        var tvSeatsValue: TextView
-        var txt_fareAdjustable: TextView
-        var imgInfo: ImageView
-
-        var relativeHourly: RelativeLayout
-        var imageViewTabHourly: ImageView
-        var imageViewTab_newHourly: ImageView
-        var imageViewSelectedHourly: ImageView?
-        var tvETAHourly: TextView
-        var textViewVehicleNameHourly: TextView
-        var tvVehicleFareHourly: TextView
-        var imgSeatHourly: ImageView
-        var imgTimeHourly: ImageView
-        var tvSeatsValueHourly: TextView
-        var tvHourlyText: TextView
-        var tvTimeHourly: TextView
-        var relIncrease: RelativeLayout
-        var relDecrease: RelativeLayout
-        var frameForClickHourly: FrameLayout
-        var frameForClick: FrameLayout
-
-
-        init {
-            imgSeat = itemView.findViewById<ImageView>(R.id.imgSeat)
-            txt_fareAdjustable = itemView.findViewById<TextView>(R.id.txt_fareAdjustable)
-            imgTime = itemView.findViewById<ImageView>(R.id.imgTime)
-            tvSeatsValue = itemView.findViewById<TextView>(R.id.tvSeatsValue)
-            imgInfo = itemView.findViewById<ImageView>(R.id.imgInfo)
-            relative = itemView.findViewById<View?>(R.id.relative) as RelativeLayout
-            relative_Shedow = itemView.findViewById<View?>(R.id.relative_Shedow) as RelativeLayout
-            imageViewTab = itemView.findViewById<View?>(R.id.imageViewTab) as ImageView
-            imageViewTab_new = itemView.findViewById<View?>(R.id.imageViewTab_new) as ImageView
-            imageViewSelected = itemView.findViewById<View?>(R.id.imageViewSelected) as ImageView?
-            textViewVehicleName = itemView.findViewById<View?>(R.id.textViewVehicleName) as TextView
-            tvETA = itemView.findViewById<View?>(R.id.tvETA) as TextView
-            tvVehicleFare = itemView.findViewById<View?>(R.id.tvVehicleFare) as TextView
-            tvOfferTag = itemView.findViewById<View?>(R.id.tvOfferTag) as TextView
-            tvVehicleFareStrike =
-                itemView.findViewById<View?>(R.id.tvVehicleFareStrike) as DiscountedFareTextView
-            frameForClick = itemView.findViewById<FrameLayout>(R.id.frameForClick)
-
-
-            imgSeatHourly = itemView.findViewById<ImageView>(R.id.imgSeatHourly)
-            imgTimeHourly = itemView.findViewById<ImageView>(R.id.imgTimeHourly)
-            tvSeatsValueHourly = itemView.findViewById<TextView>(R.id.tvSeatsValueHourly)
-            relativeHourly = itemView.findViewById<View?>(R.id.relativeHourly) as RelativeLayout
-            imageViewTabHourly = itemView.findViewById<View?>(R.id.imageViewTabHourly) as ImageView
-            imageViewTab_newHourly =
-                itemView.findViewById<View?>(R.id.imageViewTab_newHourly) as ImageView
-            imageViewSelectedHourly =
-                itemView.findViewById<ImageView?>(R.id.imageViewSelectedHourly)
-            textViewVehicleNameHourly =
-                itemView.findViewById<TextView>(R.id.textViewVehicleNameHourly)
-            tvETAHourly = itemView.findViewById<View?>(R.id.tvETAHourly) as TextView
-            tvVehicleFareHourly = itemView.findViewById<TextView>(R.id.tvVehicleFareHourly)
-            tvHourlyText = itemView.findViewById<TextView>(R.id.tvHourlyText)
-            tvTimeHourly = itemView.findViewById<TextView>(R.id.tvTimeHourly)
-            relIncrease = itemView.findViewById<RelativeLayout>(R.id.relIncrease)
-            relDecrease = itemView.findViewById<RelativeLayout>(R.id.relDecrease)
-            frameForClickHourly = itemView.findViewById<FrameLayout>(R.id.frameForClickHourly)
-        }
-    }
-
     fun checkHoursTimeDistance(regionObj: Region?): String {
         if (regionObj == null) return ""
         var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
         val gsonList = GsonBuilder().create()
         cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
-            Preferences.get(
-                mContext,
-                Preferences.HOURLY_LIST
-            ), object : TypeToken<MutableList<CityHourlyRate?>?>() {}.getType()
+            Preferences.get(mContext, Preferences.HOURLY_LIST),
+            object : TypeToken<MutableList<CityHourlyRate?>?>() {}.type
         )
 
-        val finalFare = "NA"
-        if (cityHourlyRates != null && cityHourlyRates.size > 0) {
+        if (cityHourlyRates != null && cityHourlyRates.isNotEmpty()) {
             for (i in cityHourlyRates.indices) {
-                if (cityHourlyRates.get(i)!!.regionId == regionObj.regionId ?: 0) {
-                    if (cityHourlyRates.get(i)!!.hourlyRate != null && cityHourlyRates.get(i)!!
-                            .hourlyRate!!.isNotEmpty()
-                    ) {
-                        for (j in cityHourlyRates.get(i)!!.hourlyRate!!.indices) {
+                if (cityHourlyRates[i]!!.regionId == regionObj.regionId) {
+                    if (cityHourlyRates[i]!!.hourlyRate != null && cityHourlyRates[i]!!.hourlyRate!!.isNotEmpty()) {
+                        for (j in cityHourlyRates[i]!!.hourlyRate!!.indices) {
                             if (regionObj.hourlyPos == j) {
-                                val getFare =
-                                    cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.fare
-                                        .toString() + " " + currency + " • " + convertHoursToMinutesIfBelowOne(
-                                        cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.hours ?: 0.0
-                                    ) + " • " + cityHourlyRates.get(i)!!.hourlyRate!!.get(index = j)!!
-                                        .maxDistance + " " + mContext.getString(R.string.km)
+                                val getFare = cityHourlyRates[i]!!.hourlyRate!![j]!!.fare.toString() + " " + currency + " • " +
+                                        convertHoursToMinutesIfBelowOne(cityHourlyRates[i]!!.hourlyRate!![j]!!.hours ?: 0.0) + " • " +
+                                        cityHourlyRates[i]!!.hourlyRate!![j]!!.maxDistance + " KMS"
                                 return getFare
                             }
                         }
@@ -874,138 +635,39 @@ class VehiclesSecondRegionAdapter(
                 }
             }
         }
-        return finalFare
-    }
-
-
-    fun checkTime(regionObj: Region?): Double {
-        if (regionObj == null) return 0.0
-        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
-        val gsonList = GsonBuilder().create()
-        cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
-            Preferences.get(
-                mContext,
-                Preferences.HOURLY_LIST
-            ), object : TypeToken<MutableList<CityHourlyRate?>?>() {}.getType()
-        )
-
-        val finalFare = 0.0
-        if (cityHourlyRates != null && cityHourlyRates.size > 0) {
-            for (i in cityHourlyRates.indices) {
-                if (cityHourlyRates[i]!!.regionId == regionObj.regionId) {
-                    if (cityHourlyRates[i]!!.hourlyRate != null && cityHourlyRates[i]!!
-                            .hourlyRate!!.isNotEmpty()
-                    ) {
-                        for (j in cityHourlyRates[i]!!.hourlyRate!!.indices) {
-                            if (regionObj.hourlyPos == j) {
-                                val getHoursInDec =
-                                    cityHourlyRates[i]!!.hourlyRate!![j]!!.hours ?: 0.0
-                                regionObj.slot_hour = getHoursInDec.toString()
-                                regionObj.slot_fare =
-                                    (cityHourlyRates[i]!!.hourlyRate!![j]!!.fare ?: 0)
-                                        .toString()
-                                regionObj.selected_slot_matched =
-                                    cityHourlyRates[i]!!.hourlyRate!![j]!!.id
-                                return getHoursInDec
-                            }
-                        }
-                    }
-                    break
-                }
-            }
-        }
-        return finalFare
-    }
-
-
-    fun getHourlyRateSize(regionObj: Region?): Int {
-        if (regionObj == null) return 0
-        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
-        val gsonList = GsonBuilder().create()
-        cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
-            Preferences.get(
-                mContext,
-                Preferences.HOURLY_LIST
-            ), object : TypeToken<MutableList<CityHourlyRate?>?>() {}.getType()
-        )
-
-        val finalFare = ""
-        if (cityHourlyRates != null && cityHourlyRates.size > 0) {
-            for (i in cityHourlyRates.indices) {
-                if (cityHourlyRates.get(i)!!.regionId == regionObj.regionId ?: 0) {
-                    return cityHourlyRates.get(i)!!.hourlyRate!!.size
-                }
-            }
-        }
-        return 0
-    }
-
-    fun convertHoursToMinutesIfBelowOne(hours: Double): String {
-        if (hours < 1.0) {
-            val minutes = (hours * 60).toInt()
-            if (minutes > 1) {
-                return minutes.toString() + " " + mContext.getString(R.string.mins)
-            } else {
-                return minutes.toString() + " " + mContext.getString(R.string.min)
-            }
-        } else {
-            return hours.toString() + " " + mContext.getString(R.string.hrs)
-        }
+        return ""
     }
 
     fun priceWithImage(regionObj: Region?, drawable: Drawable): SpannableStringBuilder {
         if (regionObj == null) return SpannableStringBuilder("")
         val ssb = SpannableStringBuilder()
-        val LRM = "\u200E" // Left-to-Right Mark
 
         var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
         val gsonList = GsonBuilder().create()
         cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
-            Preferences.get(
-                mContext,
-                Preferences.HOURLY_LIST
-            ), object : TypeToken<MutableList<CityHourlyRate?>?>() {}.getType()
+            Preferences.get(mContext, Preferences.HOURLY_LIST),
+            object : TypeToken<MutableList<CityHourlyRate?>?>() {}.type
         )
 
-        val finalFare = ""
-        if (cityHourlyRates != null && cityHourlyRates.size > 0) {
+        if (cityHourlyRates != null && cityHourlyRates.isNotEmpty()) {
             for (i in cityHourlyRates.indices) {
-                if (cityHourlyRates.get(i)!!.regionId == regionObj.regionId ?: 0) {
-                    if (cityHourlyRates.get(i)!!.hourlyRate != null && cityHourlyRates.get(i)!!
-                            .hourlyRate!!.size > 0
-                    ) {
-                        for (j in cityHourlyRates.get(i)!!.hourlyRate!!.indices) {
+                if (cityHourlyRates[i]!!.regionId == regionObj.regionId) {
+                    if (cityHourlyRates[i]!!.hourlyRate != null && cityHourlyRates[i]!!.hourlyRate!!.isNotEmpty()) {
+                        for (j in cityHourlyRates[i]!!.hourlyRate!!.indices) {
                             if (regionObj.hourlyPos == j) {
                                 val start = ssb.length
-                                ssb.append(" ") // Important: add space first
+                                ssb.append(" ")
                                 val end = ssb.length
 
                                 val imageSpan = ImageSpan(drawable, ImageSpan.ALIGN_CENTER)
-                                ssb.setSpan(
-                                    imageSpan,
-                                    start,
-                                    end,
-                                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                                )
+                                ssb.setSpan(imageSpan, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
 
                                 ssb.append(" ")
-                                ssb.append(
-                                    (cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.fare ?: 0)
-                                        .toString() + " "
-                                )
-
+                                ssb.append(cityHourlyRates[i]!!.hourlyRate!![j]!!.fare.toString() + " ")
                                 ssb.append(" • ")
-                                ssb.append(
-                                    convertHoursToMinutesIfBelowOne(
-                                        cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.hours ?: 0.0
-                                    )
-                                )
+                                ssb.append(convertHoursToMinutesIfBelowOne(cityHourlyRates[i]!!.hourlyRate?.get(j)?.hours ?: 0.0))
                                 ssb.append(" • ")
-
-                                ssb.append(
-                                    (cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.maxDistance ?: 0)
-                                        .toString() + " " + mContext.getString(R.string.km)
-                                )
+                                ssb.append(cityHourlyRates[i]!!.hourlyRate!![j]!!.maxDistance.toString() + " " + mContext.getString(R.string.km))
 
                                 return ssb
                             }
@@ -1017,4 +679,78 @@ class VehiclesSecondRegionAdapter(
         }
         return ssb
     }
+
+    fun checkTime(regionObj: Region?): Double {
+        if (regionObj == null) return 0.0
+        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
+        val gsonList = GsonBuilder().create()
+        cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
+            Preferences.get(mContext, Preferences.HOURLY_LIST),
+            object : TypeToken<MutableList<CityHourlyRate?>?>() {}.type
+        )
+
+        if (!cityHourlyRates.isNullOrEmpty()) {
+            for (i in cityHourlyRates.indices) {
+                if (cityHourlyRates[i]!!.regionId == regionObj.regionId) {
+                    if (cityHourlyRates[i]!!.hourlyRate != null && cityHourlyRates[i]!!.hourlyRate!!.isNotEmpty()) {
+                        for (j in cityHourlyRates[i]!!.hourlyRate!!.indices) {
+                            if (regionObj.hourlyPos == j) {
+                                val getHoursInDec = cityHourlyRates[i]!!.hourlyRate!![j]!!.hours
+                                regionObj.slot_hour = getHoursInDec.toString()
+                                regionObj.slot_fare = cityHourlyRates[i]!!.hourlyRate!![j]!!.fare.toString()
+                                regionObj.slot_matched = cityHourlyRates[i]!!.hourlyRate!![j]!!.regionId
+                                return getHoursInDec ?: 0.0
+                            }
+                        }
+                    }
+                    break
+                }
+            }
+        }
+        return 0.0
+    }
+
+    fun getHourlyRateSize(regionObj: Region?): Int {
+        if (regionObj == null) return 0
+        var cityHourlyRates: ArrayList<CityHourlyRate?>? = ArrayList<CityHourlyRate?>()
+        val gsonList = GsonBuilder().create()
+        cityHourlyRates = gsonList.fromJson<ArrayList<CityHourlyRate?>?>(
+            Preferences.get(mContext, Preferences.HOURLY_LIST),
+            object : TypeToken<MutableList<CityHourlyRate?>?>() {}.type
+        )
+
+        if (cityHourlyRates != null && cityHourlyRates.isNotEmpty()) {
+            for (i in cityHourlyRates.indices) {
+                if (cityHourlyRates[i]!!.regionId == regionObj.regionId) {
+                    return cityHourlyRates[i]!!.hourlyRate!!.size
+                }
+            }
+        }
+        return 0
+    }
+
+    fun convertHoursToMinutesIfBelowOne(hours: Double): String {
+        if (hours < 1.0) {
+            val minutes = (hours * 60).toInt()
+            return if (minutes > 1) {
+                "$minutes ${mContext.getString(R.string.mins)}"
+            } else {
+                "$minutes ${mContext.getString(R.string.min)}"
+            }
+        } else {
+            return "$hours ${mContext.getString(R.string.hrs)}"
+        }
+    }
+
+    val selectedRegion: Region?
+        get() {
+            if (regions != null && regions.size > 0) {
+                for (i in regions.indices) {
+                    if (regions[i]?.isSelected == true) return regions[i]
+                }
+                return regions[0]
+            } else {
+                return Region()
+            }
+        }
 }

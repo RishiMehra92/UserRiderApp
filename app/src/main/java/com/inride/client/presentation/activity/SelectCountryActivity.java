@@ -16,7 +16,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 
 import com.inride.client.R;
-import com.inride.client.presentation.adapters.CustomAdapter;
+import com.inride.client.presentation.adapters.ComposeAdapterHelper;
 
 import com.inride.client.presentation.picker.CountryPicker;
 import com.mukesh.countrypicker.Country;
@@ -40,7 +40,6 @@ public class SelectCountryActivity extends BaseActivity  {
     TextView tvToolbarTitle;
     Context mContext = this;
     RelativeLayout rr_backView;
-    CustomAdapter adapter;
     private CountryPicker countryPicker;
     List<Country> countries;
     @Override
@@ -97,9 +96,7 @@ public class SelectCountryActivity extends BaseActivity  {
         recyclerView = (RecyclerView) findViewById(R.id.recyclerView);
         recyclerView.setHasFixedSize(true);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        //  adapter = new CustomAdapter(country_List.get(0),this);
-        adapter = new CustomAdapter(countries,this);
-        recyclerView.setAdapter(adapter);
+        ComposeAdapterHelper.setupCustomCountryAdapter(recyclerView, this, countries, this);
         editTextCountry.requestFocus();
         iv_cancel.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -148,7 +145,7 @@ public class SelectCountryActivity extends BaseActivity  {
         }
 
         //calling a method of the adapter class and passing the filtered list
-        adapter.filterList(listArrayList);
+        ComposeAdapterHelper.updateCustomCountryAdapter(recyclerView, this, listArrayList, this);
     }
 
 }

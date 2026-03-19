@@ -50,7 +50,9 @@ import com.inride.client.R;
  import com.inride.client.core.util.MyApplication;
  import com.inride.client.presentation.wallet.PayoutHistory.PayoutHistoryActivity;
 import com.inride.client.presentation.wallet.RequestPayout.RequestPayoutActivity;
-import com.inride.client.presentation.wallet.Transaction.TransferHistoryActivity;
+import com.inride.client.presentation.wallet.TransferHistoryActivityNew;
+import com.inride.client.presentation.wallet.SendCreditActivityNew;
+import com.inride.client.presentation.wallet.RechargeWalletActivityNew;
 import com.inride.client.presentation.wallet.model.StripeCardResponse;
 import com.inride.client.core.common.Preferences;
 import com.inride.client.presentation.wallet.WalletTransactionActivityNew;
@@ -225,7 +227,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
 
             @Override
             public void onClick(View v) {
-                Intent in = new Intent(WalletBalanceActivity.this, TransferHistoryActivity.class);
+                Intent in = new Intent(WalletBalanceActivity.this, TransferHistoryActivityNew.class);
                 startActivity(in);
             }
         });
@@ -271,7 +273,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
                /*  Intent in = new Intent(WalletBalanceActivity.this, AddFundsActivity.class);
                startActivity(in);*/
 
-               Intent in = new Intent(WalletBalanceActivity.this, RechargeWalletActivity.class);
+               Intent in = new Intent(WalletBalanceActivity.this, RechargeWalletActivityNew.class);
                 startActivity(in);
 
                 //navigateToHyperPay("123456789");
@@ -296,14 +298,14 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
         ll_sendCredits.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivity.class);
+                Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivityNew.class);
                 in.putExtra("From",mContext.getString(R.string.send_credits));
                 startActivity(in);
             }
         }); ll_RequestCredit.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivity.class);
+                Intent in = new Intent(WalletBalanceActivity.this, SendCreditActivityNew.class);
                 in.putExtra("From",mContext.getString(R.string.request_credits));
 
                 startActivity(in);
@@ -343,7 +345,7 @@ public class WalletBalanceActivity extends BasePaymentActivity implements Paymen
     }
     private void navigateToHyperPay(String orderId) {
 
-        startActivity(new Intent(this, RechargeWalletActivity.class));
+        startActivity(new Intent(this, RechargeWalletActivityNew.class));
 
         // requestCheckoutId(getString(R.string.checkout_ui_callback_scheme),orderId,"100","INR");
     }

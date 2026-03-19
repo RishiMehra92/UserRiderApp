@@ -1,95 +1,161 @@
 package com.inride.client.presentation.adapters
 
 import android.content.Context
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
-import com.inride.client.domain.models.chatscreen.ChatListModel
-import com.inride.client.R
-import com.inride.client.core.util.DateOperations
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.inride.client.core.common.Preferences
+import com.inride.client.core.util.DateOperations
+import com.inride.client.domain.models.chatscreen.ChatListModel
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 
-class ChatAdapter(
-    private val mContext: Context,
-    private val customerName: String?,
-    private val mMessageList: MutableList<ChatListModel?>
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return when (viewType) {
-            1 -> {
-                val view = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.chat_message_item, parent, false)
-                ViewHolder(view)
-            }
-            else -> {
-                val view = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.recive_layout, parent, false)
-                RecieveViewHolder(view)
+@Composable
+fun ChatList(
+    messages: MutableList<ChatListModel?>,
+    context: Context,
+    customerName: String? = null
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(InRideColors.White)
+    ) {
+        items(
+            items = messages,
+            key = { it?.chatMessageId ?: System.currentTimeMillis() }
+        ) { message ->
+            if (message != null) {
+                ChatMessageItem(
+                    message = message,
+                    context = context,
+                    isSent = message.senderId.toString() == Preferences.get(context, Preferences.KEY_USER_ID),
+                    customerName = customerName
+                )
             }
         }
     }
+}
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val message = mMessageList[position] as ChatListModel
-        when (holder.itemViewType) {
-            1 -> (holder as ViewHolder).bind(message)
-            2 -> (holder as RecieveViewHolder).bind(message)
-        }
+@Composable
+fun ChatMessageItem(
+    message: ChatListModel,
+    context: Context,
+    isSent: Boolean,
+    customerName: String? = null
+) {
+    val time = DateOperations.parseChatDateChange(message.createdAt ?: "")
+
+    if (isSent) {
+        SentChatBubble(
+            text = message.message ?: "",
+            time = time
+        )
+    } else {
+        ReceivedChatBubble(
+            text = message.message ?: "",
+            time = time,
+            senderName = customerName
+        )
     }
+}
 
-    override fun getItemCount(): Int {
-        return mMessageList.size
-    }
-
-    override fun getItemViewType(position: Int): Int {
-        val message = mMessageList[position] as ChatListModel
-        return if (message.senderId.toString() == Preferences.get(
-                mContext,
-                Preferences.KEY_USER_ID
-            )
+@Composable
+fun SentChatBubble(
+    text: String,
+    time: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp, horizontal = 8.dp),
+        horizontalArrangement = Arrangement.End
+    ) {
+        Column(
+            horizontalAlignment = Alignment.End
         ) {
-            1
-        } else {
-            2
+            Box(
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .background(
+                        color = InRideColors.BlueLight,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    .padding(12.dp)
+            ) {
+                PoppinsText(
+                    text = text,
+                    fontSize = 14.sp,
+                    color = InRideColors.White
+                )
+            }
+            PoppinsText(
+                text = time,
+                fontSize = 11.sp,
+                color = InRideColors.GreyText,
+                modifier = Modifier.padding(top = 4.dp, end = 4.dp)
+            )
         }
     }
+}
 
-    open inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        var tvTime: TextView
-        var dateLayout: LinearLayout? = null
-        var messageText: TextView
-
-        init {
-            messageText = itemView.findViewById(R.id.tvMessage)
-            tvTime = itemView.findViewById(R.id.tv_time)
-        }
-
-        open fun bind(message: ChatListModel) {
-            messageText.text = message.message
-            val time = DateOperations.parseChatDateChange(message.createdAt ?: "")
-            tvTime.text = time
-        }
-    }
-
-    inner class RecieveViewHolder(view: View) : ViewHolder(view) {
-        var tvMessageRecive: TextView
-        var tvTimeReceive: TextView
-        var nameText: TextView
-
-        init {
-            tvMessageRecive = view.findViewById(R.id.tvMessage)
-            nameText = view.findViewById(R.id.tv_name)
-            tvTimeReceive = view.findViewById(R.id.tv_time)
-        }
-
-        override fun bind(message: ChatListModel) {
-            messageText.text = message.message
-            val time = DateOperations.parseChatDateChange(message.createdAt ?: "")
-            tvTimeReceive.text = time
+@Composable
+fun ReceivedChatBubble(
+    text: String,
+    time: String,
+    senderName: String? = null
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp, horizontal = 8.dp),
+        horizontalArrangement = Arrangement.Start
+    ) {
+        Column(
+            horizontalAlignment = Alignment.Start
+        ) {
+            if (!senderName.isNullOrEmpty()) {
+                PoppinsText(
+                    text = senderName,
+                    fontSize = 12.sp,
+                    color = InRideColors.GreyText,
+                    modifier = Modifier.padding(bottom = 4.dp, start = 4.dp)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .background(
+                        color = InRideColors.GreyLight,
+                        shape = RoundedCornerShape(12.dp)
+                    )
+                    .padding(12.dp)
+            ) {
+                PoppinsText(
+                    text = text,
+                    fontSize = 14.sp,
+                    color = InRideColors.Black
+                )
+            }
+            PoppinsText(
+                text = time,
+                fontSize = 11.sp,
+                color = InRideColors.GreyText,
+                modifier = Modifier.padding(top = 4.dp, start = 4.dp)
+            )
         }
     }
 }

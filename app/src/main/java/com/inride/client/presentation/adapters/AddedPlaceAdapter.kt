@@ -1,245 +1,286 @@
 package com.inride.client.presentation.adapters
 
-import android.annotation.SuppressLint
-import android.app.Activity
-import android.app.Dialog
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.view.Window
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.google.gson.Gson
 import com.google.gson.JsonObject
-import com.inride.client.core.util.LocaleHelper
-import com.inride.client.domain.models.hometab.List
 import com.inride.client.R
-import com.inride.client.core.util.MyApplication
-import com.inride.client.core.util.Utils
 import com.inride.client.core.common.Preferences
-import com.inride.client.presentation.account.AccountActivityNew
-import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.core.util.LocaleHelper
+import com.inride.client.core.util.MyApplication
+import com.inride.client.core.util.Utils
+import com.inride.client.data.remote.request.RequestDeleteAddress
+import com.inride.client.domain.models.hometab.List as HomeList
+import com.inride.client.presentation.account.AccountActivityNew
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsText
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class AddedPlaceAdapter(context: Context, searchResults: MutableList<List>) :
-    RecyclerView.Adapter<AddedPlaceAdapter.HomePlaceHolder?>() {
-    private var context: Context? = null
+@Composable
+fun AddedPlaceList(
+    places: MutableList<HomeList>,
+    context: Context,
+    onRefresh: () -> Unit
+) {
+    val displayCount = if (places.size > 2) 2 else places.size
+    val itemsToShow = places.take(displayCount)
 
-    private var searchResults: MutableList<List>? = null
-
-    init {
-        if (context is Activity) {
-            this.context = context
-            this.searchResults = searchResults
-        } else {
-            throw IllegalStateException("context passed is not of Activity type")
-        }
-    }
-
-    class HomePlaceHolder(v: View) : RecyclerView.ViewHolder(v) {
-        var textViewSearchName: TextView
-        var textViewSearchAddress: TextView
-        var imageViewType: ImageView
-        var imgSaved: ImageView
-        var imageViewSep: ImageView
-        var relative: RelativeLayout
-        var llDeleteAdd: RelativeLayout
-        var id: Int = 0
-
-        init {
-            textViewSearchName = v.findViewById<TextView>(R.id.textViewSearchName)
-            textViewSearchAddress = v.findViewById<TextView>(R.id.textViewSearchAddress)
-            imageViewType = v.findViewById<ImageView>(R.id.imageViewType)
-            imgSaved = v.findViewById<ImageView>(R.id.imgSaved)
-            relative = v.findViewById<RelativeLayout>(R.id.relative)
-            llDeleteAdd = v.findViewById<RelativeLayout>(R.id.llDeleteAdd)
-            imageViewSep = v.findViewById<ImageView>(R.id.imageViewSep)
-        }
-    }
-
-    fun setList(searchResults: MutableList<List>) {
-        this.searchResults = searchResults
-        notifyDataSetChanged()
-    }
-
-
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): HomePlaceHolder {
-        val v = LayoutInflater.from(parent.getContext())
-            .inflate(R.layout.adapter_item_add_place, parent, false)
-        val vh = HomePlaceHolder(v)
-        return vh
-    }
-
-    override fun onBindViewHolder(
-        holder: HomePlaceHolder,
-        @SuppressLint("RecyclerView") position: Int
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        val address = searchResults!!.get(position)
-        if (address.addressName != null && address.addressName != "") {
-            holder.textViewSearchName.setText(address.addressName)
-        } else {
-            holder.textViewSearchName.setText(address.addressDes)
-        }
-
-        holder.textViewSearchAddress.setText(address.addressDes)
-        holder.llDeleteAdd.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                deletePlace(position)
-            }
-        })
-
-
-        /* if(searchResults.size() == 1){
-             holder.imageViewSep.setVisibility(View.GONE);
-        }*/
-        /*else{
-            // holder.imageViewSep.setVisibility(View.VISIBLE);
-        }*/
-        if (searchResults!!.size == 1) {
-            holder.imageViewSep.setVisibility(View.GONE)
-        }
-
-        if (searchResults!!.size == 2) {
-            if (position == 0) {
-                holder.imageViewSep.setVisibility(View.VISIBLE)
-            } else {
-                holder.imageViewSep.setVisibility(View.GONE)
-            }
-        }
-
-        if (searchResults!!.size > 2) {
-            holder.imageViewSep.setVisibility(View.VISIBLE)
+        items(
+            items = itemsToShow,
+            key = { it.addressID }
+        ) { place ->
+            AddedPlaceItem(
+                place = place,
+                places = places,
+                context = context,
+                onRefresh = onRefresh,
+                showSeparator = shouldShowSeparator(places, itemsToShow.indexOf(place))
+            )
         }
     }
+}
 
-    override fun getItemCount(): Int {
-        return if (searchResults!!.size > 2) 2 else searchResults!!.size
+@Composable
+fun AddedPlaceItem(
+    place: HomeList,
+    places: MutableList<HomeList>,
+    context: Context,
+    onRefresh: () -> Unit,
+    showSeparator: Boolean
+) {
+    val showDeleteDialog = remember { mutableStateOf(false) }
+
+    if (showDeleteDialog.value) {
+        DeleteAddressDialog(
+            onConfirm = {
+                showDeleteDialog.value = false
+                callDeleteAddress(context, place, onRefresh)
+            },
+            onCancel = {
+                showDeleteDialog.value = false
+            }
+        )
     }
 
-
-    private fun deletePlace(pos: Int) {
-        val dialog = Dialog(context!!)
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setCancelable(false)
-        dialog.setContentView(R.layout.dialog_delete_address)
-        dialog.getWindow()!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        val btnBack = dialog.findViewById<TextView>(R.id.btnBack)
-
-        btnBack.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                dialog.dismiss()
-            }
-        })
-
-        val brnCancel = dialog.findViewById<TextView>(R.id.brnCancel)
-
-        brnCancel.setOnClickListener(object : View.OnClickListener {
-            override fun onClick(view: View?) {
-                dialog.dismiss()
-                try {
-                    callDeleteAddress(searchResults!!.get(pos))
-                } catch (e: Exception) {
-                    Log.i(
-                        "excption logout",
-                        e.toString()
-                    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(InRideColors.White)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(
+                id = when {
+                    place.addressName?.contains("Home", ignoreCase = true) == true -> R.drawable.ic_home
+                    place.addressName?.contains("Work", ignoreCase = true) == true -> R.drawable.ic_home
+                    else -> R.drawable.ic_saved_home
                 }
-            }
-        })
+            ),
+            contentDescription = null,
+            tint = InRideColors.DarkBlue,
+            modifier = Modifier.size(24.dp)
+        )
 
-        dialog.show()
+        Spacer(modifier = Modifier.width(12.dp))
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            PoppinsText(
+                text = if (!place.addressName.isNullOrEmpty()) place.addressName!! else place.addressDes ?: "",
+                fontSize = 14.sp,
+                color = InRideColors.Black
+            )
+            PoppinsText(
+                text = place.addressDes ?: "",
+                fontSize = 12.sp,
+                color = InRideColors.GreyText
+            )
+        }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        IconButton(
+            onClick = { showDeleteDialog.value = true },
+            modifier = Modifier.size(24.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Delete,
+                contentDescription = "Delete",
+                tint = InRideColors.Red,
+                modifier = Modifier.size(20.dp)
+            )
+        }
     }
 
+    if (showSeparator) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(InRideColors.GreyLight)
+        )
+    }
+}
 
-    private fun callDeleteAddress(mRecentSearchModel: List) {
-        if (MyApplication.getInstance().isOnline()) {
-            try {
-                val apiInterface =
-                    ApiClient.getClient().create<ApiInterface>(ApiInterface::class.java)
-                val local = LocaleHelper.getLanguage(MyApplication.getInstance())
-                val currentLatitude = Preferences.get(context!!, Preferences.KEY_LATITUDE)
-                val currentLongitude = Preferences.get(context!!, Preferences.KEY_LONGITUDE)
+@Composable
+fun DeleteAddressDialog(
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = {
+            PoppinsText(
+                text = "Delete Address",
+                fontSize = 18.sp,
+                color = InRideColors.Black
+            )
+        },
+        text = {
+            PoppinsText(
+                text = "Are you sure you want to delete this address?",
+                fontSize = 14.sp,
+                color = InRideColors.GreyText
+            )
+        },
+        confirmButton = {
+            PoppinsButton(
+                text = "Yes",
+                onClick = onConfirm,
+                backgroundColor = InRideColors.Red,
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        dismissButton = {
+            PoppinsButton(
+                text = "No",
+                onClick = onCancel,
+                backgroundColor = InRideColors.GreyLight,
+                textColor = InRideColors.Black,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    )
+}
 
-                val requestDeleteAddress = RequestDeleteAddress()
-                requestDeleteAddress.setAccess_token(
-                    Preferences.get(
-                        context!!,
-                        Preferences.ACCESS_TOKEN
-                    )
-                )
-                requestDeleteAddress.setAddress_id(
-                    mRecentSearchModel.addressID.toString() + ""
-                )
-                requestDeleteAddress.setOperator_token(
-                    MyApplication.getInstance().getString(R.string.operator_token)
-                )
-                requestDeleteAddress.setClient_id("EEBUOvQq7RRJBxJm")
-                requestDeleteAddress.setLocale(local)
-                requestDeleteAddress.setApp_version(
-                    MyApplication.getInstance().appVersion().toString()
-                )
-                requestDeleteAddress.setLogin_type(0.toString())
-                requestDeleteAddress.setDevice_type(0.toString())
-                requestDeleteAddress.setLatitude(currentLatitude)
-                requestDeleteAddress.setLongitude(currentLongitude)
+private fun shouldShowSeparator(places: MutableList<HomeList>, position: Int): Boolean {
+    return when {
+        places.size == 1 -> false
+        places.size == 2 -> position == 0
+        else -> true
+    }
+}
 
-                Log.i("callAddAddress-Prams", "" + requestDeleteAddress)
+private fun callDeleteAddress(context: Context, place: HomeList, onRefresh: () -> Unit) {
+    if (!MyApplication.getInstance().isOnline()) {
+        return
+    }
 
-                val resultCall = apiInterface.deleteAddress(requestDeleteAddress)
-                resultCall.enqueue(object : Callback<JsonObject?> {
-                    override fun onResponse(
-                        call: Call<JsonObject?>,
-                        response: Response<JsonObject?>
-                    ) {
-                        try {
-                            val gson = Gson()
-                            val successResponse = gson.toJson(response.body())
-                            if (response.code() == 200) {
-                                Utils.deleteSavedAddres(
-                                    context!!,
-                                    mRecentSearchModel.addressID,
-                                    "Saved"
-                                )
-                                (context!! as AccountActivityNew).setLocalList()
-                            } else if (response.code() == 401 || response.code() == 101) {
-                                (context as AccountActivityNew).logoutUser()
-                            }
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                            Toast.makeText(
-                                context,
-                                context!!.getString(R.string.we_are_unable_to_process_your_request),
-                                Toast.LENGTH_SHORT
-                            ).show()
+    try {
+        val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
+        val local = LocaleHelper.getLanguage(MyApplication.getInstance())
+        val currentLatitude = Preferences.get(context, Preferences.KEY_LATITUDE)
+        val currentLongitude = Preferences.get(context, Preferences.KEY_LONGITUDE)
+
+        val requestDeleteAddress = RequestDeleteAddress().apply {
+            setAccess_token(Preferences.get(context, Preferences.ACCESS_TOKEN))
+            setAddress_id(place.addressID.toString())
+            setOperator_token(MyApplication.getInstance().getString(R.string.operator_token))
+            setClient_id("EEBUOvQq7RRJBxJm")
+            setLocale(local)
+            setApp_version(MyApplication.getInstance().appVersion().toString())
+            setLogin_type("0")
+            setDevice_type("0")
+            setLatitude(currentLatitude)
+            setLongitude(currentLongitude)
+        }
+
+        Log.i("callDeleteAddress-Params", requestDeleteAddress.toString())
+
+        val resultCall = apiInterface.deleteAddress(requestDeleteAddress)
+        resultCall.enqueue(object : Callback<JsonObject?> {
+            override fun onResponse(
+                call: Call<JsonObject?>,
+                response: Response<JsonObject?>
+            ) {
+                try {
+                    if (response.code() == 200) {
+                        Utils.deleteSavedAddres(context, place.addressID, "Saved")
+                        if (context is AccountActivityNew) {
+                            context.setLocalList()
+                        }
+                        onRefresh()
+                    } else if (response.code() == 401 || response.code() == 101) {
+                        if (context is AccountActivityNew) {
+                            context.logoutUser()
                         }
                     }
-
-                    override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
-                        t.printStackTrace()
-                        Toast.makeText(
-                            context,
-                            context!!.getString(R.string.we_are_unable_to_process_your_request),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                })
-            } catch (e: Exception) {
-                e.printStackTrace()
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.we_are_unable_to_process_your_request),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
-        }
+
+            override fun onFailure(call: Call<JsonObject?>, t: Throwable) {
+                t.printStackTrace()
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.we_are_unable_to_process_your_request),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        })
+    } catch (e: Exception) {
+        e.printStackTrace()
+        Toast.makeText(
+            context,
+            context.getString(R.string.we_are_unable_to_process_your_request),
+            Toast.LENGTH_SHORT
+        ).show()
     }
 }

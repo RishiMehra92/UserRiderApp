@@ -1,341 +1,514 @@
 package com.inride.client.presentation.adapters
 
-import android.content.Context
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
-import com.inride.client.domain.models.chatscreen.SupportChatListModel
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.core.util.CustomWaveSeekBar
 import com.inride.client.core.util.DateOperations
-import com.squareup.picasso.Picasso
+import com.inride.client.domain.models.chatscreen.SupportChatListModel
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 import org.json.JSONObject
 import java.io.IOException
 
-class SupportChatAdapter(
-    private val mContext: Context,
-    private var mMessageList: List<SupportChatListModel>
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+/**
+ * Compose-based adapter for support chat messages with text, images, and audio.
+ * Preserves all MediaPlayer and audio playback functionality.
+ * Replaces the RecyclerView-based SupportChatAdapter.kt
+ */
+@Composable
+fun SupportChatAdapter(
+    messages: List<SupportChatListModel>,
+    modifier: Modifier = Modifier
+) {
+    // Shared media player state
+    val mediaPlayer = remember { mutableStateOf<MediaPlayer?>(null) }
+    val playingIndex = remember { mutableIntStateOf(-1) }
+    val waveformProgress = remember { mutableIntStateOf(0) }
+    val dummyIntegerValue = remember { (0 until 100).map { (Math.random() * 100).toInt() as Integer } }
+    val handler = remember { Handler(Looper.getMainLooper()) }
+    val updateWaveform = remember { mutableStateOf<Runnable?>(null) }
 
-    private var mediaPlayer: MediaPlayer? = null
-    private var updateWaveform: Runnable? = null
-    private val handler = Handler(Looper.getMainLooper())
-    private var playingPosition = -1
-    private val dummyIntegerValue = (0 until 100).map { (Math.random() * 100).toInt() as Integer }
-
-    fun addAll(mList: List<SupportChatListModel>) {
-        mMessageList = mList
-        notifyDataSetChanged()
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return when (viewType) {
-            1 -> ViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.chat_message_item, parent, false))
-            2 -> RecieveViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.recive_layout, parent, false))
-            3, 5 -> ViewHolderImage(LayoutInflater.from(parent.context).inflate(R.layout.chat_image_item, parent, false))
-            else -> RecieveViewHolderImage(LayoutInflater.from(parent.context).inflate(R.layout.recive_image_layout, parent, false))
+    DisposableEffect(Unit) {
+        onDispose {
+            mediaPlayer.value?.release()
+            mediaPlayer.value = null
+            updateWaveform.value?.let { handler.removeCallbacks(it) }
         }
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val message = mMessageList[position]
-        when (holder.itemViewType) {
-            1 -> (holder as ViewHolder).bind(message)
-            2 -> (holder as RecieveViewHolder).bind(message)
-            3 -> (holder as ViewHolderImage).bind(message, 3)
-            4 -> (holder as RecieveViewHolderImage).bind(message, 4)
-            5 -> (holder as ViewHolderImage).bind(message, 5)
-            6 -> (holder as RecieveViewHolderImage).bind(message, 6)
+    LazyColumn(modifier = modifier) {
+        items(messages, key = { it.hashCode() }) { message ->
+            val itemViewType = getMessageViewType(message)
+            when (itemViewType) {
+                1 -> SentTextMessage(message)
+                2 -> ReceivedTextMessage(message)
+                3, 5 -> SentImageOrAudioMessage(
+                    message = message,
+                    type = itemViewType,
+                    dummyIntegerValue = dummyIntegerValue,
+                    mediaPlayer = mediaPlayer,
+                    playingIndex = playingIndex,
+                    waveformProgress = waveformProgress,
+                    handler = handler,
+                    updateWaveform = updateWaveform,
+                    messages = messages
+                )
+                4, 6 -> ReceivedImageOrAudioMessage(
+                    message = message,
+                    type = itemViewType,
+                    dummyIntegerValue = dummyIntegerValue,
+                    mediaPlayer = mediaPlayer,
+                    playingIndex = playingIndex,
+                    waveformProgress = waveformProgress,
+                    handler = handler,
+                    updateWaveform = updateWaveform,
+                    messages = messages
+                )
+            }
         }
     }
+}
 
-    override fun getItemCount(): Int = mMessageList.size
-
-    override fun getItemViewType(position: Int): Int {
-        val message = mMessageList[position]
-        return when {
-            message.senderType == 2 && message.messageType == 1 -> 1
-            message.senderType == 1 && message.messageType == 1 -> 2
-            message.senderType == 2 && message.messageType == 2 -> 3
-            message.senderType == 1 && message.messageType == 2 -> 4
-            message.senderType == 2 && message.messageType == 3 -> 5
-            message.senderType == 1 && message.messageType == 3 -> 6
-            else -> 2
+@Composable
+private fun SentTextMessage(message: SupportChatListModel) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.End
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    color = InRideColors.BlueLight,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                .padding(12.dp),
+            horizontalAlignment = Alignment.End
+        ) {
+            PoppinsText(
+                text = message.message ?: "",
+                color = InRideColors.White,
+                fontSize = 14.sp
+            )
+            PoppinsText(
+                text = message.createdAt?.takeIf { it.isNotBlank() }?.let {
+                    DateOperations.parseChatDateChangeSupport(it)
+                } ?: "now",
+                color = InRideColors.White,
+                fontSize = 10.sp,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
+}
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val messageText: TextView = itemView.findViewById(R.id.tvMessage)
-        private val tv_time: TextView = itemView.findViewById(R.id.tv_time)
-
-        fun bind(message: SupportChatListModel) {
-            messageText.text = message.message
-            tv_time.text = message.createdAt?.takeIf { it.isNotBlank() }?.let {
-                DateOperations.parseChatDateChangeSupport(it)
-            } ?: "now"
+@Composable
+private fun ReceivedTextMessage(message: SupportChatListModel) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.Start
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    color = InRideColors.GreyLight,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                .padding(12.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            PoppinsText(
+                text = message.message ?: "",
+                color = InRideColors.Black,
+                fontSize = 14.sp
+            )
+            PoppinsText(
+                text = message.createdAt?.takeIf { it.isNotBlank() && it != "now" }?.let {
+                    DateOperations.parseChatDateChangeSupport(it)
+                } ?: "now",
+                color = InRideColors.Black,
+                fontSize = 10.sp,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
     }
+}
 
-    private inner class RecieveViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tvMessageRecive: TextView = itemView.findViewById(R.id.tvMessage)
-        private val tv_time: TextView = itemView.findViewById(R.id.tv_time)
-
-        fun bind(message: SupportChatListModel) {
-            tvMessageRecive.text = message.message
-            tv_time.text = message.createdAt?.takeIf { it.isNotBlank() }?.let {
-                DateOperations.parseChatDateChangeSupport(it)
-            } ?: "now"
-        }
-    }
-
-    inner class ViewHolderImage(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tv_time: TextView = itemView.findViewById(R.id.tv_time)
-        private val imgMessage: ImageView = itemView.findViewById(R.id.imgMessage)
-        private val llAudio: LinearLayout = itemView.findViewById(R.id.llAudio)
-        private val tvDuration: TextView = itemView.findViewById(R.id.tvDuration)
-        private val tvLabel: TextView = itemView.findViewById(R.id.tvLabel)
-        private val waveformSeekBar: CustomWaveSeekBar = itemView.findViewById(R.id.waveformSeekBar)
-        private val playPauseButton: ImageView = itemView.findViewById(R.id.playPauseButton)
-
-        init {
-            waveformSeekBar.setAmplitudes(dummyIntegerValue)
-        }
-
-        fun bind(message: SupportChatListModel, type: Int) {
+@Composable
+private fun SentImageOrAudioMessage(
+    message: SupportChatListModel,
+    type: Int,
+    dummyIntegerValue: List<Integer>,
+    mediaPlayer: MutableState<MediaPlayer?>,
+    playingIndex: MutableState<Int>,
+    waveformProgress: MutableState<Int>,
+    handler: Handler,
+    updateWaveform: MutableState<Runnable?>,
+    messages: List<SupportChatListModel>
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.End
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    color = InRideColors.BlueLight,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                .padding(12.dp)
+        ) {
             when (type) {
                 3 -> {
-                    llAudio.visibility = View.GONE
-                    imgMessage.visibility = View.VISIBLE
-                    Picasso.get().load(message.message).into(imgMessage)
+                    // Image message
+                    AsyncImage(
+                        model = message.message,
+                        contentDescription = "Sent image",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(200.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
                 }
                 else -> {
-                    llAudio.visibility = View.VISIBLE
-                    imgMessage.visibility = View.GONE
-                    playPauseButton.setImageResource(
-                        if (message.isPlay) R.drawable.pause_blue else R.drawable.play_blue
+                    // Audio message (type 5)
+                    AudioMessageContent(
+                        message = message,
+                        dummyIntegerValue = dummyIntegerValue,
+                        mediaPlayer = mediaPlayer,
+                        playingIndex = playingIndex,
+                        waveformProgress = waveformProgress,
+                        handler = handler,
+                        updateWaveform = updateWaveform,
+                        messages = messages,
+                        isReceived = false
                     )
                 }
             }
+            PoppinsText(
+                text = message.createdAt?.takeIf { it.isNotBlank() && it != "now" }?.let {
+                    DateOperations.parseChatDateChangeSupport(it)
+                } ?: "now",
+                color = InRideColors.White,
+                fontSize = 10.sp,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+    }
+}
 
-            playPauseButton.setOnClickListener {
-                when {
-                    message.isPlay -> {
-                        mMessageList.forEach { it.isPlay = false }
-                        waveformSeekBar.setProgress(0)
-                        notifyDataSetChanged()
-                        pauseAudio()
-                    }
-                    else -> {
-                        mMessageList.forEach { it.isPlay = false }
-                        message.isPlay = true
-                        notifyDataSetChanged()
-                        playAudio(message.message ?: "")
-                    }
+@Composable
+private fun ReceivedImageOrAudioMessage(
+    message: SupportChatListModel,
+    type: Int,
+    dummyIntegerValue: List<Integer>,
+    mediaPlayer: MutableState<MediaPlayer?>,
+    playingIndex: MutableState<Int>,
+    waveformProgress: MutableState<Int>,
+    handler: Handler,
+    updateWaveform: MutableState<Runnable?>,
+    messages: List<SupportChatListModel>
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.Start
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    color = InRideColors.GreyLight,
+                    shape = RoundedCornerShape(12.dp)
+                )
+                .padding(12.dp)
+        ) {
+            when (type) {
+                4 -> {
+                    // Image message
+                    AsyncImage(
+                        model = message.message,
+                        contentDescription = "Received image",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(200.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                    )
+                }
+                else -> {
+                    // Audio message (type 6)
+                    AudioMessageContent(
+                        message = message,
+                        dummyIntegerValue = dummyIntegerValue,
+                        mediaPlayer = mediaPlayer,
+                        playingIndex = playingIndex,
+                        waveformProgress = waveformProgress,
+                        handler = handler,
+                        updateWaveform = updateWaveform,
+                        messages = messages,
+                        isReceived = true
+                    )
                 }
             }
-
-            tv_time.text = message.createdAt?.takeIf { it.isNotBlank() && it != "now" }?.let {
-                DateOperations.parseChatDateChangeSupport(it)
-            } ?: "now"
-
-            message.chat_details?.let {
-                try {
-                    val jsonObject = JSONObject(it)
-                    tvDuration.visibility = View.VISIBLE
-                    tvLabel.visibility = View.VISIBLE
-                    tvDuration.text = jsonObject.getString("length")
-                    tvLabel.text = jsonObject.getString("label")
-                } catch (e: Exception) {
-                    tvDuration.visibility = View.GONE
-                    tvLabel.visibility = View.GONE
-                    e.printStackTrace()
-                }
-            } ?: run {
-                tvDuration.visibility = View.GONE
-                tvLabel.visibility = View.GONE
-            }
+            PoppinsText(
+                text = message.createdAt?.takeIf { it.isNotBlank() && it != "now" }?.let {
+                    DateOperations.parseChatDateChangeSupport(it)
+                } ?: "now",
+                color = InRideColors.Black,
+                fontSize = 10.sp,
+                modifier = Modifier.padding(top = 4.dp)
+            )
         }
+    }
+}
 
-        private fun playAudio(filePath: String) {
-            mediaPlayer?.release()
-            mediaPlayer = MediaPlayer().apply {
-                try {
-                    setDataSource(filePath)
-                    prepare()
-                    start()
-                    playPauseButton.setImageResource(R.drawable.pause_blue)
-                    updateWaveform()
-                    setOnCompletionListener { stopAudio() }
-                } catch (e: IOException) {
-                    e.printStackTrace()
-                }
-            }
-        }
+@Composable
+private fun AudioMessageContent(
+    message: SupportChatListModel,
+    dummyIntegerValue: List<Integer>,
+    mediaPlayer: MutableState<MediaPlayer?>,
+    playingIndex: MutableState<Int>,
+    waveformProgress: MutableState<Int>,
+    handler: Handler,
+    updateWaveform: MutableState<Runnable?>,
+    messages: List<SupportChatListModel>,
+    isReceived: Boolean
+) {
+    val isPlaying = remember { mutableStateOf(message.isPlay) }
+    val duration = remember { mutableStateOf("") }
+    val label = remember { mutableStateOf("") }
 
-        private fun updateWaveform() {
-            updateWaveform = object : Runnable {
-                override fun run() {
-                    mediaPlayer?.let { mp ->
-                        if (mp.isPlaying) {
-                            val duration = mp.duration
-                            val current = mp.currentPosition
-                            val totalBars = dummyIntegerValue.size
-                            val progressIndex = ((current.toFloat() / duration) * totalBars).toInt()
-                            waveformSeekBar.setProgress(progressIndex)
-                            handler.postDelayed(this, 100)
-                        }
-                    }
-                }
+    // Parse chat details
+    LaunchedEffect(message.chat_details) {
+        message.chat_details?.let {
+            try {
+                val jsonObject = JSONObject(it)
+                duration.value = jsonObject.getString("length")
+                label.value = jsonObject.getString("label")
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
-            handler.post(updateWaveform!!)
-        }
-
-        private fun pauseAudio() {
-            mediaPlayer?.takeIf { it.isPlaying }?.apply {
-                pause()
-                playPauseButton.setImageResource(R.drawable.play_blue)
-            }
-        }
-
-        private fun stopAudio() {
-            mediaPlayer?.apply {
-                stop()
-                release()
-            }
-            mediaPlayer = null
-            updateWaveform?.let { handler.removeCallbacks(it) }
-            waveformSeekBar.setProgress(0)
-            playPauseButton.setImageResource(R.drawable.play_blue)
-            playingPosition = -1
         }
     }
 
-    private inner class RecieveViewHolderImage(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val tv_time: TextView = itemView.findViewById(R.id.tv_time)
-        private val imgMessage: ImageView = itemView.findViewById(R.id.imgMessage)
-        private val llAudio: LinearLayout = itemView.findViewById(R.id.llAudio)
-        private val tvDuration: TextView = itemView.findViewById(R.id.tvDuration)
-        private val tvLabel: TextView = itemView.findViewById(R.id.tvLabel)
-        private val waveformSeekBar: CustomWaveSeekBar = itemView.findViewById(R.id.waveformSeekBar)
-        private val playPauseButton: ImageView = itemView.findViewById(R.id.playPauseButton)
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .background(
+                        color = if (isReceived) InRideColors.GreyLight else InRideColors.BlueLight,
+                        shape = RoundedCornerShape(50)
+                    )
+                    .clickable {
+                        if (isPlaying.value) {
+                            // Pause audio
+                            messages.forEach { it.isPlay = false }
+                            waveformProgress.value = 0
+                            pauseAudio(mediaPlayer)
+                            isPlaying.value = false
+                        } else {
+                            // Play audio
+                            messages.forEach { it.isPlay = false }
+                            message.isPlay = true
+                            playAudio(
+                                filePath = message.message ?: "",
+                                mediaPlayer = mediaPlayer,
+                                handler = handler,
+                                updateWaveform = updateWaveform,
+                                dummyIntegerValue = dummyIntegerValue,
+                                waveformProgress = waveformProgress
+                            )
+                            isPlaying.value = true
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = if (isPlaying.value) R.drawable.pause_black else R.drawable.play_black),
+                    contentDescription = if (isPlaying.value) "Pause" else "Play",
+                    tint = if (isReceived) InRideColors.Black else InRideColors.White,
+                    modifier = Modifier.size(24.dp)
+                )
+            }
 
-        init {
-            waveformSeekBar.setAmplitudes(dummyIntegerValue)
-        }
-
-        fun bind(message: SupportChatListModel, type: Int) {
-            when (type) {
-                4 -> {
-                    llAudio.visibility = View.GONE
-                    imgMessage.visibility = View.VISIBLE
-                    Picasso.get().load(message.message).into(imgMessage)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(8.dp)
+            ) {
+                if (label.value.isNotEmpty()) {
+                    PoppinsText(
+                        text = label.value,
+                        fontSize = 12.sp,
+                        color = if (isReceived) InRideColors.Black else InRideColors.White
+                    )
                 }
-                else -> {
-                    llAudio.visibility = View.VISIBLE
-                    imgMessage.visibility = View.GONE
-                    playPauseButton.setImageResource(
-                        if (message.isPlay) R.drawable.pause_blue else R.drawable.play_blue
+                if (duration.value.isNotEmpty()) {
+                    PoppinsText(
+                        text = duration.value,
+                        fontSize = 10.sp,
+                        color = if (isReceived) InRideColors.GreyIcon else InRideColors.GreyLight
                     )
                 }
             }
-
-            playPauseButton.setOnClickListener {
-                when {
-                    message.isPlay -> {
-                        mMessageList.forEach { it.isPlay = false }
-                        waveformSeekBar.setProgress(0)
-                        notifyDataSetChanged()
-                        pauseAudio()
-                    }
-                    else -> {
-                        mMessageList.forEach { it.isPlay = false }
-                        message.isPlay = true
-                        notifyDataSetChanged()
-                        playAudio(message.message ?: "")
-                    }
-                }
-            }
-
-            tv_time.text = message.createdAt?.takeIf { it.isNotBlank() && it != "now" }?.let {
-                DateOperations.parseChatDateChangeSupport(it)
-            } ?: "now"
-
-            message.chat_details?.let {
-                try {
-                    val jsonObject = JSONObject(it)
-                    tvDuration.visibility = View.VISIBLE
-                    tvLabel.visibility = View.VISIBLE
-                    tvDuration.text = jsonObject.getString("length")
-                    tvLabel.text = jsonObject.getString("label")
-                } catch (e: Exception) {
-                    tvDuration.visibility = View.GONE
-                    tvLabel.visibility = View.GONE
-                    e.printStackTrace()
-                }
-            } ?: run {
-                tvDuration.visibility = View.GONE
-                tvLabel.visibility = View.GONE
-            }
         }
 
-        private fun playAudio(filePath: String) {
-            mediaPlayer?.release()
-            mediaPlayer = MediaPlayer().apply {
-                try {
-                    setDataSource(filePath)
-                    prepare()
-                    start()
-                    playPauseButton.setImageResource(R.drawable.pause_blue)
-                    updateWaveform()
-                    setOnCompletionListener { stopAudio() }
-                } catch (e: IOException) {
-                    e.printStackTrace()
-                }
-            }
+        // Waveform visualization (simplified progress bar representation)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .background(
+                    color = if (isReceived) InRideColors.GreyLight else InRideColors.BlueLight.copy(alpha = 0.3f),
+                    shape = RoundedCornerShape(2.dp)
+                )
+                .padding(horizontal = 8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction = waveformProgress.value / 100f)
+                    .height(4.dp)
+                    .background(
+                        color = if (isReceived) InRideColors.Black else InRideColors.White,
+                        shape = RoundedCornerShape(2.dp)
+                    )
+            )
         }
+    }
+}
 
-        private fun updateWaveform() {
-            updateWaveform = object : Runnable {
-                override fun run() {
-                    mediaPlayer?.let { mp ->
-                        if (mp.isPlaying) {
-                            val duration = mp.duration
-                            val current = mp.currentPosition
-                            val totalBars = dummyIntegerValue.size
-                            val progressIndex = ((current.toFloat() / duration) * totalBars).toInt()
-                            waveformSeekBar.setProgress(progressIndex)
-                            handler.postDelayed(this, 100)
-                        }
-                    }
-                }
+private fun playAudio(
+    filePath: String,
+    mediaPlayer: MutableState<MediaPlayer?>,
+    handler: Handler,
+    updateWaveform: MutableState<Runnable?>,
+    dummyIntegerValue: List<Integer>,
+    waveformProgress: MutableState<Int>
+) {
+    mediaPlayer.value?.release()
+    mediaPlayer.value = MediaPlayer().apply {
+        try {
+            setDataSource(filePath)
+            prepare()
+            start()
+            updateWaveformProgress(
+                this,
+                handler,
+                updateWaveform,
+                dummyIntegerValue,
+                waveformProgress
+            )
+            setOnCompletionListener {
+                stopAudio(
+                    mediaPlayer = mediaPlayer,
+                    handler = handler,
+                    updateWaveform = updateWaveform,
+                    waveformProgress = waveformProgress
+                )
             }
-            handler.post(updateWaveform!!)
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
+    }
+}
 
-        private fun pauseAudio() {
-            mediaPlayer?.takeIf { it.isPlaying }?.apply {
-                pause()
-                playPauseButton.setImageResource(R.drawable.play_blue)
+private fun updateWaveformProgress(
+    mediaPlayer: MediaPlayer,
+    handler: Handler,
+    updateWaveform: MutableState<Runnable?>,
+    dummyIntegerValue: List<Integer>,
+    waveformProgress: MutableState<Int>
+) {
+    val runnable = object : Runnable {
+        override fun run() {
+            if (mediaPlayer.isPlaying) {
+                val duration = mediaPlayer.duration
+                val current = mediaPlayer.currentPosition
+                val totalBars = dummyIntegerValue.size
+                val progressIndex = ((current.toFloat() / duration) * totalBars).toInt()
+                waveformProgress.value = progressIndex
+                handler.postDelayed(this, 100)
             }
         }
+    }
+    updateWaveform.value = runnable
+    handler.post(runnable)
+}
 
-        private fun stopAudio() {
-            mediaPlayer?.apply {
-                stop()
-                release()
-            }
-            mediaPlayer = null
-            updateWaveform?.let { handler.removeCallbacks(it) }
-            waveformSeekBar.setProgress(0)
-            playPauseButton.setImageResource(R.drawable.play_blue)
-            playingPosition = -1
-        }
+private fun pauseAudio(mediaPlayer: MutableState<MediaPlayer?>) {
+    mediaPlayer.value?.takeIf { it.isPlaying }?.apply {
+        pause()
+    }
+}
+
+private fun stopAudio(
+    mediaPlayer: MutableState<MediaPlayer?>,
+    handler: Handler,
+    updateWaveform: MutableState<Runnable?>,
+    waveformProgress: MutableState<Int>
+) {
+    mediaPlayer.value?.apply {
+        stop()
+        release()
+    }
+    mediaPlayer.value = null
+    updateWaveform.value?.let { handler.removeCallbacks(it) }
+    waveformProgress.value = 0
+}
+
+private fun getMessageViewType(message: SupportChatListModel): Int {
+    return when {
+        message.senderType == 2 && message.messageType == 1 -> 1  // Sent text
+        message.senderType == 1 && message.messageType == 1 -> 2  // Received text
+        message.senderType == 2 && message.messageType == 2 -> 3  // Sent image
+        message.senderType == 1 && message.messageType == 2 -> 4  // Received image
+        message.senderType == 2 && message.messageType == 3 -> 5  // Sent audio
+        message.senderType == 1 && message.messageType == 3 -> 6  // Received audio
+        else -> 2
     }
 }

@@ -7,7 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
@@ -28,12 +29,25 @@ class BottomSheetMoreIssueDialog(
     ): View {
         val v = inflater.inflate(R.layout.bottomsheet_select_more_isssue, container, false)
 
-        val recyclerMoreIssue = v.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recyclerMoreIssue)
-        recyclerMoreIssue.layoutManager = LinearLayoutManager(mContext, LinearLayoutManager.VERTICAL, false)
+        val recyclerMoreIssue = v.findViewById<ViewGroup>(R.id.recyclerMoreIssue)
 
         val btnClose = v.findViewById<TextView>(R.id.btnClose)
-        val moreIssueReasonsAdapter = MoreIssueReasonsAdapter(mContext, moreReasons, this)
-        recyclerMoreIssue.adapter = moreIssueReasonsAdapter
+        val moreIssueReasonsAdapter = MoreIssueReasonsAdapter()
+        moreIssueReasonsAdapter.setReasons(moreReasons)
+        moreIssueReasonsAdapter.setOnDismissCallback {
+            dismiss()
+        }
+
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                moreIssueReasonsAdapter.MoreIssueReasonsList()
+            }
+        }
+        val parent = recyclerMoreIssue.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerMoreIssue)
+        parent.removeView(recyclerMoreIssue)
+        parent.addView(composeView, index, recyclerMoreIssue.layoutParams)
 
         btnClose.setOnClickListener { dismiss() }
 

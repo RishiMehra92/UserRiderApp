@@ -31,7 +31,7 @@ import com.inride.client.R;
 import com.inride.client.core.util.MyApplication;
 import com.inride.client.core.base.BaseActivity;
 import com.inride.client.presentation.activity.SessionExpiredActivity;
-import com.inride.client.presentation.adapters.SavedLocationListAdapter;
+import com.inride.client.presentation.adapters.ComposeAdapterHelper;
 import com.inride.client.core.common.Preferences;
 import com.inride.client.core.receiver.MyReceiver;
 import com.inride.client.core.network.retrofit.ApiClient;
@@ -125,8 +125,12 @@ public class SavedLocationActivity extends BaseActivity {
                                     public void run() {
                                         if(response.body().getData().getSavedAddress().size()>0){
                                             recyclerSavedPlace.setVisibility(View.VISIBLE);
-                                            SavedLocationListAdapter savedLocationListAdapter = new SavedLocationListAdapter(mContext, (ArrayList<SavedAddress>) response.body().getData().getSavedAddress());
-                                            recyclerSavedPlace.setAdapter(savedLocationListAdapter);
+                                            ComposeAdapterHelper.setupSavedLocationListAdapter(recyclerSavedPlace, mContext, (ArrayList<SavedAddress>) response.body().getData().getSavedAddress(), new Runnable() {
+                                                @Override
+                                                public void run() {
+                                                    callFetchAddress();
+                                                }
+                                            });
 
                                         }else{
                                             recyclerSavedPlace.setVisibility(View.GONE);

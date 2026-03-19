@@ -35,7 +35,7 @@ import com.inride.client.core.util.MyApplication;
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.core.base.BaseActivity;
 import com.inride.client.presentation.activity.SessionExpiredActivity;
-import com.inride.client.presentation.adapters.TicketListAdapter;
+import com.inride.client.presentation.adapters.ComposeAdapterHelper;
 import com.inride.client.core.common.Preferences;
 import com.inride.client.core.util.Utils;
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew;
@@ -55,7 +55,6 @@ public class TicketActivity extends BaseActivity {
     RelativeLayout rr_backView,relative;
     LottieAnimationView pd_loading;
     ApiInterface apiInterface;
-    TicketListAdapter ticketListAdapter;
     HashMap hashMap = new HashMap();
     TextView tvToolbarTitle;
     Context mContext = this;
@@ -257,8 +256,7 @@ public class TicketActivity extends BaseActivity {
                     if(response.body().getFlag()==200){
                         pd_loading.setVisibility(View.GONE);
                         Log.d("ticketResponse",response.body().getData().toString());
-                        ticketListAdapter = new TicketListAdapter(response.body().getData(), TicketActivity.this);
-                        rvTickets.setAdapter(ticketListAdapter);
+                        ComposeAdapterHelper.setupTicketListAdapter(rvTickets, mContext, response.body().getData());
                     }else if(response.body().getFlag() == 401){
                         logoutUser();
                     }else if(response.body().getFlag() == 101){

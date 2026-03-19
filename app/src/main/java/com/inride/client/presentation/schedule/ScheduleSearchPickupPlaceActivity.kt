@@ -10,6 +10,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -18,6 +19,8 @@ import android.widget.TextView
 import android.widget.Toast
 
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
@@ -278,7 +281,8 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
 
     fun setupRecentLocationOnHome(mSavedAddress: ArrayList<com.inride.client.domain.models.Address>) {
         if (mSavedAddress.isEmpty()) {
-            recyclerSavedPlace.adapter = SavedPlaceAdapter(mContext, arrayListOf())
+            val savedPlaceAdapter = SavedPlaceAdapter(mContext)
+            replaceRecyclerWithComposeSavedPlace(recyclerSavedPlace, savedPlaceAdapter, emptyList())
         }
     }
 
@@ -448,7 +452,8 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                                 lon = obj.getString("lon")
                             })
                         }
-                        recyclerAutoCompleteSearch.adapter = SelfSearchAutocompleteAdapter(mContext, ArrayList(selfServerSearchList.filterIsInstance<SelfServerSearchModel>()), sourceType)
+                        val adapter = SelfSearchAutocompleteAdapter(mContext, sourceType)
+                        replaceRecyclerWithComposeSelf(recyclerAutoCompleteSearch, adapter, ArrayList(selfServerSearchList.filterIsInstance<SelfServerSearchModel>()))
                     } catch (e: Exception) {
                         e.printStackTrace()
                         callSearchAfterFail(position, modify, urlToCall, sourceType)
@@ -484,7 +489,8 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                                 lon = obj.getString("lon")
                             })
                         }
-                        recyclerAutoCompleteSearch.adapter = SelfSearchAutocompleteAdapter(mContext, ArrayList(selfServerSearchList.filterIsInstance<SelfServerSearchModel>()), sourceType)
+                        val adapter = SelfSearchAutocompleteAdapter(mContext, sourceType)
+                        replaceRecyclerWithComposeSelf(recyclerAutoCompleteSearch, adapter, ArrayList(selfServerSearchList.filterIsInstance<SelfServerSearchModel>()))
                     } catch (e: Exception) {
                         e.printStackTrace()
                         callSearchAfterFail(position, modify, urlToCall, sourceType)
@@ -524,11 +530,9 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                         val mObj = JSONObject(response.body().toString())
                         val placesAutocompleteResponse = GsonBuilder().create()
                             .fromJson(mObj.toString(), PlacesAutocompleteResponse::class.java)
-                        recyclerAutoCompleteSearch.adapter = GoogleMapAutocompleteAdapter(
-                            mContext,
-                            ArrayList(placesAutocompleteResponse.predictions?.filterIsInstance<Prediction>() ?: emptyList()),
-                            sourceType
-                        )
+                        val adapter = GoogleMapAutocompleteAdapter(mContext, sourceType)
+                        adapter.setList(ArrayList(placesAutocompleteResponse.predictions?.filterIsInstance<Prediction>() ?: emptyList()))
+                        replaceRecyclerWithComposeGoogle(recyclerAutoCompleteSearch, adapter)
                     } catch (e: Exception) {
                         callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
                         e.printStackTrace()
@@ -544,5 +548,64 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
             callSearchAfterFail(linePosition, modify, urlToCall, sourceType)
             e.printStackTrace()
         }
+    }
+
+    private fun replaceRecyclerWithComposeSelf(
+        recyclerView: RecyclerView,
+        adapter: SelfSearchAutocompleteAdapter,
+        searchResults: ArrayList<SelfServerSearchModel>
+    ) {
+        val parent = recyclerView.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerView)
+        val layoutParams = recyclerView.layoutParams
+
+        parent.removeView(recyclerView)
+
+        val composeView = ComposeView(mContext).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                adapter.SearchAutocompleteListScreen(searchResults)
+            }
+        }
+        parent.addView(composeView, index, layoutParams)
+    }
+
+    private fun replaceRecyclerWithComposeGoogle(
+        recyclerView: RecyclerView,
+        adapter: GoogleMapAutocompleteAdapter
+    ) {
+        val parent = recyclerView.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerView)
+        val layoutParams = recyclerView.layoutParams
+
+        parent.removeView(recyclerView)
+
+        val composeView = ComposeView(mContext).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                adapter.ComposeAdapter()
+            }
+        }
+        parent.addView(composeView, index, layoutParams)
+    }
+
+    private fun replaceRecyclerWithComposeSavedPlace(
+        recyclerView: RecyclerView,
+        adapter: SavedPlaceAdapter,
+        searchResults: List<com.inride.client.domain.models.fetchaddress.SavedAddress>
+    ) {
+        val parent = recyclerView.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerView)
+        val layoutParams = recyclerView.layoutParams
+
+        parent.removeView(recyclerView)
+
+        val composeView = ComposeView(mContext).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                adapter.SavedPlaceListScreen(searchResults)
+            }
+        }
+        parent.addView(composeView, index, layoutParams)
     }
 }

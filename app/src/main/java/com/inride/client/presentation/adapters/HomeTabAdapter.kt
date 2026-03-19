@@ -2,24 +2,38 @@ package com.inride.client.presentation.adapters
 
 import android.Manifest
 import android.app.Activity
-import android.app.Dialog
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.ColorDrawable
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.view.Window
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresPermission
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
 import com.google.gson.JsonObject
 import com.inride.client.core.util.LocaleHelper
-import com.inride.client.domain.models.hometab.List
+import com.inride.client.domain.models.hometab.List as HomeTabList
 import com.inride.client.presentation.schedule.ScheduleSearchPickupPlaceActivity
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
@@ -31,234 +45,302 @@ import com.inride.client.data.remote.request.RequestDeleteAddress
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
 import com.inride.client.core.util.Utils
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsButton
+import com.inride.client.presentation.theme.PoppinsText
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
+/**
+ * Compose-based adapter for displaying saved places, recent locations, and special places.
+ * Supports metro stations with color coding, distance tracking, and delete/save functionality.
+ */
 class HomeTabAdapter(
     private val context: Context,
-    private var searchResults: ArrayList<List>,
     private val tabName: String,
     private val listType: String,
     private val typeId: Int
-) : RecyclerView.Adapter<HomeTabAdapter.HomePlaceHolder>() {
-
+) {
+    private val searchResults: MutableState<ArrayList<HomeTabList>> = mutableStateOf(arrayListOf())
     private var selectedCursor = "DESTINATION"
 
     init {
         require(context is Activity) { "context passed is not of Activity type" }
     }
 
-    class HomePlaceHolder(v: View) : RecyclerView.ViewHolder(v) {
-        val tvDistance: TextView = v.findViewById(R.id.tvDistance)
-        val textViewSearchName: TextView = v.findViewById(R.id.textViewSearchName)
-        val textViewSearchAddress: TextView = v.findViewById(R.id.textViewSearchAddress)
-        val imageViewType: ImageView = v.findViewById(R.id.imageViewType)
-        val imgCurrentLocation: ImageView = v.findViewById(R.id.imgCurrentLocation)
-        val imgSaved: ImageView = v.findViewById(R.id.imgSaved)
-        val imgRecentIcon: ImageView = v.findViewById(R.id.imgRecentIcon)
-        val imgSaveLocation: ImageView = v.findViewById(R.id.imgSaveLocation)
-        val relative: RelativeLayout = v.findViewById(R.id.relative)
-        val llDeleteAdd: RelativeLayout = v.findViewById(R.id.llDeleteAdd)
-        val imageViewSep: ImageView = v.findViewById(R.id.imageViewSep)
-    }
-
-    fun setList(results: ArrayList<List>) {
-        searchResults = results
-        notifyDataSetChanged()
+    fun setList(results: ArrayList<HomeTabList>) {
+        searchResults.value = results
     }
 
     fun setSelectedCursor(cursorAt: String) {
         selectedCursor = cursorAt
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HomePlaceHolder {
-        val v = LayoutInflater.from(parent.context)
-            .inflate(R.layout.adapter_item_saved_place, parent, false)
-        return HomePlaceHolder(v)
+    @Composable
+    fun ComposeAdapter() {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+        ) {
+            itemsIndexed(searchResults.value) { _, item ->
+                if (item.latitude != 0.0) {
+                    PlaceItem(item = item)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .height(1.dp)
+                            .background(InRideColors.GreyLight)
+                    )
+                }
+            }
+        }
     }
 
-    override fun onBindViewHolder(holder: HomePlaceHolder, position: Int) {
-        val item = searchResults[position]
+    @Composable
+    private fun PlaceItem(item: HomeTabList) {
+        val addressName = item.addressName ?: ""
+        val shouldShow = when {
+            addressName == "Current Location" && listType == "1" -> false
+            addressName == "Set On Map" && listType == "1" -> false
+            !(context as HomeActivityNew).currentEditFocus && addressName == "Current Location" -> false
+            else -> true
+        }
 
-        if (item != null && item.latitude == 0.0) {
-            holder.relative.visibility = View.GONE
-            holder.imageViewSep.visibility = View.GONE
-        } else {
-            holder.tvDistance.visibility = View.GONE
-            holder.relative.visibility = View.VISIBLE
+        if (!shouldShow) return
 
-            val addressName = item.addressName ?: ""
+        val (showDeleteButton, showSaveButton, showCurrentIcon, showMapIcon, showRecentIcon, showSavedIcon, iconDrawable, textColor) = determineItemType(item, addressName)
 
-            // Hide "Current Location" and "Set On Map" in collapsed (listType "1") view
-            if (addressName == "Current Location" && listType == "1") {
-                holder.relative.visibility = View.GONE
-                holder.imageViewSep.visibility = View.GONE
-            } else if (addressName == "Set On Map" && listType == "1") {
-                holder.relative.visibility = View.GONE
-                holder.imageViewSep.visibility = View.GONE
-            } else {
-                if (!(context as HomeActivityNew).currentEditFocus && addressName == "Current Location") {
-                    holder.relative.visibility = View.GONE
-                    holder.imageViewSep.visibility = View.GONE
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+                .clickable { handleItemClick(item, addressName) }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            when {
+                showCurrentIcon -> {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_current_location),
+                        contentDescription = "Current Location",
+                        modifier = Modifier.size(24.dp),
+                        tint = InRideColors.DarkBlue
+                    )
+                }
+                showMapIcon -> {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_search_place),
+                        contentDescription = "Map",
+                        modifier = Modifier.size(24.dp),
+                        tint = InRideColors.DarkBlue
+                    )
+                }
+                showRecentIcon -> {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_recent_home),
+                        contentDescription = "Recent",
+                        modifier = Modifier.size(24.dp),
+                        tint = InRideColors.GreyIcon
+                    )
+                }
+                showSavedIcon -> {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_saved_home),
+                        contentDescription = "Saved",
+                        modifier = Modifier.size(24.dp),
+                        tint = InRideColors.DarkBlue
+                    )
+                }
+                iconDrawable != null -> {
+                    Icon(
+                        painter = painterResource(id = iconDrawable),
+                        contentDescription = "Place Type",
+                        modifier = Modifier.size(24.dp),
+                        tint = textColor
+                    )
+                }
+                else -> {
+                    Spacer(modifier = Modifier.size(24.dp))
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 12.dp)
+            ) {
+                PoppinsText(
+                    text = addressName,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = InRideColors.Black,
+                    fontSize = 14.sp
+                )
+                PoppinsText(
+                    text = item.addressDes ?: "",
+                    modifier = Modifier.fillMaxWidth(),
+                    color = textColor,
+                    fontSize = 12.sp
+                )
+
+                // Show distance for metro stations
+                if (typeId == 13 || typeId == 22) {
+                    PoppinsText(
+                        text = "${item.distanceBetween}${context.getString(R.string.km)}",
+                        modifier = Modifier.fillMaxWidth(),
+                        color = InRideColors.GreyIcon,
+                        fontSize = 11.sp
+                    )
+                }
+            }
+
+            if (showSaveButton) {
+                Icon(
+                    painter = painterResource(
+                        id = if (item.isFavorite) R.drawable.new_saved_selected_location
+                        else R.drawable.new_saved_location
+                    ),
+                    contentDescription = "Save",
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable { handleSaveClick(item) },
+                    tint = InRideColors.DarkBlue
+                )
+            }
+
+            if (showDeleteButton) {
+                Icon(
+                    painter = painterResource(id = R.drawable.remove_icon),
+                    contentDescription = "Delete",
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable { handleDeleteClick(item) },
+                    tint = InRideColors.Red
+                )
+            }
+        }
+    }
+
+    private fun determineItemType(
+        item: HomeTabList,
+        addressName: String
+    ): Tuple8<Boolean, Boolean, Boolean, Boolean, Boolean, Boolean, Int?, Color> {
+        val showDeleteButton = addressName !in listOf("Current Location", "Set On Map")
+        val showSaveButton = addressName !in listOf("Current Location", "Set On Map")
+        val showCurrentIcon = addressName == "Current Location"
+        val showMapIcon = addressName == "Set On Map"
+        val showRecentIcon = tabName == "Recent"
+        val showSavedIcon = tabName == "Saved"
+
+        val metroGreen = Color(0xFF00A651)
+        val metroYellow = Color(0xFFFFD700)
+        val metroOrange = Color(0xFFFF6600)
+        val metroRed = Color(0xFFE60026)
+        val metroBlue = Color(0xFF0072BC)
+        val metroPurple = Color(0xFF800080)
+
+        val (textColor, iconDrawable) = when {
+            tabName == "Recent" || tabName == "Saved" -> InRideColors.GreyIcon to null
+            typeId == 13 || typeId == 22 -> {
+                val color = when (item.bg_color) {
+                    1 -> metroGreen
+                    2 -> metroYellow
+                    3 -> metroOrange
+                    4 -> metroRed
+                    5 -> metroBlue
+                    6 -> metroPurple
+                    else -> InRideColors.GreyIcon
+                }
+                color to getMetroDrawable(item.bg_color)
+            }
+            else -> InRideColors.GreyIcon to R.drawable.ic_search_place
+        }
+
+        return Tuple8(showDeleteButton, showSaveButton, showCurrentIcon, showMapIcon, showRecentIcon, showSavedIcon, iconDrawable, textColor)
+    }
+
+    private fun getMetroDrawable(bgColor: Int): Int? = when (bgColor) {
+        1 -> R.drawable.metro_green
+        2 -> R.drawable.metro_yellow
+        3 -> R.drawable.metro_orange
+        4 -> R.drawable.metro_red
+        5 -> R.drawable.metro_blue
+        6 -> R.drawable.metro_purple
+        else -> null
+    }
+
+    private fun handleItemClick(item: HomeTabList, addressName: String) {
+        when {
+            addressName == "Current Location" -> {
+                (context as HomeActivityNew).showLocation(true)
+            }
+            addressName == "Set On Map" -> {
+                (context as HomeActivityNew).setOnMapDestinationClick()
+            }
+            else -> {
+                when (context) {
+                    is HomeActivityNew -> Utils.hideKeyboard(context as HomeActivityNew)
+                    is ScheduleSearchPickupPlaceActivity -> Utils.hideKeyboard(context as ScheduleSearchPickupPlaceActivity)
+                    is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context as EditLocationSearchPickupPlaceActivityNew)
+                }
+
+                if (selectedCursor == "DESTINATION") {
+                    Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${item.latitude}")
+                    Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${item.longitude}")
+                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.addressName ?: "")
+                    Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, item.addressName ?: "")
+                    (context as HomeActivityNew).openFindADriverScreen("HOMEADAPTER")
                 } else {
-                    holder.relative.visibility = View.VISIBLE
-                    holder.imageViewSep.visibility = View.VISIBLE
-                }
-            }
-
-            holder.textViewSearchAddress.setTextColor(context.getColor(R.color.grey_dark))
-            holder.textViewSearchAddress.text = item.addressDes ?: ""
-
-            holder.imgSaveLocation.setImageResource(
-                if (item.isFavorite) R.drawable.new_saved_selected_location
-                else R.drawable.new_saved_location
-            )
-
-            when {
-                addressName == "Current Location" -> {
-                    holder.llDeleteAdd.visibility = View.GONE
-                    holder.imgRecentIcon.visibility = View.GONE
-                    holder.imageViewType.visibility = View.GONE
-                    holder.imgCurrentLocation.visibility = View.VISIBLE
-                    holder.imgSaved.visibility = View.GONE
-                }
-                addressName == "Set On Map" -> {
-                    holder.llDeleteAdd.visibility = View.GONE
-                    holder.imgRecentIcon.visibility = View.GONE
-                    holder.imageViewType.visibility = View.VISIBLE
-                    holder.imgCurrentLocation.visibility = View.GONE
-                    holder.imgSaved.visibility = View.GONE
-                }
-                tabName == "Recent" -> {
-                    holder.imgRecentIcon.visibility = View.VISIBLE
-                    holder.imageViewType.visibility = View.GONE
-                    holder.llDeleteAdd.visibility = View.VISIBLE
-                    holder.imgCurrentLocation.visibility = View.GONE
-                    holder.imgSaved.visibility = View.GONE
-                }
-                tabName == "Saved" -> {
-                    holder.imgRecentIcon.visibility = View.GONE
-                    holder.imgSaved.visibility = View.VISIBLE
-                    holder.imageViewType.visibility = View.GONE
-                    holder.llDeleteAdd.visibility = View.VISIBLE
-                    holder.imgCurrentLocation.visibility = View.GONE
-                }
-                else -> {
-                    // Metro stations (typeId 13 or 22)
-                    if (typeId == 13 || typeId == 22) {
-                        holder.tvDistance.visibility = View.VISIBLE
-                        holder.tvDistance.text = "${item.distanceBetween}${context.getString(R.string.km)}"
-                        val bgColor = item.bg_color
-                        val (textColor, drawable) = when (bgColor) {
-                            1 -> R.color.metro_green to R.drawable.metro_green
-                            2 -> R.color.metro_yellow to R.drawable.metro_yellow
-                            3 -> R.color.metro_orange to R.drawable.metro_orange
-                            4 -> R.color.metro_red to R.drawable.metro_red
-                            5 -> R.color.metro_blue to R.drawable.metro_blue
-                            6 -> R.color.metro_purple to R.drawable.metro_purple
-                            else -> null to null
-                        }
-                        if (textColor != null) {
-                            holder.textViewSearchAddress.setTextColor(context.getColor(textColor))
-                            holder.imageViewType.setImageDrawable(context.getDrawable(drawable!!))
-                        }
-                    } else {
-                        holder.imageViewType.setImageDrawable(context.getDrawable(R.drawable.ic_search_place))
-                    }
-
-                    holder.imgRecentIcon.visibility = View.GONE
-                    holder.imageViewType.visibility = View.VISIBLE
-                    holder.llDeleteAdd.visibility = View.VISIBLE
-                    holder.imgCurrentLocation.visibility = View.GONE
-                    holder.imgSaved.visibility = View.GONE
-                }
-            }
-
-            holder.textViewSearchName.text = addressName
-        }
-
-        holder.llDeleteAdd.setOnClickListener {
-            val pos = holder.adapterPosition
-            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
-            if (searchResults[pos].isFavorite) {
-                deletePlace(pos)
-            } else {
-                val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
-                    putExtra("latitude", searchResults[pos].latitude)
-                    putExtra("longitude", searchResults[pos].longitude)
-                    putExtra("fulladdress", searchResults[pos].addressName)
-                }
-                context.startActivity(intent)
-            }
-        }
-
-        holder.relative.setOnClickListener {
-            val pos = holder.adapterPosition
-            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
-            val clickedItem = searchResults[pos]
-
-            when {
-                clickedItem.addressName == "Current Location" -> {
-                    (context as HomeActivityNew).showLocation(true)
-                }
-                clickedItem.addressName == "Set On Map" -> {
-                    (context as HomeActivityNew).setOnMapDestinationClick()
-                }
-                else -> {
-                    when (context) {
-                        is HomeActivityNew -> Utils.hideKeyboard(context as HomeActivityNew)
-                        is ScheduleSearchPickupPlaceActivity -> Utils.hideKeyboard(context as ScheduleSearchPickupPlaceActivity)
-                        is EditLocationSearchPickupPlaceActivityNew -> Utils.hideKeyboard(context as EditLocationSearchPickupPlaceActivityNew)
-                    }
-
-                    if (selectedCursor == "DESTINATION") {
-                        Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${clickedItem.latitude}")
-                        Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${clickedItem.longitude}")
-                        Preferences.save(context, Preferences.KEY_DESTINATION_NAME, clickedItem.addressName ?: "")
-                        Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, clickedItem.addressName ?: "")
-                        (context as HomeActivityNew).openFindADriverScreen("HOMEADAPTER")
-                    } else {
-                        Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${clickedItem.latitude}")
-                        Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${clickedItem.longitude}")
-                        Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                        Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, clickedItem.addressName?.length ?: 0)
-                        (context as HomeActivityNew).setSourceTextFromAdapter(clickedItem.addressName ?: "", "source")
-                    }
+                    Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${item.latitude}")
+                    Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${item.longitude}")
+                    Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK")
+                    Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, item.addressName?.length ?: 0)
+                    (context as HomeActivityNew).setSourceTextFromAdapter(item.addressName ?: "", "source")
                 }
             }
         }
     }
 
-    override fun getItemCount(): Int = searchResults?.size ?: 0
-
-    // ── Delete saved place ──
-
-    private fun deletePlace(pos: Int) {
-        val dialog = Dialog(context).apply {
-            requestWindowFeature(Window.FEATURE_NO_TITLE)
-            setCancelable(false)
-            setContentView(R.layout.dialog_delete_address)
-            window?.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT))
-        }
-
-        dialog.findViewById<TextView>(R.id.btnBack).setOnClickListener {
-            dialog.dismiss()
-        }
-
-        dialog.findViewById<TextView>(R.id.brnCancel).setOnClickListener {
-            dialog.dismiss()
-            try {
-                callDeleteAddress(searchResults[pos])
-            } catch (e: Exception) {
-                Log.i("excption logout", e.toString())
+    private fun handleSaveClick(item: HomeTabList) {
+        if (item.isFavorite) {
+            deletePlace(item)
+        } else {
+            val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
+                putExtra("latitude", item.latitude)
+                putExtra("longitude", item.longitude)
+                putExtra("fulladdress", item.addressName)
             }
+            context.startActivity(intent)
         }
-
-        dialog.show()
     }
 
-    private fun callDeleteAddress(item: List) {
+    private fun handleDeleteClick(item: HomeTabList) {
+        deletePlace(item)
+    }
+
+    private fun deletePlace(item: HomeTabList) {
+        android.app.AlertDialog.Builder(context)
+            .setTitle(context.getString(R.string.delete))
+            .setMessage(context.getString(R.string.address_delete_confirm_message))
+            .setCancelable(false)
+            .setNegativeButton(context.getString(R.string.cancel)) { dialog, _ ->
+                dialog.dismiss()
+            }
+            .setPositiveButton(context.getString(R.string.ok)) { dialog, _ ->
+                dialog.dismiss()
+                try {
+                    callDeleteAddress(item)
+                } catch (e: Exception) {
+                    Log.i("excption logout", e.toString())
+                }
+            }
+            .create()
+            .show()
+    }
+
+    private fun callDeleteAddress(item: HomeTabList) {
         if (!MyApplication.getInstance().isOnline()) return
         try {
             val apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
@@ -275,7 +357,7 @@ class HomeTabAdapter(
                     try {
                         when {
                             response.code() == 200 -> {
-                                com.inride.client.core.util.Utils.deleteSavedAddres(context, item.addressID, "Saved")
+                                Utils.deleteSavedAddres(context, item.addressID, "Saved")
                                 when (context) {
                                     is HomeActivityNew -> (context as HomeActivityNew).updateTabAddress()
                                 }
@@ -303,4 +385,10 @@ class HomeTabAdapter(
             e.printStackTrace()
         }
     }
+
+    // Helper tuple class for type safety
+    private data class Tuple8<A, B, C, D, E, F, G, H>(
+        val a: A, val b: B, val c: C, val d: D,
+        val e: E, val f: F, val g: G, val h: H
+    )
 }

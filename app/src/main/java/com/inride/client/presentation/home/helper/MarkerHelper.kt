@@ -19,7 +19,7 @@ import com.inride.client.domain.models.driveNearby.MapUtils.getCarBitmap
 import com.inride.client.domain.models.regionfare.Driver
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.R
-import com.inride.client.presentation.adapters.VehiclesRegionAdapter
+import com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.ZoomIcon
 import java.text.SimpleDateFormat
@@ -129,7 +129,7 @@ class MarkerHelper {
      */
     fun updateDriverMarker(
         mMap: GoogleMap?,
-        vehiclesRegionAdapter: VehiclesRegionAdapter?,
+        vehiclesRegionAdapter: VehiclesRegionAdapterHelper?,
         mDriverList: ArrayList<Driver?>?,
         mContext: Context,
         pastLatLngRide: LatLng?,

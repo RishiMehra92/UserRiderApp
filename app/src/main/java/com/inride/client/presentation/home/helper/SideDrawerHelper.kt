@@ -5,6 +5,9 @@ import android.graphics.Color
 import android.net.Uri
 import android.text.TextUtils
 import android.view.View
+import android.view.ViewGroup
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
@@ -137,8 +140,24 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
                 activity.mContext,
                 activity.drawerLayout
             )
-            activity.recyclerMenuList!!.adapter = menuListAdapter
+            replaceRecyclerWithCompose(menuListAdapter)
         }
+    }
+
+    private fun replaceRecyclerWithCompose(adapter: MenuListAdapter) {
+        val parent = activity.recyclerMenuList!!.parent as ViewGroup
+        val index = parent.indexOfChild(activity.recyclerMenuList)
+        val layoutParams = activity.recyclerMenuList!!.layoutParams
+
+        parent.removeView(activity.recyclerMenuList)
+
+        val composeView = ComposeView(activity.mContext).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                adapter.ComposeAdapter()
+            }
+        }
+        parent.addView(composeView, index, layoutParams)
     }
 
     // ─── Compose Drawer Callbacks ─────────────────────────────

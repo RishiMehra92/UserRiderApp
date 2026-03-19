@@ -4,15 +4,28 @@ import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.domain.models.settingModel.SideMenu
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
@@ -23,76 +36,128 @@ import com.inride.client.presentation.promotion.PromotionActivityNew
 import com.inride.client.presentation.ridehistory.RideTransactionsActivityNew
 import com.inride.client.presentation.ticket.TicketActivityNew
 import com.inride.client.presentation.wallet.WalletBalanceActivityNew
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 
+/**
+ * Compose-based adapter for side menu items.
+ * Displays menu icon, title, notification badge, and "new" badge.
+ * Handles navigation to appropriate activities and drawer close.
+ */
 class MenuListAdapter(
     private val userData: MutableList<SideMenu?>,
     private val context: Context,
     private val mDrawerLayout: DrawerLayout?
-) : RecyclerView.Adapter<MenuListAdapter.ViewHolder>() {
+) {
+    private val menuItems: MutableState<MutableList<SideMenu?>> = mutableStateOf(userData)
 
-    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val llMenuMaster: LinearLayout = view.findViewById(R.id.llMenuMaster)
-        val tvMenuTitle: TextView = view.findViewById(R.id.tvMenuTitle)
-        val imgIcon: ImageView = view.findViewById(R.id.imgIcon)
-        val imgMenuTitleNew: ImageView = view.findViewById(R.id.imgMenuTitleNew)
-        val imgMenuNotification: ImageView = view.findViewById(R.id.imgMenuNotification)
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.list_item_menu, parent, false)
-        return ViewHolder(view)
-    }
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val menuList = userData[position] ?: return
-        holder.tvMenuTitle.text = menuList.name
-
-        when (menuList.tag) {
-            "offers" -> {
-                holder.imgIcon.setImageResource(R.drawable.promotion_new)
-                holder.imgMenuTitleNew.visibility =
-                    if (Preferences.getInt(context, Preferences.IS_NEW_PROMO) == 1) View.VISIBLE else View.GONE
-            }
-            "wallet" -> holder.imgIcon.setImageResource(R.drawable.payments_new)
-            "history" -> holder.imgIcon.setImageResource(R.drawable.my_rides_new)
-            "call_support", "tickets" -> holder.imgIcon.setImageResource(R.drawable.support_new)
-            "notifications" -> holder.imgIcon.setImageResource(R.drawable.notification_new)
-        }
-
-        holder.imgMenuNotification.visibility =
-            if (menuList.isNotificationShow) View.VISIBLE else View.GONE
-
-        holder.llMenuMaster.setOnClickListener {
-            mDrawerLayout?.closeDrawer(GravityCompat.START)
-
-            Handler(Looper.getMainLooper()).postDelayed({
-                if (context is HomeActivityNew) {
-                    context.sideDrawerHelper.handleMenuItemClick(menuList)
-                } else {
-                    when (menuList.tag) {
-                        "offers" -> context.startActivity(Intent(context, PromotionActivityNew::class.java))
-                        "wallet" -> context.startActivity(Intent(context, WalletBalanceActivityNew::class.java))
-                        "history" -> {
-                            val intent = Intent(context, RideTransactionsActivityNew::class.java)
-                            intent.putExtra("type", "1")
-                            context.startActivity(intent)
-                        }
-                        "tickets" -> {
-                            val intent = Intent(context, TicketActivityNew::class.java)
-                            intent.putExtra("type", "1")
-                            context.startActivity(intent)
-                        }
-                        "call_support" -> {
-                            val supportNumber = Preferences.get(context, Preferences.CusetomerSupportNumber)
-                            Utils.openCallIntent(context as HomeActivityNew, supportNumber)
-                        }
-                        "notifications" -> context.startActivity(Intent(context, NotificationCenterActivityNew::class.java))
-                    }
+    @Composable
+    fun ComposeAdapter() {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+        ) {
+            menuItems.value.forEach { menuItem ->
+                if (menuItem != null) {
+                    MenuItem(menuItem = menuItem)
                 }
-            }, 180)
+            }
         }
     }
 
-    override fun getItemCount(): Int = userData.size
+    @Composable
+    private fun MenuItem(menuItem: SideMenu) {
+        val iconRes = getIconResource(menuItem.tag)
+        val showNewBadge = menuItem.tag == "offers" && Preferences.getInt(context, Preferences.IS_NEW_PROMO) == 1
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+                .clickable { handleMenuClick(menuItem) }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = menuItem.name.orEmpty(),
+                modifier = Modifier
+                    .size(28.dp)
+                    .padding(end = 12.dp),
+                tint = InRideColors.DarkBlue
+            )
+
+            PoppinsText(
+                text = menuItem.name.orEmpty(),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp),
+                color = InRideColors.Black,
+                fontSize = 14.sp
+            )
+
+            if (showNewBadge) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .background(InRideColors.Red, CircleShape)
+                )
+            }
+
+            if (menuItem.isNotificationShow) {
+                Icon(
+                    imageVector = Icons.Default.Notifications,
+                    contentDescription = "Notification",
+                    modifier = Modifier.size(20.dp),
+                    tint = InRideColors.Red
+                )
+            }
+        }
+    }
+
+    private fun getIconResource(tag: String?): Int = when (tag) {
+        "offers" -> R.drawable.promotion_new
+        "wallet" -> R.drawable.payments_new
+        "history" -> R.drawable.my_rides_new
+        "call_support", "tickets" -> R.drawable.support_new
+        "notifications" -> R.drawable.notification_new
+        else -> R.drawable.support_new
+    }
+
+    private fun handleMenuClick(menuItem: SideMenu) {
+        mDrawerLayout?.closeDrawer(GravityCompat.START)
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            if (context is HomeActivityNew) {
+                context.sideDrawerHelper.handleMenuItemClick(menuItem)
+            } else {
+                navigateToMenuItem(menuItem)
+            }
+        }, 180)
+    }
+
+    private fun navigateToMenuItem(menuItem: SideMenu) {
+        when (menuItem.tag) {
+            "offers" -> context.startActivity(Intent(context, PromotionActivityNew::class.java))
+            "wallet" -> context.startActivity(Intent(context, WalletBalanceActivityNew::class.java))
+            "history" -> {
+                val intent = Intent(context, RideTransactionsActivityNew::class.java).apply {
+                    putExtra("type", "1")
+                }
+                context.startActivity(intent)
+            }
+            "tickets" -> {
+                val intent = Intent(context, TicketActivityNew::class.java).apply {
+                    putExtra("type", "1")
+                }
+                context.startActivity(intent)
+            }
+            "call_support" -> {
+                val supportNumber = Preferences.get(context, Preferences.CusetomerSupportNumber)
+                Utils.openCallIntent(context as HomeActivityNew, supportNumber)
+            }
+            "notifications" -> context.startActivity(Intent(context, NotificationCenterActivityNew::class.java))
+        }
+    }
 }

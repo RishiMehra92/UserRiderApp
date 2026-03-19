@@ -10,15 +10,15 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.NonNull
 import androidx.annotation.Nullable
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.imageview.ShapeableImageView
 import com.inride.client.domain.models.regionfare.Region
 import com.inride.client.domain.models.regionfare.RegionDetail
 import com.inride.client.R
-import com.inride.client.presentation.adapters.RegionFareAdapter
+import com.inride.client.presentation.adapters.RegionFareList
 import com.squareup.picasso.Picasso
 
 class MyBottomSheetDialog : BottomSheetDialogFragment() {
@@ -35,12 +35,10 @@ class MyBottomSheetDialog : BottomSheetDialogFragment() {
             val tvPopupTop = view.findViewById<TextView>(R.id.tvPopupTop)
             val tvPopupBottom = view.findViewById<TextView>(R.id.tvPopupBottom)
             val imgRegion = view.findViewById<ShapeableImageView>(R.id.imgRegion)
-            val recyclerRegion = view.findViewById<RecyclerView>(R.id.recyclerRegion)
+            val recyclerRegion = view.findViewById<ViewGroup>(R.id.recyclerRegion)
 
             tvRegionDesc.text = region.region_desc
             tvRegionName.text = region.regionName
-            val mLayoutManager = LinearLayoutManager(activity)
-            recyclerRegion.layoutManager = mLayoutManager
 
             val mRegionDetail = arrayListOf<RegionDetail>()
 
@@ -68,8 +66,16 @@ class MyBottomSheetDialog : BottomSheetDialogFragment() {
                 }
             }
 
-            val regionFareAdapter = RegionFareAdapter(requireContext(), mRegionDetail)
-            recyclerRegion.adapter = regionFareAdapter
+            val composeView = ComposeView(requireContext()).apply {
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+                setContent {
+                    RegionFareList(mRegionDetail)
+                }
+            }
+            val parent = recyclerRegion.parent as ViewGroup
+            val index = parent.indexOfChild(recyclerRegion)
+            parent.removeView(recyclerRegion)
+            parent.addView(composeView, index, recyclerRegion.layoutParams)
 
             if (isHourly) {
                 region.image_houry?.let {

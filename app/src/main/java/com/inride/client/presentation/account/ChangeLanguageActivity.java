@@ -29,7 +29,7 @@ import com.inride.client.R;
 import com.inride.client.core.util.MyApplication;
 import com.inride.client.core.base.BaseActivity;
 import com.inride.client.presentation.activity.SessionExpiredActivity;
-import com.inride.client.presentation.adapters.LanguagesAdapter;
+import com.inride.client.presentation.adapters.ComposeAdapterHelper;
 import com.inride.client.core.common.Preferences;
 import com.inride.client.presentation.auth.splash.SplashScreenActivityNew;
 import com.inride.client.core.receiver.MyReceiver;
@@ -48,7 +48,6 @@ public class ChangeLanguageActivity extends BaseActivity {
 
     RelativeLayout rr_backView;
     RecyclerView rvLanguages;
-    LanguagesAdapter adapter;
     Context mContext = this;
     LottieAnimationView pdLoading;
     TextView tvToolbarTitle;
@@ -178,8 +177,7 @@ public class ChangeLanguageActivity extends BaseActivity {
                             if(response.body().getFlag() == 143){
 
                                 if(response.body().getLocaleSet().size()>0){
-                                    adapter = new LanguagesAdapter(mContext, (ArrayList<LocaleSet>) response.body().getLocaleSet());
-                                    rvLanguages.setAdapter(adapter);
+                                    ComposeAdapterHelper.setupLanguagesAdapter(rvLanguages, mContext, (ArrayList<LocaleSet>) response.body().getLocaleSet());
                                 }else{
                                     Toast.makeText(mContext,   getString(R.string.no_data_available), Toast.LENGTH_SHORT).show();
                                 }

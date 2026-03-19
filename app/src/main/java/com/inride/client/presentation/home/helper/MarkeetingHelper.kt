@@ -9,9 +9,29 @@ import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import android.widget.RelativeLayout
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil.compose.AsyncImage
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
-import com.squareup.picasso.Picasso
+import com.inride.client.presentation.theme.InRideColors
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -78,44 +98,83 @@ class MarkeetingHelper {
             !Preferences.getBool(mContext, Preferences.IS_POPUP_DISPLAYED)
         ) {
             Preferences.saveBool(mContext, Preferences.IS_POPUP_DISPLAYED, false)
-            val dialog = Dialog(mContext, android.R.style.Theme_Translucent_NoTitleBar)
-            dialog.setContentView(R.layout.popup_from_api)
-            //dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-            val imagefromAPi = dialog.findViewById<ImageView?>(R.id.iv_image)
-            dialog.findViewById<ImageView?>(R.id.imgBack)
-            //   RoundedImageView nav_imageProfile = dialog.binding.includeNavHeader.navImageProfile;
-            val relativePp = dialog.findViewById<RelativeLayout>(R.id.relativePp)
 
-            //RelativeLayout relative_Popup=dialog.findViewById(R.id.relative_Popup);
-            relativePp.setOnClickListener(object : View.OnClickListener {
-                override fun onClick(view: View?) {
-                    val url = Preferences.get(mContext, Preferences.GOTO_URL)
+            val dialog = android.app.Dialog(mContext, android.R.style.Theme_Translucent_NoTitleBar)
 
-                    if (!url.equals("", ignoreCase = true)) {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW)
-                            intent.data = Uri.parse(url)
-                            mContext.startActivity(intent)
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-
-                        Handler().postDelayed(object : Runnable {
-                            override fun run() {
+            // Create and set the Compose view as content
+            val composeView = androidx.compose.ui.platform.ComposeView(mContext).apply {
+                setContent {
+                    MarketingPopupContent(
+                        imageUrl = Preferences.get(mContext, Preferences.POPUP_URL),
+                        onDismiss = { dialog.dismiss() },
+                        onNavigate = {
+                            val url = Preferences.get(mContext, Preferences.GOTO_URL)
+                            if (!url.equals("", ignoreCase = true)) {
+                                try {
+                                    val intent = Intent(Intent.ACTION_VIEW)
+                                    intent.data = Uri.parse(url)
+                                    mContext.startActivity(intent)
+                                } catch (e: Exception) {
+                                    e.printStackTrace()
+                                }
+                                Handler().postDelayed({ dialog.dismiss() }, 600)
+                            } else {
                                 dialog.dismiss()
                             }
-                        }, 600)
-                    } else {
-                        dialog.dismiss()
-                    }
+                        }
+                    )
                 }
-            })
+            }
 
+            dialog.setContentView(composeView)
             Log.e("POPUP_URL", Preferences.get(mContext, Preferences.POPUP_URL))
-
-            Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(imagefromAPi)
-            //   Picasso.get().load(Preferences.get(mContext, Preferences.POPUP_URL)).into(nav_imageProfile);
             dialog.show()
+        }
+    }
+
+    @Composable
+    fun MarketingPopupContent(
+        imageUrl: String,
+        onDismiss: () -> Unit,
+        onNavigate: () -> Unit
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0x80000000)) // Semi-transparent overlay
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center
+        ) {
+            Card(
+                modifier = Modifier
+                    .padding(16.dp)
+                    .clickable(onClick = onNavigate),
+                shape = RoundedCornerShape(40.dp)
+            ) {
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = "Marketing Popup Image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            // Close button (hidden)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 40.dp, end = 30.dp)
+                    .size(35.dp)
+                    .background(color = InRideColors.White, shape = CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_close_pay_red),
+                    contentDescription = "Close",
+                    tint = InRideColors.Red,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
 }

@@ -1,28 +1,38 @@
 package com.inride.client.presentation.adapters
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresPermission
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
 import org.json.JSONObject
-import java.util.ArrayList
 import java.util.HashMap
-
 import com.inride.client.core.util.HomeUtil
-import com.inride.client.domain.models.hometab.List
+import com.inride.client.domain.models.hometab.List as HomeList
 import com.inride.client.R
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.util.Utils
@@ -34,15 +44,21 @@ import com.inride.client.data.remote.response.autocompleteResponse.Prediction
 import com.inride.client.data.remote.response.placeDetail.PlaceDetailsResponse
 import com.inride.client.core.network.retrofit.ApiClient
 import com.inride.client.core.network.retrofit.ApiInterface
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
+/**
+ * Compose-based adapter for Google Maps autocomplete search results.
+ * Displays search predictions with options to save locations or select as source/destination.
+ */
 class GoogleMapAutocompleteAdapter(
     private val context: Context,
-    private var searchResults: ArrayList<Prediction?>,
     private val sourceType: String?
-) : RecyclerView.Adapter<GoogleMapAutocompleteAdapter.GoggleAutoHolder>() {
+) {
+    private val searchResults: MutableState<kotlin.collections.List<Prediction?>> = mutableStateOf(emptyList())
 
     init {
         if (context !is Activity) {
@@ -50,85 +66,127 @@ class GoogleMapAutocompleteAdapter(
         }
     }
 
-    class GoggleAutoHolder(v: View) : RecyclerView.ViewHolder(v) {
-        val textViewSearchName: TextView = v.findViewById(R.id.textViewSearchName)
-        val textViewSearchAddress: TextView = v.findViewById(R.id.textViewSearchAddress)
-        val imageViewType: ImageView = v.findViewById(R.id.imageViewType)
-        val imgSaved: ImageView = v.findViewById(R.id.imgSaved)
-        val imgSaveLocation: ImageView = v.findViewById(R.id.imgSaveLocation)
-        val relative: RelativeLayout = v.findViewById(R.id.relative)
-        val llDeleteAdd: RelativeLayout = v.findViewById(R.id.llDeleteAdd)
+    fun setList(results: ArrayList<Prediction?>) {
+        searchResults.value = results
     }
 
-    fun setList(searchResults: ArrayList<Prediction?>) {
-        this.searchResults = searchResults
-        notifyDataSetChanged()
+    @Composable
+    fun ComposeAdapter() {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+        ) {
+            itemsIndexed(searchResults.value) { _, prediction ->
+                if (prediction != null) {
+                    GoogleSearchItem(prediction = prediction)
+                }
+            }
+        }
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): GoggleAutoHolder {
-        val v = LayoutInflater.from(parent.context).inflate(R.layout.adapter_item_google_search, parent, false)
-        return GoggleAutoHolder(v)
-    }
-
-    @SuppressLint("RecyclerView")
-    override fun onBindViewHolder(holder: GoggleAutoHolder, position: Int) {
-        val prediction = searchResults[position] ?: return
-
+    @Composable
+    private fun GoogleSearchItem(prediction: Prediction) {
         val description = prediction.description ?: ""
-        if (description.contains(",")) {
-            val splitAddress = description.split(",")
-            holder.textViewSearchName.text = splitAddress[0]
+        val displayName = if (description.contains(",")) {
+            description.split(",")[0]
         } else {
-            holder.textViewSearchName.text = description
+            description
         }
 
-        holder.textViewSearchAddress.text = description
-
-        holder.llDeleteAdd.setOnClickListener {
-            val i = Intent(context, AddPlaceActivityNew::class.java)
-            i.putExtra("latitude", prediction.lat)
-            i.putExtra("longitude", prediction.lng)
-            i.putExtra("fulladdress", prediction.description)
-            i.putExtra("googlePlaceId", prediction.placeId)
-            context.startActivity(i)
-        }
-
-        holder.relative.setOnClickListener {
-            Log.e("GoogleCLick", "Click")
-            when (sourceType) {
-                "source" -> {
-                    Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                    Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${prediction.lat}")
-                    Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${prediction.lng}")
-
-                    if (description.contains(",")) {
-                        val splitAddress = description.split(",")
-                        Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, splitAddress[0].length)
-                        (context as HomeActivityNew).setSourceTextFromAdapter(splitAddress[0], sourceType ?: "")
-                    } else {
-                        Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, description.length)
-                        (context as HomeActivityNew).setSourceTextFromAdapter(description, sourceType ?: "")
-                    }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+                .clickable {
+                    handleItemClick(prediction, description)
                 }
-                "destination" -> {
-                    if (description.contains(",")) {
-                        val splitAddress = description.split(",")
-                        (context as HomeActivityNew).setSourceTextFromAdapter(splitAddress[0], sourceType ?: "")
-                    } else {
-                        (context as HomeActivityNew).setSourceTextFromAdapter(description, sourceType ?: "")
-                    }
-                }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.Search,
+                contentDescription = "Search Icon",
+                modifier = Modifier
+                    .size(24.dp)
+                    .padding(end = 12.dp),
+                tint = InRideColors.GreyIcon
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
+            ) {
+                PoppinsText(
+                    text = displayName,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = InRideColors.Black,
+                    fontSize = 14.sp
+                )
+                PoppinsText(
+                    text = description,
+                    modifier = Modifier.fillMaxWidth(),
+                    color = InRideColors.GreyIcon,
+                    fontSize = 12.sp
+                )
             }
 
-            if (searchResults.isNotEmpty()) {
-                callGoogleMapAutoCompleteApi(prediction.placeId ?: "", prediction)
+            if (sourceType != "savedLocation") {
+                Icon(
+                    painter = painterResource(id = R.drawable.new_saved_location),
+                    contentDescription = "Save Location",
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clickable {
+                            navigateToAddPlace(prediction, description)
+                        },
+                    tint = InRideColors.DarkBlue
+                )
             }
         }
-
-        holder.llDeleteAdd.visibility = if (sourceType == "savedLocation") View.GONE else View.VISIBLE
     }
 
-    override fun getItemCount(): Int = searchResults.size
+    private fun handleItemClick(prediction: Prediction, description: String) {
+        Log.e("GoogleCLick", "Click")
+        when (sourceType) {
+            "source" -> {
+                Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK")
+                Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${prediction.lat}")
+                Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${prediction.lng}")
+
+                val displayName = if (description.contains(",")) {
+                    description.split(",")[0]
+                } else {
+                    description
+                }
+                Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, displayName.length)
+                (context as HomeActivityNew).setSourceTextFromAdapter(displayName, sourceType ?: "")
+            }
+            "destination" -> {
+                val displayName = if (description.contains(",")) {
+                    description.split(",")[0]
+                } else {
+                    description
+                }
+                (context as HomeActivityNew).setSourceTextFromAdapter(displayName, sourceType ?: "")
+            }
+        }
+
+        if (searchResults.value.isNotEmpty()) {
+            callGoogleMapAutoCompleteApi(prediction.placeId ?: "", prediction)
+        }
+    }
+
+    private fun navigateToAddPlace(prediction: Prediction, description: String) {
+        val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
+            putExtra("latitude", prediction.lat)
+            putExtra("longitude", prediction.lng)
+            putExtra("fulladdress", description)
+            putExtra("googlePlaceId", prediction.placeId)
+        }
+        context.startActivity(intent)
+    }
 
     @RequiresPermission(allOf = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION])
     private fun callGoogleMapAutoCompleteApi(placeApi: String, prediction: Prediction) {
@@ -155,13 +213,14 @@ class GoogleMapAutocompleteAdapter(
 
                             when (sourceType) {
                                 "savedLocation" -> {
-                                    val i = Intent(context, AddPlaceActivityNew::class.java)
-                                    i.putExtra("isSavedLocation", true)
-                                    i.putExtra("latitude", location.lat)
-                                    i.putExtra("longitude", location.lng)
-                                    i.putExtra("fulladdress", prediction.description)
-                                    i.putExtra("address_id", (context as AddSavedPlaceActivity).addressID)
-                                    i.putExtra("address_type", (context as AddSavedPlaceActivity).addressType)
+                                    val i = Intent(context, AddPlaceActivityNew::class.java).apply {
+                                        putExtra("isSavedLocation", true)
+                                        putExtra("latitude", location.lat)
+                                        putExtra("longitude", location.lng)
+                                        putExtra("fulladdress", prediction.description)
+                                        putExtra("address_id", (context as AddSavedPlaceActivity).addressID)
+                                        putExtra("address_type", (context as AddSavedPlaceActivity).addressType)
+                                    }
                                     (context as AddSavedPlaceActivity).startActivityForResult(i, 102)
                                 }
                                 "source" -> {
@@ -176,15 +235,16 @@ class GoogleMapAutocompleteAdapter(
                                     Preferences.save(context, Preferences.KEY_DESTINATION_NAME, prediction.description ?: "")
                                     (context as HomeActivityNew).openFindADriverScreen("GOOGLEMAPADAPTER")
 
-                                    val params = HashMap<String, String>()
-                                    params["instructions"] = prediction.description ?: ""
-                                    params["address"] = prediction.description ?: ""
-                                    params["latitude"] = "${location.lat}"
-                                    params["longitude"] = "${location.lng}"
-                                    params["type"] = "RECENT"
-                                    params["access_token"] = Preferences.get(context, Preferences.ACCESS_TOKEN) ?: ""
-                                    params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
-                                    params["google_place_id"] = placeApi
+                                    val params = HashMap<String, String>().apply {
+                                        this["instructions"] = prediction.description ?: ""
+                                        this["address"] = prediction.description ?: ""
+                                        this["latitude"] = "${location.lat}"
+                                        this["longitude"] = "${location.lng}"
+                                        this["type"] = "RECENT"
+                                        this["access_token"] = Preferences.get(context, Preferences.ACCESS_TOKEN) ?: ""
+                                        this["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
+                                        this["google_place_id"] = placeApi
+                                    }
 
                                     HomeUtil().putDefaultParams(params)
                                     Log.i("callAddAddress-Prams", "" + JSONObject(params as Map<Any?, Any?>))
@@ -218,12 +278,13 @@ class GoogleMapAutocompleteAdapter(
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
                         if (response.code() == 200) {
-                            val mList = List()
-                            mList.isFavorite = false
-                            mList.latitude = params["latitude"]?.toDouble() ?: 0.0
-                            mList.longitude = params["longitude"]?.toDouble() ?: 0.0
-                            mList.addressName = params["address"]
-                            mList.addressDes = params["instructions"]
+                            val mList = HomeList().apply {
+                                isFavorite = false
+                                latitude = params["latitude"]?.toDouble() ?: 0.0
+                                longitude = params["longitude"]?.toDouble() ?: 0.0
+                                addressName = params["address"]
+                                addressDes = params["instructions"]
+                            }
                             Utils.setSavedAddressOnLocalHomeTab(context, mList, "Recent")
                         }
                     } catch (e: Exception) {

@@ -6,7 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
@@ -42,14 +43,27 @@ class BottomSheetIssueDetailDialog : BottomSheetDialogFragment() {
         val tvMoreDetailFrom = v.findViewById<TextView>(R.id.tvMoreDetailFrom)
         tvMoreDetailFrom.text = reasonText
 
-        val recyclerMoreIssueDetail = v.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recyclerMoreIssueDetail)
-        recyclerMoreIssueDetail.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+        val recyclerMoreIssueDetail = v.findViewById<ViewGroup>(R.id.recyclerMoreIssueDetail)
 
         val btnDone = v.findViewById<TextView>(R.id.btnDone)
         val btnNonSelect = v.findViewById<TextView>(R.id.btn_nonSelect)
 
-        val moreIssueReasonsAdapter = MoreReasonDetailAdapter(requireContext(), moreReasonsItem, btnDone, btnNonSelect)
-        recyclerMoreIssueDetail.adapter = moreIssueReasonsAdapter
+        val moreIssueReasonsAdapter = MoreReasonDetailAdapter()
+        moreIssueReasonsAdapter.setReasons(moreReasonsItem)
+        moreIssueReasonsAdapter.setOnSelectionChangedCallback { selectedReasons ->
+            showButton(btnDone, btnNonSelect, selectedReasons)
+        }
+
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                moreIssueReasonsAdapter.ReasonDetailList()
+            }
+        }
+        val parent = recyclerMoreIssueDetail.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerMoreIssueDetail)
+        parent.removeView(recyclerMoreIssueDetail)
+        parent.addView(composeView, index, recyclerMoreIssueDetail.layoutParams)
 
         btnDone.setOnClickListener { dismiss() }
         btnNonSelect.setOnClickListener { dismiss() }

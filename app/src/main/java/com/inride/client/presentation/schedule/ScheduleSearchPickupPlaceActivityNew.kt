@@ -8,10 +8,13 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -278,7 +281,8 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
 
     private fun setupSavedAddresses(addresses: ArrayList<com.inride.client.domain.models.Address>) {
         if (addresses.isEmpty()) {
-            binding.recyclerSavedPlace.adapter = SavedPlaceAdapter(this, arrayListOf())
+            val adapter = SavedPlaceAdapter(this)
+            replaceRecyclerWithComposeSavedPlace(binding.recyclerSavedPlace, adapter, emptyList())
         }
     }
 
@@ -714,5 +718,25 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
         } catch (e: Exception) {
             Log.e(TAG, "Logout error: ${e.message}")
         }
+    }
+
+    private fun replaceRecyclerWithComposeSavedPlace(
+        recyclerView: androidx.recyclerview.widget.RecyclerView,
+        adapter: SavedPlaceAdapter,
+        searchResults: List<com.inride.client.domain.models.fetchaddress.SavedAddress>
+    ) {
+        val parent = recyclerView.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerView)
+        val layoutParams = recyclerView.layoutParams
+
+        parent.removeView(recyclerView)
+
+        val composeView = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                adapter.SavedPlaceListScreen(searchResults)
+            }
+        }
+        parent.addView(composeView, index, layoutParams)
     }
 }

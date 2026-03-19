@@ -62,10 +62,7 @@
         <activity
             android:name=".Wallet.PayToWallet"
             android:exported="false" />
-        <activity
-            android:name=".Wallet.PayActivity"
-            android:exported="true"
-            android:screenOrientation="portrait" />
+        <!-- PayActivity removed, replaced by PayActivityNew -->
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
@@ -436,49 +433,15 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <activity
-            android:name=".Wallet.WalletTransactionActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+        <!-- WalletTransactionActivity removed, replaced by WalletTransactionActivityNew -->
         <activity
             android:name=".Wallet.AddCardsActivity"
             android:clearTaskOnLaunch="true"
             android:exported="false"
             android:screenOrientation="portrait" />
-        <activity
-            android:name=".Wallet.RechargeWalletActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:screenOrientation="portrait" />
+        <!-- RechargeWalletActivity, AddDifferenceWalletActivity, SendCreditActivity removed, replaced by New Compose variants -->
 
-        <activity
-            android:name=".Wallet.AddDifferenceWalletActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name=".Wallet.SendCreditActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name=".Wallet.AccessContactActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name=".Wallet.MoneyTransferSuccessActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+        <!-- AccessContactActivity, MoneyTransferSuccessActivity removed, replaced by New Compose variants -->
 
         <activity
             android:name=".Wallet.RequestPayout.RequestPayoutActivity"
@@ -493,11 +456,7 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <activity
-            android:name=".Wallet.Transaction.TransferHistoryActivity"
-            android:clearTaskOnLaunch="true"
-            android:exported="false"
-            android:screenOrientation="portrait" />
+        <!-- TransferHistoryActivity removed, replaced by TransferHistoryActivityNew -->
 
 <!--        <activity-->
 <!--            android:name=".Wallet.AddNotesActivity"-->

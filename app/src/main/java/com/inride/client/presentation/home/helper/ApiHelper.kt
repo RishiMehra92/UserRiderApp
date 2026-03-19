@@ -4,6 +4,9 @@ import android.content.Intent
 import android.os.Handler
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -401,10 +404,15 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                             val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
                                 activity.mContext,
-                                (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.data.remote.response.autocompleteResponse.Prediction?>,
                                 sourceType
                             )
-                            activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(googleMapAutocompleteAdapter)
+                            googleMapAutocompleteAdapter.setList(
+                                (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.data.remote.response.autocompleteResponse.Prediction?>
+                            )
+                            replaceRecyclerWithCompose(
+                                activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!,
+                                googleMapAutocompleteAdapter
+                            )
                         } catch (e: Exception) {
                             e.printStackTrace()
                         }
@@ -2071,10 +2079,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             }
                             val selfSearchAutocompleteAdapter = SelfSearchAutocompleteAdapter(
                                 activity.mContext,
-                                selfServerSearchList,
                                 sourceType
                             )
-                            activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(selfSearchAutocompleteAdapter)
+                            replaceRecyclerWithComposeSelf(
+                                activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!,
+                                selfSearchAutocompleteAdapter,
+                                selfServerSearchList
+                            )
                             // Update Compose inline search results
                             activity.updateComposeSearchResultsFromSelf(selfServerSearchList, sourceType ?: "")
                         } catch (e: Exception) {
@@ -2132,10 +2143,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             }
                             val selfSearchAutocompleteAdapter = SelfSearchAutocompleteAdapter(
                                 activity.mContext,
-                                selfServerSearchList,
                                 sourceType
                             )
-                            activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(selfSearchAutocompleteAdapter)
+                            replaceRecyclerWithComposeSelf(
+                                activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!,
+                                selfSearchAutocompleteAdapter,
+                                selfServerSearchList
+                            )
                             // Update Compose inline search results
                             activity.updateComposeSearchResultsFromSelf(selfServerSearchList, sourceType ?: "")
                         } catch (e: Exception) {
@@ -2258,10 +2272,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             val predictions = (placesAutocompleteResponse.predictions ?: arrayListOf()) as ArrayList<com.inride.client.data.remote.response.autocompleteResponse.Prediction?>
                             val googleMapAutocompleteAdapter = GoogleMapAutocompleteAdapter(
                                 activity.mContext,
-                                predictions,
                                 sourceType
                             )
-                            activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!.setAdapter(googleMapAutocompleteAdapter)
+                            googleMapAutocompleteAdapter.setList(predictions)
+                            replaceRecyclerWithCompose(
+                                activity.binding!!.includeHomeInitial.recyclerAutoCompleteSearch!!,
+                                googleMapAutocompleteAdapter
+                            )
                             // Update Compose inline search results
                             activity.updateComposeSearchResults(predictions, sourceType ?: "")
                         } catch (e: Exception) {
@@ -2700,5 +2717,43 @@ class ApiHelper(private val activity: HomeActivityNew) {
         return ""
     }
 
+    private fun replaceRecyclerWithCompose(
+        recyclerView: androidx.recyclerview.widget.RecyclerView,
+        adapter: GoogleMapAutocompleteAdapter
+    ) {
+        val parent = recyclerView.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerView)
+        val layoutParams = recyclerView.layoutParams
+
+        parent.removeView(recyclerView)
+
+        val composeView = ComposeView(activity.mContext).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                adapter.ComposeAdapter()
+            }
+        }
+        parent.addView(composeView, index, layoutParams)
+    }
+
+    private fun replaceRecyclerWithComposeSelf(
+        recyclerView: androidx.recyclerview.widget.RecyclerView,
+        adapter: SelfSearchAutocompleteAdapter,
+        searchResults: ArrayList<SelfServerSearchModel?>
+    ) {
+        val parent = recyclerView.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerView)
+        val layoutParams = recyclerView.layoutParams
+
+        parent.removeView(recyclerView)
+
+        val composeView = ComposeView(activity.mContext).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                adapter.SearchAutocompleteListScreen(searchResults)
+            }
+        }
+        parent.addView(composeView, index, layoutParams)
+    }
 
 }

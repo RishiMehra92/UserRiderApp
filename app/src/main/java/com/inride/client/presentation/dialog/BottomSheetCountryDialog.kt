@@ -10,13 +10,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.inride.client.R
-import com.inride.client.presentation.adapters.CountryCodeAdapter
+import com.inride.client.presentation.adapters.CountryCodeList
 import com.inride.client.presentation.picker.CountryPickerModelList
 
 
@@ -24,8 +25,6 @@ class BottomSheetCountryDialog(
     private val mContext: Context,
     private val activity: Activity
 ) : BottomSheetDialogFragment() {
-
-    private var countryCodeAdapter: CountryCodeAdapter? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -35,11 +34,24 @@ class BottomSheetCountryDialog(
         val v = inflater.inflate(R.layout.layout_select_country, container, false)
 
         val imgBack = v.findViewById<android.widget.ImageView>(R.id.imgBack)
-        val recyclerCountry = v.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recyclerCountry)
-        recyclerCountry.layoutManager = LinearLayoutManager(requireActivity())
+        val recyclerCountry = v.findViewById<ViewGroup>(R.id.recyclerCountry)
 
-        countryCodeAdapter = CountryCodeAdapter(mContext, CountryPickerModelList.COUNTRIES)
-        recyclerCountry.adapter = countryCodeAdapter
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                CountryCodeList(
+                    countries = CountryPickerModelList.COUNTRIES,
+                    context = mContext,
+                    onCountrySelected = { country ->
+                        dismiss()
+                    }
+                )
+            }
+        }
+        val parent = recyclerCountry.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerCountry)
+        parent.removeView(recyclerCountry)
+        parent.addView(composeView, index, recyclerCountry.layoutParams)
 
         imgBack.setOnClickListener { dismiss() }
 

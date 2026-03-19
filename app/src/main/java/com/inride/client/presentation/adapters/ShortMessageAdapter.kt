@@ -1,35 +1,57 @@
 package com.inride.client.presentation.adapters
 
-import android.view.LayoutInflater
-import android.view.ViewGroup
-import android.widget.TextView
-import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.recyclerview.widget.RecyclerView
-import com.inride.client.presentation.activity.ChatActivity
-import com.inride.client.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 
-class ShortMessageAdapter(
-    private val names: ArrayList<String>,
-    private val chatActivity: ChatActivity
-) : RecyclerView.Adapter<ShortMessageAdapter.ViewHolder>() {
-
-    inner class ViewHolder(itemView: android.view.View) : RecyclerView.ViewHolder(itemView) {
-        private val txtShotMessage: TextView = itemView.findViewById(R.id.txt_shotMessage)
-        private val constraintMessage: ConstraintLayout = itemView.findViewById(R.id.constraintMessage)
-
-        fun bind(message: String) {
-            txtShotMessage.text = message
+/**
+ * Compose-based adapter for displaying short message templates in chat.
+ * Replaces the RecyclerView-based ShortMessageAdapter.kt
+ */
+@Composable
+fun ShortMessageAdapter(
+    names: List<String>,
+    modifier: Modifier = Modifier,
+    onMessageClick: (String) -> Unit = {}
+) {
+    LazyColumn(modifier = modifier) {
+        items(names) { message ->
+            ShortMessageItem(
+                message = message,
+                onMessageClick = onMessageClick
+            )
         }
     }
+}
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.layout_chat_short_messages, parent, false)
-        return ViewHolder(view)
+@Composable
+private fun ShortMessageItem(
+    message: String,
+    onMessageClick: (String) -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .background(
+                color = InRideColors.BlueLight,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .padding(12.dp)
+    ) {
+        PoppinsText(
+            text = message,
+            color = InRideColors.White,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(names[position])
-    }
-
-    override fun getItemCount(): Int = names.size
 }

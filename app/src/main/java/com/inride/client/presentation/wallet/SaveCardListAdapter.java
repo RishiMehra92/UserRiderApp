@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
 
 import com.inride.client.R;
+import com.inride.client.presentation.wallet.RechargeWalletActivityNew;
 
 public class SaveCardListAdapter extends RecyclerView.Adapter<SaveCardListAdapter.ViewHolder>{
     private List<TestCardSaveModel>  listdata;
@@ -52,7 +53,7 @@ public class SaveCardListAdapter extends RecyclerView.Adapter<SaveCardListAdapte
         holder.rr_card.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                mContext.startActivity(new Intent(mContext, RechargeWalletActivity.class));
+                mContext.startActivity(new Intent(mContext, RechargeWalletActivityNew.class));
             }
         });
 

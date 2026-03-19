@@ -40,8 +40,7 @@ import com.inride.client.domain.models.searchSelf.SelfServerSearchModel;
 import com.inride.client.domain.models.verifyOTP.ReverseApiPriority;
 import com.inride.client.R;
 import com.inride.client.core.util.MyApplication;
-import com.inride.client.presentation.adapters.GoogleMapAutocompleteAdapter;
-import com.inride.client.presentation.adapters.SelfSearchAutocompleteAdapter;
+import com.inride.client.presentation.adapters.ComposeAdapterHelper;
 import com.inride.client.core.common.Preferences;
 import com.inride.client.core.util.Utils;
 import com.inride.client.presentation.addplace.AddPlaceActivityNew;
@@ -210,9 +209,7 @@ public class AddSavedPlaceActivity extends BaseActivity {
                             PlacesAutocompleteResponse placesAutocompleteResponse =
                                     new GsonBuilder().create().fromJson(mObj.toString(), PlacesAutocompleteResponse.class);
 
-                            GoogleMapAutocompleteAdapter googleMapAutocompleteAdapter = new GoogleMapAutocompleteAdapter(mContext,
-                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(),"savedLocation");
-                            recyclerAddress.setAdapter(googleMapAutocompleteAdapter);
+                            ComposeAdapterHelper.setupGoogleMapAutocompleteAdapter(recyclerAddress, mContext, (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(), "savedLocation");
 
                         }catch (Exception e){
                             e.printStackTrace();
@@ -360,8 +357,7 @@ public class AddSavedPlaceActivity extends BaseActivity {
                                     selfServerSearchList.add(selfServerSearchModel);
                                 }
                             }
-                            SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext,selfServerSearchList,sourceType);
-                            recyclerAddress.setAdapter(selfSearchAutocompleteAdapter);
+                            ComposeAdapterHelper.setupSelfSearchAutocompleteAdapter(recyclerAddress, mContext, selfServerSearchList, sourceType);
 
 
                         }catch (Exception e){
@@ -412,8 +408,7 @@ public class AddSavedPlaceActivity extends BaseActivity {
                                     selfServerSearchList.add(selfServerSearchModel);
                                 }
                             }
-                            SelfSearchAutocompleteAdapter selfSearchAutocompleteAdapter = new SelfSearchAutocompleteAdapter(mContext,selfServerSearchList,sourceType);
-                            recyclerAddress.setAdapter(selfSearchAutocompleteAdapter);
+                            ComposeAdapterHelper.setupSelfSearchAutocompleteAdapter(recyclerAddress, mContext, selfServerSearchList, sourceType);
 
 
 
@@ -473,9 +468,7 @@ public class AddSavedPlaceActivity extends BaseActivity {
                             PlacesAutocompleteResponse placesAutocompleteResponse =
                                     new GsonBuilder().create().fromJson(mObj.toString(), PlacesAutocompleteResponse.class);
 
-                            GoogleMapAutocompleteAdapter googleMapAutocompleteAdapter = new GoogleMapAutocompleteAdapter(mContext,
-                                    (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(),sourceType);
-                            recyclerAddress.setAdapter(googleMapAutocompleteAdapter);
+                            ComposeAdapterHelper.setupGoogleMapAutocompleteAdapter(recyclerAddress, mContext, (ArrayList<Prediction>) placesAutocompleteResponse.getPredictions(), sourceType);
 
                         }catch (Exception e){
                             callSearchAfterFail(linePosition,modify,urlToCall,sourceType);

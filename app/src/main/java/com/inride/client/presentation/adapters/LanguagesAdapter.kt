@@ -1,55 +1,98 @@
 package com.inride.client.presentation.adapters
 
 import android.content.Context
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
 import com.inride.client.presentation.account.ChangeLanguageActivity
 import com.inride.client.R
 import com.inride.client.core.common.Preferences
 import com.inride.client.data.remote.response.changelangugage.LocaleSet
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 
+/**
+ * Compose-based adapter for displaying available languages.
+ * Shows flag, language name, and selection tick mark.
+ * Handles language change when selected.
+ */
 class LanguagesAdapter(
     private val context: Context,
-    private val locales: ArrayList<LocaleSet>
-) : RecyclerView.Adapter<LanguagesAdapter.MyViewHolder>() {
+    locales: ArrayList<LocaleSet>
+) {
+    private val locales: MutableState<ArrayList<LocaleSet>> = mutableStateOf(locales)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MyViewHolder {
-        val convertView = LayoutInflater.from(parent.context).inflate(R.layout.adapter_language, parent, false)
-        return MyViewHolder(convertView)
-    }
-
-    override fun onBindViewHolder(holder: MyViewHolder, position: Int) {
-        val locale = locales[position]
-        holder.textView.text = locale.name
-
-        holder.imgTick.visibility = if (Preferences.get(context, Preferences.KEY_LANGUAGE) == locale.locale) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
-
-        val flagDrawable = when (locale.locale) {
-            "en" -> context.getResources().getDrawable(R.drawable.flag_english)
-            else -> context.getResources().getDrawable(R.drawable.saudi_arabia)
-        }
-        holder.imgFlag.background = flagDrawable
-
-        holder.llLanguageMaster.setOnClickListener {
-            (context as? ChangeLanguageActivity)?.callChangeLanguage(locale.locale)
+    @Composable
+    fun ComposeAdapter() {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+        ) {
+            itemsIndexed(locales.value) { _, locale ->
+                LanguageItem(locale = locale)
+            }
         }
     }
 
-    override fun getItemCount(): Int = locales.size
+    @Composable
+    private fun LanguageItem(locale: LocaleSet) {
+        val isSelected = Preferences.get(context, Preferences.KEY_LANGUAGE) == locale.locale
+        val flagRes = if (locale.locale == "en") R.drawable.flag_english else R.drawable.saudi_arabia
 
-    inner class MyViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val textView: TextView = itemView.findViewById(R.id.textView)
-        val imgTick: ImageView = itemView.findViewById(R.id.imgTick)
-        val imgFlag: ImageView = itemView.findViewById(R.id.imgFlag)
-        val llLanguageMaster: RelativeLayout = itemView.findViewById(R.id.llLanguageMaster)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+                .clickable {
+                    (context as? ChangeLanguageActivity)?.callChangeLanguage(locale.locale)
+                }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(id = flagRes),
+                contentDescription = locale.name,
+                modifier = Modifier
+                    .size(32.dp)
+                    .padding(end = 12.dp),
+                tint = Color.Unspecified
+            )
+
+            PoppinsText(
+                text = locale.name,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp),
+                color = InRideColors.Black,
+                fontSize = 14.sp
+            )
+
+            if (isSelected) {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Selected",
+                    modifier = Modifier.size(24.dp),
+                    tint = InRideColors.DarkBlue
+                )
+            }
+        }
     }
 }

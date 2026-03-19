@@ -41,6 +41,7 @@ import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.inride.client.domain.models.ridedetails.Payment;
+import com.inride.client.presentation.adapters.ComposeAdapterHelper;
 import com.inride.client.presentation.supportchat.SupportChatActivityNew;
 import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransactionHistoryModel;
 import com.inride.client.presentation.home.HomeActivityNew;
@@ -89,7 +90,6 @@ public class RideDetailActivity extends BaseActivity {
     RelativeLayout rr_menu;
     Context mContext = this;
     RecyclerView rr_payment_structure;
-    PaymentTypeAdapter adapter;
     LinearLayout llInvoice;
     TextView btnBookAgain;
     Double sourceLatitude, sourceLongitude;
@@ -348,9 +348,12 @@ public class RideDetailActivity extends BaseActivity {
                                 paymentTypeList = (ArrayList<Payment>) response.body().getData().getPaymentList();
                                 rr_payment_structure.setHasFixedSize(true);
                                 rr_payment_structure.setLayoutManager(new LinearLayoutManager(mContext));
-                                adapter = new PaymentTypeAdapter(paymentTypeList, mContext,
-                                        response.body().getData().getCurrency());
-                                rr_payment_structure.setAdapter(adapter);
+                                ComposeAdapterHelper.setupPaymentTypeAdapter(
+                                        rr_payment_structure,
+                                        mContext,
+                                        paymentTypeList,
+                                        response.body().getData().getCurrency()
+                                );
                                 rr_payment_structure.setNestedScrollingEnabled(false);
                             }
 

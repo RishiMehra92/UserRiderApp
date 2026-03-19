@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -105,9 +107,10 @@ class FragmentHomeList : Fragment {
 
                     homeTabAdapter = HomeTabAdapter(
                         getActivity()!!,
-                        homePageList as ArrayList<List>, tabName!!, listType!!, typeId
+                        tabName!!, listType!!, typeId
                     )
-                    recyclerHomeList!!.setAdapter(homeTabAdapter)
+                    homeTabAdapter!!.setList(homePageList as ArrayList<List>)
+                    replaceRecyclerWithCompose(rootView, homeTabAdapter!!)
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -115,20 +118,36 @@ class FragmentHomeList : Fragment {
         } else {
             homeTabAdapter = HomeTabAdapter(
                 getActivity()!!,
-                homePageList as ArrayList<List>, tabName!!, listType!!, typeId
+                tabName!!, listType!!, typeId
             )
-            recyclerHomeList!!.setAdapter(homeTabAdapter)
+            homeTabAdapter!!.setList(homePageList as ArrayList<List>)
+            replaceRecyclerWithCompose(rootView, homeTabAdapter!!)
         }
 
 
         return rootView
     }
 
+    private fun replaceRecyclerWithCompose(rootView: View, adapter: HomeTabAdapter) {
+        val parent = recyclerHomeList!!.parent as ViewGroup
+        val index = parent.indexOfChild(recyclerHomeList)
+        val layoutParams = recyclerHomeList!!.layoutParams
+
+        parent.removeView(recyclerHomeList)
+
+        val composeView = ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                adapter.ComposeAdapter()
+            }
+        }
+        parent.addView(composeView, index, layoutParams)
+    }
+
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(event: MessageEvent) {
         //Log.e("ANSHULLL",event.getMessage());
         homeTabAdapter!!.setSelectedCursor(event.getMessage() ?: "")
-        homeTabAdapter!!.notifyDataSetChanged()
     }
 
     override fun onDestroy() {

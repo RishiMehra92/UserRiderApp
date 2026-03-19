@@ -26,7 +26,7 @@ import com.inride.client.core.base.BaseActivity;
 import com.inride.client.core.util.HomeUtil;
 import com.inride.client.R;
 import com.inride.client.core.util.MyApplication;
-import com.inride.client.presentation.adapters.NotificationHeadingAdapter;
+import com.inride.client.presentation.adapters.ComposeAdapterHelper;
 import com.inride.client.core.common.Preferences;
 import com.inride.client.core.receiver.MyReceiver;
 import com.inride.client.data.remote.response.notification.NotificationModel;
@@ -59,7 +59,6 @@ public class NotificationCenterActivity extends BaseActivity {
     ProgressBar imgWaiting;
     int totalRides = 0;
     RelativeLayout rr_progress;
-    private NotificationHeadingAdapter myNotificationAdapter;
 
     private boolean loading = true;
     int pastVisiblesItems, visibleItemCount, totalItemCount;
@@ -108,8 +107,7 @@ public class NotificationCenterActivity extends BaseActivity {
         totalRides = 0;
         rr_progress = (RelativeLayout) findViewById(R.id.rr_progress);
 
-        myNotificationAdapter = new NotificationHeadingAdapter(mContext, notificationList,totalRides);
-        recyclerViewNotification.setAdapter(myNotificationAdapter);
+        ComposeAdapterHelper.setupNotificationHeadingAdapter(recyclerViewNotification, mContext, notificationList, totalRides);
 
         getNotificationInboxApi(true);
         imgWaiting.setVisibility(View.VISIBLE);
@@ -212,9 +210,8 @@ public class NotificationCenterActivity extends BaseActivity {
                                     totalRides = response.body().getPushes().size();
                                     rr_progress.setVisibility(View.GONE);
                                     notificationList = (ArrayList<Push>) response.body().getPushes();
-                                    myNotificationAdapter.setList(notificationList,totalRides);
+                                    ComposeAdapterHelper.updateNotificationHeadingAdapter(recyclerViewNotification, mContext, notificationList, totalRides);
                                     updateListData();
-                                    myNotificationAdapter.notifyDataSetChanged();
 
                                 }
                                 else{

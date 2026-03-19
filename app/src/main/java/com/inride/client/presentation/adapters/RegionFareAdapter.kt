@@ -1,35 +1,67 @@
 package com.inride.client.presentation.adapters
 
-import android.content.Context
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
-import androidx.recyclerview.widget.RecyclerView
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.inride.client.domain.models.regionfare.RegionDetail
-import com.inride.client.R
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 
-class RegionFareAdapter(
-    private val context: Context,
-    private val regionDetails: ArrayList<RegionDetail>
-) : RecyclerView.Adapter<RegionFareAdapter.ViewHolder>() {
-
-    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val tvKey: TextView = view.findViewById(R.id.tvKey)
-        val tvValue: TextView = view.findViewById(R.id.tvValue)
+@Composable
+fun RegionFareList(
+    regionDetails: ArrayList<RegionDetail>
+) {
+    LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        itemsIndexed(regionDetails) { index, detail ->
+            RegionFareItem(detail)
+            if (index < regionDetails.size - 1) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .height(1.dp)
+                        .background(InRideColors.GreyLight)
+                )
+            }
+        }
     }
+}
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_bottom_region, parent, false)
-        return ViewHolder(view)
+@Composable
+private fun RegionFareItem(regionDetail: RegionDetail) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PoppinsText(
+            text = regionDetail.key ?: "",
+            fontSize = 14.sp,
+            color = InRideColors.GreyText,
+            modifier = Modifier.weight(1f)
+        )
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        PoppinsText(
+            text = regionDetail.value ?: "",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = InRideColors.DarkBlue
+        )
     }
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val regionDetail = regionDetails[position]
-        holder.tvKey.text = regionDetail.key
-        holder.tvValue.text = regionDetail.value
-    }
-
-    override fun getItemCount(): Int = regionDetails.size
 }

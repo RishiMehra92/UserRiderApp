@@ -89,8 +89,8 @@ import com.inride.client.domain.models.verifyOTP.ReverseApiPriority
 import com.inride.client.presentation.schedule.ScheduleNewModel
 import com.inride.client.R
 import com.inride.client.core.util.AppKillService
-import com.inride.client.presentation.adapters.VehiclesRegionAdapter
-import com.inride.client.presentation.adapters.VehiclesSecondRegionAdapter
+import com.inride.client.presentation.adapters.VehiclesRegionAdapterHelper
+import com.inride.client.presentation.adapters.VehiclesSecondRegionAdapterHelper
 import com.inride.client.presentation.adapters.ViewPager2Adapter
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.common.TopSheetBehavior
@@ -454,8 +454,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     var inAppPopupState by mutableStateOf(InAppPopupUiState())
 
 
-    var vehiclesRegionAdapter: VehiclesRegionAdapter? = null
-    var vehiclesSecondRegionAdapter: VehiclesSecondRegionAdapter? = null
+    var vehiclesRegionAdapter: VehiclesRegionAdapterHelper? = null
+    var vehiclesSecondRegionAdapter: VehiclesSecondRegionAdapterHelper? = null
     val Oldregions: ArrayList<Region?> = ArrayList<Region?>()
     val regions: ArrayList<Region?> = ArrayList<Region?>()
     val Secondregions: ArrayList<Region?> = ArrayList<Region?>()

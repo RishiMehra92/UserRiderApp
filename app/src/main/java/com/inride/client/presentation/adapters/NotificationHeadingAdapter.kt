@@ -3,71 +3,100 @@ package com.inride.client.presentation.adapters
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.inride.client.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.inride.client.data.remote.response.notification.Datum
 import com.inride.client.data.remote.response.notification.Push
+import com.inride.client.presentation.theme.InRideColors
+import com.inride.client.presentation.theme.PoppinsText
 
 /**
- * Created by shubham on 20/3/25.
+ * Compose-based nested adapter for grouping notifications by date heading.
+ * Replaces the RecyclerView-based NotificationHeadingAdapter.
  */
 class NotificationHeadingAdapter(
-    private val activity: Context,
-    private val rideHistoryItems: ArrayList<Push>,
-    private var totalRides: Int
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-
+    private val context: Context
+) {
+    private val rideHistoryItems: MutableState<ArrayList<Push>> = mutableStateOf(ArrayList())
+    private var totalRides: Int = 0
     private var myNotificationAdapter: NotifyAdapter? = null
 
-    fun setList(slots: ArrayList<Push>, totalRides: Int) {
-        this.totalRides = totalRides
+    fun setList(slots: ArrayList<Push>, totalRidesCount: Int) {
+        totalRides = totalRidesCount
 
-        if (rideHistoryItems.isNotEmpty()) {
-            val lastKey = rideHistoryItems.last().key
+        val currentItems = rideHistoryItems.value
+        if (currentItems.isNotEmpty()) {
+            val lastKey = currentItems.last().key
             slots.forEach { newPush ->
                 if (newPush.key == lastKey) {
-                    rideHistoryItems.last().data?.add(newPush.data as Datum)
+                    currentItems.last().data?.add(newPush.data as Datum)
                 } else {
-                    rideHistoryItems.add(newPush)
+                    currentItems.add(newPush)
                 }
             }
         } else {
-            rideHistoryItems.addAll(slots)
+            currentItems.addAll(slots)
         }
 
         Handler(Looper.getMainLooper()).postDelayed({
-            notifyDataSetChanged()
-            myNotificationAdapter?.notifyDataSetChanged()
+            rideHistoryItems.value = currentItems
         }, 600)
     }
 
-    override fun getItemCount(): Int = rideHistoryItems.size
+    fun addItems(slots: ArrayList<Push>) {
+        setList(slots, totalRides)
+    }
 
-    override fun onBindViewHolder(viewHolder: RecyclerView.ViewHolder, i: Int) {
-        (viewHolder as? RideInfoViewHolder)?.let { holder ->
-            val item = rideHistoryItems[i]
-            holder.textDate_Time.text = item.key
-            myNotificationAdapter = NotifyAdapter(activity, item.data as? ArrayList<Datum> ?: ArrayList(), totalRides)
-            holder.recyclerInsideTrans.adapter = myNotificationAdapter
-            holder.recyclerInsideTrans.isNestedScrollingEnabled = false
+    @Composable
+    fun NotificationHeadingList() {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+        ) {
+            items(rideHistoryItems.value, key = { it.key ?: it.data.hashCode() }) { push ->
+                NotificationHeadingItem(
+                    push = push,
+                    totalRides = totalRides
+                )
+            }
         }
     }
 
-    override fun onCreateViewHolder(viewGroup: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val itemView = LayoutInflater.from(viewGroup.context)
-            .inflate(R.layout.list_item_ride_history_heading_new, viewGroup, false)
-        return RideInfoViewHolder(itemView)
-    }
+    @Composable
+    private fun NotificationHeadingItem(
+        push: Push,
+        totalRides: Int
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(InRideColors.White)
+        ) {
+            // Date/Time Heading
+            PoppinsText(
+                text = push.key ?: "",
+                color = InRideColors.Black,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            )
 
-    inner class RideInfoViewHolder(v: View) : RecyclerView.ViewHolder(v) {
-        val textDate_Time: TextView = v.findViewById(R.id.textDate_Time)
-        val recyclerInsideTrans: RecyclerView = v.findViewById<RecyclerView>(R.id.recyclerInsideTrans).apply {
-            layoutManager = LinearLayoutManager(activity)
+            // Nested Notification Items
+            if (myNotificationAdapter == null) {
+                myNotificationAdapter = NotifyAdapter(context)
+            }
+            myNotificationAdapter?.setNotifications(push.data as? ArrayList<Datum> ?: ArrayList(), totalRides)
+            myNotificationAdapter?.NotificationsList()
         }
     }
 }

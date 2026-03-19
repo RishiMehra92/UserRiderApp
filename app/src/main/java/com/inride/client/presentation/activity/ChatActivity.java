@@ -17,8 +17,7 @@ import com.inride.client.core.base.BaseActivity;
 import com.inride.client.domain.models.chatscreen.ChatListModel;
 import com.inride.client.R;
 import com.inride.client.core.util.MyApplication;
-import com.inride.client.presentation.adapters.ChatAdapter;
-import com.inride.client.presentation.adapters.ShortMessageAdapter;
+import com.inride.client.presentation.adapters.ComposeAdapterHelper;
 import com.inride.client.core.common.Preferences;
 import com.inride.client.core.util.Utils;
 import com.inride.client.core.network.socket.SocketConstant;
@@ -43,8 +42,6 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
     ArrayList<String> message;
     RelativeLayout rr_back;
     RecyclerView recyclerview_shortMessage,recyclerChatList;
-    ShortMessageAdapter shortMessageAdapter;
-    ChatAdapter chatAdapter;
     String engagementId = "";
     String customerID = "";
     String customerName = "";
@@ -108,11 +105,10 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                             @Override
                             public void run() {
                                 recyclerChatList.smoothScrollToPosition(0);
+                                ComposeAdapterHelper.updateChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
                             }
                         },500);
                     }
-
-                    chatAdapter.notifyDataSetChanged();
 
                     // recyclerChatList.smoothScrollToPosition(chatAdapter.getItemCount() - 1);
                 }catch (Exception e){
@@ -146,8 +142,11 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         recyclerview_shortMessage.setHasFixedSize(true);
         recyclerview_shortMessage.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
 
-        shortMessageAdapter = new ShortMessageAdapter(message,this);
-        recyclerview_shortMessage.setAdapter(shortMessageAdapter);
+        ComposeAdapterHelper.setupShortMessageAdapter(recyclerview_shortMessage, this, message, msg -> {
+            etMessage.setText(msg);
+            etMessage.setSelection(msg.length());
+            return kotlin.Unit.INSTANCE;
+        });
 
         Utils.showKeyboard(this, etMessage);
     }
@@ -170,8 +169,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
         manager.setReverseLayout(true);
         recyclerChatList.smoothScrollToPosition(0);
         recyclerChatList.setLayoutManager(manager);
-        chatAdapter = new ChatAdapter(mContext,customerName,mMessageList);
-        recyclerChatList.setAdapter(chatAdapter);
+        ComposeAdapterHelper.setupChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
         rr_back = findViewById(R.id.rr_back);
         txt_userName.setText(customerName);
 
@@ -225,7 +223,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                             chatListModel.setCreatedAt(jsonObject1.getString("created_at"));
                             chatListModel.setChatMessageId(jsonObject1.getInt("chat_message_id"));
                             mMessageList.add(0,chatListModel);
-                            chatAdapter.notifyDataSetChanged();
+                            ComposeAdapterHelper.updateChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
                             new Handler().postDelayed(new Runnable() {
                                 @Override
                                 public void run() {
@@ -260,7 +258,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                                     params.put("user_id", Preferences.get(mContext,Preferences.KEY_USER_ID));
                                     mMessageList.add(chatListModel);
                                 }
-                                chatAdapter.notifyDataSetChanged();
+                                ComposeAdapterHelper.updateChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
                                 new Handler().postDelayed(new Runnable() {
                                     @Override
                                     public void run() {
@@ -367,7 +365,7 @@ public class ChatActivity extends BaseActivity implements SocketManager.EmitSucc
                         },500);
                     }
 
-                    chatAdapter.notifyDataSetChanged();
+                    ComposeAdapterHelper.updateChatAdapter(recyclerChatList, mContext, mMessageList, customerName);
                 }catch (Exception e){
                     e.printStackTrace();
                 }
