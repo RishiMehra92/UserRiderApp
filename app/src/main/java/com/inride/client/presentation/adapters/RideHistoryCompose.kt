@@ -81,7 +81,7 @@ class RideHistoryCompose(
                         .padding(start = 8.dp)
                 ) {
                     PoppinsText(
-                        text = item.createdDate ?: "",
+                        text = item.createdAt ?: "",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Normal,
                         color = Color(0xFF8E8D99),
@@ -89,7 +89,7 @@ class RideHistoryCompose(
                     )
 
                     PoppinsText(
-                        text = item.sourceAddress ?: "",
+                        text = item.pickupLocationAddress ?: "",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Normal,
                         color = InRideColors.Black,
@@ -99,7 +99,7 @@ class RideHistoryCompose(
                     )
 
                     PoppinsText(
-                        text = item.status ?: "",
+                        text = item.statusText ?: "",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Normal,
                         color = Color(0xFF8E8D99),

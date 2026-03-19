@@ -2,12 +2,16 @@ package com.inride.client.presentation.adapters
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -57,7 +61,7 @@ class OfferFareBottomSheetCompose(
                     .height(7.dp)
                     .background(
                         color = Color(0xFFD9D9D9),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(3.5.dp)
+                        shape = RoundedCornerShape(3.5.dp)
                     )
                     .align(Alignment.CenterHorizontally)
                     .padding(bottom = 10.dp)
@@ -68,7 +72,7 @@ class OfferFareBottomSheetCompose(
                     .fillMaxWidth()
                     .padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 PoppinsText(
                     text = "Offer your fare",
@@ -96,7 +100,7 @@ class OfferFareBottomSheetCompose(
                     .fillMaxWidth()
                     .padding(vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+                horizontalArrangement = Arrangement.Center
             ) {
                 PoppinsText(
                     text = "Rs.",
@@ -108,13 +112,13 @@ class OfferFareBottomSheetCompose(
                 BasicTextField(
                     value = offerPrice.value,
                     onValueChange = { newValue ->
-                        if (newValue.length <= 5 && newValue.all { it.isDigit() || it == '.' }) {
+                        if (newValue.length <= 5 && newValue.all { ch -> ch.isDigit() || ch == '.' }) {
                             offerPrice.value = newValue
                         }
                     },
                     modifier = Modifier
                         .padding(start = 3.dp)
-                        .width(100.dp),
+                        .widthIn(min = 100.dp),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontSize = 20.sp,
@@ -144,7 +148,7 @@ class OfferFareBottomSheetCompose(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(2.dp)
-                    .padding(horizontal = 16.dp, vertical = 5.dp)
+                    .padding(horizontal = 16.dp)
                     .background(Color(0xFFD9D9D9))
             )
 
@@ -176,20 +180,19 @@ class OfferFareBottomSheetCompose(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(top = 20.dp)
                         .height(55.dp)
                         .background(
                             color = InRideColors.BlueLight,
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+                            shape = RoundedCornerShape(20.dp)
                         )
-                        .padding(vertical = 20.dp)
-                        .padding(top = 20.dp),
+                        .clickable {
+                            if (offerPrice.value.isNotEmpty()) {
+                                onConfirmClick(offerPrice.value)
+                            }
+                        },
                     contentAlignment = Alignment.Center
                 ) {
-                    androidx.compose.foundation.clickable {
-                        if (offerPrice.value.isNotEmpty()) {
-                            onConfirmClick(offerPrice.value)
-                        }
-                    }
                     PoppinsText(
                         text = "Request Now",
                         fontSize = 15.sp,
@@ -201,13 +204,12 @@ class OfferFareBottomSheetCompose(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(top = 20.dp)
                         .height(55.dp)
                         .background(
                             color = InRideColors.BlueLight,
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
-                        )
-                        .padding(vertical = 20.dp)
-                        .padding(top = 20.dp),
+                            shape = RoundedCornerShape(20.dp)
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     PoppinsText(
@@ -222,18 +224,17 @@ class OfferFareBottomSheetCompose(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(top = 10.dp)
                     .height(55.dp)
                     .background(
                         color = Color(0xFFE0E0E0),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+                        shape = RoundedCornerShape(20.dp)
                     )
-                    .padding(vertical = 20.dp)
-                    .padding(top = 20.dp),
+                    .clickable {
+                        onCancelClick()
+                    },
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.foundation.clickable {
-                    onCancelClick()
-                }
                 PoppinsText(
                     text = "Back",
                     fontSize = 15.sp,
@@ -243,15 +244,4 @@ class OfferFareBottomSheetCompose(
             }
         }
     }
-}
-
-@Composable
-private fun Box.width(width: androidx.compose.ui.unit.Dp): Modifier {
-    return Modifier.width(width)
-}
-
-private fun Modifier.width(width: androidx.compose.ui.unit.Dp): Modifier {
-    return this.then(
-        Modifier.width(width)
-    )
 }

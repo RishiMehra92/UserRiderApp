@@ -2,14 +2,18 @@ package com.inride.client.presentation.adapters
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +51,7 @@ class TransactionHistoryCompose(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 10.dp, vertical = 5.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+            shape = RoundedCornerShape(8.dp),
             colors = CardDefaults.cardColors(containerColor = InRideColors.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
         ) {
@@ -57,12 +61,12 @@ class TransactionHistoryCompose(
                     .padding(10.dp)
             ) {
                 // Header: Date and Amount
-                androidx.compose.foundation.layout.Row(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 10.dp),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     PoppinsText(
                         text = "Send To",
@@ -72,14 +76,14 @@ class TransactionHistoryCompose(
                     )
 
                     PoppinsText(
-                        text = item.status ?: "",
+                        text = item.tnxStatus?.toString() ?: "",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFFF9A426)
                     )
 
                     PoppinsText(
-                        text = item.amount ?: "0",
+                        text = item.amount?.toString() ?: "0",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = InRideColors.Black
@@ -87,14 +91,14 @@ class TransactionHistoryCompose(
                 }
 
                 // Name and Date
-                androidx.compose.foundation.layout.Row(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 5.dp),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     PoppinsText(
-                        text = item.name ?: "",
+                        text = item.receiver_name ?: "",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Normal,
                         color = InRideColors.Black,
@@ -102,22 +106,22 @@ class TransactionHistoryCompose(
                     )
 
                     PoppinsText(
-                        text = item.date ?: "",
+                        text = item.createdOn ?: "",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Normal,
                         color = InRideColors.Black
                     )
                 }
 
-                // Mobile and Time
-                androidx.compose.foundation.layout.Row(
+                // Mobile
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 5.dp),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     PoppinsText(
-                        text = item.mobile ?: "",
+                        text = item.receiver_no ?: "",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Normal,
                         color = Color(0xFF8E8D99),
@@ -125,7 +129,7 @@ class TransactionHistoryCompose(
                     )
 
                     PoppinsText(
-                        text = item.time ?: "",
+                        text = item.paymentNote ?: "",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Normal,
                         color = Color(0xFF8E8D99)
@@ -133,11 +137,11 @@ class TransactionHistoryCompose(
                 }
 
                 // Accept/Reject Buttons
-                androidx.compose.foundation.layout.Row(
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 10.dp),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Box(
                         modifier = Modifier
@@ -145,9 +149,9 @@ class TransactionHistoryCompose(
                             .height(40.dp)
                             .background(
                                 color = Color(0xFFE96C90),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(8.dp)
                             ),
-                        contentAlignment = androidx.compose.ui.Alignment.Center
+                        contentAlignment = Alignment.Center
                     ) {
                         PoppinsText(
                             text = "Accept",
@@ -163,9 +167,9 @@ class TransactionHistoryCompose(
                             .height(40.dp)
                             .background(
                                 color = Color(0xFF4D4D4D),
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
+                                shape = RoundedCornerShape(8.dp)
                             ),
-                        contentAlignment = androidx.compose.ui.Alignment.Center
+                        contentAlignment = Alignment.Center
                     ) {
                         PoppinsText(
                             text = "Reject",

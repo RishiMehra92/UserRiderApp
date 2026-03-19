@@ -105,14 +105,14 @@ class ScheduleRideCompose(
                     horizontalAlignment = Alignment.End
                 ) {
                     PoppinsText(
-                        text = item.status ?: "",
+                        text = item.status_text ?: "",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Normal,
                         color = Color(0xFF8E8D99)
                     )
 
                     PoppinsText(
-                        text = item.fareAmount ?: "0",
+                        text = item.fare.toString(),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = InRideColors.Black,

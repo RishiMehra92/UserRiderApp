@@ -163,7 +163,7 @@ class VehicleRegionCompose(
                     horizontalAlignment = Alignment.End
                 ) {
                     PoppinsText(
-                        text = region.fare ?: "0",
+                        text = region.newFare ?: "0",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = InRideColors.Black,
