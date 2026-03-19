@@ -162,7 +162,7 @@ class MarkerHelper {
         val zoomLevel = mMap.cameraPosition.zoom.toInt()
 
         // If the selected region is busy, hide all driver markers
-        if (selectedRegion != null && selectedRegion.isBusy) {
+        if (selectedRegion != null && selectedRegion.busy) {
             for (i in mDriverList.indices) {
                 val driver = mDriverList[i] ?: continue
                 val markerToRemove = driver.marker // Capture reference now, safe from list repopulation
@@ -190,7 +190,7 @@ class MarkerHelper {
                     // Remove old marker if exists before creating new one
                     driver.marker?.remove()
                     driver.marker = MarkerHelper().addCarMarkerAndGet(
-                        LatLng(driver.latitude, driver.longitude), mMap, mContext
+                        LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0), mMap, mContext
                     )
 
                     ZoomIcon.setIconAsPerZoomLevelCategory(
@@ -222,22 +222,25 @@ class MarkerHelper {
             for (i in mDriverList.indices) {
                 val driver = mDriverList[i] ?: continue
                 driver.marker = MarkerHelper().addCarMarkerAndGet(
-                    LatLng(driver.latitude, driver.longitude), mMap
+                    LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0), mMap
                 )
 
                 ZoomIcon.setIconAsPerZoomLevelCategory(
                     "7", mContext, zoomLevel, driver, null, null
                 )
-                val pastLatLng = LatLng(driver.latitude, driver.longitude)
+                val pastLatLng = LatLng(driver.latitude ?: 0.0, driver.longitude ?: 0.0)
                 driver.marker = MarkerHelper().addCarMarkerAndGet(pastLatLng, mMap, mContext)
 
                 for (j in mDriverList.indices) {
                     val otherDriver = mDriverList[j] ?: continue
                     if (driver.driverId == otherDriver.driverId) {
-                        val newLatLng = LatLng(otherDriver.latitude, otherDriver.longitude)
-                        AnnimationHelper().updateBusLocation(
-                            "2", pastLatLng, newLatLng, driver.marker, tvLogs
-                        )
+                        val newLatLng = LatLng(otherDriver.latitude ?: 0.0, otherDriver.longitude ?: 0.0)
+                        val currentMarker = driver.marker
+                        if (currentMarker != null) {
+                            AnnimationHelper().updateBusLocation(
+                                "2", pastLatLng, newLatLng, currentMarker, tvLogs
+                            )
+                        }
                     }
                 }
             }
@@ -265,14 +268,14 @@ class MarkerHelper {
         if (regions != null && regions.size > 0) {
             for (i in regions.indices) {
                 if (i == pos) {
-                    timeToReachCustomer = regions.get(i)!!.nearestDriverEta
-                    timeToReachDestination = regions.get(i)!!.rideTime
+                    timeToReachCustomer = regions.get(i)?.nearestDriverEta ?: 0
+                    timeToReachDestination = regions.get(i)?.rideTime ?: 0
                     break
                 }
             }
             clearCustomerMarkers(markersCustomers)
             if (!isScheduleON) {
-                if (regions[pos]!!.isBusy) {
+                if (regions[pos]?.busy == true) {
                     MarkerHelper().addCustomerMarker(
                         "1",
                         AddCustomerHelper().addCustomerPointNoneA(

@@ -119,24 +119,24 @@ class SupportChatAdapter(
                     llAudio.visibility = View.VISIBLE
                     imgMessage.visibility = View.GONE
                     playPauseButton.setImageResource(
-                        if (message.play) R.drawable.pause_blue else R.drawable.play_blue
+                        if (message.isPlay) R.drawable.pause_blue else R.drawable.play_blue
                     )
                 }
             }
 
             playPauseButton.setOnClickListener {
                 when {
-                    message.play -> {
-                        mMessageList.forEach { it.setPlay(false) }
+                    message.isPlay -> {
+                        mMessageList.forEach { it.isPlay = false }
                         waveformSeekBar.setProgress(0)
                         notifyDataSetChanged()
                         pauseAudio()
                     }
                     else -> {
-                        mMessageList.forEach { it.setPlay(false) }
-                        message.setPlay(true)
+                        mMessageList.forEach { it.isPlay = false }
+                        message.isPlay = true
                         notifyDataSetChanged()
-                        playAudio(message.message)
+                        playAudio(message.message ?: "")
                     }
                 }
             }
@@ -241,24 +241,24 @@ class SupportChatAdapter(
                     llAudio.visibility = View.VISIBLE
                     imgMessage.visibility = View.GONE
                     playPauseButton.setImageResource(
-                        if (message.play) R.drawable.pause_blue else R.drawable.play_blue
+                        if (message.isPlay) R.drawable.pause_blue else R.drawable.play_blue
                     )
                 }
             }
 
             playPauseButton.setOnClickListener {
                 when {
-                    message.play -> {
-                        mMessageList.forEach { it.setPlay(false) }
+                    message.isPlay -> {
+                        mMessageList.forEach { it.isPlay = false }
                         waveformSeekBar.setProgress(0)
                         notifyDataSetChanged()
                         pauseAudio()
                     }
                     else -> {
-                        mMessageList.forEach { it.setPlay(false) }
-                        message.setPlay(true)
+                        mMessageList.forEach { it.isPlay = false }
+                        message.isPlay = true
                         notifyDataSetChanged()
-                        playAudio(message.message)
+                        playAudio(message.message ?: "")
                     }
                 }
             }

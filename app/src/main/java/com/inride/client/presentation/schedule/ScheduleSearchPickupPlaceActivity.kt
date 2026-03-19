@@ -408,8 +408,8 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
         )
 
         if (modify.isEmpty()) return
-        val mapName = modify[0].mapName
-        var urlToCall = modify[0].info.url
+        val mapName = modify[0].mapName ?: ""
+        var urlToCall = modify[0].info?.url ?: ""
 
         when {
             mapName.equals("ONPREMISES", ignoreCase = true) -> {
@@ -417,10 +417,10 @@ class ScheduleSearchPickupPlaceActivity : BaseActivity() {
                 callSearchOpenPremises(0, modify, urlToCall, sourceType)
             }
             mapName.equals("GOOGLE", ignoreCase = true) -> {
-                val lat = Preferences.get(this, Preferences.KEY_LATITUDE)
-                val longt = Preferences.get(this, Preferences.KEY_LONGITUDE)
-                val language = Preferences.get(this, Preferences.KEY_LANGUAGE)
-                val googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY)
+                val lat = Preferences.get(this, Preferences.KEY_LATITUDE) ?: ""
+                val longt = Preferences.get(this, Preferences.KEY_LONGITUDE) ?: ""
+                val language = Preferences.get(this, Preferences.KEY_LANGUAGE) ?: ""
+                val googleMapKey = Preferences.get(this, Preferences.KEY_GOOGLE_MAP_KEY) ?: ""
                 urlToCall += "input=$searchKey&location=$lat,$longt&radius=100&language=$language&key=$googleMapKey"
                 callGoogleMapAutoComplete(0, modify, urlToCall, sourceType)
             }

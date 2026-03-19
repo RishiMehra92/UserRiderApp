@@ -125,10 +125,10 @@ class SideDrawerHelper(private val activity: HomeActivityNew) {
                 if (menuTag != "call_support") {
                     activity.newMenu.add(activity.mUserMenu!![i])
                 }
-                activity.newMenu[i]!!.setNotificationShow(false)
+                activity.newMenu[i]!!.isNotificationShow = false
                 if (menuTag == "tickets") {
                     if (unReadMessageCount.isNotEmpty() && unReadMessageCount != "0") {
-                        activity.newMenu[i]!!.setNotificationShow(true)
+                        activity.newMenu[i]!!.isNotificationShow = true
                     }
                 }
             }

@@ -1,7 +1,5 @@
 package com.inride.client.presentation.wallet;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,13 +8,11 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.inride.client.core.util.HomeUtil;
-import com.inride.client.domain.models.regionfare.Region;
 import com.inride.client.R;
 import com.inride.client.core.util.EncryptionUtils;
 import com.inride.client.core.util.MyApplication;

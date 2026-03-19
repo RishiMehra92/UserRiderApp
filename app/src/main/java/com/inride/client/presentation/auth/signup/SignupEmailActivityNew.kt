@@ -255,7 +255,7 @@ class SignupEmailActivityNew : ComponentActivity() {
         // Handle encryption
         val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS) ?: ""
         if (encryptionUrls.contains("update_user_profile")) {
-            val decryptedData = EncryptionUtils.decrypt(response.encryptedData)
+            val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
             val mDataResponse = gson.fromJson(decryptedData, Datum::class.java)
             response.data = mDataResponse
         }
@@ -275,9 +275,9 @@ class SignupEmailActivityNew : ComponentActivity() {
         }
 
         // APP_TEXT
-        if (data.apP_TEXT != null) {
-            Preferences.save(this, Preferences.KEY_SESSION_TEXT, gson.toJson(data.apP_TEXT.session_text))
-            Preferences.save(this, Preferences.KEY_MORE_OFFER, gson.toJson(data.apP_TEXT.more_offer))
+        if (data.APP_TEXT != null) {
+            Preferences.save(this, Preferences.KEY_SESSION_TEXT, gson.toJson(data.APP_TEXT?.session_text))
+            Preferences.save(this, Preferences.KEY_MORE_OFFER, gson.toJson(data.APP_TEXT?.more_offer))
         } else {
             Preferences.save(this, Preferences.KEY_MORE_OFFER, "")
         }
@@ -304,17 +304,17 @@ class SignupEmailActivityNew : ComponentActivity() {
         }
 
         // Google key, hourly ride, wallet, pay tab, payout, etc.
-        Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, data.googleKey)
-        Preferences.saveInt(this, Preferences.KEY_IS_HOURLY_RIDE, data.is_houry_ride_enabled)
-        Preferences.saveInt(this, Preferences.KEY_IS_WALLET_ENABLE, data.is_wallet_enabled)
-        Preferences.save(this, Preferences.KEY_PAY_TAB, data.pay_tab)
-        Preferences.save(this, Preferences.KEY_PAYOUT_NOTE, data.payout_note)
-        Preferences.save(this, Preferences.KEY_PAYOUT_ERROR, data.payout_error_message)
-        Preferences.saveInt(this, Preferences.KEY_PAYOUT_MIN_AMT, data.min_payout_amount)
-        Preferences.save(this, Preferences.KEY_PAYOUT_ERROR_LOW_WALLET, data.payout_error_message_low_wallet)
-        Preferences.save(this, Preferences.KEY_CUSTOMER_LOCATION_TIMER, data.update_customer_ride_location_timer)
-        Preferences.save(this, Preferences.KEY_SIP_SERVER, data.sip_server)
-        Preferences.saveInt(this, Preferences.IS_NEW_PROMO, data.is_new_promo)
+        Preferences.save(this, Preferences.KEY_GOOGLE_MAP_KEY, data.googleKey ?: "")
+        Preferences.saveInt(this, Preferences.KEY_IS_HOURLY_RIDE, data.is_houry_ride_enabled ?: 0)
+        Preferences.saveInt(this, Preferences.KEY_IS_WALLET_ENABLE, data.is_wallet_enabled ?: 0)
+        Preferences.save(this, Preferences.KEY_PAY_TAB, data.pay_tab ?: "")
+        Preferences.save(this, Preferences.KEY_PAYOUT_NOTE, data.payout_note ?: "")
+        Preferences.save(this, Preferences.KEY_PAYOUT_ERROR, data.payout_error_message ?: "")
+        Preferences.saveInt(this, Preferences.KEY_PAYOUT_MIN_AMT, data.min_payout_amount ?: 0)
+        Preferences.save(this, Preferences.KEY_PAYOUT_ERROR_LOW_WALLET, data.payout_error_message_low_wallet ?: "")
+        Preferences.save(this, Preferences.KEY_CUSTOMER_LOCATION_TIMER, data.update_customer_ride_location_timer ?: "")
+        Preferences.save(this, Preferences.KEY_SIP_SERVER, data.sip_server ?: "")
+        Preferences.saveInt(this, Preferences.IS_NEW_PROMO, data.is_new_promo ?: 0)
 
         // Blacklist API
         val blackListString = data.blackListAPI?.joinToString(",") ?: ""
@@ -327,31 +327,33 @@ class SignupEmailActivityNew : ComponentActivity() {
         val userImage = data.userImage ?: ""
 
         Preferences.save(this, Constants.Is_login, "1")
-        Preferences.save(this, Preferences.KEY_INVITE_MESSAGE, data.invite_message)
-        Preferences.saveBool(this, Preferences.KEY_IS_SOCKET, data.is_socket)
+        Preferences.save(this, Preferences.KEY_INVITE_MESSAGE, data.invite_message ?: "")
+        Preferences.saveBool(this, Preferences.KEY_IS_SOCKET, data.is_socket ?: false)
         Preferences.save(this, Preferences.USER_IMAGE, userImage)
-        Preferences.save(this, Preferences.USER_NAME, data.userName)
-        Preferences.save(this, Preferences.USER_EMAIL, data.userEmail)
-        Preferences.save(this, Preferences.ACCESS_TOKEN, data.accessToken)
-        Preferences.save(this, Preferences.USER_PHONE, data.phoneNo)
+        Preferences.save(this, Preferences.USER_NAME, data.userName ?: "")
+        Preferences.save(this, Preferences.USER_EMAIL, data.userEmail ?: "")
+        Preferences.save(this, Preferences.ACCESS_TOKEN, data.accessToken ?: "")
+        Preferences.save(this, Preferences.USER_PHONE, data.phoneNo ?: "")
         Preferences.save(this, Preferences.USER_RATING, (data.userRatings ?: 0.0).toString())
         Preferences.save(this, Preferences.EmailVerify, emailVerify)
-        Preferences.save(this, Preferences.KEY_USER_ID, data.userId)
+        Preferences.save(this, Preferences.KEY_USER_ID, data.userId ?: "")
 
         val json = gson.toJson(response)
         Preferences.save(this, Preferences.LOGIN_RESPONSE, json)
 
         // Popup data
-        if (data.popupData != null) {
-            Preferences.save(this, Preferences.POPUP_URL, data.popupData.popupUrl)
-            Preferences.save(this, Preferences.GOTO_URL, data.popupData.gotoUrl ?: "")
+        val popupData = data.popupData
+        if (popupData != null) {
+            Preferences.save(this, Preferences.POPUP_URL, popupData.popupUrl ?: "")
+            Preferences.save(this, Preferences.GOTO_URL, popupData.gotoUrl ?: "")
         } else {
             Preferences.save(this, Preferences.GOTO_URL, "")
             Preferences.save(this, Preferences.POPUP_URL, "")
         }
 
         // Navigate based on user status
-        if (data.is_new_user != null && data.is_new_user) {
+        val isNewUser = data.is_new_user
+        if (isNewUser != null && isNewUser) {
             val intent = Intent(this, SignupNameActivityNew::class.java)
             startActivity(intent)
             finish()
@@ -452,27 +454,28 @@ class SignupEmailActivityNew : ComponentActivity() {
         val userImage = data.userImage ?: ""
 
         Preferences.save(this, Constants.Is_login, "1")
-        Preferences.save(this, Preferences.KEY_INVITE_MESSAGE, data.invite_message)
-        Preferences.saveBool(this, Preferences.KEY_IS_SOCKET, data.is_socket)
+        Preferences.save(this, Preferences.KEY_INVITE_MESSAGE, data.invite_message ?: "")
+        Preferences.saveBool(this, Preferences.KEY_IS_SOCKET, data.is_socket ?: false)
         Preferences.save(this, Preferences.USER_IMAGE, userImage)
-        Preferences.save(this, Preferences.USER_NAME, data.userName)
-        Preferences.save(this, Preferences.USER_EMAIL, data.userEmail)
-        Preferences.save(this, Preferences.ACCESS_TOKEN, data.accessToken)
-        Preferences.save(this, Preferences.USER_PHONE, data.phoneNo)
+        Preferences.save(this, Preferences.USER_NAME, data.userName ?: "")
+        Preferences.save(this, Preferences.USER_EMAIL, data.userEmail ?: "")
+        Preferences.save(this, Preferences.ACCESS_TOKEN, data.accessToken ?: "")
+        Preferences.save(this, Preferences.USER_PHONE, data.phoneNo ?: "")
         Preferences.save(this, Preferences.USER_RATING, (data.userRatings ?: 0.0).toString())
         Preferences.save(this, Preferences.EmailVerify, emailVerify)
-        Preferences.save(this, Preferences.KEY_USER_ID, data.userId)
-        Preferences.save(this, Preferences.KEY_SIP_SERVER, data.sip_server)
-        Preferences.saveInt(this, Preferences.IS_NEW_PROMO, data.is_new_promo)
+        Preferences.save(this, Preferences.KEY_USER_ID, data.userId ?: "")
+        Preferences.save(this, Preferences.KEY_SIP_SERVER, data.sip_server ?: "")
+        Preferences.saveInt(this, Preferences.IS_NEW_PROMO, data.is_new_promo ?: 0)
 
         // Language
-        if (!data.locale.isNullOrEmpty()) {
-            Preferences.save(this, Preferences.KEY_LANGUAGE, data.locale)
+        val locale = data.locale
+        if (!locale.isNullOrEmpty()) {
+            Preferences.save(this, Preferences.KEY_LANGUAGE, locale)
         } else {
             val currentDeviceLanguage = if (Preferences.get(this, Preferences.KEY_LANGUAGE).isNullOrEmpty()) {
                 LocaleHelper.getLanguage(MyApplication.getInstance())
             } else {
-                Preferences.get(this, Preferences.KEY_LANGUAGE)
+                Preferences.get(this, Preferences.KEY_LANGUAGE) ?: ""
             }
             Preferences.save(this, Preferences.KEY_LANGUAGE, currentDeviceLanguage)
         }
@@ -497,7 +500,8 @@ class SignupEmailActivityNew : ComponentActivity() {
         val json = gson.toJson(response)
         Preferences.save(this, Preferences.LOGIN_RESPONSE, json)
 
-        if (data.is_new_user != null && data.is_new_user) {
+        val isNewUser = data.is_new_user
+        if (isNewUser != null && isNewUser) {
             Utils.hideKeyboard(this)
             startActivity(Intent(this, SignupNameActivityNew::class.java))
             finish()

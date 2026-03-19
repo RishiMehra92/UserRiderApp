@@ -67,21 +67,21 @@ class VehiclesSecondRegionAdapter(
                 val region = regions!!.get(i)
                 if (region != null) {
                     if (i == 0) {
-                        region.setSelected(true)
+                        region.isSelected = true
                     } else {
-                        region.setSelected(false)
+                        region.isSelected = false
                     }
-                    if (region.getNearestDriverEta() == 0) {
-                        region.setBusy(true)
+                    if ((region.nearestDriverEta ?: 0) == 0) {
+                        region.busy = true
                     } else {
-                        region.setBusy(false)
+                        region.busy = false
                     }
 
                     val se = setSelectedHour(region)
-                    region.setHourlyPos(se)
+                    region.hourlyPos = se
                 }
             }
-            (mContext as HomeActivityNew).changeConfirmButtonName(regions!!.get(0)?.getRegionName())
+            (mContext as HomeActivityNew).changeConfirmButtonName(regions!!.get(0)?.regionName ?: "")
 
             // ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
@@ -91,18 +91,18 @@ class VehiclesSecondRegionAdapter(
                 val region = Oldregions!!.get(i)
                 if (region != null) {
                     if (i == 0) {
-                        region.setSelected(true)
+                        region.isSelected = true
                     } else {
-                        region.setSelected(false)
+                        region.isSelected = false
                     }
-                    if (region.getNearestDriverEta() == 0) {
-                        region.setBusy(true)
+                    if ((region.nearestDriverEta ?: 0) == 0) {
+                        region.busy = true
                     } else {
-                        region.setBusy(false)
+                        region.busy = false
                     }
                 }
             }
-            (mContext as HomeActivityNew).changeConfirmButtonName(regions!!.get(0)?.getRegionName())
+            (mContext as HomeActivityNew).changeConfirmButtonName(regions!!.get(0)?.regionName ?: "")
             //  ((HomeActivity)mContext).changeTimeInMarkerRegion(regions,0);
         }
         this.currency = currency
@@ -133,8 +133,7 @@ class VehiclesSecondRegionAdapter(
                             ) {
                                 Log.e(
                                     "SlotMatchID",
-                                    regionObj.getSlot_matched()
-                                        .toString() + "," + cityHourlyRates[i]!!.hourlyRate?.get(j)!!.id + "," + j
+                                    (regionObj.slot_matched ?: 0).toString() + "," + cityHourlyRates[i]!!.hourlyRate?.get(j)!!.id + "," + j
                                 )
                                 return j
                             }
@@ -163,23 +162,23 @@ class VehiclesSecondRegionAdapter(
         region = regions!!.get(position)
         if (region == null) return
 
-        if (region.isHourly()) {
+        if (region.isHourly) {
             holder.relative.setVisibility(View.GONE)
             holder.relativeHourly.setVisibility(View.VISIBLE)
 
             Picasso.get()
-                .load(region.getImage_houry())
+                .load(region.image_houry ?: "")
                 .placeholder(R.drawable.ic_car_white)
                 .into(holder.imageViewTabHourly)
 
             Picasso.get()
-                .load(region.getImage_houry())
+                .load(region.image_houry ?: "")
                 .placeholder(R.drawable.ic_car_white)
                 .into(holder.imageViewTab_newHourly)
 
-            holder.textViewVehicleNameHourly.setText(region?.getRegionName())
+            holder.textViewVehicleNameHourly.setText(region?.regionName ?: "")
 
-            holder.tvSeatsValueHourly.setText(" " + region.getMaxPeople())
+            holder.tvSeatsValueHourly.setText(" " + (region.maxPeople ?: 0))
             holder.tvVehicleFareHourly.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG)
 
 
@@ -210,22 +209,22 @@ class VehiclesSecondRegionAdapter(
             val hourLyTime = checkTime(region)
             holder.tvTimeHourly.setText(convertHoursToMinutesIfBelowOne(hourLyTime))
 
-            if (region.getIsIncreaseDec() == 1) {
-                holder.tvHourlyText.setText(region.getHoury_fare_desc())
+            if (region.isIncreaseDec == 1) {
+                holder.tvHourlyText.setText(region.houry_fare_desc ?: "")
                 holder.tvHourlyText.setTextColor(mContext.getColor(R.color.red))
-            } else if (region.getIsIncreaseDec() == 2) {
-                holder.tvHourlyText.setText(region.getMax_houry_error_message())
+            } else if (region.isIncreaseDec == 2) {
+                holder.tvHourlyText.setText(region.max_houry_error_message ?: "")
                 holder.tvHourlyText.setTextColor(mContext.getColor(R.color.red))
             } else {
-                holder.tvHourlyText.setText(region.getHoury_fare_desc())
+                holder.tvHourlyText.setText(region.houry_fare_desc ?: "")
                 holder.tvHourlyText.setTextColor(mContext.getColor(R.color.black))
             }
 
             if (!isScheduleON) {
-                if (region.isSelected()) {
+                if (region.isSelected) {
                     holder.tvSeatsValueHourly.setVisibility(View.VISIBLE)
                     holder.imgSeatHourly.setVisibility(View.VISIBLE)
-                    if (region.getBusy()) {
+                    if (region.busy) {
                         holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected))
                         holder.relative_Shedow.setVisibility(View.VISIBLE)
                     } else {
@@ -243,7 +242,7 @@ class VehiclesSecondRegionAdapter(
                 }
                 holder.imgTimeHourly.setVisibility(View.VISIBLE)
                 holder.tvETAHourly.setVisibility(View.VISIBLE)
-                if (region.getBusy()) {
+                if (region.busy) {
                     holder.relDecrease.setAlpha(0.5f)
                     holder.relIncrease.setAlpha(0.5f)
                     holder.tvTimeHourly.setTextColor(
@@ -260,7 +259,7 @@ class VehiclesSecondRegionAdapter(
                     )
                     //  holder.imgTime.setVisibility(View.GONE);
                     holder.tvETAHourly.setText(mContext.getString(R.string.busy))
-                    if (region.isSelected()) {
+                    if (region.isSelected) {
                         // ((HomeActivity) mContext).changeTimeInMarkerRegion("5",regions, position);
                     }
                     holder.imgTimeHourly.setImageResource(R.drawable.ic_grey_time_new)
@@ -284,13 +283,13 @@ class VehiclesSecondRegionAdapter(
                     )
                     holder.imgTimeHourly.setVisibility(View.VISIBLE)
                     holder.tvETAHourly.setText(
-                        region.getNearestDriverEta().toString() + " " + mContext.getResources()
+                        (region.nearestDriverEta ?: 0).toString() + " " + mContext.getResources()
                             .getString(R.string.min) + " " + mContext.getResources()
                             .getString(R.string.away)
                     )
                     holder.relative_Shedow.setVisibility(View.GONE)
                     // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
-                    if (region.isSelected()) {
+                    if (region.isSelected) {
                         holder.relativeHourly.setBackground(
                             mContext.getResources().getDrawable(R.drawable.vehicle_list_bg_selected)
                         )
@@ -309,7 +308,7 @@ class VehiclesSecondRegionAdapter(
             } else {
                 holder.imgTimeHourly.setVisibility(View.GONE)
                 holder.tvETAHourly.setVisibility(View.GONE)
-                if (region.isSelected()) {
+                if (region.isSelected) {
                     holder.tvSeatsValueHourly.setVisibility(View.VISIBLE)
                     holder.imgSeatHourly.setVisibility(View.VISIBLE)
                     holder.relativeHourly.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected))
@@ -329,21 +328,21 @@ class VehiclesSecondRegionAdapter(
             holder.relativeHourly.setVisibility(View.GONE)
 
             Picasso.get()
-                .load(region.getImages().getHistoryIcon())
+                .load(region.images?.historyIcon)
                 .placeholder(R.drawable.ic_car_white)
                 .into(holder.imageViewTab)
 
             Picasso.get()
-                .load(region.getImages().getHistoryIcon())
+                .load(region.images?.historyIcon)
                 .placeholder(R.drawable.ic_car_white)
                 .into(holder.imageViewTab_new)
 
-            holder.textViewVehicleName.setText(region?.getRegionName())
+            holder.textViewVehicleName.setText(region?.regionName ?: "")
 
-            if (region.getFare() != null) {
-                val fare = Math.round(region.getFare().toFloat())
-                if (region.getPromo_applied() != 0) {
-                    val promofare = Math.round(region.getAfter_promo_fare()).toInt()
+            if (region.fare ?: 0 != null) {
+                val fare = Math.round((region.fare ?: 0).toFloat()).toDouble()
+                if (region.promo_applied != 0) {
+                    val promofare = Math.round(region.after_promo_fare ?: 0.0).toInt()
                     holder.tvVehicleFareStrike.setVisibility(View.VISIBLE)
                     holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
 
@@ -422,10 +421,10 @@ class VehiclesSecondRegionAdapter(
             }
 
             if (!isScheduleON) {
-                if (region.isSelected()) {
+                if (region.isSelected) {
                     holder.tvSeatsValue.setVisibility(View.VISIBLE)
                     holder.imgSeat.setVisibility(View.VISIBLE)
-                    if (region.getBusy()) {
+                    if (region.busy) {
                         holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_unselected))
                         holder.relative_Shedow.setVisibility(View.VISIBLE)
                     } else {
@@ -445,8 +444,8 @@ class VehiclesSecondRegionAdapter(
                 }
                 holder.imgTime.setVisibility(View.VISIBLE)
                 holder.tvETA.setVisibility(View.VISIBLE)
-                if (region.getBusy()) {
-                    holder.tvSeatsValue.setText(region.getMaxPeople().toString() + "")
+                if (region.busy) {
+                    holder.tvSeatsValue.setText((region.maxPeople ?: 0).toString() + "")
                     holder.tvSeatsValue.setTextColor(
                         mContext.getResources().getColor(R.color.text_color_light)
                     )
@@ -467,7 +466,7 @@ class VehiclesSecondRegionAdapter(
 
                     //  holder.imgTime.setVisibility(View.GONE);
                     holder.tvETA.setText(mContext.getString(R.string.busy))
-                    if (region.isSelected()) {
+                    if (region.isSelected) {
                         // ((HomeActivity) mContext).changeTimeInMarkerRegion("5",regions, position);
                     }
                     holder.imgTime.setImageResource(R.drawable.ic_grey_time_new)
@@ -478,8 +477,8 @@ class VehiclesSecondRegionAdapter(
                     var timeToReachCustomer = 0
                     var timeToReachDestination = 0
 
-                    timeToReachCustomer = region.getNearestDriverEta()
-                    timeToReachDestination = region.getRideTime()
+                    timeToReachCustomer = region.nearestDriverEta ?: 0
+                    timeToReachDestination = region.rideTime ?: 0
 
                     val currentTimeNow = Calendar.getInstance()
                     println("Current time now : " + currentTimeNow.getTime())
@@ -492,8 +491,7 @@ class VehiclesSecondRegionAdapter(
                     val currentDateandTime = sdf.format(tenMinsFromNow)
 
                     holder.tvSeatsValue.setText(
-                        region.getMaxPeople()
-                            .toString() + " • " + mContext.getString(R.string.arrived_by) + " " + currentDateandTime
+                        (region.maxPeople ?: 0).toString() + " • " + mContext.getString(R.string.arrived_by) + " " + currentDateandTime
                     )
 
                     holder.imgInfo.setAlpha(1.0f)
@@ -512,13 +510,13 @@ class VehiclesSecondRegionAdapter(
                     holder.tvETA.setTextColor(mContext.getResources().getColor(R.color.black))
                     holder.imgTime.setVisibility(View.VISIBLE)
                     holder.tvETA.setText(
-                        region.getNearestDriverEta().toString() + " " + mContext.getResources()
+                        (region.nearestDriverEta ?: 0).toString() + " " + mContext.getResources()
                             .getString(R.string.min) + " " + mContext.getResources()
                             .getString(R.string.away)
                     )
                     holder.relative_Shedow.setVisibility(View.GONE)
                     // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
-                    if (region.isSelected()) {
+                    if (region.isSelected) {
                         holder.txt_fareAdjustable.setVisibility(View.VISIBLE)
 
                         holder.relative.setBackground(
@@ -543,7 +541,7 @@ class VehiclesSecondRegionAdapter(
             } else {
                 holder.imgTime.setVisibility(View.GONE)
                 holder.tvETA.setVisibility(View.GONE)
-                if (region.isSelected()) {
+                if (region.isSelected) {
                     holder.tvSeatsValue.setVisibility(View.VISIBLE)
                     holder.imgSeat.setVisibility(View.VISIBLE)
                     holder.relative.setBackground(mContext.getDrawable(R.drawable.vehicle_list_bg_selected))
@@ -562,13 +560,13 @@ class VehiclesSecondRegionAdapter(
 
         holder.relIncrease.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                if (!region.getBusy()) {
-                    if (getHourlyRateSize(region) == (region.getHourlyPos() + 1)) {
-                        region.setIsIncreaseDec(2)
+                if (!region.busy) {
+                    if (getHourlyRateSize(region) == (region.hourlyPos + 1)) {
+                        region.isIncreaseDec = 2
                     } else {
-                        region.setIsIncreaseDec(0)
-                        val updatePos = region.getHourlyPos() + 1
-                        region.setHourlyPos(updatePos)
+                        region.isIncreaseDec = 0
+                        val updatePos = region.hourlyPos + 1
+                        region.hourlyPos = updatePos
                     }
                     notifyDataSetChanged()
                 }
@@ -577,13 +575,13 @@ class VehiclesSecondRegionAdapter(
 
         holder.relDecrease.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                if (!region.getBusy()) {
-                    if (region.getHourlyPos() == setSelectedHour(region)) {
-                        region.setIsIncreaseDec(1)
+                if (!region.busy) {
+                    if (region.hourlyPos == setSelectedHour(region)) {
+                        region.isIncreaseDec = 1
                     } else {
-                        region.setIsIncreaseDec(0)
-                        val updatePos = region.getHourlyPos() - 1
-                        region.setHourlyPos(updatePos)
+                        region.isIncreaseDec = 0
+                        val updatePos = region.hourlyPos - 1
+                        region.hourlyPos = updatePos
                     }
                     notifyDataSetChanged()
                 }
@@ -597,26 +595,26 @@ class VehiclesSecondRegionAdapter(
                     behaviorConfirm.setState(BottomSheetBehavior.STATE_EXPANDED)
                 } else {
                     if (MyApplication.getInstance().isOnline()) {
-                        if (region.isSelected()) {
+                        if (region.isSelected) {
                             val bottomSheet = MyBottomSheetDialog.newInstance(region, false)
                             bottomSheet.show(fragmentManager, "BottomSheet")
                         } else {
                             for (i in regions!!.indices) {
-                            regions!!.get(i)?.setSelected(false)
+                            regions!!.get(i)?.isSelected = false
                             }
                             for (i in newregions.indices) {
-                                newregions.get(i)?.setSelected(false)
+                                newregions.get(i)?.isSelected = false
                             }
 
-                            region.setSelected(true)
+                            region.isSelected = true
 
 
                             /*for (int i = 0; i <newregions.size() ; i++) {
-                                boolean selected = newregions.get(i).isSelected();
-                                int  id = newregions.get(i).getRegionId();
+                                boolean selected = newregions.get(i).isSelected;
+                                int  id = newregions.get(i).regionId ?: 0;
                                 for (int j = 0; j <regions.size() ; j++) {
-                                    boolean Oldselected = regions.get(j).isSelected();
-                                    int  Oldid = regions.get(j).getRegionId();
+                                    boolean Oldselected = regions.get(j).isSelected;
+                                    int  Oldid = regions.get(j).regionId ?: 0;
 
                                     if (id == Oldid){
                                         newregions.get(i).setSelected(Oldselected);
@@ -627,7 +625,7 @@ class VehiclesSecondRegionAdapter(
                             (mContext as HomeActivityNew).changeConfirmButtonName(
                                 regions!!.get(
                                     position
-                                )?.getRegionName()
+                                )?.regionName ?: ""
                             )
                             (mContext as HomeActivityNew).changeTimeInMarkerRegion(
                                 "8",
@@ -654,23 +652,23 @@ class VehiclesSecondRegionAdapter(
                     behaviorConfirm.setState(BottomSheetBehavior.STATE_EXPANDED)
                 } else {
                     if (MyApplication.getInstance().isOnline()) {
-                        if (region.isSelected()) {
+                        if (region.isSelected) {
                             val bottomSheet = MyBottomSheetDialog.newInstance(region, true)
                             bottomSheet.show(fragmentManager, "BottomSheet")
                         } else {
                             for (i in regions!!.indices) {
-                            regions!!.get(i)?.setSelected(false)
+                            regions!!.get(i)?.isSelected = false
                             }
                             for (i in newregions.indices) {
-                                newregions.get(i)?.setSelected(false)
+                                newregions.get(i)?.isSelected = false
                             }
 
-                            region.setSelected(true)
+                            region.isSelected = true
 
                             (mContext as HomeActivityNew).changeConfirmButtonName(
                                 regions!!.get(
                                     position
-                                )?.getRegionName()
+                                )?.regionName ?: ""
                             )
                             (mContext as HomeActivityNew).changeTimeInMarkerRegion(
                                 "8",
@@ -693,19 +691,19 @@ class VehiclesSecondRegionAdapter(
 
         holder.frameForClickHourly.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                Log.e("Selected====", region.isSelected().toString() + "")
-                if (region.isSelected()) {
+                Log.e("Selected====", region.isSelected.toString() + "")
+                if (region.isSelected) {
                     val bottomSheet = MyBottomSheetDialog.newInstance(region, true)
                     bottomSheet.show(fragmentManager, "BottomSheet")
                 } else {
                     for (i in regions!!.indices) {
-                        regions!!.get(i)?.setSelected(false)
+                        regions!!.get(i)?.isSelected = false
                     }
 
-                    region.setSelected(true)
+                    region.isSelected = true
 
                     (mContext as HomeActivityNew).changeConfirmButtonName(
-                        regions!!.get(position)?.getRegionName()
+                        regions!!.get(position)?.regionName ?: ""
                     )
                     (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
                     notifyDataSetChanged()
@@ -715,19 +713,19 @@ class VehiclesSecondRegionAdapter(
 
         holder.frameForClick.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                Log.e("Selected====", region.isSelected().toString() + "")
-                if (region.isSelected()) {
+                Log.e("Selected====", region.isSelected.toString() + "")
+                if (region.isSelected) {
                     val bottomSheet = MyBottomSheetDialog.newInstance(region, false)
                     bottomSheet.show(fragmentManager, "BottomSheet")
                 } else {
                     for (i in regions!!.indices) {
-                        regions!!.get(i)?.setSelected(false)
+                        regions!!.get(i)?.isSelected = false
                     }
 
-                    region.setSelected(true)
+                    region.isSelected = true
 
                     (mContext as HomeActivityNew).changeConfirmButtonName(
-                        regions!!.get(position)?.getRegionName()
+                        regions!!.get(position)?.regionName ?: ""
                     )
                     (mContext as HomeActivityNew).changeTimeInMarkerRegion("8", regions, position)
                     notifyDataSetChanged()
@@ -737,7 +735,7 @@ class VehiclesSecondRegionAdapter(
 
         holder.txt_fareAdjustable.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
-                if (region.isSelected()) {
+                if (region.isSelected) {
                     (mContext as HomeActivityNew).gotoOfferFareActivity(region)
                 }
             }
@@ -757,7 +755,7 @@ class VehiclesSecondRegionAdapter(
         get() {
             if (regions != null && regions!!.size > 0) {
                 for (i in regions!!.indices) {
-                    if (regions!!.get(i)?.isSelected() == true) return regions!!.get(i)
+                    if (regions!!.get(i)?.isSelected == true) return regions!!.get(i)
                 }
                 return regions!!.get(0)
             } else {
@@ -856,18 +854,18 @@ class VehiclesSecondRegionAdapter(
         val finalFare = "NA"
         if (cityHourlyRates != null && cityHourlyRates.size > 0) {
             for (i in cityHourlyRates.indices) {
-                if (cityHourlyRates.get(i)!!.regionId == regionObj.getRegionId()) {
+                if (cityHourlyRates.get(i)!!.regionId == regionObj.regionId ?: 0) {
                     if (cityHourlyRates.get(i)!!.hourlyRate != null && cityHourlyRates.get(i)!!
                             .hourlyRate!!.isNotEmpty()
                     ) {
                         for (j in cityHourlyRates.get(i)!!.hourlyRate!!.indices) {
-                            if (regionObj.getHourlyPos() == j) {
+                            if (regionObj.hourlyPos == j) {
                                 val getFare =
                                     cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.fare
                                         .toString() + " " + currency + " • " + convertHoursToMinutesIfBelowOne(
-                                        cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.getHours()
+                                        cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.hours ?: 0.0
                                     ) + " • " + cityHourlyRates.get(i)!!.hourlyRate!!.get(index = j)!!
-                                        .getMaxDistance() + " " + mContext.getString(R.string.km)
+                                        .maxDistance + " " + mContext.getString(R.string.km)
                                 return getFare
                             }
                         }
@@ -901,13 +899,13 @@ class VehiclesSecondRegionAdapter(
                         for (j in cityHourlyRates[i]!!.hourlyRate!!.indices) {
                             if (regionObj.hourlyPos == j) {
                                 val getHoursInDec =
-                                    cityHourlyRates[i]!!.hourlyRate!![j]!!.getHours()
+                                    cityHourlyRates[i]!!.hourlyRate!![j]!!.hours ?: 0.0
                                 regionObj.slot_hour = getHoursInDec.toString()
                                 regionObj.slot_fare =
-                                    cityHourlyRates[i]!!.hourlyRate!![j]!!.getFare()
+                                    (cityHourlyRates[i]!!.hourlyRate!![j]!!.fare ?: 0)
                                         .toString()
                                 regionObj.selected_slot_matched =
-                                    cityHourlyRates[i]!!.hourlyRate!![j]!!.getId()
+                                    cityHourlyRates[i]!!.hourlyRate!![j]!!.id
                                 return getHoursInDec
                             }
                         }
@@ -934,7 +932,7 @@ class VehiclesSecondRegionAdapter(
         val finalFare = ""
         if (cityHourlyRates != null && cityHourlyRates.size > 0) {
             for (i in cityHourlyRates.indices) {
-                if (cityHourlyRates.get(i)!!.regionId == regionObj.getRegionId()) {
+                if (cityHourlyRates.get(i)!!.regionId == regionObj.regionId ?: 0) {
                     return cityHourlyRates.get(i)!!.hourlyRate!!.size
                 }
             }
@@ -972,12 +970,12 @@ class VehiclesSecondRegionAdapter(
         val finalFare = ""
         if (cityHourlyRates != null && cityHourlyRates.size > 0) {
             for (i in cityHourlyRates.indices) {
-                if (cityHourlyRates.get(i)!!.regionId == regionObj.getRegionId()) {
+                if (cityHourlyRates.get(i)!!.regionId == regionObj.regionId ?: 0) {
                     if (cityHourlyRates.get(i)!!.hourlyRate != null && cityHourlyRates.get(i)!!
                             .hourlyRate!!.size > 0
                     ) {
                         for (j in cityHourlyRates.get(i)!!.hourlyRate!!.indices) {
-                            if (regionObj.getHourlyPos() == j) {
+                            if (regionObj.hourlyPos == j) {
                                 val start = ssb.length
                                 ssb.append(" ") // Important: add space first
                                 val end = ssb.length
@@ -992,20 +990,20 @@ class VehiclesSecondRegionAdapter(
 
                                 ssb.append(" ")
                                 ssb.append(
-                                    cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.getFare()
+                                    (cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.fare ?: 0)
                                         .toString() + " "
                                 )
 
                                 ssb.append(" • ")
                                 ssb.append(
                                     convertHoursToMinutesIfBelowOne(
-                                        cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.getHours()
+                                        cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.hours ?: 0.0
                                     )
                                 )
                                 ssb.append(" • ")
 
                                 ssb.append(
-                                    cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.getMaxDistance()
+                                    (cityHourlyRates.get(i)!!.hourlyRate!!.get(j)!!.maxDistance ?: 0)
                                         .toString() + " " + mContext.getString(R.string.km)
                                 )
 

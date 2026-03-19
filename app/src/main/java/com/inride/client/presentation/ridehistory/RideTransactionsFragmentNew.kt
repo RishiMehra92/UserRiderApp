@@ -388,8 +388,8 @@ class RideHistoryAdapterNew(
 
         holder.tvBookAgain?.setOnClickListener {
             val context = holder.itemView.context
-            Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.dropLocationAddress)
-            Preferences.save(context, Preferences.KEY_SOURCE_NAME, item.pickupLocationAddress)
+            Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.dropLocationAddress ?: "")
+            Preferences.save(context, Preferences.KEY_SOURCE_NAME, item.pickupLocationAddress ?: "")
 
             val intent = Intent(context, HomeActivityNew::class.java)
             intent.putExtra("isFromBookAgain", true)

@@ -170,7 +170,7 @@ class SavedLocationActivityNew : ComponentActivity() {
                             val items = savedAddresses.map { addr ->
                                 SavedLocationListItem(
                                     id = addr.id ?: 0,
-                                    addressName = if (!addr.addr.isNullOrEmpty()) addr.addr else (addr.instr ?: ""),
+                                    addressName = if (!addr.addr.isNullOrEmpty()) addr.addr ?: "" else (addr.instr ?: ""),
                                     addressDescription = addr.instr ?: ""
                                 )
                             }
@@ -223,7 +223,7 @@ class SavedLocationActivityNew : ComponentActivity() {
                 override fun onResponse(call: Call<JsonObject>, response: Response<JsonObject>) {
                     try {
                         if (response.code() == 200) {
-                            Utils.deleteSavedAddres(this@SavedLocationActivityNew, address.id, "Saved")
+                            Utils.deleteSavedAddres(this@SavedLocationActivityNew, address.id ?: 0, "Saved")
                             fetchAddress()
                         } else if (response.code() == 401 || response.code() == 101) {
                             logoutUser()

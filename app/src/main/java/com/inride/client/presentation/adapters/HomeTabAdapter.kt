@@ -111,7 +111,7 @@ class HomeTabAdapter(
             holder.textViewSearchAddress.text = item.addressDes ?: ""
 
             holder.imgSaveLocation.setImageResource(
-                if (item.favorite) R.drawable.new_saved_selected_location
+                if (item.isFavorite) R.drawable.new_saved_selected_location
                 else R.drawable.new_saved_location
             )
 
@@ -181,7 +181,7 @@ class HomeTabAdapter(
         holder.llDeleteAdd.setOnClickListener {
             val pos = holder.adapterPosition
             if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
-            if (searchResults[pos].favorite) {
+            if (searchResults[pos].isFavorite) {
                 deletePlace(pos)
             } else {
                 val intent = Intent(context, AddPlaceActivityNew::class.java).apply {
@@ -215,15 +215,15 @@ class HomeTabAdapter(
                     if (selectedCursor == "DESTINATION") {
                         Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${clickedItem.latitude}")
                         Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${clickedItem.longitude}")
-                        Preferences.save(context, Preferences.KEY_DESTINATION_NAME, clickedItem.addressName)
-                        Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, clickedItem.addressName)
+                        Preferences.save(context, Preferences.KEY_DESTINATION_NAME, clickedItem.addressName ?: "")
+                        Preferences.save(context, Preferences.KEY_DESTINATION_NAME_DISPLAY, clickedItem.addressName ?: "")
                         (context as HomeActivityNew).openFindADriverScreen("HOMEADAPTER")
                     } else {
                         Preferences.save(context, Preferences.KEY_SOURCE_LAT, "${clickedItem.latitude}")
                         Preferences.save(context, Preferences.KEY_SOURCE_LONG, "${clickedItem.longitude}")
                         Preferences.save(context, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                        Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, clickedItem.addressName.length)
-                        (context as HomeActivityNew).setSourceTextFromAdapter(clickedItem.addressName, "source")
+                        Preferences.saveInt(context, Preferences.SELECTED_PLACE_LENGTH, clickedItem.addressName?.length ?: 0)
+                        (context as HomeActivityNew).setSourceTextFromAdapter(clickedItem.addressName ?: "", "source")
                     }
                 }
             }

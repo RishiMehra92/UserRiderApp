@@ -163,11 +163,11 @@ class SelfSearchEditLocationAdapter(
                     try {
                         if (response.code() == 200) {
                             val mList = List().apply {
-                                setFavorite(false)
-                                setLatitude(params["latitude"]?.toDoubleOrNull() ?: 0.0)
-                                setLongitude(params["longitude"]?.toDoubleOrNull() ?: 0.0)
-                                setAddressName(params["address"] ?: "")
-                                setAddressDes(params["instructions"] ?: "")
+                                isFavorite = false
+                                latitude = params["latitude"]?.toDoubleOrNull() ?: 0.0
+                                longitude = params["longitude"]?.toDoubleOrNull() ?: 0.0
+                                addressName = params["address"] ?: ""
+                                addressDes = params["instructions"] ?: ""
                             }
                             Utils.setSavedAddressOnLocalHomeTab(context, mList, "Recent")
                         }

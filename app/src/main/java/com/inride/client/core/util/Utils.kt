@@ -288,10 +288,12 @@ object Utils {
             var isAlreadyAdded = false
             for (datum in mHomeTabList) {
                 if (datum.typeName.equals(typee, ignoreCase = true)) {
-                    for (item in datum.list) {
-                        if (item.latitude == list.latitude) {
-                            isAlreadyAdded = true
-                            break
+                    datum.list?.let { datumList ->
+                        for (item in datumList) {
+                            if (item.latitude == list.latitude) {
+                                isAlreadyAdded = true
+                                break
+                            }
                         }
                     }
                 }
@@ -361,14 +363,16 @@ object Utils {
             for (i in mHomeTabList.indices.reversed()) {
                 val datum = mHomeTabList[i]
                 if (datum.typeName.equals(typee, ignoreCase = true)) {
-                    val listItems = datum.list
-                    for (j in listItems.indices.reversed()) {
-                        if (listItems[j].addressID == addressID) {
-                            listItems.removeAt(j)
-                            if (listItems.size == 2) {
-                                mHomeTabList.removeAt(i)
+                    datum.list?.toMutableList()?.let { mutableList ->
+                        for (j in mutableList.indices.reversed()) {
+                            if (mutableList[j].addressID == addressID) {
+                                mutableList.removeAt(j)
+                                datum.list = mutableList
+                                if (mutableList.size == 2) {
+                                    mHomeTabList.removeAt(i)
+                                }
+                                break
                             }
-                            break
                         }
                     }
                 }
@@ -386,8 +390,10 @@ object Utils {
             val mHomeTabList: ArrayList<Datum> = gson.fromJson(homeTabListJson, object : TypeToken<List<Datum>>() {}.type) ?: return mSavedLocationList
             for (datum in mHomeTabList) {
                 if (datum.typeName.equals("Saved", ignoreCase = true)) {
-                    for (j in 2 until datum.list.size) {
-                        mSavedLocationList.add(datum.list[j])
+                    datum.list?.let { listItems ->
+                        for (j in 2 until listItems.size) {
+                            mSavedLocationList.add(listItems[j])
+                        }
                     }
                 }
             }

@@ -1,0 +1,53 @@
+package com.inride.client.domain.models.regionfare
+
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
+import java.io.Serializable
+
+data class Region(
+    @SerializedName("region_id") @Expose var regionId: Int? = null,
+    @SerializedName("region_name") @Expose var regionName: String? = null,
+    @SerializedName("bidding_structure") @Expose var bidding_structure: String? = null,
+    @SerializedName("vehicle_type") @Expose var vehicleType: Int? = null,
+    @SerializedName("images") @Expose var images: Images? = null,
+    @SerializedName("max_people") @Expose var maxPeople: Int? = null,
+    @SerializedName("vehicle_tax") @Expose var vehicleTax: Int? = null,
+    @SerializedName("fareRange") @Expose var fareRange: Int? = null,
+    @SerializedName("promo_range_fare") @Expose var promoRangeFare: Int? = null,
+    @SerializedName("fare_interval") @Expose var fareInterval: Double? = null,
+    @SerializedName("fare") @Expose var fare: Int? = 0,
+    @SerializedName("max_fare") @Expose var maxFare: Int? = null,
+    @SerializedName("min_fare") @Expose var minFare: Double? = null,
+    @SerializedName("rideDistance") @Expose var rideDistance: Double? = null,
+    @SerializedName("rideTime") @Expose var rideTime: Int? = null,
+    @SerializedName("nearestDriverEta") @Expose var nearestDriverEta: Int? = null,
+    @SerializedName("cancellation_charges") @Expose var cancellation_charges: Int? = 0,
+    @SerializedName("cancel_threshold_time") @Expose var cancel_threshold_time: Int? = 0,
+    @SerializedName("banner_image") @Expose var banner_image: String? = null,
+    @SerializedName("promo_applied") @Expose var promo_applied: Int = 0,
+    @SerializedName("after_promo_fare") @Expose var after_promo_fare: Double? = null,
+    @SerializedName("houry_fare_text") @Expose var houry_fare_text: String? = null,
+    @SerializedName("max_houry_error_message") @Expose var max_houry_error_message: String? = null,
+    @SerializedName("houry_fare_desc") @Expose var houry_fare_desc: String? = null,
+    @SerializedName("image_detail_banner") @Expose var image_detail_banner: String? = null,
+    @SerializedName("image_detail_banner_hourly") @Expose var image_detail_banner_hourly: String? = null,
+    @SerializedName("image_houry") @Expose var image_houry: String? = null,
+    @SerializedName("popup_heading_top") @Expose var popup_heading_top: String? = null,
+    @SerializedName("popup_heading_top_houry") @Expose var popup_heading_top_houry: String? = null,
+    @SerializedName("popup_heading_buttom") @Expose var popup_heading_buttom: String? = null,
+    @SerializedName("popup_heading_buttom_houry") @Expose var popup_heading_buttom_houry: String? = null,
+    @SerializedName("region_desc") @Expose var region_desc: String? = null,
+    @SerializedName("region_detail") @Expose var region_detail: List<RegionDetail>? = null,
+    @SerializedName("slot_matched") @Expose var slot_matched: Int? = null,
+    var selected_slot_matched: Int? = null,
+    var slot_hour: String? = null,
+    var slot_fare: String? = null,
+    var isSelected: Boolean = false,
+    var busy: Boolean = false,
+    var isHourly: Boolean = false,
+    var hourlyPos: Int = 0,
+    var isIncreaseDec: Int = -1,
+    @Transient var hourlyFareText: String? = null,
+    @Transient var hourlyTimeDisplay: String? = null,
+    @Transient var hourlyDescText: String? = null
+) : Serializable

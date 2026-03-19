@@ -111,8 +111,8 @@ class ForegroundLocationService : Service() {
                             locationModel.insert(locationModel)
 
                             val eventCurrentLocation = EventCurrentLocation()
-                            eventCurrentLocation.setCurrentLatitude(it.latitude)
-                            eventCurrentLocation.setCurrentLongitude(it.longitude)
+                            eventCurrentLocation.currentLatitude = it.latitude
+                            eventCurrentLocation.currentLongitude = it.longitude
                             // Post the notification for an activity
                             EventBus.getDefault().post(eventCurrentLocation)
 

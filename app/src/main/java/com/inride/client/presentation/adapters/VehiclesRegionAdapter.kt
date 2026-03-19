@@ -76,9 +76,9 @@ class VehiclesRegionAdapter(
                         region.isSelected = false
                     }
                     if (region.nearestDriverEta == 0) {
-                        region.isBusy = true
+                        region.busy = true
                     } else {
-                        region.isBusy = false
+                        region.busy = false
                     }
 
                     val se = setSelectedHour(region)
@@ -99,9 +99,9 @@ class VehiclesRegionAdapter(
                         region.isSelected = false
                     }
                     if (region.nearestDriverEta == 0) {
-                        region.isBusy = true
+                        region.busy = true
                     } else {
-                        region.isBusy = false
+                        region.busy = false
                     }
 
                     val se = setSelectedHour(region)
@@ -325,20 +325,20 @@ class VehiclesRegionAdapter(
             holder.relativeHourly.visibility = View.GONE
 
             Picasso.get()
-                .load(region.images.historyIcon)
+                .load(region.images?.historyIcon)
                 .placeholder(R.drawable.ic_car_white)
                 .into(holder.imageViewTab)
 
             Picasso.get()
-                .load(region.images.historyIcon)
+                .load(region.images?.historyIcon)
                 .placeholder(R.drawable.ic_car_white)
                 .into(holder.imageViewTab_new)
 
             holder.textViewVehicleName.text = region?.regionName
 
-            val fare = Math.round(region.fare.toFloat())
+            val fare = Math.round((region.fare ?: 0).toFloat())
             if (region.promo_applied != 0) {
-                val promofare = Math.round(region.after_promo_fare).toInt()
+                val promofare = Math.round(region.after_promo_fare ?: 0.0).toInt()
                 holder.tvVehicleFareStrike.visibility = View.VISIBLE
                 holder.txt_fareAdjustable.visibility = View.VISIBLE
 
@@ -470,8 +470,8 @@ class VehiclesRegionAdapter(
                     var timeToReachCustomer = 0
                     var timeToReachDestination = 0
 
-                    timeToReachCustomer = region.nearestDriverEta
-                    timeToReachDestination = region.rideTime
+                    timeToReachCustomer = region.nearestDriverEta ?: 0
+                    timeToReachDestination = region.rideTime ?: 0
 
                     val currentTimeNow = Calendar.getInstance()
                     println("Current time now : " + currentTimeNow.getTime())
@@ -505,7 +505,7 @@ class VehiclesRegionAdapter(
                     holder.tvETA.setTextColor(mContext.resources.getColor(R.color.black))
 
 
-                    holder.tvETA.text = region.nearestDriverEta.toString() + " " + mContext.resources
+                    holder.tvETA.text = (region.nearestDriverEta ?: 0).toString() + " " + mContext.resources
                         .getString(R.string.min) + " " + mContext.getString(R.string.away)
                     holder.relative_Shedow.visibility = View.GONE
                     // holder.relOfferFare.setBackground(mContext.getDrawable(R.drawable.rounded_blue_filled));
@@ -875,7 +875,7 @@ class VehiclesRegionAdapter(
                                 val getFare =
                                     cityHourlyRates.get(i)!!.hourlyRate!![j]!!.fare
                                         .toString() + " " + currency + " • " + convertHoursToMinutesIfBelowOne(
-                                        cityHourlyRates.get(i)!!.hourlyRate!![j]!!.hours
+                                        cityHourlyRates.get(i)!!.hourlyRate!![j]!!.hours ?: 0.0
                                     ) + " • " + cityHourlyRates[i]!!.hourlyRate!![j]!!
                                         .maxDistance + " KMS"
                                 return getFare
@@ -934,7 +934,7 @@ class VehiclesRegionAdapter(
                                 ssb.append(" • ")
                                 ssb.append(
                                     convertHoursToMinutesIfBelowOne(
-                                        cityHourlyRates[i]!!.hourlyRate?.get(j)!!.hours
+                                        cityHourlyRates[i]!!.hourlyRate?.get(j)?.hours ?: 0.0
                                     )
                                 )
                                 ssb.append(" • ")
@@ -982,7 +982,7 @@ class VehiclesRegionAdapter(
                                 regionObj.slot_fare = cityHourlyRates[i]!!.hourlyRate!![j]!!.fare
                                     .toString()
                                 regionObj.slot_matched = cityHourlyRates.get(i)!!.hourlyRate!![j]!!.regionId
-                                return getHoursInDec
+                                return getHoursInDec ?: 0.0
                             }
                         }
                     }

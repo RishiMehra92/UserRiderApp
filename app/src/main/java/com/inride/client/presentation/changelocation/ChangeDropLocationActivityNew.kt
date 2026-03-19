@@ -359,8 +359,8 @@ class ChangeDropLocationActivityNew : BaseActivity() {
             val priorities = Gson().fromJson<ArrayList<ReverseApiPriority>>(seqData, type)
             if (priorities.isNullOrEmpty()) return
 
-            val mapName = priorities[0].mapName
-            val baseUrl = priorities[0].info.url
+            val mapName = priorities[0].mapName ?: ""
+            val baseUrl = priorities[0].info?.url ?: ""
 
             when {
                 mapName.equals("ONPREMISES", true) ->

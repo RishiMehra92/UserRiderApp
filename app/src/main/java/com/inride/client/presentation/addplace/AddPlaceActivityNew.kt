@@ -183,7 +183,7 @@ class AddPlaceActivityNew : ComponentActivity() {
 
             // Update local home-tab cache
             val mList = List().apply {
-                setFavorite(true)
+                isFavorite = true
                 latitude = uiState.latitude
                 longitude = uiState.longitude
                 addressName = uiState.labelText.trim()

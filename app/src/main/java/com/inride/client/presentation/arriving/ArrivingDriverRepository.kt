@@ -30,11 +30,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
 
-/**
- * Repository for ArrivingDriver API calls.
- * Wraps Retrofit callbacks with suspendCancellableCoroutine for clean coroutine usage.
- * Uses old ApiClient static factories (not Hilt-injected) matching the Java codebase.
- */
+
 @Singleton
 class ArrivingDriverRepository @Inject constructor(
     @ApplicationContext private val context: Context
@@ -75,7 +71,7 @@ class ArrivingDriverRepository @Inject constructor(
         withContext(Dispatchers.IO) {
             if (!MyApplication.getInstance().isOnline()) return@withContext ApiResult.NetworkError
             val model = RequestETAModel().apply {
-                setEngagementId(engagementId)
+                this.engagementId = engagementId
                 locale = Preferences.get(context, Preferences.KEY_LANGUAGE)
                 latitude = Preferences.get(context, Preferences.KEY_LATITUDE)
                 longitude = Preferences.get(context, Preferences.KEY_LONGITUDE)

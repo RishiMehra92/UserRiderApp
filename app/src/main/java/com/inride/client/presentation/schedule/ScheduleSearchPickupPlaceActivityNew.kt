@@ -309,8 +309,8 @@ class ScheduleSearchPickupPlaceActivityNew : BaseActivity() {
 
         if (modify.isEmpty()) return
 
-        val mapName = modify[0].mapName
-        val urlToCall = modify[0].info.url
+        val mapName = modify[0].mapName ?: ""
+        val urlToCall = modify[0].info?.url ?: ""
 
         when {
             mapName.equals("ONPREMISES", ignoreCase = true) -> {

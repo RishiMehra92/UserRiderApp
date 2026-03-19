@@ -545,8 +545,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == body.flag) {
                             val gson = Gson()
                             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "")
-                            if (body.lastEngagementInfo != null && (body.flag == 132 || body.flag == 105)) {
-                                val lastEngagementInfo = body.lastEngagementInfo[0]
+                            val lastEngagementInfoList = body.lastEngagementInfo
+                            if (lastEngagementInfoList != null && lastEngagementInfoList.isNotEmpty() && (body.flag == 132 || body.flag == 105)) {
+                                val lastEngagementInfo = lastEngagementInfoList[0]
                                 val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
                                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
@@ -590,9 +591,11 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
                             }
                         } else if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == body.flag) {
                             if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).contains("get_current_user_status")) {
-                                val decryptedData = EncryptionUtils.decrypt(body.encryptData)
-                                val mDataResponse = Gson().fromJson(decryptedData, RideStatusResponse::class.java)
-                                decryptedDataGetCurrentUserStatus(mDataResponse, mContext)
+                                body.encryptData?.let { encryptData ->
+                                    val decryptedData = EncryptionUtils.decrypt(encryptData)
+                                    val mDataResponse = Gson().fromJson(decryptedData, RideStatusResponse::class.java)
+                                    decryptedDataGetCurrentUserStatus(mDataResponse, mContext)
+                                }
                             }
                         } else if (body.flag == 134) {
                             val gson = Gson()
@@ -674,8 +677,9 @@ class GCMIntentService : FirebaseMessagingService(), NotificationConstant {
         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.flag) {
             val gson = Gson()
             Preferences.save(mContext, Preferences.LAST_RIDE_DATA, "")
-            if (mDataResponse.lastEngagementInfo != null && (mDataResponse.flag == 132 || mDataResponse.flag == 105)) {
-                val lastEngagementInfo = mDataResponse.lastEngagementInfo[0]
+            val lastEngagementInfoList = mDataResponse.lastEngagementInfo
+            if (lastEngagementInfoList != null && lastEngagementInfoList.isNotEmpty() && (mDataResponse.flag == 132 || mDataResponse.flag == 105)) {
+                val lastEngagementInfo = lastEngagementInfoList[0]
                 val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||

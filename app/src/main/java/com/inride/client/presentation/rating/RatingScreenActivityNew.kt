@@ -162,7 +162,7 @@ class RatingScreenActivityNew : AppCompatActivity() {
                     driverID = ride.driverInfo?.id?.toString() ?: ""
                     driverName = ride.driverInfo?.name?.toString() ?: ""
                     driverImage = ride.driverInfo?.userImage?.toString() ?: ""
-                    fare = ride.fare
+                    fare = ride.fare ?: 0.0
                     amountToPay = ride.toPay
                     currency = ride.currency ?: ""
                     paymentPreference = ride.paymentPreference ?: 0

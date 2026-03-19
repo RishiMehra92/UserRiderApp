@@ -80,11 +80,12 @@ class RecentPlaceAdapter(
         if (!recentSearchModel.addr.isNullOrEmpty()) {
             holder.textViewSearchName.text = recentSearchModel.addr
         } else {
-            if (!recentSearchModel.instr.isNullOrEmpty() && !recentSearchModel.instr.contains(",")) {
-                val splitAddress = searchResults[position].instr.split(",")
+            val instr = recentSearchModel.instr
+            if (!instr.isNullOrEmpty() && instr.contains(",")) {
+                val splitAddress = instr.split(",")
                 holder.textViewSearchName.text = splitAddress[0]
             } else {
-                holder.textViewSearchName.text = searchResults[position].instr
+                holder.textViewSearchName.text = instr ?: ""
             }
         }
 
@@ -93,7 +94,7 @@ class RecentPlaceAdapter(
                 holder.imgRecentIcon.visibility = View.GONE
                 holder.imageViewType.visibility = View.VISIBLE
                 Picasso.get()
-                    .load(mDefaultCity[0].getANDROIDIcon())
+                    .load(mDefaultCity[0].aNDROIDIcon)
                     .into(holder.imageViewType)
             }
             "SAVED" -> {
@@ -144,7 +145,7 @@ class RecentPlaceAdapter(
 
             Preferences.save(context, Preferences.KEY_DESTINATION_LAT, "${recentSearchModel.lat}")
             Preferences.save(context, Preferences.KEY_DESTINATION_LONG, "${recentSearchModel.lng}")
-            Preferences.save(context, Preferences.KEY_DESTINATION_NAME, recentSearchModel.addr)
+            Preferences.save(context, Preferences.KEY_DESTINATION_NAME, recentSearchModel.addr ?: "")
             (context as HomeActivityNew).openFindADriverScreen("RECENTADAPTER")
         }
     }

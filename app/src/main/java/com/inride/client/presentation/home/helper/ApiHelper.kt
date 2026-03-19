@@ -105,8 +105,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     activity.homeTabListModel!!.clear()
                                     Preferences.save(activity.mContext, Preferences.KEY_HOME_TAB_LIST, "")
                                     activity.setupRecentLocationOnHome(
-                                        response.body()!!.data.savedAddress,
-                                        response.body()!!.data.recent
+                                        response.body()!!.data?.savedAddress?.toMutableList() ?: mutableListOf(),
+                                        response.body()!!.data?.recent?.toMutableList() ?: mutableListOf()
                                     )
                                 } else if (response.body()!!.flag == 401) {
                                     activity.logoutUser()
@@ -164,11 +164,11 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 if (response.body()!!.flag == 200) {
                                     activity.binding!!.includeHomeInitial.shimmerViewHome.stopShimmer()
                                     activity.binding!!.includeHomeInitial.shimmerViewHome.visibility = View.GONE
-                                    activity.homeTabListModel!!.addAll(response.body()!!.data)
+                                    activity.homeTabListModel!!.addAll(response.body()!!.data ?: emptyList())
 
                                     if (activity.homeTabListModel != null && activity.homeTabListModel!!.size > 0) {
                                         for (i in activity.homeTabListModel!!.indices) {
-                                            val mHomeTabInside = activity.homeTabListModel!!.get(i)!!.list
+                                            val mHomeTabInside = activity.homeTabListModel!!.get(i)!!.list?.toMutableList() ?: mutableListOf()
                                             val mTabList = com.inride.client.domain.models.hometab.List()
                                             mTabList.addressName = activity.getString(R.string.current_location)
                                             mTabList.addressDes = "Set your current location"
@@ -178,6 +178,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                             mTabList1.addressName = "Set On Map"
                                             mTabList1.addressDes = "Set location on map"
                                             mHomeTabInside.add(1, mTabList1)
+                                            
+                                            activity.homeTabListModel!!.get(i)!!.list = mHomeTabInside
                                         }
                                     }
                                     val gson = GsonBuilder().create()
@@ -271,7 +273,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             if (response.body()!!.flag == 200) {
                                 val gson2 = Gson()
                                 if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
-                                    val decryptedData = EncryptionUtils.decrypt(response.body()!!.encryptData)
+                                    val decryptedData = EncryptionUtils.decrypt(response.body()!!.encryptData ?: "")
                                     val settingResponse = gson2.fromJson<com.inride.client.domain.models.settingModel.Data?>(
                                         decryptedData,
                                         com.inride.client.domain.models.settingModel.Data::class.java
@@ -283,62 +285,63 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 Preferences.save(
                                     activity.mContext,
                                     Preferences.KEY_GOOGLE_MAP_KEY,
-                                    response.body()!!.data.mapKey
+                                    response.body()!!.data?.mapKey ?: ""
                                 )
 
                                 val g_son = GsonBuilder().create()
                                 val myJson = g_son.toJson(response.body())
                                 Log.i("RegionCarResponse", "" + myJson)
-                                activity.regionImages = response.body()!!.data.regionImages
+                                activity.regionImages = response.body()!!.data?.regionImages?.toMutableList() ?: mutableListOf()
 
                                 var last_message: String? = ""
                                 var un_read_message_count = ""
-                                if (response.body()!!.data.last_message != null) {
-                                    last_message = response.body()!!.data.last_message
+                                if (response.body()!!.data?.last_message != null) {
+                                    last_message = response.body()!!.data?.last_message
                                 }
-                                if (response.body()!!.data.un_read_message_count != null) {
-                                    un_read_message_count = response.body()!!.data.un_read_message_count
+                                val unReadCount = response.body()!!.data?.un_read_message_count
+                                if (unReadCount != null) {
+                                    un_read_message_count = unReadCount
                                 }
 
                                 Preferences.save(activity.mContext, Preferences.LAST_MESSAGE, last_message ?: "")
 
                                 // Delegate menu list setup to SideDrawerHelper
-                                val sideMenus = response.body()!!.data.sideMenus
+                                val sideMenus = response.body()!!.data?.sideMenus
                                 if (sideMenus != null) {
                                     activity.sideDrawerHelper.setupMenuList(sideMenus, un_read_message_count)
                                 }
                                 Preferences.save(
                                     activity.mContext,
                                     Preferences.CURRENCY,
-                                    response.body()!!.data.cityData.currency
+                                    response.body()!!.data?.cityData?.currency ?: ""
                                 )
                                 Preferences.save(
                                     activity.mContext,
                                     Preferences.SharingUrl,
-                                    response.body()!!.data.sharingUrl
+                                    response.body()!!.data?.sharingUrl ?: ""
                                 )
 
                                 val gson = Gson()
-                                val bidMessage = gson.toJson(response.body()!!.data.biddingText)
+                                val bidMessage = gson.toJson(response.body()!!.data?.biddingText)
                                 Preferences.save(activity.mContext, Preferences.BID_MESAGE, bidMessage)
-                                val cancellationReason = gson.toJson(response.body()!!.data.cancellation)
+                                val cancellationReason = gson.toJson(response.body()!!.data?.cancellation)
                                 Preferences.save(activity.mContext, Preferences.CANCELATION_REASON, cancellationReason)
 
-                                activity.regionHourlyRate = response.body()!!.data.cityHourlyRateList as ArrayList<com.inride.client.domain.models.settingModel.CityHourlyRate?>?
+                                activity.regionHourlyRate = response.body()!!.data?.cityHourlyRateList as? ArrayList<com.inride.client.domain.models.settingModel.CityHourlyRate?>?
                                 val gsonList = GsonBuilder().create()
-                                val hourlyRateList = gsonList.toJson(response.body()!!.data.cityHourlyRateList)
+                                val hourlyRateList = gsonList.toJson(response.body()!!.data?.cityHourlyRateList)
                                 Preferences.save(activity.mContext, Preferences.HOURLY_LIST, hourlyRateList)
 
-                                if (response.body()!!.data.cityData != null) {
+                                if (response.body()!!.data?.cityData != null) {
                                     Preferences.save(
                                         activity.mContext,
                                         Preferences.CusetomerSupportNumber,
-                                        response.body()!!.data.cityData.customer_support_number
+                                        response.body()!!.data?.cityData?.customer_support_number ?: ""
                                     )
                                     Preferences.save(
                                         activity.mContext,
                                         Preferences.Support_Chat,
-                                        response.body()!!.data.cityData.whatApp_chat_number
+                                        response.body()!!.data?.cityData?.whatApp_chat_number ?: ""
                                     )
                                 }
 
@@ -786,13 +789,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                     isFoundInActiveRegions = true
                                                     region.isSelected = isOldSelected
                                                     val eta = activeRegions[j].nearestDriverEta
-                                                    region.isBusy = eta == 0
+                                                    region.busy = eta == 0
                                                     region.nearestDriverEta = eta
                                                 }
                                             }
                                             if (!isFoundInActiveRegions) {
                                                 region.isSelected = isOldSelected
-                                                region.isBusy = true
+                                                region.busy = true
                                                 region.nearestDriverEta = 0
                                             }
                                         }
@@ -810,13 +813,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                     isFoundInActiveRegions = true
                                                     region.isSelected = isOldSelected
                                                     val eta = activeRegions[j].nearestDriverEta
-                                                    region.isBusy = eta == 0
+                                                    region.busy = eta == 0
                                                     region.nearestDriverEta = eta
                                                 }
                                             }
                                             if (!isFoundInActiveRegions) {
                                                 region.isSelected = isOldSelected
-                                                region.isBusy = true
+                                                region.busy = true
                                                 region.nearestDriverEta = 0
                                             }
                                         }
@@ -834,13 +837,13 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                     isFoundInActiveRegions = true
                                                     region.isSelected = isOldSelected
                                                     val eta = activeRegions[j].nearestDriverEta
-                                                    region.isBusy = eta == 0
+                                                    region.busy = eta == 0
                                                     region.nearestDriverEta = eta
                                                 }
                                             }
                                             if (!isFoundInActiveRegions) {
                                                 region.isSelected = isOldSelected
-                                                region.isBusy = true
+                                                region.busy = true
                                                 region.nearestDriverEta = 0
                                             }
                                         }
@@ -849,15 +852,15 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     // No active regions — mark all as busy
                                     for (region in activity.regions.filterNotNull()) {
                                         region.nearestDriverEta = 0
-                                        region.isBusy = true
+                                        region.busy = true
                                     }
                                     for (region in activity.Oldregions.filterNotNull()) {
                                         region.nearestDriverEta = 0
-                                        region.isBusy = true
+                                        region.busy = true
                                     }
                                     for (region in activity.Secondregions.filterNotNull()) {
                                         region.nearestDriverEta = 0
-                                        region.isBusy = true
+                                        region.busy = true
                                     }
                                 }
 
@@ -918,7 +921,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     for (i in activity.mDriverList!!.indices) {
                                         if (activity.mDriverList!![i]!!.vehicleType === activity.mDriverList!![0]!!.vehicleType) {
                                             activity.mDriverList!![i]!!.marker = MarkerHelper().addCarMarkerAndGet(
-                                                LatLng(activity.mDriverList!![i]!!.latitude, activity.mDriverList!![i]!!.longitude),
+                                                LatLng(activity.mDriverList!![i]!!.latitude ?: 0.0, activity.mDriverList!![i]!!.longitude ?: 0.0),
                                                 activity.mMap, activity.mContext
                                             )
                                             ZoomIcon.setIconAsPerZoomLevelCategory(
@@ -1049,18 +1052,20 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     activity.binding!!.includeFindDriver.rrPaymentView.visibility = View.VISIBLE
 
                                     // Cashback handling
-                                    if (response.body()!!.cashback != null) {
-                                        if (response.body()!!.cashback.title != null) {
+                                    val cashback = response.body()?.cashback
+                                    if (cashback != null) {
+                                        if (cashback.title != null) {
                                             activity.isPromoVisible = true
                                             activity.binding!!.includeFindDriver.swipeLayoutDriver.visibility = View.VISIBLE
                                             activity.binding!!.includeFindDriver.llCashBackDriver.visibility = View.VISIBLE
-                                            activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = response.body()!!.cashback.title
-                                            activity.binding!!.includeFindDriver.txtDescriptionDriver.text = response.body()!!.cashback.subDesc
+                                            activity.binding!!.includeFindDriver.txtCashbackTitleDriver.text = cashback.title
+                                            activity.binding!!.includeFindDriver.txtDescriptionDriver.text = cashback.subDesc
 
-                                            if (response.body()!!.cashback.cashbackeyList.isNotEmpty()) {
-                                                for (i in response.body()!!.cashback.cashbackeyList.indices) {
-                                                    if (response.body()!!.cashback.cashbackeyList[i].key == "Ride Left") {
-                                                        activity.binding!!.includeFindDriver.txtRideLeftDriver.text = response.body()!!.cashback.cashbackeyList[i].values
+                                            val cashbackList = cashback.cashbackeyList
+                                            if (cashbackList != null && cashbackList.isNotEmpty()) {
+                                                for (i in cashbackList.indices) {
+                                                    if (cashbackList[i]?.key == "Ride Left") {
+                                                        activity.binding!!.includeFindDriver.txtRideLeftDriver.text = cashbackList[i]?.values
                                                     }
                                                 }
                                             }
@@ -1080,25 +1085,26 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     }
 
                                     // Region updates
-                                    if (response.body()!!.regions.isNotEmpty()) {
+                                    val regionsList = response.body()?.regions ?: emptyList()
+                                    if (regionsList.isNotEmpty()) {
                                         if (activity.regions.isNotEmpty()) {
                                             for (i in activity.regions.indices) {
                                                 val regId = activity.regions[i]!!.regionId
                                                 val isOldSelected = activity.regions[i]!!.isSelected
                                                 var isFoundInActiveRegions = false
 
-                                                for (j in response.body()!!.regions.indices) {
-                                                    val id = response.body()!!.regions[j].regionId
-                                                    val rideTimeVal = response.body()!!.regions[j].rideTime
-                                                    val resionCar = response.body()!!.regions[j].nearestDriverEta
-                                                    val maxppl = response.body()!!.regions[j].maxPeople
-                                                    val fare = response.body()!!.regions[j].fare
-                                                    val fare_min = response.body()!!.regions[j].minFare
-                                                    val fare_max = response.body()!!.regions[j].maxFare
-                                                    val promo_applied = response.body()!!.regions[j].promo_applied
+                                                for (j in regionsList.indices) {
+                                                    val id = regionsList[j].regionId
+                                                    val rideTimeVal = regionsList[j].rideTime
+                                                    val resionCar = regionsList[j].nearestDriverEta
+                                                    val maxppl = regionsList[j].maxPeople
+                                                    val fare = regionsList[j].fare
+                                                    val fare_min = regionsList[j].minFare
+                                                    val fare_max = regionsList[j].maxFare
+                                                    val promo_applied = regionsList[j].promo_applied
                                                     var promo_fare = 0.0
-                                                    if (response.body()!!.regions[j].after_promo_fare != null) {
-                                                        promo_fare = response.body()!!.regions[j].after_promo_fare
+                                                    if (regionsList[j].after_promo_fare != null) {
+                                                        promo_fare = regionsList[j].after_promo_fare ?: 0.0
                                                     }
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
@@ -1111,17 +1117,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                         activity.regions[i]!!.promo_applied = promo_applied
                                                         activity.regions[i]!!.after_promo_fare = promo_fare
                                                         if (resionCar == 0) {
-                                                            activity.regions[i]!!.isBusy = true
+                                                            activity.regions[i]!!.busy = true
                                                             activity.regions[i]!!.nearestDriverEta = resionCar
                                                         } else {
-                                                            activity.regions[i]!!.isBusy = false
+                                                            activity.regions[i]!!.busy = false
                                                             activity.regions[i]!!.nearestDriverEta = resionCar
                                                         }
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.regions[i]!!.isSelected = isOldSelected
-                                                    activity.regions[i]!!.isBusy = true
+                                                    activity.regions[i]!!.busy = true
                                                     activity.regions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1135,18 +1141,18 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 val isOldSelected = activity.Oldregions[i]!!.isSelected
                                                 var isFoundInActiveRegions = false
 
-                                                for (j in response.body()!!.regions.indices) {
-                                                    val id = response.body()!!.regions[j].regionId
-                                                    val rideTimeVal = response.body()!!.regions[j].rideTime
-                                                    val resionCar = response.body()!!.regions[j].nearestDriverEta
-                                                    val maxppl = response.body()!!.regions[j].maxPeople
-                                                    val fare = response.body()!!.regions[j].fare
-                                                    val fare_min = response.body()!!.regions[j].minFare
-                                                    val fare_max = response.body()!!.regions[j].maxFare
-                                                    val promo_applied = response.body()!!.regions[j].promo_applied
+                                                for (j in regionsList.indices) {
+                                                    val id = regionsList[j].regionId
+                                                    val rideTimeVal = regionsList[j].rideTime
+                                                    val resionCar = regionsList[j].nearestDriverEta
+                                                    val maxppl = regionsList[j].maxPeople
+                                                    val fare = regionsList[j].fare
+                                                    val fare_min = regionsList[j].minFare
+                                                    val fare_max = regionsList[j].maxFare
+                                                    val promo_applied = regionsList[j].promo_applied
                                                     var promo_fare = 0.0
-                                                    if (response.body()!!.regions[j].after_promo_fare != null) {
-                                                        promo_fare = response.body()!!.regions[j].after_promo_fare
+                                                    if (regionsList[j].after_promo_fare != null) {
+                                                        promo_fare = regionsList[j].after_promo_fare ?: 0.0
                                                     }
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
@@ -1159,17 +1165,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                         activity.Oldregions[i]!!.promo_applied = promo_applied
                                                         activity.Oldregions[i]!!.after_promo_fare = promo_fare
                                                         if (resionCar == 0) {
-                                                            activity.Oldregions[i]!!.isBusy = true
+                                                            activity.Oldregions[i]!!.busy = true
                                                             activity.Oldregions[i]!!.nearestDriverEta = resionCar
                                                         } else {
-                                                            activity.Oldregions[i]!!.isBusy = false
+                                                            activity.Oldregions[i]!!.busy = false
                                                             activity.Oldregions[i]!!.nearestDriverEta = resionCar
                                                         }
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                    activity.Oldregions[i]!!.isBusy = true
+                                                    activity.Oldregions[i]!!.busy = true
                                                     activity.Oldregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1180,18 +1186,18 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 val isOldSelected = activity.Secondregions[i]!!.isSelected
                                                 var isFoundInActiveRegions = false
 
-                                                for (j in response.body()!!.regions.indices) {
-                                                    val id = response.body()!!.regions[j].regionId
-                                                    val rideTimeVal = response.body()!!.regions[j].rideTime
-                                                    val resionCar = response.body()!!.regions[j].nearestDriverEta
-                                                    val maxppl = response.body()!!.regions[j].maxPeople
-                                                    val fare = response.body()!!.regions[j].fare
-                                                    val fare_min = response.body()!!.regions[j].minFare
-                                                    val fare_max = response.body()!!.regions[j].maxFare
-                                                    val promo_applied = response.body()!!.regions[j].promo_applied
+                                                for (j in regionsList.indices) {
+                                                    val id = regionsList[j].regionId
+                                                    val rideTimeVal = regionsList[j].rideTime
+                                                    val resionCar = regionsList[j].nearestDriverEta
+                                                    val maxppl = regionsList[j].maxPeople
+                                                    val fare = regionsList[j].fare
+                                                    val fare_min = regionsList[j].minFare
+                                                    val fare_max = regionsList[j].maxFare
+                                                    val promo_applied = regionsList[j].promo_applied
                                                     var promo_fare = 0.0
-                                                    if (response.body()!!.regions[j].after_promo_fare != null) {
-                                                        promo_fare = response.body()!!.regions[j].after_promo_fare
+                                                    if (regionsList[j].after_promo_fare != null) {
+                                                        promo_fare = regionsList[j].after_promo_fare ?: 0.0
                                                     }
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
@@ -1204,17 +1210,17 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                         activity.Secondregions[i]!!.promo_applied = promo_applied
                                                         activity.Secondregions[i]!!.after_promo_fare = promo_fare
                                                         if (resionCar == 0) {
-                                                            activity.Secondregions[i]!!.isBusy = true
+                                                            activity.Secondregions[i]!!.busy = true
                                                             activity.Secondregions[i]!!.nearestDriverEta = resionCar
                                                         } else {
-                                                            activity.Secondregions[i]!!.isBusy = false
+                                                            activity.Secondregions[i]!!.busy = false
                                                             activity.Secondregions[i]!!.nearestDriverEta = resionCar
                                                         }
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                    activity.Secondregions[i]!!.isBusy = true
+                                                    activity.Secondregions[i]!!.busy = true
                                                     activity.Secondregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1225,15 +1231,16 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                                         // Initial population when Oldregions is empty
                                         if (activity.Oldregions!!.isEmpty()) {
-                                            for (i in response.body()!!.regions.indices) {
-                                                val region = response.body()!!.regions[i]
-                                                region.isBusy = (region.nearestDriverEta == 0)
+                                            val regionsList = response.body()?.regions ?: emptyList()
+                                            for (i in regionsList.indices) {
+                                                val region = regionsList[i]
+                                                region.busy = (region.nearestDriverEta == 0)
                                                 activity.Oldregions.add(i, region)
                                                 activity.regions.add(i, region)
                                             }
-                                            for (i in response.body()!!.regions.indices) {
+                                            for (i in regionsList.indices) {
                                                 if (i <= 2) {
-                                                    activity.Secondregions.add(i, response.body()!!.regions[i])
+                                                    activity.Secondregions.add(i, regionsList[i])
                                                 }
                                             }
 
@@ -1278,7 +1285,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     }
 
                                     // Map updates
-                                    activity.changeTimeInMarkerRegion("1", ArrayList<Region?>(response.body()!!.regions), 0)
+                                    activity.changeTimeInMarkerRegion("1", ArrayList<Region?>(response.body()?.regions ?: emptyList()), 0)
                                     val zoomLevel = activity.mMap!!.cameraPosition.zoom.toInt()
                                     Log.i("mDriverListSize", "" + (activity.mDriverList?.size ?: 0))
 
@@ -1300,7 +1307,7 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     // 1500ms delay in DriverHelper may fire before map/coords are ready.
                                     activity.filterPolylineData()
 
-                                    // Start the marker watcher to auto-detect isBusy changes
+                                    // Start the marker watcher to auto-detect busy changes
                                     activity.startMarkerWatcher()
                                 } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                     response.body()!!.flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
@@ -1444,32 +1451,33 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                     activity.binding!!.includeFindDriver.rrPaymentView!!.visibility = View.VISIBLE
 
                                     // ── Region processing (same as callApiGetRegionFare) ──
-                                    if (response.body()!!.regions.isNotEmpty()) {
+                                    val regionsList = response.body()?.regions ?: emptyList()
+                                    if (regionsList.isNotEmpty()) {
                                         if (activity.regions.isNotEmpty()) {
                                             for (i in activity.regions.indices) {
                                                 val regId = activity.regions[i]!!.regionId
                                                 val isOldSelected = activity.regions[i]!!.isSelected
                                                 var isFoundInActiveRegions = false
-                                                for (j in response.body()!!.regions.indices) {
-                                                    val id = response.body()!!.regions[j].regionId
+                                                for (j in regionsList.indices) {
+                                                    val id = regionsList[j].regionId
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.regions[i]!!.isSelected = isOldSelected
-                                                        activity.regions[i]!!.rideTime = response.body()!!.regions[j].rideTime
-                                                        activity.regions[i]!!.maxPeople = response.body()!!.regions[j].maxPeople
-                                                        activity.regions[i]!!.fare = response.body()!!.regions[j].fare
-                                                        activity.regions[i]!!.minFare = response.body()!!.regions[j].minFare
-                                                        activity.regions[i]!!.maxFare = response.body()!!.regions[j].maxFare
-                                                        activity.regions[i]!!.promo_applied = response.body()!!.regions[j].promo_applied
-                                                        activity.regions[i]!!.after_promo_fare = response.body()!!.regions[j].after_promo_fare ?: 0.0
-                                                        val eta = response.body()!!.regions[j].nearestDriverEta
-                                                        activity.regions[i]!!.isBusy = (eta == 0)
+                                                        activity.regions[i]!!.rideTime = regionsList[j].rideTime
+                                                        activity.regions[i]!!.maxPeople = regionsList[j].maxPeople
+                                                        activity.regions[i]!!.fare = regionsList[j].fare
+                                                        activity.regions[i]!!.minFare = regionsList[j].minFare
+                                                        activity.regions[i]!!.maxFare = regionsList[j].maxFare
+                                                        activity.regions[i]!!.promo_applied = regionsList[j].promo_applied
+                                                        activity.regions[i]!!.after_promo_fare = regionsList[j].after_promo_fare ?: 0.0
+                                                        val eta = regionsList[j].nearestDriverEta
+                                                        activity.regions[i]!!.busy = (eta == 0)
                                                         activity.regions[i]!!.nearestDriverEta = eta
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.regions[i]!!.isSelected = isOldSelected
-                                                    activity.regions[i]!!.isBusy = true
+                                                    activity.regions[i]!!.busy = true
                                                     activity.regions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1481,26 +1489,26 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 val regId = activity.Oldregions[i]!!.regionId
                                                 val isOldSelected = activity.Oldregions[i]!!.isSelected
                                                 var isFoundInActiveRegions = false
-                                                for (j in response.body()!!.regions.indices) {
-                                                    val id = response.body()!!.regions[j].regionId
+                                                for (j in regionsList.indices) {
+                                                    val id = regionsList[j].regionId
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                        activity.Oldregions[i]!!.rideTime = response.body()!!.regions[j].rideTime
-                                                        activity.Oldregions[i]!!.maxPeople = response.body()!!.regions[j].maxPeople
-                                                        activity.Oldregions[i]!!.fare = response.body()!!.regions[j].fare
-                                                        activity.Oldregions[i]!!.minFare = response.body()!!.regions[j].minFare
-                                                        activity.Oldregions[i]!!.maxFare = response.body()!!.regions[j].maxFare
-                                                        activity.Oldregions[i]!!.promo_applied = response.body()!!.regions[j].promo_applied
-                                                        activity.Oldregions[i]!!.after_promo_fare = response.body()!!.regions[j].after_promo_fare ?: 0.0
-                                                        val eta = response.body()!!.regions[j].nearestDriverEta
-                                                        activity.Oldregions[i]!!.isBusy = (eta == 0)
+                                                        activity.Oldregions[i]!!.rideTime = regionsList[j].rideTime
+                                                        activity.Oldregions[i]!!.maxPeople = regionsList[j].maxPeople
+                                                        activity.Oldregions[i]!!.fare = regionsList[j].fare
+                                                        activity.Oldregions[i]!!.minFare = regionsList[j].minFare
+                                                        activity.Oldregions[i]!!.maxFare = regionsList[j].maxFare
+                                                        activity.Oldregions[i]!!.promo_applied = regionsList[j].promo_applied
+                                                        activity.Oldregions[i]!!.after_promo_fare = regionsList[j].after_promo_fare ?: 0.0
+                                                        val eta = regionsList[j].nearestDriverEta
+                                                        activity.Oldregions[i]!!.busy = (eta == 0)
                                                         activity.Oldregions[i]!!.nearestDriverEta = eta
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Oldregions[i]!!.isSelected = isOldSelected
-                                                    activity.Oldregions[i]!!.isBusy = true
+                                                    activity.Oldregions[i]!!.busy = true
                                                     activity.Oldregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1510,26 +1518,26 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 val regId = activity.Secondregions[i]!!.regionId
                                                 val isOldSelected = activity.Secondregions[i]!!.isSelected
                                                 var isFoundInActiveRegions = false
-                                                for (j in response.body()!!.regions.indices) {
-                                                    val id = response.body()!!.regions[j].regionId
+                                                for (j in regionsList.indices) {
+                                                    val id = regionsList[j].regionId
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                        activity.Secondregions[i]!!.rideTime = response.body()!!.regions[j].rideTime
-                                                        activity.Secondregions[i]!!.maxPeople = response.body()!!.regions[j].maxPeople
-                                                        activity.Secondregions[i]!!.fare = response.body()!!.regions[j].fare
-                                                        activity.Secondregions[i]!!.minFare = response.body()!!.regions[j].minFare
-                                                        activity.Secondregions[i]!!.maxFare = response.body()!!.regions[j].maxFare
-                                                        activity.Secondregions[i]!!.promo_applied = response.body()!!.regions[j].promo_applied
-                                                        activity.Secondregions[i]!!.after_promo_fare = response.body()!!.regions[j].after_promo_fare ?: 0.0
-                                                        val eta = response.body()!!.regions[j].nearestDriverEta
-                                                        activity.Secondregions[i]!!.isBusy = (eta == 0)
+                                                        activity.Secondregions[i]!!.rideTime = regionsList[j].rideTime
+                                                        activity.Secondregions[i]!!.maxPeople = regionsList[j].maxPeople
+                                                        activity.Secondregions[i]!!.fare = regionsList[j].fare
+                                                        activity.Secondregions[i]!!.minFare = regionsList[j].minFare
+                                                        activity.Secondregions[i]!!.maxFare = regionsList[j].maxFare
+                                                        activity.Secondregions[i]!!.promo_applied = regionsList[j].promo_applied
+                                                        activity.Secondregions[i]!!.after_promo_fare = regionsList[j].after_promo_fare ?: 0.0
+                                                        val eta = regionsList[j].nearestDriverEta
+                                                        activity.Secondregions[i]!!.busy = (eta == 0)
                                                         activity.Secondregions[i]!!.nearestDriverEta = eta
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Secondregions[i]!!.isSelected = isOldSelected
-                                                    activity.Secondregions[i]!!.isBusy = true
+                                                    activity.Secondregions[i]!!.busy = true
                                                     activity.Secondregions[i]!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1539,15 +1547,16 @@ class ApiHelper(private val activity: HomeActivityNew) {
 
                                         // Initial population when Oldregions is empty
                                         if (activity.Oldregions!!.isEmpty()) {
-                                            for (i in response.body()!!.regions.indices) {
-                                                val region = response.body()!!.regions[i]
-                                                region.isBusy = (region.nearestDriverEta == 0)
+                                            val regionsList = response.body()?.regions ?: emptyList()
+                                            for (i in regionsList.indices) {
+                                                val region = regionsList[i]
+                                                region.busy = (region.nearestDriverEta == 0)
                                                 activity.Oldregions.add(i, region)
                                                 activity.regions.add(i, region)
                                             }
-                                            for (i in response.body()!!.regions.indices) {
+                                            for (i in regionsList.indices) {
                                                 if (i <= 2) {
-                                                    activity.Secondregions.add(i, response.body()!!.regions[i])
+                                                    activity.Secondregions.add(i, regionsList[i])
                                                 }
                                             }
                                             if (activity.regions.isNotEmpty() && activity.regions.none { it?.isSelected == true }) {
@@ -1663,34 +1672,37 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         Log.i("FindADriver-Response-Aman", "" + selectedRegionData)
                         if (activity.isFromDriver) {
                             try {
-                                if (response.body()!!.flag == 200) {
-                                    Log.d("MarkerDebug", "GetDriverLookUpLoop: activeRegions=${response.body()!!.data.activeRegions?.size}, drivers=${response.body()!!.data.drivers?.size}")
-                                    if (response.body()!!.data.activeRegions.size > 0) {
-                                        if (activity.regions!!.size > 0) {
-                                            for (i in activity.regions.indices) {
-                                                val regId = activity.regions.get(i)!!.regionId
-                                                val isOldSelected = activity.regions.get(i)!!.isSelected
-                                                var isFoundInActiveRegions = false
+                                    val responseBody = response.body()
+                                    if (responseBody?.flag == 200) {
+                                        val data = responseBody.data
+                                        Log.d("MarkerDebug", "GetDriverLookUpLoop: activeRegions=${data?.activeRegions?.size}, drivers=${data?.drivers?.size}")
+                                        val activeRegionsList = data?.activeRegions
+                                        if (activeRegionsList != null && activeRegionsList.size > 0) {
+                                            if (activity.regions!!.size > 0) {
+                                                for (i in activity.regions.indices) {
+                                                    val regId = activity.regions.get(i)!!.regionId
+                                                    val isOldSelected = activity.regions.get(i)!!.isSelected
+                                                    var isFoundInActiveRegions = false
 
-                                                for (j in response.body()!!.data.activeRegions.indices) {
-                                                    val id = response.body()!!.data.activeRegions.get(j).regionId
-                                                    val resionCar = response.body()!!.data.activeRegions.get(j).nearestDriverEta
+                                                    for (j in activeRegionsList.indices) {
+                                                        val id = activeRegionsList[j].regionId
+                                                        val resionCar = activeRegionsList[j].nearestDriverEta
 
                                                     if (regId == id) {
                                                         isFoundInActiveRegions = true
                                                         activity.regions!!.get(i)!!.isSelected = isOldSelected
                                                         if (resionCar == 0) {
-                                                            activity.regions.get(i)!!.isBusy = true
+                                                            activity.regions.get(i)!!.busy = true
                                                             activity.regions!!.get(i)!!.nearestDriverEta = resionCar
                                                         } else {
-                                                            activity.regions.get(i)!!.isBusy = false
+                                                            activity.regions.get(i)!!.busy = false
                                                             activity.regions!!.get(i)!!.nearestDriverEta = resionCar
                                                         }
                                                     }
                                                 }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.regions!!.get(i)!!.isSelected = isOldSelected
-                                                    activity.regions.get(i)!!.isBusy = true
+                                                    activity.regions.get(i)!!.busy = true
                                                     activity.regions!!.get(i)!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1702,25 +1714,25 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 val isOldSelected = activity.Oldregions!!.get(i)!!.isSelected
                                                 var isFoundInActiveRegions = false
 
-                                                for (j in response.body()!!.data.activeRegions.indices) {
-                                                    val id = response.body()!!.data.activeRegions.get(j).regionId
-                                                    val resionCar = response.body()!!.data.activeRegions.get(j).nearestDriverEta
+                                                    for (j in activeRegionsList.indices) {
+                                                        val id = activeRegionsList[j].regionId
+                                                        val resionCar = activeRegionsList[j].nearestDriverEta
 
-                                                    if (regId == id) {
-                                                        isFoundInActiveRegions = true
-                                                        activity.Oldregions!!.get(i)!!.isSelected = isOldSelected
-                                                        if (resionCar == 0) {
-                                                            activity.Oldregions.get(i)!!.isBusy = true
-                                                            activity.Oldregions!!.get(i)!!.nearestDriverEta = resionCar
-                                                        } else {
-                                                            activity.Oldregions.get(i)!!.isBusy = false
-                                                            activity.Oldregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                        if (regId == id) {
+                                                            isFoundInActiveRegions = true
+                                                            activity.Oldregions!!.get(i)!!.isSelected = isOldSelected
+                                                            if (resionCar == 0) {
+                                                                activity.Oldregions.get(i)!!.busy = true
+                                                                activity.Oldregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                            } else {
+                                                                activity.Oldregions.get(i)!!.busy = false
+                                                                activity.Oldregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                            }
                                                         }
                                                     }
-                                                }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Oldregions!!.get(i)!!.isSelected = isOldSelected
-                                                    activity.Oldregions.get(i)!!.isBusy = true
+                                                    activity.Oldregions.get(i)!!.busy = true
                                                     activity.Oldregions!!.get(i)!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1731,25 +1743,25 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                                 val isOldSelected = activity.Secondregions!!.get(i)!!.isSelected
                                                 var isFoundInActiveRegions = false
 
-                                                for (j in response.body()!!.data.activeRegions.indices) {
-                                                    val id = response.body()!!.data.activeRegions.get(j).regionId
-                                                    val resionCar = response.body()!!.data.activeRegions.get(j).nearestDriverEta
+                                                    for (j in activeRegionsList.indices) {
+                                                        val id = activeRegionsList[j].regionId
+                                                        val resionCar = activeRegionsList[j].nearestDriverEta
 
-                                                    if (regId == id) {
-                                                        isFoundInActiveRegions = true
-                                                        activity.Secondregions!!.get(i)!!.isSelected = isOldSelected
-                                                        if (resionCar == 0) {
-                                                            activity.Secondregions.get(i)!!.isBusy = true
-                                                            activity.Secondregions!!.get(i)!!.nearestDriverEta = resionCar
-                                                        } else {
-                                                            activity.Secondregions.get(i)!!.isBusy = false
-                                                            activity.Secondregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                        if (regId == id) {
+                                                            isFoundInActiveRegions = true
+                                                            activity.Secondregions!!.get(i)!!.isSelected = isOldSelected
+                                                            if (resionCar == 0) {
+                                                                activity.Secondregions.get(i)!!.busy = true
+                                                                activity.Secondregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                            } else {
+                                                                activity.Secondregions.get(i)!!.busy = false
+                                                                activity.Secondregions!!.get(i)!!.nearestDriverEta = resionCar
+                                                            }
                                                         }
                                                     }
-                                                }
                                                 if (!isFoundInActiveRegions) {
                                                     activity.Secondregions!!.get(i)!!.isSelected = isOldSelected
-                                                    activity.Secondregions.get(i)!!.isBusy = true
+                                                    activity.Secondregions.get(i)!!.busy = true
                                                     activity.Secondregions!!.get(i)!!.nearestDriverEta = 0
                                                 }
                                             }
@@ -1759,19 +1771,19 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                         if (activity.regions.isNotEmpty()) {
                                             for (region in activity.regions.filterNotNull()) {
                                                 region.nearestDriverEta = 0
-                                                region.isBusy = true
+                                                region.busy = true
                                             }
                                         }
                                         if (activity.Oldregions.isNotEmpty()) {
                                             for (region in activity.Oldregions.filterNotNull()) {
                                                 region.nearestDriverEta = 0
-                                                region.isBusy = true
+                                                region.busy = true
                                             }
                                         }
                                         if (activity.Secondregions.isNotEmpty()) {
                                             for (region in activity.Secondregions.filterNotNull()) {
                                                 region.nearestDriverEta = 0
-                                                region.isBusy = true
+                                                region.busy = true
                                             }
                                         }
                                         activity.refreshVehicleLists()
@@ -1875,8 +1887,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         response: Response<IsInRideModel?>
                     ) {
                         try {
-                            if (response.body()!!.flag == 200) {
-                                if (response.body()!!.data.isInRide) {
+                            if (response.body()?.flag == 200) {
+                                if (response.body()?.data?.isInRide == true) {
                                     callApiLoginAccessToken()
                                 }
                             } else if (response.body()!!.flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
@@ -1935,10 +1947,11 @@ class ApiHelper(private val activity: HomeActivityNew) {
                             val gson = Gson()
                             gson.toJson(response.body())
                             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, "")
-                            if (response.body()!!.lastEngagementInfo != null &&
+                            val engagementInfo = response.body()?.lastEngagementInfo
+                            if (engagementInfo != null && engagementInfo.isNotEmpty() &&
                                 (response.body()!!.flag == 132 || response.body()!!.flag == 105)
                             ) {
-                                val lastEngagementInfo = response.body()!!.lastEngagementInfo.get(0)
+                                val lastEngagementInfo = engagementInfo[0]
                                 val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
                                 if (com.inride.client.domain.models.EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status ||
@@ -1987,7 +2000,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                         } else if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == (if (response.body() != null) response.body()!!.flag else null)) {
                             val gson = Gson()
                             if (Preferences.get(activity.mContext, Preferences.ENCRYPTION_URLS).contains("get_current_user_status")) {
-                                val decryptedData = EncryptionUtils.decrypt(response.body()!!.encryptData)
+                                val encryptData = response.body()?.encryptData ?: ""
+                                val decryptedData = EncryptionUtils.decrypt(encryptData)
                                 val mDataResponse = gson.fromJson<RideStatusResponse>(decryptedData, RideStatusResponse::class.java)
                                 Log.e("EVI===", decryptedData + "")
                                 activity.decryptedDataGetCurrentUserStatus(mDataResponse)
@@ -2049,9 +2063,9 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 for (i in 0..<jsonArray.length()) {
                                     val jsonObject = jsonArray.getJSONObject(i)
                                     val selfServerSearchModel = SelfServerSearchModel()
-                                    selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"))
-                                    selfServerSearchModel.setLat(jsonObject.getString("lat"))
-                                    selfServerSearchModel.setLon(jsonObject.getString("lon"))
+                                    selfServerSearchModel.address_name = jsonObject.getString("display_name")
+                                    selfServerSearchModel.lat = jsonObject.getString("lat")
+                                    selfServerSearchModel.lon = jsonObject.getString("lon")
                                     selfServerSearchList.add(selfServerSearchModel)
                                 }
                             }
@@ -2110,9 +2124,9 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 for (i in 0..<jsonArray.length()) {
                                     val jsonObject = jsonArray.getJSONObject(i)
                                     val selfServerSearchModel = SelfServerSearchModel()
-                                    selfServerSearchModel.setAddress_name(jsonObject.getString("display_name"))
-                                    selfServerSearchModel.setLat(jsonObject.getString("lat"))
-                                    selfServerSearchModel.setLon(jsonObject.getString("lon"))
+                                    selfServerSearchModel.address_name = jsonObject.getString("display_name")
+                                    selfServerSearchModel.lat = jsonObject.getString("lat")
+                                    selfServerSearchModel.lon = jsonObject.getString("lon")
                                     selfServerSearchList.add(selfServerSearchModel)
                                 }
                             }
@@ -2419,8 +2433,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 i.putExtra("driver_eta_time", mRegionObj.nearestDriverEta.toString() + "")
                                 i.putExtra("op_drop_longitude", activity.destinationLongitude)
                                 i.putExtra("longitude", activity.sourceLongitude)
-                                i.putExtra("maxFare", (mRegionObj.maxFare.toDouble()))
-                                i.putExtra("minFare", (mRegionObj.minFare as Double))
+                                i.putExtra("maxFare", (mRegionObj.maxFare?.toDouble() ?: 0.0))
+                                i.putExtra("minFare", (mRegionObj.minFare ?: 0.0))
                                 i.putExtra("enteredAmount", enteredAmount)
                                 i.putExtra("fare_interval", mRegionObj.fareInterval)
                                 i.putExtra("mainFare", mRegionObj.fare.toString() + "")
@@ -2551,9 +2565,9 @@ class ApiHelper(private val activity: HomeActivityNew) {
                                 i.putExtra("driver_eta_time", mRegionObj.nearestDriverEta.toString() + "")
                                 i.putExtra("op_drop_longitude", activity.destinationLongitude)
                                 i.putExtra("longitude", activity.sourceLongitude)
-                                i.putExtra("maxFare", (mRegionObj.maxFare.toDouble()))
-                                i.putExtra("minFare", (mRegionObj.minFare as Double))
-                                i.putExtra("enteredAmount", mRegionObj.slot_fare.toDouble())
+                                i.putExtra("maxFare", (mRegionObj.maxFare?.toDouble() ?: 0.0))
+                                i.putExtra("minFare", (mRegionObj.minFare ?: 0.0))
+                                i.putExtra("enteredAmount", mRegionObj.slot_fare?.toDouble() ?: 0.0)
                                 i.putExtra("slot_matched", mRegionObj.selected_slot_matched)
                                 i.putExtra("slot_hour", mRegionObj.slot_hour)
 

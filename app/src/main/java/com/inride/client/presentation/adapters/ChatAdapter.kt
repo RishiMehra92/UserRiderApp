@@ -47,7 +47,7 @@ class ChatAdapter(
 
     override fun getItemViewType(position: Int): Int {
         val message = mMessageList[position] as ChatListModel
-        return if (message.getSenderId().toString() == Preferences.get(
+        return if (message.senderId.toString() == Preferences.get(
                 mContext,
                 Preferences.KEY_USER_ID
             )
@@ -69,8 +69,8 @@ class ChatAdapter(
         }
 
         open fun bind(message: ChatListModel) {
-            messageText.text = message.getMessage()
-            val time = DateOperations.parseChatDateChange(message.getCreatedAt())
+            messageText.text = message.message
+            val time = DateOperations.parseChatDateChange(message.createdAt ?: "")
             tvTime.text = time
         }
     }
@@ -87,8 +87,8 @@ class ChatAdapter(
         }
 
         override fun bind(message: ChatListModel) {
-            messageText.text = message.getMessage()
-            val time = DateOperations.parseChatDateChange(message.getCreatedAt())
+            messageText.text = message.message
+            val time = DateOperations.parseChatDateChange(message.createdAt ?: "")
             tvTimeReceive.text = time
         }
     }

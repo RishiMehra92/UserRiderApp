@@ -174,8 +174,8 @@ class PickupDropAddSelectActivityNew :
 
         // Initialize current location from LastEngagementInfo
         if (Preferences.get(this, Preferences.KEY_LATITUDE).isNotEmpty()) {
-            currentLatitude = lastEngagementInfo.opDropLatitude
-            currentLongitude = lastEngagementInfo.opDropLongitude
+            currentLatitude = lastEngagementInfo.opDropLatitude ?: 0.0
+            currentLongitude = lastEngagementInfo.opDropLongitude ?: 0.0
             selectedLatSetOnMap = currentLatitude
             selectedLongSetOnMap = currentLongitude
         }

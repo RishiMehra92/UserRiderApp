@@ -11,7 +11,8 @@ object EncryptionUtils {
 
     // Decrypt method
     @JvmStatic
-    fun decrypt(encryptedData: String): String? {
+    fun decrypt(encryptedData: String?): String? {
+        if (encryptedData.isNullOrEmpty()) return null
         return try {
             // Split the IV and the encrypted data
             val parts = encryptedData.split(":")

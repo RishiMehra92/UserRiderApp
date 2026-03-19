@@ -24,7 +24,7 @@ object ZoomIcon {
         pastLatLngRide: LatLng?,
         newLatLngRide: LatLng?
     ) {
-        Log.e("setIconAsPerZoomLevel", "${mMarkerList.driverId},${mMarkerList.marker.isVisible}")
+        Log.e("setIconAsPerZoomLevel", "${mMarkerList.driverId},${mMarkerList.marker?.isVisible}")
 
         when {
             zoomLevel <= 12 -> {
@@ -54,7 +54,7 @@ object ZoomIcon {
         pastLatLngRide: LatLng?,
         newLatLngRide: LatLng?
     ) {
-        Log.e("setIconAsPerZoomLevelCategory", "$type,${mMarkerList.driverId},${mMarkerList.marker.isVisible}")
+        Log.e("setIconAsPerZoomLevelCategory", "$type,${mMarkerList.driverId},${mMarkerList.marker?.isVisible}")
 
         when {
             zoomLevel <= 12 -> {
@@ -91,11 +91,13 @@ object ZoomIcon {
             .into(object : CustomTarget<Bitmap>(width, height) {
                 override fun onResourceReady(@NonNull resource: Bitmap, @Nullable transition: Transition<in Bitmap>?) {
                     try {
-                        mMarkerList.marker.setIcon(BitmapDescriptorFactory.fromBitmap(resource))
-                        if (newLatLngRide != null && pastLatLngRide != null) {
-                            val rotation = getRotation(pastLatLngRide, newLatLngRide)
-                            if (!rotation.isNaN()) {
-                                mMarkerList.marker.rotation = rotation
+                        mMarkerList.marker?.let { marker ->
+                            marker.setIcon(BitmapDescriptorFactory.fromBitmap(resource))
+                            if (newLatLngRide != null && pastLatLngRide != null) {
+                                val rotation = getRotation(pastLatLngRide, newLatLngRide)
+                                if (!rotation.isNaN()) {
+                                    marker.rotation = rotation
+                                }
                             }
                         }
                     } catch (e: Exception) {

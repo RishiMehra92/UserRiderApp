@@ -193,7 +193,7 @@ class SelfSearchAutocompleteAdapter(
                     try {
                         if (response.code() == 200) {
                             val mList = List().apply {
-                                setFavorite(false)
+                                isFavorite = false
                                 latitude = params["latitude"]?.toDouble() ?: 0.0
                                 longitude = params["longitude"]?.toDouble() ?: 0.0
                                 addressName = params["address"]

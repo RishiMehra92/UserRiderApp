@@ -204,7 +204,7 @@ class SupportRideIssuesActivityNew : ComponentActivity() {
                     try {
                         val data = result.data.data
                         if (data?.last_message_on != null) {
-                            ticketStatus = data.ticket_status
+                            ticketStatus = data.ticket_status ?: 0
                         }
                     } catch (e: Exception) {
                         e.printStackTrace()

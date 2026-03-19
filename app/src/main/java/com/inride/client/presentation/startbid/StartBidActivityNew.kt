@@ -349,10 +349,10 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 userCurrentStatus = gson.fromJson(lastSessionData, object : TypeToken<UserCurrentStatus>() {}.type)
 
                 userCurrentStatus?.let { ucs ->
-                    sourceLatitude = ucs.latitude
-                    sourceLongitude = ucs.longitude
-                    destinationLatitude = ucs.opDropLatitude
-                    destinationLongitude = ucs.opDropLongitude
+                    sourceLatitude = ucs.latitude ?: 0.0
+                    sourceLongitude = ucs.longitude ?: 0.0
+                    destinationLatitude = ucs.opDropLatitude ?: 0.0
+                    destinationLongitude = ucs.opDropLongitude ?: 0.0
                     destinationName = ucs.dropLocationAddress ?: ""
                     sourceName = ucs.pickupLocationAddress ?: ""
                     distanceValue = "10"
@@ -1242,7 +1242,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         if (ApiResponseFlags.ACTION_RIDE.getOrdinal() == response.flag) {
             val encUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS) ?: ""
             if (encUrls.contains("get_current_user_status")) {
-                val decrypted = EncryptionUtils.decrypt(response.encryptData)
+                val decrypted = EncryptionUtils.decrypt(response.encryptData ?: "")
                 val decryptedResponse = gson.fromJson(decrypted, RideStatusResponse::class.java)
                 handleUserStatusResponse(decryptedResponse)
                 return
@@ -1258,7 +1258,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
                 (response.flag == 132 || response.flag == 105 ||
                  response.flag == 5 || response.flag == 107 || response.flag == 178)
             ) {
-                val lastEngagement = response.lastEngagementInfo[0]
+                val lastEngagement = response.lastEngagementInfo?.get(0) ?: return
                 val engData = gson.toJson(lastEngagement)
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagement.status ||
                     EngagementStatus.STARTED.getOrdinal() == lastEngagement.status ||
@@ -1389,7 +1389,7 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
 
         for (i in mapPolylineList.indices) {
             val order = mapPolylineList[i].priorityOrder
-            if (order - 1 in modify.indices) {
+            if (order != null && order - 1 in modify.indices) {
                 modify[order - 1] = mapPolylineList[i]
             }
         }
@@ -1651,11 +1651,11 @@ class StartBidActivityNew : AppCompatActivity(), OnMapReadyCallback, Internetcha
         if (showMoreOffersDialog) {
             MoreOffersBottomSheet(
                 state = MoreOffersUiState(
-                    title = moreOfferTexts?.dinnot ?: getString(R.string.didnt_find),
-                    description = moreOfferTexts?.wE_RECOMMENT ?: getString(R.string.recemmend_try_again),
-                    getMoreOffersText = moreOfferTexts?.getmorE_OFFER ?: getString(R.string.try_again),
-                    changeFareText = moreOfferTexts?.changE_FARE ?: getString(R.string.changes_fare),
-                    cancelRequestText = moreOfferTexts?.canceL_REQUEST ?: getString(R.string.cancel_request),
+                    title = moreOfferTexts?.DINNOT ?: getString(R.string.didnt_find),
+                    description = moreOfferTexts?.WE_RECOMMENT ?: getString(R.string.recemmend_try_again),
+                    getMoreOffersText = moreOfferTexts?.GETMORE_OFFER ?: getString(R.string.try_again),
+                    changeFareText = moreOfferTexts?.CHANGE_FARE ?: getString(R.string.changes_fare),
+                    cancelRequestText = moreOfferTexts?.CANCEL_REQUEST ?: getString(R.string.cancel_request),
                     showChangeFare = slotHour.isNullOrEmpty(),
                     isCancelLoading = isCancelLoading
                 ),

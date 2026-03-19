@@ -92,7 +92,7 @@ class DriverListAdapter(
 
         holder.btnAccept.setOnClickListener {
             (context as StartBidActivityNew).callAcceptRide(driver.driverID, driver.driverFare)
-            driver.setAcceptclick(true)
+            driver.isAcceptclick = true
             notifyDataSetChanged()
         }
     }

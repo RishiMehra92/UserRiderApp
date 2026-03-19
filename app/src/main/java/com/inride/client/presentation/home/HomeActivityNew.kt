@@ -323,11 +323,11 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     private var vehicleListVersion by mutableStateOf(0)
     var isVehicleSheetExpanded by mutableStateOf(false)
 
-    // ─── isBusy Marker Watcher ──────────────────────────────
-    // Periodically checks if any region's isBusy changed and auto-refreshes map markers
+    // ─── busy Marker Watcher ──────────────────────────────
+    // Periodically checks if any region's busy changed and auto-refreshes map markers
     private val markerWatcherHandler = Handler(android.os.Looper.getMainLooper())
-    private var busyStateSnapshot: MutableMap<Int, Boolean> = mutableMapOf()
-    private var etaStateSnapshot: MutableMap<Int, Int> = mutableMapOf()
+    private var busyStateSnapshot: MutableMap<Int?, Boolean> = mutableMapOf()
+    private var etaStateSnapshot: MutableMap<Int?, Int?> = mutableMapOf()
     private var markerWatcherRunning = false
     private val markerWatcherRunnable: Runnable = object : Runnable {
         override fun run() {
@@ -341,12 +341,12 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     val id = region.regionId
                     val oldBusy = busyStateSnapshot[id]
                     val oldEta = etaStateSnapshot[id]
-                    if (oldBusy != null && (oldBusy != region.isBusy || oldEta != region.nearestDriverEta)) {
+                    if (oldBusy != null && (oldBusy != region.busy || oldEta != region.nearestDriverEta)) {
                         Log.d("MarkerDebug", "Watcher detected change: region=${region.regionName}, " +
-                                "isBusy: $oldBusy->${region.isBusy}, eta: $oldEta->${region.nearestDriverEta}")
+                                "isBusy: $oldBusy->${region.busy}, eta: $oldEta->${region.nearestDriverEta}")
                         changed = true
                     }
-                    busyStateSnapshot[id] = region.isBusy
+                    busyStateSnapshot[id] = region.busy
                     etaStateSnapshot[id] = region.nearestDriverEta
                 }
                 if (changed) {
@@ -367,7 +367,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         etaStateSnapshot.clear()
         // Take initial snapshot
         for (region in regions.filterNotNull()) {
-            busyStateSnapshot[region.regionId] = region.isBusy
+            busyStateSnapshot[region.regionId] = region.busy
             etaStateSnapshot[region.regionId] = region.nearestDriverEta
         }
         Log.d("MarkerDebug", "Marker watcher started, initial snapshot: ${busyStateSnapshot.size} regions")
@@ -1359,7 +1359,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                         if (Preferences.get(mContext, Preferences.KEY_PAYMENT_PREFERENCE)
                                 .equals("2", ignoreCase = true)
                         ) {
-                            if (walletBala >= farePrice) {
+                            if (walletBala >= (farePrice ?: 0.0)) {
                                 Log.e("Yaad", "Hourly==" + selectedRegion.isHourly)
                                 if (selectedRegion.isHourly) {
                                     callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
@@ -1375,7 +1375,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                 if (selectedRegion.isHourly) {
                                     callApiStartBidHourly(selectedRegion, binding!!.includeFindDriver.buttonConfirmRequest)
                                 } else {
-                                    val amountToBeAdd = farePrice - walletBala
+                                    val amountToBeAdd = (farePrice ?: 0.0) - walletBala
                                     val mAmt = ceil(amountToBeAdd).toInt()
                                     val `in` =
                                         Intent(mContext, AddDifferenceWalletActivityNew::class.java)
@@ -2283,7 +2283,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     private fun handleWhereToFavoriteClick(item: List) {
-        if (item.getFavorite()) {
+        if (item.isFavorite) {
             // Already saved — show delete confirmation dialog
             showDeleteSavedPlaceDialog(item)
         } else {
@@ -2345,7 +2345,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                 ) {
                     try {
                         if (response.code() == 200) {
-                            item.setFavorite(false)
+                            item.isFavorite = false
                             com.inride.client.core.util.Utils.deleteSavedAddres(
                                 mContext, item.addressID, "Saved"
                             )
@@ -2697,7 +2697,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     Log.d("HomeActivityNew", "Phase 2B: Using prefetched address data")
                     homeTabListModel!!.clear()
                     Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, "")
-                    setupRecentLocationOnHome(cached.data.savedAddress, cached.data.recent)
+                    setupRecentLocationOnHome(cached.data?.savedAddress?.toMutableList() ?: mutableListOf(), cached.data?.recent?.toMutableList() ?: mutableListOf())
                     // Invalidate so we don't reuse stale prefetch data on next call
                     ApiCacheManager.invalidate(
                         mContext,
@@ -2759,7 +2759,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                                 Preferences.save(mContext, Preferences.KEY_LAST_SYNC_DATE, currentDate)
                                 homeTabListModel!!.clear()
                                 Preferences.save(mContext, Preferences.KEY_HOME_TAB_LIST, "")
-                                setupRecentLocationOnHome(body.data.savedAddress, body.data.recent)
+                                setupRecentLocationOnHome(body.data?.savedAddress?.toMutableList() ?: mutableListOf(), body.data?.recent?.toMutableList() ?: mutableListOf())
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()
@@ -2845,20 +2845,22 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
      * Extracted from legacy ApiHelper.callHomeTabList() callback.
      */
     private fun processHomeTabListResponse(body: com.inride.client.domain.models.hometab.HomeTabListModel) {
-        homeTabListModel!!.addAll(body.data)
+        homeTabListModel!!.addAll(body.data ?: emptyList())
 
         if (homeTabListModel != null && homeTabListModel!!.size > 0) {
             for (i in homeTabListModel!!.indices) {
-                val mHomeTabInside = homeTabListModel!![i]!!.list
-                val mTabList = List()
+                val mHomeTabInside = homeTabListModel!![i]!!.list?.toMutableList() ?: mutableListOf()
+                val mTabList = com.inride.client.domain.models.hometab.List()
                 mTabList.addressName = getString(R.string.current_location)
                 mTabList.addressDes = "Set your current location"
                 mHomeTabInside.add(0, mTabList)
 
-                val mTabList1 = List()
+                val mTabList1 = com.inride.client.domain.models.hometab.List()
                 mTabList1.addressName = "Set On Map"
                 mTabList1.addressDes = "Set location on map"
                 mHomeTabInside.add(1, mTabList1)
+                
+                homeTabListModel!![i]!!.list = mHomeTabInside
             }
         }
 
@@ -2919,7 +2921,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             if (body.flag == 200) {
                 val gson2 = Gson()
                 if (Preferences.get(mContext, Preferences.ENCRYPTION_URLS).contains("get_settings")) {
-                    val decryptedData = com.inride.client.core.util.EncryptionUtils.decrypt(body.encryptData)
+                    val decryptedData = com.inride.client.core.util.EncryptionUtils.decrypt(body.encryptData ?: "")
                     val settingData = gson2.fromJson(
                         decryptedData,
                         com.inride.client.domain.models.settingModel.Data::class.java
@@ -2927,33 +2929,34 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
                     body.data = settingData
                 }
 
-                Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY, body.data.mapKey)
-                regionImages = body.data.regionImages
+                Preferences.save(mContext, Preferences.KEY_GOOGLE_MAP_KEY, body.data?.mapKey ?: "")
+                regionImages = body.data?.regionImages?.toMutableList() ?: mutableListOf()
 
                 var lastMessage: String? = ""
                 var unReadMessageCount = ""
-                if (body.data.last_message != null) lastMessage = body.data.last_message
-                if (body.data.un_read_message_count != null) unReadMessageCount = body.data.un_read_message_count
+                if (body.data?.last_message != null) lastMessage = body.data?.last_message
+                val unReadCount = body.data?.un_read_message_count
+                if (unReadCount != null) unReadMessageCount = unReadCount
 
                 Preferences.save(mContext, Preferences.LAST_MESSAGE, lastMessage ?: "")
 
-                val sideMenus = body.data.sideMenus
+                val sideMenus = body.data?.sideMenus
                 if (sideMenus != null) {
                     sideDrawerHelper.setupMenuList(sideMenus, unReadMessageCount)
                 }
-                Preferences.save(mContext, Preferences.CURRENCY, body.data.cityData.currency)
-                Preferences.save(mContext, Preferences.SharingUrl, body.data.sharingUrl)
+                Preferences.save(mContext, Preferences.CURRENCY, body.data?.cityData?.currency ?: "")
+                Preferences.save(mContext, Preferences.SharingUrl, body.data?.sharingUrl ?: "")
 
                 val gson = Gson()
-                Preferences.save(mContext, Preferences.BID_MESAGE, gson.toJson(body.data.biddingText))
-                Preferences.save(mContext, Preferences.CANCELATION_REASON, gson.toJson(body.data.cancellation))
+                Preferences.save(mContext, Preferences.BID_MESAGE, gson.toJson(body.data?.biddingText))
+                Preferences.save(mContext, Preferences.CANCELATION_REASON, gson.toJson(body.data?.cancellation))
 
-                regionHourlyRate = body.data.cityHourlyRateList as? ArrayList<com.inride.client.domain.models.settingModel.CityHourlyRate?>?
-                Preferences.save(mContext, Preferences.HOURLY_LIST, GsonBuilder().create().toJson(body.data.cityHourlyRateList))
+                regionHourlyRate = body.data?.cityHourlyRateList as? ArrayList<com.inride.client.domain.models.settingModel.CityHourlyRate?>?
+                Preferences.save(mContext, Preferences.HOURLY_LIST, GsonBuilder().create().toJson(body.data?.cityHourlyRateList))
 
-                if (body.data.cityData != null) {
-                    Preferences.save(mContext, Preferences.CusetomerSupportNumber, body.data.cityData.customer_support_number)
-                    Preferences.save(mContext, Preferences.Support_Chat, body.data.cityData.whatApp_chat_number)
+                if (body.data?.cityData != null) {
+                    Preferences.save(mContext, Preferences.CusetomerSupportNumber, body.data?.cityData?.customer_support_number ?: "")
+                    Preferences.save(mContext, Preferences.Support_Chat, body.data?.cityData?.whatApp_chat_number ?: "")
                 }
 
                 // Cache settings (Phase 2)
@@ -3011,16 +3014,16 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             val mSavedAddressModel = Datum()
             mSavedAddressModel.typeId = -2
             mSavedAddressModel.typeName = getString(R.string.saved)
-            val mHomeList = ArrayList<List?>()
+            val mHomeList = ArrayList<com.inride.client.domain.models.hometab.List>()
 
             for (i in mSavedAddress.indices) {
-                val mList = List()
+                val mList = com.inride.client.domain.models.hometab.List()
                 mList.addressDes = mSavedAddress[i]!!.instr
                 mList.addressName = mSavedAddress[i]!!.addr
                 mList.latitude = mSavedAddress[i]!!.lat
                 mList.longitude = mSavedAddress[i]!!.lng
-                mList.addressID = mSavedAddress[i]!!.id
-                mList.favorite = true
+                mList.addressID = mSavedAddress[i]!!.id ?: 0
+                mList.isFavorite = true
                 mHomeList.add(mList)
             }
             mSavedAddressModel.list = mHomeList
@@ -3032,14 +3035,14 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             recentSearchModel.typeId = -1
             recentSearchModel.typeName = getString(R.string.recent)
 
-            val mHomeList = ArrayList<List?>()
+            val mHomeList = ArrayList<com.inride.client.domain.models.hometab.List>()
             for (i in mRecentUsed.indices) {
-                val mList = List()
+                val mList = com.inride.client.domain.models.hometab.List()
                 mList.addressDes = mRecentUsed[i]!!.instr
                 mList.addressName = mRecentUsed[i]!!.addr
                 mList.latitude = mRecentUsed[i]!!.lat
                 mList.longitude = mRecentUsed[i]!!.lng
-                mList.addressID = mRecentUsed[i]!!.id
+                mList.addressID = mRecentUsed[i]!!.id ?: 0
                 mHomeList.add(mList)
             }
 
@@ -3291,7 +3294,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         try {
             val selectedRegion = getSelectedRegion()
 
-            Log.d("MarkerDebug", "refreshDriverMarkers called - selectedRegion: ${selectedRegion?.regionName}, isBusy: ${selectedRegion?.isBusy}, nearestDriverEta: ${selectedRegion?.nearestDriverEta}, driverListSize: ${mDriverList?.size}")
+            Log.d("MarkerDebug", "refreshDriverMarkers called - selectedRegion: ${selectedRegion?.regionName}, busy: ${selectedRegion?.busy}, nearestDriverEta: ${selectedRegion?.nearestDriverEta}, driverListSize: ${mDriverList?.size}")
 
             if (mMap == null) {
                 Log.w("MarkerDebug", "refreshDriverMarkers skipped — mMap is null")
@@ -3312,7 +3315,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }
 
             if (selectedIndex >= 0) {
-                Log.d("MarkerDebug", "changeTimeInMarkerRegion - index: $selectedIndex, isBusy: ${regions[selectedIndex]?.isBusy}, eta: ${regions[selectedIndex]?.nearestDriverEta}")
+                Log.d("MarkerDebug", "changeTimeInMarkerRegion - index: $selectedIndex, busy: ${regions[selectedIndex]?.busy}, eta: ${regions[selectedIndex]?.nearestDriverEta}")
                 changeTimeInMarkerRegion("1", regions, selectedIndex)
             }
         } catch (e: Exception) {

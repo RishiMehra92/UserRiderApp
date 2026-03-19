@@ -709,7 +709,7 @@ class SplashScreenActivityNew : ComponentActivity() {
         if (Preferences.get(this, Preferences.ENCRYPTION_URLS)
                 ?.contains("login_using_access_token") == true
         ) {
-            val decryptedData = EncryptionUtils.decrypt(response.encryptedData)
+            val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
             val datum = gson.fromJson(decryptedData, Datum::class.java)
             response.data = datum
         }
@@ -719,19 +719,19 @@ class SplashScreenActivityNew : ComponentActivity() {
         // Batch all pre-navigation prefs into single write
         val preBatch = HashMap<String, Any>()
 
-        val lang = if (!data.locale.isNullOrEmpty()) data.locale
+        val lang = (if (!data.locale.isNullOrEmpty()) data.locale
         else Preferences.get(this, Preferences.KEY_LANGUAGE).let {
             if (it.isNullOrEmpty()) LocaleHelper.getLanguage(MyApplication.getInstance()) else it
-        }
+        }) ?: ""
         preBatch[Preferences.KEY_LANGUAGE] = lang
         changeLang()
 
         preBatch[Preferences.KEY_MAP_SEQUANCE] =
             if (data.mapPriority != null) gson.toJson(data.mapPriority) else ""
 
-        if (data.apP_TEXT != null) {
-            preBatch[Preferences.KEY_SESSION_TEXT] = gson.toJson(data.apP_TEXT.session_text)
-            preBatch[Preferences.KEY_MORE_OFFER] = gson.toJson(data.apP_TEXT.more_offer)
+        if (data.APP_TEXT != null) {
+            preBatch[Preferences.KEY_SESSION_TEXT] = gson.toJson(data.APP_TEXT?.session_text)
+            preBatch[Preferences.KEY_MORE_OFFER] = gson.toJson(data.APP_TEXT?.more_offer)
         } else {
             preBatch[Preferences.KEY_MORE_OFFER] = ""
         }
@@ -746,7 +746,8 @@ class SplashScreenActivityNew : ComponentActivity() {
 
         Preferences.saveBatch(this, preBatch)
 
-        if (data.is_new_user != null && data.is_new_user) {
+        val isNewUser = data.is_new_user
+        if (isNewUser != null && isNewUser) {
             navigateWhenReady {
                 val intent = Intent(this, SignupNameActivityNew::class.java)
                 intent.putExtra("phoneNumber", data.phoneNo)
@@ -771,24 +772,24 @@ class SplashScreenActivityNew : ComponentActivity() {
     private fun saveUserDataToPreferences(data: Datum, response: VerifyOTPResponse, gson: Gson) {
         // Single batch write instead of 30+ individual writes
         val batch = HashMap<String, Any>()
-        batch[Preferences.KEY_IS_SOCKET] = data.is_socket
+        batch[Preferences.KEY_IS_SOCKET] = data.is_socket ?: false
         batch[Preferences.KEY_INVITE_MESSAGE] = data.invite_message ?: ""
         batch[Preferences.KEY_GOOGLE_MAP_KEY] = data.googleKey ?: ""
-        batch[Preferences.KEY_IS_HOURLY_RIDE] = data.is_houry_ride_enabled
-        batch[Preferences.KEY_IS_WALLET_ENABLE] = data.is_wallet_enabled
+        batch[Preferences.KEY_IS_HOURLY_RIDE] = data.is_houry_ride_enabled ?: 0
+        batch[Preferences.KEY_IS_WALLET_ENABLE] = data.is_wallet_enabled ?: 0
         if (data.is_wallet_enabled == 0) {
             batch[Preferences.KEY_PAYMENT_PREFERENCE] = "1"
         }
         batch[Preferences.KEY_PAY_TAB] = data.pay_tab ?: ""
         batch[Preferences.KEY_PAYOUT_NOTE] = data.payout_note ?: ""
         batch[Preferences.KEY_PAYOUT_ERROR] = data.payout_error_message ?: ""
-        batch[Preferences.KEY_PAYOUT_MIN_AMT] = data.min_payout_amount
+        batch[Preferences.KEY_PAYOUT_MIN_AMT] = data.min_payout_amount ?: 0
         batch[Preferences.KEY_PAYOUT_ERROR_LOW_WALLET] = data.payout_error_message_low_wallet ?: ""
         batch[Preferences.KEY_CUSTOMER_LOCATION_TIMER] =
             data.update_customer_ride_location_timer ?: ""
         batch[Preferences.KEY_SIP_SERVER] = data.sip_server ?: ""
         batch[Preferences.KEY_USER_ID] = data.userId ?: ""
-        batch[Preferences.IS_NEW_PROMO] = data.is_new_promo
+        batch[Preferences.IS_NEW_PROMO] = data.is_new_promo ?: 0
 
         batch[Constants.Is_login] = "1"
         batch[Preferences.USER_IMAGE] = data.userImage ?: ""
@@ -797,16 +798,17 @@ class SplashScreenActivityNew : ComponentActivity() {
         batch[Preferences.ACCESS_TOKEN] = data.accessToken ?: ""
         batch[Preferences.USER_PHONE] = data.phoneNo ?: ""
         batch[Preferences.USER_RATING] = (data.userRatings ?: 0.0).toString()
-        batch[Preferences.EmailVerify] = data.emailVerificationStatus.toString()
+        batch[Preferences.EmailVerify] = data.emailVerificationStatus?.toString() ?: ""
         batch[Preferences.LOGIN_RESPONSE] = gson.toJson(response)
 
         if (data.session_timer != null) {
             batch[Preferences.SESSION_TIMER] = data.session_timer.toString()
         }
 
-        if (data.popupData != null) {
-            batch[Preferences.POPUP_URL] = data.popupData.popupUrl ?: ""
-            batch[Preferences.GOTO_URL] = data.popupData.gotoUrl ?: ""
+        val popupData = data.popupData
+        if (popupData != null) {
+            batch[Preferences.POPUP_URL] = popupData.popupUrl ?: ""
+            batch[Preferences.GOTO_URL] = popupData.gotoUrl ?: ""
         } else {
             batch[Preferences.GOTO_URL] = ""
             batch[Preferences.POPUP_URL] = ""
@@ -834,7 +836,7 @@ class SplashScreenActivityNew : ComponentActivity() {
                 val lastEngagement = userStatus.lastEngagementInfo?.firstOrNull()
                 if (lastEngagement != null) {
                     val engagementJson = gson.toJson(lastEngagement)
-                    val status = lastEngagement.status
+                    val status = lastEngagement.status ?: 0
 
                     if (status == EngagementStatus.ACCEPTED.ordinal ||
                         status == EngagementStatus.STARTED.ordinal ||
@@ -856,7 +858,7 @@ class SplashScreenActivityNew : ComponentActivity() {
             userStatus != null && (userStatus.flag == 402 || userStatus.flag == 105) -> {
                 Preferences.save(this, Preferences.LAST_SESSION_DATA, gson.toJson(userStatus))
 
-                if (userStatus.rebooked_after_cancel == 1) {
+                if (userStatus.rebooked_after_cancel ?: 0 == 1) {
                     navigateWhenReady {
                         startActivity(Intent(this, ArrvingDriverActivityNew::class.java))
                         finishAffinity()

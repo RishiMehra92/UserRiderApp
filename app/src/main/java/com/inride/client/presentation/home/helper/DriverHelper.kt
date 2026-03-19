@@ -68,8 +68,9 @@ class DriverHelper(private val activity: HomeActivityNew) {
 
         if (activity.mDriverList!!.isNotEmpty()) {
             for (i in activity.mDriverList!!.indices) {
-                if (activity.mDriverList != null && activity.mDriverList!!.get(i)!!.marker != null) {
-                    activity.mDriverList!!.get(i)!!.marker.remove()
+                val driver = activity.mDriverList!![i]
+                if (driver != null && driver.marker != null) {
+                    driver.marker?.remove()
                 }
             }
         }
@@ -278,10 +279,11 @@ class DriverHelper(private val activity: HomeActivityNew) {
         if (ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() == mDataResponse.flag) {
             val gson = Gson()
             Preferences.save(activity.mContext, Preferences.LAST_RIDE_DATA, "")
-            if (mDataResponse.lastEngagementInfo != null &&
+            val engagementInfo = mDataResponse.lastEngagementInfo
+            if (engagementInfo != null && engagementInfo.isNotEmpty() &&
                 (mDataResponse.flag == 132 || mDataResponse.flag == 105)
             ) {
-                val lastEngagementInfo = mDataResponse.lastEngagementInfo.get(0)
+                val lastEngagementInfo = engagementInfo[0]
                 val mLastEngagmentData = gson.toJson(lastEngagementInfo)
 
                 if (EngagementStatus.ACCEPTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.STARTED.getOrdinal() == lastEngagementInfo.status || EngagementStatus.RIDE_ON_RIDE.getOrdinal() == lastEngagementInfo.status || EngagementStatus.ARRIVED.getOrdinal() == lastEngagementInfo.status) {

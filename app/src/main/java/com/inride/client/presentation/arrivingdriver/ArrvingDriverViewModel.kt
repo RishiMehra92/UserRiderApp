@@ -120,8 +120,10 @@ class ArrvingDriverViewModel @Inject constructor() : ViewModel() {
                 val mapPolylineList: ArrayList<MapPriority> = gson.fromJson(mapSequenceData, mapPriorityListType)
                 val modify: ArrayList<MapPriority> = gson.fromJson(mapSequenceData, mapPriorityListType)
                 for (i in mapPolylineList.indices) {
-                    val priorityOrder = mapPolylineList[i].priorityOrder
-                    modify[priorityOrder - 1] = mapPolylineList[i]
+                    val priorityOrder = mapPolylineList[i].priorityOrder ?: 0
+                    if (priorityOrder > 0) {
+                        modify[priorityOrder - 1] = mapPolylineList[i]
+                    }
                 }
                 modify
             } else null

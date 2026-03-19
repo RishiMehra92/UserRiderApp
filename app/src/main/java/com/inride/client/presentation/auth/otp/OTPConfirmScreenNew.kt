@@ -412,7 +412,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 editor.putString(Preferences.KEY_CUSTOMER_LOCATION_TIMER, data.update_customer_ride_location_timer)
                 editor.putString(Preferences.KEY_SIP_SERVER, data.sip_server)
                 editor.putString(Preferences.KEY_USER_ID, data.userId)
-                editor.putInt(Preferences.IS_NEW_PROMO, data.is_new_promo)
+                editor.putInt(Preferences.IS_NEW_PROMO, data.is_new_promo ?: 0)
 
                 val blackListString = data.blackListAPI?.joinToString(",") ?: ""
                 editor.putString(Preferences.KEY_BLACKLIST_API, blackListString)
@@ -434,9 +434,9 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 } else ""
                 editor.putString(Preferences.KEY_MAP_SEQUANCE, mapPrioritiesJson)
 
-                if (data.apP_TEXT != null) {
-                    editor.putString(Preferences.KEY_SESSION_TEXT, gson.toJson(data.apP_TEXT.session_text))
-                    editor.putString(Preferences.KEY_MORE_OFFER, gson.toJson(data.apP_TEXT.more_offer))
+                if (data.APP_TEXT != null) {
+                    editor.putString(Preferences.KEY_SESSION_TEXT, gson.toJson(data.APP_TEXT?.session_text))
+                    editor.putString(Preferences.KEY_MORE_OFFER, gson.toJson(data.APP_TEXT?.more_offer))
                 } else {
                     editor.putString(Preferences.KEY_MORE_OFFER, "")
                 }
@@ -461,7 +461,7 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 val userImage = data.userImage ?: ""
 
                 editor.putString(Constants.Is_login, "1")
-                editor.putBoolean(Preferences.KEY_IS_SOCKET, data.is_socket)
+                editor.putBoolean(Preferences.KEY_IS_SOCKET, data.is_socket ?: false)
                 editor.putString(Preferences.KEY_INVITE_MESSAGE, data.invite_message)
                 editor.putString(Preferences.USER_IMAGE, userImage)
                 editor.putString(Preferences.USER_NAME, data.userName)
@@ -473,8 +473,8 @@ class OTPConfirmScreenNew : ComponentActivity() {
                 editor.putInt(Preferences.MIN_RECHARGE, data.min_recharge_amount)
 
                 if (data.popupData != null) {
-                    editor.putString(Preferences.POPUP_URL, data.popupData.popupUrl)
-                    editor.putString(Preferences.GOTO_URL, data.popupData.gotoUrl ?: "")
+                    editor.putString(Preferences.POPUP_URL, data.popupData?.popupUrl)
+                    editor.putString(Preferences.GOTO_URL, data.popupData?.gotoUrl ?: "")
                 } else {
                     editor.putString(Preferences.GOTO_URL, "")
                     editor.putString(Preferences.POPUP_URL, "")
@@ -571,24 +571,17 @@ class OTPConfirmScreenNew : ComponentActivity() {
     private fun handleEncryption(response: VerifyOTPResponse, gson: Gson) {
         val encryptionUrls = Preferences.get(this, Preferences.ENCRYPTION_URLS) ?: ""
         if (encryptionUrls.contains("verify_otp")) {
-            val decryptedData = EncryptionUtils.decrypt(response.encryptedData)
+            val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
             val mDataResponse = gson.fromJson(decryptedData, Datum::class.java)
             response.data = mDataResponse
         } else if (response.data == null) {
-            val decryptedData = EncryptionUtils.decrypt(response.encryptedData)
+            val decryptedData = EncryptionUtils.decrypt(response.encryptedData ?: "")
             val mDataResponse = gson.fromJson(decryptedData, Datum::class.java)
             response.data = mDataResponse
         }
     }
 
-    // ─────────────────────────────────────────────────────────
-    // NAVIGATION ROUTING
-    // ─────────────────────────────────────────────────────────
-
-    /**
-     * Navigates using pre-computed NavigationInfo (heavy work already done on IO).
-     * Only lightweight Preferences.save + startActivity calls happen on Main.
-     */
+ 
     private fun navigateByInfo(
         response: VerifyOTPResponse,
         data: Datum,
@@ -596,7 +589,8 @@ class OTPConfirmScreenNew : ComponentActivity() {
         gson: Gson
     ) {
         // CASE 1: New user → SignupNameActivityNew
-        if (data.is_new_user != null && data.is_new_user) {
+        val isNewUser = data.is_new_user
+        if (isNewUser != null && isNewUser) {
             val intent = Intent(this, SignupNameActivityNew::class.java).apply {
                 putExtra("phoneNumber", data.phoneNo)
                 putExtra("countryCode", "${data.countryCode}")

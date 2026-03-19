@@ -219,7 +219,7 @@ class GoogleMapAutocompleteAdapter(
                     try {
                         if (response.code() == 200) {
                             val mList = List()
-                            mList.setFavorite(false)
+                            mList.isFavorite = false
                             mList.latitude = params["latitude"]?.toDouble() ?: 0.0
                             mList.longitude = params["longitude"]?.toDouble() ?: 0.0
                             mList.addressName = params["address"]

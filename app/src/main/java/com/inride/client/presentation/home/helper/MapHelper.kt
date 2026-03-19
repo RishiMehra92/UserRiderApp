@@ -151,7 +151,7 @@ class MapHelper(val activity: HomeActivityNew) {
             val modify =
                 gson.fromJson<ArrayList<MapPriority?>>(mapSequenceData, mapPriorityListType)
             for (i in mapPolylineList.indices) {
-                val priorityOrder = mapPolylineList[i]!!.priorityOrder
+                val priorityOrder = mapPolylineList[i]?.priorityOrder ?: 1
                 modify[priorityOrder - 1] = mapPolylineList[i]
             }
             val linePosition = 0
@@ -172,7 +172,7 @@ class MapHelper(val activity: HomeActivityNew) {
                 } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
                     callApiOpenStreetPolyline(linePosition, modify)
                 } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-                    val selfServerUrl = mapPolylineList[0]!!.info.url
+                    val selfServerUrl = mapPolylineList[0]?.info?.url ?: ""
                     val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
                         selfServerUrl,
                         activity.sourceLatitude,
@@ -207,7 +207,7 @@ class MapHelper(val activity: HomeActivityNew) {
             } else if (mapName.equals("OPENSTREET", ignoreCase = true)) {
                 callApiOpenStreetPolyline(updatePosition, modify)
             } else if (mapName.equals("SELFSERVER", ignoreCase = true)) {
-                val selfServerUrl = modify[updatePosition]!!.info.url
+                val selfServerUrl = modify[updatePosition]?.info?.url ?: ""
                 val urlTopass = com.inride.client.core.util.Utils.makeURLForSelf(
                     selfServerUrl,
                     activity.sourceLatitude,
@@ -750,30 +750,31 @@ class MapHelper(val activity: HomeActivityNew) {
             if (activity.mDriverList != null && activity.mDriverList!!.isNotEmpty()) {
                 if (activity.binding!!.includeFindDriver.relativeFindDriver!!.visibility == View.VISIBLE && activity.vehiclesRegionAdapter != null && activity.vehiclesRegionAdapter!!.selectedRegion != null) {
                     for (i in activity.mDriverList!!.indices) {
-                        if (activity.mDriverList!![i]!!.marker != null) {
-                            activity.mDriverList!![i]!!.marker.isVisible = false
-                            activity.mDriverList!![i]!!.marker.alpha = 0f
-                            activity.mDriverList!![i]!!.marker =
+                        val driver = activity.mDriverList!![i] ?: continue
+                        if (driver.marker != null) {
+                            driver.marker?.isVisible = false
+                            driver.marker?.alpha = 0f
+                            driver.marker =
                                 MarkerHelper().addCarMarkerAndGet(
                                     LatLng(
-                                        activity.mDriverList!![i]!!.latitude,
-                                        activity.mDriverList!![i]!!.longitude
+                                        driver.latitude ?: 0.0,
+                                        driver.longitude ?: 0.0
                                     ), activity.mMap, activity.mContext
                                 )
                             if (activity.vehiclesRegionAdapter!!.selectedRegion!!
-                                    .vehicleType == activity.mDriverList!![i]!!.vehicleType
+                                    .vehicleType == driver.vehicleType
                             ) {
                                 ZoomIcon.setIconAsPerZoomLevelCategory(
                                     "1",
                                     activity.mContext,
                                     zoomLevel,
-                                    activity.mDriverList!![i]!!,
+                                    driver,
                                     activity.pastLatLngRide,
                                     activity.newLatLngRide
                                 )
                             } else {
-                                activity.mDriverList!![i]!!.marker.isVisible = false
-                                activity.mDriverList!![i]!!.marker.alpha = 0f
+                                driver.marker?.isVisible = false
+                                driver.marker?.alpha = 0f
                             }
                         }
                     }

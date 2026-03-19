@@ -453,8 +453,8 @@ class ConfirmPickupPickerActivityNew : BaseActivity(), OnMapReadyCallback {
                     startActivity(intent)
                 }
                 101, 401 -> logoutUser()
-                103 -> errorDialog(data.error)
-                755 -> outstandingDialog(data.message)
+                103 -> errorDialog(data.error ?: "")
+                755 -> outstandingDialog(data.message ?: "")
                 408 -> somethingWentWrongDialog()
             }
         } catch (e: Exception) {

@@ -178,7 +178,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         val sessionJson = Preferences.get(this, Preferences.KEY_SESSION_TEXT) ?: ""
         if (sessionJson.isNotEmpty()) {
             val sessionText: SESSION_TEXT = gson.fromJson(sessionJson, object : TypeToken<SESSION_TEXT>() {}.type)
-            titleText = sessionText.offeR_YOUR_FARE ?: getString(R.string.offer_your_fare)
+            titleText = sessionText.OFFER_YOUR_FARE ?: getString(R.string.offer_your_fare)
         } else {
             titleText = getString(R.string.offer_your_fare)
         }
@@ -570,7 +570,7 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
         when {
             body.flag == ApiResponseFlags.ACTION_RIDE.getOrdinal() -> {
                 if (Preferences.get(this, Preferences.ENCRYPTION_URLS)?.contains("get_current_user_status") == true) {
-                    val decrypted = EncryptionUtils.decrypt(body.encryptData)
+                    val decrypted = EncryptionUtils.decrypt(body.encryptData ?: "")
                     val decryptedResponse = gson.fromJson(decrypted, RideStatusResponse::class.java)
                     handleRideStatusResponse(decryptedResponse)
                 }
@@ -578,8 +578,9 @@ class OfferYourFareActivityNew : AppCompatActivity(), Internetchange {
             body.flag == ApiResponseFlags.ENGAGEMENT_DATA.getOrdinal() -> {
                 Preferences.save(this, Preferences.LAST_RIDE_DATA, "")
 
-                if (body.lastEngagementInfo != null && (body.flag == 132 || body.flag == 105)) {
-                    val info = body.lastEngagementInfo[0]
+                val engagements = body.lastEngagementInfo ?: emptyList()
+                if (engagements.isNotEmpty() && (body.flag == 132 || body.flag == 105)) {
+                    val info = engagements[0]
                     val infoJson = gson.toJson(info)
 
                     if (info.status in listOf(

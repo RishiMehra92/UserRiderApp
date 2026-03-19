@@ -21,7 +21,7 @@ class ViewPagerAdapter(
     override fun getItem(position: Int): Fragment {
         return if (!homeListTab.isNullOrEmpty()) {
             val datum = homeListTab!![position]!!
-            FragmentHomeList(datum.list, datum.typeName, listType, datum.typeId)
+            FragmentHomeList(datum.list?.toMutableList() ?: mutableListOf(), datum.typeName ?: "", listType, datum.typeId ?: 0)
         } else {
             Fragment()
         }

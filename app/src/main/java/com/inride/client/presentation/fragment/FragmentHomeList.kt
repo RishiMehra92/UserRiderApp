@@ -66,20 +66,20 @@ class FragmentHomeList : Fragment {
                     for (i in 0..<jsonArray.length()) {
                         val jsonObject = jsonArray.getJSONObject(i)
                         val mList = List()
-                        mList.setBg_color(jsonObject.getInt("bg_color"))
+                        mList.bg_color = jsonObject.getInt("bg_color")
                         if (Preferences.get(getActivity()!!, Preferences.KEY_LANGUAGE)
                                 .equals("ar", ignoreCase = true)
                         ) {
-                            mList.setAddressName(jsonObject.getString("address_name_ar"))
-                            mList.setAddressDes(jsonObject.getString("address_des_ar"))
+                            mList.addressName = jsonObject.getString("address_name_ar")
+                            mList.addressDes = jsonObject.getString("address_des_ar")
                         } else {
-                            mList.setAddressName(jsonObject.getString("address_name"))
-                            mList.setAddressDes(jsonObject.getString("address_des"))
+                            mList.addressName = jsonObject.getString("address_name")
+                            mList.addressDes = jsonObject.getString("address_des")
                         }
 
 
-                        mList.setLatitude(jsonObject.getDouble("latitude"))
-                        mList.setLongitude(jsonObject.getDouble("longitude"))
+                        mList.latitude = jsonObject.getDouble("latitude")
+                        mList.longitude = jsonObject.getDouble("longitude")
                         val lati =
                             Preferences.get(getActivity()!!, Preferences.KEY_LATITUDE).toDouble()
                         val longi =
@@ -90,16 +90,16 @@ class FragmentHomeList : Fragment {
                             jsonObject.getDouble("latitude"),
                             jsonObject.getDouble("longitude")
                         )
-                        mList.setDistanceBetweenInFlaot(finalDistance)
+                        mList.distanceBetweenInFlaot = finalDistance
                         val formattedDistance = String.format("%.2f", finalDistance)
-                        mList.setDistanceBetween(formattedDistance)
+                        mList.distanceBetween = formattedDistance
 
                         homePageList!!.add(mList)
                     }
 
                     Collections.sort<List?>(
                         homePageList, Comparator.comparingDouble<List?>(
-                            ToDoubleFunction { l: List? -> l!!.getDistanceBetweenInFlaot().toDouble() })
+                            ToDoubleFunction { l: List? -> l!!.distanceBetweenInFlaot.toDouble() })
                     )
 
 
@@ -127,7 +127,7 @@ class FragmentHomeList : Fragment {
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEvent(event: MessageEvent) {
         //Log.e("ANSHULLL",event.getMessage());
-        homeTabAdapter!!.setSelectedCursor(event.getMessage())
+        homeTabAdapter!!.setSelectedCursor(event.getMessage() ?: "")
         homeTabAdapter!!.notifyDataSetChanged()
     }
 

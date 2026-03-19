@@ -955,14 +955,14 @@ private fun HomeTabListItem(
         if (!isCurrentLocation && !isSetOnMap) {
             Image(
                 painter = painterResource(
-                    if (item.getFavorite()) R.drawable.ic_new_saved_selected_location
+                    if (item.isFavorite) R.drawable.ic_new_saved_selected_location
                     else R.drawable.new_saved_location
                 ),
-                contentDescription = if (item.getFavorite()) "Saved" else "Save",
+                contentDescription = if (item.isFavorite) "Saved" else "Save",
                 modifier = Modifier
                     .size(24.dp)
                     .clickable { onFavoriteClick() },
-                colorFilter = if (!item.getFavorite()) ColorFilter.tint(InRideColors.DarkBlue) else null
+                colorFilter = if (!item.isFavorite) ColorFilter.tint(InRideColors.DarkBlue) else null
             )
         }
     }

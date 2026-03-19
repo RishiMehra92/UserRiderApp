@@ -2209,7 +2209,7 @@ public class ArrvingDriverActivityNew extends BaseActivity implements OnMapReady
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void onEvent(EventCurrentLocation eventCurrentLocation) {
-        addTextToTextView("Current location: "+eventCurrentLocation.currentLatitude+","+eventCurrentLocation.currentLongitude);
+        addTextToTextView("Current location: "+eventCurrentLocation.getCurrentLatitude()+","+eventCurrentLocation.getCurrentLongitude());
     }
 
     //aman check

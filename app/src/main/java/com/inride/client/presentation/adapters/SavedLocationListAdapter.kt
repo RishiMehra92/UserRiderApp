@@ -138,7 +138,7 @@ class SavedLocationListAdapter(
 
                         when {
                             response.code() == 200 -> {
-                                com.inride.client.core.util.Utils.deleteSavedAddres(context, mRecentSearchModel.id, "Saved")
+                                com.inride.client.core.util.Utils.deleteSavedAddres(context, mRecentSearchModel.id ?: 0, "Saved")
                                 (context as SavedLocationActivityNew).callFetchAddress()
                             }
                             response.code() == 401 || response.code() == 101 -> {

@@ -1,0 +1,48 @@
+package com.inride.client.domain.models.verifyOTP
+
+import com.google.gson.annotations.Expose
+import com.google.gson.annotations.SerializedName
+
+data class Datum(
+    val userRatings: Any,
+    @SerializedName("is_socket") @Expose var is_socket: Boolean? = false,
+    @SerializedName("user_name") @Expose var userName: String? = null,
+    @SerializedName("invite_message") @Expose var invite_message: String? = null,
+    @SerializedName("min_recharge_amount") @Expose var min_recharge_amount: Int = 0,
+    @SerializedName("country_code") @Expose var countryCode: Int? = null,
+    @SerializedName("phone_no") @Expose var phoneNo: String? = null,
+    @SerializedName("user_email") @Expose var userEmail: String? = null,
+    @SerializedName("user_image") @Expose var userImage: String? = null,
+    @SerializedName("email_verification_status") @Expose var emailVerificationStatus: String? = null,
+    @SerializedName("access_token") @Expose var accessToken: String? = null,
+    @SerializedName("user_id") @Expose var userId: String? = null,
+    @SerializedName("country") @Expose var country: String? = null,
+    @SerializedName("userCurrentStatus") @Expose var userCurrentStatus: UserCurrentStatus? = null,
+    @SerializedName("is_new_user") @Expose var is_new_user: Boolean? = null,
+    @SerializedName("user_gender") @Expose var gender: String? = null,
+    @SerializedName("locale") @Expose var locale: String? = null,
+    @SerializedName("force_upate_popup") @Expose var forceUpdate: ForceUpdate? = null,
+    @SerializedName("popup_data") @Expose var popupData: PopupData? = null,
+    @SerializedName("inApp_popup_data") @Expose var inAppPopupData: InAppPopupData? = null,
+    @SerializedName("referralUsed") @Expose var referralUsed: String? = null,
+    @SerializedName("session_timer") @Expose var session_timer: Int? = null,
+    @SerializedName("referral_code_used") @Expose var referral_code_used: String? = null,
+    @SerializedName("referral") @Expose var referral: Referral? = null,
+    @SerializedName("mapPriority") @Expose var mapPriority: List<MapPriority>? = null,
+    @SerializedName("APP_TEXT") @Expose var APP_TEXT: APP_TEXT? = null,
+    @SerializedName("reverseApiPriority") @Expose var reverseApiPriority: List<ReverseApiPriority>? = null,
+    @SerializedName("searchPriority") @Expose var searchPriority: List<ReverseApiPriority>? = null,
+    @SerializedName("google_key") @Expose var googleKey: String? = null,
+    @SerializedName("update_customer_ride_location_timer") @Expose var update_customer_ride_location_timer: String? = null,
+    @SerializedName("sip_server") @Expose var sip_server: String? = null,
+    @SerializedName("is_new_promo") @Expose var is_new_promo: Int? = 0,
+    @SerializedName("blackListAPI") @Expose var blackListAPI: List<String>? = null,
+    @SerializedName("min_payout_amount") @Expose var min_payout_amount: Int = 0,
+    @SerializedName("payout_note") @Expose var payout_note: String? = null,
+    @SerializedName("payout_error_message") @Expose var payout_error_message: String? = null,
+    @SerializedName("payout_error_message_low_wallet") @Expose var payout_error_message_low_wallet: String? = null,
+    @SerializedName("promo_code_setting") @Expose var promo_code_setting: PromoSetting? = null,
+    @SerializedName("is_houry_ride_enabled") @Expose var is_houry_ride_enabled: Int = 1,
+    @SerializedName("is_wallet_enabled") @Expose var is_wallet_enabled: Int = 1,
+    @SerializedName("pay_tab") @Expose var pay_tab: String? = null
+)

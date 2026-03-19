@@ -211,8 +211,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
                     try {
                         val data = result.data.data
                         if (data?.last_message_on != null) {
-
-                            ticketStatus = data.ticket_status
+                            ticketStatus = data.ticket_status ?: 0
 
                             uiState = uiState.copy(
                                 needHelpText = if (ticketStatus == -1 || ticketStatus == 1)
@@ -250,7 +249,7 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
 
             // Ticket status
             if (data.last_message_on != null) {
-                ticketStatus = data.ticket_status
+                ticketStatus = data.ticket_status ?: 0
             }
 
             // Determine if ride was cancelled
@@ -276,8 +275,8 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
             dropLatitude = if (data.dropLatitude != 0.0) data.dropLatitude else data.op_drop_latitude
             dropLongitude = if (data.dropLongitude != 0.0) data.dropLongitude else data.op_drop_longitude
 
-            Preferences.save(this, Preferences.KEY_DESTINATION_NAME, data.dropAddress)
-            Preferences.save(this, Preferences.KEY_SOURCE_NAME, data.pickupAddress)
+            Preferences.save(this, Preferences.KEY_DESTINATION_NAME, data.dropAddress ?: "")
+            Preferences.save(this, Preferences.KEY_SOURCE_NAME, data.pickupAddress ?: "")
 
             uiState = uiState.copy(
                 title = title,
@@ -296,7 +295,12 @@ class RideDetailActivityNew : BaseActivity(), OnMapReadyCallback {
             )
 
             // Map markers
-            val mapData = MapData(data.pickupLatitude, data.pickupLongitude, data.dropLatitude, data.dropLongitude)
+            val mapData = MapData(
+                data.pickupLatitude ?: 0.0,
+                data.pickupLongitude ?: 0.0,
+                data.dropLatitude ?: 0.0,
+                data.dropLongitude ?: 0.0
+            )
             if (mapLite != null) {
                 setupMapMarkers(mapData.pickupLat, mapData.pickupLng, mapData.dropLat, mapData.dropLng)
             } else {

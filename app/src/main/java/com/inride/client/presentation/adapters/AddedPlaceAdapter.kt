@@ -89,13 +89,13 @@ class AddedPlaceAdapter(context: Context, searchResults: MutableList<List>) :
         @SuppressLint("RecyclerView") position: Int
     ) {
         val address = searchResults!!.get(position)
-        if (address.getAddressName() != null && address.getAddressName() != "") {
-            holder.textViewSearchName.setText(address.getAddressName())
+        if (address.addressName != null && address.addressName != "") {
+            holder.textViewSearchName.setText(address.addressName)
         } else {
-            holder.textViewSearchName.setText(address.getAddressDes())
+            holder.textViewSearchName.setText(address.addressDes)
         }
 
-        holder.textViewSearchAddress.setText(address.getAddressDes())
+        holder.textViewSearchAddress.setText(address.addressDes)
         holder.llDeleteAdd.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 deletePlace(position)
@@ -182,7 +182,7 @@ class AddedPlaceAdapter(context: Context, searchResults: MutableList<List>) :
                     )
                 )
                 requestDeleteAddress.setAddress_id(
-                    mRecentSearchModel.getAddressID().toString() + ""
+                    mRecentSearchModel.addressID.toString() + ""
                 )
                 requestDeleteAddress.setOperator_token(
                     MyApplication.getInstance().getString(R.string.operator_token)
@@ -211,7 +211,7 @@ class AddedPlaceAdapter(context: Context, searchResults: MutableList<List>) :
                             if (response.code() == 200) {
                                 Utils.deleteSavedAddres(
                                     context!!,
-                                    mRecentSearchModel.getAddressID(),
+                                    mRecentSearchModel.addressID,
                                     "Saved"
                                 )
                                 (context!! as AccountActivityNew).setLocalList()
