@@ -9,14 +9,32 @@ import android.net.ConnectivityManager
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.view.ViewGroup
-import android.widget.BaseAdapter
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.RelativeLayout
-import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
@@ -24,7 +42,6 @@ import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.LoginOtp.LastEngagementInfo
 import com.inride.client.domain.models.SettleUserDebt
 import com.inride.client.R
-import com.inride.client.core.util.ASSL
 import com.inride.client.core.util.MyApplication
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
@@ -43,27 +60,16 @@ class RideCancellationActivity : BaseActivity() {
 
     private val TAG = RideCancellationActivity::class.java.simpleName
 
-    private var relative: RelativeLayout? = null
     private var isROR = false
-
-    private lateinit var listViewCancelOptions: NonScrollListView
-    private lateinit var cancelOptionsListAdapter: CancelOptionsListAdapter
-
-    private var otherChecked = false
-
-    private lateinit var buttonCancelRide: TextView
-    private lateinit var buttonnotclock: TextView
-
-    private lateinit var scrollView: ScrollView
-    private lateinit var linearLayoutMain: RelativeLayout
-
     private lateinit var apiInterface: ApiInterface
     private val mContext: Context = this
-    private lateinit var pdLoading: ProgressBar
     private val options = ArrayList<CancelOption>()
-    private lateinit var tvToolbarTitle: TextView
-    private lateinit var rrBackView: RelativeLayout
     private var mReciever: BroadcastReceiver? = null
+
+    // Compose state variables
+    private var cancelOptionsState by mutableStateOf<List<CancelOption>>(emptyList())
+    private var isLoadingState by mutableStateOf(false)
+    private var showCancelButton by mutableStateOf(false)
 
     fun broadcastIntent() {
         @Suppress("DEPRECATION")
@@ -72,31 +78,11 @@ class RideCancellationActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_cancel_ride)
 
         mReciever = MyReceiver(this)
         broadcastIntent()
 
-        tvToolbarTitle = findViewById(R.id.tvToolbarTitle)
-        buttonnotclock = findViewById(R.id.button_show)
-        tvToolbarTitle.text = getString(R.string.oh_no_what_went_wrong)
-        rrBackView = findViewById(R.id.rr_backView)
-        rrBackView.setOnClickListener {
-            performBackPressed()
-        }
-
         isROR = intent.getBooleanExtra("isROR", false)
-
-        relative = findViewById(R.id.relative)
-        listViewCancelOptions = findViewById(R.id.listViewCancelOptions)
-        cancelOptionsListAdapter = CancelOptionsListAdapter(this)
-        listViewCancelOptions.adapter = cancelOptionsListAdapter
-        pdLoading = findViewById(R.id.pdLoading)
-
-        buttonCancelRide = findViewById(R.id.buttonCancelRide)
-        scrollView = findViewById(R.id.scrollView)
-        linearLayoutMain = findViewById(R.id.linearLayoutMain)
-
         apiInterface = ApiClient.getClient().create(ApiInterface::class.java)
 
         try {
@@ -125,16 +111,22 @@ class RideCancellationActivity : BaseActivity() {
             options.add(CancelOption("Booked another auto"))
         }
 
-        buttonCancelRide.setOnClickListener {
-            val selectedOption = options.find { it.checked }
-            if (selectedOption == null) {
-                Toast.makeText(this, getString(R.string.please_select_one_reason), Toast.LENGTH_SHORT).show()
-            } else {
-                cancelRideAPI(this, selectedOption.name ?: "", "")
+        setCancellationOptions()
+
+        val composeView = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                CancelRideScreen(
+                    options = cancelOptionsState,
+                    isLoading = isLoadingState,
+                    showCancelButton = showCancelButton,
+                    onBackClick = { performBackPressed() },
+                    onOptionClick = { index -> onOptionSelected(index) },
+                    onCancelRideClick = { onCancelRideButtonClick() }
+                )
             }
         }
-
-        setCancellationOptions()
+        setContentView(composeView)
     }
 
     private fun setCancellationOptions() {
@@ -143,14 +135,31 @@ class RideCancellationActivity : BaseActivity() {
                 for (option in options) {
                     option.checked = false
                 }
-                otherChecked = false
-                updateCheckBoxes()
+                cancelOptionsState = options.toList()
+                showCancelButton = false
             } else {
                 performBackPressed()
             }
         } catch (e: Exception) {
             e.printStackTrace()
             performBackPressed()
+        }
+    }
+
+    private fun onOptionSelected(index: Int) {
+        for (i in options.indices) {
+            options[i].checked = (i == index)
+        }
+        cancelOptionsState = options.toList()
+        showCancelButton = true
+    }
+
+    private fun onCancelRideButtonClick() {
+        val selectedOption = options.find { it.checked }
+        if (selectedOption == null) {
+            Toast.makeText(this, getString(R.string.please_select_one_reason), Toast.LENGTH_SHORT).show()
+        } else {
+            cancelRideAPI(this, selectedOption.name ?: "", "")
         }
     }
 
@@ -168,7 +177,7 @@ class RideCancellationActivity : BaseActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        ASSL.closeActivity(relative)
+        // ASSL.closeActivity removed — no XML root view in Compose-based layout
         try {
             if (mReciever != null) unregisterReceiver(mReciever)
         } catch (_: Exception) {
@@ -176,49 +185,12 @@ class RideCancellationActivity : BaseActivity() {
         System.gc()
     }
 
-    private inner class CancelOptionsListAdapter(private val context: Context) : BaseAdapter() {
-
-        override fun getCount(): Int = options.size
-
-        override fun getItem(position: Int): Any = position
-
-        override fun getItemId(position: Int): Long = position.toLong()
-
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            val composeView = (convertView as? androidx.compose.ui.platform.ComposeView)
-                ?: androidx.compose.ui.platform.ComposeView(context)
-            val option = options[position]
-
-            composeView.setContent {
-                com.inride.client.presentation.composables.CancelOptionItem(
-                    optionText = option.name ?: "",
-                    isSelected = option.checked,
-                    onClick = {
-                        buttonnotclock.visibility = View.GONE
-                        buttonCancelRide.visibility = View.VISIBLE
-
-                        for (i in options.indices) {
-                            options[i].checked = (i == position)
-                        }
-                        otherChecked = false
-                        updateCheckBoxes()
-                    }
-                )
-            }
-            return composeView
-        }
-    }
-
-    private fun updateCheckBoxes() {
-        cancelOptionsListAdapter.notifyDataSetChanged()
-    }
 
     private fun cancelRideAPI(activity: Activity, reasons: String, addtionalReason: String) {
         if (MyApplication.getInstance().isOnline()) {
             try {
                 val accessToken = Preferences.get(this, Preferences.ACCESS_TOKEN)
-                buttonCancelRide.text = ""
-                pdLoading.visibility = View.VISIBLE
+                isLoadingState = true
                 
                 val params = HashMap<String, String>()
                 params["access_token"] = accessToken ?: ""
@@ -256,7 +228,7 @@ class RideCancellationActivity : BaseActivity() {
                         try {
                             val flag = body.flag
                             if (ApiResponseFlags.ACTION_FAILED.getOrdinal() == flag) {
-                                pdLoading.visibility = View.GONE
+                                isLoadingState = false
                                 Toast.makeText(activity, body.error ?: "Action Failed", Toast.LENGTH_SHORT).show()
                             } else if (ApiResponseFlags.RIDE_CANCELLED_BY_CUSTOMER.getOrdinal() == flag) {
                                 val intent = Intent(mContext, HomeActivityNew::class.java).apply {
@@ -264,41 +236,117 @@ class RideCancellationActivity : BaseActivity() {
                                 }
                                 startActivity(intent)
                                 finishAffinity()
-                                pdLoading.visibility = View.GONE
+                                isLoadingState = false
                             } else if (flag == ApiResponseFlags.SESSIONEXPIRED401.getOrdinal() ||
                                 flag == ApiResponseFlags.SESSION_EXPIRED101.getOrdinal()
                             ) {
-                                buttonCancelRide.text = getString(R.string.cancel_ride)
-                                pdLoading.visibility = View.GONE
+                                isLoadingState = false
                                 com.inride.client.core.util.Utils.logoutUser(mContext, this@RideCancellationActivity)
                             } else if (flag == ApiResponseFlags.AUTH_LOGIN_FAILURE.getOrdinal()) {
-                                buttonCancelRide.text = getString(R.string.cancel_ride)
                                 somethingWentWrongDialog()
-                                pdLoading.visibility = View.GONE
+                                isLoadingState = false
                             } else {
                                 val intent = Intent(mContext, HomeActivityNew::class.java).apply {
                                     putExtra("RideCancel", "Yes")
                                 }
                                 startActivity(intent)
                                 finishAffinity()
-                                pdLoading.visibility = View.GONE
+                                isLoadingState = false
                             }
                         } catch (e: Exception) {
                             e.printStackTrace()
-                            pdLoading.visibility = View.GONE
+                            isLoadingState = false
                         }
                     }
 
                     override fun onFailure(call: Call<SettleUserDebt>, t: Throwable) {
-                        pdLoading.visibility = View.GONE
-                        buttonCancelRide.text = getString(R.string.cancel_ride)
+                        isLoadingState = false
                         somethingWentWrongDialog()
                     }
                 })
             } catch (e: Exception) {
                 e.printStackTrace()
-                buttonCancelRide.text = getString(R.string.cancel_ride)
+                isLoadingState = false
                 Toast.makeText(mContext, "Exception", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}
+
+@Composable
+private fun CancelRideScreen(
+    options: List<CancelOption>,
+    isLoading: Boolean,
+    showCancelButton: Boolean,
+    onBackClick: () -> Unit,
+    onOptionClick: (Int) -> Unit,
+    onCancelRideClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            // Toolbar
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBackClick) {
+                    androidx.compose.material3.Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Back"
+                    )
+                }
+                Text(
+                    text = "Oh no! What went wrong?",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+
+            // Scrollable content
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp)
+            ) {
+                // Cancel options list
+                options.forEachIndexed { index, option ->
+                    com.inride.client.presentation.composables.CancelOptionItem(
+                        optionText = option.name ?: "",
+                        isSelected = option.checked,
+                        onClick = { onOptionClick(index) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    )
+                }
+            }
+
+            // Cancel button at bottom
+            Spacer(modifier = Modifier.weight(1f))
+            if (showCancelButton) {
+                Button(
+                    onClick = onCancelRideClick,
+                    enabled = !isLoading,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Text("Cancel Ride")
+                    }
+                }
             }
         }
     }

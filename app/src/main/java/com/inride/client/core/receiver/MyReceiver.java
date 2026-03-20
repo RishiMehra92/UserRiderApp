@@ -46,7 +46,7 @@ public class MyReceiver extends BroadcastReceiver {
         if(mActivity != null){
             llPlacePickerMain = mActivity.findViewById(R.id.llPlacePickerMain);
             relInternet = mActivity.findViewById(R.id.relInternet);
-            relMaster = mActivity.findViewById(R.id.relMaster);
+            // relMaster — removed, XML layout deleted (Compose migration)
             llMaster = mActivity.findViewById(R.id.llMaster);
             tvInternetMessagr = mActivity.findViewById(R.id.tvInternetMessagr);
             menuImgViewForNoInternet = mActivity.findViewById(R.id.menuImgViewForNoInternet);

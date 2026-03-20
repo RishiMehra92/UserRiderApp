@@ -2,22 +2,20 @@ package com.inride.client.presentation.promocode
 
 import android.content.BroadcastReceiver
 import android.content.IntentFilter
-import android.graphics.Color
 import android.net.ConnectivityManager
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.R
 import com.inride.client.core.util.Utils
 import com.inride.client.core.base.BaseActivity
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.inride.client.databinding.ActivityEnterCodeBinding
+import com.inride.client.presentation.composables.EnterPromocodeScreen
+import com.inride.client.presentation.composables.ScreenBridge
 import com.inride.client.core.receiver.MyReceiver
 import com.inride.client.core.network.retrofit.ApiResponseFlags
 import com.inride.client.core.network.retrofit.Constants
@@ -25,14 +23,14 @@ import dagger.hilt.android.AndroidEntryPoint
 
 /**
  * MVVM + Hilt replacement for EnterPromocodeActivity.
- * Old EnterPromocodeActivity remains UNTOUCHED.
+ * Uses Compose UI via ScreenBridge instead of ViewBinding.
  */
 @AndroidEntryPoint
 class EnterPromocodeActivityNew : BaseActivity() {
 
-    private lateinit var binding: ActivityEnterCodeBinding
     private val viewModel: EnterPromocodeViewModel by viewModels()
     private var mReceiver: BroadcastReceiver? = null
+    private lateinit var screenState: ScreenBridge.PromocodeScreenState
 
     // ─────────────────────────────────────────────────────────────
     // LIFECYCLE
@@ -40,82 +38,40 @@ class EnterPromocodeActivityNew : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityEnterCodeBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         mReceiver = MyReceiver(this)
+        @Suppress("DEPRECATION")
         registerReceiver(mReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION))
 
-        setupToolbar()
-        setupPromoCodeField()
-        setupApplyButton()
-        observeViewModel()
+        val screenResult = ScreenBridge.createPromocodeScreen(
+            context = this,
+            callback = object : ScreenBridge.PromocodeCallback {
+                override fun onApply(promocode: String) {
+                    if (promocode.isEmpty()) {
+                        screenState.resultMessage = getString(R.string.please_enter_code)
+                        screenState.resultIsError = true
+                    } else {
+                        callEnterPromoCode(promocode)
+                    }
+                }
 
-        binding.etPromocode.requestFocus()
-    }
-
-    // ─────────────────────────────────────────────────────────────
-    // UI SETUP
-    // ─────────────────────────────────────────────────────────────
-
-    private fun setupToolbar() {
-        binding.toolBar.tvToolbarTitle.text = getString(R.string.promo_code)
-        binding.toolBar.rrBackView.setOnClickListener {
-            Utils.hideKeyboard(this)
-            onBackPressed()
-        }
-    }
-
-    private fun setupPromoCodeField() {
-        binding.imgCross.setOnClickListener {
-            binding.etPromocode.setText("")
-        }
-
-        binding.etPromocode.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                val promocode = binding.etPromocode.text.toString()
-                if (promocode.isEmpty()) {
-                    binding.tvWeSent.setText(R.string.please_enter_code)
-                    binding.tvWeSent.setTextColor(Color.parseColor("#E00000"))
-                    binding.relEmail.background =
-                        ContextCompat.getDrawable(this@EnterPromocodeActivityNew, R.drawable.bg_edittext_border_color_red)
-                } else {
-                    binding.tvWeSent.setText(R.string.the_promocode_applied)
-                    binding.tvWeSent.setTextColor(Color.parseColor("#818391"))
+                override fun onBack() {
+                    Utils.hideKeyboard(this@EnterPromocodeActivityNew)
+                    onBackPressed()
                 }
             }
+        )
+        setContentView(screenResult.first)
+        screenState = screenResult.second
 
-            override fun afterTextChanged(s: Editable?) {
-                binding.imgCross.visibility =
-                    if (s.toString().isEmpty()) View.GONE else View.VISIBLE
-            }
-        })
-
-        binding.etPromocode.setOnFocusChangeListener { _, hasFocus ->
-            binding.relEmail.background = ContextCompat.getDrawable(
-                this,
-                if (hasFocus) R.drawable.bg_edittext_border_color
-                else R.drawable.bg_menu_item_color_f7_r
-            )
-        }
+        observeViewModel()
     }
 
-    private fun setupApplyButton() {
-        binding.btnVerify.setOnClickListener {
-            val promocode = binding.etPromocode.text.toString()
-            if (promocode.isEmpty()) {
-                binding.tvWeSent.setText(R.string.please_enter_code)
-                binding.tvWeSent.setTextColor(Color.parseColor("#E00000"))
-                binding.relEmail.background =
-                    ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color_red)
-            } else {
-                binding.relEmail.background =
-                    ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color)
-                callEnterPromoCode(promocode)
-            }
-        }
+    override fun onDestroy() {
+        super.onDestroy()
+        try {
+            if (mReceiver != null) unregisterReceiver(mReceiver)
+        } catch (_: Exception) {}
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -126,14 +82,14 @@ class EnterPromocodeActivityNew : BaseActivity() {
         viewModel.promoCodeState.observe(this) { result ->
             when (result) {
                 is BaseResult.Loading -> {
-                    binding.pdLoading.visibility = View.VISIBLE
+                    screenState.isLoading = true
                 }
                 is BaseResult.Success -> {
-                    binding.pdLoading.visibility = View.GONE
+                    screenState.isLoading = false
                     handlePromoCodeResponse(result.data)
                 }
                 is BaseResult.Error -> {
-                    binding.pdLoading.visibility = View.GONE
+                    screenState.isLoading = false
                     Toast.makeText(this, getString(R.string.some_error_occured), Toast.LENGTH_SHORT).show()
                 }
             }
@@ -164,13 +120,11 @@ class EnterPromocodeActivityNew : BaseActivity() {
             }
             else -> {
                 if (data.message == "referrals.code_unvalid") {
-                    binding.tvWeSent.text = "Invalid Promo code"
-                    binding.tvWeSent.setTextColor(Color.parseColor("#E00000"))
-                    binding.relEmail.background =
-                        ContextCompat.getDrawable(this, R.drawable.bg_edittext_border_color_red)
+                    screenState.resultMessage = "Invalid Promo code"
+                    screenState.resultIsError = true
                 } else {
-                    binding.tvWeSent.text = data.message
-                    binding.tvWeSent.setTextColor(Color.parseColor("#818391"))
+                    screenState.resultMessage = data.message ?: ""
+                    screenState.resultIsError = false
                 }
                 Utils.hideKeyboard(this)
             }

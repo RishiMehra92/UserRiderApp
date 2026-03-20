@@ -753,7 +753,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         behaviorConfirmButton =
             BottomSheetBehavior.from<ConstraintLayout?>(binding!!.includeFindDriver.slidingLayoutBottomConfirm!!)
         try {
-            binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container).setShimmer(AlphaHighlightBuilder().setDuration(2000L).build())
+            binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container_car_list).setShimmer(AlphaHighlightBuilder().setDuration(2000L).build())
             binding!!.includeFindDriver.shimmerViewContainerCarList.setShimmer(
                 AlphaHighlightBuilder().setDuration(2000L).build()
             )
@@ -791,7 +791,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
         updateVehicleListContainerStyle(false)
 
         // Initialize shimmer variables
-        shimmerLayout = binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container)
+        shimmerLayout = binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container_car_list)
         shimmer_view_container_two = binding!!.getRoot().findViewById<ShimmerFrameLayout>(R.id.shimmer_view_container_two)
         shimmer_view_dialog = binding!!.getRoot().findViewById<ConstraintLayout>(R.id.shimmer_view_dialog)
         shimmer_view_dialogFindDriverConfirm = binding!!.getRoot().findViewById<ConstraintLayout>(R.id.shimmer_view_dialogFindDriverConfirm)

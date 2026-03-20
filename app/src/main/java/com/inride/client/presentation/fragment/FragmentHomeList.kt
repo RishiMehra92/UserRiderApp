@@ -2,14 +2,11 @@ package com.inride.client.presentation.fragment
 
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.inride.client.core.util.HomeUtil
 import com.inride.client.domain.models.hometab.List
 import com.inride.client.domain.models.hometab.MessageEvent
@@ -25,7 +22,6 @@ import java.util.Collections
 import java.util.function.ToDoubleFunction
 
 class FragmentHomeList : Fragment {
-    var recyclerHomeList: RecyclerView? = null
     var listType: String? = null
     var tabName: String? = null
     var homePageList: MutableList<List?>? = null
@@ -46,19 +42,6 @@ class FragmentHomeList : Fragment {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val rootView = inflater.inflate(R.layout.fragment_home_list, container, false)
-        recyclerHomeList = rootView.findViewById<RecyclerView>(R.id.recyclerHomeList)
-        val lm: RecyclerView.LayoutManager = LinearLayoutManager(getContext())
-        recyclerHomeList!!.setNestedScrollingEnabled(false)
-        recyclerHomeList!!.setLayoutManager(lm)
-
-
-        recyclerHomeList!!.setOnTouchListener(View.OnTouchListener { view: View?, motionEvent: MotionEvent? ->
-            Utils.hideKeyboard(getActivity()!!)
-            false
-        })
-
-
         if (typeId == 13 || typeId == 22) {
             homePageList!!.clear()
             val metroJson = HomeUtil.loadMetroStation(getActivity())
@@ -78,8 +61,6 @@ class FragmentHomeList : Fragment {
                             mList.addressName = jsonObject.getString("address_name")
                             mList.addressDes = jsonObject.getString("address_des")
                         }
-
-
                         mList.latitude = jsonObject.getDouble("latitude")
                         mList.longitude = jsonObject.getDouble("longitude")
                         val lati =
@@ -87,61 +68,37 @@ class FragmentHomeList : Fragment {
                         val longi =
                             Preferences.get(getActivity()!!, Preferences.KEY_LONGITUDE).toDouble()
                         val finalDistance = HomeUtil.calculateDistance(
-                            lati,
-                            longi,
+                            lati, longi,
                             jsonObject.getDouble("latitude"),
                             jsonObject.getDouble("longitude")
                         )
                         mList.distanceBetweenInFlaot = finalDistance
                         val formattedDistance = String.format("%.2f", finalDistance)
                         mList.distanceBetween = formattedDistance
-
                         homePageList!!.add(mList)
                     }
-
                     Collections.sort<List?>(
                         homePageList, Comparator.comparingDouble<List?>(
                             ToDoubleFunction { l: List? -> l!!.distanceBetweenInFlaot.toDouble() })
                     )
-
-
-                    homeTabAdapter = HomeTabAdapter(
-                        getActivity()!!,
-                        tabName!!, listType!!, typeId
-                    )
-                    homeTabAdapter!!.setList(homePageList as ArrayList<List>)
-                    replaceRecyclerWithCompose(rootView, homeTabAdapter!!)
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
             }
-        } else {
-            homeTabAdapter = HomeTabAdapter(
-                getActivity()!!,
-                tabName!!, listType!!, typeId
-            )
-            homeTabAdapter!!.setList(homePageList as ArrayList<List>)
-            replaceRecyclerWithCompose(rootView, homeTabAdapter!!)
         }
 
+        homeTabAdapter = HomeTabAdapter(
+            getActivity()!!,
+            tabName!!, listType!!, typeId
+        )
+        homeTabAdapter!!.setList(homePageList as ArrayList<List>)
 
-        return rootView
-    }
-
-    private fun replaceRecyclerWithCompose(rootView: View, adapter: HomeTabAdapter) {
-        val parent = recyclerHomeList!!.parent as ViewGroup
-        val index = parent.indexOfChild(recyclerHomeList)
-        val layoutParams = recyclerHomeList!!.layoutParams
-
-        parent.removeView(recyclerHomeList)
-
-        val composeView = ComposeView(requireContext()).apply {
+        return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                adapter.ComposeAdapter()
+                homeTabAdapter!!.ComposeAdapter()
             }
         }
-        parent.addView(composeView, index, layoutParams)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)

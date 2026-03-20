@@ -4,18 +4,24 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.facebook.shimmer.Shimmer
-import com.facebook.shimmer.ShimmerFrameLayout
 import com.inride.client.R
 import com.inride.client.presentation.ridehistory.UpcomingRide
 import com.inride.client.core.util.MyApplication
@@ -23,6 +29,8 @@ import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransacti
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.network.retrofit.ApiResponseFlags
+import com.inride.client.presentation.composables.ScheduledRideListScreen
+import com.inride.client.presentation.composables.ShimmerScheduleRideList
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -36,29 +44,52 @@ class MyScheduleRideFragmentNew : Fragment() {
 
     private val viewModel: RideHistoryViewModel by viewModels()
 
-    private lateinit var recyclerView: RecyclerView
-    private lateinit var noDataLayout: LinearLayout
-    private lateinit var shimmerContainer: ShimmerFrameLayout
+    private var showShimmer by mutableStateOf(true)
+    private var showNoData by mutableStateOf(false)
     private var page = 1
+    private var rideList: List<UpcomingRide> = emptyList()
 
     companion object {
         private const val TAG = "MyScheduleRideNew"
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        val rootView = inflater.inflate(R.layout.activity_scheduled_ride, container, false)
-
-        recyclerView = rootView.findViewById(R.id.rv_scheduleRide)
-        val topBar: LinearLayout = rootView.findViewById(R.id.topBar)
-        topBar.visibility = View.GONE
-        shimmerContainer = rootView.findViewById(R.id.shimmer_view_container)
-        shimmerContainer.setShimmer(Shimmer.AlphaHighlightBuilder().setDuration(2000L).build())
-        noDataLayout = rootView.findViewById(R.id.lay_no_data)
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-
         observeUpcomingRidesState()
 
-        return rootView
+        return ComposeView(requireContext()).apply {
+            setBackgroundColor(android.graphics.Color.WHITE)
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                ScheduledRideListScreen(
+                    showTopBar = false,
+                    showShimmer = showShimmer,
+                    showNoData = showNoData,
+                    onBackClick = { },
+                    onGetRideClick = { },
+                    shimmerContent = {
+                        ShimmerScheduleRideList()
+                    },
+                    listContent = {
+                        AndroidView(
+                            factory = { context ->
+                                RecyclerView(context).apply {
+                                    layoutManager = LinearLayoutManager(context)
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.White),
+                            update = { recyclerView ->
+                                if (rideList.isNotEmpty()) {
+                                    val adapter = ScheduleRideAdapterNew(requireContext(), rideList)
+                                    recyclerView.adapter = adapter
+                                }
+                            }
+                        )
+                    }
+                )
+            }
+        }
     }
 
     override fun onResume() {
@@ -86,8 +117,7 @@ class MyScheduleRideFragmentNew : Fragment() {
             }
             viewModel.getUpcomingRides(params)
         } catch (e: Exception) {
-            shimmerContainer.stopShimmer()
-            shimmerContainer.visibility = View.GONE
+            showShimmer = false
             e.printStackTrace()
         }
     }
@@ -98,8 +128,7 @@ class MyScheduleRideFragmentNew : Fragment() {
                 is BaseResult.Loading -> { /* shimmer already running */ }
                 is BaseResult.Success -> {
                     Handler(Looper.getMainLooper()).postDelayed({
-                        shimmerContainer.stopShimmer()
-                        shimmerContainer.visibility = View.GONE
+                        showShimmer = false
                     }, 1000)
 
                     Handler(Looper.getMainLooper()).postDelayed({
@@ -115,20 +144,18 @@ class MyScheduleRideFragmentNew : Fragment() {
                                 // Show data if list is available, regardless of flag value
                                 val list = response.list
                                 if (!list.isNullOrEmpty()) {
-                                    recyclerView.visibility = View.VISIBLE
-                                    noDataLayout.visibility = View.GONE
+                                    showNoData = false
+                                    rideList = list
                                     updateData(list)
                                 } else {
-                                    recyclerView.visibility = View.GONE
-                                    noDataLayout.visibility = View.VISIBLE
+                                    showNoData = true
                                 }
                             }
                         }
                     }, 1000)
                 }
                 is BaseResult.Error -> {
-                    shimmerContainer.stopShimmer()
-                    shimmerContainer.visibility = View.GONE
+                    showShimmer = false
                     Toast.makeText(
                         requireContext(),
                         getString(R.string.we_are_unable_to_process_your_request),
@@ -140,8 +167,7 @@ class MyScheduleRideFragmentNew : Fragment() {
     }
 
     private fun updateData(list: List<UpcomingRide>) {
-        val adapter = ScheduleRideAdapterNew(requireContext(), list)
-        recyclerView.adapter = adapter
+        // Data is already stored in rideList and will be updated via AndroidView update lambda
     }
 }
 

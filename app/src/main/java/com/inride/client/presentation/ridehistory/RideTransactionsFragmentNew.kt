@@ -8,16 +8,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.facebook.shimmer.Shimmer
-import com.facebook.shimmer.ShimmerFrameLayout
 import com.inride.client.domain.models.rideHistory.Datum
 import com.inride.client.domain.models.rideHistory.Datum__1
 import com.inride.client.R
@@ -40,11 +43,7 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
     private val viewModel: RideHistoryViewModel by viewModels()
 
     private lateinit var recyclerView: RecyclerView
-    private lateinit var linearLayoutNoRides: LinearLayout
-    private lateinit var buttonGetRide: TextView
     private lateinit var swipeRefreshLayout: SwipeRefreshLayout
-    private lateinit var shimmerContainer: ShimmerFrameLayout
-    private lateinit var rrProgress: RelativeLayout
     private lateinit var layoutManager: LinearLayoutManager
 
     private var rideHistoryList = ArrayList<Datum>()
@@ -55,89 +54,95 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
 
     private lateinit var rideTransactionsAdapter: RideTransactionsAdapterNew
 
+    // Compose state
+    private var showShimmer by mutableStateOf(true)
+    private var showNoData by mutableStateOf(false)
+    private var isLoadingMore by mutableStateOf(false)
+
     companion object {
         private const val TAG = "RideTransactionsNew"
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        val rootView = inflater.inflate(R.layout.fragment_ride_transactions, container, false)
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        return ComposeView(requireContext()).apply {
+            setContent {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Android SwipeRefreshLayout + RecyclerView wrapped in AndroidView
+                    androidx.compose.ui.viewinterop.AndroidView(
+                        modifier = Modifier.fillMaxSize(),
+                        factory = { context ->
+                            // Create SwipeRefreshLayout with RecyclerView
+                            swipeRefreshLayout = SwipeRefreshLayout(context).apply {
+                                setOnRefreshListener(this@RideTransactionsFragmentNew)
+                                setColorSchemeResources(R.color.white)
+                                setProgressBackgroundColorSchemeResource(R.color.grey_icon_color)
+                                setSize(SwipeRefreshLayout.DEFAULT)
+                            }
 
-        // Init views
-        recyclerView = rootView.findViewById(R.id.recyclerViewRideTransactions)
-        swipeRefreshLayout = rootView.findViewById(R.id.swipeRefreshLayout)
-        shimmerContainer = rootView.findViewById(R.id.shimmer_view_container)
-        rrProgress = rootView.findViewById(R.id.rr_progress)
-        linearLayoutNoRides = rootView.findViewById(R.id.linearLayoutNoRides)
-        buttonGetRide = rootView.findViewById(R.id.buttonGetRide)
+                            // Create RecyclerView
+                            recyclerView = RecyclerView(context).apply {
+                                layoutManager = LinearLayoutManager(context)
+                            }
 
-        shimmerContainer.setShimmer(Shimmer.AlphaHighlightBuilder().setDuration(2000L).build())
+                            // Add RecyclerView to SwipeRefreshLayout
+                            swipeRefreshLayout.addView(recyclerView)
 
-        // SwipeRefresh setup
-        swipeRefreshLayout.setOnRefreshListener(this)
-        swipeRefreshLayout.setColorSchemeResources(R.color.white)
-        swipeRefreshLayout.setProgressBackgroundColorSchemeResource(R.color.grey_icon_color)
-        swipeRefreshLayout.setSize(SwipeRefreshLayout.DEFAULT)
+                            // Setup adapter
+                            rideTransactionsAdapter = RideTransactionsAdapterNew(
+                                historyData = rideHistoryList,
+                                totalRides = totalRides,
+                                fromTickit = 1,
+                                onItemClick = { _, rideInfo ->
+                                    try {
+                                        val intent = Intent(context, RideDetailActivityNew::class.java)
+                                        intent.putExtra("E_id", rideInfo.engagementId)
+                                        intent.putExtra("status", "${rideInfo.status}")
+                                        startActivity(intent)
+                                    } catch (e: Exception) {
+                                        e.printStackTrace()
+                                    }
+                                },
+                                onShowMoreClick = {
+                                    page += 1
+                                    fetchRecentRides(false)
+                                }
+                            )
+                            recyclerView.adapter = rideTransactionsAdapter
 
-        // RecyclerView setup
-        layoutManager = LinearLayoutManager(requireActivity())
-        recyclerView.layoutManager = layoutManager
+                            // Scroll listener for pagination
+                            layoutManager = recyclerView.layoutManager as LinearLayoutManager
+                            recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                                    if (dy > 0) {
+                                        val visibleItemCount = layoutManager.childCount
+                                        val totalItemCount = layoutManager.itemCount
+                                        val pastVisiblesItems = layoutManager.findFirstVisibleItemPosition()
+                                        if (loading && (visibleItemCount + pastVisiblesItems) >= totalItemCount) {
+                                            loading = false
+                                            isLoadingMore = true
+                                            pageSize += 20
+                                            fetchRecentRides(false)
+                                        }
+                                    }
+                                }
+                            })
 
-        linearLayoutNoRides.visibility = View.GONE
-
-        // Scroll listener for pagination
-        recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0) {
-                    val visibleItemCount = layoutManager.childCount
-                    val totalItemCount = layoutManager.itemCount
-                    val pastVisiblesItems = layoutManager.findFirstVisibleItemPosition()
-                    if (loading && (visibleItemCount + pastVisiblesItems) >= totalItemCount) {
-                        loading = false
-                        rrProgress.visibility = View.VISIBLE
-                        pageSize += 20
-                        fetchRecentRides(false)
-                    }
+                            swipeRefreshLayout
+                        }
+                    )
                 }
             }
-        })
-
-        // "Get a ride" button
-        buttonGetRide.setOnClickListener {
-            val intent = Intent(requireContext(), HomeActivityNew::class.java)
-            intent.putExtra("comesFrom", "ride")
-            startActivity(intent)
-            requireActivity().finish()
         }
+    }
 
-        // Setup adapter with callbacks
-        rideTransactionsAdapter = RideTransactionsAdapterNew(
-            historyData = rideHistoryList,
-            totalRides = totalRides,
-            fromTickit = 1,
-            onItemClick = { _, rideInfo ->
-                try {
-                    val intent = Intent(requireContext(), RideDetailActivityNew::class.java)
-                    intent.putExtra("E_id", rideInfo.engagementId)
-                    intent.putExtra("status", "${rideInfo.status}")
-                    startActivity(intent)
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            },
-            onShowMoreClick = {
-                page += 1
-                fetchRecentRides(false)
-            }
-        )
-        recyclerView.adapter = rideTransactionsAdapter
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         // Observe ViewModel
         observeRecentRidesState()
 
         // Fetch data
         fetchRecentRides(true)
-
-        return rootView
     }
 
     private fun fetchRecentRides(refresh: Boolean) {
@@ -159,8 +164,7 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
             viewModel.getRecentRides(params)
         } catch (e: Exception) {
             loading = false
-            shimmerContainer.stopShimmer()
-            shimmerContainer.visibility = View.GONE
+            showShimmer = false
             swipeRefreshLayout.isRefreshing = false
             updateListData()
         }
@@ -172,8 +176,7 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
                 is BaseResult.Loading -> { /* shimmer already shown */ }
                 is BaseResult.Success -> {
                     Handler(Looper.getMainLooper()).postDelayed({
-                        shimmerContainer.stopShimmer()
-                        shimmerContainer.visibility = View.GONE
+                        showShimmer = false
                     }, 1000)
 
                     swipeRefreshLayout.isRefreshing = false
@@ -183,10 +186,10 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
                     // The response model should contain flag for session handling
                     Handler(Looper.getMainLooper()).postDelayed({
                         try {
-                            rrProgress.visibility = View.GONE
+                            isLoadingMore = false
                             val data = response.data
                             if (data != null && data.size > 0) {
-                                linearLayoutNoRides.visibility = View.GONE
+                                showNoData = false
                                 recyclerView.visibility = View.VISIBLE
                                 loading = true
                                 rideHistoryList = ArrayList(data)
@@ -194,7 +197,7 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
                                 rideTransactionsAdapter.notifyList(totalRides, rideHistoryList)
                                 updateListData()
                             } else {
-                                linearLayoutNoRides.visibility = View.VISIBLE
+                                showNoData = true
                                 recyclerView.visibility = View.GONE
                                 loading = false
                             }
@@ -205,9 +208,8 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
                     }, 1000)
                 }
                 is BaseResult.Error -> {
-                    shimmerContainer.stopShimmer()
+                    showShimmer = false
                     loading = false
-                    shimmerContainer.visibility = View.GONE
                     swipeRefreshLayout.isRefreshing = false
                     Toast.makeText(
                         requireContext(),
@@ -222,9 +224,9 @@ class RideTransactionsFragmentNew : Fragment(), SwipeRefreshLayout.OnRefreshList
 
     private fun updateListData() {
         if (page == 1 && rideHistoryList.isEmpty()) {
-            linearLayoutNoRides.visibility = View.VISIBLE
+            showNoData = true
         } else {
-            linearLayoutNoRides.visibility = View.GONE
+            showNoData = false
         }
     }
 
