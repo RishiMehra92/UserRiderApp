@@ -2,12 +2,7 @@ package com.inride.client.presentation.rideissuesupport
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.RelativeLayout
-import android.widget.TextView
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -94,7 +89,7 @@ class RideCancelIssueActivityNew : BaseActivity() {
 }
 
 // ─────────────────────────────────────────────────────────────
-// CancelSubFaqAdapter — uses existing list_item_support_faq layout
+// CancelSubFaqAdapter — uses SupportFaqItem composable via ComposeView
 // Replaces old SupportRideCancelSubAdapter.java with lambda callbacks
 // Note: displays first sub-item text (item.items[0].text), matching original
 // ─────────────────────────────────────────────────────────────
@@ -102,35 +97,31 @@ class RideCancelIssueActivityNew : BaseActivity() {
 class CancelSubFaqAdapter(
     private val items: ArrayList<_4>,
     private val onItemClick: (Int, _4) -> Unit
-) : RecyclerView.Adapter<CancelSubFaqAdapter.ViewHolder>() {
+) : RecyclerView.Adapter<CancelSubFaqAdapter.ComposeViewHolder>() {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.list_item_support_faq, parent, false)
-        return ViewHolder(view)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ComposeViewHolder {
+        val composeView = androidx.compose.ui.platform.ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return ComposeViewHolder(composeView)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: ComposeViewHolder, position: Int) {
         val item = items[position]
-        // Original SupportRideCancelSubAdapter shows first sub-item's text
-        holder.textViewFaqItemName.text = item.items?.get(0)?.text ?: ""
-        holder.root.setOnClickListener {
-            onItemClick(position, item)
-        }
-
-        // Hide separator on last item
-        if (position == itemCount - 1) {
-            holder.imageViewSep.visibility = View.GONE
-        } else {
-            holder.imageViewSep.visibility = View.VISIBLE
+        holder.composeView.setContent {
+            com.inride.client.presentation.composables.SupportFaqItem(
+                faqName = item.items?.get(0)?.text ?: "",
+                showSeparator = position != itemCount - 1,
+                onClick = { onItemClick(position, item) }
+            )
         }
     }
 
     override fun getItemCount(): Int = items.size
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val root: RelativeLayout = itemView.findViewById(R.id.root)
-        val textViewFaqItemName: TextView = itemView.findViewById(R.id.textViewFaqItemName)
-        val imageViewSep: ImageView = itemView.findViewById(R.id.imageViewSep)
-    }
+    class ComposeViewHolder(val composeView: androidx.compose.ui.platform.ComposeView) :
+        RecyclerView.ViewHolder(composeView)
 }

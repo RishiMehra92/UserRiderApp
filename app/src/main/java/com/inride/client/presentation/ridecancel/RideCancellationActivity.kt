@@ -5,15 +5,12 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Color
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RelativeLayout
@@ -179,15 +176,7 @@ class RideCancellationActivity : BaseActivity() {
         System.gc()
     }
 
-    private class ViewHolderCancelOption {
-        var textViewCancelOption: TextView? = null
-        var imageViewCancelOptionCheck: ImageView? = null
-        var relative: LinearLayout? = null
-        var id: Int = 0
-    }
-
     private inner class CancelOptionsListAdapter(private val context: Context) : BaseAdapter() {
-        private val mInflater: LayoutInflater = LayoutInflater.from(context)
 
         override fun getCount(): Int = options.size
 
@@ -196,44 +185,27 @@ class RideCancellationActivity : BaseActivity() {
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-            var view = convertView
-            val holder: ViewHolderCancelOption
-            if (view == null) {
-                view = mInflater.inflate(R.layout.list_item_cancel_option, parent, false)
-                holder = ViewHolderCancelOption()
-                holder.textViewCancelOption = view.findViewById(R.id.textViewCancelOption)
-                holder.imageViewCancelOptionCheck = view.findViewById(R.id.imageViewCancelOptionCheck)
-                holder.relative = view.findViewById(R.id.relative)
-                view.tag = holder
-            } else {
-                holder = view.tag as ViewHolderCancelOption
-            }
-
-            holder.id = position
+            val composeView = (convertView as? androidx.compose.ui.platform.ComposeView)
+                ?: androidx.compose.ui.platform.ComposeView(context)
             val option = options[position]
 
-            holder.textViewCancelOption?.text = option.name
+            composeView.setContent {
+                com.inride.client.presentation.composables.CancelOptionItem(
+                    optionText = option.name ?: "",
+                    isSelected = option.checked,
+                    onClick = {
+                        buttonnotclock.visibility = View.GONE
+                        buttonCancelRide.visibility = View.VISIBLE
 
-            if (option.checked) {
-                holder.relative?.setBackgroundColor(Color.WHITE)
-                holder.imageViewCancelOptionCheck?.setImageResource(R.drawable.ic_selected_radio)
-            } else {
-                holder.relative?.setBackgroundColor(Color.TRANSPARENT)
-                holder.imageViewCancelOptionCheck?.setImageResource(R.drawable.ic_radio_button)
+                        for (i in options.indices) {
+                            options[i].checked = (i == position)
+                        }
+                        otherChecked = false
+                        updateCheckBoxes()
+                    }
+                )
             }
-
-            holder.relative?.setOnClickListener {
-                buttonnotclock.visibility = View.GONE
-                buttonCancelRide.visibility = View.VISIBLE
-                
-                for (i in options.indices) {
-                    options[i].checked = (i == position)
-                }
-                otherChecked = false
-                updateCheckBoxes()
-            }
-
-            return view!!
+            return composeView
         }
     }
 

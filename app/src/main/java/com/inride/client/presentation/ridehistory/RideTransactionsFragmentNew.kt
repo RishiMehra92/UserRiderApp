@@ -7,7 +7,6 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import android.widget.TextView
@@ -27,7 +26,6 @@ import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransacti
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
-import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -262,25 +260,46 @@ class RideTransactionsAdapterNew(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         return if (viewType == TYPE_FOOTER) {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.list_item_show_more, parent, false)
-            FooterViewHolder(view)
+            val composeView = androidx.compose.ui.platform.ComposeView(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            }
+            FooterViewHolder(composeView)
         } else {
-            val view = LayoutInflater.from(parent.context)
-                .inflate(R.layout.list_item_date_title, parent, false)
-            ItemViewHolder(view)
+            // DateTitle needs both a month header and an inner RecyclerView
+            val container = LinearLayout(parent.context).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            }
+            val monthCompose = androidx.compose.ui.platform.ComposeView(parent.context)
+            val recycler = RecyclerView(parent.context).apply {
+                layoutManager = LinearLayoutManager(parent.context)
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            }
+            container.addView(monthCompose)
+            container.addView(recycler)
+            ItemViewHolder(container, monthCompose, recycler)
         }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
         if (holder is ItemViewHolder && item != null) {
-            if (fromTickit == 0) {
-                holder.txtMonth.visibility = View.GONE
-            } else {
-                holder.txtMonth.visibility = View.VISIBLE
-                holder.txtMonth.text = item.key
-                holder.txtMonth.visibility = if (item.key != null) View.VISIBLE else View.GONE
+            val showMonth = fromTickit != 0 && item.key != null
+            holder.monthCompose.setContent {
+                if (showMonth) {
+                    com.inride.client.presentation.composables.DateTitleItem(
+                        monthText = item.key ?: ""
+                    )
+                }
             }
 
             // Create inner adapter with same callbacks
@@ -292,7 +311,13 @@ class RideTransactionsAdapterNew(
             holder.recyclerInsideTrans.adapter = innerAdapter
 
         } else if (holder is FooterViewHolder) {
-            holder.showMoreLayout.setOnClickListener { onShowMoreClick() }
+            val ctx = holder.itemView.context
+            holder.composeView.setContent {
+                com.inride.client.presentation.composables.ShowMoreItem(
+                    text = ctx.getString(R.string.show_more),
+                    onClick = { onShowMoreClick() }
+                )
+            }
         }
     }
 
@@ -309,20 +334,14 @@ class RideTransactionsAdapterNew(
         return if (position >= historyData.size) null else historyData[position]
     }
 
-    class ItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val txtMonth: TextView = view.findViewById(R.id.txt_Month)
-        val recyclerInsideTrans: RecyclerView = view.findViewById<RecyclerView>(R.id.recyclerInsideTrans).apply {
-            layoutManager = LinearLayoutManager(view.context)
-        }
-    }
+    class ItemViewHolder(
+        container: View,
+        val monthCompose: androidx.compose.ui.platform.ComposeView,
+        val recyclerInsideTrans: RecyclerView
+    ) : RecyclerView.ViewHolder(container)
 
-    class FooterViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val showMoreLayout: LinearLayout = view.findViewById(R.id.relativeLayoutShowMore)
-        init {
-            view.findViewById<TextView>(R.id.textViewShowMore)?.text =
-                view.context.getString(R.string.show_more)
-        }
-    }
+    class FooterViewHolder(val composeView: androidx.compose.ui.platform.ComposeView) :
+        RecyclerView.ViewHolder(composeView)
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -334,85 +353,74 @@ class RideHistoryAdapterNew(
     private val historyData: ArrayList<Datum__1>,
     private val fromTickit: Int,
     private val onItemClick: (Int, Datum__1) -> Unit
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+) : RecyclerView.Adapter<RideHistoryAdapterNew.ComposeViewHolder>() {
 
-    companion object {
-        private const val TYPE_ITEM = 1
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val layoutRes = if (fromTickit == 0) {
-            R.layout.list_item_supportride_transaction
-        } else {
-            R.layout.list_item_ride_transaction
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ComposeViewHolder {
+        val composeView = androidx.compose.ui.platform.ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
-        val view = LayoutInflater.from(parent.context).inflate(layoutRes, parent, false)
-        return ItemViewHolder(view)
+        return ComposeViewHolder(composeView)
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        if (holder !is ItemViewHolder) return
+    override fun onBindViewHolder(holder: ComposeViewHolder, position: Int) {
         val item = historyData[position]
-
-        if (fromTickit == 0) {
-            // Support ticket mode — hide amount
-        } else {
-            holder.textViewAmount?.visibility = View.VISIBLE
-            holder.textViewAmount?.text = "${item.amount} ${item.currency}"
-        }
-
-        holder.textViewFromValue?.text = item.dropLocationAddress
-
-        // Load vehicle icon
+        val context = holder.composeView.context
         val icon = item.historyIcon
-        if (!icon.isNullOrEmpty()) {
-            Picasso.get()
-                .load(icon)
-                .error(R.drawable.ic_driver)
-                .placeholder(R.drawable.ic_driver)
-                .into(holder.imageViewProductType)
-        } else {
-            Picasso.get()
-                .load(icon)
-                .error(R.drawable.ic_car_white)
-                .placeholder(R.drawable.ic_car_white)
-                .into(holder.imageViewProductType)
-        }
+        val defaultIcon = if (!icon.isNullOrEmpty()) R.drawable.ic_driver else R.drawable.ic_car_white
 
-        holder.textViewStatusValue?.text = item.statusText
-        holder.textViewDetailsValue?.text = item.dateV2
-
-        holder.relative?.setOnClickListener {
-            onItemClick(position, item)
-        }
-
-        holder.tvBookAgain?.setOnClickListener {
-            val context = holder.itemView.context
-            Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.dropLocationAddress ?: "")
-            Preferences.save(context, Preferences.KEY_SOURCE_NAME, item.pickupLocationAddress ?: "")
-
-            val intent = Intent(context, HomeActivityNew::class.java)
-            intent.putExtra("isFromBookAgain", true)
-            if (item.dropLatitude != 0.0) {
-                intent.putExtra("dropLatitude", item.dropLatitude)
-                intent.putExtra("dropLongitude", item.dropLongitude)
+        holder.composeView.setContent {
+            if (fromTickit == 0) {
+                com.inride.client.presentation.composables.SupportRideTransactionItem(
+                    imageUrl = icon,
+                    defaultImageRes = defaultIcon,
+                    detailsText = item.dateV2 ?: "",
+                    fromText = item.dropLocationAddress ?: "",
+                    statusText = item.statusText ?: "",
+                    bookAgainText = context.getString(R.string.book_again),
+                    onItemClick = { onItemClick(position, item) },
+                    onBookAgainClick = {
+                        handleBookAgain(context, item)
+                    }
+                )
             } else {
-                intent.putExtra("dropLatitude", item.op_drop_latitude)
-                intent.putExtra("dropLongitude", item.op_drop_longitude)
+                com.inride.client.presentation.composables.RideTransactionItem(
+                    imageUrl = icon,
+                    defaultImageRes = defaultIcon,
+                    detailsText = item.dateV2 ?: "",
+                    fromText = item.dropLocationAddress ?: "",
+                    statusText = item.statusText ?: "",
+                    amountText = "${item.amount} ${item.currency}",
+                    bookAgainText = context.getString(R.string.book_again),
+                    onItemClick = { onItemClick(position, item) },
+                    onBookAgainClick = {
+                        handleBookAgain(context, item)
+                    }
+                )
             }
-            context.startActivity(intent)
         }
+    }
+
+    private fun handleBookAgain(context: android.content.Context, item: Datum__1) {
+        Preferences.save(context, Preferences.KEY_DESTINATION_NAME, item.dropLocationAddress ?: "")
+        Preferences.save(context, Preferences.KEY_SOURCE_NAME, item.pickupLocationAddress ?: "")
+
+        val intent = Intent(context, HomeActivityNew::class.java)
+        intent.putExtra("isFromBookAgain", true)
+        if (item.dropLatitude != 0.0) {
+            intent.putExtra("dropLatitude", item.dropLatitude)
+            intent.putExtra("dropLongitude", item.dropLongitude)
+        } else {
+            intent.putExtra("dropLatitude", item.op_drop_latitude)
+            intent.putExtra("dropLongitude", item.op_drop_longitude)
+        }
+        context.startActivity(intent)
     }
 
     override fun getItemCount(): Int = historyData.size
 
-    class ItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val textViewFromValue: TextView? = view.findViewById(R.id.textViewFromValue)
-        val textViewDetailsValue: TextView? = view.findViewById(R.id.textViewDetailsValue)
-        val textViewAmount: TextView? = view.findViewById(R.id.textViewAmount)
-        val textViewStatusValue: TextView? = view.findViewById(R.id.textViewStatusValue)
-        val imageViewProductType: ImageView? = view.findViewById(R.id.imageViewProductType)
-        val relative: RelativeLayout? = view.findViewById(R.id.relative)
-        val tvBookAgain: TextView? = view.findViewById(R.id.tvBookAgain)
-    }
+    class ComposeViewHolder(val composeView: androidx.compose.ui.platform.ComposeView) :
+        RecyclerView.ViewHolder(composeView)
 }

@@ -8,10 +8,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.RelativeLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -26,7 +23,6 @@ import com.inride.client.presentation.wallet.Transaction.Tmodel.RequestTransacti
 import com.inride.client.core.common.Preferences
 import com.inride.client.core.base.BaseResult
 import com.inride.client.core.network.retrofit.ApiResponseFlags
-import com.squareup.picasso.Picasso
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -158,86 +154,60 @@ class MyScheduleRideFragmentNew : Fragment() {
 class ScheduleRideAdapterNew(
     private val context: android.content.Context,
     private val list: List<UpcomingRide>
-) : RecyclerView.Adapter<ScheduleRideAdapterNew.ViewHolder>() {
+) : RecyclerView.Adapter<ScheduleRideAdapterNew.ComposeViewHolder>() {
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.list_item_upcoming_ride, parent, false)
-        return ViewHolder(view)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ComposeViewHolder {
+        val composeView = androidx.compose.ui.platform.ComposeView(parent.context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+        return ComposeViewHolder(composeView)
     }
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+    override fun onBindViewHolder(holder: ComposeViewHolder, position: Int) {
         val ride = list[position]
-
-        holder.tvDate.text = ride.pickUpTime
-        holder.tvPickupAddress.text = ride.pickUpAddress
-        holder.tvDropAddress.text = ride.destinationAddress
-        holder.tvVehicleType.text = "Vehicle Type: ${ride.vehicleName}"
-        holder.tvRideStatus.text = ride.getRideStatus()
-
-        // New-style views
-        holder.textViewFromValue.text = ride.pickUpAddress
-        holder.textViewDetailsValue.text = ride.pickUpTime
-        holder.textViewStatusValue.text = ride.status_text
-
-        // Delete icon visibility (only for "Ride Scheduled")
-        if (ride.status_text != null && ride.status_text == "Ride Scheduled") {
-            holder.ivDelete.visibility = View.VISIBLE
-        } else {
-            holder.ivDelete.visibility = View.GONE
-        }
-
-        // Load vehicle icon
         val icon = ride.scheduledIcon
-        if (!icon.isNullOrEmpty()) {
-            Picasso.get()
-                .load(icon)
-                .error(R.drawable.ic_driver)
-                .placeholder(R.drawable.ic_driver)
-                .into(holder.imageViewProductType)
-        } else {
-            holder.imageViewProductType.setImageResource(R.drawable.ic_car_white)
-        }
+        val defaultIcon = if (!icon.isNullOrEmpty()) R.drawable.ic_driver else R.drawable.ic_car_white
 
-        // Item click → navigate to ScheduleRideDetailsActivityNew
-        holder.relative.setOnClickListener {
-            val intent = Intent(context, ScheduleRideDetailsActivityNew::class.java).apply {
-                putExtra("pickup_id", ride.engagementId)
-                putExtra("latitude", ride.latitude)
-                putExtra("longitude", ride.longitude)
-                putExtra("op_drop_latitude", ride.op_drop_latitude)
-                putExtra("op_drop_longitude", ride.op_drop_longitude)
-                putExtra("pickup_location_address", ride.pickUpAddress)
-                putExtra("drop_location_address", ride.pickUpAddress)
-                putExtra("pickup_time", ride.pickUpTime)
-                putExtra("vehical_type", ride.vehicleName)
-                putExtra("status", ride.getRideStatus())
-                putExtra("fare", ride.fare)
-                putExtra("driverName", ride.driver_name)
-                putExtra("vehicle_no", ride.vehicle_no)
-                putExtra("color_text", ride.color_text)
-                putExtra("phone_no", ride.phone_no)
-                putExtra("brand", ride.brand_text)
-                putExtra("model", ride.model_text)
-                putExtra("dImage", ride.driver_image)
-            }
-            context.startActivity(intent)
+        holder.composeView.setContent {
+            com.inride.client.presentation.composables.UpcomingRideItem(
+                imageUrl = icon,
+                defaultImageRes = defaultIcon,
+                fromText = ride.pickUpAddress ?: "",
+                detailsText = ride.pickUpTime ?: "",
+                statusText = ride.status_text ?: "",
+                amountText = ride.fare?.toString() ?: "",
+                onItemClick = {
+                    val intent = Intent(context, ScheduleRideDetailsActivityNew::class.java).apply {
+                        putExtra("pickup_id", ride.engagementId)
+                        putExtra("latitude", ride.latitude)
+                        putExtra("longitude", ride.longitude)
+                        putExtra("op_drop_latitude", ride.op_drop_latitude)
+                        putExtra("op_drop_longitude", ride.op_drop_longitude)
+                        putExtra("pickup_location_address", ride.pickUpAddress)
+                        putExtra("drop_location_address", ride.pickUpAddress)
+                        putExtra("pickup_time", ride.pickUpTime)
+                        putExtra("vehical_type", ride.vehicleName)
+                        putExtra("status", ride.getRideStatus())
+                        putExtra("fare", ride.fare)
+                        putExtra("driverName", ride.driver_name)
+                        putExtra("vehicle_no", ride.vehicle_no)
+                        putExtra("color_text", ride.color_text)
+                        putExtra("phone_no", ride.phone_no)
+                        putExtra("brand", ride.brand_text)
+                        putExtra("model", ride.model_text)
+                        putExtra("dImage", ride.driver_image)
+                    }
+                    context.startActivity(intent)
+                }
+            )
         }
     }
 
     override fun getItemCount(): Int = list.size
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvDate: TextView = itemView.findViewById(R.id.tv_date)
-        val tvPickupAddress: TextView = itemView.findViewById(R.id.tv_pickup_address)
-        val tvDropAddress: TextView = itemView.findViewById(R.id.tv_drop_address)
-        val tvVehicleType: TextView = itemView.findViewById(R.id.tv_vehicle_type)
-        val tvRideStatus: TextView = itemView.findViewById(R.id.tv_ride_status)
-        val ivDelete: ImageView = itemView.findViewById(R.id.iv_delete)
-        val imageViewProductType: ImageView = itemView.findViewById(R.id.imageViewProductType)
-        val textViewFromValue: TextView = itemView.findViewById(R.id.textViewFromValue)
-        val textViewDetailsValue: TextView = itemView.findViewById(R.id.textViewDetailsValue)
-        val textViewStatusValue: TextView = itemView.findViewById(R.id.textViewStatusValue)
-        val relative: RelativeLayout = itemView.findViewById(R.id.relative)
-    }
+    class ComposeViewHolder(val composeView: androidx.compose.ui.platform.ComposeView) :
+        RecyclerView.ViewHolder(composeView)
 }
