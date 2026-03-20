@@ -454,7 +454,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     // ─── Compose Place Picker Overlay State ─────────────────
     private var composePlacePicker: ComposeView? = null
-    var placePickerState by mutableStateOf(PlacePickerState())
+    val placePickerState = PlacePickerState()
 
     // ─── Compose InApp Popup State ──────────────────────────
     private var composeInAppBanner: ComposeView? = null
@@ -897,19 +897,7 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
         refrralHelper.setupPromoClickListeners()
 
-        binding!!.includePlacePicker.btnMyLocationOnSetOnMap.setOnClickListener {
-            if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                currentLongitude =
-                    Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-            }
-            val currentLocation = LatLng(currentLatitude, currentLongitude)
-            mMap!!.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
-                800,
-                null
-            )
-        }
+        // onMyLocationClick() callback now handles this via compose
 
         binding!!.includeFindDriver.llPaymentDialog.setOnClickListener {
             val i = Intent(mContext, WalletBalanceActivityNew::class.java)
@@ -958,277 +946,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
             }
         })
 
-        binding!!.includePlacePicker.btnConfirmDestinationOnSetOnMap.setOnClickListener {
-            binding!!.includePlacePicker.tvPlaceNameOnSetOnMap.text = ""
-            binding!!.includePlacePicker.tvPlaceAddressOnSetOnMapText.text = ""
-
-            if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
-                binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
-                binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_SOURCE_LAT,
-                    selectedLatSetOnMap.toString() + ""
-                )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_SOURCE_LONG,
-                    selectedLongSetOnMap.toString() + ""
-                )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_SOURCE_NAME,
-                    selectedPlaceSetOnMap + ""
-                )
-
-                sourceLatitude = selectedLatSetOnMap
-                sourceLongitude = selectedLongSetOnMap
-
-                if (!isFromMarkerClick) {
-                    Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
-                    Preferences.saveInt(
-                        mContext,
-                        Preferences.SELECTED_PLACE_LENGTH,
-                        selectedPlaceSetOnMap.length
-                    )
-                    binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
-                    // Sync Compose state after Set On Map + request destination focus
-                    whereToState = whereToState.copy(
-                        sourceText = selectedPlaceSetOnMap ?: "",
-                        requestDestinationFocus = true
-                    )
-                }
-            } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
-                binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
-                binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_DESTINATION_LAT,
-                    selectedLatSetOnMap.toString() + ""
-                )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_DESTINATION_LONG,
-                    selectedLongSetOnMap.toString() + ""
-                )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_DESTINATION_NAME,
-                    selectedPlaceSetOnMap + ""
-                )
-
-                // Sync Compose state + XML after Set On Map destination
-                whereToState = whereToState.copy(destinationText = selectedPlaceSetOnMap ?: "")
-                binding!!.includeHomeInitial.editTextSearchDestInitial.setText(selectedPlaceSetOnMap)
-                destinationLatitude = selectedLatSetOnMap
-                destinationLongitude = selectedLongSetOnMap
-
-                openFindADriverScreen("OPEN_PLACE_DEST")
-            } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
-                binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
-                binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
-                binding!!.menuImgView.visibility = View.GONE
-                binding!!.txtMainHeading.visibility = View.GONE
-                binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
-                MarkerHelper().clearCustomerMarkers(markersCustomers)
-                if (pathToDropLocationPolyline != null) {
-                    pathToDropLocationPolyline!!.remove()
-                }
-
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_SOURCE_LAT,
-                    selectedLatSetOnMap.toString() + ""
-                )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_SOURCE_LONG,
-                    selectedLongSetOnMap.toString() + ""
-                )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_SOURCE_NAME,
-                    selectedPlaceSetOnMap + ""
-                )
-
-                if (!isFromMarkerClick) {
-                    binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
-                }
-                openFindADriverScreen("OPEN_PLACE_SOURCE_MAPMARKER")
-            } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
-                binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
-                binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
-                binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
-                binding!!.menuImgView.visibility = View.GONE
-                binding!!.txtMainHeading.visibility = View.GONE
-                binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
-                MarkerHelper().clearCustomerMarkers(markersCustomers)
-                if (pathToDropLocationPolyline != null) {
-                    pathToDropLocationPolyline!!.remove()
-                }
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_DESTINATION_LAT,
-                    selectedLatSetOnMap.toString() + ""
-                )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_DESTINATION_LONG,
-                    selectedLongSetOnMap.toString() + ""
-                )
-                Preferences.save(
-                    mContext,
-                    Preferences.KEY_DESTINATION_NAME,
-                    selectedPlaceSetOnMap + ""
-                )
-                openFindADriverScreen("OPEN_PLACE_DEST_MAPMARKER")
-            }
-        }
-
-        binding!!.includePlacePicker.btnBackSetOnMap.setOnClickListener {
-            binding!!.drawerLayout.fitsSystemWindows = true
-
-            binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
-            binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
-            binding!!.rrBlurToolbar.visibility = View.VISIBLE
-            if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
-                binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
-                binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
-                binding!!.menuImgView.visibility = View.VISIBLE
-                binding!!.txtMainHeading.visibility = View.VISIBLE
-
-
-                if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                    currentLatitude =
-                        Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                    currentLongitude =
-                        Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                }
-                val currentLocation = LatLng(currentLatitude, currentLongitude)
-                val padding = (screenHeight / 100.0f).toInt() * 42
-                mMap!!.setPadding(0, 0, 150, padding)
-                mMap!!.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
-                    800,
-                    null
-                )
-            } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
-                binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
-                binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
-                binding!!.menuImgView.visibility = View.VISIBLE
-                binding!!.txtMainHeading.visibility = View.VISIBLE
-
-                if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
-                    currentLatitude =
-                        Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
-                    currentLongitude =
-                        Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
-                }
-                val currentLocation = LatLng(currentLatitude, currentLongitude)
-                val padding = (screenHeight / 100.0f).toInt() * 42
-
-                mMap!!.setPadding(0, 0, 150, padding)
-                mMap!!.animateCamera(
-                    CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f),
-                    800,
-                    null
-                )
-            } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
-                binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
-                binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
-                binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
-                binding!!.menuImgView.visibility = View.GONE
-                binding!!.txtMainHeading.visibility = View.GONE
-                binding!!.includeHomeInitial.whereToLayout.setVisibility(View.GONE)
-                if (markersCustomers.isNotEmpty()) {
-                    markersCustomers[0].isVisible = true
-                    markersCustomers[1].isVisible = true
-                }
-                if (pathToDropLocationPolyline != null) {
-                    pathToDropLocationPolyline!!.isVisible = true
-                }
-
-                Handler().postDelayed({
-                    val sourceLat =
-                        Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
-                    val sourceLong =
-                        Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
-                    val sourceLocation = LatLng(sourceLat, sourceLong)
-
-                    val destinationLat =
-                        Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
-                            .toDouble()
-                    val destinationLong =
-                        Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
-                            .toDouble()
-                    val destinationLocation = LatLng(destinationLat, destinationLong)
-
-                    val builder = LatLngBounds.Builder()
-                    builder.include(sourceLocation).include(destinationLocation)
-
-                    val bottom = (screenHeight / 100.0f).toInt() * 45
-
-                    val top = (screenHeight / 100.0f).toInt() * 10
-
-                    val padding = (screenHeight / 100.0f).toInt() * 12
-
-                    mMap!!.setPadding(150, top, 150, bottom)
-                    mMap!!.animateCamera(
-                        CameraUpdateFactory.newLatLngBounds(
-                            builder.build(),
-                            padding
-                        ), 1000, null
-                    )
-                }, 1000)
-            } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST_MAPMARKER) {
-                binding!!.includePlacePicker.llPlacePickerMain.visibility = View.GONE
-                binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
-                binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
-                binding!!.menuImgView.visibility = View.GONE
-                binding!!.txtMainHeading.visibility = View.GONE
-                binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
-                if (markersCustomers != null && markersCustomers.size > 0) {
-                    markersCustomers[0].isVisible = true
-                    markersCustomers[1].isVisible = true
-                }
-                if (pathToDropLocationPolyline != null) {
-                    pathToDropLocationPolyline!!.isVisible = true
-                }
-
-                Handler().postDelayed({
-                    val sourceLat =
-                        Preferences.get(mContext, Preferences.KEY_SOURCE_LAT).toDouble()
-                    val sourceLong =
-                        Preferences.get(mContext, Preferences.KEY_SOURCE_LONG).toDouble()
-                    val sourceLocation = LatLng(sourceLat, sourceLong)
-
-                    val destinationLat =
-                        Preferences.get(mContext, Preferences.KEY_DESTINATION_LAT)
-                            .toDouble()
-                    val destinationLong =
-                        Preferences.get(mContext, Preferences.KEY_DESTINATION_LONG)
-                            .toDouble()
-                    val destinationLocation = LatLng(destinationLat, destinationLong)
-
-                    val builder = LatLngBounds.Builder()
-                    builder.include(sourceLocation).include(destinationLocation)
-
-                    val bottom = (screenHeight / 100.0f).toInt() * 45
-
-                    val top = (screenHeight / 100.0f).toInt() * 10
-
-                    val padding = (screenHeight / 100.0f).toInt() * 12
-
-                    mMap!!.setPadding(150, top, 150, bottom)
-                    mMap!!.animateCamera(
-                        CameraUpdateFactory.newLatLngBounds(
-                            builder.build(),
-                            padding
-                        ), 1000, null
-                    )
-                }, 1000)
-            }
-        }
+        // Confirm and Back listeners now handled by Compose callbacks:
+        // onPlacePickerConfirmClick() and onPlacePickerBackClick()
 
         binding!!.includeFindDriver.imgDestinationBack.setOnClickListener {
             isFromDriver = false
@@ -3794,14 +3513,8 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     fun setupPlacePickerCompose() {
-        composePlacePicker = ComposeView(this).apply {
-            layoutParams = android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT
-            )
-        }
-        val contentLayout = (binding!!.drawerLayout as android.view.ViewGroup).getChildAt(0) as? android.view.ViewGroup
-        contentLayout?.addView(composePlacePicker)
+        composePlacePicker = binding!!.composePlacePicker
+        composePlacePicker?.visibility = View.GONE
 
         composePlacePicker?.setContent {
             InRideTheme {
@@ -3830,10 +3543,43 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     }
 
     private fun onPlacePickerConfirmClick() {
-        // Hide compose overlay
-        placePickerState = placePickerState.copy(isVisible = false)
+        // Hide compose overlay and clear place text
+        placePickerState.isVisible = false
+        binding!!.composePlacePicker.visibility = View.GONE
+        placePickerState.placeName = ""
+        placePickerState.placeAddress = ""
 
-        if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
+        if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
+            binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LAT, selectedLatSetOnMap.toString() + "")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_LONG, selectedLongSetOnMap.toString() + "")
+            Preferences.save(mContext, Preferences.KEY_SOURCE_NAME, selectedPlaceSetOnMap + "")
+
+            sourceLatitude = selectedLatSetOnMap
+            sourceLongitude = selectedLongSetOnMap
+
+            if (!isFromMarkerClick) {
+                Preferences.save(mContext, Preferences.SELECTED_PLACE, "PLACE_CLICK")
+                Preferences.saveInt(mContext, Preferences.SELECTED_PLACE_LENGTH, selectedPlaceSetOnMap.length)
+                binding!!.includeHomeInitial.editTextSearchInitial.setText(selectedPlaceSetOnMap)
+                whereToState = whereToState.copy(
+                    sourceText = selectedPlaceSetOnMap ?: "",
+                    requestDestinationFocus = true
+                )
+            }
+        } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
+            binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.VISIBLE)
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LAT, selectedLatSetOnMap.toString() + "")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_LONG, selectedLongSetOnMap.toString() + "")
+            Preferences.save(mContext, Preferences.KEY_DESTINATION_NAME, selectedPlaceSetOnMap + "")
+
+            whereToState = whereToState.copy(destinationText = selectedPlaceSetOnMap ?: "")
+            binding!!.includeHomeInitial.editTextSearchDestInitial.setText(selectedPlaceSetOnMap)
+            destinationLatitude = selectedLatSetOnMap
+            destinationLongitude = selectedLongSetOnMap
+
+            openFindADriverScreen("OPEN_PLACE_DEST")
+        } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
             binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
             binding!!.menuImgView.visibility = View.GONE
             binding!!.txtMainHeading.visibility = View.GONE
@@ -3875,14 +3621,45 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
 
     private fun onPlacePickerBackClick() {
         // Hide compose overlay
-        placePickerState = placePickerState.copy(isVisible = false)
+        placePickerState.isVisible = false
+        binding!!.composePlacePicker.visibility = View.GONE
 
         binding!!.drawerLayout.fitsSystemWindows = true
         binding!!.includeMapIcon.imgCurrentLocation.visibility = View.VISIBLE
         binding!!.includeMapIcon.googleLogo.visibility = View.VISIBLE
         binding!!.rrBlurToolbar.visibility = View.VISIBLE
 
-        if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
+        if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE) {
+            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
+            binding!!.menuImgView.visibility = View.VISIBLE
+            binding!!.txtMainHeading.visibility = View.VISIBLE
+
+            if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+            }
+            val currentLocation = LatLng(currentLatitude, currentLongitude)
+            val padding = (screenHeight / 100.0f).toInt() * 42
+            mMap!!.setPadding(0, 0, 150, padding)
+            mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null
+            )
+        } else if (manageState == ApiResponseFlags.OPEN_PLACE_DEST) {
+            binding!!.includeHomeInitial.whereToLayout.setVisibility(View.VISIBLE)
+            binding!!.menuImgView.visibility = View.VISIBLE
+            binding!!.txtMainHeading.visibility = View.VISIBLE
+
+            if (Preferences.get(mContext, Preferences.KEY_LATITUDE) != "") {
+                currentLatitude = Preferences.get(mContext, Preferences.KEY_LATITUDE).toDouble()
+                currentLongitude = Preferences.get(mContext, Preferences.KEY_LONGITUDE).toDouble()
+            }
+            val currentLocation = LatLng(currentLatitude, currentLongitude)
+            val padding = (screenHeight / 100.0f).toInt() * 42
+            mMap!!.setPadding(0, 0, 150, padding)
+            mMap!!.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(currentLocation, 16.0f), 800, null
+            )
+        } else if (manageState == ApiResponseFlags.OPEN_PLACE_SOURCE_MAPMARKER) {
             binding!!.includeFindDriver.relativeFindDriver.visibility = View.VISIBLE
             binding!!.includeFindDriver.relativeFindDriver.isEnabled = true
             binding!!.menuImgView.visibility = View.GONE
@@ -3961,26 +3738,22 @@ class HomeActivityNew : BaseActivity(), OnMapReadyCallback, DrawerListener, IBas
     /** Update Compose place picker with geocode data (called from OpenStreetGeoCodeHelper) */
     fun updatePlacePickerComposeData(placeName: String, placeAddress: String) {
         if (isComposePlacePickerVisible()) {
-            placePickerState = placePickerState.copy(
-                isLoading = false,
-                isNoRegion = false,
-                placeName = placeName,
-                placeAddress = placeAddress,
-                isSource = currentEditFocus
-            )
+            placePickerState.isLoading = false
+            placePickerState.isNoRegion = false
+            placePickerState.placeName = placeName
+            placePickerState.placeAddress = placeAddress
+            placePickerState.isSource = currentEditFocus
         }
     }
 
     /** Show no-region state on Compose place picker */
     fun updatePlacePickerComposeNoRegion(title: String, subtitle: String) {
         if (isComposePlacePickerVisible()) {
-            placePickerState = placePickerState.copy(
-                isLoading = false,
-                isNoRegion = true,
-                noRegionTitle = title,
-                noRegionSubTitle = subtitle,
-                isSource = currentEditFocus
-            )
+            placePickerState.isLoading = false
+            placePickerState.isNoRegion = true
+            placePickerState.noRegionTitle = title
+            placePickerState.noRegionSubTitle = subtitle
+            placePickerState.isSource = currentEditFocus
         }
     }
 

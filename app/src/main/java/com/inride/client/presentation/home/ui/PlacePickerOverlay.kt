@@ -26,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,18 +48,23 @@ import com.inride.client.presentation.theme.PoppinsText
 
 // ─── State ─────────────────────────────────────────────────────
 
-data class PlacePickerState(
-    val isVisible: Boolean = false,
-    val isSource: Boolean = true,
-    val placeName: String = "",
-    val placeAddress: String = "",
-    val buttonText: String = "",
-    val isNoRegion: Boolean = false,
-    val noRegionTitle: String = "",
-    val noRegionSubTitle: String = "",
-    val isLoading: Boolean = true,
-    val isProgressVisible: Boolean = false
-)
+/**
+ * Mutable state holder — helpers and activities update fields directly;
+ * Compose recomposes automatically via snapshot state.
+ */
+class PlacePickerState {
+    var isVisible by mutableStateOf(false)
+    var isSource by mutableStateOf(true)
+    var placeName by mutableStateOf("")
+    var placeAddress by mutableStateOf("")
+    var buttonText by mutableStateOf("")
+    var isNoRegion by mutableStateOf(false)
+    var noRegionTitle by mutableStateOf("")
+    var noRegionSubTitle by mutableStateOf("")
+    var isLoading by mutableStateOf(true)
+    var isProgressVisible by mutableStateOf(false)
+    var isShadowVisible by mutableStateOf(true)
+}
 
 // ─── Main Overlay ──────────────────────────────────────────────
 

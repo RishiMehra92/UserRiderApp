@@ -175,8 +175,7 @@ class DriverHelper(private val activity: HomeActivityNew) {
                             Log.d("MarkerDebug", "Timer -> callApiWhereToDriverLookUpLoop")
                             activity.runOnUiThread { callApiWhereToDriverLookUpLoop() }
                         } else {
-                            if (activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility != View.VISIBLE
-                                && !activity.isComposePlacePickerVisible()) {
+                            if (!activity.isComposePlacePickerVisible()) {
                                 Log.d("MarkerDebug", "Timer -> callGetDriverLookUpLoop")
                                 callGetDriverLookUpLoop()
                             } else {

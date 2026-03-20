@@ -68,6 +68,16 @@ import java.util.TimeZone
 
 class ApiHelper(private val activity: HomeActivityNew) {
 
+    /**
+     * Returns latitude/longitude as non-zero String, falling back to Preferences if the
+     * activity value is 0.0 (not yet set from lastEngagementInfo or location picker).
+     */
+    private fun safeLatitude(value: Double, prefKey: String): String {
+        if (value != 0.0) return value.toString()
+        val saved = Preferences.get(activity.mContext, prefKey)
+        return if (!saved.isNullOrBlank() && saved != "0.0") saved else value.toString()
+    }
+
     fun callFetchAddress(type: String) {
         Log.e("testestest", type)
         if (MyApplication.getInstance().isOnline()) {
@@ -706,14 +716,14 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["ride_distance"] = "0"
-                params["latitude"] = activity.currentLatitude.toString() + ""
-                params["op_drop_latitude"] = activity.currentLatitude.toString() + ""
+                params["latitude"] = safeLatitude(activity.currentLatitude, Preferences.KEY_SOURCE_LAT)
+                params["op_drop_latitude"] = safeLatitude(activity.currentLatitude, Preferences.KEY_SOURCE_LAT)
                 params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
                 params["promo_to_apply"] = "-1"
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
-                params["op_drop_longitude"] = activity.currentLongitude.toString() + ""
-                params["longitude"] = activity.currentLongitude.toString() + ""
+                params["op_drop_longitude"] = safeLatitude(activity.currentLongitude, Preferences.KEY_SOURCE_LONG)
+                params["longitude"] = safeLatitude(activity.currentLongitude, Preferences.KEY_SOURCE_LONG)
 
                 HomeUtil().putDefaultParams(params)
                 Log.i("FindADriver-callApiWhereToNearMe", "" + JSONObject(params as Map<Any, Any>))
@@ -990,12 +1000,12 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["ride_distance"] = "0"
                 params["access_token"] = Preferences.get(activity.mContext, Preferences.ACCESS_TOKEN) ?: ""
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
-                params["latitude"] = activity.sourceLatitude.toString() + ""
-                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
+                params["latitude"] = safeLatitude(activity.sourceLatitude, Preferences.KEY_SOURCE_LAT)
+                params["op_drop_latitude"] = safeLatitude(activity.destinationLatitude, Preferences.KEY_DESTINATION_LAT)
                 params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
-                params["longitude"] = activity.sourceLongitude.toString() + ""
-                Log.d("RegionFareAPI", "op_drop_lat=${activity.destinationLatitude}, op_drop_lng=${activity.destinationLongitude}")
+                params["op_drop_longitude"] = safeLatitude(activity.destinationLongitude, Preferences.KEY_DESTINATION_LONG)
+                params["longitude"] = safeLatitude(activity.sourceLongitude, Preferences.KEY_SOURCE_LONG)
+                Log.d("RegionFareAPI", "op_drop_lat=${params["op_drop_latitude"]}, op_drop_lng=${params["op_drop_longitude"]}")
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
 
@@ -1389,8 +1399,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                 params["operator_token"] = "249469694e7e17f335cf23e203dd64ba"
                 params["drop_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) + ""
                 params["ride_distance"] = "0"
-                params["latitude"] = activity.sourceLatitude.toString() + ""
-                params["op_drop_latitude"] = activity.destinationLatitude.toString() + ""
+                params["latitude"] = safeLatitude(activity.sourceLatitude, Preferences.KEY_SOURCE_LAT)
+                params["op_drop_latitude"] = safeLatitude(activity.destinationLatitude, Preferences.KEY_DESTINATION_LAT)
                 params["pickup_location_address"] = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
                 params["ride_time"] = "0"
                 params["requestType"] = "SEARCH"
@@ -1409,8 +1419,8 @@ class ApiHelper(private val activity: HomeActivityNew) {
                     }
                 }
 
-                params["op_drop_longitude"] = activity.destinationLongitude.toString() + ""
-                params["longitude"] = activity.sourceLongitude.toString() + ""
+                params["op_drop_longitude"] = safeLatitude(activity.destinationLongitude, Preferences.KEY_DESTINATION_LONG)
+                params["longitude"] = safeLatitude(activity.sourceLongitude, Preferences.KEY_SOURCE_LONG)
 
                 HomeUtil().putDefaultParams(params)
                 Log.i("FindADriver-callApiGetRegionFare", "" + JSONObject(params as Map<Any, Any>))

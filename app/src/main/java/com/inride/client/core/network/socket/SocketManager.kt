@@ -103,12 +103,12 @@ class SocketManager {
             }
 
             // Use configured socket path (set from remote config url_config_test)
-            if (!SocketConstant.SOCKET_PATH.isNullOrEmpty()) {
-                options.path = SocketConstant.SOCKET_PATH
-                Log.e("SocketManager", "Socket path APPLIED: ${options.path}, SERVER_URL: '${SocketConstant.SERVER_URL}'")
-            } else {
-                Log.e("SocketManager", "Socket path is NULL/EMPTY — using default /socket.io/, SERVER_URL: '${SocketConstant.SERVER_URL}'")
-            }
+//            if (!SocketConstant.SOCKET_PATH.isNullOrEmpty()) {
+//                options.path = SocketConstant.SOCKET_PATH
+//                Log.e("SocketManager", "Socket path APPLIED: ${options.path}, SERVER_URL: '${SocketConstant.SERVER_URL}'")
+//            } else {
+//                Log.e("SocketManager", "Socket path is NULL/EMPTY — using default /socket.io/, SERVER_URL: '${SocketConstant.SERVER_URL}'")
+//            }
 
             Logger.getLogger(javaClass.name).level = Level.ALL
 

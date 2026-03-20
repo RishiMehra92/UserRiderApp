@@ -342,9 +342,9 @@ class SplashScreenActivityNew : ComponentActivity() {
 
     private fun applyConfig() {
         try {
-            //  val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
-           val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
-            SocketConstant.SOCKET_PATH = "/engagement/socket.io"
+             val jsonString = mFirebaseRemoteConfig?.getString("url_config") ?: return
+//           val jsonString = mFirebaseRemoteConfig?.getString("url_config_test") ?: return
+//            SocketConstant.SOCKET_PATH = "/engagement/socket.io"
             Log.e("url_config_test", jsonString)
 
             val jsonConfig = JSONObject(jsonString)

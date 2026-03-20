@@ -226,7 +226,8 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.binding!!.includeHomeInitial.whereToLayout!!.setVisibility(View.GONE)
         activity.menuImgView!!.visibility = View.GONE
         activity.binding!!.txtMainHeading!!.visibility = View.GONE
-        activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility = View.VISIBLE
+        activity.placePickerState.isVisible = true
+        activity.binding!!.composePlacePicker.visibility = View.VISIBLE
 
         if (Preferences.get(activity.mContext, Preferences.KEY_LATITUDE) != "") {
             activity.currentLatitude = Preferences.get(activity.mContext, Preferences.KEY_LATITUDE).toDouble()
@@ -240,9 +241,8 @@ class MapHelper(val activity: HomeActivityNew) {
                 800,
                 null
             )
-            activity.binding!!.includePlacePicker.markerImage!!.setImageDrawable(activity.getResources().getDrawable(R.drawable.ic_setmap_source))
-            activity.binding!!.includePlacePicker.btnConfirmDestinationOnSetOnMap!!.text = activity.getString(R.string.confirm_location)
-            activity.binding!!.includePlacePicker.btnConfirmNoRegionOnSetOnMap!!.text = activity.getString(R.string.confirm_location)
+            activity.placePickerState.isSource = true
+            activity.placePickerState.buttonText = activity.getString(R.string.confirm_location)
         } else {
             activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 18f))
             activity.mMap!!.animateCamera(
@@ -251,9 +251,8 @@ class MapHelper(val activity: HomeActivityNew) {
                 null
             )
 
-            activity.binding!!.includePlacePicker.markerImage!!.setImageDrawable(activity.getResources().getDrawable(R.drawable.ic_setmap_destination))
-            activity.binding!!.includePlacePicker.btnConfirmDestinationOnSetOnMap!!.text = activity.getString(R.string.confirm_destination)
-            activity.binding!!.includePlacePicker.btnConfirmNoRegionOnSetOnMap!!.text = activity.getString(R.string.confirm_destination)
+            activity.placePickerState.isSource = false
+            activity.placePickerState.buttonText = activity.getString(R.string.confirm_destination)
         }
     }
 
@@ -572,14 +571,12 @@ class MapHelper(val activity: HomeActivityNew) {
 
         // Show Compose place picker overlay with current address pre-populated
         val sourceName = Preferences.get(activity.mContext, Preferences.KEY_SOURCE_NAME) ?: ""
-        activity.placePickerState = com.inride.client.presentation.home.ui.PlacePickerState(
-            isVisible = true,
-            isSource = true,
-            buttonText = activity.getString(R.string.confirm_location),
-            isLoading = false,
-            placeName = if (sourceName.isNotEmpty()) activity.getString(R.string.conf_pickup_loc) else "",
-            placeAddress = if (sourceName.isNotEmpty()) activity.getString(R.string.pick_uploc) else ""
-        )
+        activity.placePickerState.isVisible = true
+        activity.placePickerState.isSource = true
+        activity.placePickerState.buttonText = activity.getString(R.string.confirm_location)
+        activity.placePickerState.isLoading = false
+        activity.placePickerState.placeName = if (sourceName.isNotEmpty()) activity.getString(R.string.conf_pickup_loc) else ""
+        activity.placePickerState.placeAddress = if (sourceName.isNotEmpty()) activity.getString(R.string.pick_uploc) else ""
 
         activity.mMap!!.cameraPosition.zoom.toInt()
         val currentLocation = LatLng(activity.sourceLatitude, activity.sourceLongitude)
@@ -618,14 +615,12 @@ class MapHelper(val activity: HomeActivityNew) {
 
         // Show Compose place picker overlay with current address pre-populated
         val destName = Preferences.get(activity.mContext, Preferences.KEY_DESTINATION_NAME) ?: ""
-        activity.placePickerState = com.inride.client.presentation.home.ui.PlacePickerState(
-            isVisible = true,
-            isSource = false,
-            buttonText = activity.getString(R.string.confirm_destination),
-            isLoading = false,
-            placeName = if (destName.isNotEmpty()) activity.getString(R.string.cnf_drop) else "",
-            placeAddress = if (destName.isNotEmpty()) activity.getString(R.string.destination) else ""
-        )
+        activity.placePickerState.isVisible = true
+        activity.placePickerState.isSource = false
+        activity.placePickerState.buttonText = activity.getString(R.string.confirm_destination)
+        activity.placePickerState.isLoading = false
+        activity.placePickerState.placeName = if (destName.isNotEmpty()) activity.getString(R.string.cnf_drop) else ""
+        activity.placePickerState.placeAddress = if (destName.isNotEmpty()) activity.getString(R.string.destination) else ""
 
         val currentLocation = LatLng(activity.destinationLatitude, activity.destinationLongitude)
         activity.mMap!!.moveCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 12f))
@@ -721,13 +716,12 @@ class MapHelper(val activity: HomeActivityNew) {
         activity.mMap!!.isMyLocationEnabled = true
 
         activity.mMap!!.setOnCameraMoveListener {
-            if (activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility == View.VISIBLE) {
-                activity.binding!!.includePlacePicker.markerSadowImageView!!.visibility =
-                    View.VISIBLE
+            if (activity.placePickerState.isVisible) {
+                activity.placePickerState.isShadowVisible = true
             }
             // Compose place picker: show loading state during camera move
             if (activity.isComposePlacePickerVisible()) {
-                activity.placePickerState = activity.placePickerState.copy(isLoading = true)
+                activity.placePickerState.isLoading = true
             }
         }
 
@@ -796,8 +790,8 @@ class MapHelper(val activity: HomeActivityNew) {
                 }
             }
 
-            if (activity.binding!!.includePlacePicker.llPlacePickerMain!!.visibility == View.VISIBLE) {
-                activity.binding!!.includePlacePicker.markerSadowImageView!!.visibility = View.GONE
+            if (activity.placePickerState.isVisible) {
+                activity.placePickerState.isShadowVisible = false
                 val latLng = activity.mMap!!.cameraPosition.target
                 callGetCityApiOnSetOnMap(latLng.latitude, latLng.longitude)
             }

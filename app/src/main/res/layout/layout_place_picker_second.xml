@@ -32,6 +32,7 @@
         android:visibility="gone"
         android:contentDescription="@string/app_name" />
 
+
     <!-- Back button -->
     <ImageView
         android:id="@+id/btnBackSetOnMap"

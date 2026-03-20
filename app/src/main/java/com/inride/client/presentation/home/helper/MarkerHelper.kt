@@ -10,6 +10,25 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.view.drawToBitmap
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
@@ -29,25 +48,36 @@ import kotlin.jvm.internal.Intrinsics
 
 class MarkerHelper {
 
-      fun createStoreMarker(time: String?, layoutInflater: LayoutInflater): Bitmap {
-        val markerLayout = layoutInflater.inflate(R.layout.store_marker_layout, null)
-        val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
-        val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
-        markerImage.setImageResource(R.drawable.marker_newpink)
-        markerRating.text = time
-        markerLayout.measure(
+    /**
+     * Creates a map marker bitmap with time text overlaid on the pink pin icon.
+     * Uses Compose rendering instead of XML layout inflation.
+     */
+    fun createStoreMarker(time: String?, context: Context): Bitmap {
+        val composeView = ComposeView(context).apply {
+            setContent {
+                StoreMarkerContent(time = time ?: "")
+            }
+        }
+
+        composeView.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
         )
-        markerLayout.layout(0, 0, markerLayout.measuredWidth, markerLayout.measuredHeight)
+        composeView.layout(0, 0, composeView.measuredWidth, composeView.measuredHeight)
+
         val bitmap = Bitmap.createBitmap(
-            markerLayout.measuredWidth,
-            markerLayout.measuredHeight,
+            composeView.measuredWidth,
+            composeView.measuredHeight,
             Bitmap.Config.ARGB_8888
         )
         val canvas = Canvas(bitmap)
-        markerLayout.draw(canvas)
+        composeView.draw(canvas)
         return bitmap
+    }
+
+    /** Backward-compatible overload that accepts LayoutInflater (delegates to Context version). */
+    fun createStoreMarker(time: String?, layoutInflater: LayoutInflater): Bitmap {
+        return createStoreMarker(time, layoutInflater.context)
     }
 
     fun addSourceSetOnMapMarker(map: GoogleMap, latLng: LatLng, mContext: Context): Marker? {
@@ -393,4 +423,53 @@ class MarkerHelper {
 //        clearCustomerMarkers()
     }
 
+}
+
+/**
+ * Compose equivalent of R.layout.store_marker_layout:
+ * Pink pin icon (marker_newpink) with ETA time and "min" text overlaid on the dark circle.
+ */
+@Composable
+private fun StoreMarkerContent(time: String) {
+    val poppinsRegular = FontFamily(
+        Font(R.font.poppins_regular, FontWeight.Normal)
+    )
+
+    // marker_newpink is 49x82dp
+    Box(
+        modifier = Modifier.size(49.dp, 82.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.marker_newpink),
+            contentDescription = null,
+            modifier = Modifier.size(49.dp, 82.dp)
+        )
+
+        // Time text centered in the dark circle at the top of the pin
+        Text(
+            text = time.take(2),
+            color = Color.White,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = 3.dp)
+        )
+
+        // "min" label below the time
+        Text(
+            text = " min",
+            color = Color.White,
+            fontSize = 10.sp,
+            fontFamily = poppinsRegular,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = 20.dp)
+        )
+    }
 }

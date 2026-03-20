@@ -133,6 +133,7 @@ import com.inride.client.presentation.composables.DialogBridge.showFareRequestDi
 import com.inride.client.presentation.composables.DialogBridge.showTimeoutDialog
 import com.inride.client.presentation.home.HomeActivityNew
 import com.inride.client.presentation.home.helper.CancelRideHelper
+import com.inride.client.presentation.home.helper.MarkerHelper
 import com.inride.client.presentation.rating.RatingScreenActivityNew
 import com.squareup.picasso.Picasso
 import de.hdodenhof.circleimageview.CircleImageView
@@ -1175,9 +1176,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
                     relDriverFinishAnother!!.setVisibility(View.VISIBLE)
                     isRoR = true
                     if (lastEngagementInfo!!.ror_latitude != null) {
-                        rorLatitude = lastEngagementInfo!!.ror_latitude!!
-
-                        rorLongitude = lastEngagementInfo!!.ror_longitude!!
+                        rorLatitude = lastEngagementInfo!!.ror_latitude ?: 0.0
+                        rorLongitude = lastEngagementInfo!!.ror_longitude ?: 0.0
                     }
                 }
             }
@@ -1254,8 +1254,8 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
 
             if (!islocationUpdate) {
                 tvDropLoc!!.setText(lastEngagementInfo!!.dropLocationAddress)
-                destinationLatitude = lastEngagementInfo!!.opDropLatitude!!
-                destinationLongitude = lastEngagementInfo!!.opDropLongitude!!
+                destinationLatitude = lastEngagementInfo!!.opDropLatitude ?: 0.0
+                destinationLongitude = lastEngagementInfo!!.opDropLongitude ?: 0.0
             }
 
             if (!fromUpdatefare) {
@@ -3000,24 +3000,7 @@ class ArrvingDriverActivityNew : BaseActivity(), OnMapReadyCallback, IBaseLocati
     }
 
     private fun createStoreMarker(time: String?): Bitmap {
-        val markerLayout = getLayoutInflater().inflate(R.layout.store_marker_layout, null)
-        val markerImage = markerLayout.findViewById<View?>(R.id.marker_image) as ImageView
-        val markerRating = markerLayout.findViewById<View?>(R.id.marker_text) as TextView
-        markerImage.setImageResource(R.drawable.marker_newpink)
-        markerRating.setText(time)
-        markerLayout.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        markerLayout.layout(0, 0, markerLayout.getMeasuredWidth(), markerLayout.getMeasuredHeight())
-        val bitmap = Bitmap.createBitmap(
-            markerLayout.getMeasuredWidth(),
-            markerLayout.getMeasuredHeight(),
-            Bitmap.Config.ARGB_8888
-        )
-        val canvas = Canvas(bitmap)
-        markerLayout.draw(canvas)
-        return bitmap
+        return MarkerHelper().createStoreMarker(time, this)
     }
 
     fun addCustomerPointAArrived(map: GoogleMap, latLng: LatLng): Marker {

@@ -22,7 +22,7 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
 
     fun filterReverseGeoCodeData(fromOnResume: Boolean, isFromSetOnMap: Boolean) {
         if (isFromSetOnMap) {
-            activity.binding!!.getRoot().findViewById<View>(R.id.shimmer_view_dialog).visibility = View.VISIBLE
+            activity.placePickerState.isLoading = true
         }
         val gson = Gson()
         val geoCodeSequenceData = Preferences.get(activity.mContext, Preferences.KEY_Reverse_SEQUANCE)
@@ -109,21 +109,8 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                     if (isFromSetOnMap) {
                                         val splitName = jsonObject.getString("formatted_address")
 
-                                        activity.binding!!.getRoot().findViewById<View>(R.id.shimmer_view_dialog).visibility = View.GONE
-                                        activity.binding!!.includePlacePicker.llDataFounOnSetOnMap.visibility = View.VISIBLE
-                                        activity.binding!!.includePlacePicker.llNoLocationOnSetOnMap.visibility = View.GONE
+                                        activity.placePickerState.isLoading = false
                                         if (activity.currentEditFocus) {
-                                            activity.binding!!.includePlacePicker.markerImage.setImageDrawable(
-                                                activity.getResources().getDrawable(
-                                                    R.drawable.ic_setmap_source
-                                                )
-                                            )
-                                            activity.binding!!.includePlacePicker.tvPlaceNameOnSetOnMap.text =
-                                                activity.mContext.getString(R.string.conf_pickup_loc)
-                                            activity.binding!!.includePlacePicker.tvPlaceAddressOnSetOnMapText.text =
-                                                activity.mContext.getString(
-                                                    R.string.pick_uploc
-                                                )
                                             activity.selectedPlaceSetOnMap = splitName
                                             Preferences.save(
                                                 activity.mContext,
@@ -131,17 +118,6 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                                 splitName
                                             )
                                         } else {
-                                            activity.binding!!.includePlacePicker.markerImage.setImageDrawable(
-                                                activity.getResources().getDrawable(
-                                                    R.drawable.ic_setmap_destination
-                                                )
-                                            )
-                                            activity.binding!!.includePlacePicker.tvPlaceNameOnSetOnMap.text =
-                                                activity.mContext.getString(R.string.cnf_drop)
-                                            activity.binding!!.includePlacePicker.tvPlaceAddressOnSetOnMapText.text =
-                                                activity.mContext.getString(
-                                                    R.string.destination
-                                                )
                                             activity.selectedPlaceSetOnMap = splitName
                                             Preferences.save(
                                                 activity.mContext,
@@ -235,15 +211,9 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                 if (isFromSetOnMap) {
                                     val splitName = mObj.getString("display_name")
 
-                                    activity.binding!!.getRoot().findViewById<View>(R.id.shimmer_view_dialog).visibility = View.GONE
-                                    activity.binding!!.includePlacePicker.llDataFounOnSetOnMap.visibility = View.VISIBLE
-                                    activity.binding!!.includePlacePicker.llNoLocationOnSetOnMap.visibility = View.GONE
+                                    activity.placePickerState.isLoading = false
 
                                     if (activity.currentEditFocus) {
-                                        activity.binding!!.includePlacePicker.markerImage.setImageDrawable(activity.getResources().getDrawable(R.drawable.ic_setmap_source))
-                                        activity.binding!!.includePlacePicker.tvPlaceNameOnSetOnMap.text = splitName
-                                        activity.binding!!.includePlacePicker.tvPlaceAddressOnSetOnMapText.text =
-                                            activity.mContext.getString(R.string.pick_uploc)
                                         activity.selectedPlaceSetOnMap = splitName
                                         Preferences.save(
                                             activity.mContext,
@@ -307,10 +277,6 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                             )
                                         }
                                     } else {
-                                        activity.binding!!.includePlacePicker.markerImage.setImageDrawable(activity.getResources().getDrawable(R.drawable.ic_setmap_destination))
-                                        activity.binding!!.includePlacePicker.tvPlaceNameOnSetOnMap.text = splitName
-                                        activity.binding!!.includePlacePicker.tvPlaceAddressOnSetOnMapText.text =
-                                            activity.mContext.getString(R.string.destination)
                                         activity.selectedPlaceSetOnMap = splitName
                                         activity.binding!!.includeFindDriver.textViewDestSearchNew!!.text = splitName
                                         activity.destinationSearchText = splitName
@@ -486,20 +452,8 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                     if (isFromSetOnMap) {
                                         val splitName = mObj.getString("display_name")
 
-                                        activity.binding!!.getRoot().findViewById<View>(R.id.shimmer_view_dialog).visibility = View.GONE
-                                        activity.binding!!.includePlacePicker.llDataFounOnSetOnMap.visibility = View.VISIBLE
-                                        activity.binding!!.includePlacePicker.llNoLocationOnSetOnMap.visibility = View.GONE
+                                        activity.placePickerState.isLoading = false
                                         if (activity.currentEditFocus) {
-                                            activity.binding!!.includePlacePicker.markerImage.setImageDrawable(
-                                                activity.getResources().getDrawable(
-                                                    R.drawable.ic_setmap_source
-                                                )
-                                            )
-                                            activity.binding!!.includePlacePicker.tvPlaceNameOnSetOnMap.text = splitName
-                                            activity.binding!!.includePlacePicker.tvPlaceAddressOnSetOnMapText.text =
-                                                activity.mContext.getString(
-                                                    R.string.pick_uploc
-                                                )
                                             activity.selectedPlaceSetOnMap = splitName
                                             Preferences.save(
                                                 activity.mContext,
@@ -507,16 +461,6 @@ class OpenStreetGeoCodeHelper(private val activity: HomeActivityNew) {
                                                 splitName
                                             )
                                         } else {
-                                            activity.binding!!.includePlacePicker.markerImage.setImageDrawable(
-                                                activity.getResources().getDrawable(
-                                                    R.drawable.ic_setmap_destination
-                                                )
-                                            )
-                                            activity.binding!!.includePlacePicker.tvPlaceNameOnSetOnMap.text = splitName
-                                            activity.binding!!.includePlacePicker.tvPlaceAddressOnSetOnMapText.text =
-                                                activity.mContext.getString(
-                                                    R.string.destination
-                                                )
                                             activity.selectedPlaceSetOnMap = splitName
                                             Preferences.save(
                                                 activity.mContext,

@@ -160,14 +160,6 @@ private fun InternetSnackbar(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(horizontal = 10.dp)
             )
-//            Text(
-//                text = message,
-//                color = Color.White,
-//                fontSize = 16.sp,
-//                fontFamily = poppinsMedium,
-//                fontWeight = FontWeight.Medium,
-//                modifier = Modifier.padding(horizontal = 10.dp)
-//            )
         }
     }
 }

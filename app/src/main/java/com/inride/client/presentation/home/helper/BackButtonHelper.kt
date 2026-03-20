@@ -76,8 +76,7 @@ class BackButtonHelper(private val activity: HomeActivityNew) {
             Utils.hideKeyboard(activity)
             activity.binding!!.includeHomeInitial.editTextSearchDestInitial.clearFocus()
 
-            if (activity.binding!!.includePlacePicker.llPlacePickerMain.visibility == View.VISIBLE
-                || activity.isComposePlacePickerVisible()) {
+            if (activity.isComposePlacePickerVisible()) {
                 activity.binding!!.includeMapIcon.imgCurrentLocation.visibility = View.GONE
                 activity.binding!!.includeMapIcon.googleLogo.visibility = View.GONE
                 val padding = (activity.screenHeight / 100.0f).toInt() * 40

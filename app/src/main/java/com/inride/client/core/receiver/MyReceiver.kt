@@ -31,7 +31,7 @@ class MyReceiver : BroadcastReceiver {
     var tvInternetMessageWhereTo: TextView? = null
     var relInternetWhereTo: RelativeLayout? = null
     var relativeFindDriver: RelativeLayout? = null
-    var llPlacePickerMain: ConstraintLayout? = null
+    var llPlacePickerMain: ConstraintLayout? = null // Legacy, always null after Compose migration
 
     constructor(myActivity: Activity?) {
         this.mActivity = myActivity
@@ -39,10 +39,15 @@ class MyReceiver : BroadcastReceiver {
 
     constructor()
 
+    /** Check if place picker compose overlay is visible */
+    private fun isPlacePickerVisible(): Boolean {
+        return (mActivity as? com.inride.client.presentation.home.HomeActivityNew)
+            ?.isComposePlacePickerVisible() == true
+    }
 
     override fun onReceive(context: Context, intent: Intent?) {
         if (mActivity != null) {
-            llPlacePickerMain = mActivity!!.findViewById<ConstraintLayout?>(R.id.llPlacePickerMain)
+            // llPlacePickerMain removed (Compose migration) — use isPlacePickerVisible() helper instead
             relInternet = mActivity!!.findViewById<RelativeLayout?>(R.id.relInternet)
             // relMaster & llMaster — removed, XML layout deleted (Compose migration)
             tvInternetMessagr = mActivity!!.findViewById<TextView?>(R.id.tvInternetMessagr)
@@ -98,7 +103,7 @@ class MyReceiver : BroadcastReceiver {
                         if (relativeFindDriver != null && relativeFindDriver!!.getVisibility() == View.VISIBLE) {
                             menuImgView!!.setVisibility(View.GONE)
                             menuImgViewForNoInternet!!.setVisibility(View.GONE)
-                        } else if (llPlacePickerMain != null && llPlacePickerMain!!.getVisibility() == View.VISIBLE) {
+                        } else if (isPlacePickerVisible()) {
                             menuImgView!!.setVisibility(View.GONE)
                             menuImgViewForNoInternet!!.setVisibility(View.GONE)
                         } else {
@@ -150,7 +155,7 @@ class MyReceiver : BroadcastReceiver {
             if (relativeFindDriver != null && relativeFindDriver!!.getVisibility() == View.VISIBLE) {
                 menuImgView!!.setVisibility(View.GONE)
                 menuImgViewForNoInternet!!.setVisibility(View.GONE)
-            } else if (llPlacePickerMain != null && llPlacePickerMain!!.getVisibility() == View.VISIBLE) {
+            } else if (isPlacePickerVisible()) {
                 menuImgView!!.setVisibility(View.GONE)
                 menuImgViewForNoInternet!!.setVisibility(View.GONE)
             } else {
